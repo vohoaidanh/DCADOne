@@ -108,9 +108,17 @@ public static class PartValidator
         }
     }
 
-    /// <summary>ADR 0023 §2: each function once, its points on pins the part has, no pin twice in one function.</summary>
+    /// <summary>
+    /// ADR 0023 §2-§3: each function once, its points on pins the part has, no pin twice in one function and no pin in two
+    /// functions (owner, 2026-12-06: a part whose pieces share a pin has one function of a type with all those points).
+    /// </summary>
     private static void CheckFunctions(Part part, string subject, List<ValidationError> errors)
     {
+        foreach (var shared in part.Functions.SelectMany(f => f.Points.Values.Distinct().Select(pin => (pin, f.Id))).GroupBy(e => e.pin).Where(g => g.Count() > 1))
+        {
+            errors.Add(new("PART_FUNCTION_PIN_SHARED", $"Pin '{shared.Key}' is in functions {string.Join(", ", shared.Select(e => e.Id))}; a pin belongs to one function.", subject));
+        }
+
         foreach (var group in part.Functions.GroupBy(f => f.Id, StringComparer.Ordinal).Where(g => g.Count() > 1))
         {
             errors.Add(new("PART_FUNCTION_DUPLICATE", $"Function '{group.Key}' is defined more than once.", subject));

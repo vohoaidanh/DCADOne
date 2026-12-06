@@ -101,7 +101,7 @@ public sealed class SymbolFirstTests
         Assert.All(tab.Rows, s => Assert.Equal(ProductGroupId.Fuse, s.Category));
 
         tab.SearchText = "bulb";
-        Assert.Equal(SymbolRef.Parse("dcad.iec/lamp"), Id(Assert.Single(tab.Rows)));
+        Assert.Equal([SymbolRef.Parse("dcad.iec/lamp"), SymbolRef.Parse("dcad.iec/lamp-dual")], tab.Rows.Select(Id).Order());
 
         tab.SearchText = "Fusible LINK";
         Assert.Equal(SymbolRef.Parse("dcad.iec/fusible-link"), Id(Assert.Single(tab.Rows)));
@@ -537,10 +537,9 @@ public sealed class SymbolFirstTests
     }
 
     [AvaloniaFact]
-    public void TheDeviceTree_GroupsFreeChannels_AndPlacesTheIoSymbolOfTheirKind()
+    public void TheDeviceTree_ListsTheEcusChannels_AsItsFunctions_AndPlacesOne()
     {
-        // MD-02, MD-14: an ECU's free pins are listed by I/O kind; a group goes in hand as the I/O symbol of that kind,
-        // bound to the group's first channel.
+        // ADR 0023 (owner, 2026-12-06): an ECU part lists a function per channel; the tree lists them free until drawn.
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
@@ -549,13 +548,12 @@ public sealed class SymbolFirstTests
         var design = new DesignTabViewModel(vm.Host);
 
         var node = Assert.Single(design.Groups.SelectMany(g => g.Devices));
-        var lowSide = node.Functions.First(f => f.IsFree && f.IoKind == IoKind.LowSideOut);
+        var lowSide = node.Functions.First(f => f.IsFree && f.Role == "ls1");
         design.OpenFunctionCommand.Execute(lowSide);
         Click(editor, 150, 100);
 
         var placed = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values, s => s.DeviceId == a1);
-        Assert.Equal(SymbolRef.Parse("dcad.iec/io-out-ls"), placed.Library);
-        Assert.Equal(lowSide.Pins[0], placed.Binding["Q"]);
+        Assert.Equal("ls1", placed.Role);
     }
 
     [AvaloniaFact]
@@ -596,31 +594,24 @@ public sealed class SymbolFirstTests
     }
 
     [AvaloniaFact]
-    public void ALowSideOutput_PlacedOnTheEcu_BindsTheNextFreeChannel_ClickAfterClick()
+    public void ALowSideOutput_PlacedOnTheEcu_IsOneOfItsLowSideFunctions()
     {
-        // MD-14, D-62: Tool tab ▸ Device = A1; each click binds the next free low-side output: X2.1, X2.2, X2.3.
+        // ADR 0023 (owner, 2026-12-06): drawing never makes a channel the part lacks - the choices are the ECU's free low-side functions.
         var (_, editor, store, a1) = WithBcm();
         editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/io-out-ls"));
         var options = editor.PlacementOptions!.Symbol!;
-        var choice = Assert.Single(options.DeviceChoices, c => c.Device == a1);
-        Assert.True(choice.Binds);
-        options.SelectedDevice = choice;
-        Assert.True(editor.PlacementOptions!.Symbol!.HasChannels);
+        Assert.Equal(["ls1", "ls2", "ls3", "ls4", "ls5", "ls6"], options.DeviceChoices.Where(c => c.Device == a1).Select(c => c.Role));
+        options.SelectedDevice = options.DeviceChoices.First(c => c.Device == a1 && c.Role == "ls2");
 
         Click(editor, 100, 100);
-        Click(editor, 100, 120);
-        Click(editor, 100, 140);
 
-        var bound = store.Current.Sheets[editor.SheetId].Symbols.Values.Where(s => s.DeviceId == a1).OrderBy(s => s.Binding["Q"].Pin, StringComparer.Ordinal).ToList();
-        Assert.Equal(["1", "2", "3"], bound.Select(s => s.Binding["Q"].Pin));
-        Assert.All(bound, s => Assert.Equal(SymbolRef.Parse("dcad.iec/io-out-ls"), s.Library));
-        Assert.All(bound, s => Assert.Equal("X2", s.Binding["Q"].Port));
+        Assert.Equal("ls2", Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values, s => s.DeviceId == a1).Role);
     }
 
     [AvaloniaFact]
-    public void AnOutputDrawnFirst_JoinsTheEcu_ByBindingAFreeChannel()
+    public void AnOutputDrawnFirst_JoinsTheEcu_AsItsFirstFreeFunctionOfThatKind()
     {
-        // MD-14: no device chosen - a provisional io-point device; joining A1 binds it to A1's first free low-side output.
+        // Symbol first: a provisional device; joining A1 makes it A1's first free low-side function.
         var (vm, editor, store, a1) = WithBcm();
         editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/io-out-ls"));
         Click(editor, 100, 100);
@@ -630,26 +621,10 @@ public sealed class SymbolFirstTests
 
         Assert.True(SchematicPages.For(vm.Host).JoinSymbol(editor.SheetId, loose.Id, a1));
 
-        var bound = store.Current.Sheets[editor.SheetId].Symbols[loose.Id];
-        Assert.Equal(a1, bound.DeviceId);
-        Assert.Equal(new LocalPinRef("X2", "1"), bound.Binding["Q"]);
+        var joined = store.Current.Sheets[editor.SheetId].Symbols[loose.Id];
+        Assert.Equal(a1, joined.DeviceId);
+        Assert.Equal("ls1", joined.Role);
         Assert.False(store.Current.Devices.ContainsKey(provisional));
-    }
-
-    [AvaloniaFact]
-    public void AFreeChannelInTheTree_GoesInHand_AsTheIoSymbolOfItsKind()
-    {
-        var (vm, editor, store, a1) = WithBcm();
-        var design = new DesignTabViewModel(vm.Host);
-        var node = Assert.Single(design.Groups.SelectMany(g => g.Devices));
-        var digital = node.Functions.First(f => f.IsFree && f.IoKind == IoKind.DigitalIn);
-
-        design.OpenFunctionCommand.Execute(digital);
-        Click(editor, 100, 100);
-
-        var placed = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values);
-        Assert.Equal(SymbolRef.Parse("dcad.iec/io-in-di"), placed.Library);
-        Assert.Equal(digital.Pins[0], placed.Binding["I"]);
     }
 
     [AvaloniaFact]

@@ -8,14 +8,7 @@
     {
       "id": "0192f7c5-0005-7000-8000-000000000021",
       "device": "0192f7c5-0001-7000-8000-000000000011",
-      "library": "dcad.iec/io-out-hs",
-      "binding": [
-        {
-          "symbolPin": "Q",
-          "port": "X1",
-          "pin": "6"
-        }
-      ],
+      "symbol": "hs1",
       "position": {
         "x": 60,
         "y": 220
@@ -24,14 +17,7 @@
     {
       "id": "0192f7c5-0005-7000-8000-000000000022",
       "device": "0192f7c5-0001-7000-8000-000000000011",
-      "library": "dcad.iec/io-out-hs",
-      "binding": [
-        {
-          "symbolPin": "Q",
-          "port": "X1",
-          "pin": "7"
-        }
-      ],
+      "symbol": "hs2",
       "position": {
         "x": 60,
         "y": 180
@@ -40,14 +26,7 @@
     {
       "id": "0192f7c5-0005-7000-8000-000000000023",
       "device": "0192f7c5-0001-7000-8000-000000000011",
-      "library": "dcad.iec/io-out-hs",
-      "binding": [
-        {
-          "symbolPin": "Q",
-          "port": "X1",
-          "pin": "8"
-        }
-      ],
+      "symbol": "hs3",
       "position": {
         "x": 60,
         "y": 140
@@ -56,14 +35,7 @@
     {
       "id": "0192f7c5-0005-7000-8000-000000000024",
       "device": "0192f7c5-0001-7000-8000-000000000011",
-      "library": "dcad.iec/io-out-hs",
-      "binding": [
-        {
-          "symbolPin": "Q",
-          "port": "X1",
-          "pin": "9"
-        }
-      ],
+      "symbol": "hs4",
       "position": {
         "x": 60,
         "y": 100
@@ -108,14 +80,7 @@
     {
       "id": "0192f7c5-0005-7000-8000-000000000029",
       "device": "0192f7c5-0001-7000-8000-000000000011",
-      "library": "dcad.iec/io-out-ls",
-      "binding": [
-        {
-          "symbolPin": "Q",
-          "port": "X1",
-          "pin": "18"
-        }
-      ],
+      "symbol": "ls1",
       "position": {
         "x": 230,
         "y": 260

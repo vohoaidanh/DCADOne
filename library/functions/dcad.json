@@ -523,6 +523,31 @@
       ]
     },
     {
+      "id": "dcad/lamp-dual",
+      "names": {
+        "en": "Dual-filament lamp",
+        "vi": "Đèn hai dây tóc"
+      },
+      "group": "load",
+      "points": [
+        "1",
+        "2",
+        "C"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 2,
+          "kind": "load"
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "kind": "load"
+        }
+      ]
+    },
+    {
       "id": "dcad/led",
       "names": {
         "en": "LED",

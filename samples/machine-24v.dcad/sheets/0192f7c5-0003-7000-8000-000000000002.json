@@ -8,19 +8,7 @@
     {
       "id": "0192f7c5-0005-7000-8000-000000000011",
       "device": "0192f7c5-0001-7000-8000-000000000011",
-      "library": "dcad.iec/io-power",
-      "binding": [
-        {
-          "symbolPin": "L+",
-          "port": "X1",
-          "pin": "1"
-        },
-        {
-          "symbolPin": "M",
-          "port": "X1",
-          "pin": "3"
-        }
-      ],
+      "symbol": "power-1",
       "position": {
         "x": 60,
         "y": 220
@@ -29,19 +17,7 @@
     {
       "id": "0192f7c5-0005-7000-8000-000000000012",
       "device": "0192f7c5-0001-7000-8000-000000000011",
-      "library": "dcad.iec/io-power",
-      "binding": [
-        {
-          "symbolPin": "L+",
-          "port": "X1",
-          "pin": "2"
-        },
-        {
-          "symbolPin": "M",
-          "port": "X1",
-          "pin": "4"
-        }
-      ],
+      "symbol": "power-2",
       "position": {
         "x": 110,
         "y": 220
@@ -59,14 +35,7 @@
     {
       "id": "0192f7c5-0005-7000-8000-000000000014",
       "device": "0192f7c5-0001-7000-8000-000000000011",
-      "library": "dcad.iec/io-in-di",
-      "binding": [
-        {
-          "symbolPin": "I",
-          "port": "X1",
-          "pin": "5"
-        }
-      ],
+      "symbol": "kl15",
       "position": {
         "x": 200,
         "y": 200
@@ -75,14 +44,7 @@
     {
       "id": "0192f7c5-0005-7000-8000-000000000015",
       "device": "0192f7c5-0001-7000-8000-000000000011",
-      "library": "dcad.iec/io-in-di",
-      "binding": [
-        {
-          "symbolPin": "I",
-          "port": "X1",
-          "pin": "27"
-        }
-      ],
+      "symbol": "di1",
       "position": {
         "x": 200,
         "y": 160
@@ -100,14 +62,7 @@
     {
       "id": "0192f7c5-0005-7000-8000-000000000017",
       "device": "0192f7c5-0001-7000-8000-000000000011",
-      "library": "dcad.iec/io-in-ai",
-      "binding": [
-        {
-          "symbolPin": "I",
-          "port": "X2",
-          "pin": "1"
-        }
-      ],
+      "symbol": "ai1",
       "position": {
         "x": 200,
         "y": 100
@@ -116,19 +71,7 @@
     {
       "id": "0192f7c5-0005-7000-8000-000000000018",
       "device": "0192f7c5-0001-7000-8000-000000000011",
-      "library": "dcad.iec/io-supply",
-      "binding": [
-        {
-          "symbolPin": "G",
-          "port": "X2",
-          "pin": "11"
-        },
-        {
-          "symbolPin": "V",
-          "port": "X2",
-          "pin": "9"
-        }
-      ],
+      "symbol": "supply-1",
       "position": {
         "x": 330,
         "y": 60

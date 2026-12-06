@@ -131,15 +131,17 @@ over today's model:
   `Part` (no `harness` / `display` object in the file): one section per kind is what the check holds.
 
 ### P5 — swap the device and symbol model
-Split (2026-12-06), each step green:
-- **P5 a — funnel the symbol instances.** Every reader of `SymbolInstance.SymbolId` / `Role` / `Kind` / `PinSubset` /
-  `Library` / `Binding` goes through Core (`SymbolResolver`, a `Placements` helper: what an instance draws, which pins it
-  shows); the architecture test closes it. No data change.
-- **P5 b — data the decisions need, still in the old model.** `dcad/lamp-dual` + symbol `dcad.iec/lamp-dual`, the H4 test part
-  as one function, `PART_FUNCTION_PIN_SHARED`; the test ECU parts list a function per channel the samples draw and a box per
-  group drawn together; the samples draw them as part functions (role instances), not bound ones - the scene snapshots must
-  not change.
-- **P5 c — the swap** (below), commands and invariants test-first, IO, samples rebuilt, golden files read.
+Split (2026-12-06), each step green. No separate funnel step for the symbol-instance fields: after the owner's decisions
+most of their readers go rather than move (instance-bound I/O symbols - `SymbolChannels`, `BindSymbolPins`, ELEC006's
+binding check -, pin subsets - `PinsShownViewModel`, `SetSymbolPins` -, role variants), so they are rewritten in the swap.
+- **P5 a — data the decisions need, still in the old model.** Built 2026-12-06: function type `dcad/lamp-dual` and symbol
+  `dcad.iec/lamp-dual`; the H4 test part is one function; `PART_FUNCTION_PIN_SHARED`; the two test ECU parts list a function
+  per channel that has a type and symbol (`hs1`, `ls1`, `di1`, `ai1` …) and per pin pair (`power-1`, `supply-1`, `can-1`) -
+  frequency, resistive and LIN inputs wait for their types; `machine-24v` draws the controller's channels as part functions;
+  an I/O function shows its channel name like a bound symbol did (`SymbolTextFields`). The scene snapshots are unchanged but
+  for the internal id of the twelve I/O drawings. The SymbolFirst tests of channel binding now test choosing and joining an
+  ECU's functions.
+- **P5 b — the swap** (below), commands and invariants test-first, IO, samples rebuilt, golden files read.
 - Core `Device`: `Parts` (`[{ PartId, Quantity }]`), `Functions`, `Values`; removed `PartId`, `DynamicPinCount`.
   `SymbolInstance`: `Function`, `Symbol`; removed `SymbolId`, `PinSubset`, `Library`, `Binding`, `Kind`.
   `ProjectDocument.LocalFunctionTypes`, `LocalProductGroups`.

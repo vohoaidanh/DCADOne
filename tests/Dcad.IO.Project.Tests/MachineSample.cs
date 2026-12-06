@@ -29,13 +29,6 @@ internal static class MachineSample
     private const int ValveUp = 14, ValveDown = 15, LightFront = 16, LightRear = 17, BeaconRelay = 18, Beacon = 19, Horn = 20;
     private const int EStop = 21, SafetyRelay = 22, Ground = 23;
 
-    private static readonly SymbolRef IoPower = SymbolRef.Parse("dcad.iec/io-power");
-    private static readonly SymbolRef IoDi = SymbolRef.Parse("dcad.iec/io-in-di");
-    private static readonly SymbolRef IoAi = SymbolRef.Parse("dcad.iec/io-in-ai");
-    private static readonly SymbolRef IoSupply = SymbolRef.Parse("dcad.iec/io-supply");
-    private static readonly SymbolRef IoHs = SymbolRef.Parse("dcad.iec/io-out-hs");
-    private static readonly SymbolRef IoLs = SymbolRef.Parse("dcad.iec/io-out-ls");
-
     public static ProjectDocument Build(IPartCatalog library)
     {
         var context = new CommandContext(library);
@@ -87,27 +80,27 @@ internal static class MachineSample
         Subset(1, 10, Ground, 30, 40, "1", "2", "3");
 
         // Page 2: the controller as I/O symbols bound to its channels, its inputs, and the safety contact K3 13-14.
-        Bound(2, 11, Controller, IoPower, 60, 220, ("L+", "X1", "1"), ("M", "X1", "3"));
-        Bound(2, 12, Controller, IoPower, 110, 220, ("L+", "X1", "2"), ("M", "X1", "4"));
+        Role(2, 11, Controller, "power-1", 60, 220);
+        Role(2, 12, Controller, "power-2", 110, 220);
         Role(2, 13, SafetyRelay, "safe-1", 110, 260);
-        Bound(2, 14, Controller, IoDi, 200, 200, ("I", "X1", "5"));
-        Bound(2, 15, Controller, IoDi, 200, 160, ("I", "X1", "27"));
+        Role(2, 14, Controller, "kl15", 200, 200);
+        Role(2, 15, Controller, "di1", 200, 160);
         Role(2, 16, LightSwitch, "symbol", 150, 160);
-        Bound(2, 17, Controller, IoAi, 200, 100, ("I", "X2", "1"));
-        Bound(2, 18, Controller, IoSupply, 330, 60, ("V", "X2", "9"), ("G", "X2", "11"));
+        Role(2, 17, Controller, "ai1", 200, 100);
+        Role(2, 18, Controller, "supply-1", 330, 60);
         Role(2, 19, Pressure, "symbol", 120, 90);
         Subset(2, 20, Ground, 80, 160, "4", "5");
 
         // Page 3: high-side outputs to the valves and work lights; K2's coil on a low-side output.
-        Bound(3, 21, Controller, IoHs, 60, 220, ("Q", "X1", "6"));
-        Bound(3, 22, Controller, IoHs, 60, 180, ("Q", "X1", "7"));
-        Bound(3, 23, Controller, IoHs, 60, 140, ("Q", "X1", "8"));
-        Bound(3, 24, Controller, IoHs, 60, 100, ("Q", "X1", "9"));
+        Role(3, 21, Controller, "hs1", 60, 220);
+        Role(3, 22, Controller, "hs2", 60, 180);
+        Role(3, 23, Controller, "hs3", 60, 140);
+        Role(3, 24, Controller, "hs4", 60, 100);
         Role(3, 25, ValveUp, "symbol", 120, 220);
         Role(3, 26, ValveDown, "symbol", 120, 180);
         Role(3, 27, LightFront, "symbol", 120, 140);
         Role(3, 28, LightRear, "symbol", 120, 100);
-        Bound(3, 29, Controller, IoLs, 230, 260, ("Q", "X1", "18"));
+        Role(3, 29, Controller, "ls1", 230, 260);
         Role(3, 30, BeaconRelay, "coil", 330, 260);
         Subset(3, 31, Ground, 200, 40, "6", "7", "8", "9");
 
@@ -121,7 +114,7 @@ internal static class MachineSample
         Role(4, 38, SafetyRelay, "input-2", 240, 180);
         Role(4, 39, BeaconRelay, "contact", 100, 120);
         Role(4, 40, Beacon, "symbol", 160, 120);
-        Bound(4, 41, Controller, IoHs, 260, 120, ("Q", "X1", "10"));
+        Role(4, 41, Controller, "hs5", 260, 120);
         Role(4, 42, Horn, "symbol", 320, 120);
         Subset(4, 43, Ground, 200, 40, "10", "11", "12");
 
@@ -232,19 +225,6 @@ internal static class MachineSample
         void Subset(int sheet, int n, int device, double x, double y, params string[] pins)
         {
             Run(new PlaceSymbol(S(sheet), new SymbolInstance { Id = Sym(n), DeviceId = D(device), PinSubset = [.. pins.Select(p => new LocalPinRef("P", p))], Position = new(x, y) }));
-            Note(sheet, n);
-        }
-
-        void Bound(int sheet, int n, int device, SymbolRef symbol, double x, double y, params (string SymbolPin, string Port, string Pin)[] binding)
-        {
-            Run(new PlaceSymbol(S(sheet), new SymbolInstance
-            {
-                Id = Sym(n),
-                DeviceId = D(device),
-                Library = symbol,
-                Binding = ValueDictionary.Create(binding.Select(b => new KeyValuePair<string, LocalPinRef>(b.SymbolPin, new LocalPinRef(b.Port, b.Pin)))),
-                Position = new(x, y),
-            }));
             Note(sheet, n);
         }
 

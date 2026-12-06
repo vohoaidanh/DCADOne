@@ -581,6 +581,482 @@
       ]
     }
   ],
+  "functions": [
+    {
+      "id": "power-1",
+      "type": "dcad/io-power",
+      "points": [
+        {
+          "point": "L+",
+          "port": "X1",
+          "pin": "1"
+        },
+        {
+          "point": "M",
+          "port": "X1",
+          "pin": "2"
+        }
+      ],
+      "symbol": "dcad.iec/io-power"
+    },
+    {
+      "id": "power-2",
+      "type": "dcad/io-power",
+      "points": [
+        {
+          "point": "L+",
+          "port": "X4",
+          "pin": "9"
+        },
+        {
+          "point": "M",
+          "port": "X4",
+          "pin": "11"
+        }
+      ],
+      "symbol": "dcad.iec/io-power"
+    },
+    {
+      "id": "power-3",
+      "type": "dcad/io-power",
+      "points": [
+        {
+          "point": "L+",
+          "port": "X4",
+          "pin": "10"
+        },
+        {
+          "point": "M",
+          "port": "X4",
+          "pin": "12"
+        }
+      ],
+      "symbol": "dcad.iec/io-power"
+    },
+    {
+      "id": "supply-1",
+      "type": "dcad/io-supply",
+      "points": [
+        {
+          "point": "G",
+          "port": "X3",
+          "pin": "9"
+        },
+        {
+          "point": "V",
+          "port": "X3",
+          "pin": "7"
+        }
+      ],
+      "symbol": "dcad.iec/io-supply"
+    },
+    {
+      "id": "supply-2",
+      "type": "dcad/io-supply",
+      "points": [
+        {
+          "point": "G",
+          "port": "X3",
+          "pin": "10"
+        },
+        {
+          "point": "V",
+          "port": "X3",
+          "pin": "8"
+        }
+      ],
+      "symbol": "dcad.iec/io-supply"
+    },
+    {
+      "id": "can-1",
+      "type": "dcad/io-can",
+      "points": [
+        {
+          "point": "H",
+          "port": "X1",
+          "pin": "4"
+        },
+        {
+          "point": "L",
+          "port": "X1",
+          "pin": "5"
+        }
+      ],
+      "symbol": "dcad.iec/io-can"
+    },
+    {
+      "id": "ign",
+      "type": "dcad/io-di",
+      "points": [
+        {
+          "point": "I",
+          "port": "X1",
+          "pin": "3"
+        }
+      ],
+      "symbol": "dcad.iec/io-in-di"
+    },
+    {
+      "id": "hs1",
+      "type": "dcad/io-do-hs",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X1",
+          "pin": "7"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-hs"
+    },
+    {
+      "id": "hs2",
+      "type": "dcad/io-do-hs",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X1",
+          "pin": "8"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-hs"
+    },
+    {
+      "id": "hs3",
+      "type": "dcad/io-do-hs",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X1",
+          "pin": "9"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-hs"
+    },
+    {
+      "id": "hs4",
+      "type": "dcad/io-do-hs",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X1",
+          "pin": "10"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-hs"
+    },
+    {
+      "id": "hs5",
+      "type": "dcad/io-do-hs",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X1",
+          "pin": "11"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-hs"
+    },
+    {
+      "id": "hs6",
+      "type": "dcad/io-do-hs",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X1",
+          "pin": "12"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-hs"
+    },
+    {
+      "id": "ls1",
+      "type": "dcad/io-do-ls",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X2",
+          "pin": "1"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-ls"
+    },
+    {
+      "id": "ls2",
+      "type": "dcad/io-do-ls",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X2",
+          "pin": "2"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-ls"
+    },
+    {
+      "id": "ls3",
+      "type": "dcad/io-do-ls",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X2",
+          "pin": "3"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-ls"
+    },
+    {
+      "id": "ls4",
+      "type": "dcad/io-do-ls",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X2",
+          "pin": "4"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-ls"
+    },
+    {
+      "id": "ls5",
+      "type": "dcad/io-do-ls",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X2",
+          "pin": "5"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-ls"
+    },
+    {
+      "id": "ls6",
+      "type": "dcad/io-do-ls",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X2",
+          "pin": "6"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-ls"
+    },
+    {
+      "id": "di1",
+      "type": "dcad/io-di",
+      "points": [
+        {
+          "point": "I",
+          "port": "X2",
+          "pin": "7"
+        }
+      ],
+      "symbol": "dcad.iec/io-in-di"
+    },
+    {
+      "id": "di2",
+      "type": "dcad/io-di",
+      "points": [
+        {
+          "point": "I",
+          "port": "X2",
+          "pin": "8"
+        }
+      ],
+      "symbol": "dcad.iec/io-in-di"
+    },
+    {
+      "id": "di3",
+      "type": "dcad/io-di",
+      "points": [
+        {
+          "point": "I",
+          "port": "X2",
+          "pin": "9"
+        }
+      ],
+      "symbol": "dcad.iec/io-in-di"
+    },
+    {
+      "id": "di4",
+      "type": "dcad/io-di",
+      "points": [
+        {
+          "point": "I",
+          "port": "X2",
+          "pin": "10"
+        }
+      ],
+      "symbol": "dcad.iec/io-in-di"
+    },
+    {
+      "id": "di5",
+      "type": "dcad/io-di",
+      "points": [
+        {
+          "point": "I",
+          "port": "X2",
+          "pin": "11"
+        }
+      ],
+      "symbol": "dcad.iec/io-in-di"
+    },
+    {
+      "id": "di6",
+      "type": "dcad/io-di",
+      "points": [
+        {
+          "point": "I",
+          "port": "X2",
+          "pin": "12"
+        }
+      ],
+      "symbol": "dcad.iec/io-in-di"
+    },
+    {
+      "id": "ai1",
+      "type": "dcad/io-ai",
+      "points": [
+        {
+          "point": "I",
+          "port": "X3",
+          "pin": "1"
+        }
+      ],
+      "symbol": "dcad.iec/io-in-ai"
+    },
+    {
+      "id": "ai2",
+      "type": "dcad/io-ai",
+      "points": [
+        {
+          "point": "I",
+          "port": "X3",
+          "pin": "2"
+        }
+      ],
+      "symbol": "dcad.iec/io-in-ai"
+    },
+    {
+      "id": "ai3",
+      "type": "dcad/io-ai",
+      "points": [
+        {
+          "point": "I",
+          "port": "X3",
+          "pin": "3"
+        }
+      ],
+      "symbol": "dcad.iec/io-in-ai"
+    },
+    {
+      "id": "ai4",
+      "type": "dcad/io-ai",
+      "points": [
+        {
+          "point": "I",
+          "port": "X3",
+          "pin": "4"
+        }
+      ],
+      "symbol": "dcad.iec/io-in-ai"
+    },
+    {
+      "id": "hb1",
+      "type": "dcad/io-do-hb",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X4",
+          "pin": "1"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-hb"
+    },
+    {
+      "id": "hb2",
+      "type": "dcad/io-do-hb",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X4",
+          "pin": "2"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-hb"
+    },
+    {
+      "id": "hb3",
+      "type": "dcad/io-do-hb",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X4",
+          "pin": "3"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-hb"
+    },
+    {
+      "id": "hb4",
+      "type": "dcad/io-do-hb",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X4",
+          "pin": "4"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-hb"
+    },
+    {
+      "id": "hs7",
+      "type": "dcad/io-do-hs",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X4",
+          "pin": "5"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-hs"
+    },
+    {
+      "id": "hs8",
+      "type": "dcad/io-do-hs",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X4",
+          "pin": "6"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-hs"
+    },
+    {
+      "id": "hs9",
+      "type": "dcad/io-do-hs",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X4",
+          "pin": "7"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-hs"
+    },
+    {
+      "id": "hs10",
+      "type": "dcad/io-do-hs",
+      "points": [
+        {
+          "point": "Q",
+          "port": "X4",
+          "pin": "8"
+        }
+      ],
+      "symbol": "dcad.iec/io-out-hs"
+    }
+  ],
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

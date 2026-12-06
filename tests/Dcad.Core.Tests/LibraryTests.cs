@@ -144,6 +144,7 @@ public sealed class LibraryTests
         { "self link", TestParts.Relay with { InternalLinks = [new InternalLink(new("P", "30"), new("P", "30"), InternalLinkKind.Short)] }, "PART_LINK_SELF" },
         { "duplicate role", TestParts.Relay with { Functions = [TestParts.Relay.Functions[0], TestParts.Relay.Functions[0]] }, "PART_FUNCTION_DUPLICATE" },
         { "map names an unknown pin", TestParts.Relay with { Functions = [TestParts.Map("coil", TestParts.RelayCoil, "85", "99")] }, "PART_FUNCTION_PIN_MISSING" },
+        { "a pin in two functions", TestParts.Relay with { Functions = [TestParts.Map("coil", TestParts.RelayCoil, "85", "86"), TestParts.Map("other", TestParts.RelayCoil, "85", "86") with { Id = "other" }] }, "PART_FUNCTION_PIN_SHARED" },
     };
 
     [Theory]

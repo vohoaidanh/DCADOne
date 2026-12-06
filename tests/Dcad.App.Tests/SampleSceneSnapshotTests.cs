@@ -28,8 +28,7 @@ public sealed class SampleSceneSnapshotTests
     public void EveryPageOfTheSample_DrawsAsItsSnapshot(string sample)
     {
         var root = FindRepoRoot();
-        var library = LibraryStore.Load([Path.Combine(root, "tests", "TestLibrary"), Path.Combine(root, "library")]);
-        var catalog = new InMemoryPartCatalog(library.Parts, library.Symbols);
+        IPartCatalog catalog = LibraryStore.Load([Path.Combine(root, "tests", "TestLibrary"), Path.Combine(root, "library")]);
         var document = ProjectStorage.Load(Path.Combine(root, "samples", sample + ".dcad")).Document;
 
         var text = new StringBuilder();

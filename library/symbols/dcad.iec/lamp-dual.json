@@ -1,0 +1,151 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/lamp-dual",
+  "description": "Dual-filament lamp (H4)",
+  "names": {
+    "en": "Dual-filament lamp",
+    "vi": "Đèn hai dây tóc"
+  },
+  "function": "dcad/lamp-dual",
+  "category": "electrical/loads/lamp",
+  "keywords": [
+    "bulb",
+    "H4",
+    "headlamp",
+    "đèn pha"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -5
+      },
+      "to": {
+        "x": 2.5,
+        "y": -5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": -2.5
+      },
+      "to": {
+        "x": 12.5,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": 0
+      },
+      "to": {
+        "x": 4.7,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": -5
+      },
+      "to": {
+        "x": 4.7,
+        "y": -5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 12.5,
+        "y": -2.5
+      },
+      "to": {
+        "x": 11.25,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 7.5,
+        "y": -2.5
+      },
+      "radius": 3.75
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 4.85,
+        "y": 0.15
+      },
+      "to": {
+        "x": 10.15,
+        "y": -5.15
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 4.85,
+        "y": -5.15
+      },
+      "to": {
+        "x": 10.15,
+        "y": 0.15
+      }
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 0,
+        "y": -5
+      },
+      "outward": "left"
+    },
+    {
+      "id": "C",
+      "position": {
+        "x": 15,
+        "y": -2.5
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 5
+      }
+    }
+  ],
+  "revision": 1
+}

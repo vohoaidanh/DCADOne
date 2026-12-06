@@ -209,8 +209,9 @@ SymbolInstance  Id, DeviceId, Function (FunctionId), Symbol (SymbolRef, null = g
   connectors); drawing never makes a function the part lacks (a gap is a DRC repair case).
 - *A splice or ground point drawn in several places* - "Làm giống Capital": one device appears on several pages and is one node
   electrically. Each place draws one **connection** of the device - a function of the connection type (`dcad/ground-point`,
-  `dcad/splice`) with its one point (`GP1` point 1 on page 2, point 2 on page 5), placed once like any function; the type's
-  "all" links short every connection function of the device (P7's net builder), as `DynamicPinCount` did.
+  `dcad/splice`) with the points of the wires that land there (`GP1` points 1-3 on page 1, points 4-5 on page 2), placed once
+  like any function; the type's "all" links short every connection function of the device (P7's net builder), as
+  `DynamicPinCount` did.
 
 ### 4. One place per question
 

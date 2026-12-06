@@ -140,14 +140,20 @@ public static class SymbolTextFields
 
         if (TextField.TryPinNumber(field, out var pin))
         {
-            // MD-14: a bound I/O symbol says which channel it is - "12 HS_03".
-            return symbol.Kind == SymbolInstanceKind.Bound && PartPins.FindPinDef(part, pin)?.Io is { ChannelName.Length: > 0 } io && io.ChannelName != pin.Pin
+            // MD-14: an I/O symbol says which channel it is - "12 HS_03".
+            return DrawsIo(document, catalog, part, symbol) && PartPins.FindPinDef(part, pin)?.Io is { ChannelName.Length: > 0 } io && io.ChannelName != pin.Pin
                 ? $"{pin.Pin} {io.ChannelName}"
                 : pin.Pin;
         }
 
         return TextField.TryPinName(field, out var named) ? PartPins.FindPinDef(part, named)?.Name ?? string.Empty : string.Empty;
     }
+
+    /// <summary>True for a bound I/O symbol and for a function of the part whose type is an I/O point (ADR 0023: ECU channels are functions).</summary>
+    private static bool DrawsIo(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance symbol) =>
+        symbol.Kind == SymbolInstanceKind.Bound
+        || (symbol.Role is { } role && part.Functions.FirstOrDefault(f => f.Id == role) is { } function
+            && FunctionTypes.TryFind(document, catalog, function.Type, out var type) && type.Io is not null);
 
     /// <summary>The value of a part made from a template ("20 A"), read with its template when the template is at hand.</summary>
     private static string ValueOf(ProjectDocument document, IPartCatalog catalog, Part part)
