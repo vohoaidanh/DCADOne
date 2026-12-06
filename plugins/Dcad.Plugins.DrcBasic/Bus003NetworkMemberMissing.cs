@@ -35,7 +35,7 @@ public sealed class Bus003NetworkMemberMissing : IDrcRule
                 continue;
             }
 
-            foreach (var pin in PartPins.Enumerate(part, device.DynamicPinCount))
+            foreach (var pin in DevicePins.Of(device, part))
             {
                 var kind = EffectiveKind(device, part, pin);
                 if (kind is not { } k || !BusKinds.Contains(k))

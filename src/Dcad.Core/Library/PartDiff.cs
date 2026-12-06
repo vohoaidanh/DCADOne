@@ -70,8 +70,8 @@ public sealed record PartDiff(
         var targets = map.Values.ToHashSet();
         added.AddRange(@new.ConnectionPoints.SelectMany(p => p.Pins.Select(pin => new LocalPinRef(p.Id, pin.Id))).Where(p => !targets.Contains(p)));
         var pinFieldsChanged = map.Any(m => !(Find(old, m.Key) with { Id = string.Empty }).Equals(Find(@new, m.Value) with { Id = string.Empty }));
-        return new PartDiff(renamed, removed, added, old.InternalLinks != @new.InternalLinks || old.DynamicLinks != @new.DynamicLinks,
-            old.Functions != @new.Functions, pinFieldsChanged || !Plain(old).Equals(Plain(@new)))
+        return new PartDiff(renamed, removed, added, !old.InternalLinks.Equals(@new.InternalLinks) || old.DynamicLinks != @new.DynamicLinks,
+            !old.Functions.Equals(@new.Functions), pinFieldsChanged || !Plain(old).Equals(Plain(@new)))
         {
             PinMap = ValueDictionary.Create(map),
         };

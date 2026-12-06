@@ -47,8 +47,9 @@ public sealed record UpdateLocalPart(Part Part) : DocumentCommand
         }
 
         // CR-14: a part nothing in the project uses yet may change its pins freely (no device to re-pin).
-        var pinsChanged = old.ConnectionPoints != Part.ConnectionPoints || old.InternalLinks != Part.InternalLinks || old.DynamicLinks != Part.DynamicLinks
-            || old.Functions != Part.Functions;
+        // The lists compare by content: an editor may build an equal list again.
+        var pinsChanged = !old.ConnectionPoints.Equals(Part.ConnectionPoints) || !old.InternalLinks.Equals(Part.InternalLinks)
+            || old.DynamicLinks != Part.DynamicLinks || !old.Functions.Equals(Part.Functions);
         if (pinsChanged && PinMap is null && UsedParts.Referenced(document).Contains(Part.Id))
         {
             return CommandResult.Failure(

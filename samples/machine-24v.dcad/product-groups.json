@@ -10,6 +10,25 @@
       "kind": "device"
     },
     {
+      "id": "electrical/connection",
+      "names": {
+        "en": "Connection devices",
+        "vi": "Thiết bị nối"
+      },
+      "tagPrefix": "X"
+    },
+    {
+      "id": "electrical/connection/ground-point",
+      "names": {
+        "en": "Ground point",
+        "vi": "Điểm nối mát"
+      },
+      "tagPrefix": "GP",
+      "functions": [
+        "dcad/ground-point"
+      ]
+    },
+    {
       "id": "electrical/control",
       "names": {
         "en": "Control units",

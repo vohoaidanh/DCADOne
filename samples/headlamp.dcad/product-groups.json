@@ -26,6 +26,46 @@
       }
     },
     {
+      "id": "electrical/connection",
+      "names": {
+        "en": "Connection devices",
+        "vi": "Thiết bị nối"
+      },
+      "tagPrefix": "X"
+    },
+    {
+      "id": "electrical/connection/ground-point",
+      "names": {
+        "en": "Ground point",
+        "vi": "Điểm nối mát"
+      },
+      "tagPrefix": "GP",
+      "functions": [
+        "dcad/ground-point"
+      ]
+    },
+    {
+      "id": "electrical/connection/inline-connector",
+      "names": {
+        "en": "Inline connector",
+        "vi": "Giắc nối giữa"
+      },
+      "functions": [
+        "dcad/inline-connector"
+      ]
+    },
+    {
+      "id": "electrical/connection/splice",
+      "names": {
+        "en": "Splice",
+        "vi": "Mối nối"
+      },
+      "tagPrefix": "SP",
+      "functions": [
+        "dcad/splice"
+      ]
+    },
+    {
       "id": "electrical/distribution",
       "names": {
         "en": "Distribution",

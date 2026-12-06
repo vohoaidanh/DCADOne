@@ -140,7 +140,7 @@ public static class UsedParts
         }
 
         var groups = document.LocalProductGroups;
-        foreach (var group in local.Values.Select(p => p.Group).Distinct().SelectMany(g => ProductGroups.Path(catalog, g)))
+        foreach (var group in local.Values.Concat(builtIn).Select(p => p.Group).Distinct().SelectMany(g => ProductGroups.Path(catalog, g)))
         {
             if (!groups.ContainsKey(group.Id))
             {

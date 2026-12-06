@@ -64,7 +64,8 @@ public static class DeviceParts
     {
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(part);
-        return device with { Parts = [new DevicePart(part.Id), .. device.Parts.Skip(1).Where(p => p.PartId != part.Id)], Functions = FunctionsOf(part) };
+        var main = MainId(device) == part.Id ? device.Parts[0] : new DevicePart(part.Id);
+        return device with { Parts = [main, .. device.Parts.Skip(1).Where(p => p.PartId != part.Id)], Functions = FunctionsOf(part) };
     }
 
     /// <summary>

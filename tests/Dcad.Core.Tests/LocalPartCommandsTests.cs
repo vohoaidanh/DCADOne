@@ -50,6 +50,23 @@ public sealed class LocalPartCommandsTests
     };
 
     [Fact]
+    public void UpdateLocalPart_OfAPartADeviceUses_TakesEqualListsBuiltAgain_AsUnchanged()
+    {
+        var used = WithLocalLamp().Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)));
+        var rebuilt = TestParts.Lamp with
+        {
+            Description = "Lamp, edited",
+            ConnectionPoints = [.. TestParts.Lamp.ConnectionPoints],
+            InternalLinks = [.. TestParts.Lamp.InternalLinks],
+            Functions = [.. TestParts.Lamp.Functions],
+        };
+
+        var updated = used.Run(new UpdateLocalPart(rebuilt));
+
+        Assert.Equal("Lamp, edited", updated.LocalParts[TestParts.Lamp.Id].Description);
+    }
+
+    [Fact]
     public void UpdateLocalPart_RefusesChangedPinsOrSymbols_OfAPartADeviceUses_UntilThePinMapExists()
     {
         var used = WithLocalLamp().Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)));

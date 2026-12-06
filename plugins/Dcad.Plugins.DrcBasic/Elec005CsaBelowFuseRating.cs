@@ -64,7 +64,7 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
                 continue;
             }
 
-            foreach (var link in PartPins.EffectiveInternalLinks(part, device.DynamicPinCount).Where(l => l.Kind == InternalLinkKind.Fuse))
+            foreach (var link in DevicePins.Links(device, part).Where(l => l.Kind == InternalLinkKind.Fuse))
             {
                 var netA = nets.TryGetByPin(new PinRef(device.Id, link.A));
                 var netB = nets.TryGetByPin(new PinRef(device.Id, link.B));
@@ -130,7 +130,7 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
             return ratingB;
         }
 
-        return part.Properties.TryGetValue("ratingA", out var text) && double.TryParse(text, CultureInfo.InvariantCulture, out var parsed)
+        return PartAttributes.Stored(part, "ratingA") is { } text && double.TryParse(text, CultureInfo.InvariantCulture, out var parsed)
             ? parsed
             : null;
     }

@@ -721,7 +721,9 @@ public static class DocumentValidator
                 return;
             }
 
-            if (PartOf(device.Id) is not { } part)
+            // A listed part that is missing is reported on the device; a device with no part has only its own functions.
+            var part = PartOf(device.Id);
+            if (part is null && device.Parts.Count > 0)
             {
                 return;
             }
@@ -730,7 +732,7 @@ public static class DocumentValidator
             if (symbol.Function is { } symbolId)
             {
                 // ADR 0023 §3 invariant 3: a symbol draws a function of its device, and a function is drawn once.
-                if (!device.Functions.ContainsKey(symbolId) && part.Functions.Count > 0)
+                if (!device.Functions.ContainsKey(symbolId) && (part is null || part.Functions.Count > 0))
                 {
                     Add("SYMBOL_FUNCTION_MISSING", $"Device '{device.Tag}' has no function '{symbolId}'.", subject);
                     return;
@@ -741,12 +743,22 @@ public static class DocumentValidator
                     Add("SYMBOL_FUNCTION_TWICE", $"Function '{symbolId}' of '{device.Tag}' is drawn more than once.", subject);
                 }
 
+                if (part is null)
+                {
+                    return;
+                }
+
                 definition = _symbols.Find(part, symbolId);
                 if (definition is null)
                 {
                     Add("SYMBOL_DEF_MISSING", $"Part has no symbol '{symbolId}'.", subject);
                     return;
                 }
+            }
+
+            if (part is null)
+            {
+                return;
             }
 
             foreach (var pin in symbol.PinSubset)

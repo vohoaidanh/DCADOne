@@ -31,7 +31,7 @@ public sealed record UpdateDevice(Device Device) : DocumentCommand
             }
 
             device = DocumentEdits.SyncHarnessConnectors(device, part);
-            if (DeviceParts.MainId(old) != part.Id && device.Functions == old.Functions)
+            if (DeviceParts.MainId(old) != part.Id && device.Functions.Equals(old.Functions))
             {
                 // ADR 0023 §3: a device given another part takes the part's functions; a symbol of a function the new part
                 // lacks shows the generated box until it is drawn again (Change part maps them instead).

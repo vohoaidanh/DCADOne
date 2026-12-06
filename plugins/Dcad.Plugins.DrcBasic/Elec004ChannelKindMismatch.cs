@@ -67,7 +67,7 @@ public sealed class Elec004ChannelKindMismatch : IDrcRule
         }
 
         var ecuNet = nets.TryGetByPin(new PinRef(ecuDevice, ecuPin));
-        foreach (var pin in PartPins.Enumerate(loadPart, loadDevice.DynamicPinCount))
+        foreach (var pin in DevicePins.Of(loadDevice, loadPart))
         {
             var net = nets.TryGetByPin(new PinRef(loadId, pin));
             if (net is null || (ecuNet is not null && net.Id == ecuNet.Id))
