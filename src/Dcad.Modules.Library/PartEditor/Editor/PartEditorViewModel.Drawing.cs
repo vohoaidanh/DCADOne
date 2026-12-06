@@ -276,10 +276,10 @@ public sealed partial class PartEditorViewModel
         }
 
         var edit = FunctionEdits.AddFromSymbol(Session.Draft, symbol);
-        var before = Session.Draft.SymbolMaps.Select(m => m.Role).ToHashSet(StringComparer.Ordinal);
-        if (Session.Apply(edit) && Session.Draft.SymbolMaps.FirstOrDefault(m => !before.Contains(m.Role)) is { } added)
+        var before = Session.Draft.Functions.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
+        if (Session.Apply(edit) && Session.Draft.Functions.FirstOrDefault(m => !before.Contains(m.Id)) is { } added)
         {
-            Select(EditorSelection.Function(added.Role));
+            Select(EditorSelection.Function(added.Id));
         }
     }
 
@@ -388,7 +388,7 @@ public sealed partial class PartEditorViewModel
         }
 
         var part = Session.Draft;
-        var role = Enumerable.Range(1, 99).Select(i => i == 1 ? "symbol" : $"symbol-{i}").First(r => part.SymbolMaps.All(m => m.Role != r));
+        var role = Enumerable.Range(1, 99).Select(i => i == 1 ? "symbol" : $"symbol-{i}").First(r => part.Functions.All(m => m.Id != r));
         if (Session.Apply(FunctionEdits.DrawNew(role, FunctionEdits.FreeSymbolId(Session.State, role, _lookup), string.IsNullOrWhiteSpace(part.Description) ? part.Mpn : part.Description)))
         {
             Select(EditorSelection.Function(role));

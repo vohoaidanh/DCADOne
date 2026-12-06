@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Parts;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Modules.Library.PartEditor.Editor;
 using Dcad.Sdk.Ui;
@@ -61,7 +62,7 @@ public sealed partial class UpdateRowViewModel : ObservableObject
         {
             IReadOnlyList<FieldChoice> targets =
             [
-                .. next.Ports.SelectMany(p => p.Pins.Select(x => new FieldChoice($"{p.Id}.{x.Id}", $"{p.Id}.{x.Id}  {x.Name}".TrimEnd()))),
+                .. PartPins.Fixed(next).Select(p => new FieldChoice(p.Pin.ToString(), $"{p.Pin}  {p.Definition.Name}".TrimEnd())),
                 new FieldChoice(RemovedPinChoice.DeleteWires, LibraryStrings.UpdateDeleteWires),
             ];
             foreach (var pin in diff.Removed)

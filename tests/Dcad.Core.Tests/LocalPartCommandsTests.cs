@@ -23,7 +23,7 @@ public sealed class LocalPartCommandsTests
         {
             Description = "Halogen lamp, front",
             Manufacturer = "Osram",
-            Attributes = ValueDictionary.Create([new KeyValuePair<string, string>("power", "55")]),
+            Properties = ValueDictionary.Create([new KeyValuePair<string, string>("power", "55")]),
         };
 
         var document = WithLocalLamp().Run(new UpdateLocalPart(edited));
@@ -46,7 +46,7 @@ public sealed class LocalPartCommandsTests
 
     private static Part LampWithPin9 => TestParts.Lamp with
     {
-        Ports = [.. TestParts.Lamp.Ports.Select(p => p with { Pins = [.. p.Pins, new PinDef { Id = "9" }] })],
+        ConnectionPoints = [.. TestParts.Lamp.ConnectionPoints.Select(p => p with { Pins = [.. p.Pins, new PinDef { Id = "9" }] })],
     };
 
     [Fact]
@@ -55,7 +55,7 @@ public sealed class LocalPartCommandsTests
         var used = WithLocalLamp().Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)));
 
         used.Fails(new UpdateLocalPart(LampWithPin9), "PART_PINS_CHANGED");
-        used.Fails(new UpdateLocalPart(TestParts.Lamp with { SymbolMaps = [TestParts.Map("lamp", TestParts.RelayCoil)] }), "PART_PINS_CHANGED");
+        used.Fails(new UpdateLocalPart(TestParts.Lamp with { Functions = [TestParts.Map("lamp", TestParts.RelayCoil)] }), "PART_PINS_CHANGED");
     }
 
     [Fact]

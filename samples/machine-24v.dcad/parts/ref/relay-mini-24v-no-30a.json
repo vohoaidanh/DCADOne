@@ -6,11 +6,11 @@
   "description": "Mini relay ISO 7588-1, 24 V, make contact 30 A",
   "group": "electrical/relays",
   "tagPrefix": "K",
-  "attributes": {
+  "properties": {
     "coilVoltage": "24",
     "contactRating": "30"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "P",
       "kind": "blade",
@@ -60,38 +60,40 @@
       "kind": "contactNO"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "coil",
-      "symbol": "dcad.iec/relay-coil",
-      "pins": [
+      "id": "coil",
+      "type": "dcad/coil",
+      "points": [
         {
-          "symbolPin": "A1",
+          "point": "A1",
           "port": "P",
           "pin": "86"
         },
         {
-          "symbolPin": "A2",
+          "point": "A2",
           "port": "P",
           "pin": "85"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/relay-coil"
     },
     {
-      "role": "contact",
-      "symbol": "dcad.iec/contact-no",
-      "pins": [
+      "id": "contact",
+      "type": "dcad/contact-no",
+      "points": [
         {
-          "symbolPin": "13",
+          "point": "13",
           "port": "P",
           "pin": "30"
         },
         {
-          "symbolPin": "14",
+          "point": "14",
           "port": "P",
           "pin": "87"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/contact-no"
     }
   ],
   "provenance": {

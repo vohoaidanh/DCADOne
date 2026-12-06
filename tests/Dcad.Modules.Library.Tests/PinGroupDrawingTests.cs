@@ -22,7 +22,7 @@ public sealed class PinGroupDrawingTests
 
         return Samples.Part("acme/ecu-12", "ECU-12", "ACME", ProductGroupId.Parse("controller"), pins: 0) with
         {
-            Ports =
+            ConnectionPoints =
             [
                 new PortDef
                 {
@@ -58,16 +58,16 @@ public sealed class PinGroupDrawingTests
 
         editor.MovePinTo(plain, "inputs");
 
-        var maps = editor.Session.State.Part.SymbolMaps.ToDictionary(m => m.Role);
-        Assert.Contains(plain, maps["inputs"].PinMap.Values);
-        Assert.Empty(maps["other"].PinMap);
+        var maps = editor.Session.State.Part.Functions.ToDictionary(m => m.Id);
+        Assert.Contains(plain, maps["inputs"].Points.Values);
+        Assert.Empty(maps["other"].Points);
         var inputs = editor.Session.State.Symbols[maps["inputs"].Symbol];
         Assert.True(BoxDrawing.IsBox(editor.Session.State, maps["inputs"]));
         Assert.Equal(4, inputs.Pins.Count);
         Assert.Equal(4, inputs.Graphics.OfType<TextPrimitive>().Count());
 
         editor.Undo(); // one step
-        Assert.Contains(plain, editor.Session.State.Part.SymbolMaps.Single(m => m.Role == "other").PinMap.Values);
+        Assert.Contains(plain, editor.Session.State.Part.Functions.Single(m => m.Id == "other").Points.Values);
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public sealed class PinGroupDrawingTests
     {
         var editor = Editor(Controller());
         editor.DrawPins(PinGrouping.ByIoGroup);
-        var maps = editor.Session.State.Part.SymbolMaps.ToDictionary(m => m.Role);
+        var maps = editor.Session.State.Part.Functions.ToDictionary(m => m.Id);
         var other = editor.Session.State.Symbols[maps["other"].Symbol];
         var logo = new TextPrimitive(new Point2(0, 20), "LOGO", 2.5);
         Assert.True(editor.Session.Apply(new ComponentEdit("logo", d => d.WithSymbol(other with { Graphics = [.. other.Graphics, logo] }))));
@@ -85,7 +85,7 @@ public sealed class PinGroupDrawingTests
 
         var after = editor.Session.State.Symbols[maps["other"].Symbol];
         Assert.Contains(logo, after.Graphics); // not drawn again: only the point and its stub went
-        Assert.DoesNotContain(new LocalPinRef("A", "10"), editor.Session.State.Part.SymbolMaps.Single(m => m.Role == "other").PinMap.Values);
+        Assert.DoesNotContain(new LocalPinRef("A", "10"), editor.Session.State.Part.Functions.Single(m => m.Id == "other").Points.Values);
     }
 
     [Fact]
@@ -93,8 +93,8 @@ public sealed class PinGroupDrawingTests
     {
         var editor = Editor(Controller());
         editor.DrawPins(PinGrouping.ByIoGroup);
-        var other = editor.Session.State.Part.SymbolMaps.Single(m => m.Role == "other");
-        Assert.True(editor.Session.Apply(new ComponentEdit("share", d => FunctionEdits.WithMap(d, other with { Role = "other-copy" }))));
+        var other = editor.Session.State.Part.Functions.Single(m => m.Id == "other");
+        Assert.True(editor.Session.Apply(new ComponentEdit("share", d => FunctionEdits.WithMap(d, other with { Id = "other-copy" }))));
         var plain = new LocalPinRef("A", "10");
         editor.SelectedGridItem = editor.Pins.Single(p => p.Ref == plain);
         Assert.Empty(editor.MoveTargets); // its drawing is drawn by two roles

@@ -5,7 +5,7 @@
   "mpn": "fuse-relay-box-small",
   "description": "Small fuse and relay box (fuses and relays are child devices)",
   "group": "electrical/distribution/fuse-relay-box",
-  "ports": [
+  "connectionPoints": [
     {
       "id": "BAT",
       "kind": "stud",

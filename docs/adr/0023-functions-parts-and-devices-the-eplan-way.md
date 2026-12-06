@@ -150,8 +150,9 @@ component types where they matter (`housing`, `terminal`, `seal`, `plug`, `wire`
   "freeProperties": [ …AttributeDef… ],                              // the part's own extra fields (was OwnAttributes)
   "connectionPoints": [ { "port": "P", "kind": "blade", "pins": [ { "id": "30", "name": "Common", "maxCurrentA": 40 }, … ] } ],
   "functions": [                                                     // EPLAN's function templates (was symbolMaps)
-    { "id": "coil", "type": "dcad/coil", "points": { "A1": "P.86", "A2": "P.85" } },
-    { "id": "contact", "type": "dcad/contact-co", "points": { "11": "P.30", "12": "P.87a", "14": "P.87" },
+    { "id": "coil", "type": "dcad/coil", "points": [ { "point": "A1", "port": "P", "pin": "86" }, … ],
+      "symbol": "dcad.iec/relay-coil" },
+    { "id": "contact", "type": "dcad/contact-co", "points": [ { "point": "11", "port": "P", "pin": "30" }, … ],
       "symbol": "dcad.iec/contact-changeover" } ],    // points: the type's point name → the part's pin
   "internalLinks": [ … ],                                            // part-level bridges beyond the function types' links
   "harness": { "housing": { … } | "terminal": { … } | "seal": { … } | "wire": { … } | "cable": { … } },

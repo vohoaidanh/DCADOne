@@ -33,7 +33,7 @@ public static class PartAttributes
             any ??= def;
         }
 
-        return any ?? part.OwnAttributes.FirstOrDefault(d => d.Key == key) ?? StandardAttributes.Find(key);
+        return any ?? part.FreeProperties.FirstOrDefault(d => d.Key == key) ?? StandardAttributes.Find(key);
     }
 
     /// <summary>
@@ -58,12 +58,12 @@ public static class PartAttributes
             Add(def.Key);
         }
 
-        foreach (var def in part.OwnAttributes)
+        foreach (var def in part.FreeProperties)
         {
             Add(def.Key);
         }
 
-        foreach (var key in part.Attributes.Keys.Order(StringComparer.Ordinal))
+        foreach (var key in part.Properties.Keys.Order(StringComparer.Ordinal))
         {
             Add(key);
         }
@@ -82,14 +82,14 @@ public static class PartAttributes
     public static string? Stored(Part part, string key)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return part.Attributes.TryGetValue(key, out var stored) && stored.Length > 0 ? stored : null;
+        return part.Properties.TryGetValue(key, out var stored) && stored.Length > 0 ? stored : null;
     }
 
     /// <summary>Every stored value of the part (a search looks in them).</summary>
     public static IEnumerable<string> StoredValues(Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return part.Attributes.Values;
+        return part.Properties.Values;
     }
 
     /// <summary>The part's value of <paramref name="key"/> as shown (<c>20 mA</c>) - in the unit <paramref name="settings"/>
@@ -97,7 +97,7 @@ public static class PartAttributes
     public static string ValueOf(Part part, IEnumerable<AttributeDef> library, string key, ProjectSettings? settings = null)
     {
         ArgumentNullException.ThrowIfNull(part);
-        if (!part.Attributes.TryGetValue(key, out var stored) || stored.Length == 0)
+        if (!part.Properties.TryGetValue(key, out var stored) || stored.Length == 0)
         {
             return string.Empty;
         }

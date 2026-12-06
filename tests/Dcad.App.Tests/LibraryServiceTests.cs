@@ -262,7 +262,7 @@ public sealed class LibraryServiceTests : IDisposable
         var part = Battery("acme/bat-1", "x");
 
         Assert.False(service.SavePart("user.me", part with { Mpn = string.Empty }).Succeeded);
-        var unknown = part with { SymbolMaps = [part.SymbolMaps[0] with { Symbol = SymbolRef.Parse("user.me/nothing") }] };
+        var unknown = part with { Functions = [part.Functions[0] with { Symbol = SymbolRef.Parse("user.me/nothing") }] };
         Assert.Equal(LibraryResult.Fail(Strings.LibrarySymbolMissing.Replace("{0}", "user.me/nothing", StringComparison.Ordinal)), service.SavePart("user.me", unknown));
     }
 
@@ -274,7 +274,7 @@ public sealed class LibraryServiceTests : IDisposable
         Assert.True(service.Catalog.TryGetSymbol(SymbolRef.Parse("dcad.iec/battery"), out var bundled));
         var symbol = bundled with { Id = SymbolRef.Parse("user.sym/sv-12"), SourceLibrary = null };
         var part = Battery("acme/sv-12", "x");
-        part = part with { SymbolMaps = [part.SymbolMaps[0] with { Symbol = symbol.Id }] };
+        part = part with { Functions = [part.Functions[0] with { Symbol = symbol.Id }] };
 
         using (service.DeferReload()) // as the editor saves: its symbols, then the part, one reload after
         {
@@ -295,7 +295,7 @@ public sealed class LibraryServiceTests : IDisposable
         var symbol = bundled with { Id = SymbolRef.Parse("user.me/battery"), SourceLibrary = null };
         Assert.True(service.SaveSymbol("user.me", symbol).Succeeded);
         var part = Battery("acme/bat-1", "x");
-        part = part with { SymbolMaps = [part.SymbolMaps[0] with { Symbol = symbol.Id }] };
+        part = part with { Functions = [part.Functions[0] with { Symbol = symbol.Id }] };
         Assert.True(service.SavePart("user.me", part).Succeeded);
 
         var refused = service.DeleteSymbol("user.me", symbol.Id);

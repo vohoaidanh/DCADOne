@@ -143,6 +143,12 @@ public sealed class LibraryStore : IPartCatalog
         }
 
         CheckSymbolFunctions(symbols.Values, functionTypes, issues);
+        foreach (var part in parts.Values)
+        {
+            issues.AddRange(Dcad.Core.Library.FunctionTypes.CheckPart(part, id => functionTypes.FirstOrDefault(t => t.Id == id))
+                .Select(e => new LibraryIssue(e.Code, e.Message, e.Subject)));
+        }
+
         var productGroups = LoadVocabulary(libraries, issues, l => [Path.Combine(l.Root, ProjectLayout.ProductGroupsFile)],
             ProductGroupsFile.Read, g => g.Id, "PRODUCT_GROUPS_INVALID");
         issues.AddRange(Dcad.Core.Library.ProductGroups.Validate(new InMemoryPartCatalog([], productGroups: productGroups))
@@ -556,7 +562,7 @@ public sealed class LibraryStore : IPartCatalog
             return null;
         }
 
-        var errors = PartValidator.Validate(part).Errors.Concat(SymbolValidator.CheckMaps(part, symbols.GetValueOrDefault)).ToList();
+        var errors = PartValidator.Validate(part).Errors.Concat(SymbolValidator.CheckFunctions(part, symbols.GetValueOrDefault)).ToList();
         if (errors.Count > 0)
         {
             issues.Add(new("PART_INVALID", string.Join(" ", errors.Select(e => e.Message)), file));

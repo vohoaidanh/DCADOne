@@ -100,7 +100,7 @@ public sealed class LibraryStoreTests
     {
         using var temp = new TempFolder();
         var lib = Library(temp, "lib", "com.example.lib");
-        var good = BundledFuse() with { SymbolMaps = [] }; // this library has no symbols; the test is about files
+        var good = BundledFuse() with { Functions = [] }; // this library has no symbols; the test is about files
         Write(lib, "parts/generic/fuse-ato-10a.json", PartFile.Write(good));
         Write(lib, "parts/generic/fuse-ato-10b.json", PartFile.Write(good));
         Write(lib, "parts/generic/broken.json", "{"u8.ToArray());
@@ -164,13 +164,13 @@ public sealed class LibraryStoreTests
         var user = Library(temp, "user", "user.lib");
         var bad = Library(temp, "bad", "bad.lib");
         Write(user, ProjectLayout.AttributeDefsFile, Encoding.UTF8.GetBytes(
-            "{\"formatVersion\":1,\"attributes\":[{\"key\":\"ratingA\",\"type\":\"number\",\"unit\":\"A\",\"categories\":[\"fuse\"],\"required\":false}," +
-            "{\"key\":\"mounting\",\"type\":\"choice\",\"choices\":[\"socket\",\"pcb\"],\"categories\":[\"relay\"]}]}"));
-        Write(bad, ProjectLayout.AttributeDefsFile, Encoding.UTF8.GetBytes("{\"formatVersion\":1,\"attributes\":[{\"key\":\"x\",\"type\":\"colour\"}]}"));
+            "{\"formatVersion\":1,\"properties\":[{\"key\":\"rating\",\"type\":\"number\",\"quantity\":\"current\",\"categories\":[\"electrical/protection\"],\"required\":false}," +
+            "{\"key\":\"mounting\",\"type\":\"choice\",\"choices\":[\"socket\",\"pcb\"],\"categories\":[\"electrical/relays\"]}]}"));
+        Write(bad, ProjectLayout.AttributeDefsFile, Encoding.UTF8.GetBytes("{\"formatVersion\":1,\"properties\":[{\"key\":\"x\",\"type\":\"colour\"}]}"));
 
         var store = LibraryStore.Load([user, bad, Repo.Library]);
 
-        Assert.False(store.AttributeDefs.Single(d => d.Key == "rating").Required); // the user library's, its old key and unit read as CR-19's
+        Assert.False(store.AttributeDefs.Single(d => d.Key == "rating").Required); // the user library's
         Assert.Equal(["socket", "pcb"], store.AttributeDefs.Single(d => d.Key == "mounting").Choices);
         Assert.Contains(store.Issues, i => i.Code == "ATTRIBUTE_DEFS_INVALID");
         Assert.Contains(store.AttributeDefs, d => d.Key == "coilVoltage");

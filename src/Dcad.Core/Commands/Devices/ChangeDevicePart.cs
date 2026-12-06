@@ -122,7 +122,7 @@ public sealed record ChangeDevicePart(
     /// <summary>A dynamic port of the new part has at least the pins mapped onto it; a part without one has no count.</summary>
     private int DynamicPins(Device device, Part part)
     {
-        if (!part.Ports.Any(p => p.IsDynamic))
+        if (!part.ConnectionPoints.Any(p => p.IsDynamic))
         {
             return 0;
         }
@@ -269,7 +269,7 @@ public sealed record ChangeDevicePart(
         var deviceId = device.Id;
         foreach (var (role, target) in Split)
         {
-            if (oldPart.SymbolMaps.FirstOrDefault(m => m.Role == role) is not { } map)
+            if (oldPart.Functions.FirstOrDefault(m => m.Id == role) is not { } map)
             {
                 return CommandResult.Failure("CHANGE_PART_ROLE_UNKNOWN", $"The part has no role '{role}'.", subject);
             }
@@ -279,7 +279,7 @@ public sealed record ChangeDevicePart(
                 return CommandResult.Failure("CHANGE_PART_SPLIT_INVALID", $"Role '{role}' must go to a new device of the old part.", subject);
             }
 
-            var pins = map.PinMap.Values.ToHashSet();
+            var pins = map.Points.Values.ToHashSet();
             if (device.HarnessConnectors.Values.Any(c => c.Cavities.Keys.Any(cavity => pins.Contains(new LocalPinRef(c.PortId, cavity)))))
             {
                 // Harness data is never moved or dropped silently: the user frees the pin in the harness first.

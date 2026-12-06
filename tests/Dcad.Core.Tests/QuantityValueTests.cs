@@ -81,8 +81,6 @@ public sealed class QuantityValueTests
         Assert.Equal(Quantities.All.Count, Quantities.All.Select(q => q.Id).Distinct().Count());
         Assert.All(Quantities.All, q => Assert.Contains(q.Units, u => u.Factor == 1 && u.Symbol == q.BaseUnit));
         Assert.Equal("A", Quantities.Current.BaseUnit);
-        Assert.True(Quantities.TryGetByUnit("Ω", out var ohms));
-        Assert.Same(Quantities.Resistance, ohms);
         Assert.False(Quantities.TryGet("colour", out _));
     }
 

@@ -5,10 +5,10 @@
   "mpn": "fuse-ato-10a",
   "description": "Blade fuse ATO 10 A",
   "group": "electrical/protection",
-  "attributes": {
+  "properties": {
     "rating": "10"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "P",
       "kind": "blade",
@@ -37,22 +37,23 @@
       "kind": "fuse"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "symbol",
-      "symbol": "dcad.iec/fuse",
-      "pins": [
+      "id": "symbol",
+      "type": "dcad/fuse",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "P",
           "pin": "1"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "P",
           "pin": "2"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/fuse"
     }
   ],
   "provenance": {

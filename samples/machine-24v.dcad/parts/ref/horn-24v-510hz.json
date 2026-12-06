@@ -6,10 +6,10 @@
   "description": "Electric horn 24 V, 510 Hz, 115 dB",
   "group": "electrical/loads/solenoid",
   "tagPrefix": "H",
-  "attributes": {
+  "properties": {
     "voltage": "24"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "P",
       "kind": "blade",
@@ -42,22 +42,23 @@
       "kind": "load"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "symbol",
-      "symbol": "dcad.iec/horn",
-      "pins": [
+      "id": "symbol",
+      "type": "dcad/horn",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "P",
           "pin": "1"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "P",
           "pin": "2"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/horn"
     }
   ],
   "provenance": {

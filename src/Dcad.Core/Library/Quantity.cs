@@ -109,13 +109,6 @@ public static class Quantities
         return quantity is not null;
     }
 
-    /// <summary>The quantity one of whose units is <paramref name="unit"/> (reading files that named a unit: <c>A</c> → current).</summary>
-    public static bool TryGetByUnit(string? unit, [NotNullWhen(true)] out Quantity? quantity)
-    {
-        quantity = All.FirstOrDefault(q => q.BaseUnit == unit || q.Units.Any(u => u.Symbol == unit));
-        return quantity is not null;
-    }
-
     private static Quantity Prefixed(string id, string unit, string en, string vi, params string[] aliases) => new()
     {
         Id = id,

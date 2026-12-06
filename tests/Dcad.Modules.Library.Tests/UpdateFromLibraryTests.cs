@@ -22,7 +22,7 @@ public sealed class UpdateFromLibraryTests
         Samples.Part(Lamp.Value, "lamp", "ACME", ProductGroupId.Lamp, 0, source: "acme") with
         {
             Revision = revision,
-            Ports = [new PortDef { Id = "P", Pins = [.. pins.Select(id => new PinDef { Id = id, Name = "pin " + id })] }],
+            ConnectionPoints = [new PortDef { Id = "P", Pins = [.. pins.Select(id => new PinDef { Id = id, Name = "pin " + id })] }],
         };
 
     /// <summary>The project holds acme/lamp r1 (pins 1, 2) for E1 and E2 with a wire E1.2 - E2.1; the library has r2 (pins 1, 3).</summary>

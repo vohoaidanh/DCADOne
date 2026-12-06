@@ -30,14 +30,15 @@ public sealed class LibrarySymbolSceneTests
         Manufacturer = "X",
         Mpn = "lamp",
         Group = ProductGroupId.Lamp,
-        Ports = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
-        SymbolMaps =
+        ConnectionPoints = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
+        Functions =
         [
-            new SymbolMap
+            new PartFunction
             {
-                Role = "body",
+                Id = "body",
+                Type = FunctionTypes.BlackBox,
                 Symbol = Lamp,
-                PinMap = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("A", PinOne)]),
+                Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("A", PinOne)]),
             },
         ],
     };

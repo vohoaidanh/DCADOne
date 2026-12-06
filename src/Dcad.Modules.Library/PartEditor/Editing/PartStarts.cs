@@ -131,14 +131,15 @@ public static class PartStarts
             var kind = input.Category == ProductGroupId.Fuse || input.Category == ProductGroupId.Relay ? PortKind.Blade : PortKind.Connector;
             return Base(input) with
             {
-                Ports = [new PortDef { Id = "P", Kind = kind, Pins = ValueList.From(symbol.Pins.Select(p => new PinDef { Id = p.Id })) }],
-                SymbolMaps =
+                ConnectionPoints = [new PortDef { Id = "P", Kind = kind, Pins = ValueList.From(symbol.Pins.Select(p => new PinDef { Id = p.Id })) }],
+                Functions =
                 [
-                    new SymbolMap
+                    new PartFunction
                     {
-                        Role = "symbol",
+                        Id = "symbol",
+                        Type = FunctionTypes.ForSymbol(symbol),
                         Symbol = symbol.Id,
-                        PinMap = ValueDictionary.Create(symbol.Pins.Select(p => new KeyValuePair<string, LocalPinRef>(p.Id, new LocalPinRef("P", p.Id)))),
+                        Points = ValueDictionary.Create(symbol.Pins.Select(p => new KeyValuePair<string, LocalPinRef>(p.Id, new LocalPinRef("P", p.Id)))),
                     },
                 ],
             };

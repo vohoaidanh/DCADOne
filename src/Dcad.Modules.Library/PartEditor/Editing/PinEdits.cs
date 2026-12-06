@@ -27,7 +27,7 @@ public static class PinEdits
     public static string NextId(Part part, string port, IEnumerable<string>? taken = null)
     {
         ArgumentNullException.ThrowIfNull(part);
-        var used = new HashSet<string>(part.Ports.FirstOrDefault(p => p.Id == port)?.Pins.Select(p => p.Id) ?? [], StringComparer.Ordinal);
+        var used = new HashSet<string>(part.ConnectionPoints.FirstOrDefault(p => p.Id == port)?.Pins.Select(p => p.Id) ?? [], StringComparer.Ordinal);
         used.UnionWith(taken ?? []);
         var next = used.Select(id => int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 0).DefaultIfEmpty(0).Max() + 1;
         while (used.Contains(next.ToString(CultureInfo.InvariantCulture)))
@@ -75,14 +75,14 @@ public static class PinEdits
         {
             var symbol = d.Symbols.TryGetValue(basis.Id, out var own) ? own : basis;
             var part = WithPort(d.Part, port);
-            if (part.SymbolMaps.FirstOrDefault(m => m.Role == role) is not { } map)
+            if (part.Functions.FirstOrDefault(m => m.Id == role) is not { } map)
             {
                 return d;
             }
 
             var pins = symbol.Pins.ToList();
             var graphics = symbol.Graphics.ToList();
-            var pinMap = map.PinMap;
+            var pinMap = map.Points;
             foreach (var (at, outward) in places)
             {
                 if (pins.Any(p => p.Position == at))
@@ -98,12 +98,12 @@ public static class PinEdits
                     graphics.Add(new LinePrimitive(at, at + new Point2(inward.X * StubLength, inward.Y * StubLength)) { Pin = id });
                 }
 
-                part = part with { Ports = [.. part.Ports.Select(p => p.Id == port ? p with { Pins = [.. p.Pins, new PinDef { Id = id }] } : p)] };
+                part = part with { ConnectionPoints = [.. part.ConnectionPoints.Select(p => p.Id == port ? p with { Pins = [.. p.Pins, new PinDef { Id = id }] } : p)] };
                 pinMap = pinMap.SetItem(id, new LocalPinRef(port, id));
             }
 
             var next = d.WithSymbol(symbol with { Pins = [.. pins], Graphics = [.. graphics] }).WithPart(part);
-            return FunctionEdits.WithMap(next, map with { PinMap = pinMap });
+            return FunctionEdits.WithMap(next, map with { Points = pinMap });
         });
 
         static string Describe(int count) => count == 1 ? LibraryStrings.StepAddPin : LibraryStrings.Format(LibraryStrings.StepAddPins, count);
@@ -120,9 +120,9 @@ public static class PinEdits
         return new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepPlacePartPin, partPin.Pin), d =>
         {
             var symbol = d.Symbols.TryGetValue(basis.Id, out var own) ? own : basis;
-            if (d.Part.SymbolMaps.FirstOrDefault(m => m.Role == role) is not { } map
-                || map.PinMap.Values.Contains(partPin) || symbol.Pins.Any(p => p.Position == at)
-                || !d.Part.Ports.Any(p => p.Id == partPin.Port && p.Pins.Any(x => x.Id == partPin.Pin)))
+            if (d.Part.Functions.FirstOrDefault(m => m.Id == role) is not { } map
+                || map.Points.Values.Contains(partPin) || symbol.Pins.Any(p => p.Position == at)
+                || !d.Part.ConnectionPoints.Any(p => p.Id == partPin.Port && p.Pins.Any(x => x.Id == partPin.Pin)))
             {
                 return d;
             }
@@ -139,7 +139,7 @@ public static class PinEdits
                 Pins = [.. symbol.Pins, new LibrarySymbolPin(id, at, outward)],
                 Graphics = [.. symbol.Graphics, new LinePrimitive(at, at + new Point2(inward.X * StubLength, inward.Y * StubLength)) { Pin = id }],
             };
-            return FunctionEdits.WithMap(d.WithSymbol(drawn), map with { PinMap = map.PinMap.SetItem(id, partPin) });
+            return FunctionEdits.WithMap(d.WithSymbol(drawn), map with { Points = map.Points.SetItem(id, partPin) });
         });
     }
 
@@ -148,20 +148,20 @@ public static class PinEdits
     public static IPartEdit MapPin(string role, string symbolPin, LocalPinRef? partPin) =>
         new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepMapPin, symbolPin, partPin?.Pin ?? "–"), d =>
         {
-            if (d.Part.SymbolMaps.FirstOrDefault(m => m.Role == role) is not { } map)
+            if (d.Part.Functions.FirstOrDefault(m => m.Id == role) is not { } map)
             {
                 return d;
             }
 
             var part = d.Part;
-            if (partPin is { } target && !part.Ports.Any(p => p.Id == target.Port && p.Pins.Any(x => x.Id == target.Pin)))
+            if (partPin is { } target && !part.ConnectionPoints.Any(p => p.Id == target.Port && p.Pins.Any(x => x.Id == target.Pin)))
             {
                 part = WithPort(part, target.Port);
-                part = part with { Ports = [.. part.Ports.Select(p => p.Id == target.Port ? p with { Pins = [.. p.Pins, new PinDef { Id = target.Pin }] } : p)] };
+                part = part with { ConnectionPoints = [.. part.ConnectionPoints.Select(p => p.Id == target.Port ? p with { Pins = [.. p.Pins, new PinDef { Id = target.Pin }] } : p)] };
             }
 
-            var pinMap = partPin is { } to ? map.PinMap.SetItem(symbolPin, to) : map.PinMap.Remove(symbolPin);
-            return FunctionEdits.WithMap(d.WithPart(part), map with { PinMap = pinMap });
+            var pinMap = partPin is { } to ? map.Points.SetItem(symbolPin, to) : map.Points.Remove(symbolPin);
+            return FunctionEdits.WithMap(d.WithPart(part), map with { Points = pinMap });
         });
 
     /// <summary>A pin's new designation (§5, CE-13): the part pin, the links and every map follow; an own drawing that
@@ -172,7 +172,7 @@ public static class PinEdits
         ArgumentNullException.ThrowIfNull(part);
         ArgumentNullException.ThrowIfNull(newId);
         var name = newId.Trim();
-        if (name.Length == 0 || name == pin.Pin || part.Ports.FirstOrDefault(p => p.Id == pin.Port) is not { } port
+        if (name.Length == 0 || name == pin.Pin || part.ConnectionPoints.FirstOrDefault(p => p.Id == pin.Port) is not { } port
             || port.Pins.Any(p => p.Id == name) || port.Pins.All(p => p.Id != pin.Pin))
         {
             return null;
@@ -184,10 +184,10 @@ public static class PinEdits
             LocalPinRef Follow(LocalPinRef p) => p == pin ? renamed : p;
             var symbols = d.Symbols;
             var renamedIn = new HashSet<SymbolRef>();
-            var maps = new List<SymbolMap>();
-            foreach (var map in d.Part.SymbolMaps)
+            var maps = new List<PartFunction>();
+            foreach (var map in d.Part.Functions)
             {
-                var pinMap = map.PinMap.UpdateAll(Follow);
+                var pinMap = map.Points.UpdateAll(Follow);
                 if (d.Symbols.TryGetValue(map.Symbol, out var own) && pinMap.TryGetValue(pin.Pin, out var drawn) && drawn == renamed
                     && own.Pins.All(p => p.Id != name))
                 {
@@ -203,14 +203,14 @@ public static class PinEdits
                     pinMap = pinMap.Remove(pin.Pin).SetItem(name, renamed);
                 }
 
-                maps.Add(map with { PinMap = pinMap });
+                maps.Add(map with { Points = pinMap });
             }
 
             var next = d.Part with
             {
-                Ports = [.. d.Part.Ports.Select(p => p.Id != pin.Port ? p : p with { Pins = [.. p.Pins.Select(x => x.Id == pin.Pin ? x with { Id = name } : x)] })],
+                ConnectionPoints = [.. d.Part.ConnectionPoints.Select(p => p.Id != pin.Port ? p : p with { Pins = [.. p.Pins.Select(x => x.Id == pin.Pin ? x with { Id = name } : x)] })],
                 InternalLinks = [.. d.Part.InternalLinks.Select(l => l with { A = Follow(l.A), B = Follow(l.B) })],
-                SymbolMaps = [.. maps],
+                Functions = [.. maps],
             };
             return (d with { Symbols = symbols }).WithPart(next);
         });
@@ -223,9 +223,9 @@ public static class PinEdits
         return new PartEdit(LibraryStrings.Format(LibraryStrings.StepAddPins, ids.Count), p =>
         {
             var part = WithPort(p, port);
-            var have = part.Ports.First(x => x.Id == port).Pins.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
+            var have = part.ConnectionPoints.First(x => x.Id == port).Pins.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
             var fresh = ids.Where(id => id.Length > 0 && have.Add(id)).Select(id => new PinDef { Id = id }).ToList();
-            return part with { Ports = [.. part.Ports.Select(x => x.Id == port ? x with { Pins = [.. x.Pins, .. fresh] } : x)] };
+            return part with { ConnectionPoints = [.. part.ConnectionPoints.Select(x => x.Id == port ? x with { Pins = [.. x.Pins, .. fresh] } : x)] };
         });
     }
 
@@ -236,9 +236,9 @@ public static class PinEdits
         var gone = pins.ToHashSet();
         return new PartEdit(LibraryStrings.Format(LibraryStrings.StepDeletePins, gone.Count), p => p with
         {
-            Ports = [.. p.Ports.Select(port => port with { Pins = [.. port.Pins.Where(x => !gone.Contains(new LocalPinRef(port.Id, x.Id)))] })],
+            ConnectionPoints = [.. p.ConnectionPoints.Select(port => port with { Pins = [.. port.Pins.Where(x => !gone.Contains(new LocalPinRef(port.Id, x.Id)))] })],
             InternalLinks = [.. p.InternalLinks.Where(l => !gone.Contains(l.A) && !gone.Contains(l.B))],
-            SymbolMaps = [.. p.SymbolMaps.Select(m => m with { PinMap = m.PinMap.RemoveWhere(kv => gone.Contains(kv.Value)) })],
+            Functions = [.. p.Functions.Select(m => m with { Points = m.Points.RemoveWhere(kv => gone.Contains(kv.Value)) })],
         });
     }
 
@@ -294,7 +294,7 @@ public static class PinEdits
         var edit = new PartEdit(LibraryStrings.Format(LibraryStrings.StepPastePins, pins.Count), p =>
         {
             var part = WithPort(p, port);
-            var list = part.Ports.First(x => x.Id == port).Pins.ToList();
+            var list = part.ConnectionPoints.First(x => x.Id == port).Pins.ToList();
             foreach (var (id, name, pinFunction, max, csa, io, channel) in pins)
             {
                 var at = list.FindIndex(x => x.Id == id);
@@ -316,7 +316,7 @@ public static class PinEdits
                 }
             }
 
-            return part with { Ports = [.. part.Ports.Select(x => x.Id == port ? x with { Pins = [.. list] } : x)] };
+            return part with { ConnectionPoints = [.. part.ConnectionPoints.Select(x => x.Id == port ? x with { Pins = [.. list] } : x)] };
         });
         return (edit, null);
 
@@ -369,7 +369,7 @@ public static class PinEdits
                 return d;
             }
 
-            var pins = d.Part.Ports.SelectMany(port => port.Pins.Where(x => x.Id.Contains(find, StringComparison.Ordinal)).Select(x => new LocalPinRef(port.Id, x.Id))).ToList();
+            var pins = d.Part.ConnectionPoints.SelectMany(port => port.Pins.Where(x => x.Id.Contains(find, StringComparison.Ordinal)).Select(x => new LocalPinRef(port.Id, x.Id))).ToList();
             foreach (var pin in pins)
             {
                 if (Rename(d.Part, pin, pin.Pin.Replace(find, replace, StringComparison.Ordinal)) is { } rename)
@@ -429,7 +429,7 @@ public static class PinEdits
 
     /// <summary>A part with a port of that id (a connector port when it has to be made).</summary>
     internal static Part WithPort(Part part, string port) =>
-        part.Ports.Any(p => p.Id == port) ? part : part with { Ports = [.. part.Ports, new PortDef { Id = port, Kind = PortKind.Connector }] };
+        part.ConnectionPoints.Any(p => p.Id == port) ? part : part with { ConnectionPoints = [.. part.ConnectionPoints, new PortDef { Id = port, Kind = PortKind.Connector }] };
 
     private static Point2 Inward(Direction outward) => outward switch
     {

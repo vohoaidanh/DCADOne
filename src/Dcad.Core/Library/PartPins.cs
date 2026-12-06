@@ -13,7 +13,7 @@ public static class PartPins
     public static IEnumerable<LocalPinRef> Enumerate(Part part, int dynamicPinCount)
     {
         ArgumentNullException.ThrowIfNull(part);
-        foreach (var port in part.Ports)
+        foreach (var port in part.ConnectionPoints)
         {
             if (port.IsDynamic)
             {
@@ -30,6 +30,20 @@ public static class PartPins
                 }
             }
         }
+    }
+
+    /// <summary>The pins the part declares (not those of a dynamic port), each with its definition, in port order.</summary>
+    public static IEnumerable<(LocalPinRef Pin, PinDef Definition)> Fixed(Part part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        return part.ConnectionPoints.Where(p => !p.IsDynamic).SelectMany(p => p.Pins.Select(pin => (new LocalPinRef(p.Id, pin.Id), pin)));
+    }
+
+    /// <summary>How many ports the part has (a pin is written <c>port.pin</c> when there are several).</summary>
+    public static int PortCount(Part part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        return part.ConnectionPoints.Count;
     }
 
     public static bool Contains(Part part, LocalPinRef pin, int dynamicPinCount)
@@ -68,7 +82,7 @@ public static class PartPins
             yield return link;
         }
 
-        var dynamicPorts = part.Ports.Where(p => p.IsDynamic).ToList();
+        var dynamicPorts = part.ConnectionPoints.Where(p => p.IsDynamic).ToList();
         switch (part.DynamicLinks)
         {
             case DynamicLinkRule.ShortWithinPort:

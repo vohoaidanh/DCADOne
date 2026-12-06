@@ -6,11 +6,11 @@
   "description": "Alternator 28 V 80 A for 24 V machines, D+ and W terminals",
   "group": "electrical/other",
   "tagPrefix": "G",
-  "attributes": {
+  "properties": {
     "ratedCurrent": "80",
     "voltage": "28"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "B",
       "kind": "stud",
@@ -41,27 +41,28 @@
       ]
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "symbol",
-      "symbol": "dcad.iec/alternator",
-      "pins": [
+      "id": "symbol",
+      "type": "dcad/alternator",
+      "points": [
         {
-          "symbolPin": "B+",
+          "point": "B+",
           "port": "B",
           "pin": "B+"
         },
         {
-          "symbolPin": "D+",
+          "point": "D+",
           "port": "X1",
           "pin": "D+"
         },
         {
-          "symbolPin": "W",
+          "point": "W",
           "port": "X1",
           "pin": "W"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/alternator"
     }
   ],
   "provenance": {

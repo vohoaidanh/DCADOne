@@ -19,7 +19,7 @@ public sealed class BusRulesTests
         Manufacturer = "Test",
         Mpn = "single-can",
         Group = ProductGroupId.Controller,
-        Ports = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "1", Io = new IoChannel { Kind = IoKind.Can, ChannelName = "CAN" } }] }],
+        ConnectionPoints = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "1", Io = new IoChannel { Kind = IoKind.Can, ChannelName = "CAN" } }] }],
     };
 
     [Fact]

@@ -104,7 +104,7 @@ public sealed class PinSection : PartEditorSection
             IReadOnlyList<FieldChoice> pins =
             [
                 new(NotDrawn, LibraryStrings.NotDrawn),
-                .. _session.Draft.Ports.SelectMany(port => port.Pins.Select(x => new FieldChoice($"{port.Id}.{x.Id}", $"{port.Id}.{x.Id}  {x.Name}".TrimEnd()))),
+                .. _session.Draft.ConnectionPoints.SelectMany(port => port.Pins.Select(x => new FieldChoice($"{port.Id}.{x.Id}", $"{port.Id}.{x.Id}  {x.Name}".TrimEnd()))),
             ];
             var drawnAs = new EditorField("drawnAs", LibraryStrings.FieldDrawnAs, FieldKind.Choice, _ => _pin is { } p ? $"{p.Port}.{p.Pin}" : NotDrawn,
                 v => PinEdits.MapPin(mapRole, symbolPin, v == NotDrawn ? null : ParseRef(v)), e => _session.Apply(e), pins);
@@ -162,5 +162,5 @@ public sealed class PinSection : PartEditorSection
         _pin is { } pin ? PinCells.Edit(_session.Draft, pin, cell, value) : null;
 
     private PinDef? PinOf(Part part) =>
-        _pin is { } pin ? part.Ports.FirstOrDefault(p => p.Id == pin.Port)?.Pins.FirstOrDefault(x => x.Id == pin.Pin) : null;
+        _pin is { } pin ? part.ConnectionPoints.FirstOrDefault(p => p.Id == pin.Port)?.Pins.FirstOrDefault(x => x.Id == pin.Pin) : null;
 }

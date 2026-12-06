@@ -287,15 +287,15 @@ public sealed class DrawingToolsTests
             var withPin = FunctionEdits.ChangeSymbol("pin", symbol, s => s with { Pins = [new LibrarySymbolPin("1", new Point2(-10, 0), Direction.Left)] }).Apply(d);
             return FunctionEdits.AutoMap("symbol", withPin.Symbols[symbol.Id]).Apply(withPin);
         }));
-        Assert.Single(editor.Session.Draft.SymbolMaps[0].PinMap);
+        Assert.Single(editor.Session.Draft.Functions[0].Points);
 
         editor.CanvasClicked(new Point2(-10, 0), 0.5);
         Assert.Equal(new LocalPinRef("P", "1"), editor.Selection.Pin);
         editor.KeyPressed("Delete", None);
 
         Assert.Empty(Drawing(editor).Pins);
-        Assert.Empty(editor.Session.Draft.SymbolMaps[0].PinMap);
-        Assert.Equal(2, editor.Session.Draft.Ports[0].Pins.Count);
+        Assert.Empty(editor.Session.Draft.Functions[0].Points);
+        Assert.Equal(2, editor.Session.Draft.ConnectionPoints[0].Pins.Count);
     }
 
     [Fact]

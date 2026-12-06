@@ -22,6 +22,6 @@ public static class PartKinds
     public static bool HasDynamicPins(Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return part.Ports.Any(p => p.IsDynamic);
+        return part.ConnectionPoints.Any(p => p.IsDynamic);
     }
 }

@@ -8,7 +8,7 @@ namespace Dcad.Core.Library;
 
 /// <summary>
 /// A drawing shared by many parts (ADR 0018): it knows nothing about them. A part says which of its pins each
-/// symbol pin is through a <see cref="SymbolMap"/>.
+/// symbol pin is through a <see cref="PartFunction"/>.
 /// </summary>
 public sealed record LibrarySymbol
 {

@@ -19,9 +19,9 @@ public sealed class QuantityFilesTests
         Manufacturer = "ACME",
         Mpn = "SV-12",
         Group = ProductGroupId.Parse("actuator"),
-        Ports = [new PortDef { Id = "X1", Kind = PortKind.Connector, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
-        Attributes = ValueDictionary.Create([new KeyValuePair<string, string>("coilResistance", "7.2"), new KeyValuePair<string, string>("ip", "IP67")]),
-        OwnAttributes =
+        ConnectionPoints = [new PortDef { Id = "X1", Kind = PortKind.Connector, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
+        Properties = ValueDictionary.Create([new KeyValuePair<string, string>("coilResistance", "7.2"), new KeyValuePair<string, string>("ip", "IP67")]),
+        FreeProperties =
         [
             new AttributeDef("coilResistance", AttributeKind.Number)
             {
@@ -36,26 +36,8 @@ public sealed class QuantityFilesTests
     {
         var bytes = PartFile.Write(Valve);
 
-        Assert.Contains("\"ownAttributes\"", Encoding.UTF8.GetString(bytes), StringComparison.Ordinal);
+        Assert.Contains("\"freeProperties\"", Encoding.UTF8.GetString(bytes), StringComparison.Ordinal);
         Assert.Equal(Valve, PartFile.Read(bytes, "parts/acme/sv-12.json"));
-    }
-
-    [Fact]
-    public void APartWrittenBeforeCr19_IsReadWithTheNewKeys_AndItsTemplatesQuantity()
-    {
-        const string old = """
-            {"formatVersion":1,"id":"generic/fuse-x","manufacturer":"Generic","mpn":"FUSE-X","group":"electrical/protection",
-             "attributes":{"ratingA":"20"},
-             "ports":[{"id":"P","kind":"blade","pins":[{"id":"1"},{"id":"2"}]}],
-             "template":{"valueAttribute":"ratingA","unit":"A","presets":["10","20"]},"completeness":"complete","revision":1}
-            """;
-
-        var part = PartFile.Read(Encoding.UTF8.GetBytes(old), "parts/generic/fuse-x.json");
-
-        Assert.Equal("20", part.Attributes["rating"]);
-        Assert.False(part.Attributes.ContainsKey("ratingA"));
-        Assert.Equal(("rating", "current"), (part.Template!.ValueAttribute, part.Template.Quantity));
-        Assert.Equal("20 A", PartTemplates.DisplayValue(PartTemplates.Derive(part, "20")));
     }
 
     [Fact]
@@ -67,6 +49,6 @@ public sealed class QuantityFilesTests
         Assert.Equal("Điện trở cuộn", PartAttributes.NameOf(Valve, library, "coilResistance", "vi"));
         Assert.Equal("Protection", PartAttributes.NameOf(Valve, library, "ip", "en"));
         Assert.Equal(["coilResistance", "ip"], PartAttributes.Keys(Valve, library));
-        Assert.Equal("IP67", PartAttributes.ValueOf(Valve with { OwnAttributes = [] }, [], "ip"));
+        Assert.Equal("IP67", PartAttributes.ValueOf(Valve with { FreeProperties = [] }, [], "ip"));
     }
 }

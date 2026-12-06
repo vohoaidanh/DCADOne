@@ -6,10 +6,10 @@
   "description": "Maxi blade fuse ISO 8820-3, 60 A, 32 V",
   "group": "electrical/protection",
   "tagPrefix": "F",
-  "attributes": {
+  "properties": {
     "rating": "60"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "P",
       "kind": "blade",
@@ -38,22 +38,23 @@
       "kind": "fuse"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "symbol",
-      "symbol": "dcad.iec/fuse",
-      "pins": [
+      "id": "symbol",
+      "type": "dcad/fuse",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "P",
           "pin": "1"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "P",
           "pin": "2"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/fuse"
     }
   ],
   "provenance": {

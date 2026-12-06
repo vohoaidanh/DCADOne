@@ -132,9 +132,9 @@ public sealed class BoundSymbolTests
         var point = TestParts.Lamp with
         {
             Id = PartId.Parse("test/io-point-out"),
-            Ports = [new PortDef { Id = "P", Pins = [new PinDef { Id = "Q", Io = new IoChannel { Kind = IoKind.HighSideOut } }] }],
+            ConnectionPoints = [new PortDef { Id = "P", Pins = [new PinDef { Id = "Q", Io = new IoChannel { Kind = IoKind.HighSideOut } }] }],
             InternalLinks = [],
-            SymbolMaps = [new SymbolMap { Role = "symbol", Symbol = Output.Id, PinMap = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("Q", new("P", "Q"))]) }],
+            Functions = [new PartFunction { Id = "symbol", Type = FunctionTypes.BlackBox, Symbol = Output.Id, Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("Q", new("P", "Q"))]) }],
         };
         var catalog = new InMemoryPartCatalog([.. Catalog.Parts, point], Catalog.Symbols);
         var context = new CommandContext(catalog);

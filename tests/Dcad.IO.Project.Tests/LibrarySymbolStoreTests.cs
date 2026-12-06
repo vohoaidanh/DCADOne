@@ -16,7 +16,7 @@ public sealed class LibrarySymbolStoreTests
     private const string Coil = """{"formatVersion":1,"id":"my.ns/coil","pins":[{"id":"A1","position":{"x":0,"y":0},"outward":"left"}],"revision":1}""";
 
     private static string PartJson(string symbol) =>
-        """{"formatVersion":1,"id":"x/relay","manufacturer":"X","mpn":"relay","group":"electrical/relays","completeness":"complete","revision":1,"ports":[{"id":"P","kind":"blade","pins":[{"id":"1"}]}],"symbolMaps":[{"role":"coil","symbol":"SYMBOL","pins":[{"symbolPin":"A1","port":"P","pin":"1"}]}]}""".Replace("SYMBOL", symbol, StringComparison.Ordinal);
+        """{"formatVersion":1,"id":"x/relay","manufacturer":"X","mpn":"relay","group":"electrical/relays","completeness":"complete","revision":1,"connectionPoints":[{"id":"P","kind":"blade","pins":[{"id":"1"}]}],"functions":[{"id":"coil","type":"dcad/black-box","points":[{"point":"A1","port":"P","pin":"1"}],"symbol":"SYMBOL"}]}""".Replace("SYMBOL", symbol, StringComparison.Ordinal);
 
     private static void Write(string root, string relative, string text)
     {

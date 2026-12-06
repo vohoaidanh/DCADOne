@@ -51,7 +51,19 @@ public sealed class LibraryTests
         Assert.True(PartPins.Contains(TestParts.Relay, new("P", "87a"), 0));
         Assert.Equal(PinFunction.Ground, PartPins.FindPinDef(TestParts.Lamp, new("X1", "2"))!.Function);
         Assert.Equal(3, PartPins.EffectiveInternalLinks(TestParts.Relay, 0).Count());
-        Assert.Equal(["coil", "contact"], TestParts.Relay.SymbolMaps.Select(m => m.Role));
+        Assert.Equal(["coil", "contact"], TestParts.Relay.Functions.Select(m => m.Id));
+    }
+
+    [Fact]
+    public void PartPins_Fixed_ListsEveryDeclaredPinWithItsDefinition_AndPortCountCountsPorts()
+    {
+        var ecu = TestParts.Ecu;
+        var splice = BuiltInParts.All.Single(p => p.Id == BuiltInParts.Splice);
+
+        Assert.Equal(PartPins.Enumerate(ecu, 0), PartPins.Fixed(ecu).Select(p => p.Pin));
+        Assert.All(PartPins.Fixed(ecu), p => Assert.Same(PartPins.FindPinDef(ecu, p.Pin), p.Definition));
+        Assert.Empty(PartPins.Fixed(splice));
+        Assert.Equal(ecu.ConnectionPoints.Count, PartPins.PortCount(ecu));
     }
 
     [Fact]
@@ -89,9 +101,9 @@ public sealed class LibraryTests
 
     public static TheoryData<string, Part, Completeness> CompletenessCases => new()
     {
-        { "device without ports", Device() with { Ports = [] }, Completeness.Stub },
-        { "port without pins", Device() with { Ports = [new PortDef { Id = "X1" }] }, Completeness.Stub },
-        { "connector without mating part", TestParts.Ecu with { Ports = [TestParts.Ecu.Ports[0] with { MatingPartIds = [] }] }, Completeness.Partial },
+        { "device without ports", Device() with { ConnectionPoints = [] }, Completeness.Stub },
+        { "port without pins", Device() with { ConnectionPoints = [new PortDef { Id = "X1" }] }, Completeness.Stub },
+        { "connector without mating part", TestParts.Ecu with { ConnectionPoints = [TestParts.Ecu.ConnectionPoints[0] with { MatingPartIds = [] }] }, Completeness.Partial },
         { "complete device", TestParts.Lamp, Completeness.Complete },
         { "verified device", TestParts.Lamp with { Completeness = Completeness.Verified }, Completeness.Verified },
         { "housing without cavities", TestParts.Housing2 with { Housing = null }, Completeness.Stub },
@@ -122,16 +134,16 @@ public sealed class LibraryTests
         { "empty mpn", TestParts.Lamp with { Mpn = " " }, "PART_MPN_EMPTY" },
         { "empty id", TestParts.Lamp with { Id = default }, "PART_ID_EMPTY" },
         { "empty category", TestParts.Lamp with { Group = default }, "PART_GROUP_EMPTY" },
-        { "duplicate port", TestParts.Lamp with { Ports = [TestParts.Lamp.Ports[0], TestParts.Lamp.Ports[0]] }, "PART_PORT_DUPLICATE" },
-        { "empty port id", TestParts.Lamp with { Ports = [TestParts.Lamp.Ports[0] with { Id = "" }] }, "PART_PORT_ID_EMPTY" },
-        { "pins on dynamic port", TestParts.Lamp with { Ports = [TestParts.Lamp.Ports[0] with { IsDynamic = true }] }, "PART_PIN_ON_DYNAMIC_PORT" },
-        { "duplicate pin", TestParts.Lamp with { Ports = [TestParts.Lamp.Ports[0] with { Pins = [new PinDef { Id = "1" }, new PinDef { Id = "1" }] }] }, "PART_PIN_DUPLICATE" },
-        { "empty pin id", TestParts.Lamp with { Ports = [TestParts.Lamp.Ports[0] with { Pins = [new PinDef { Id = "" }] }] }, "PART_PIN_ID_EMPTY" },
-        { "io alt duplicates main", TestParts.Lamp with { Ports = [TestParts.Lamp.Ports[0] with { Pins = [new PinDef { Id = "1", Io = new IoChannel { Kind = IoKind.DigitalIn, AltKinds = [IoKind.DigitalIn] } }] }] }, "PART_IO_ALT_KIND_DUPLICATE" },
+        { "duplicate port", TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0], TestParts.Lamp.ConnectionPoints[0]] }, "PART_PORT_DUPLICATE" },
+        { "empty port id", TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Id = "" }] }, "PART_PORT_ID_EMPTY" },
+        { "pins on dynamic port", TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { IsDynamic = true }] }, "PART_PIN_ON_DYNAMIC_PORT" },
+        { "duplicate pin", TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Pins = [new PinDef { Id = "1" }, new PinDef { Id = "1" }] }] }, "PART_PIN_DUPLICATE" },
+        { "empty pin id", TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Pins = [new PinDef { Id = "" }] }] }, "PART_PIN_ID_EMPTY" },
+        { "io alt duplicates main", TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Pins = [new PinDef { Id = "1", Io = new IoChannel { Kind = IoKind.DigitalIn, AltKinds = [IoKind.DigitalIn] } }] }] }, "PART_IO_ALT_KIND_DUPLICATE" },
         { "link to unknown pin", TestParts.Relay with { InternalLinks = [new InternalLink(new("P", "30"), new("P", "99"), InternalLinkKind.Short)] }, "PART_LINK_PIN_MISSING" },
         { "self link", TestParts.Relay with { InternalLinks = [new InternalLink(new("P", "30"), new("P", "30"), InternalLinkKind.Short)] }, "PART_LINK_SELF" },
-        { "duplicate role", TestParts.Relay with { SymbolMaps = [TestParts.Relay.SymbolMaps[0], TestParts.Relay.SymbolMaps[0]] }, "PART_SYMBOL_DUPLICATE" },
-        { "map names an unknown pin", TestParts.Relay with { SymbolMaps = [TestParts.Map("coil", TestParts.RelayCoil, "85", "99")] }, "PART_SYMBOL_PIN_MISSING" },
+        { "duplicate role", TestParts.Relay with { Functions = [TestParts.Relay.Functions[0], TestParts.Relay.Functions[0]] }, "PART_FUNCTION_DUPLICATE" },
+        { "map names an unknown pin", TestParts.Relay with { Functions = [TestParts.Map("coil", TestParts.RelayCoil, "85", "99")] }, "PART_FUNCTION_PIN_MISSING" },
     };
 
     [Theory]

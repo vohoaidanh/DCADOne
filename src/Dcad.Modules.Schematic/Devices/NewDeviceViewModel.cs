@@ -201,7 +201,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     {
         WantsPart = false;
         var needed = NeedsPinCount;
-        NeedsPinCount = value?.Ports.Any(p => p.IsDynamic) == true;
+        NeedsPinCount = value is not null && PartKinds.HasDynamicPins(value);
 
         // A pin count the user typed stays while the new part takes one too, like a typed tag.
         if (!(needed && NeedsPinCount && _pinCountEditedByUser))

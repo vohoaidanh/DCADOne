@@ -6,10 +6,10 @@
   "description": "Battery main disconnect switch, 300 A continuous, 12/24 V",
   "group": "electrical/switches",
   "tagPrefix": "S",
-  "attributes": {
+  "properties": {
     "contactRating": "300"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "P",
       "kind": "stud",
@@ -40,22 +40,23 @@
       "kind": "contactNO"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "symbol",
-      "symbol": "dcad.iec/switch-toggle",
-      "pins": [
+      "id": "symbol",
+      "type": "dcad/switch-toggle",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "P",
           "pin": "1"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "P",
           "pin": "2"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/switch-toggle"
     }
   ],
   "provenance": {

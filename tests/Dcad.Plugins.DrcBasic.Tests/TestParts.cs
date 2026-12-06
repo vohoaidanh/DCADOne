@@ -16,7 +16,7 @@ internal static class TestParts
         Manufacturer = "Test",
         Mpn = "relay",
         Group = ProductGroupId.Relay,
-        Ports = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [Pin("30"), Pin("85"), Pin("86"), Pin("87")] }],
+        ConnectionPoints = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [Pin("30"), Pin("85"), Pin("86"), Pin("87")] }],
         InternalLinks =
         [
             new InternalLink(new("P", "85"), new("P", "86"), InternalLinkKind.Coil),
@@ -30,7 +30,7 @@ internal static class TestParts
         Manufacturer = "Test",
         Mpn = "lamp",
         Group = ProductGroupId.Lamp,
-        Ports =
+        ConnectionPoints =
         [
             new PortDef
             {
@@ -47,7 +47,7 @@ internal static class TestParts
         Manufacturer = "Test",
         Mpn = "fuse",
         Group = ProductGroupId.Fuse,
-        Ports = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1", MaxCurrentA = 10 }, new PinDef { Id = "2", MaxCurrentA = 10 }] }],
+        ConnectionPoints = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1", MaxCurrentA = 10 }, new PinDef { Id = "2", MaxCurrentA = 10 }] }],
         InternalLinks = [new InternalLink(new("P", "1"), new("P", "2"), InternalLinkKind.Fuse)],
     };
 
@@ -57,7 +57,7 @@ internal static class TestParts
         Manufacturer = "Test",
         Mpn = "ecu",
         Group = ProductGroupId.Controller,
-        Ports =
+        ConnectionPoints =
         [
             new PortDef
             {
@@ -90,7 +90,7 @@ internal static class TestParts
         Manufacturer = "Test",
         Mpn = "battery",
         Group = ProductGroupId.Battery,
-        Ports = [new PortDef { Id = "POS", Pins = [new PinDef { Id = "1", Function = PinFunction.Power, Direction = PinDirection.Out }] }],
+        ConnectionPoints = [new PortDef { Id = "POS", Pins = [new PinDef { Id = "1", Function = PinFunction.Power, Direction = PinDirection.Out }] }],
     };
 
     public static InMemoryPartCatalog Catalog { get; } = new([Relay, Lamp, Fuse, Ecu, Battery]);

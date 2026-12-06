@@ -19,7 +19,7 @@ internal static class TestDrawings
     public static (Part Part, LibrarySymbol[] Symbols) WithRoles(Part part, params (string Role, Primitive[] Graphics)[] roles)
     {
         var symbols = roles.Select(r => new LibrarySymbol { Id = SymbolRef.Parse($"test/{part.Id.Value.Replace('/', '.')}.{r.Role}"), Graphics = [.. r.Graphics] }).ToArray();
-        var maps = roles.Select((r, i) => new SymbolMap { Role = r.Role, Symbol = symbols[i].Id });
-        return (part with { SymbolMaps = [.. maps] }, symbols);
+        var maps = roles.Select((r, i) => new PartFunction { Id = r.Role, Type = FunctionTypes.BlackBox, Symbol = symbols[i].Id });
+        return (part with { Functions = [.. maps] }, symbols);
     }
 }

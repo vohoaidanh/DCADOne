@@ -6,10 +6,10 @@
   "description": "Mobile machine controller, 50 pins (32 + 18): 8 HS/PWM, 4 PWM, 4 LS, 2 HB, 6 AI, 2 FI, 16 DI, 2 CAN, LIN, 12/24 V",
   "group": "electrical/control/controller",
   "tagPrefix": "A",
-  "attributes": {
+  "properties": {
     "voltage": "12/24"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "X1",
       "kind": "connector",

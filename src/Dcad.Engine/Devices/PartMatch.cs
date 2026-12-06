@@ -61,10 +61,10 @@ public static class PartMatch
         // Placed roles choose first, so a free old role never takes the room a drawn one needs.
         foreach (var old in oldPieces.Where(p => p.Role is not null).OrderBy(p => p.IsFree))
         {
-            var oldMap = oldPart.SymbolMaps.First(m => m.Role == old.Role);
+            var oldMap = oldPart.Functions.First(m => m.Id == old.Role);
             var choice = forced is not null && forced.TryGetValue(old.Role!, out var wanted)
                 ? newRoles.FirstOrDefault(n => n.Role == wanted && !taken.Contains(n.Role!))
-                : ChooseRole(old, oldMap.Symbol, newRoles.Where(n => !taken.Contains(n.Role!)), n => newPart.SymbolMaps.First(m => m.Role == n.Role).Symbol);
+                : ChooseRole(old, oldMap.Symbol, newRoles.Where(n => !taken.Contains(n.Role!)), n => newPart.Functions.First(m => m.Id == n.Role).Symbol);
             if (choice is null)
             {
                 if (!old.IsFree && deleted?.Contains(old.Role!) != true)
@@ -77,7 +77,7 @@ public static class PartMatch
 
             taken.Add(choice.Role!);
             roleMap[old.Role!] = choice.Role!;
-            var pairs = PairRolePins(old, oldMap, oldLinks, choice, newPart.SymbolMaps.First(m => m.Role == choice.Role), newLinks);
+            var pairs = PairRolePins(old, oldMap, oldLinks, choice, newPart.Functions.First(m => m.Id == choice.Role), newLinks);
             foreach (var (from, to) in pairs.Where(p => !pinMap.ContainsKey(p.Item1) && !pinMap.ContainsValue(p.Item2)))
             {
                 pinMap[from] = to;
@@ -134,7 +134,7 @@ public static class PartMatch
             || !document.Devices.TryGetValue(symbol.DeviceId, out var oldDevice) || !document.Devices.TryGetValue(target, out var targetDevice)
             || !DeviceParts.TryMain(document, catalog, oldDevice, out var oldPart)
             || !DeviceParts.TryMain(document, catalog, targetDevice, out var targetPart)
-            || oldPart.SymbolMaps.FirstOrDefault(m => m.Role == role) is not { } oldMap)
+            || oldPart.Functions.FirstOrDefault(m => m.Id == role) is not { } oldMap)
         {
             return null;
         }
@@ -146,7 +146,7 @@ public static class PartMatch
             return null;
         }
 
-        var choice = ChooseRole(old, oldMap.Symbol, free, p => targetPart.SymbolMaps.First(m => m.Role == p.Role).Symbol);
+        var choice = ChooseRole(old, oldMap.Symbol, free, p => targetPart.Functions.First(m => m.Id == p.Role).Symbol);
         if (choice is null)
         {
             return null;
@@ -157,7 +157,7 @@ public static class PartMatch
             oldMap,
             DevicePins.Links(oldDevice, oldPart).ToList(),
             choice,
-            targetPart.SymbolMaps.First(m => m.Role == choice.Role),
+            targetPart.Functions.First(m => m.Id == choice.Role),
             DevicePins.Links(targetDevice, targetPart).ToList());
         return (choice.Role!, ValueDictionary.Create(pairs.DistinctBy(p => p.Item1).Select(p => new KeyValuePair<LocalPinRef, LocalPinRef>(p.Item1, p.Item2))));
     }
@@ -261,13 +261,13 @@ public static class PartMatch
     /// <summary>How two paired roles' pins pair: through the symbol pins when both draw the same symbol, else by function.</summary>
     private static IEnumerable<(LocalPinRef, LocalPinRef)> PairRolePins(
         DeviceFunction old,
-        SymbolMap oldMap,
+        PartFunction oldMap,
         List<InternalLink> oldLinks,
         DeviceFunction @new,
-        SymbolMap newMap,
+        PartFunction newMap,
         List<InternalLink> newLinks) =>
         newMap.Symbol == oldMap.Symbol
-            ? oldMap.PinMap.Where(e => newMap.PinMap.ContainsKey(e.Key)).Select(e => (e.Value, newMap.PinMap[e.Key]))
+            ? oldMap.Points.Where(e => newMap.Points.ContainsKey(e.Key)).Select(e => (e.Value, newMap.Points[e.Key]))
             : ByFunction(old, oldLinks, @new, newLinks);
 
     /// <summary>Pairs two roles' pins by what each pin does: a contact's common, NO and NC ends; otherwise by drawing order.</summary>

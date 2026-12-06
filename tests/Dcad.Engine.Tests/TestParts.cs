@@ -35,7 +35,7 @@ internal static class TestParts
         Manufacturer = "Test",
         Mpn = "relay",
         Group = ProductGroupId.Relay,
-        Ports =
+        ConnectionPoints =
         [
             new PortDef
             {
@@ -50,7 +50,7 @@ internal static class TestParts
             new InternalLink(new("P", "30"), new("P", "87"), InternalLinkKind.ContactNO),
             new InternalLink(new("P", "30"), new("P", "87a"), InternalLinkKind.ContactNC),
         ],
-        SymbolMaps =
+        Functions =
         [
             Map("coil", RelayCoil, "85", "86"),
             Map("contact", RelayContact, "30", "87", "87a"),
@@ -63,7 +63,7 @@ internal static class TestParts
         Manufacturer = "Test",
         Mpn = "lamp",
         Group = ProductGroupId.Lamp,
-        Ports =
+        ConnectionPoints =
         [
             new PortDef
             {
@@ -80,7 +80,7 @@ internal static class TestParts
         Manufacturer = "Test",
         Mpn = "fuse",
         Group = ProductGroupId.Fuse,
-        Ports =
+        ConnectionPoints =
         [
             new PortDef
             {
@@ -98,7 +98,7 @@ internal static class TestParts
         Manufacturer = "Test",
         Mpn = "ecu",
         Group = ProductGroupId.Controller,
-        Ports =
+        ConnectionPoints =
         [
             new PortDef
             {
@@ -118,11 +118,12 @@ internal static class TestParts
 
     public static InMemoryPartCatalog Catalog { get; } = new([Relay, Lamp, Fuse, Ecu], [RelayCoil, RelayContact]);
 
-    private static SymbolMap Map(string role, LibrarySymbol symbol, params string[] pins) => new()
+    private static PartFunction Map(string role, LibrarySymbol symbol, params string[] pins) => new()
     {
-        Role = role,
+        Id = role,
+        Type = FunctionTypes.BlackBox,
         Symbol = symbol.Id,
-        PinMap = ValueDictionary.Create(pins.Select(p => new KeyValuePair<string, LocalPinRef>(p, new("P", p)))),
+        Points = ValueDictionary.Create(pins.Select(p => new KeyValuePair<string, LocalPinRef>(p, new("P", p)))),
     };
 
     private static PinDef Pin(string id) => new() { Id = id };

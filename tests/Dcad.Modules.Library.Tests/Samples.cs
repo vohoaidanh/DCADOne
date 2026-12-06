@@ -21,7 +21,7 @@ internal static class Samples
             Group = category,
             Completeness = completeness,
             SourceLibrary = source,
-            Ports = [new PortDef { Id = "P", Pins = [.. Enumerable.Range(1, pins).Select(i => new PinDef { Id = i.ToString(CultureInfo.InvariantCulture) })] }],
+            ConnectionPoints = [new PortDef { Id = "P", Pins = [.. Enumerable.Range(1, pins).Select(i => new PinDef { Id = i.ToString(CultureInfo.InvariantCulture) })] }],
         };
 
     public static FakeLibraryService Service()

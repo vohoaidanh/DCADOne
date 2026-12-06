@@ -36,7 +36,7 @@ public sealed class PartMatchTests
     private static readonly Part EcuMoved = TestParts.Ecu with
     {
         Id = PartId.Parse("test/ecu-2"),
-        Ports =
+        ConnectionPoints =
         [
             new PortDef
             {
@@ -57,22 +57,23 @@ public sealed class PartMatchTests
 
     private static readonly CommandContext Parts = new(Catalog);
 
-    private static Part Relay(string id, string[] pins, InternalLink[] links, SymbolMap[] maps) => TestParts.Relay with
+    private static Part Relay(string id, string[] pins, InternalLink[] links, PartFunction[] maps) => TestParts.Relay with
     {
         Id = PartId.Parse(id),
         Mpn = id,
-        Ports = [new PortDef { Id = "P", Pins = [.. pins.Select(p => new PinDef { Id = p })] }],
+        ConnectionPoints = [new PortDef { Id = "P", Pins = [.. pins.Select(p => new PinDef { Id = p })] }],
         InternalLinks = [.. links],
-        SymbolMaps = [.. maps],
+        Functions = [.. maps],
     };
 
     private static InternalLink Link(string a, string b, InternalLinkKind kind) => new(new("P", a), new("P", b), kind);
 
-    private static SymbolMap Map(string role, LibrarySymbol symbol, params (string SymbolPin, string Pin)[] pins) => new()
+    private static PartFunction Map(string role, LibrarySymbol symbol, params (string SymbolPin, string Pin)[] pins) => new()
     {
-        Role = role,
+        Id = role,
+        Type = FunctionTypes.BlackBox,
         Symbol = symbol.Id,
-        PinMap = ValueDictionary.Create(pins.Select(p => new KeyValuePair<string, LocalPinRef>(p.SymbolPin, new("P", p.Pin)))),
+        Points = ValueDictionary.Create(pins.Select(p => new KeyValuePair<string, LocalPinRef>(p.SymbolPin, new("P", p.Pin)))),
     };
 
     private static ProjectDocument Apply(ProjectDocument document, IDocumentCommand command)

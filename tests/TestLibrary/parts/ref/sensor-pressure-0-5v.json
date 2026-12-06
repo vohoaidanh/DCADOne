@@ -6,7 +6,7 @@
   "description": "Pressure sensor 0-10 bar, ratiometric 0.5-4.5 V, 5 V supply",
   "group": "electrical/sensing",
   "tagPrefix": "B",
-  "ports": [
+  "connectionPoints": [
     {
       "id": "X1",
       "kind": "connector",
@@ -31,27 +31,28 @@
       ]
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "symbol",
-      "symbol": "dcad.iec/sensor-pressure",
-      "pins": [
+      "id": "symbol",
+      "type": "dcad/sensor-3wire",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "X1",
           "pin": "1"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "X1",
           "pin": "2"
         },
         {
-          "symbolPin": "3",
+          "point": "3",
           "port": "X1",
           "pin": "3"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/sensor-pressure"
     }
   ],
   "provenance": {

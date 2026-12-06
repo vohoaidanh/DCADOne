@@ -46,8 +46,8 @@ public sealed class AttributesSection : PartEditorSection
     {
         ArgumentNullException.ThrowIfNull(part);
         var defs = _library.AttributeDefs.Where(d => d.AppliesTo(part.Group)).ToList();
-        var own = part.OwnAttributes.Where(o => defs.All(d => d.Key != o.Key)).ToList();
-        var others = part.Attributes.Keys.Where(k => defs.All(d => d.Key != k) && own.All(o => o.Key != k)).Order(StringComparer.Ordinal).ToList();
+        var own = part.FreeProperties.Where(o => defs.All(d => d.Key != o.Key)).ToList();
+        var others = part.Properties.Keys.Where(k => defs.All(d => d.Key != k) && own.All(o => o.Key != k)).Order(StringComparer.Ordinal).ToList();
         var shape = string.Join("|", defs.Select(d => d.Key)) + "#" + string.Join("|", own.Select(o => o.Key + ":" + o.Quantity)) + "#" + string.Join("|", others);
         if (shape != _shape)
         {
@@ -60,14 +60,14 @@ public sealed class AttributesSection : PartEditorSection
             {
                 IReadOnlyList<FieldChoice>? choices = def.Kind == AttributeKind.Choice ? [new FieldChoice(string.Empty, "–"), .. def.Choices.Select(c => new FieldChoice(c, c))] : null;
                 Fields.Add(new EditorField(AttributeChecks.AttributeField(def.Key), Label(def), choices is null ? FieldKind.Text : FieldKind.Choice,
-                    p => p.Attributes.TryGetValue(def.Key, out var stored) ? def.FormatValue(stored) : string.Empty,
+                    p => p.Properties.TryGetValue(def.Key, out var stored) ? def.FormatValue(stored) : string.Empty,
                     v => def.ParseValue(v) is { } kept ? PartEdits.Attribute(def.Key, kept) : null, Apply, choices));
             }
 
             foreach (var def in own)
             {
                 Fields.Add(new EditorField(AttributeChecks.AttributeField(def.Key), Label(def), FieldKind.Text,
-                    p => p.Attributes.TryGetValue(def.Key, out var stored) ? def.FormatValue(stored) : string.Empty,
+                    p => p.Properties.TryGetValue(def.Key, out var stored) ? def.FormatValue(stored) : string.Empty,
                     v => v.Trim().Length == 0 ? PartEdits.RemoveAttribute(def.Key) : def.ParseValue(v) is { } kept ? PartEdits.Attribute(def.Key, kept) : null, Apply));
             }
 
@@ -96,7 +96,7 @@ public sealed class AttributesSection : PartEditorSection
         }
 
         var draft = _session.Draft;
-        var taken = draft.Attributes.Keys.Concat(draft.OwnAttributes.Select(d => d.Key)).Concat(_library.AttributeDefs.Select(d => d.Key));
+        var taken = draft.Properties.Keys.Concat(draft.FreeProperties.Select(d => d.Key)).Concat(_library.AttributeDefs.Select(d => d.Key));
         return FreeAttributes.Read(text[..at], text[(at + 1)..], CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, taken) is var (definition, value)
             ? PartEdits.OwnAttribute(definition, value)
             : null;

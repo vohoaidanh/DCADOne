@@ -17,7 +17,7 @@ public sealed class PartDiffTests
 {
     private static Part WithPins(params string[] ids) => TestParts.Lamp with
     {
-        Ports = [TestParts.Lamp.Ports[0] with { Pins = [.. ids.Select(id => new PinDef { Id = id })] }],
+        ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Pins = [.. ids.Select(id => new PinDef { Id = id })] }],
     };
 
     [Fact]

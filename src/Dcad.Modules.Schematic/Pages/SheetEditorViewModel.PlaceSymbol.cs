@@ -210,7 +210,7 @@ public sealed partial class SheetEditorViewModel
         var choices = new List<PartChoice> { new(null, SchematicStrings.Format(SchematicStrings.ToolOptionGenericPart, generic.Description)) };
         choices.AddRange(document.LocalParts.Values.Concat(catalog.Parts)
             .DistinctBy(p => p.Id)
-            .Where(p => p.Id != generic.Id && p.DerivedFrom is null && !PartTemplates.IsGeneric(p with { Template = null }) && p.SymbolMaps.Any(m => m.Symbol == session.Symbol))
+            .Where(p => p.Id != generic.Id && p.DerivedFrom is null && !PartTemplates.IsGeneric(p with { Template = null }) && p.Functions.Any(m => m.Symbol == session.Symbol))
             .OrderBy(p => p.Mpn, StringComparer.OrdinalIgnoreCase)
             .Select(p => new PartChoice(p.Id, $"{p.Mpn} · {p.Manufacturer}")));
         return choices;
@@ -258,9 +258,9 @@ public sealed partial class SheetEditorViewModel
             }
 
             var done = placed.GetValueOrDefault(device.Id) ?? [];
-            foreach (var map in SymbolResolver.Maps(document, catalog, part).Where(m => m.Symbol == session.Symbol && !done.Contains(m.Role)))
+            foreach (var map in SymbolResolver.Maps(document, catalog, part).Where(m => m.Symbol == session.Symbol && !done.Contains(m.Id)))
             {
-                choices.Add(new DeviceChoice(device.Id, map.Role, $"{device.Tag} · {map.Role}"));
+                choices.Add(new DeviceChoice(device.Id, map.Id, $"{device.Tag} · {map.Id}"));
             }
         }
 

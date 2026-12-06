@@ -1219,7 +1219,7 @@ public sealed class SchematicPages
 
         var reference = symbol.Library
             ?? (document.Devices.TryGetValue(symbol.DeviceId, out var device) && DeviceParts.TryMain(document, store.Context.Parts, device, out var part)
-                && part.SymbolMaps.FirstOrDefault(m => m.Role == symbol.SymbolId) is { } map ? map.Symbol : (SymbolRef?)null);
+                && part.Functions.FirstOrDefault(m => m.Id == symbol.SymbolId) is { } map ? map.Symbol : (SymbolRef?)null);
         return reference is { } r && SymbolResolver.TryResolveLibrary(document, store.Context.Parts, r, out var found) ? found : null;
     }
 

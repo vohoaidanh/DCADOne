@@ -22,11 +22,11 @@ internal static class PartMapper
         Description = Map.Text(p.Description),
         Group = p.Group,
         TagPrefix = p.TagPrefix,
-        Attributes = Map.Strings(p.Attributes),
-        OwnAttributes = p.OwnAttributes.Count == 0 ? null : [.. p.OwnAttributes.Select(AttributeDefsFile.ToDto)],
+        Properties = Map.Strings(p.Properties),
+        FreeProperties = p.FreeProperties.Count == 0 ? null : [.. p.FreeProperties.Select(AttributeDefsFile.ToDto)],
         ShownTexts = Map.List(p.ShownTexts, s => s),
         TextStyles = Map.Styles(p.TextStyles),
-        Ports = Map.List(p.Ports, port => new PortDto
+        ConnectionPoints = Map.List(p.ConnectionPoints, port => new PortDto
         {
             Id = port.Id,
             Kind = port.Kind,
@@ -36,13 +36,14 @@ internal static class PartMapper
         }),
         InternalLinks = Map.List(p.InternalLinks, l => new InternalLinkDto { A = Map.Pin(l.A), B = Map.Pin(l.B), Kind = l.Kind }),
         DynamicLinks = Map.Value(p.DynamicLinks, DynamicLinkRule.None),
-        SymbolMaps = Map.List(p.SymbolMaps, m => new SymbolMapDto
+        Functions = Map.List(p.Functions, f => new PartFunctionDto
         {
-            Role = m.Role,
-            Symbol = m.Symbol,
-            Pins = Map.List(
-                m.PinMap.OrderBy(e => e.Key, StringComparer.Ordinal),
-                e => new SymbolMapPinDto { SymbolPin = e.Key, Port = e.Value.Port, Pin = e.Value.Pin }),
+            Id = f.Id,
+            Type = f.Type,
+            Points = Map.List(
+                f.Points.OrderBy(e => e.Key, StringComparer.Ordinal),
+                e => new FunctionPointDto { Point = e.Key, Port = e.Value.Port, Pin = e.Value.Pin }),
+            Symbol = f.Symbol,
         }),
         DefaultFor = Map.List(p.DefaultFor, s => s),
         Template = p.Template is { } template
@@ -134,11 +135,11 @@ internal static class PartMapper
         Description = p.Description ?? string.Empty,
         Group = p.Group,
         TagPrefix = p.TagPrefix,
-        Attributes = LegacyAttributes.Keys(Map.Strings(p.Attributes)),
-        OwnAttributes = [.. (p.OwnAttributes ?? []).Select(AttributeDefsFile.FromDto)],
+        Properties = Map.Strings(p.Properties),
+        FreeProperties = [.. (p.FreeProperties ?? []).Select(AttributeDefsFile.FromDto)],
         ShownTexts = Map.List(p.ShownTexts, s => s),
         TextStyles = Map.Styles(p.TextStyles),
-        Ports = Map.List(p.Ports, port => new PortDef
+        ConnectionPoints = Map.List(p.ConnectionPoints, port => new PortDef
         {
             Id = port.Id,
             Kind = port.Kind,
@@ -148,20 +149,21 @@ internal static class PartMapper
         }),
         InternalLinks = Map.List(p.InternalLinks, l => new InternalLink(Map.Pin(l.A), Map.Pin(l.B), l.Kind)),
         DynamicLinks = p.DynamicLinks ?? DynamicLinkRule.None,
-        SymbolMaps = Map.List(p.SymbolMaps, m => new SymbolMap
+        Functions = Map.List(p.Functions, f => new PartFunction
         {
-            Role = m.Role,
-            Symbol = m.Symbol,
-            PinMap = Map.Dictionary(
-                (m.Pins ?? []).Select(e => new KeyValuePair<string, LocalPinRef>(e.SymbolPin, new LocalPinRef(e.Port, e.Pin))),
-                "symbol pin"),
+            Id = f.Id,
+            Type = f.Type,
+            Points = Map.Dictionary(
+                (f.Points ?? []).Select(e => new KeyValuePair<string, LocalPinRef>(e.Point, new LocalPinRef(e.Port, e.Pin))),
+                "function point"),
+            Symbol = f.Symbol,
         }),
         DefaultFor = Map.List(p.DefaultFor, s => s),
         Template = p.Template is { } template
             ? new PartTemplate
             {
-                ValueAttribute = template.ValueAttribute is { } attribute ? LegacyAttributes.Key(attribute) : null,
-                Quantity = template.Quantity ?? (Quantities.TryGetByUnit(template.Unit, out var byUnit) ? byUnit.Id : null),
+                ValueAttribute = template.ValueAttribute,
+                Quantity = template.Quantity,
                 Presets = Map.List(template.Presets, s => s),
                 PinRating = template.PinRating ?? false,
             }

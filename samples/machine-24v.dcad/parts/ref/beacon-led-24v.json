@@ -6,11 +6,11 @@
   "description": "LED beacon, amber, 10-30 V, 12 W",
   "group": "electrical/loads/lamp",
   "tagPrefix": "E",
-  "attributes": {
+  "properties": {
     "power": "12",
     "voltage": "24"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "X1",
       "kind": "connector",
@@ -46,22 +46,23 @@
       "kind": "load"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "symbol",
-      "symbol": "dcad.iec/lamp",
-      "pins": [
+      "id": "symbol",
+      "type": "dcad/lamp",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "X1",
           "pin": "1"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "X1",
           "pin": "2"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/lamp"
     }
   ],
   "provenance": {

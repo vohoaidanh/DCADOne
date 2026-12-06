@@ -37,7 +37,7 @@ public sealed class ChangePartAndStatusTests
         Manufacturer = "X",
         Mpn = id[2..],
         Group = ProductGroupId.Generic,
-        Ports = [new PortDef { Id = port, Kind = PortKind.Blade, Pins = ValueList.From(pins.Select(p => new PinDef { Id = p.Id, Name = p.Name })) }],
+        ConnectionPoints = [new PortDef { Id = port, Kind = PortKind.Blade, Pins = ValueList.From(pins.Select(p => new PinDef { Id = p.Id, Name = p.Name })) }],
     };
 
     private static Part TwoPorts(string id, params (string Port, string Pin)[] pins) => new()
@@ -46,7 +46,7 @@ public sealed class ChangePartAndStatusTests
         Manufacturer = "X",
         Mpn = id[2..],
         Group = ProductGroupId.Generic,
-        Ports = ValueList.From(pins.Select(p => new PortDef { Id = p.Port, Kind = PortKind.Blade, Pins = [new PinDef { Id = p.Pin }] })),
+        ConnectionPoints = ValueList.From(pins.Select(p => new PortDef { Id = p.Port, Kind = PortKind.Blade, Pins = [new PinDef { Id = p.Pin }] })),
     };
 
     private static DocumentStore NewStore(bool wired, string wiredPin = "3")

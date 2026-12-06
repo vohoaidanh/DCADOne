@@ -297,7 +297,7 @@ public sealed class WireNetAndPropertiesTests
             Manufacturer = "Acme",
             Mpn = "splice",
             Group = ProductGroupId.Splice,
-            Ports = [new PortDef { Id = "P", Kind = PortKind.Solder, IsDynamic = true }],
+            ConnectionPoints = [new PortDef { Id = "P", Kind = PortKind.Solder, IsDynamic = true }],
         };
         var p = await NewProject(new InMemoryPartCatalog([TestParts.Lamp, part]));
         var device = DeviceId.New();

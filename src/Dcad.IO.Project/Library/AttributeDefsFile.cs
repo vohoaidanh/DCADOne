@@ -11,7 +11,7 @@ using Dcad.IO.Project.Json;
 namespace Dcad.IO.Project.Library;
 
 /// <summary>
-/// <c>attribute-defs.json</c> at the root of a library (CORE-B7, PE-09): the attribute definitions it brings. A source
+/// <c>properties.json</c> at the root of a library (CORE-B7, PE-09): the attribute definitions it brings. A source
 /// may carry its own file; <see cref="LibraryStore"/> merges them by key, the highest-priority source first.
 /// </summary>
 public static class AttributeDefsFile
@@ -22,7 +22,7 @@ public static class AttributeDefsFile
         ArgumentNullException.ThrowIfNull(bytes);
         var dto = ProjectFormat.Parse(path, bytes).Deserialize<AttributeDefsFileDto>(DcadJson.Options) ?? throw new JsonException("The file is empty.");
         var defs = new List<AttributeDef>();
-        foreach (var a in dto.Attributes)
+        foreach (var a in dto.Properties)
         {
             defs.Add(FromDto(a));
         }
@@ -45,10 +45,9 @@ public static class AttributeDefsFile
             "choice" => AttributeKind.Choice,
             _ => throw new JsonException($"Attribute '{a.Key}' has the unknown type '{a.Type}' (number, text or choice)."),
         };
-        var quantity = a.Quantity ?? (Quantities.TryGetByUnit(a.Unit, out var byUnit) ? byUnit.Id : null);
-        return new AttributeDef(LegacyAttributes.Key(a.Key), kind)
+        return new AttributeDef(a.Key, kind)
         {
-            Quantity = string.IsNullOrWhiteSpace(quantity) ? null : quantity,
+            Quantity = string.IsNullOrWhiteSpace(a.Quantity) ? null : a.Quantity,
             DisplayUnit = string.IsNullOrWhiteSpace(a.DisplayUnit) ? null : a.DisplayUnit,
             Names = ValueDictionary.Create(a.Names),
             Categories = [.. a.Categories.Select(ProductGroupId.Parse)],

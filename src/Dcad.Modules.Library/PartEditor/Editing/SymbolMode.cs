@@ -34,14 +34,15 @@ public static class SymbolMode
             Mpn = Name(symbol),
             Description = symbol.Description,
             Group = symbol.Category ?? ProductGroupId.Generic,
-            Ports = [new PortDef { Id = Port, Pins = [.. symbol.Pins.Select(p => new PinDef { Id = p.Id })] }],
-            SymbolMaps =
+            ConnectionPoints = [new PortDef { Id = Port, Pins = [.. symbol.Pins.Select(p => new PinDef { Id = p.Id })] }],
+            Functions =
             [
-                new SymbolMap
+                new PartFunction
                 {
-                    Role = Role,
+                    Id = Role,
+                    Type = FunctionTypes.ForSymbol(symbol),
                     Symbol = symbol.Id,
-                    PinMap = ValueDictionary.Create(symbol.Pins.Select(p => new KeyValuePair<string, LocalPinRef>(p.Id, new LocalPinRef(Port, p.Id)))),
+                    Points = ValueDictionary.Create(symbol.Pins.Select(p => new KeyValuePair<string, LocalPinRef>(p.Id, new LocalPinRef(Port, p.Id)))),
                 },
             ],
         };
@@ -52,7 +53,7 @@ public static class SymbolMode
     public static LibrarySymbol? SymbolOf(ComponentDraft draft)
     {
         ArgumentNullException.ThrowIfNull(draft);
-        return draft.Part.SymbolMaps.FirstOrDefault(m => m.Role == Role) is { } map && draft.Symbols.TryGetValue(map.Symbol, out var symbol) ? symbol : null;
+        return draft.Part.Functions.FirstOrDefault(m => m.Id == Role) is { } map && draft.Symbols.TryGetValue(map.Symbol, out var symbol) ? symbol : null;
     }
 
     /// <summary>The English name, else the last part of the id.</summary>
@@ -96,10 +97,10 @@ public static class SymbolMode
             }
         }
 
-        var mapping = parts.Where(p => p.SymbolMaps.Any(m => m.Symbol == symbol.Id)).ToList();
+        var mapping = parts.Where(p => p.Functions.Any(m => m.Symbol == symbol.Id)).ToList();
         foreach (var pin in removed)
         {
-            var users = mapping.Where(p => p.SymbolMaps.Any(m => m.Symbol == symbol.Id && m.PinMap.ContainsKey(pin))).Select(p => p.Mpn).ToList();
+            var users = mapping.Where(p => p.Functions.Any(m => m.Symbol == symbol.Id && m.Points.ContainsKey(pin))).Select(p => p.Mpn).ToList();
             if (users.Count > 0)
             {
                 return new SymbolSavePlan([], renamed, mapping.Count, LibraryStrings.Format(LibraryStrings.SymbolPinMapped, pin, string.Join(", ", users)));
@@ -109,11 +110,11 @@ public static class SymbolMode
         var rewritten = new List<(Part Old, Part New)>();
         foreach (var part in mapping)
         {
-            var maps = part.SymbolMaps.Select(m => m.Symbol != symbol.Id ? m : m with
+            var maps = part.Functions.Select(m => m.Symbol != symbol.Id ? m : m with
             {
-                PinMap = ValueDictionary.Create(m.PinMap.Select(kv => new KeyValuePair<string, LocalPinRef>(renamed.GetValueOrDefault(kv.Key, kv.Key), kv.Value))),
+                Points = ValueDictionary.Create(m.Points.Select(kv => new KeyValuePair<string, LocalPinRef>(renamed.GetValueOrDefault(kv.Key, kv.Key), kv.Value))),
             }).ToList();
-            var next = part with { SymbolMaps = [.. maps] };
+            var next = part with { Functions = [.. maps] };
             if (!next.Equals(part))
             {
                 rewritten.Add((part, next));

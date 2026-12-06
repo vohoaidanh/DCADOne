@@ -34,7 +34,7 @@ public sealed class AttributeChecks(Func<IReadOnlyList<AttributeDef>> definition
         foreach (var def in definitions().Where(d => d.AppliesTo(part.Group)))
         {
             var field = AttributeField(def.Key);
-            if (!part.Attributes.TryGetValue(def.Key, out var value) || value.Length == 0)
+            if (!part.Properties.TryGetValue(def.Key, out var value) || value.Length == 0)
             {
                 if (def.Required)
                 {
@@ -67,8 +67,8 @@ public static class PartChecks
             checks.AddRange(SymbolValidator.Validate(symbol).Select(e => new PartCheck(PartCheckSeverity.Error, e.Code, e.Message, "symbols")));
         }
 
-        var owned = draft.Part with { SymbolMaps = [.. draft.Part.SymbolMaps.Where(m => draft.Symbols.ContainsKey(m.Symbol))] };
-        checks.AddRange(SymbolValidator.CheckMaps(owned, id => draft.Symbols.GetValueOrDefault(id))
+        var owned = draft.Part with { Functions = [.. draft.Part.Functions.Where(m => draft.Symbols.ContainsKey(m.Symbol))] };
+        checks.AddRange(SymbolValidator.CheckFunctions(owned, id => draft.Symbols.GetValueOrDefault(id))
             .Select(e => new PartCheck(PartCheckSeverity.Error, e.Code, e.Message, "symbols")));
         return [.. checks.OrderByDescending(c => c.Severity)];
     }

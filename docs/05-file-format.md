@@ -247,7 +247,7 @@ unit - A, V, W, Ω, F, H, Hz, Ah, Wh, s, mm, mm², °C, g, bar, rpm, % - several
 "attributes": { "rating": "20", "coilVoltage": "12/24", "capacitance": "0.0000001" }
 ```
 
-`attribute-defs.json` at a library's root: `{ "key", "type": "number|text|choice", "quantity"?, "displayUnit"?, "names",
+`properties.json` at a library's root (named `attribute-defs.json` before ADR 0023): `{ "key", "type": "number|text|choice", "quantity"?, "displayUnit"?, "names",
 "categories", "required", "choices" }`. A part may bring its own definitions for keys no library defines
 (`ownAttributes`, same shape) and list the text fields its placed symbols show (`shownTexts`, §7.2). A template names the
 quantity of its value (`template.quantity`). The keys every library shares (`rating`, `ratedCurrent`, `power`, `voltage`,

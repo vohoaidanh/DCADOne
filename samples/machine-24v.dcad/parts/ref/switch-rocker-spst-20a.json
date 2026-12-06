@@ -6,7 +6,7 @@
   "description": "Rocker switch on-off, 20 A at 12 V / 10 A at 24 V",
   "group": "electrical/switches",
   "tagPrefix": "S",
-  "ports": [
+  "connectionPoints": [
     {
       "id": "X1",
       "kind": "connector",
@@ -40,22 +40,23 @@
       "kind": "contactNO"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "symbol",
-      "symbol": "dcad.iec/switch-toggle",
-      "pins": [
+      "id": "symbol",
+      "type": "dcad/switch-toggle",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "X1",
           "pin": "1"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "X1",
           "pin": "2"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/switch-toggle"
     }
   ],
   "provenance": {

@@ -27,7 +27,7 @@ public static class SymbolResolver
     public static SymbolDef? Find(ProjectDocument document, IPartCatalog catalog, Part part, string role)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return part.SymbolMaps.FirstOrDefault(m => m.Role == role) is { } map && TryResolveLibrary(document, catalog, map.Symbol, out var symbol)
+        return part.Functions.FirstOrDefault(m => m.Id == role) is { } map && TryResolveLibrary(document, catalog, map.Symbol, out var symbol)
             ? Apply(symbol, map, part)
             : null;
     }
@@ -36,17 +36,17 @@ public static class SymbolResolver
     public static IReadOnlyList<string> Roles(ProjectDocument document, IPartCatalog catalog, Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return part.SymbolMaps.Where(m => Find(document, catalog, part, m.Role) is not null).Select(m => m.Role)
+        return part.Functions.Where(m => Find(document, catalog, part, m.Id) is not null).Select(m => m.Id)
             .Distinct(StringComparer.Ordinal)
             .ToList();
     }
 
     /// <summary>The maps a part draws through (ADR 0020: there is no other source; a part with none is generated).</summary>
-    public static IReadOnlyList<SymbolMap> Maps(ProjectDocument document, IPartCatalog catalog, Part part)
+    public static IReadOnlyList<PartFunction> Maps(ProjectDocument document, IPartCatalog catalog, Part part)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(part);
-        return part.SymbolMaps;
+        return part.Functions;
     }
 
     /// <summary>The library symbols the drawings of a part depend on, whether or not they resolve now.</summary>
@@ -54,7 +54,7 @@ public static class SymbolResolver
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(part);
-        return part.SymbolMaps.Select(m => m.Symbol);
+        return part.Functions.Select(m => m.Symbol);
     }
 
     /// <summary>
@@ -71,7 +71,7 @@ public static class SymbolResolver
         return instance.Kind switch
         {
             SymbolInstanceKind.Bound => TryResolveLibrary(document, catalog, instance.Library!.Value, out var symbol)
-                ? Apply(symbol, new SymbolMap { Role = string.Empty, Symbol = instance.Library.Value, PinMap = instance.Binding }, part)
+                ? Apply(symbol, new PartFunction { Id = string.Empty, Type = FunctionTypes.ForSymbol(symbol), Symbol = instance.Library.Value, Points = instance.Binding }, part)
                 : null,
             SymbolInstanceKind.Role => findRole(part, instance.SymbolId!),
             _ => Ground(document, catalog, part, instance),
@@ -96,7 +96,7 @@ public static class SymbolResolver
             return null;
         }
 
-        var map = new SymbolMap { Role = string.Empty, Symbol = id, PinMap = ValueDictionary<string, LocalPinRef>.Empty.SetItem(symbol.Pins[0].Id, pins[0]) };
+        var map = new PartFunction { Id = string.Empty, Type = FunctionTypes.ForSymbol(symbol), Symbol = id, Points = ValueDictionary<string, LocalPinRef>.Empty.SetItem(symbol.Pins[0].Id, pins[0]) };
         return Apply(symbol, map, part);
     }
 
@@ -161,13 +161,13 @@ public static class SymbolResolver
     /// The symbol in the part's own pin names; null when the map misses a required pin. An optional pin the map leaves
     /// out is not drawn, nor are the graphics bound to it (ADR 0020 §6).
     /// </summary>
-    private static SymbolDef? Apply(LibrarySymbol symbol, SymbolMap map, Part part)
+    private static SymbolDef? Apply(LibrarySymbol symbol, PartFunction map, Part part)
     {
         var anchors = new List<SymbolPinAnchor>(symbol.Pins.Count);
         var hidden = new HashSet<string>(StringComparer.Ordinal);
         foreach (var pin in symbol.Pins)
         {
-            if (!map.PinMap.TryGetValue(pin.Id, out var partPin))
+            if (!map.Points.TryGetValue(pin.Id, out var partPin))
             {
                 if (!pin.Optional)
                 {
@@ -183,13 +183,13 @@ public static class SymbolResolver
 
         return new SymbolDef
         {
-            Id = map.Role,
+            Id = map.Id,
             Graphics = hidden.Count == 0 ? symbol.Graphics : ValueList.From(symbol.Graphics.Where(g => g.Pin is not { } owner || !hidden.Contains(owner))),
             PinAnchors = ValueList.From(anchors),
             Anchors = symbol.Anchors,
 
             // A symbol's pins are fixed, while a dynamic port has as many pins as each device says.
-            IsPartial = part.Ports.Any(p => p.IsDynamic) || PartPins.Enumerate(part, 0).Any(p => !anchors.Exists(a => a.Pin == p)),
+            IsPartial = part.ConnectionPoints.Any(p => p.IsDynamic) || PartPins.Enumerate(part, 0).Any(p => !anchors.Exists(a => a.Pin == p)),
         };
     }
 }

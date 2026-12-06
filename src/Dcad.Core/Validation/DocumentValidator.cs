@@ -267,7 +267,7 @@ public static class DocumentValidator
             foreach (var part in doc.LocalParts.Values)
             {
                 _errors.AddRange(PartValidator.Validate(part).Errors);
-                _errors.AddRange(SymbolValidator.CheckMaps(part, id => SymbolResolver.TryResolveLibrary(doc, catalog, id, out var symbol) ? symbol : null));
+                _errors.AddRange(SymbolValidator.CheckFunctions(part, id => SymbolResolver.TryResolveLibrary(doc, catalog, id, out var symbol) ? symbol : null));
             }
         }
 

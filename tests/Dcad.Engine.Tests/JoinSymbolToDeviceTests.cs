@@ -28,28 +28,29 @@ public sealed class JoinSymbolToDeviceTests
     private static readonly Part LooseChangeover = TestParts.Relay with
     {
         Id = PartId.Parse("test/loose-changeover"),
-        Ports = [new PortDef { Id = "P", Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }, new PinDef { Id = "3" }] }],
+        ConnectionPoints = [new PortDef { Id = "P", Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }, new PinDef { Id = "3" }] }],
         InternalLinks = [new(new("P", "1"), new("P", "2"), InternalLinkKind.ContactNO), new(new("P", "1"), new("P", "3"), InternalLinkKind.ContactNC)],
-        SymbolMaps = [Map("contact", TestParts.RelayContact, ("30", "1"), ("87", "2"), ("87a", "3"))],
+        Functions = [Map("contact", TestParts.RelayContact, ("30", "1"), ("87", "2"), ("87a", "3"))],
     };
 
     private static readonly Part LooseNo = TestParts.Relay with
     {
         Id = PartId.Parse("test/loose-no"),
-        Ports = [new PortDef { Id = "P", Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
+        ConnectionPoints = [new PortDef { Id = "P", Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
         InternalLinks = [new(new("P", "1"), new("P", "2"), InternalLinkKind.ContactNO)],
-        SymbolMaps = [Map("contact", NoContact, ("13", "1"), ("14", "2"))],
+        Functions = [Map("contact", NoContact, ("13", "1"), ("14", "2"))],
     };
 
     private static readonly InMemoryPartCatalog Catalog = new([.. TestParts.Catalog.Parts, LooseChangeover, LooseNo], [.. TestParts.Catalog.Symbols, NoContact]);
 
     private static readonly CommandContext Parts = new(Catalog);
 
-    private static SymbolMap Map(string role, LibrarySymbol symbol, params (string SymbolPin, string Pin)[] pins) => new()
+    private static PartFunction Map(string role, LibrarySymbol symbol, params (string SymbolPin, string Pin)[] pins) => new()
     {
-        Role = role,
+        Id = role,
+        Type = FunctionTypes.BlackBox,
         Symbol = symbol.Id,
-        PinMap = ValueDictionary.Create(pins.Select(p => new KeyValuePair<string, LocalPinRef>(p.SymbolPin, new("P", p.Pin)))),
+        Points = ValueDictionary.Create(pins.Select(p => new KeyValuePair<string, LocalPinRef>(p.SymbolPin, new("P", p.Pin)))),
     };
 
     private static ProjectDocument Apply(ProjectDocument document, IDocumentCommand command)

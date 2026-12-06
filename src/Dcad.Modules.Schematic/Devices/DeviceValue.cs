@@ -81,8 +81,7 @@ internal static class DeviceValue
                 commands.Add(new AddLocalPart(target));
             }
 
-            var identity = ValueDictionary.Create(part.Ports.Where(p => !p.IsDynamic).SelectMany(p => p.Pins.Select(pin => new LocalPinRef(p.Id, pin.Id)))
-                .Select(pin => new KeyValuePair<LocalPinRef, LocalPinRef>(pin, pin)));
+            var identity = ValueDictionary.Create(PartPins.Fixed(part).Select(p => new KeyValuePair<LocalPinRef, LocalPinRef>(p.Pin, p.Pin)));
             commands.Add(new ChangeDevicePart(id, target.Id, identity));
         }
 

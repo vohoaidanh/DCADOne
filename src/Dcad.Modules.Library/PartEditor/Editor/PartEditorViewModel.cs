@@ -508,7 +508,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
             Selection = EditorSelection.Component;
         }
 
-        if (Selection.Kind == SelectionKind.Pin && Selection.Pin is { } pin && !part.Ports.Any(p => p.Id == pin.Port && p.Pins.Any(x => x.Id == pin.Pin)))
+        if (Selection.Kind == SelectionKind.Pin && Selection.Pin is { } pin && !part.ConnectionPoints.Any(p => p.Id == pin.Port && p.Pins.Any(x => x.Id == pin.Pin)))
         {
             Selection = EditorSelection.Component;
         }
@@ -530,7 +530,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         }
 
         Thumbnail = Functions.FirstOrDefault(f => f.Symbol is not null)?.Symbol is { } first ? Previews.Of(first)
-            : part.Ports.Any(p => p.Pins.Count > 0) ? Previews.Generated(part) : null;
+            : part.ConnectionPoints.Any(p => p.Pins.Count > 0) ? Previews.Generated(part) : null;
         OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(Header));
         OnPropertyChanged(nameof(HeaderTitle));
@@ -573,7 +573,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         var editable = !Session.IsReadOnly;
         switch (CurrentFunction)
         {
-            case null when editable && !IsSymbolMode && Session.Draft.Ports.Sum(p => p.Pins.Count) is var count and > 0:
+            case null when editable && !IsSymbolMode && Session.Draft.ConnectionPoints.Sum(p => p.Pins.Count) is var count and > 0:
                 // D-97: pins and no drawing - the pins are offered their drawings first.
                 BarText = LibraryStrings.Format(LibraryStrings.BarPinsNoDrawing, count);
                 BarActions.Add(new SectionAction(LibraryStrings.ActionDrawPinsOneBox, new RelayCommand(() => DrawPins(PinGrouping.OneBox))));
@@ -582,7 +582,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
                     BarActions.Add(new SectionAction(LibraryStrings.Format(LibraryStrings.ActionDrawPinsByGroup, groups), new RelayCommand(() => DrawPins(PinGrouping.ByIoGroup))));
                 }
 
-                if (Session.Draft.Ports.Count(p => p.Pins.Count > 0) is var ports and > 1)
+                if (Session.Draft.ConnectionPoints.Count(p => p.Pins.Count > 0) is var ports and > 1)
                 {
                     BarActions.Add(new SectionAction(LibraryStrings.Format(LibraryStrings.ActionDrawPinsByPort, ports), new RelayCommand(() => DrawPins(PinGrouping.ByPort))));
                 }
@@ -647,7 +647,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         }
 
         // D-98: the rows stay the same objects while the pins do (a cell keeps its focus); their values are read again.
-        var refs = part.Ports.SelectMany(port => port.Pins.Select(pin => new LocalPinRef(port.Id, pin.Id))).ToList();
+        var refs = part.ConnectionPoints.SelectMany(port => port.Pins.Select(pin => new LocalPinRef(port.Id, pin.Id))).ToList();
         if (!refs.SequenceEqual(Pins.Select(r => r.Ref)))
         {
             Pins.Clear();
@@ -659,7 +659,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
 
         foreach (var row in Pins)
         {
-            var pin = part.Ports.First(p => p.Id == row.Port).Pins.First(x => x.Id == row.Pin);
+            var pin = part.ConnectionPoints.First(p => p.Id == row.Port).Pins.First(x => x.Id == row.Pin);
             var drawn = Functions.FirstOrDefault(f => f.SymbolPinOf(row.Ref) is not null);
             row.Update(pin, drawn?.Role ?? LibraryStrings.NotDrawn, drawn?.SymbolPinOf(row.Ref) ?? "–", drawn is null);
         }

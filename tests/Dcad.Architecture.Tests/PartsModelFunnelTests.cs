@@ -42,8 +42,15 @@ public sealed partial class PartsModelFunnelTests
         "src/Dcad.Modules.Library/PartEditor/", "src/Dcad.Modules.Library/Browser/Details/",
     ];
 
-    [GeneratedRegex(@"\.(?:Attributes|OwnAttributes)\b")]
+    /// <summary>A part's values, read on something named after a part (<c>part.Properties</c>, <c>candidate.Part.FreeProperties</c>).</summary>
+    [GeneratedRegex(@"\b\w*[pP]art\w*\??\.(?:Properties|FreeProperties)\b")]
     private static partial Regex PartValues();
+
+    /// <summary>Where a part's connection points may be read raw: Core (<c>PartPins</c>, <c>DevicePins</c>), IO, and the part editor P9 replaces.</summary>
+    private static readonly string[] PointsAllowed = ["src/Dcad.Core/", "src/Dcad.IO.Project/", "src/Dcad.Modules.Library/PartEditor/"];
+
+    [GeneratedRegex(@"\.ConnectionPoints\b")]
+    private static partial Regex PartPoints();
 
     [Fact]
     public void ADevicesPartsAndPins_AreReadThroughDevicePartsAndDevicePins()
@@ -60,6 +67,14 @@ public sealed partial class PartsModelFunnelTests
         var found = Lines(path => ValuesAllowed.Any(a => path.StartsWith(a, StringComparison.Ordinal)), line => PartValues().IsMatch(line));
 
         Assert.True(found.Count == 0, "Read a part's values through PartAttributes (Stored, ValueOf, Keys) (ADR 0023 §4):\n" + string.Join('\n', found));
+    }
+
+    [Fact]
+    public void APartsConnectionPoints_AreReadThroughPartPins()
+    {
+        var found = Lines(path => PointsAllowed.Any(a => path.StartsWith(a, StringComparison.Ordinal)), line => PartPoints().IsMatch(line));
+
+        Assert.True(found.Count == 0, "Read a part's pins through PartPins (Fixed, Enumerate, FindPinDef) or a device's through DevicePins (ADR 0023 §4):\n" + string.Join('\n', found));
     }
 
     [Fact]

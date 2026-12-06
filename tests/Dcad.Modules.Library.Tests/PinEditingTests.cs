@@ -21,7 +21,7 @@ public sealed class PinEditingTests
     private static PartEditorViewModel Valve()
     {
         var host = new TestHost(Samples.Service());
-        var part = Samples.Part("acme/sv-12", "SV-12", "ACME", ProductGroupId.Actuator, pins: 0, source: "user.local") with { Ports = [] };
+        var part = Samples.Part("acme/sv-12", "SV-12", "ACME", ProductGroupId.Actuator, pins: 0, source: "user.local") with { ConnectionPoints = [] };
         var session = new PartEditSession(part, PartEditorOpening.TargetOf(host, "user.local"), isNew: true);
         var id = FunctionEdits.OwnSymbolId(part, "symbol");
         session.Apply(FunctionEdits.DrawNew("symbol", id, "Valve"));
@@ -47,8 +47,8 @@ public sealed class PinEditingTests
         var symbol = editor.CurrentFunction!.Symbol!;
         Assert.Equal([("1", new Point2(-10, 0), Direction.Left), ("2", new Point2(10, 0), Direction.Right)], symbol.Pins.Select(p => (p.Id, p.Position, p.Outward)));
         Assert.Contains(symbol.Graphics, g => g is LinePrimitive { Pin: "1" } stub && stub.To == new Point2(-7.5, 0));
-        Assert.Equal(["1", "2"], editor.Session.Draft.Ports.Single(p => p.Id == "P").Pins.Select(p => p.Id));
-        Assert.Equal(new LocalPinRef("P", "2"), editor.Session.Draft.SymbolMaps[0].PinMap["2"]);
+        Assert.Equal(["1", "2"], editor.Session.Draft.ConnectionPoints.Single(p => p.Id == "P").Pins.Select(p => p.Id));
+        Assert.Equal(new LocalPinRef("P", "2"), editor.Session.Draft.Functions[0].Points["2"]);
         Assert.Equal(["1", "2"], editor.Pins.Select(r => r.Pin)); // the table shows them at once
         editor.Undo();
         Assert.Single(editor.CurrentFunction!.Symbol!.Pins);
@@ -69,9 +69,9 @@ public sealed class PinEditingTests
         section.Fields.Single(f => f.Key == "partPin").Value = "B";
 
         var part = editor.Session.Draft;
-        Assert.Equal(["1", "B"], part.Ports[0].Pins.Select(p => p.Id));
+        Assert.Equal(["1", "B"], part.ConnectionPoints[0].Pins.Select(p => p.Id));
         Assert.Equal(new LocalPinRef("P", "B"), part.InternalLinks.Single().B);
-        Assert.Equal(new LocalPinRef("P", "B"), part.SymbolMaps[0].PinMap["B"]);
+        Assert.Equal(new LocalPinRef("P", "B"), part.Functions[0].Points["B"]);
         Assert.Contains(editor.CurrentFunction!.Symbol!.Pins, p => p.Id == "B");
         Assert.Contains(editor.CurrentFunction.Symbol.Graphics, g => g.Pin == "B");
     }
@@ -90,8 +90,8 @@ public sealed class PinEditingTests
         var host = new TestHost(library);
         var relay = Samples.Part("acme/r", "R", "ACME", ProductGroupId.Relay, 0, source: "user.local") with
         {
-            Ports = [new PortDef { Id = "P", Pins = [new PinDef { Id = "85" }, new PinDef { Id = "86" }] }],
-            SymbolMaps = [new SymbolMap { Role = "coil", Symbol = coil.Id, PinMap = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("A2", new("P", "85"))]) }],
+            ConnectionPoints = [new PortDef { Id = "P", Pins = [new PinDef { Id = "85" }, new PinDef { Id = "86" }] }],
+            Functions = [new PartFunction { Id = "coil", Type = FunctionTypes.BlackBox, Symbol = coil.Id, Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("A2", new("P", "85"))]) }],
         };
         var editor = new PartEditorViewModel(host, new PartEditSession(relay, PartEditorOpening.TargetOf(host, "user.local")));
 
@@ -100,8 +100,8 @@ public sealed class PinEditingTests
         var drawnAs = section.Fields.Single(f => f.Key == "drawnAs");
         drawnAs.SelectedChoice = drawnAs.Choices!.Single(c => c.Value == "P.86");
 
-        Assert.Equal(new LocalPinRef("P", "86"), editor.Session.Draft.SymbolMaps[0].PinMap["A1"]);
-        Assert.Equal(coil.Id, editor.Session.Draft.SymbolMaps[0].Symbol); // the shared drawing itself is untouched
+        Assert.Equal(new LocalPinRef("P", "86"), editor.Session.Draft.Functions[0].Points["A1"]);
+        Assert.Equal(coil.Id, editor.Session.Draft.Functions[0].Symbol); // the shared drawing itself is untouched
     }
 
     [Fact]
@@ -111,14 +111,14 @@ public sealed class PinEditingTests
 
         editor.PastePins("1\tSupply\tPower\t10\t1.5\n2\tGround\tGround\n3\tCAN high\tCanH");
 
-        var pins = editor.Session.Draft.Ports.Single(p => p.Id == "P").Pins;
+        var pins = editor.Session.Draft.ConnectionPoints.Single(p => p.Id == "P").Pins;
         Assert.Equal(["1", "2", "3"], pins.Select(p => p.Id));
         Assert.Equal((PinFunction.Power, 10.0, 1.5), (pins[0].Function, pins[0].MaxCurrentA!.Value, pins[0].RecommendedCsaMm2!.Value));
         Assert.Equal(PinFunction.CanH, pins[2].Function);
         Assert.Equal(LibraryStrings.Format(LibraryStrings.StepPastePins, 3), editor.UndoDescription);
 
         editor.PastePins("4\tx\tNoSuchFunction");
-        Assert.Equal(3, editor.Session.Draft.Ports[0].Pins.Count);
+        Assert.Equal(3, editor.Session.Draft.ConnectionPoints[0].Pins.Count);
         Assert.True(editor.IsError);
     }
 
@@ -134,7 +134,7 @@ public sealed class PinEditingTests
         editor.Session.Apply(PinEdits.AddPins("P", PinEdits.Pattern("X{n}", 3)!));
         editor.Session.Apply(PinEdits.RenameAll("X", "X1."));
 
-        Assert.Equal(["X1.1", "X1.2", "X1.3"], editor.Session.Draft.Ports[0].Pins.Select(p => p.Id));
+        Assert.Equal(["X1.1", "X1.2", "X1.3"], editor.Session.Draft.ConnectionPoints[0].Pins.Select(p => p.Id));
     }
 
     [Fact]
@@ -188,12 +188,12 @@ public sealed class PinEditingTests
         editor.KeyPressed("N", None);
         Click(editor, -10, 0);
         var own = editor.CurrentFunction!.SymbolId;
-        var first = editor.Session.Draft.SymbolMaps[0];
-        editor.Session.Apply(new ComponentEdit("second role", d => d.WithPart(d.Part with { SymbolMaps = [.. d.Part.SymbolMaps, first with { Role = "second" }] })));
+        var first = editor.Session.Draft.Functions[0];
+        editor.Session.Apply(new ComponentEdit("second role", d => d.WithPart(d.Part with { Functions = [.. d.Part.Functions, first with { Id = "second" }] })));
 
         editor.Session.Apply(PinEdits.Rename(editor.Session.Draft, new("P", "1"), "A")!);
 
-        Assert.All(editor.Session.Draft.SymbolMaps, m => Assert.Equal(new LocalPinRef("P", "A"), m.PinMap["A"]));
+        Assert.All(editor.Session.Draft.Functions, m => Assert.Equal(new LocalPinRef("P", "A"), m.Points["A"]));
         Assert.Equal(["A"], editor.Session.Symbols[own].Pins.Select(p => p.Id));
     }
 
@@ -204,16 +204,16 @@ public sealed class PinEditingTests
 
         editor.PastePins("1\tKL30\tPower\t\t\tPWR\n2\tOUT1\t\t\t\tHS\tHS_03\n3\tIN1\t\t\t\tDigitalIn\tDI_01");
 
-        var pins = editor.Session.Draft.Ports.Single(p => p.Id == "P").Pins;
+        var pins = editor.Session.Draft.ConnectionPoints.Single(p => p.Id == "P").Pins;
         Assert.Equal((IoKind.HighSideOut, "HS_03"), (pins[1].Io!.Kind, pins[1].Io!.ChannelName));
         Assert.Equal(IoKind.DigitalIn, pins[2].Io!.Kind);
         Assert.Equal(("HS", "HS_03"), (editor.Pins[1].Io, editor.Pins[1].Channel));
 
         editor.PastePins("2\t\t\t\t\t-");
-        Assert.Null(editor.Session.Draft.Ports.Single(p => p.Id == "P").Pins[1].Io);
+        Assert.Null(editor.Session.Draft.ConnectionPoints.Single(p => p.Id == "P").Pins[1].Io);
         editor.PastePins("4\tx\t\t\t\tSPEAKER");
         Assert.True(editor.IsError);
-        Assert.Equal(3, editor.Session.Draft.Ports.Single(p => p.Id == "P").Pins.Count);
+        Assert.Equal(3, editor.Session.Draft.ConnectionPoints.Single(p => p.Id == "P").Pins.Count);
     }
 
     [Fact]
@@ -230,7 +230,7 @@ public sealed class PinEditingTests
         Assert.IsType<PinSection>(editor.VisibleSections[0]).Fields.Single(f => f.Key == "ioKind").Value = "DI";
         editor.GenerateBox();
 
-        Assert.Equal((IoKind.HighSideOut, "HS_01"), (editor.Session.Draft.Ports[0].Pins[0].Io!.Kind, editor.Session.Draft.Ports[0].Pins[0].Io!.ChannelName));
+        Assert.Equal((IoKind.HighSideOut, "HS_01"), (editor.Session.Draft.ConnectionPoints[0].Pins[0].Io!.Kind, editor.Session.Draft.ConnectionPoints[0].Pins[0].Io!.ChannelName));
         var symbol = editor.CurrentFunction!.Symbol!;
         Assert.Equal(Direction.Right, symbol.Pins.Single(p => p.Id == "1").Outward); // the output
         Assert.Equal(Direction.Left, symbol.Pins.Single(p => p.Id == "2").Outward);  // the input

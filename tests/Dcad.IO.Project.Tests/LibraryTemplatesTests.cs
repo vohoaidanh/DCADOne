@@ -37,7 +37,7 @@ public sealed class LibraryTemplatesTests
         Assert.True(Library.TryGetPart(PartId.Parse(id), out var part));
 
         Assert.Empty(PartValidator.Validate(part).Errors);
-        Assert.Empty(SymbolValidator.CheckMaps(part, s => Library.TryGetSymbol(s, out var symbol) ? symbol : null));
+        Assert.Empty(SymbolValidator.CheckFunctions(part, s => Library.TryGetSymbol(s, out var symbol) ? symbol : null));
         Assert.Equal(PartValidator.Validate(part).Completeness, part.Completeness);
     }
 
@@ -70,8 +70,8 @@ public sealed class LibraryTemplatesTests
         var fuse = PartTemplates.Derive(template, "20");
 
         Assert.Equal(PartId.Parse("generic/fuse-blade_20"), fuse.Id);
-        Assert.Equal("20", fuse.Attributes["rating"]);
-        Assert.All(fuse.Ports.Single().Pins, p => Assert.Equal(20, p.MaxCurrentA));
+        Assert.Equal("20", fuse.Properties["rating"]);
+        Assert.All(fuse.ConnectionPoints.Single().Pins, p => Assert.Equal(20, p.MaxCurrentA));
         Assert.Contains(fuse.InternalLinks, l => l.Kind == InternalLinkKind.Fuse);
         Assert.Equal(ProductGroupId.Fuse, fuse.Group);
     }
@@ -111,9 +111,9 @@ public sealed class LibraryTemplatesTests
         // MD-07, D-49: several pieces of one kind are numbered from 1; each contact role has its links.
         Assert.True(Catalog.TryGetPart(PartId.Parse(id), out var part));
 
-        Assert.Equal(roles.Split(' '), part.SymbolMaps.Select(m => m.Role));
+        Assert.Equal(roles.Split(' '), part.Functions.Select(m => m.Id));
         Assert.Equal(contacts.Split(' '), part.InternalLinks.Where(l => l.Kind != InternalLinkKind.Coil).Select(l => l.Kind == InternalLinkKind.ContactNO ? "contactNO" : "contactNC"));
         Assert.Empty(PartValidator.Validate(part).Errors);
-        Assert.All(part.SymbolMaps, m => Assert.NotNull(SymbolResolver.Find(Empty, Catalog, part, m.Role)));
+        Assert.All(part.Functions, m => Assert.NotNull(SymbolResolver.Find(Empty, Catalog, part, m.Id)));
     }
 }

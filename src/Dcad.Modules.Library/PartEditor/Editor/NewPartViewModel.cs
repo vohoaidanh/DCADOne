@@ -306,7 +306,7 @@ public sealed partial class NewPartViewModel : ObservableObject
     {
         var draft = PreviewDraft();
         Preview = draft is null ? null : PictureOf(draft);
-        PreviewRoles = draft is null ? string.Empty : string.Join("  ·  ", draft.Part.SymbolMaps.Select(m => m.Role));
+        PreviewRoles = draft is null ? string.Empty : string.Join("  ·  ", draft.Part.Functions.Select(m => m.Id));
         if (draft is null)
         {
             YouGet = LibraryStrings.NewPartNoPreview;
@@ -314,8 +314,8 @@ public sealed partial class NewPartViewModel : ObservableObject
         else
         {
             var part = draft.Part;
-            var toFill = _host.Library.AttributeDefs.Count(d => d.Required && d.AppliesTo(part.Group) && !part.Attributes.ContainsKey(d.Key));
-            YouGet = LibraryStrings.Format(LibraryStrings.NewPartYouGet, part.SymbolMaps.Count, part.Ports.Sum(p => p.Pins.Count), part.InternalLinks.Count)
+            var toFill = _host.Library.AttributeDefs.Count(d => d.Required && d.AppliesTo(part.Group) && !part.Properties.ContainsKey(d.Key));
+            YouGet = LibraryStrings.Format(LibraryStrings.NewPartYouGet, part.Functions.Count, part.ConnectionPoints.Sum(p => p.Pins.Count), part.InternalLinks.Count)
                 + (toFill > 0 ? "  ·  " + LibraryStrings.Format(LibraryStrings.NewPartToFill, toFill) : string.Empty);
         }
 
@@ -379,7 +379,7 @@ public sealed partial class NewPartViewModel : ObservableObject
     /// <summary>The first drawing of a draft (its own symbol, else the library's), else the box of its pins.</summary>
     private SymbolDef? PictureOf(ComponentDraft draft)
     {
-        if (draft.Part.SymbolMaps.Count > 0 && draft.Part.SymbolMaps[0] is var map)
+        if (draft.Part.Functions.Count > 0 && draft.Part.Functions[0] is var map)
         {
             if (draft.Symbols.TryGetValue(map.Symbol, out var own))
             {
@@ -392,7 +392,7 @@ public sealed partial class NewPartViewModel : ObservableObject
             }
         }
 
-        return draft.Part.Ports.Any(p => p.Pins.Count > 0) ? Previews.Generated(draft.Part) : null;
+        return draft.Part.ConnectionPoints.Any(p => p.Pins.Count > 0) ? Previews.Generated(draft.Part) : null;
     }
 
     private PartStartInput Input()

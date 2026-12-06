@@ -6,7 +6,7 @@
   "description": "Emergency stop push-button, latching, 2 NC contacts (safety channels 1 and 2)",
   "group": "electrical/switches",
   "tagPrefix": "S",
-  "ports": [
+  "connectionPoints": [
     {
       "id": "X1",
       "kind": "connector",
@@ -57,38 +57,40 @@
       "kind": "contactNC"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "contact-1",
-      "symbol": "dcad.iec/emergency-stop",
-      "pins": [
+      "id": "contact-1",
+      "type": "dcad/emergency-stop",
+      "points": [
         {
-          "symbolPin": "11",
+          "point": "11",
           "port": "X1",
           "pin": "11"
         },
         {
-          "symbolPin": "12",
+          "point": "12",
           "port": "X1",
           "pin": "12"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/emergency-stop"
     },
     {
-      "role": "contact-2",
-      "symbol": "dcad.iec/emergency-stop",
-      "pins": [
+      "id": "contact-2",
+      "type": "dcad/emergency-stop",
+      "points": [
         {
-          "symbolPin": "11",
+          "point": "11",
           "port": "X1",
           "pin": "21"
         },
         {
-          "symbolPin": "12",
+          "point": "12",
           "port": "X1",
           "pin": "22"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/emergency-stop"
     }
   ],
   "provenance": {

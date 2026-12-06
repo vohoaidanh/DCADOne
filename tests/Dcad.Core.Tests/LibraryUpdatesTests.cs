@@ -19,7 +19,7 @@ public sealed class LibraryUpdatesTests
     {
         SourceLibrary = "acme",
         Revision = revision,
-        Ports = [TestParts.Lamp.Ports[0] with { Pins = [.. pins.Select(id => new PinDef { Id = id })] }],
+        ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Pins = [.. pins.Select(id => new PinDef { Id = id })] }],
     };
 
     private static ProjectDocument WithLamp(Part local) =>
@@ -95,7 +95,7 @@ public sealed class LibraryUpdatesTests
     {
         var local = Lamp(1, "1", "2") with
         {
-            Ports = [TestParts.Lamp.Ports[0] with { Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2", Io = new IoChannel { Kind = IoKind.DigitalIn } }] }],
+            ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2", Io = new IoChannel { Kind = IoKind.DigitalIn } }] }],
         };
         var document = Empty().Run(new AddLocalPart(local)).Run(new AddDevice(NewDevice(1, "E1", local.Id) with
         {
@@ -126,7 +126,7 @@ public sealed class LibraryUpdatesTests
     public void PartDiff_PairsARename_OnlyWhenThePinKeepsItsName()
     {
         PinDef P(string id, string name) => new() { Id = id, Name = name };
-        Part With(params PinDef[] pins) => TestParts.Lamp with { Ports = [TestParts.Lamp.Ports[0] with { Pins = [.. pins] }] };
+        Part With(params PinDef[] pins) => TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Pins = [.. pins] }] };
 
         var renamed = PartDiff.Compare(With(P("1", "A"), P("2", "B")), With(P("1", "A"), P("2b", "B")));
         var replaced = PartDiff.Compare(With(P("1", "A"), P("2", "B")), With(P("1", "A"), P("3", "C")));

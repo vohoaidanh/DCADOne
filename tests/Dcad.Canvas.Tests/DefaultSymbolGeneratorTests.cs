@@ -20,13 +20,13 @@ public sealed class DefaultSymbolGeneratorTests
         Manufacturer = "X",
         Mpn = "ecu-48",
         Group = ProductGroupId.Ecu,
-        Ports = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = ValueList.From(pins) }],
+        ConnectionPoints = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = ValueList.From(pins) }],
     };
 
     private static PinDef Pin(string id, PinFunction function = PinFunction.Signal, PinDirection direction = PinDirection.Passive, string name = "") =>
         new() { Id = id, Function = function, Direction = direction, Name = name };
 
-    private static LocalPinRef[] Refs(Part part) => part.Ports[0].Pins.Select(p => new LocalPinRef("P", p.Id)).ToArray();
+    private static LocalPinRef[] Refs(Part part) => part.ConnectionPoints[0].Pins.Select(p => new LocalPinRef("P", p.Id)).ToArray();
 
     private static SymbolPinAnchor Anchor(SymbolDef symbol, string pin) => symbol.PinAnchors.Single(a => a.Pin.Pin == pin);
 

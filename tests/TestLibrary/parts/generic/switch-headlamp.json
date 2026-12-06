@@ -5,7 +5,7 @@
   "mpn": "switch-headlamp",
   "description": "Headlamp switch (off / parking / headlamp)",
   "group": "electrical/switches",
-  "ports": [
+  "connectionPoints": [
     {
       "id": "X1",
       "kind": "connector",

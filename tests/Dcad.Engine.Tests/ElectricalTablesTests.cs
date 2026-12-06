@@ -24,8 +24,8 @@ public sealed class ElectricalTablesTests
         Manufacturer = "Test",
         Mpn = "solenoid",
         Group = ProductGroupId.Lamp,
-        Attributes = ValueDictionary.Create([new KeyValuePair<string, string>(IoList.RatedCurrentKey, "3")]),
-        Ports = [new PortDef { Id = "X1", Kind = PortKind.Connector, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
+        Properties = ValueDictionary.Create([new KeyValuePair<string, string>(IoList.RatedCurrentKey, "3")]),
+        ConnectionPoints = [new PortDef { Id = "X1", Kind = PortKind.Connector, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
     };
 
     private static readonly InMemoryPartCatalog Catalog = new([.. TestParts.Catalog.Parts, Solenoid], []);

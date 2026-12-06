@@ -85,7 +85,7 @@ public sealed class ComponentEditorScenarioTests
         Assert.True(await editor.SaveAsync());
         var saved = Assert.Single(library.SavedParts);
         Assert.Equal(("user.local", PartId.Parse("hella/4ra-933-332")), (saved.Source, saved.Part.Id));
-        Assert.Equal("12 V", saved.Part.Attributes["coilVoltage"]);
+        Assert.Equal("12 V", saved.Part.Properties["coilVoltage"]);
         Assert.Empty(library.SavedSymbols); // drawn by the bundled symbols
     }
 
@@ -98,11 +98,12 @@ public sealed class ComponentEditorScenarioTests
             Pins = [new("L", new Point2(0, 0), Direction.Left), new("R", new Point2(15, 0), Direction.Right),
                 new("U", new Point2(7.5, 5), Direction.Up), new("D", new Point2(7.5, -5), Direction.Down)],
         };
-        var map = new SymbolMap
+        var map = new PartFunction
         {
-            Role = "coil",
+            Id = "coil",
+            Type = FunctionTypes.BlackBox,
             Symbol = symbol.Id,
-            PinMap = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("L", new("P", "86")),
+            Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("L", new("P", "86")),
                 new KeyValuePair<string, LocalPinRef>("R", new("P", "85")), new KeyValuePair<string, LocalPinRef>("U", new("P", "U"))]),
         };
         var function = new ComponentFunction("coil", map, symbol, DrawingSource.Own, []);
@@ -146,7 +147,7 @@ public sealed class ComponentEditorScenarioTests
 
         Assert.True(await editor.SaveAsync());
         Assert.Equal([("user.local", SymbolRef.Parse("user.sym/sv-12"))], library.SavedSymbols);
-        Assert.Equal(["1", "2"], Assert.Single(library.SavedParts).Part.Ports.Single().Pins.Select(p => p.Id));
+        Assert.Equal(["1", "2"], Assert.Single(library.SavedParts).Part.ConnectionPoints.Single().Pins.Select(p => p.Id));
     }
 
     [Fact]
@@ -166,7 +167,7 @@ public sealed class ComponentEditorScenarioTests
         Assert.True(await editor.SaveAsync());
         Assert.Equal([("user.local", SymbolRef.Parse("user.sym/h4"))], library.SavedSymbols);
         Assert.Equal(2, library.Catalog.Symbols.Single(s => s.Id == Lamp.Id).Pins.Count); // the bundled one untouched
-        Assert.Equal(SymbolRef.Parse("user.sym/h4"), Assert.Single(library.SavedParts).Part.SymbolMaps.Single().Symbol);
+        Assert.Equal(SymbolRef.Parse("user.sym/h4"), Assert.Single(library.SavedParts).Part.Functions.Single().Symbol);
     }
 
     [Fact]
@@ -181,7 +182,7 @@ public sealed class ComponentEditorScenarioTests
         editor.GenerateBox();
 
         Assert.Equal(48, editor.CurrentFunction!.Symbol!.Pins.Count);
-        Assert.Equal(48, editor.CurrentFunction.Map.PinMap.Count);
+        Assert.Equal(48, editor.CurrentFunction.Map.Points.Count);
         Assert.DoesNotContain(editor.Session.Checks, c => c.Severity == PartCheckSeverity.Error);
     }
 

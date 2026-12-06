@@ -24,14 +24,15 @@ public sealed class SymbolResolverTests
         Anchors = [new(SymbolAnchorNames.Tag, new Point2(0, -5))],
     };
 
-    private static readonly SymbolMap CoilMap = new()
+    private static readonly PartFunction CoilMap = new()
     {
-        Role = "coil",
+        Id = "coil",
+        Type = FunctionTypes.BlackBox,
         Symbol = CoilRef,
-        PinMap = Dict(("A1", new LocalPinRef("P", "86")), ("A2", new LocalPinRef("P", "85"))),
+        Points = Dict(("A1", new LocalPinRef("P", "86")), ("A2", new LocalPinRef("P", "85"))),
     };
 
-    private static Part MappedRelay => TestParts.Relay with { Id = PartId.Parse("x/relay"), SymbolMaps = [CoilMap] };
+    private static Part MappedRelay => TestParts.Relay with { Id = PartId.Parse("x/relay"), Functions = [CoilMap] };
 
     private static InMemoryPartCatalog Catalog => new([MappedRelay], [Coil]);
 
@@ -64,7 +65,7 @@ public sealed class SymbolResolverTests
             _ => (new[] { staticPort }, new LocalPinRef("P", "2")),
         };
         var a1 = kind == "dynamic port" ? new LocalPinRef("D", "2") : new LocalPinRef("P", "1");
-        var part = MappedRelay with { Ports = ValueList.From(ports), InternalLinks = [], SymbolMaps = [CoilMap with { PinMap = Dict(("A1", a1), ("A2", a2)) }] };
+        var part = MappedRelay with { ConnectionPoints = ValueList.From(ports), InternalLinks = [], Functions = [CoilMap with { Points = Dict(("A1", a1), ("A2", a2)) }] };
 
         Assert.Equal(partial, SymbolResolver.Find(Fixture.Empty(), Catalog, part, "coil")!.IsPartial);
     }
@@ -126,7 +127,7 @@ public sealed class SymbolResolverTests
         Assert.Null(SymbolResolver.Find(document, Catalog, MappedRelay, "contact"));
         Assert.Null(SymbolResolver.Find(document, InMemoryPartCatalog.Empty, MappedRelay, "coil"));
 
-        var incomplete = MappedRelay with { SymbolMaps = [CoilMap with { PinMap = Dict(("A1", new LocalPinRef("P", "86"))) }] };
+        var incomplete = MappedRelay with { Functions = [CoilMap with { Points = Dict(("A1", new LocalPinRef("P", "86"))) }] };
         Assert.Null(SymbolResolver.Find(document, Catalog, incomplete, "coil"));
     }
 
@@ -135,7 +136,7 @@ public sealed class SymbolResolverTests
     {
         var part = MappedRelay with
         {
-            SymbolMaps = [CoilMap, CoilMap with { Role = "extra" }, CoilMap with { Role = "extra" }, CoilMap with { Role = "lost", Symbol = SymbolRef.Parse("x/lost") }],
+            Functions = [CoilMap, CoilMap with { Id = "extra" }, CoilMap with { Id = "extra" }, CoilMap with { Id = "lost", Symbol = SymbolRef.Parse("x/lost") }],
         };
 
         Assert.Equal(["coil", "extra"], SymbolResolver.Roles(Fixture.Empty(), Catalog, part));
@@ -167,18 +168,18 @@ public sealed class SymbolResolverTests
     }
 
     [Theory]
-    [InlineData("unknown symbol", "PART_SYMBOL_MISSING")]
-    [InlineData("missing pin", "PART_SYMBOL_MAP_INCOMPLETE")]
-    [InlineData("extra pin", "PART_SYMBOL_MAP_UNKNOWN")]
+    [InlineData("unknown symbol", "PART_FUNCTION_SYMBOL_MISSING")]
+    [InlineData("missing pin", "PART_FUNCTION_POINT_MISSING")]
+    [InlineData("extra pin", "PART_FUNCTION_POINT_UNKNOWN")]
     public void Validator_RejectsABadMap(string kind, string code)
     {
         var map = kind switch
         {
             "unknown symbol" => CoilMap with { Symbol = SymbolRef.Parse("x/lost") },
-            "missing pin" => CoilMap with { PinMap = Dict(("A1", new LocalPinRef("P", "86"))) },
-            _ => CoilMap with { PinMap = CoilMap.PinMap.Add("A3", new LocalPinRef("P", "30")) },
+            "missing pin" => CoilMap with { Points = Dict(("A1", new LocalPinRef("P", "86"))) },
+            _ => CoilMap with { Points = CoilMap.Points.Add("A3", new LocalPinRef("P", "30")) },
         };
-        var part = MappedRelay with { SymbolMaps = [map] };
+        var part = MappedRelay with { Functions = [map] };
         var document = Fixture.Empty() with { LocalParts = Dict((part.Id, part)) };
 
         Assert.Contains(DocumentValidator.Validate(document, Catalog), e => e.Code == code);
@@ -211,16 +212,16 @@ public sealed class SymbolResolverTests
     }
 
     [Theory]
-    [InlineData("twice", "PART_SYMBOL_MAP_PIN_TWICE")]
-    [InlineData("unknown", "PART_SYMBOL_PIN_MISSING")]
-    [InlineData("role", "PART_SYMBOL_DUPLICATE")]
+    [InlineData("twice", "PART_FUNCTION_PIN_TWICE")]
+    [InlineData("unknown", "PART_FUNCTION_PIN_MISSING")]
+    [InlineData("role", "PART_FUNCTION_DUPLICATE")]
     public void PartValidator_ChecksMapsAgainstThePart(string kind, string code)
     {
         var part = kind switch
         {
-            "twice" => MappedRelay with { SymbolMaps = [CoilMap with { PinMap = Dict(("A1", new LocalPinRef("P", "86")), ("A2", new LocalPinRef("P", "86"))) }] },
-            "unknown" => MappedRelay with { SymbolMaps = [CoilMap with { PinMap = Dict(("A1", new LocalPinRef("P", "nope"))) }] },
-            _ => MappedRelay with { SymbolMaps = [CoilMap, CoilMap] },
+            "twice" => MappedRelay with { Functions = [CoilMap with { Points = Dict(("A1", new LocalPinRef("P", "86")), ("A2", new LocalPinRef("P", "86"))) }] },
+            "unknown" => MappedRelay with { Functions = [CoilMap with { Points = Dict(("A1", new LocalPinRef("P", "nope"))) }] },
+            _ => MappedRelay with { Functions = [CoilMap, CoilMap] },
         };
 
         Assert.Contains(PartValidator.Validate(part).Errors, e => e.Code == code);
@@ -259,7 +260,7 @@ public sealed class SymbolResolverTests
             Graphics = [body, stubA2],
             Pins = [Coil.Pins[0], Coil.Pins[1] with { Optional = true }],
         };
-        var part = MappedRelay with { SymbolMaps = [CoilMap with { PinMap = Dict(("A1", new LocalPinRef("P", "86"))) }] };
+        var part = MappedRelay with { Functions = [CoilMap with { Points = Dict(("A1", new LocalPinRef("P", "86"))) }] };
         var document = Fixture.Empty() with { LocalSymbols = Dict((CoilRef, symbol)) };
 
         var drawn = SymbolResolver.Find(document, Catalog, part, "coil")!;
@@ -267,7 +268,7 @@ public sealed class SymbolResolverTests
         Assert.Equal([new LocalPinRef("P", "86")], drawn.PinAnchors.Select(a => a.Pin));
         Assert.Equal(Coil.Pins[0].Position, drawn.PinAnchors[0].Position);
         Assert.Equal([body], drawn.Graphics);
-        Assert.Empty(SymbolValidator.CheckMaps(part, s => s == CoilRef ? symbol : null));
+        Assert.Empty(SymbolValidator.CheckFunctions(part, s => s == CoilRef ? symbol : null));
 
         var full = SymbolResolver.Find(document, Catalog, MappedRelay, "coil")!;
         Assert.Equal([body, stubA2], full.Graphics);
@@ -276,10 +277,10 @@ public sealed class SymbolResolverTests
     [Fact]
     public void ARequiredPinTheMapLeavesOut_StillCannotBeDrawn()
     {
-        var part = MappedRelay with { SymbolMaps = [CoilMap with { PinMap = Dict(("A1", new LocalPinRef("P", "86"))) }] };
+        var part = MappedRelay with { Functions = [CoilMap with { Points = Dict(("A1", new LocalPinRef("P", "86"))) }] };
 
         Assert.Null(SymbolResolver.Find(Fixture.Empty(), Catalog, part, "coil"));
-        Assert.Contains(SymbolValidator.CheckMaps(part, s => s == CoilRef ? Coil : null), e => e.Code == "PART_SYMBOL_MAP_INCOMPLETE");
+        Assert.Contains(SymbolValidator.CheckFunctions(part, s => s == CoilRef ? Coil : null), e => e.Code == "PART_FUNCTION_POINT_MISSING");
     }
 
     private static ValueDictionary<TKey, TValue> Dict<TKey, TValue>(params (TKey Key, TValue Value)[] items)

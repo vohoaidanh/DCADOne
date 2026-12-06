@@ -35,14 +35,14 @@ public sealed record Part
     /// <summary>The template this part was made from by <see cref="PartTemplates.Derive"/> (it may be absent from the project).</summary>
     public PartId? DerivedFrom { get; init; }
 
-    /// <summary>Category-specific attributes (rated current, voltage, power...).</summary>
-    public ValueDictionary<string, string> Attributes { get; init; } = ValueDictionary<string, string>.Empty;
+    /// <summary>ADR 0023 §2: the technical data by property id (rated current, voltage …), numbers in their quantity's base unit (CR-19).</summary>
+    public ValueDictionary<string, string> Properties { get; init; } = ValueDictionary<string, string>.Empty;
 
     /// <summary>
-    /// CR-19: definitions the part brings for attribute keys no library definition has - a name, a kind and, for a number,
-    /// a quantity. A library definition of the same key wins (<see cref="PartAttributes.DefinitionOf"/>).
+    /// ADR 0023 §2 (CR-19): the part's own extra fields - definitions for property ids no library definition has (a name, a
+    /// kind and, for a number, a quantity). A library definition of the same id wins (<see cref="PartAttributes.DefinitionOf"/>).
     /// </summary>
-    public ValueList<AttributeDef> OwnAttributes { get; init; } = [];
+    public ValueList<AttributeDef> FreeProperties { get; init; } = [];
 
     /// <summary>
     /// CR-19: the text fields a symbol of this part shows when placed, besides the tag, the value and the pin numbers
@@ -57,14 +57,15 @@ public sealed record Part
     /// </summary>
     public ValueDictionary<string, Model.TextStyle> TextStyles { get; init; } = ValueDictionary<string, Model.TextStyle>.Empty;
 
-    public ValueList<PortDef> Ports { get; init; } = [];
+    /// <summary>ADR 0023 §2: the part's connection points - ports and their pins, the maker's names.</summary>
+    public ValueList<PortDef> ConnectionPoints { get; init; } = [];
 
     public ValueList<InternalLink> InternalLinks { get; init; } = [];
 
     public DynamicLinkRule DynamicLinks { get; init; }
 
-    /// <summary>Roles drawn by library symbols (ADR 0018); a part with none is drawn by the generator (ADR 0020).</summary>
-    public ValueList<SymbolMap> SymbolMaps { get; init; } = [];
+    /// <summary>ADR 0023 §2: the functions the part has (EPLAN's function templates); a part with none is drawn by the generator.</summary>
+    public ValueList<PartFunction> Functions { get; init; } = [];
 
     public Provenance? Provenance { get; init; }
 
@@ -91,5 +92,5 @@ public sealed record Part
     /// <summary>Plugin extension data: key <c>pluginId.type</c> to compact JSON text (ADR 0013).</summary>
     public ValueDictionary<string, string> Ext { get; init; } = ValueDictionary<string, string>.Empty;
 
-    public PortDef? FindPort(string portId) => Ports.FirstOrDefault(p => p.Id == portId);
+    public PortDef? FindPort(string portId) => ConnectionPoints.FirstOrDefault(p => p.Id == portId);
 }

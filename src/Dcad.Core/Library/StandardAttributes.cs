@@ -8,7 +8,7 @@ namespace Dcad.Core.Library;
 
 /// <summary>
 /// CR-19: the attribute keys every dcad library shares, with their quantity, so a value reads with its unit on any machine
-/// (a project's PDF is the same everywhere). A library's <c>attribute-defs.json</c> may say more about them (categories,
+/// (a project's PDF is the same everywhere). A library's <c>properties.json</c> may say more about them (categories,
 /// required); a key not listed here is defined by a library or by the part itself.
 /// </summary>
 public static class StandardAttributes

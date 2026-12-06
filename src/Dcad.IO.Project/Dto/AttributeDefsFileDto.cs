@@ -4,10 +4,10 @@
 
 namespace Dcad.IO.Project.Dto;
 
-/// <summary><c>attribute-defs.json</c> at the root of a library (CORE-B7, PE-09).</summary>
+/// <summary><c>properties.json</c> at the root of a library (CORE-B7, PE-09; ADR 0023 renamed it): the property definitions.</summary>
 internal sealed class AttributeDefsFileDto : FileDto
 {
-    public List<AttributeDefDto> Attributes { get; set; } = [];
+    public List<AttributeDefDto> Properties { get; set; } = [];
 }
 
 /// <summary>One attribute definition: <c>type</c> is <c>number</c>, <c>text</c> or <c>choice</c>.</summary>
@@ -22,9 +22,6 @@ internal sealed class AttributeDefDto
 
     /// <summary>The unit a value is shown in; absent = the one that reads best.</summary>
     public string? DisplayUnit { get; set; }
-
-    /// <summary>Read only, written before CR-19: the unit of a number, turned into its quantity.</summary>
-    public string? Unit { get; set; }
 
     public Dictionary<string, string> Names { get; set; } = [];
 

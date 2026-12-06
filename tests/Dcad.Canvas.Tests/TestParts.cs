@@ -17,7 +17,7 @@ internal static class TestParts
         Manufacturer = "Test",
         Mpn = "lamp",
         Group = ProductGroupId.Lamp,
-        Ports = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
+        ConnectionPoints = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
     };
 
     /// <summary>The coil drawing of <see cref="Relay"/>, a library symbol since ADR 0020.</summary>
@@ -34,14 +34,15 @@ internal static class TestParts
         Manufacturer = "Test",
         Mpn = "relay",
         Group = ProductGroupId.Relay,
-        Ports = [new PortDef { Id = "P", Pins = [new PinDef { Id = "85" }, new PinDef { Id = "86" }] }],
-        SymbolMaps =
+        ConnectionPoints = [new PortDef { Id = "P", Pins = [new PinDef { Id = "85" }, new PinDef { Id = "86" }] }],
+        Functions =
         [
-            new SymbolMap
+            new PartFunction
             {
-                Role = "coil",
+                Id = "coil",
+                Type = FunctionTypes.BlackBox,
                 Symbol = RelayCoil.Id,
-                PinMap = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("85", new("P", "85")), new("86", new("P", "86"))]),
+                Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("85", new("P", "85")), new("86", new("P", "86"))]),
             },
         ],
     };
@@ -52,7 +53,7 @@ internal static class TestParts
     public static (Part Part, InMemoryPartCatalog Catalog) WithAnchors(Part part, string role, params SymbolAnchor[] anchors)
     {
         var symbol = new LibrarySymbol { Id = SymbolRef.Parse($"test/{role}"), Anchors = [.. anchors] };
-        var drawn = part with { SymbolMaps = [new SymbolMap { Role = role, Symbol = symbol.Id }] };
+        var drawn = part with { Functions = [new PartFunction { Id = role, Type = FunctionTypes.BlackBox, Symbol = symbol.Id }] };
         return (drawn, new InMemoryPartCatalog([drawn], [symbol]));
     }
 }

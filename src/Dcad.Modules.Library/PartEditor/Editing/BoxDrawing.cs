@@ -39,14 +39,14 @@ public static class BoxDrawing
         ArgumentNullException.ThrowIfNull(basis);
         return new ComponentEdit(LibraryStrings.StepGenerateBox, d =>
         {
-            if (d.Part.SymbolMaps.FirstOrDefault(m => m.Role == role) is not { } map)
+            if (d.Part.Functions.FirstOrDefault(m => m.Id == role) is not { } map)
             {
                 return d;
             }
 
             var symbol = d.Symbols.TryGetValue(basis.Id, out var own) ? own : basis;
             var (drawn, pinMap) = Box(symbol, AllPins(d.Part), SymbolPinNames(d.Part));
-            return FunctionEdits.WithMap(d.WithSymbol(drawn), map with { PinMap = pinMap });
+            return FunctionEdits.WithMap(d.WithSymbol(drawn), map with { Points = pinMap });
         });
     }
 
@@ -58,7 +58,7 @@ public static class BoxDrawing
         var pins = AllPins(part);
         IEnumerable<(string Role, IReadOnlyList<(LocalPinRef Ref, PinDef Pin)> Pins)> groups = grouping switch
         {
-            PinGrouping.ByPort => part.Ports.Select(port => (port.Id, (IReadOnlyList<(LocalPinRef, PinDef)>)[.. pins.Where(p => p.Ref.Port == port.Id)])),
+            PinGrouping.ByPort => part.ConnectionPoints.Select(port => (port.Id, (IReadOnlyList<(LocalPinRef, PinDef)>)[.. pins.Where(p => p.Ref.Port == port.Id)])),
             PinGrouping.ByIoGroup =>
             [
                 ("power", [.. pins.Where(p => GroupOf(p.Pin) == "power")]),
@@ -86,7 +86,7 @@ public static class BoxDrawing
             foreach (var (group, pins) in Groups(d.Part, grouping))
             {
                 var role = group;
-                for (var i = 2; d.Part.SymbolMaps.Any(m => m.Role == role); i++)
+                for (var i = 2; d.Part.Functions.Any(m => m.Id == role); i++)
                 {
                     role = group + "-" + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 }
@@ -100,7 +100,7 @@ public static class BoxDrawing
                     Names = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, string>("en", title)]),
                 };
                 var (drawn, pinMap) = Box(empty, pins, names);
-                d = FunctionEdits.WithMap(d.WithSymbol(drawn), new SymbolMap { Role = role, Symbol = id, PinMap = pinMap });
+                d = FunctionEdits.WithMap(d.WithSymbol(drawn), new PartFunction { Id = role, Type = FunctionTypes.BlackBox, Symbol = id, Points = pinMap });
             }
 
             return d;
@@ -117,9 +117,9 @@ public static class BoxDrawing
     public static IPartEdit MovePin(LocalPinRef pin, string toRole) =>
         new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepMovePin, pin.Pin, toRole), d =>
         {
-            var fromMap = d.Part.SymbolMaps.FirstOrDefault(m => m.PinMap.Values.Contains(pin));
-            var toMap = d.Part.SymbolMaps.FirstOrDefault(m => m.Role == toRole);
-            if (fromMap is null || toMap is null || fromMap.Role == toMap.Role || fromMap.Symbol == toMap.Symbol
+            var fromMap = d.Part.Functions.FirstOrDefault(m => m.Points.Values.Contains(pin));
+            var toMap = d.Part.Functions.FirstOrDefault(m => m.Id == toRole);
+            if (fromMap is null || toMap is null || fromMap.Id == toMap.Id || fromMap.Symbol == toMap.Symbol
                 || !CanTakeMovedPins(d, fromMap) || !CanTakeMovedPins(d, toMap)
                 || !AllPins(d.Part).Any(p => p.Ref == pin))
             {
@@ -131,12 +131,12 @@ public static class BoxDrawing
             var sourceIsBox = IsBox(d, fromMap);
             var targetIsBox = IsBox(d, toMap);
             var names = SymbolPinNames(d.Part);
-            var symbolPin = fromMap.PinMap.First(kv => kv.Value == pin).Key;
+            var symbolPin = fromMap.Points.First(kv => kv.Value == pin).Key;
             if (sourceIsBox)
             {
-                var keep = fromMap.PinMap.Values.Where(r => r != pin).ToHashSet();
+                var keep = fromMap.Points.Values.Where(r => r != pin).ToHashSet();
                 var (drawn, map) = Box(source, [.. AllPins(d.Part).Where(p => keep.Contains(p.Ref))], names);
-                d = FunctionEdits.WithMap(d.WithSymbol(drawn), fromMap with { PinMap = map });
+                d = FunctionEdits.WithMap(d.WithSymbol(drawn), fromMap with { Points = map });
             }
             else
             {
@@ -146,15 +146,15 @@ public static class BoxDrawing
                         Pins = [.. source.Pins.Where(p => p.Id != symbolPin)],
                         Graphics = [.. source.Graphics.Where(g => g.Pin != symbolPin)],
                     }),
-                    fromMap with { PinMap = fromMap.PinMap.Remove(symbolPin) });
+                    fromMap with { Points = fromMap.Points.Remove(symbolPin) });
             }
 
-            toMap = d.Part.SymbolMaps.First(m => m.Role == toRole);
+            toMap = d.Part.Functions.First(m => m.Id == toRole);
             if (targetIsBox)
             {
-                var take = toMap.PinMap.Values.Append(pin).ToHashSet();
+                var take = toMap.Points.Values.Append(pin).ToHashSet();
                 var (drawn, map) = Box(target, [.. AllPins(d.Part).Where(p => take.Contains(p.Ref))], names);
-                return FunctionEdits.WithMap(d.WithSymbol(drawn), toMap with { PinMap = map });
+                return FunctionEdits.WithMap(d.WithSymbol(drawn), toMap with { Points = map });
             }
 
             var left = target.Pins.Where(p => p.Outward == Direction.Left).ToList();
@@ -171,17 +171,17 @@ public static class BoxDrawing
 
     /// <summary>D-97: a drawing a pin may move from or to - the part's own, and drawn by one role only (a drawing two roles
     /// share would change under the other role, whose map would then name points that are gone).</summary>
-    public static bool CanTakeMovedPins(ComponentDraft draft, SymbolMap map)
+    public static bool CanTakeMovedPins(ComponentDraft draft, PartFunction map)
     {
         ArgumentNullException.ThrowIfNull(draft);
         ArgumentNullException.ThrowIfNull(map);
-        return draft.Symbols.ContainsKey(map.Symbol) && draft.Part.SymbolMaps.Count(m => m.Symbol == map.Symbol) == 1;
+        return draft.Symbols.ContainsKey(map.Symbol) && draft.Part.Functions.Count(m => m.Symbol == map.Symbol) == 1;
     }
 
     /// <summary>A drawing <see cref="Box"/> made and left as made: drawn again from the pins its map holds, it is the same
     /// drawing. A box the user added to (a line, a text, a moved anchor, a renamed point) is not one, so nothing redraws
     /// that work away.</summary>
-    public static bool IsBox(ComponentDraft draft, SymbolMap map)
+    public static bool IsBox(ComponentDraft draft, PartFunction map)
     {
         ArgumentNullException.ThrowIfNull(draft);
         ArgumentNullException.ThrowIfNull(map);
@@ -190,9 +190,9 @@ public static class BoxDrawing
             return false;
         }
 
-        var held = map.PinMap.Values.ToHashSet();
+        var held = map.Points.Values.ToHashSet();
         var (drawn, pinMap) = Box(symbol, [.. AllPins(draft.Part).Where(p => held.Contains(p.Ref))], SymbolPinNames(draft.Part));
-        return drawn.Equals(symbol) && pinMap.Equals(map.PinMap);
+        return drawn.Equals(symbol) && pinMap.Equals(map.Points);
     }
 
     /// <summary>The I/O group of a pin (CR-15 column first, its function else); "nc" for a pin not connected.</summary>
@@ -216,7 +216,7 @@ public static class BoxDrawing
         p.Function is PinFunction.CanH or PinFunction.CanL or PinFunction.LinBus || p.Io?.Kind is IoKind.Can or IoKind.CanFd or IoKind.Lin or IoKind.Ethernet;
 
     private static List<(LocalPinRef Ref, PinDef Pin)> AllPins(Part part) =>
-        [.. part.Ports.SelectMany(port => port.Pins.Select(pin => (new LocalPinRef(port.Id, pin.Id), pin)))];
+        [.. part.ConnectionPoints.SelectMany(port => port.Pins.Select(pin => (new LocalPinRef(port.Id, pin.Id), pin)))];
 
     /// <summary>A symbol pin is named like its part pin; a designation two ports share takes its port (<c>B.1</c>).</summary>
     private static Func<LocalPinRef, string> SymbolPinNames(Part part)

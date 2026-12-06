@@ -37,21 +37,34 @@ internal static class PartTypes
 
     public static InternalLink Link(string a, string b, InternalLinkKind kind) => new(new LocalPinRef("P", a), new LocalPinRef("P", b), kind);
 
-    /// <summary>A map of <paramref name="role"/>: symbol pin → part pin of port P, in pairs.</summary>
-    public static SymbolMap Map(string role, SymbolRef symbol, params string[] pairs) => new()
+    /// <summary>The function types of the bundled symbols the starting types draw with (ADR 0023: a function has a type).</summary>
+    private static readonly Dictionary<SymbolRef, FunctionTypeId> TypeOfSymbol = new()
     {
-        Role = role,
+        [RelayCoil] = FunctionTypeId.Parse("dcad/coil"),
+        [ContactChangeover] = FunctionTypeId.Parse("dcad/contact-co"),
+        [ContactMake] = FunctionTypeId.Parse("dcad/contact-no"),
+        [Fuse] = FunctionTypeId.Parse("dcad/fuse"),
+        [Lamp] = FunctionTypeId.Parse("dcad/lamp"),
+        [Motor] = FunctionTypeId.Parse("dcad/motor"),
+        [Switch] = FunctionTypeId.Parse("dcad/switch-toggle"),
+    };
+
+    /// <summary>A function <paramref name="role"/> drawn by <paramref name="symbol"/>: symbol pin → part pin of port P, in pairs.</summary>
+    public static PartFunction Map(string role, SymbolRef symbol, params string[] pairs) => new()
+    {
+        Id = role,
+        Type = TypeOfSymbol.GetValueOrDefault(symbol, FunctionTypes.BlackBox),
         Symbol = symbol,
-        PinMap = ValueDictionary.Create(Enumerable.Range(0, pairs.Length / 2)
+        Points = ValueDictionary.Create(Enumerable.Range(0, pairs.Length / 2)
             .Select(i => new KeyValuePair<string, LocalPinRef>(pairs[2 * i], new LocalPinRef("P", pairs[(2 * i) + 1])))),
     };
 
     /// <summary>A two-pin load or protection drawn by one symbol (1, 2), with its link.</summary>
     public static Part TwoPin(PartStartInput input, PortKind kind, SymbolRef symbol, InternalLinkKind link) => Base(input) with
     {
-        Ports = [new PortDef { Id = "P", Kind = kind, Pins = [Pin("1"), Pin("2")] }],
+        ConnectionPoints = [new PortDef { Id = "P", Kind = kind, Pins = [Pin("1"), Pin("2")] }],
         InternalLinks = [Link("1", "2", link)],
-        SymbolMaps = [Map("symbol", symbol, "1", "1", "2", "2")],
+        Functions = [Map("symbol", symbol, "1", "1", "2", "2")],
     };
 }
 
@@ -78,7 +91,7 @@ internal sealed class RelayType : IPartStart
         var changeover = input.Option(ContactsKey, "changeover") != "make";
         return PartTypes.Base(input) with
         {
-            Ports =
+            ConnectionPoints =
             [
                 new PortDef
                 {
@@ -96,7 +109,7 @@ internal sealed class RelayType : IPartStart
                 PartTypes.Link("85", "86", InternalLinkKind.Coil), PartTypes.Link("30", "87", InternalLinkKind.ContactNO),
                 .. changeover ? new[] { PartTypes.Link("30", "87a", InternalLinkKind.ContactNC) } : [],
             ],
-            SymbolMaps =
+            Functions =
             [
                 PartTypes.Map("coil", PartTypes.RelayCoil, "A1", "86", "A2", "85"),
                 changeover
@@ -157,7 +170,7 @@ internal sealed class ConnectorType : IPartStart
         var port = input.Option("port", "X1").Trim();
         return PartTypes.Base(input) with
         {
-            Ports = [new PortDef { Id = port.Length == 0 ? "X1" : port, Kind = PortKind.Connector, Pins = [.. ids.Select(id => new PinDef { Id = id })] }],
+            ConnectionPoints = [new PortDef { Id = port.Length == 0 ? "X1" : port, Kind = PortKind.Connector, Pins = [.. ids.Select(id => new PinDef { Id = id })] }],
         };
     }
 
@@ -184,7 +197,7 @@ internal sealed class ModuleType : IPartStart
 
     public Part Create(PartStartInput input) => PartTypes.Base(input) with
     {
-        Ports = [new PortDef { Id = "X1", Kind = PortKind.Connector }],
+        ConnectionPoints = [new PortDef { Id = "X1", Kind = PortKind.Connector }],
     };
 
     public ComponentDraft CreateDraft(PartStartInput input)
@@ -207,7 +220,7 @@ internal sealed class NodeType(string id, string label, ProductGroupId category,
 
     public Part Create(PartStartInput input) => PartTypes.Base(input) with
     {
-        Ports = [new PortDef { Id = "P", Kind = kind, IsDynamic = true }],
+        ConnectionPoints = [new PortDef { Id = "P", Kind = kind, IsDynamic = true }],
         DynamicLinks = DynamicLinkRule.ShortWithinPort,
     };
 }

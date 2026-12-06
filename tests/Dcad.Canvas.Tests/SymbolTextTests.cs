@@ -129,7 +129,7 @@ public sealed class SymbolTextTests
             Id = PartId.Parse("test/lamp_55"),
             Mpn = "lamp_55",
             DerivedFrom = TestParts.Lamp.Id,
-            Attributes = ValueDictionary.Create([new KeyValuePair<string, string>("power", "55"), new KeyValuePair<string, string>("coilVoltage", "12")]),
+            Properties = ValueDictionary.Create([new KeyValuePair<string, string>("power", "55"), new KeyValuePair<string, string>("coilVoltage", "12")]),
             ShownTexts = [.. shownTexts ?? []],
         };
         return Empty()
@@ -278,7 +278,7 @@ public sealed class SymbolTextTests
         {
             Id = PartId.Parse("test/ecu"),
             Group = ProductGroupId.Controller,
-            Ports = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "12", Io = new IoChannel { Kind = IoKind.HighSideOut, ChannelName = "HS_03" } }] }],
+            ConnectionPoints = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "12", Io = new IoChannel { Kind = IoKind.HighSideOut, ChannelName = "HS_03" } }] }],
         };
         var catalog = new InMemoryPartCatalog([ecu], [output]);
         var context = new CommandContext(catalog);

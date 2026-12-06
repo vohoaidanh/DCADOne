@@ -23,7 +23,7 @@ public sealed record PackageInfo(string Id, string Name, string? Version, int Pa
 
 /// <summary>
 /// <c>.dcadlib</c> (14-library-sharing.md §2, §4; LB-32, LB-33): a zip of a library folder - <c>library.json</c>, an
-/// optional <c>attribute-defs.json</c>, <c>parts/</c>, <c>symbols/</c>, <c>plotframes/</c> and <c>titleblocks/</c>. Export writes every file in canonical form;
+/// optional <c>properties.json</c>, <c>parts/</c>, <c>symbols/</c>, <c>plotframes/</c> and <c>titleblocks/</c>. Export writes every file in canonical form;
 /// import checks the whole package first (no absolute path, no <c>..</c>, at most 20 000 entries and 200 MB unpacked,
 /// every JSON file a valid manifest, part or symbol) and writes nothing when one check fails.
 /// </summary>
@@ -245,7 +245,7 @@ public static class LibraryPackage
                             }
                             else
                             {
-                                throw new InvalidDataException($"'{path}' is not a file of a library (library.json, attribute-defs.json, product-groups.json, functions/, parts/, symbols/, plotframes/, titleblocks/).");
+                                throw new InvalidDataException($"'{path}' is not a file of a library (library.json, properties.json, product-groups.json, functions/, parts/, symbols/, plotframes/, titleblocks/).");
                             }
 
                             break;

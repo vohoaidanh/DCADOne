@@ -13,8 +13,8 @@ namespace Dcad.Modules.Library.Tests;
 /// <summary>CR-14 slice S4 g: attributes by the category's definitions (PE-09, CORE-B7, D-79) - K-01's last steps.</summary>
 public sealed class AttributesTests
 {
-    private static AttributeDef Def(string key, AttributeKind kind, string en, ProductGroupId category, bool required, string? unit = null) =>
-        new(key, kind) { Quantity = Quantities.TryGetByUnit(unit, out var quantity) ? quantity.Id : null, Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", en)]), Categories = [category], Required = required };
+    private static AttributeDef Def(string key, AttributeKind kind, string en, ProductGroupId category, bool required, string? quantity = null) =>
+        new(key, kind) { Quantity = quantity, Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", en)]), Categories = [category], Required = required };
 
     private static PartEditorViewModel Editor(string type, ProductGroupId category)
     {
@@ -23,7 +23,7 @@ public sealed class AttributesTests
         [
             Def("coilVoltage", AttributeKind.Text, "Coil voltage", ProductGroupId.Relay, true),
             Def("contactRating", AttributeKind.Text, "Contact rating", ProductGroupId.Relay, true),
-            Def("ratingA", AttributeKind.Number, "Rated current", ProductGroupId.Fuse, true, "A"),
+            Def("ratingA", AttributeKind.Number, "Rated current", ProductGroupId.Fuse, true, Quantities.Current.Id),
         ];
         var host = new TestHost(library);
         var draft = PartStarts.All.Single(s => s.Id == type).CreateDraft(new PartStartInput("Hella", "4RA 933 332", category));
@@ -47,7 +47,7 @@ public sealed class AttributesTests
         Field(editor, "attr:coilVoltage").Value = "12 V";
         Field(editor, "attr:contactRating").Value = "40 A";
 
-        Assert.Equal("12 V", editor.Session.Draft.Attributes["coilVoltage"]);
+        Assert.Equal("12 V", editor.Session.Draft.Properties["coilVoltage"]);
         Assert.DoesNotContain(editor.Session.Checks, c => c.Code == "ATTR_EMPTY");
         Assert.Equal("40 A", Field(editor, "attr:contactRating").Value);
     }
@@ -59,10 +59,10 @@ public sealed class AttributesTests
         editor.Select(EditorSelection.Component);
 
         Field(editor, "attr:ratingA").Value = "7,5 A";
-        Assert.Equal("7.5", editor.Session.Draft.Attributes["ratingA"]);
+        Assert.Equal("7.5", editor.Session.Draft.Properties["ratingA"]);
 
         Field(editor, "attr:ratingA").Value = "ten";
-        Assert.Equal("7.5", editor.Session.Draft.Attributes["ratingA"]);
+        Assert.Equal("7.5", editor.Session.Draft.Properties["ratingA"]);
     }
 
     [Fact]
@@ -73,8 +73,8 @@ public sealed class AttributesTests
 
         Field(editor, AttributesSection.AddKey).Value = "Coil resistance = 7,2 Ω";
 
-        var own = Assert.Single(editor.Session.Draft.OwnAttributes);
-        Assert.Equal(("coil-resistance", "resistance", "7.2"), (own.Key, own.Quantity, editor.Session.Draft.Attributes[own.Key]));
+        var own = Assert.Single(editor.Session.Draft.FreeProperties);
+        Assert.Equal(("coil-resistance", "resistance", "7.2"), (own.Key, own.Quantity, editor.Session.Draft.Properties[own.Key]));
         Assert.Equal("7.2 Ω", Field(editor, "attr:coil-resistance").Value);
         Assert.Contains(editor.PropertyTextChoices, c => c == "label.attr:coil-resistance"); // K can place it on the drawing
 
@@ -83,8 +83,8 @@ public sealed class AttributesTests
         Assert.Equal(["attr:coil-resistance"], editor.Session.Draft.ShownTexts);
 
         Field(editor, "attr:coil-resistance").Value = string.Empty;
-        Assert.Empty(editor.Session.Draft.OwnAttributes);
-        Assert.False(editor.Session.Draft.Attributes.ContainsKey("coil-resistance"));
+        Assert.Empty(editor.Session.Draft.FreeProperties);
+        Assert.False(editor.Session.Draft.Properties.ContainsKey("coil-resistance"));
         Assert.Empty(editor.Session.Draft.ShownTexts);
     }
 
@@ -95,11 +95,11 @@ public sealed class AttributesTests
         editor.Select(EditorSelection.Component);
 
         Field(editor, AttributesSection.AddKey).Value = "colour = black";
-        Assert.Equal("black", editor.Session.Draft.Attributes["colour"]);
+        Assert.Equal("black", editor.Session.Draft.Properties["colour"]);
         Assert.Equal("colour", Field(editor, "attr:colour").Label);
 
         Field(editor, "attr:colour").Value = string.Empty;
-        Assert.False(editor.Session.Draft.Attributes.ContainsKey("colour"));
+        Assert.False(editor.Session.Draft.Properties.ContainsKey("colour"));
         Assert.DoesNotContain(Assert.IsType<AttributesSection>(editor.VisibleSections.Single(s => s is AttributesSection)).Fields, f => f.Key == "attr:colour");
     }
 

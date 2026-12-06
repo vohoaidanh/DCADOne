@@ -292,7 +292,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
             var holders = _loaded.Store?.SymbolHolders;
             // A symbol saved to this source a moment ago is on disk before the catalog reloads (the editor saves the part's
             // own symbols first, then the part).
-            if (part.SymbolMaps.FirstOrDefault(m => !_catalog.TryGetSymbol(m.Symbol, out _) && holders?.GetValueOrDefault(m.Symbol)?.Contains(source.Id) != true
+            if (part.Functions.FirstOrDefault(m => !_catalog.TryGetSymbol(m.Symbol, out _) && holders?.GetValueOrDefault(m.Symbol)?.Contains(source.Id) != true
                     && !File.Exists(FileOf(source, ProjectLayout.SymbolPath(m.Symbol)))) is { } unknown)
             {
                 return LibraryResult.Fail(Fill(Strings.LibrarySymbolMissing, unknown.Symbol.ToString()));
@@ -825,7 +825,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
             var relative = ProjectLayout.PartPath(id);
             var path = FileOf(source, relative);
             if (holders.Contains(source.Id) && File.Exists(path)
-                && TryRead(() => PartFile.Read(File.ReadAllBytes(path), relative)) is { } part && part.SymbolMaps.Any(m => m.Symbol == symbol))
+                && TryRead(() => PartFile.Read(File.ReadAllBytes(path), relative)) is { } part && part.Functions.Any(m => m.Symbol == symbol))
             {
                 users.Add(id.ToString());
             }

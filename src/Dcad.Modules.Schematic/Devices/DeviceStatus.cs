@@ -80,7 +80,7 @@ public sealed record DeviceStatus(DeviceStatusKind Kind, string? Detail)
         // A pin id is unique only within its port.
         var open = DevicePins.Of(device, part)
             .Where(p => PartPins.FindPinDef(part, p)?.Function != PinFunction.NotConnected && !wired.Contains(new PinRef(device.Id, p.Port, p.Pin)))
-            .Select(p => part.Ports.Count > 1 ? p.ToString() : p.Pin)
+            .Select(p => PartPins.PortCount(part) > 1 ? p.ToString() : p.Pin)
             .ToList();
         return open.Count == 0
             ? new DeviceStatus(DeviceStatusKind.Placed, null)

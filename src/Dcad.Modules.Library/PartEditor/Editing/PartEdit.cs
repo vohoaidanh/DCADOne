@@ -88,8 +88,8 @@ public static class PartEdits
         ArgumentNullException.ThrowIfNull(key);
         ArgumentNullException.ThrowIfNull(value);
         return new PartEdit(LibraryStrings.Format(LibraryStrings.StepAttribute, key), p => value.Length == 0
-            ? p with { Attributes = p.Attributes.Remove(key) }
-            : p with { Attributes = p.Attributes.SetItem(key, value) });
+            ? p with { Properties = p.Properties.Remove(key) }
+            : p with { Properties = p.Properties.SetItem(key, value) });
     }
 
     /// <summary>CR-19: an attribute the part defines itself (a name, a kind, a quantity) with its value.</summary>
@@ -99,8 +99,8 @@ public static class PartEdits
         ArgumentNullException.ThrowIfNull(value);
         return new PartEdit(LibraryStrings.Format(LibraryStrings.StepAttribute, definition.Key), p => p with
         {
-            OwnAttributes = [.. p.OwnAttributes.Where(d => d.Key != definition.Key), definition],
-            Attributes = p.Attributes.SetItem(definition.Key, value),
+            FreeProperties = [.. p.FreeProperties.Where(d => d.Key != definition.Key), definition],
+            Properties = p.Properties.SetItem(definition.Key, value),
         });
     }
 
@@ -110,8 +110,8 @@ public static class PartEdits
         ArgumentNullException.ThrowIfNull(key);
         return new PartEdit(LibraryStrings.Format(LibraryStrings.StepAttribute, key), p => p with
         {
-            Attributes = p.Attributes.Remove(key),
-            OwnAttributes = [.. p.OwnAttributes.Where(d => d.Key != key)],
+            Properties = p.Properties.Remove(key),
+            FreeProperties = [.. p.FreeProperties.Where(d => d.Key != key)],
             ShownTexts = [.. p.ShownTexts.Where(f => f != Dcad.Core.Model.TextField.Attribute(key))],
         });
     }
@@ -145,7 +145,7 @@ public static class PartEdits
         ArgumentNullException.ThrowIfNull(change);
         return new PartEdit(LibraryStrings.Format(LibraryStrings.StepPinField, field, pin.Pin, value), p => p with
         {
-            Ports = [.. p.Ports.Select(port => port.Id != pin.Port ? port : port with { Pins = [.. port.Pins.Select(x => x.Id == pin.Pin ? change(x) : x)] })],
+            ConnectionPoints = [.. p.ConnectionPoints.Select(port => port.Id != pin.Port ? port : port with { Pins = [.. port.Pins.Select(x => x.Id == pin.Pin ? change(x) : x)] })],
         });
     }
 

@@ -131,7 +131,7 @@ public sealed class PartEditorViewModelTests
         Assert.True(editor.HasNoChanges);
 
         Field(editor, "description").Value = "changed";
-        Assert.True(editor.Session.Apply(PinEdits.AddPins(editor.Session.Draft.Ports[0].Id, ["99"])));
+        Assert.True(editor.Session.Apply(PinEdits.AddPins(editor.Session.Draft.ConnectionPoints[0].Id, ["99"])));
         Assert.Equal(2, editor.ChangeCount);
         Assert.Contains(editor.Changes, c => c.StartsWith(LibraryStrings.Format(LibraryStrings.ChangesPinsAdded, string.Empty), StringComparison.Ordinal));
 
@@ -197,6 +197,6 @@ public sealed class PartEditorViewModelTests
         Assert.Equal(ProductGroupId.Fuse.Value, dialog.SelectedCategory?.Value);
         dialog.CreateCommand.Execute(null);
 
-        Assert.Equal("P", dialog.Result!.Value.Part.Ports.Single().Id);
+        Assert.Equal("P", dialog.Result!.Value.Part.ConnectionPoints.Single().Id);
     }
 }

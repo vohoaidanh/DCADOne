@@ -63,14 +63,15 @@ public static class PartTemplates
             Mpn = symbol.Id.Id,
             Description = symbol.DisplayName("en"),
             Group = symbol.Category ?? ProductGroupId.Generic,
-            Ports = [new PortDef { Id = "P", Kind = PortKind.Connector, Pins = ValueList.From(symbol.Pins.Select(p => new PinDef { Id = p.Id })) }],
-            SymbolMaps =
+            ConnectionPoints = [new PortDef { Id = "P", Kind = PortKind.Connector, Pins = ValueList.From(symbol.Pins.Select(p => new PinDef { Id = p.Id })) }],
+            Functions =
             [
-                new SymbolMap
+                new PartFunction
                 {
-                    Role = "symbol",
+                    Id = "symbol",
+                    Type = FunctionTypes.ForSymbol(symbol),
                     Symbol = symbol.Id,
-                    PinMap = ValueDictionary.Create(symbol.Pins.Select(p => new KeyValuePair<string, LocalPinRef>(p.Id, new LocalPinRef("P", p.Id)))),
+                    Points = ValueDictionary.Create(symbol.Pins.Select(p => new KeyValuePair<string, LocalPinRef>(p.Id, new LocalPinRef("P", p.Id)))),
                 },
             ],
             Provenance = new Provenance("symbol"),
@@ -123,13 +124,13 @@ public static class PartTemplates
 
         var quantity = QuantityOf(template);
         var slug = QuantityValue.Compact(quantity, value).Replace("M", "mega", StringComparison.Ordinal).Replace("G", "giga", StringComparison.Ordinal).ToLowerInvariant();
-        var attributes = template.Attributes.ToDictionary();
+        var attributes = template.Properties.ToDictionary();
         attributes[attribute] = value;
 
-        var ports = template.Ports;
+        var ports = template.ConnectionPoints;
         if (template.Template.PinRating && quantity == Quantities.Current && QuantityValue.Numbers(value) is [var rating, ..])
         {
-            ports = ValueList.From(template.Ports.Select(port => port with { Pins = ValueList.From(port.Pins.Select(pin => pin with { MaxCurrentA = rating })) }));
+            ports = ValueList.From(template.ConnectionPoints.Select(port => port with { Pins = ValueList.From(port.Pins.Select(pin => pin with { MaxCurrentA = rating })) }));
         }
 
         return template with
@@ -137,8 +138,8 @@ public static class PartTemplates
             Id = PartId.Parse($"{template.Id.Value}_{slug}"),
             Mpn = $"{template.Mpn}_{slug}",
             Description = $"{template.Description} {QuantityValue.Format(quantity, value)}".Trim(),
-            Attributes = ValueDictionary.Create(attributes),
-            Ports = ports,
+            Properties = ValueDictionary.Create(attributes),
+            ConnectionPoints = ports,
             Template = null,
             DefaultFor = [], // a derived part is placed through its template, never claimed on its own
             DerivedFrom = template.Id,
@@ -159,7 +160,7 @@ public static class PartTemplates
 
         foreach (var (attribute, quantity) in KnownValues)
         {
-            if (part.Attributes.TryGetValue(attribute, out var value) && value.Length > 0)
+            if (part.Properties.TryGetValue(attribute, out var value) && value.Length > 0)
             {
                 return QuantityValue.Format(quantity, value, settings is null ? null : DisplayUnits.For(settings, quantity));
             }
@@ -173,7 +174,7 @@ public static class PartTemplates
     {
         ArgumentNullException.ThrowIfNull(part);
         ArgumentNullException.ThrowIfNull(template);
-        return template.Template?.ValueAttribute is { } attribute && part.Attributes.TryGetValue(attribute, out var value) && value.Length > 0
+        return template.Template?.ValueAttribute is { } attribute && part.Properties.TryGetValue(attribute, out var value) && value.Length > 0
             ? QuantityValue.Format(QuantityOf(template), value, settings is null ? null : DisplayUnits.For(settings, QuantityOf(template)))
             : string.Empty;
     }

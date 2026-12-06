@@ -46,7 +46,7 @@ internal static class TestParts
         Manufacturer = "Bosch",
         Mpn = "0332019150",
         Group = ProductGroupId.Relay,
-        Ports =
+        ConnectionPoints =
         [
             new PortDef
             {
@@ -61,7 +61,7 @@ internal static class TestParts
             new InternalLink(new("P", "30"), new("P", "87"), InternalLinkKind.ContactNO),
             new InternalLink(new("P", "30"), new("P", "87a"), InternalLinkKind.ContactNC),
         ],
-        SymbolMaps =
+        Functions =
         [
             Map("coil", RelayCoil, "85", "86"),
             Map("contact", RelayContact, "30", "87", "87a"),
@@ -74,7 +74,7 @@ internal static class TestParts
         Manufacturer = "Hella",
         Mpn = "lamp-h4",
         Group = ProductGroupId.Lamp,
-        Ports =
+        ConnectionPoints =
         [
             new PortDef
             {
@@ -92,7 +92,7 @@ internal static class TestParts
         Manufacturer = "ACME",
         Mpn = "bcm-48",
         Group = ProductGroupId.Controller,
-        Ports =
+        ConnectionPoints =
         [
             new PortDef
             {
@@ -124,11 +124,12 @@ internal static class TestParts
     public static InMemoryPartCatalog Catalog { get; } = new([Housing2, Relay, Lamp, Ecu, CanCable], [RelayCoil, RelayContact]);
 
     /// <summary>A role drawn by <paramref name="symbol"/>, its pins on port P under the same names.</summary>
-    public static SymbolMap Map(string role, LibrarySymbol symbol, params string[] pins) => new()
+    public static PartFunction Map(string role, LibrarySymbol symbol, params string[] pins) => new()
     {
-        Role = role,
+        Id = role,
+        Type = FunctionTypes.ForSymbol(symbol),
         Symbol = symbol.Id,
-        PinMap = ValueDictionary.Create(pins.Select(p => new KeyValuePair<string, LocalPinRef>(p, new("P", p)))),
+        Points = ValueDictionary.Create(pins.Select(p => new KeyValuePair<string, LocalPinRef>(p, new("P", p)))),
     };
 
     private static PinDef Pin(string id) => new() { Id = id };

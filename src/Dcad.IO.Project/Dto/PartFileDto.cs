@@ -25,10 +25,11 @@ internal sealed class PartFileDto : FileDto
 
     public string? TagPrefix { get; set; }
 
-    public SortedDictionary<string, string>? Attributes { get; set; }
+    /// <summary>ADR 0023 §2: the technical data by property id.</summary>
+    public SortedDictionary<string, string>? Properties { get; set; }
 
-    /// <summary>CR-19: the part's own attribute definitions; absent when it has none.</summary>
-    public List<AttributeDefDto>? OwnAttributes { get; set; }
+    /// <summary>ADR 0023 §2 (CR-19): the part's own property definitions; absent when it has none.</summary>
+    public List<AttributeDefDto>? FreeProperties { get; set; }
 
     /// <summary>CR-19: the text fields a placed symbol of the part shows besides the defaults.</summary>
     public List<string>? ShownTexts { get; set; }
@@ -36,13 +37,13 @@ internal sealed class PartFileDto : FileDto
     /// <summary>CR-21: how the part's symbol texts look, by field or kind.</summary>
     public SortedDictionary<string, TextStyleDto>? TextStyles { get; set; }
 
-    public List<PortDto>? Ports { get; set; }
+    public List<PortDto>? ConnectionPoints { get; set; }
 
     public List<InternalLinkDto>? InternalLinks { get; set; }
 
     public DynamicLinkRule? DynamicLinks { get; set; }
 
-    public List<SymbolMapDto>? SymbolMaps { get; set; }
+    public List<PartFunctionDto>? Functions { get; set; }
 
     /// <summary>ADR 0020 §3: the symbols this part is the default of.</summary>
     public List<SymbolRef>? DefaultFor { get; set; }
@@ -80,9 +81,6 @@ internal sealed class PartTemplateDto
 
     /// <summary>CR-19: the quantity of the value (<c>current</c>).</summary>
     public string? Quantity { get; set; }
-
-    /// <summary>Read only, written before CR-19: the unit of the value, turned into its quantity.</summary>
-    public string? Unit { get; set; }
 
     public List<string>? Presets { get; set; }
 
@@ -159,19 +157,21 @@ internal sealed class SymbolAnchorDto
     public HorizontalAlign? HAlign { get; set; }
 }
 
-internal sealed class SymbolMapDto
+internal sealed class PartFunctionDto
 {
-    public required string Role { get; set; }
+    public required string Id { get; set; }
+
+    public required FunctionTypeId Type { get; set; }
+
+    /// <summary>Sorted by point name.</summary>
+    public List<FunctionPointDto>? Points { get; set; }
 
     public required SymbolRef Symbol { get; set; }
-
-    /// <summary>Sorted by symbol pin.</summary>
-    public List<SymbolMapPinDto>? Pins { get; set; }
 }
 
-internal sealed class SymbolMapPinDto
+internal sealed class FunctionPointDto
 {
-    public required string SymbolPin { get; set; }
+    public required string Point { get; set; }
 
     public required string Port { get; set; }
 

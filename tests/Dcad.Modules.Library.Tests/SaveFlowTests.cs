@@ -30,7 +30,7 @@ public sealed class SaveFlowTests
         var host = new TestHost(library);
         var relay = Samples.Part(RelayId.Value, "relay-4p", "ACME", ProductGroupId.Relay, 0) with
         {
-            Ports = [new PortDef { Id = "P", Pins = [new PinDef { Id = "30" }, new PinDef { Id = "87a" }] }],
+            ConnectionPoints = [new PortDef { Id = "P", Pins = [new PinDef { Id = "30" }, new PinDef { Id = "87a" }] }],
         };
         var store = new DocumentStore(ProjectDocument.Create("p", DateTimeOffset.UnixEpoch), new CommandContext(library.Catalog));
         var k1 = Device(1, "K1");
@@ -69,7 +69,7 @@ public sealed class SaveFlowTests
             LibraryStrings.Format(LibraryStrings.PreviewWiresMove, 1)], lines);
         var document = host.Store!.Current;
         Assert.Equal(new LocalPinRef("P", "87b"), document.Wires.Values.Single().A.Local);
-        Assert.Equal(["30", "87b"], document.LocalParts[RelayId].Ports[0].Pins.Select(p => p.Id));
+        Assert.Equal(["30", "87b"], document.LocalParts[RelayId].ConnectionPoints[0].Pins.Select(p => p.Id));
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class SaveFlowTests
 
         Assert.Empty(asked);
         Assert.Equal(LibraryStrings.Format(LibraryStrings.PreviewWiresOnRemovedPins, 1), editor.Message);
-        Assert.Equal(2, host.Store!.Current.LocalParts[RelayId].Ports[0].Pins.Count);
+        Assert.Equal(2, host.Store!.Current.LocalParts[RelayId].ConnectionPoints[0].Pins.Count);
     }
 
     [Fact]
@@ -119,14 +119,15 @@ public sealed class SaveFlowTests
             Graphics = [new RectanglePrimitive(new Point2(-5, -5), new Point2(5, 5))],
             Pins = [new LibrarySymbolPin("A1", new Point2(0, 7.5), Direction.Up), new LibrarySymbolPin("A2", new Point2(0, -7.5), Direction.Down)],
         };
-        SymbolMap Map() => new()
+        PartFunction Map() => new()
         {
-            Role = "coil",
+            Id = "coil",
+            Type = FunctionTypes.BlackBox,
             Symbol = coil.Id,
-            PinMap = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("A1", new("P", "1")), new KeyValuePair<string, LocalPinRef>("A2", new("P", "2"))]),
+            Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("A1", new("P", "1")), new KeyValuePair<string, LocalPinRef>("A2", new("P", "2"))]),
         };
-        var mine = Samples.Part("user/relay-a", "relay-a", "ACME", ProductGroupId.Relay, source: "user.local") with { SymbolMaps = [Map()] };
-        var other = Samples.Part("user/relay-b", "relay-b", "ACME", ProductGroupId.Relay, source: "user.local") with { SymbolMaps = [Map()] };
+        var mine = Samples.Part("user/relay-a", "relay-a", "ACME", ProductGroupId.Relay, source: "user.local") with { Functions = [Map()] };
+        var other = Samples.Part("user/relay-b", "relay-b", "ACME", ProductGroupId.Relay, source: "user.local") with { Functions = [Map()] };
         library.Catalog = new InMemoryPartCatalog([.. library.Catalog.Parts, mine, other], [coil]);
         var host = new TestHost(library);
         var asked = new List<SavePreview>();

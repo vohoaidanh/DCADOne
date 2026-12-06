@@ -45,8 +45,8 @@ public sealed class FunctionToolsTests
         await editor.AddFunctionFromSymbolAsync();
 
         Assert.Contains(offered!, s => s.Id == Lamp.Id);
-        Assert.Equal(["relay-coil", "relay-coil-2"], editor.Session.Draft.SymbolMaps.Select(m => m.Role));
-        Assert.Equal(new LocalPinRef("P", "1"), editor.Session.Draft.SymbolMaps[0].PinMap["A1"]);
+        Assert.Equal(["relay-coil", "relay-coil-2"], editor.Session.Draft.Functions.Select(m => m.Id));
+        Assert.Equal(new LocalPinRef("P", "1"), editor.Session.Draft.Functions[0].Points["A1"]);
         Assert.Equal(EditorSelection.Function("relay-coil-2"), editor.Selection);
         Assert.Equal(DrawingSource.ReadOnly, editor.CurrentFunction!.Source); // a bundled drawing: the copy bar (D-86)
     }
@@ -71,7 +71,7 @@ public sealed class FunctionToolsTests
     {
         var ecu = Samples.Part("bosch/me7-48", "ME7-48", "Bosch", ProductGroupId.Ecu, 0, source: "user.local") with
         {
-            Ports =
+            ConnectionPoints =
             [
                 new PortDef
                 {
@@ -95,7 +95,7 @@ public sealed class FunctionToolsTests
             ("1", new Point2(12.5, -5), Direction.Right)], symbol.Pins.Select(p => (p.Id, p.Position, p.Outward)));
         Assert.Equal(["KL30", "GND", "IN1", "OUT1"], symbol.Graphics.OfType<TextPrimitive>().Select(t => t.Text));
         Assert.Equal(4, symbol.Graphics.Count(g => g.Pin is not null)); // a stub per pin
-        Assert.Equal(new LocalPinRef("X1", "4"), editor.Session.Draft.SymbolMaps.Single().PinMap["4"]);
+        Assert.Equal(new LocalPinRef("X1", "4"), editor.Session.Draft.Functions.Single().Points["4"]);
         Assert.DoesNotContain(editor.Session.Checks, c => c.Severity == PartCheckSeverity.Error);
     }
 

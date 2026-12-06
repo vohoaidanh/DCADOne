@@ -145,13 +145,13 @@ public static class SymbolEdits
                 Anchors = [.. s.Anchors.Where(a => !items.Anchors.Contains(a.Name))],
             };
             var next = d.WithSymbol(symbol);
-            if (items.Pins.Count == 0 || next.Part.SymbolMaps.FirstOrDefault(m => m.Role == role) is not { } map)
+            if (items.Pins.Count == 0 || next.Part.Functions.FirstOrDefault(m => m.Id == role) is not { } map)
             {
                 return next;
             }
 
-            var pinMap = map.PinMap.RemoveRange(items.Pins);
-            return FunctionEdits.WithMap(next, map with { PinMap = pinMap });
+            var pinMap = map.Points.RemoveRange(items.Pins);
+            return FunctionEdits.WithMap(next, map with { Points = pinMap });
         });
     }
 

@@ -15,7 +15,7 @@ public enum AttributeKind
 }
 
 /// <summary>
-/// The definition of a part attribute (CORE-B7, PE-09): library metadata read from <c>attribute-defs.json</c>, never
+/// The definition of a part attribute (CORE-B7, PE-09): library metadata read from <c>properties.json</c>, never
 /// part data - <see cref="Part.Attributes"/> stays a plain key / value map. It says which categories have the attribute,
 /// its name, its unit, whether a part is <see cref="Completeness.Complete"/> without it, and how a typed value is kept.
 /// </summary>

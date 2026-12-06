@@ -50,7 +50,7 @@ public static class LibraryUpdates
         foreach (var derived in document.LocalParts.Values.Where(p => p.DerivedFrom is { } t && templates.ContainsKey(t)).OrderBy(p => p.Id))
         {
             var template = templates[derived.DerivedFrom!.Value];
-            if (template.Template?.ValueAttribute is { } attribute && derived.Attributes.TryGetValue(attribute, out var value) && PartTemplates.IsValue(value))
+            if (template.Template?.ValueAttribute is { } attribute && derived.Properties.TryGetValue(attribute, out var value) && PartTemplates.IsValue(value))
             {
                 var next = PartTemplates.Derive(template, value) with { Revision = derived.Revision + 1 };
                 updates.Add(new LibraryUpdate(derived, next));

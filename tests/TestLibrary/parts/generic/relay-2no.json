@@ -5,11 +5,11 @@
   "mpn": "relay-2no",
   "description": "Relay, 2 NO contacts, 12 V coil",
   "group": "electrical/relays",
-  "attributes": {
+  "properties": {
     "coilVoltage": "12",
     "contactRating": "10"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "P",
       "kind": "blade",
@@ -70,54 +70,57 @@
       "kind": "contactNO"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "coil",
-      "symbol": "dcad.iec/relay-coil",
-      "pins": [
+      "id": "coil",
+      "type": "dcad/coil",
+      "points": [
         {
-          "symbolPin": "A1",
+          "point": "A1",
           "port": "P",
           "pin": "86"
         },
         {
-          "symbolPin": "A2",
+          "point": "A2",
           "port": "P",
           "pin": "85"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/relay-coil"
     },
     {
-      "role": "contact-1",
-      "symbol": "dcad.iec/contact-no",
-      "pins": [
+      "id": "contact-1",
+      "type": "dcad/contact-no",
+      "points": [
         {
-          "symbolPin": "13",
+          "point": "13",
           "port": "P",
           "pin": "30"
         },
         {
-          "symbolPin": "14",
+          "point": "14",
           "port": "P",
           "pin": "87"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/contact-no"
     },
     {
-      "role": "contact-2",
-      "symbol": "dcad.iec/contact-no",
-      "pins": [
+      "id": "contact-2",
+      "type": "dcad/contact-no",
+      "points": [
         {
-          "symbolPin": "13",
+          "point": "13",
           "port": "P",
           "pin": "23"
         },
         {
-          "symbolPin": "14",
+          "point": "14",
           "port": "P",
           "pin": "24"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/contact-no"
     }
   ],
   "template": {},

@@ -149,7 +149,7 @@ public sealed class LibraryIndex
             Description = part.Description,
             Category = part.Group,
             CategoryName = CategoryNames.Of(catalog, part.Group),
-            Pins = part.Ports.Sum(p => p.Pins.Count),
+            Pins = PartPins.Fixed(part).Count(),
             Value = value,
             Revision = part.Revision,
             Status = StatusOf(part),
@@ -157,7 +157,7 @@ public sealed class LibraryIndex
             Part = part,
             Text = Lower(
                 part.Id.Value, part.Mpn, part.Manufacturer, part.Description, part.Group.Value, CategoryNames.Of(catalog, part.Group), value,
-                string.Join(' ', PartAttributes.StoredValues(part)), string.Join(' ', part.SymbolMaps.Select(m => m.Symbol.Value))),
+                string.Join(' ', PartAttributes.StoredValues(part)), string.Join(' ', part.Functions.Select(m => m.Symbol.Value))),
         };
     }
 

@@ -173,7 +173,7 @@ public sealed class PartEditSessionTests
 
     private sealed class NoRating : IPartCheckSource
     {
-        public IEnumerable<PartCheck> Check(Part part) => part.Attributes.ContainsKey("ratingA") ? [] : [new PartCheck(PartCheckSeverity.Warning, "TEST_RATING", "No rated current")];
+        public IEnumerable<PartCheck> Check(Part part) => part.Properties.ContainsKey("ratingA") ? [] : [new PartCheck(PartCheckSeverity.Warning, "TEST_RATING", "No rated current")];
     }
 
     [Theory]
@@ -198,22 +198,22 @@ public sealed class PartEditSessionTests
 
         var part = start.Create(new PartStartInput("ACME", "F-20", ProductGroupId.Fuse, Symbol: symbol));
 
-        var port = Assert.Single(part.Ports);
+        var port = Assert.Single(part.ConnectionPoints);
         Assert.Equal(("P", PortKind.Blade), (port.Id, port.Kind));
         Assert.Equal(["1", "2"], port.Pins.Select(p => p.Id));
-        var map = Assert.Single(part.SymbolMaps);
-        Assert.Equal(("symbol", new LocalPinRef("P", "2")), (map.Role, map.PinMap["2"]));
+        var map = Assert.Single(part.Functions);
+        Assert.Equal(("symbol", new LocalPinRef("P", "2")), (map.Id, map.Points["2"]));
         Assert.Empty(PartValidator.Validate(part).Errors);
     }
 
     [Fact]
     public void ACopy_KeepsEverythingButIdMakerNumberRevisionAndProvenance()
     {
-        var source = Fuse() with { Description = "Blade fuse", Revision = 7, Attributes = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, string>("ratingA", "20")]) };
+        var source = Fuse() with { Description = "Blade fuse", Revision = 7, Properties = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, string>("ratingA", "20")]) };
         var copy = PartStarts.All.Single(s => s.Id == "copy").Create(new PartStartInput("Littel", "ATO-20", ProductGroupId.Fuse, Source: source));
 
         Assert.Equal((PartId.Parse("littel/ato-20"), "Littel", "ATO-20", 1), (copy.Id, copy.Manufacturer, copy.Mpn, copy.Revision));
-        Assert.Equal(("Blade fuse", "20"), (copy.Description, copy.Attributes["ratingA"]));
+        Assert.Equal(("Blade fuse", "20"), (copy.Description, copy.Properties["ratingA"]));
         Assert.Equal("copy", copy.Provenance?.Source);
     }
 }

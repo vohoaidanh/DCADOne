@@ -34,7 +34,7 @@ public static class PartValidator
 
         CheckPorts(part, subject, errors);
         CheckLinks(part, subject, errors);
-        CheckSymbols(part, subject, errors);
+        CheckFunctions(part, subject, errors);
         CheckTemplate(part, subject, errors);
         foreach (var (key, style) in part.TextStyles)
         {
@@ -55,12 +55,12 @@ public static class PartValidator
 
     private static void CheckPorts(Part part, string subject, List<ValidationError> errors)
     {
-        foreach (var group in part.Ports.GroupBy(p => p.Id, StringComparer.Ordinal).Where(g => g.Count() > 1))
+        foreach (var group in part.ConnectionPoints.GroupBy(p => p.Id, StringComparer.Ordinal).Where(g => g.Count() > 1))
         {
             errors.Add(new("PART_PORT_DUPLICATE", $"Port '{group.Key}' is declared more than once.", subject));
         }
 
-        foreach (var port in part.Ports)
+        foreach (var port in part.ConnectionPoints)
         {
             if (string.IsNullOrWhiteSpace(port.Id))
             {
@@ -108,23 +108,24 @@ public static class PartValidator
         }
     }
 
-    private static void CheckSymbols(Part part, string subject, List<ValidationError> errors)
+    /// <summary>ADR 0023 §2: each function once, its points on pins the part has, no pin twice in one function.</summary>
+    private static void CheckFunctions(Part part, string subject, List<ValidationError> errors)
     {
-        foreach (var group in part.SymbolMaps.GroupBy(m => m.Role, StringComparer.Ordinal).Where(g => g.Count() > 1))
+        foreach (var group in part.Functions.GroupBy(f => f.Id, StringComparer.Ordinal).Where(g => g.Count() > 1))
         {
-            errors.Add(new("PART_SYMBOL_DUPLICATE", $"Role '{group.Key}' is mapped more than once.", subject));
+            errors.Add(new("PART_FUNCTION_DUPLICATE", $"Function '{group.Key}' is defined more than once.", subject));
         }
 
-        foreach (var map in part.SymbolMaps)
+        foreach (var function in part.Functions)
         {
-            foreach (var group in map.PinMap.Values.GroupBy(p => p).Where(g => g.Count() > 1))
+            foreach (var group in function.Points.Values.GroupBy(p => p).Where(g => g.Count() > 1))
             {
-                errors.Add(new("PART_SYMBOL_MAP_PIN_TWICE", $"Role '{map.Role}' maps pin '{group.Key}' more than once.", subject));
+                errors.Add(new("PART_FUNCTION_PIN_TWICE", $"Function '{function.Id}' puts pin '{group.Key}' on two points.", subject));
             }
 
-            foreach (var pin in map.PinMap.Values.Distinct().Where(p => !IsKnownPin(part, p)))
+            foreach (var pin in function.Points.Values.Distinct().Where(p => !IsKnownPin(part, p)))
             {
-                errors.Add(new("PART_SYMBOL_PIN_MISSING", $"Role '{map.Role}' maps unknown pin '{pin}'.", subject));
+                errors.Add(new("PART_FUNCTION_PIN_MISSING", $"Function '{function.Id}' names pin '{pin}', which the part does not have.", subject));
             }
         }
     }
@@ -136,9 +137,9 @@ public static class PartValidator
             errors.Add(new("PART_TAG_PREFIX_INVALID", $"Tag prefix '{prefix}' must be one to three capital letters.", subject));
         }
 
-        foreach (var symbol in part.DefaultFor.Where(s => part.SymbolMaps.All(m => m.Symbol != s)))
+        foreach (var symbol in part.DefaultFor.Where(s => part.Functions.All(m => m.Symbol != s)))
         {
-            errors.Add(new("PART_DEFAULT_SYMBOL_UNMAPPED", $"Default for '{symbol}', which no symbol map of the part names.", subject));
+            errors.Add(new("PART_DEFAULT_SYMBOL_UNMAPPED", $"Default for '{symbol}', which no function of the part draws with.", subject));
         }
 
         if (part.Template is not { } template)
@@ -180,13 +181,13 @@ public static class PartValidator
     {
         if (PartKinds.IsDevice(part))
         {
-            if (part.Ports.Count == 0 || part.Ports.Any(p => !p.IsDynamic && p.Pins.Count == 0))
+            if (part.ConnectionPoints.Count == 0 || part.ConnectionPoints.Any(p => !p.IsDynamic && p.Pins.Count == 0))
             {
                 missing.Add("ports/pins");
                 return Completeness.Stub;
             }
 
-            foreach (var port in part.Ports.Where(p => p.Kind == PortKind.Connector && !p.IsDynamic && p.MatingPartIds.Count == 0))
+            foreach (var port in part.ConnectionPoints.Where(p => p.Kind == PortKind.Connector && !p.IsDynamic && p.MatingPartIds.Count == 0))
             {
                 missing.Add($"mating part for port {port.Id}");
             }

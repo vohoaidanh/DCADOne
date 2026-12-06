@@ -59,28 +59,36 @@ public static class SymbolValidator
 
     private static bool IsLanguageCode(string text) => text.Length == 2 && text.All(c => c is >= 'a' and <= 'z');
 
-    /// <summary>Every map of <paramref name="part"/> must name a symbol <paramref name="find"/> knows, all its required pins and no others.</summary>
-    public static IEnumerable<ValidationError> CheckMaps(Part part, Func<SymbolRef, LibrarySymbol?> find)
+    /// <summary>
+    /// Every function of <paramref name="part"/> must name a symbol <paramref name="find"/> knows, of the function's type, and
+    /// every point the symbol requires and no other (ADR 0023 §2: a symbol's pins are its type's points).
+    /// </summary>
+    public static IEnumerable<ValidationError> CheckFunctions(Part part, Func<SymbolRef, LibrarySymbol?> find)
     {
         ArgumentNullException.ThrowIfNull(part);
         ArgumentNullException.ThrowIfNull(find);
         var subject = $"part:{part.Id}";
-        foreach (var map in part.SymbolMaps)
+        foreach (var function in part.Functions)
         {
-            if (find(map.Symbol) is not { } symbol)
+            if (find(function.Symbol) is not { } symbol)
             {
-                yield return new("PART_SYMBOL_MISSING", $"Role '{map.Role}' names unknown symbol '{map.Symbol}'.", subject);
+                yield return new("PART_FUNCTION_SYMBOL_MISSING", $"Function '{function.Id}' names unknown symbol '{function.Symbol}'.", subject);
                 continue;
             }
 
-            foreach (var pin in symbol.Pins.Where(p => !p.Optional && !map.PinMap.ContainsKey(p.Id)))
+            if (symbol.Function is { } drawn && drawn != function.Type)
             {
-                yield return new("PART_SYMBOL_MAP_INCOMPLETE", $"Role '{map.Role}' does not map pin '{pin.Id}' of symbol '{map.Symbol}'.", subject);
+                yield return new("PART_FUNCTION_SYMBOL_TYPE", $"Function '{function.Id}' is a '{function.Type}', but symbol '{function.Symbol}' draws a '{drawn}'.", subject);
             }
 
-            foreach (var key in map.PinMap.Keys.Where(k => symbol.Pins.All(p => p.Id != k)))
+            foreach (var pin in symbol.Pins.Where(p => !p.Optional && !function.Points.ContainsKey(p.Id)))
             {
-                yield return new("PART_SYMBOL_MAP_UNKNOWN", $"Role '{map.Role}' maps pin '{key}', which symbol '{map.Symbol}' does not have.", subject);
+                yield return new("PART_FUNCTION_POINT_MISSING", $"Function '{function.Id}' does not give point '{pin.Id}' of symbol '{function.Symbol}' a pin.", subject);
+            }
+
+            foreach (var key in function.Points.Keys.Where(k => symbol.Pins.All(p => p.Id != k)))
+            {
+                yield return new("PART_FUNCTION_POINT_UNKNOWN", $"Function '{function.Id}' names point '{key}', which symbol '{function.Symbol}' does not have.", subject);
             }
         }
     }

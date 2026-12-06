@@ -5,11 +5,11 @@
   "mpn": "battery-12v-60ah",
   "description": "Starter battery 12 V 60 Ah",
   "group": "electrical/supply/battery",
-  "attributes": {
+  "properties": {
     "capacity": "60",
     "voltage": "12"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "POS",
       "kind": "stud",
@@ -34,22 +34,23 @@
       ]
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "symbol",
-      "symbol": "dcad.iec/battery",
-      "pins": [
+      "id": "symbol",
+      "type": "dcad/battery",
+      "points": [
         {
-          "symbolPin": "+",
+          "point": "+",
           "port": "POS",
           "pin": "1"
         },
         {
-          "symbolPin": "-",
+          "point": "-",
           "port": "NEG",
           "pin": "1"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/battery"
     }
   ],
   "provenance": {

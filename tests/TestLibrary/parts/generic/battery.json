@@ -5,7 +5,7 @@
   "mpn": "battery",
   "description": "Battery",
   "group": "electrical/supply/battery",
-  "ports": [
+  "connectionPoints": [
     {
       "id": "P",
       "kind": "stud",
@@ -19,22 +19,23 @@
       ]
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "symbol",
-      "symbol": "dcad.iec/battery",
-      "pins": [
+      "id": "symbol",
+      "type": "dcad/battery",
+      "points": [
         {
-          "symbolPin": "+",
+          "point": "+",
           "port": "P",
           "pin": "+"
         },
         {
-          "symbolPin": "-",
+          "point": "-",
           "port": "P",
           "pin": "-"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/battery"
     }
   ],
   "defaultFor": [

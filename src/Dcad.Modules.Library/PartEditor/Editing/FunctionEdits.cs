@@ -67,7 +67,7 @@ public static class FunctionEdits
             }
         }
 
-        return draft.WithPart(copy with { SymbolMaps = [.. copy.SymbolMaps.Select(m => ids.TryGetValue(m.Symbol, out var id) ? m with { Symbol = id } : m)] });
+        return draft.WithPart(copy with { Functions = [.. copy.Functions.Select(m => ids.TryGetValue(m.Symbol, out var id) ? m with { Symbol = id } : m)] });
     }
 
     /// <summary>Draw a new one (K-02): an empty own symbol and a role that uses it, no pins mapped yet.</summary>
@@ -80,7 +80,7 @@ public static class FunctionEdits
                 Category = d.Part.Group,
                 Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", name)]),
             };
-            return WithMap(d.WithSymbol(symbol), new SymbolMap { Role = role, Symbol = id });
+            return WithMap(d.WithSymbol(symbol), new PartFunction { Id = role, Type = FunctionTypes.BlackBox, Symbol = id });
         });
 
     /// <summary>The role a function drawn by <paramref name="symbol"/> takes: the last part of its id as a role name
@@ -92,7 +92,7 @@ public static class FunctionEdits
         var role = new string([.. name.Select(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') ? c : '-')]).Trim('-');
         role = role.Length == 0 ? "symbol" : role;
         var free = role;
-        for (var i = 2; part.SymbolMaps.Any(m => m.Role == free); i++)
+        for (var i = 2; part.Functions.Any(m => m.Id == free); i++)
         {
             free = role + "-" + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
@@ -112,7 +112,7 @@ public static class FunctionEdits
     {
         ArgumentNullException.ThrowIfNull(symbol);
         return new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepUseSymbol, role, symbol.Id.Value), d =>
-            WithMap(d, new SymbolMap { Role = role, Symbol = symbol.Id, PinMap = AutoMapped(d.Part, symbol, existing: null) }));
+            WithMap(d, new PartFunction { Id = role, Type = FunctionTypes.ForSymbol(symbol), Symbol = symbol.Id, Points = AutoMapped(d.Part, symbol, existing: null) }));
     }
 
     /// <summary>*Edit a copy for this part* (D-86, K-03): the shared or read-only drawing copied under the part's own id,
@@ -146,21 +146,21 @@ public static class FunctionEdits
     public static IPartEdit Remove(string role) =>
         new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepRemoveFunction, role), d =>
         {
-            if (d.Part.SymbolMaps.FirstOrDefault(m => m.Role == role) is not { } map)
+            if (d.Part.Functions.FirstOrDefault(m => m.Id == role) is not { } map)
             {
                 return d;
             }
 
-            var part = d.Part with { SymbolMaps = [.. d.Part.SymbolMaps.Where(m => m.Role != role)] };
+            var part = d.Part with { Functions = [.. d.Part.Functions.Where(m => m.Id != role)] };
             var next = d.WithPart(part);
-            return part.SymbolMaps.Any(m => m.Symbol == map.Symbol) ? next : next.WithoutSymbol(map.Symbol);
+            return part.Functions.Any(m => m.Symbol == map.Symbol) ? next : next.WithoutSymbol(map.Symbol);
         });
 
     public static IPartEdit Rename(string role, string newRole) =>
         new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepRenameFunction, role, newRole), d =>
-            d.Part.SymbolMaps.Any(m => m.Role == newRole)
+            d.Part.Functions.Any(m => m.Id == newRole)
                 ? d
-                : d.WithPart(d.Part with { SymbolMaps = [.. d.Part.SymbolMaps.Select(m => m.Role == role ? m with { Role = newRole } : m)] }));
+                : d.WithPart(d.Part with { Functions = [.. d.Part.Functions.Select(m => m.Id == role ? m with { Id = newRole } : m)] }));
 
     /// <summary>*Auto-map* (PE-07): the symbol pins left out of the map take the part pin of the same id, then the part
     /// pins no symbol pin of this role draws yet, in order.</summary>
@@ -168,8 +168,8 @@ public static class FunctionEdits
     {
         ArgumentNullException.ThrowIfNull(symbol);
         return new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepAutoMap, role), d =>
-            d.Part.SymbolMaps.FirstOrDefault(m => m.Role == role) is { } map
-                ? WithMap(d, map with { PinMap = AutoMapped(d.Part, symbol, map.PinMap) })
+            d.Part.Functions.FirstOrDefault(m => m.Id == role) is { } map
+                ? WithMap(d, map with { Points = AutoMapped(d.Part, symbol, map.Points) })
                 : d);
     }
 
@@ -183,18 +183,18 @@ public static class FunctionEdits
     }
 
     /// <summary>The draft with <paramref name="map"/> for its role: replaced in place, else added last.</summary>
-    internal static ComponentDraft WithMap(ComponentDraft draft, SymbolMap map)
+    internal static ComponentDraft WithMap(ComponentDraft draft, PartFunction map)
     {
-        var maps = draft.Part.SymbolMaps;
-        var index = maps.ToList().FindIndex(m => m.Role == map.Role);
-        ValueList<SymbolMap> next = index < 0 ? [.. maps, map] : [.. maps.Select((m, i) => i == index ? map : m)];
-        return draft.WithPart(draft.Part with { SymbolMaps = next });
+        var maps = draft.Part.Functions;
+        var index = maps.ToList().FindIndex(m => m.Id == map.Id);
+        ValueList<PartFunction> next = index < 0 ? [.. maps, map] : [.. maps.Select((m, i) => i == index ? map : m)];
+        return draft.WithPart(draft.Part with { Functions = next });
     }
 
     internal static ValueDictionary<string, LocalPinRef> AutoMapped(Part part, LibrarySymbol symbol, ValueDictionary<string, LocalPinRef>? existing)
     {
         var map = (existing ?? ValueDictionary<string, LocalPinRef>.Empty).Where(kv => symbol.Pins.Any(p => p.Id == kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
-        var partPins = part.Ports.SelectMany(port => port.Pins.Select(pin => new LocalPinRef(port.Id, pin.Id))).ToList();
+        var partPins = part.ConnectionPoints.SelectMany(port => port.Pins.Select(pin => new LocalPinRef(port.Id, pin.Id))).ToList();
         foreach (var pin in symbol.Pins.Where(p => !map.ContainsKey(p.Id)))
         {
             var same = partPins.FindIndex(p => p.Pin == pin.Id && !map.ContainsValue(p));

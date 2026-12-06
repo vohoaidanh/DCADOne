@@ -47,7 +47,7 @@ public static class BuiltInParts
             Mpn = id.Mpn,
             Description = description,
             Group = category,
-            Ports = ValueList.From(ports),
+            ConnectionPoints = ValueList.From(ports),
             DynamicLinks = links,
             Completeness = Completeness.Complete,
             Provenance = new Provenance("built-in") { License = "MPL-2.0" },

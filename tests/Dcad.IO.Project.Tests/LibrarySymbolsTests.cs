@@ -140,14 +140,15 @@ public sealed class LibrarySymbolsTests
             Manufacturer = maker,
             Mpn = maker,
             Group = ProductGroupId.Generic,
-            Ports = [new PortDef { Id = "P", Pins = [.. pairs.Select(e => new PinDef { Id = e[1] })] }],
-            SymbolMaps =
+            ConnectionPoints = [new PortDef { Id = "P", Pins = [.. pairs.Select(e => new PinDef { Id = e[1] })] }],
+            Functions =
             [
-                new SymbolMap
+                new PartFunction
                 {
-                    Role = "symbol",
+                    Id = "symbol",
+                    Type = FunctionTypeId.Parse("dcad/alternator"),
                     Symbol = SymbolRef.Parse("dcad.iec/alternator"),
-                    PinMap = ValueDictionary.Create(pairs.Select(e => new KeyValuePair<string, LocalPinRef>(e[0], new("P", e[1])))),
+                    Points = ValueDictionary.Create(pairs.Select(e => new KeyValuePair<string, LocalPinRef>(e[0], new("P", e[1])))),
                 },
             ],
         };
@@ -166,7 +167,7 @@ public sealed class LibrarySymbolsTests
 
         var hidden = library.Pins.Select(p => p.Id).Except(pairs.Select(e => e[0])).ToHashSet();
         Assert.DoesNotContain(drawn.Graphics, g => g.Pin is { } owner && hidden.Contains(owner));
-        Assert.Empty(SymbolValidator.CheckMaps(part, s => Library.TryGetSymbol(s, out var found) ? found : null));
+        Assert.Empty(SymbolValidator.CheckFunctions(part, s => Library.TryGetSymbol(s, out var found) ? found : null));
     }
 
     [Fact]

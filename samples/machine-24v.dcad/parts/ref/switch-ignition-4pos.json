@@ -6,7 +6,7 @@
   "description": "Ignition switch, 4 positions (0, ACC/75, ON/15, START/50), 30 A",
   "group": "electrical/switches",
   "tagPrefix": "S",
-  "ports": [
+  "connectionPoints": [
     {
       "id": "P",
       "kind": "blade",
@@ -70,32 +70,33 @@
       "kind": "contactNO"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "symbol",
-      "symbol": "dcad.iec/switch-ignition",
-      "pins": [
+      "id": "symbol",
+      "type": "dcad/switch-ignition",
+      "points": [
         {
-          "symbolPin": "15",
+          "point": "15",
           "port": "P",
           "pin": "15"
         },
         {
-          "symbolPin": "30",
+          "point": "30",
           "port": "P",
           "pin": "30"
         },
         {
-          "symbolPin": "50",
+          "point": "50",
           "port": "P",
           "pin": "50"
         },
         {
-          "symbolPin": "ACC",
+          "point": "ACC",
           "port": "P",
           "pin": "ACC"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/switch-ignition"
     }
   ],
   "provenance": {

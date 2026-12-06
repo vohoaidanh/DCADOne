@@ -149,7 +149,7 @@ internal static class DocumentEdits
     public static Device SyncHarnessConnectors(Device device, Part part)
     {
         var connectors = device.HarnessConnectors.RemoveWhere(c => part.FindPort(c.Key) is null);
-        foreach (var port in part.Ports.Where(p => !connectors.ContainsKey(p.Id)))
+        foreach (var port in part.ConnectionPoints.Where(p => !connectors.ContainsKey(p.Id)))
         {
             connectors = connectors.Add(port.Id, new HarnessConnector
             {

@@ -98,6 +98,37 @@ public static class FunctionTypes
     public static FunctionTypeId BlackBox { get; } = FunctionTypeId.Parse("dcad/black-box");
 
     /// <summary>The types a project needs even with no library: splices, ground points, inline connectors, boxes.</summary>
+    /// <summary>
+    /// ADR 0023 §2: every function of <paramref name="part"/> has a type <paramref name="find"/> or the built-ins know, and
+    /// names only points that type accepts.
+    /// </summary>
+    public static IReadOnlyList<ValidationError> CheckPart(Part part, Func<FunctionTypeId, FunctionDefinition?> find)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(find);
+        var errors = new List<ValidationError>();
+        foreach (var function in part.Functions)
+        {
+            if ((find(function.Type) ?? BuiltIn.FirstOrDefault(t => t.Id == function.Type)) is not { } type)
+            {
+                errors.Add(new("PART_FUNCTION_TYPE_UNKNOWN", $"Function '{function.Id}' is of unknown type '{function.Type}'.", $"part:{part.Id}"));
+            }
+            else if (!type.Accepts(function.Points.Keys))
+            {
+                errors.Add(new("PART_FUNCTION_POINTS_TYPE", $"Function '{function.Id}' names points ({string.Join(", ", function.Points.Keys)}) that type '{type.Id}' does not take.", $"part:{part.Id}"));
+            }
+        }
+
+        return errors;
+    }
+
+    /// <summary>The type a function drawn by <paramref name="symbol"/> has: the symbol's, else a black box.</summary>
+    public static FunctionTypeId ForSymbol(LibrarySymbol symbol)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        return symbol.Function ?? BlackBox;
+    }
+
     public static IReadOnlyList<FunctionDefinition> BuiltIn { get; } =
     [
         Dynamic(Splice, "connection", "Splice", "Mối nối", 2, shortAll: true),

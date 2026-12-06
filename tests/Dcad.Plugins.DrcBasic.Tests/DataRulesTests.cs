@@ -174,7 +174,7 @@ public sealed class DataRulesTests
     {
         var relay = TestParts.Relay with
         {
-            SymbolMaps = [new SymbolMap { Role = "coil", Symbol = CoilDrawing.Id, PinMap = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("85", new("P", "85")), new("86", new("P", "86"))]) }],
+            Functions = [new PartFunction { Id = "coil", Type = FunctionTypes.BlackBox, Symbol = CoilDrawing.Id, Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("85", new("P", "85")), new("86", new("P", "86"))]) }],
         };
         var doc = Drawn(relay, new SymbolInstance { Id = Sym(1), DeviceId = D(1), SymbolId = "coil" }, new SymbolInstance { Id = Sym(2), DeviceId = D(1), SymbolId = "coil" });
 

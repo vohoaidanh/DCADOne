@@ -28,13 +28,13 @@ public sealed partial class PartEditorViewModel
         var state = Session.State;
         IReadOnlyList<SectionAction> targets = [];
         if (!IsReadOnly && !IsSymbolMode && SelectedGridItem is PinRow row
-            && state.Part.SymbolMaps.FirstOrDefault(m => m.PinMap.Values.Contains(row.Ref)) is { } from
+            && state.Part.Functions.FirstOrDefault(m => m.Points.Values.Contains(row.Ref)) is { } from
             && BoxDrawing.CanTakeMovedPins(state, from))
         {
             var pin = row.Ref;
-            targets = [.. state.Part.SymbolMaps
-                .Where(m => m.Role != from.Role && m.Symbol != from.Symbol && BoxDrawing.CanTakeMovedPins(state, m))
-                .Select(m => new SectionAction(m.Role, new RelayCommand(() => MovePinTo(pin, m.Role))))];
+            targets = [.. state.Part.Functions
+                .Where(m => m.Id != from.Id && m.Symbol != from.Symbol && BoxDrawing.CanTakeMovedPins(state, m))
+                .Select(m => new SectionAction(m.Id, new RelayCommand(() => MovePinTo(pin, m.Id))))];
         }
 
         if (targets.Count == 0 && MoveTargets.Count == 0)
@@ -148,7 +148,7 @@ public sealed partial class PartEditorViewModel
     }
 
     private string TablePort() =>
-        SelectedPinRow?.Port ?? (Session.Draft.Ports.Count > 0 ? Session.Draft.Ports[0].Id : PinEdits.DefaultPort);
+        SelectedPinRow?.Port ?? (Session.Draft.ConnectionPoints.Count > 0 ? Session.Draft.ConnectionPoints[0].Id : PinEdits.DefaultPort);
 
     /// <summary>A pasted function cell: the name in either language or the stored one (Signal, Power, Ground…).</summary>
     private static PinFunction? ParseFunction(string text) =>

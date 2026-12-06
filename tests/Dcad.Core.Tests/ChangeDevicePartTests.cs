@@ -38,12 +38,12 @@ public sealed class ChangeDevicePartTests
 
     private static readonly Part Old = Make("x/old", "P", ["1", "2", "3"]) with
     {
-        SymbolMaps = [new SymbolMap { Role = "body", Symbol = OldBody.Id, PinMap = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("1", One), new("2", Two)]) }],
+        Functions = [new PartFunction { Id = "body", Type = FunctionTypes.BlackBox, Symbol = OldBody.Id, Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("1", One), new("2", Two)]) }],
     };
 
     private static readonly Part New = Make("x/new", "Q", ["a", "b"]) with
     {
-        SymbolMaps = [new SymbolMap { Role = "body", Symbol = NewBody.Id, PinMap = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("a", A)]) }],
+        Functions = [new PartFunction { Id = "body", Type = FunctionTypes.BlackBox, Symbol = NewBody.Id, Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("a", A)]) }],
     };
 
     private static readonly Part Other = Make("x/other", "R", ["9"]);
@@ -59,7 +59,7 @@ public sealed class ChangeDevicePartTests
         Manufacturer = "X",
         Mpn = id[2..],
         Group = ProductGroupId.Generic,
-        Ports = [new PortDef { Id = port, Kind = PortKind.Blade, Pins = ValueList.From(pins.Select(p => new PinDef { Id = p })) }],
+        ConnectionPoints = [new PortDef { Id = port, Kind = PortKind.Blade, Pins = ValueList.From(pins.Select(p => new PinDef { Id = p })) }],
     };
 
     private static ProjectDocument Apply(ProjectDocument document, IDocumentCommand command)
@@ -389,7 +389,7 @@ public sealed class ChangeDevicePartTests
     [Fact]
     public void RoleMap_RenamesTheRoleASymbolDraws()
     {
-        var renamed = New with { SymbolMaps = [New.SymbolMaps[0] with { Role = "body-1" }] };
+        var renamed = New with { Functions = [New.Functions[0] with { Id = "body-1" }] };
         var context = new CommandContext(new InMemoryPartCatalog([Old, renamed, Other], [OldBody, NewBody]));
         var before = Apply(Wired(One), new SetSymbolVariant(S(1), Sym(1), "body"));
 

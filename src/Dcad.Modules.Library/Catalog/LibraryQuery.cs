@@ -70,7 +70,7 @@ public sealed class LibraryQuery
                 case "id":
                     return (e, _) => e.Id.Contains(value, StringComparison.OrdinalIgnoreCase);
                 case "symbol":
-                    return (e, _) => e.Part?.SymbolMaps.Any(m => m.Symbol.Value.Contains(value, StringComparison.OrdinalIgnoreCase)) == true
+                    return (e, _) => e.Part?.Functions.Any(m => m.Symbol.Value.Contains(value, StringComparison.OrdinalIgnoreCase)) == true
                         || (e.Symbol is not null && e.Id.Contains(value, StringComparison.OrdinalIgnoreCase));
                 case "pins":
                     return Pins(value);

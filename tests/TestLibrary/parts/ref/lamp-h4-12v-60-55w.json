@@ -6,11 +6,11 @@
   "description": "Headlamp bulb H4 (P43t), 12 V 60/55 W, high and low beam",
   "group": "electrical/loads/lamp",
   "tagPrefix": "E",
-  "attributes": {
+  "properties": {
     "power": "60/55",
     "voltage": "12"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "X1",
       "kind": "connector",
@@ -63,38 +63,40 @@
       "kind": "load"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "high",
-      "symbol": "dcad.iec/lamp",
-      "pins": [
+      "id": "high",
+      "type": "dcad/lamp",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "X1",
           "pin": "56a"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "X1",
           "pin": "31"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/lamp"
     },
     {
-      "role": "low",
-      "symbol": "dcad.iec/lamp",
-      "pins": [
+      "id": "low",
+      "type": "dcad/lamp",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "X1",
           "pin": "56b"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "X1",
           "pin": "31"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/lamp"
     }
   ],
   "provenance": {

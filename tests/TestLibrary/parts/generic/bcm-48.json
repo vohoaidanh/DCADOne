@@ -5,10 +5,10 @@
   "mpn": "bcm-48",
   "description": "Generic body controller, 48 pins (4 x 12-way), typed I/O incl. CAN and LIN",
   "group": "electrical/control/controller",
-  "attributes": {
+  "properties": {
     "supply": "9-16 V"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "X1",
       "kind": "connector",

@@ -432,7 +432,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             return LibraryStrings.NoProject;
         }
 
-        var own = store.Current.LocalSymbols.Values.Where(s => s.SourceLibrary is null && part.SymbolMaps.Any(m => m.Symbol == s.Id)).ToList();
+        var own = store.Current.LocalSymbols.Values.Where(s => s.SourceLibrary is null && part.Functions.Any(m => m.Symbol == s.Id)).ToList();
         using (_host.Library.DeferReload())
         {
             foreach (var symbol in own)
@@ -494,7 +494,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
 
         if (symbols)
         {
-            foreach (var map in part.SymbolMaps)
+            foreach (var map in part.Functions)
             {
                 if (_host.Library.SourceOf(map.Symbol) != target.Id && _host.Library.Catalog.TryGetSymbol(map.Symbol, out var symbol))
                 {

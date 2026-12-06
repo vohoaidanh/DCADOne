@@ -6,10 +6,10 @@
   "description": "Mega fusible link, 200 A, 32 V (M8 studs), main feed",
   "group": "electrical/protection",
   "tagPrefix": "F",
-  "attributes": {
+  "properties": {
     "rating": "200"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "P",
       "kind": "stud",
@@ -38,22 +38,23 @@
       "kind": "fuse"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "symbol",
-      "symbol": "dcad.iec/fusible-link",
-      "pins": [
+      "id": "symbol",
+      "type": "dcad/fusible-link",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "P",
           "pin": "1"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "P",
           "pin": "2"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/fusible-link"
     }
   ],
   "provenance": {

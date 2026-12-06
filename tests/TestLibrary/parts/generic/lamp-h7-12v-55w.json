@@ -5,11 +5,11 @@
   "mpn": "lamp-h7-12v-55w",
   "description": "Headlamp bulb H7 with 2-way socket, 12 V 55 W",
   "group": "electrical/loads/lamp",
-  "attributes": {
+  "properties": {
     "power": "55",
     "voltage": "12"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "X1",
       "kind": "connector",
@@ -49,22 +49,23 @@
       "kind": "load"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "symbol",
-      "symbol": "dcad.iec/lamp",
-      "pins": [
+      "id": "symbol",
+      "type": "dcad/lamp",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "X1",
           "pin": "1"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "X1",
           "pin": "2"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/lamp"
     }
   ],
   "provenance": {

@@ -86,7 +86,7 @@ public sealed class SavePreviewStep(ISymbolLookup lookup, Func<ProjectDocument?>
             var gone = (lookup.Find(symbol.Id)?.Pins ?? []).Select(p => p.Id).Where(id => symbol.Pins.All(p => p.Id != id)).ToHashSet(StringComparer.Ordinal);
             foreach (var pin in gone)
             {
-                var mapping = others.Where(p => p.SymbolMaps.Any(m => m.Symbol == symbol.Id && m.PinMap.ContainsKey(pin))).Select(p => p.Mpn).ToList();
+                var mapping = others.Where(p => p.Functions.Any(m => m.Symbol == symbol.Id && m.Points.ContainsKey(pin))).Select(p => p.Mpn).ToList();
                 if (mapping.Count > 0)
                 {
                     return ([], LibraryStrings.Format(LibraryStrings.SymbolPinMapped, pin, string.Join(", ", mapping)));

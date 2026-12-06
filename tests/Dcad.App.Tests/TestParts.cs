@@ -16,7 +16,7 @@ internal static class TestParts
         Manufacturer = "Hella",
         Mpn = "lamp-h4",
         Group = ProductGroupId.Lamp,
-        Ports = [new PortDef { Id = "X1", Kind = PortKind.Connector, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
+        ConnectionPoints = [new PortDef { Id = "X1", Kind = PortKind.Connector, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
     };
 
     public static Part Relay { get; } = new()
@@ -25,7 +25,7 @@ internal static class TestParts
         Manufacturer = "Bosch",
         Mpn = "0332019150",
         Group = ProductGroupId.Relay,
-        Ports = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "30" }, new PinDef { Id = "85" }] }],
+        ConnectionPoints = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "30" }, new PinDef { Id = "85" }] }],
     };
 
     public static Part Fuse { get; } = new()
@@ -34,7 +34,7 @@ internal static class TestParts
         Manufacturer = "Littelfuse",
         Mpn = "mini-10a",
         Group = ProductGroupId.Fuse,
-        Ports = [new PortDef { Id = "X1", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
+        ConnectionPoints = [new PortDef { Id = "X1", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
     };
 
     public static InMemoryPartCatalog Catalog { get; } = new([Lamp, Relay, Fuse]);

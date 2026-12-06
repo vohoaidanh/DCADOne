@@ -35,7 +35,7 @@ internal static class SheetMapper
             Library = y.Library,
             Binding = Map.List(
                 y.Binding.OrderBy(e => e.Key, StringComparer.Ordinal),
-                e => new SymbolMapPinDto { SymbolPin = e.Key, Port = e.Value.Port, Pin = e.Value.Pin }),
+                e => new BindingPinDto { SymbolPin = e.Key, Port = e.Value.Port, Pin = e.Value.Pin }),
             Position = Map.Point(y.Position),
             Rotation = Map.Value(Map.Degrees(y.Rotation), 0),
             Mirrored = Map.Flag(y.Mirrored),

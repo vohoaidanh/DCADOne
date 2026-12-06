@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "attributes": [
+  "properties": [
     {
       "key": "rating",
       "type": "number",

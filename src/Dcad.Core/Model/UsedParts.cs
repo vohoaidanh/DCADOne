@@ -74,7 +74,7 @@ public static class UsedParts
 
         var parts = document.LocalParts.Keys.Where(id => !used.Contains(id)).Order().ToList();
         var kept = document.LocalParts.Values.Where(p => !parts.Contains(p.Id));
-        var mapped = new HashSet<SymbolRef>(kept.SelectMany(p => p.SymbolMaps.Select(m => m.Symbol)));
+        var mapped = new HashSet<SymbolRef>(kept.SelectMany(p => p.Functions.Select(m => m.Symbol)));
         mapped.UnionWith(Placed(document));
         return (parts, [.. document.LocalSymbols.Keys.Where(id => !mapped.Contains(id)).Order()]);
     }
@@ -83,7 +83,7 @@ public static class UsedParts
     public static IReadOnlySet<SymbolRef> UsedSymbols(ProjectDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var used = new HashSet<SymbolRef>(document.LocalParts.Values.SelectMany(p => p.SymbolMaps.Select(m => m.Symbol)));
+        var used = new HashSet<SymbolRef>(document.LocalParts.Values.SelectMany(p => p.Functions.Select(m => m.Symbol)));
         used.UnionWith(Placed(document));
         return used;
     }

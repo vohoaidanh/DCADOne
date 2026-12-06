@@ -115,6 +115,17 @@ over today's model:
   `CategoryNames.Of(catalog, id)` and `ReportText.Localize(table, language, catalog)`, library entries and catalog rows carry
   the name. Kept for P6: the stand-in fields of `Part` (`Template`, `DerivedFrom`, `DefaultFor`, `DynamicLinks`) - their
   code goes with the stand-ins.
+- **Built (b) 2026-12-06.** `Part.Functions` (`PartFunction`: `Id`, `Type`, `Points` = type point → part pin, `Symbol`) replaces
+  `SymbolMaps`; `Attributes` → `Properties`, `OwnAttributes` → `FreeProperties`, `Ports` → `ConnectionPoints` (files:
+  `functions` with `points`, `properties`, `freeProperties`, `connectionPoints`); `attribute-defs.json` → `properties.json`.
+  Checks: `PART_FUNCTION_*` in `PartValidator` and `SymbolValidator.CheckFunctions` (a symbol of another type is an
+  error), `FunctionTypes.CheckPart` (unknown type, points the type does not take) run by `LibraryStore`. `PartPins.Fixed` /
+  `PortCount`; the architecture test keeps `ConnectionPoints` inside Core, IO and the part editor, and `Part.Properties`
+  inside the funnel. Removed: IO's `LegacyAttributes` and the pre-CR-19 unit readers (old files no longer open,
+  ADR 0023 §6), `Quantities.TryGetByUnit`. Still on `Part` until P6: the stand-in fields; `PartFunction.Symbol` is required
+  until P7 draws a function by its type. Open for P5 (invariant 1): a pin two functions use - the H4 lamp's 31 shared by
+  its two filaments; the part validator does not forbid it yet. Kept for P10: the class names `AttributeDef`,
+  `PartAttributes`, `AttributeDefsFile` (renamed with the part editor's rewrite).
 
 ### P5 — swap the device and symbol model
 - Core `Device`: `Parts` (`[{ PartId, Quantity }]`), `Functions`, `Values`; removed `PartId`, `DynamicPinCount`.

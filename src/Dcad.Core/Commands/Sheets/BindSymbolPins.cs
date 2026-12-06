@@ -46,7 +46,7 @@ public sealed record BindSymbolPins(
         // Where each symbol pin is now: its binding, or its role's map.
         var now = symbol.Kind == SymbolInstanceKind.Bound
             ? symbol.Binding
-            : symbol.Role is { } role && oldPart.SymbolMaps.FirstOrDefault(m => m.Role == role) is { } map ? map.PinMap : ValueDictionary<string, LocalPinRef>.Empty;
+            : symbol.Role is { } role && oldPart.Functions.FirstOrDefault(m => m.Id == role) is { } map ? map.Points : ValueDictionary<string, LocalPinRef>.Empty;
         var pinMap = ValueDictionary.Create(now.Where(e => Binding.ContainsKey(e.Key)).Select(e => new KeyValuePair<LocalPinRef, LocalPinRef>(e.Value, Binding[e.Key])));
         var moved = symbol with { DeviceId = Device, SymbolId = null, PinSubset = [], Library = Library, Binding = Binding };
         return SymbolMove.Apply(document, context.Parts, SheetId, symbol, Device, pinMap, moved, "BIND");

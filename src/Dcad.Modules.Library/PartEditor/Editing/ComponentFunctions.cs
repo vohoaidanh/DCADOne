@@ -41,7 +41,7 @@ public interface ISymbolLookup
 }
 
 /// <summary>One function of the component: a role, the symbol that draws it and its pin map (D-82, D-85).</summary>
-public sealed record ComponentFunction(string Role, SymbolMap Map, LibrarySymbol? Symbol, DrawingSource Source, IReadOnlyList<PartId> UsedBy)
+public sealed record ComponentFunction(string Role, PartFunction Map, LibrarySymbol? Symbol, DrawingSource Source, IReadOnlyList<PartId> UsedBy)
 {
     public SymbolRef SymbolId => Map.Symbol;
 
@@ -49,10 +49,10 @@ public sealed record ComponentFunction(string Role, SymbolMap Map, LibrarySymbol
     public bool CanDraw => Source == DrawingSource.Own;
 
     /// <summary>The part pin a symbol pin is drawn as, or null when the map leaves it out.</summary>
-    public LocalPinRef? PartPinOf(string symbolPin) => Map.PinMap.TryGetValue(symbolPin, out var pin) ? pin : null;
+    public LocalPinRef? PartPinOf(string symbolPin) => Map.Points.TryGetValue(symbolPin, out var pin) ? pin : null;
 
     /// <summary>The symbol pin that draws a part pin here, or null.</summary>
-    public string? SymbolPinOf(LocalPinRef partPin) => Map.PinMap.FirstOrDefault(kv => kv.Value == partPin).Key;
+    public string? SymbolPinOf(LocalPinRef partPin) => Map.Points.FirstOrDefault(kv => kv.Value == partPin).Key;
 }
 
 /// <summary>The functions of a draft, in map order (the first is what placing shows first).</summary>
@@ -62,7 +62,7 @@ public static class ComponentFunctions
     {
         ArgumentNullException.ThrowIfNull(draft);
         ArgumentNullException.ThrowIfNull(lookup);
-        return [.. draft.Part.SymbolMaps.Select(map => Function(draft, lookup, map))];
+        return [.. draft.Part.Functions.Select(map => Function(draft, lookup, map))];
     }
 
     /// <summary>The symbol drawing <paramref name="id"/> as the draft sees it: its own copy first, else the sources'.</summary>
@@ -73,20 +73,20 @@ public static class ComponentFunctions
         return draft.Symbols.TryGetValue(id, out var own) ? own : lookup.Find(id);
     }
 
-    private static ComponentFunction Function(ComponentDraft draft, ISymbolLookup lookup, SymbolMap map)
+    private static ComponentFunction Function(ComponentDraft draft, ISymbolLookup lookup, PartFunction map)
     {
         if (draft.Symbols.TryGetValue(map.Symbol, out var own))
         {
-            return new ComponentFunction(map.Role, map, own, DrawingSource.Own, []);
+            return new ComponentFunction(map.Id, map, own, DrawingSource.Own, []);
         }
 
         if (lookup.Find(map.Symbol) is not { } symbol)
         {
-            return new ComponentFunction(map.Role, map, null, DrawingSource.Missing, []);
+            return new ComponentFunction(map.Id, map, null, DrawingSource.Missing, []);
         }
 
         var usedBy = lookup.UsedBy(map.Symbol, draft.Part.Id);
         var source = !lookup.IsWritable(map.Symbol) ? DrawingSource.ReadOnly : usedBy.Count > 0 ? DrawingSource.Shared : DrawingSource.Own;
-        return new ComponentFunction(map.Role, map, symbol, source, usedBy);
+        return new ComponentFunction(map.Id, map, symbol, source, usedBy);
     }
 }

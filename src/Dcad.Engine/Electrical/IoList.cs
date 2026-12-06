@@ -73,7 +73,7 @@ public static class IoList
     public static bool HasChannels(Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return part.Ports.Any(p => p.Pins.Any(pin => pin.Io is not null));
+        return PartPins.Fixed(part).Any(p => p.Definition.Io is not null);
     }
 
     public static IReadOnlyList<IoRow> Build(ProjectDocument document, IPartCatalog catalog)
@@ -86,12 +86,9 @@ public static class IoList
         foreach (var device in Controllers(document, catalog))
         {
             DeviceParts.TryMain(document, catalog, device, out var part);
-            foreach (var port in part!.Ports)
+            foreach (var (pin, definition) in PartPins.Fixed(part!).Where(p => p.Definition.Io is not null))
             {
-                foreach (var pin in port.Pins.Where(p => p.Io is not null))
-                {
-                    rows.Add(Row(document, catalog, nets, wiresByPin, device, new LocalPinRef(port.Id, pin.Id), pin));
-                }
+                rows.Add(Row(document, catalog, nets, wiresByPin, device, pin, definition));
             }
         }
 

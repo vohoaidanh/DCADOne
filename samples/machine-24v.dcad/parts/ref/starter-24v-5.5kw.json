@@ -6,11 +6,11 @@
   "description": "Starter motor 24 V 5.5 kW with terminal 45 (start feedback), heavy duty",
   "group": "electrical/loads/motor",
   "tagPrefix": "M",
-  "attributes": {
+  "properties": {
     "powerKw": "5.5",
     "voltage": "24"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "P",
       "kind": "stud",
@@ -70,32 +70,33 @@
       "kind": "coil"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "symbol",
-      "symbol": "dcad.iec/starter-motor",
-      "pins": [
+      "id": "symbol",
+      "type": "dcad/starter-motor",
+      "points": [
         {
-          "symbolPin": "30",
+          "point": "30",
           "port": "P",
           "pin": "30"
         },
         {
-          "symbolPin": "31",
+          "point": "31",
           "port": "P",
           "pin": "31"
         },
         {
-          "symbolPin": "45",
+          "point": "45",
           "port": "S",
           "pin": "45"
         },
         {
-          "symbolPin": "50",
+          "point": "50",
           "port": "S",
           "pin": "50"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/starter-motor"
     }
   ],
   "provenance": {

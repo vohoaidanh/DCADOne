@@ -354,8 +354,8 @@ internal sealed class RandomDocuments(int seed)
         Mpn = Text(),
         Description = Maybe(Text) ?? string.Empty,
         Group = Categories[_r.Next(Categories.Length)],
-        Attributes = Strings(),
-        Ports = List(3, () => new PortDef
+        Properties = Strings(),
+        ConnectionPoints = List(3, () => new PortDef
         {
             Id = Key(),
             Kind = Pick<PortKind>(),
@@ -387,11 +387,12 @@ internal sealed class RandomDocuments(int seed)
         }),
         InternalLinks = List(2, () => new InternalLink(Local(), Local(), Pick<InternalLinkKind>())),
         DynamicLinks = Pick<DynamicLinkRule>(),
-        SymbolMaps = List(2, () => new SymbolMap
+        Functions = List(2, () => new PartFunction
         {
-            Role = Key(),
+            Id = Key(),
+            Type = FunctionTypes.BlackBox,
             Symbol = SymbolRefOf(),
-            PinMap = ValueDictionary.Create(Many(2, () => new KeyValuePair<string, LocalPinRef>(Key(), Local())).DistinctBy(p => p.Key)),
+            Points = ValueDictionary.Create(Many(2, () => new KeyValuePair<string, LocalPinRef>(Key(), Local())).DistinctBy(p => p.Key)),
         }),
         Provenance = Bool() ? new Provenance(Text()) { File = Maybe(Text), ImportedAt = Bool() ? Date() : null, License = Maybe(Text) } : null,
         Completeness = Pick<Completeness>(),

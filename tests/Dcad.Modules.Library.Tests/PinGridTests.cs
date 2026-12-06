@@ -31,12 +31,12 @@ public sealed class PinGridTests
         row.FunctionChoice = PinCells.Functions.Single(c => c.Value == nameof(PinFunction.Power));
         row.IoChoice = PinCells.IoKindChoices.Single(c => c.Value == "HS");
 
-        var pin = editor.Session.Draft.Ports[0].Pins[0];
+        var pin = editor.Session.Draft.ConnectionPoints[0].Pins[0];
         Assert.Equal(("plus", PinFunction.Power, IoKind.HighSideOut), (pin.Name, pin.Function, pin.Io!.Kind));
         Assert.Same(row, editor.Pins[0]); // updated in place: a cell keeps its focus
         Assert.Equal(("plus", "HS"), (row.Name, row.Io));
         editor.Undo();
-        Assert.Null(editor.Session.Draft.Ports[0].Pins[0].Io);
+        Assert.Null(editor.Session.Draft.ConnectionPoints[0].Pins[0].Io);
         Assert.Equal(string.Empty, row.Io);
     }
 

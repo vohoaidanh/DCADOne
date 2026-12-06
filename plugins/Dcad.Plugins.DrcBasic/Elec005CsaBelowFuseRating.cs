@@ -130,7 +130,7 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
             return ratingB;
         }
 
-        return part.Attributes.TryGetValue("ratingA", out var text) && double.TryParse(text, CultureInfo.InvariantCulture, out var parsed)
+        return part.Properties.TryGetValue("ratingA", out var text) && double.TryParse(text, CultureInfo.InvariantCulture, out var parsed)
             ? parsed
             : null;
     }

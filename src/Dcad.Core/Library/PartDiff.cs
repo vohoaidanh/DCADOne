@@ -42,9 +42,9 @@ public sealed record PartDiff(
         var removed = new List<LocalPinRef>();
         var added = new List<LocalPinRef>();
         var map = new Dictionary<LocalPinRef, LocalPinRef>();
-        foreach (var oldPort in old.Ports)
+        foreach (var oldPort in old.ConnectionPoints)
         {
-            var newPort = @new.Ports.FirstOrDefault(p => p.Id == oldPort.Id);
+            var newPort = @new.ConnectionPoints.FirstOrDefault(p => p.Id == oldPort.Id);
             var newIds = newPort?.Pins.Select(p => p.Id).ToHashSet(StringComparer.Ordinal) ?? [];
             var oldIds = oldPort.Pins.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
             for (var i = 0; i < oldPort.Pins.Count; i++)
@@ -68,24 +68,24 @@ public sealed record PartDiff(
         }
 
         var targets = map.Values.ToHashSet();
-        added.AddRange(@new.Ports.SelectMany(p => p.Pins.Select(pin => new LocalPinRef(p.Id, pin.Id))).Where(p => !targets.Contains(p)));
+        added.AddRange(@new.ConnectionPoints.SelectMany(p => p.Pins.Select(pin => new LocalPinRef(p.Id, pin.Id))).Where(p => !targets.Contains(p)));
         var pinFieldsChanged = map.Any(m => !(Find(old, m.Key) with { Id = string.Empty }).Equals(Find(@new, m.Value) with { Id = string.Empty }));
         return new PartDiff(renamed, removed, added, old.InternalLinks != @new.InternalLinks || old.DynamicLinks != @new.DynamicLinks,
-            old.SymbolMaps != @new.SymbolMaps, pinFieldsChanged || !Plain(old).Equals(Plain(@new)))
+            old.Functions != @new.Functions, pinFieldsChanged || !Plain(old).Equals(Plain(@new)))
         {
             PinMap = ValueDictionary.Create(map),
         };
     }
 
-    private static PinDef Find(Part part, LocalPinRef pin) => part.Ports.First(p => p.Id == pin.Port).Pins.First(p => p.Id == pin.Pin);
+    private static PinDef Find(Part part, LocalPinRef pin) => part.ConnectionPoints.First(p => p.Id == pin.Port).Pins.First(p => p.Id == pin.Pin);
 
     // The part without its pins and what the other flags compare (and without its revision, which a save sets).
     private static Part Plain(Part part) => part with
     {
-        Ports = [.. part.Ports.Select(p => p with { Pins = [] })],
+        ConnectionPoints = [.. part.ConnectionPoints.Select(p => p with { Pins = [] })],
         InternalLinks = [],
         DynamicLinks = default,
-        SymbolMaps = [],
+        Functions = [],
         Revision = 0,
     };
 }

@@ -5,10 +5,10 @@
   "mpn": "switch-2pole",
   "description": "Switch, 2 poles, on-off",
   "group": "electrical/switches",
-  "attributes": {
+  "properties": {
     "contactRating": "10"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "P",
       "kind": "blade",
@@ -52,38 +52,40 @@
       "kind": "contactNO"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "pole-1",
-      "symbol": "dcad.iec/switch-toggle",
-      "pins": [
+      "id": "pole-1",
+      "type": "dcad/switch-toggle",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "P",
           "pin": "11"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "P",
           "pin": "12"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/switch-toggle"
     },
     {
-      "role": "pole-2",
-      "symbol": "dcad.iec/switch-toggle",
-      "pins": [
+      "id": "pole-2",
+      "type": "dcad/switch-toggle",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "P",
           "pin": "21"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "P",
           "pin": "22"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/switch-toggle"
     }
   ],
   "template": {},

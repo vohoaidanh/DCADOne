@@ -6,7 +6,7 @@
   "description": "Resistor",
   "group": "electrical/other",
   "tagPrefix": "R",
-  "ports": [
+  "connectionPoints": [
     {
       "id": "P",
       "kind": "solder",
@@ -33,22 +33,23 @@
       "kind": "load"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "symbol",
-      "symbol": "dcad.iec/resistor",
-      "pins": [
+      "id": "symbol",
+      "type": "dcad/resistor",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "P",
           "pin": "1"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "P",
           "pin": "2"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/resistor"
     }
   ],
   "defaultFor": [

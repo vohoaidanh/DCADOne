@@ -32,10 +32,10 @@ public sealed class PartTemplatesTests
         Description = "Blade fuse",
         Group = ProductGroupId.Fuse,
         TagPrefix = "F",
-        Attributes = ValueDictionary.Create([new KeyValuePair<string, string>("kind", "blade")]),
-        Ports = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
+        Properties = ValueDictionary.Create([new KeyValuePair<string, string>("kind", "blade")]),
+        ConnectionPoints = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
         InternalLinks = [new InternalLink(new LocalPinRef("P", "1"), new LocalPinRef("P", "2"), InternalLinkKind.Fuse)],
-        SymbolMaps = [IdentityMap("symbol", FuseSymbol, "1", "2")],
+        Functions = [IdentityMap("symbol", FuseSymbol, "1", "2")],
         DefaultFor = [FuseSymbol],
         Template = new PartTemplate
         {
@@ -49,12 +49,13 @@ public sealed class PartTemplatesTests
         Revision = 3,
     };
 
-    private static SymbolMap IdentityMap(string role, SymbolRef symbol, params string[] pins) =>
+    private static PartFunction IdentityMap(string role, SymbolRef symbol, params string[] pins) =>
         new()
         {
-            Role = role,
+            Id = role,
+            Type = FunctionTypes.BlackBox,
             Symbol = symbol,
-            PinMap = ValueDictionary.Create(pins.Select(p => new KeyValuePair<string, LocalPinRef>(p, new LocalPinRef("P", p)))),
+            Points = ValueDictionary.Create(pins.Select(p => new KeyValuePair<string, LocalPinRef>(p, new LocalPinRef("P", p)))),
         };
 
     private static Part Resistor => FuseTemplate with
@@ -64,7 +65,7 @@ public sealed class PartTemplatesTests
         Description = "Resistor",
         Group = ProductGroupId.Generic,
         TagPrefix = "R",
-        Attributes = ValueDictionary<string, string>.Empty,
+        Properties = ValueDictionary<string, string>.Empty,
         InternalLinks = [new InternalLink(new LocalPinRef("P", "1"), new LocalPinRef("P", "2"), InternalLinkKind.Load)],
         DefaultFor = [FuseSymbol],
         Template = new PartTemplate { ValueAttribute = "resistance", Quantity = "resistance", Presets = ["120", "4.7k"] },
@@ -81,11 +82,11 @@ public sealed class PartTemplatesTests
         Assert.Equal("Blade fuse 20 A", derived.Description);
         Assert.Equal(ProductGroupId.Fuse, derived.Group);
         Assert.Equal("F", derived.TagPrefix);
-        Assert.Equal("20", derived.Attributes["rating"]);
-        Assert.Equal("blade", derived.Attributes["kind"]);
-        Assert.All(derived.Ports.Single().Pins, p => Assert.Equal(20, p.MaxCurrentA));
+        Assert.Equal("20", derived.Properties["rating"]);
+        Assert.Equal("blade", derived.Properties["kind"]);
+        Assert.All(derived.ConnectionPoints.Single().Pins, p => Assert.Equal(20, p.MaxCurrentA));
         Assert.Equal(FuseTemplate.InternalLinks, derived.InternalLinks);
-        Assert.Equal(FuseTemplate.SymbolMaps, derived.SymbolMaps);
+        Assert.Equal(FuseTemplate.Functions, derived.Functions);
         Assert.Null(derived.Template);
         Assert.Equal(FuseTemplate.Id, derived.DerivedFrom);
         Assert.Equal("template", derived.Provenance!.Source);
@@ -113,7 +114,7 @@ public sealed class PartTemplatesTests
     {
         var template = FuseTemplate with { Template = FuseTemplate.Template! with { PinRating = false } };
 
-        Assert.All(PartTemplates.Derive(template, "20").Ports.Single().Pins, p => Assert.Null(p.MaxCurrentA));
+        Assert.All(PartTemplates.Derive(template, "20").ConnectionPoints.Single().Pins, p => Assert.Null(p.MaxCurrentA));
     }
 
     [Fact]
@@ -211,20 +212,20 @@ public sealed class PartTemplatesTests
         Assert.Equal("valve", plain.Mpn);
         Assert.Equal("Valve", plain.Description);
         Assert.Equal(ProductGroupId.Actuator, plain.Group);
-        var port = Assert.Single(plain.Ports);
+        var port = Assert.Single(plain.ConnectionPoints);
         Assert.Equal("P", port.Id);
         Assert.Equal(PortKind.Connector, port.Kind);
         Assert.Equal(["1", "2", "3"], port.Pins.Select(p => p.Id));
         Assert.Empty(plain.InternalLinks);
-        var map = Assert.Single(plain.SymbolMaps);
-        Assert.Equal("symbol", map.Role);
+        var map = Assert.Single(plain.Functions);
+        Assert.Equal("symbol", map.Id);
         Assert.Equal(symbol.Id, map.Symbol);
-        Assert.Equal(new LocalPinRef("P", "3"), map.PinMap["3"]);
+        Assert.Equal(new LocalPinRef("P", "3"), map.Points["3"]);
         Assert.Equal("symbol", plain.Provenance!.Source);
         Assert.Null(plain.Template);
         Assert.Null(plain.DerivedFrom);
         Assert.Empty(PartValidator.Validate(plain).Errors);
-        Assert.Empty(SymbolValidator.CheckMaps(plain, _ => symbol));
+        Assert.Empty(SymbolValidator.CheckFunctions(plain, _ => symbol));
     }
 
     [Fact]

@@ -105,10 +105,10 @@ public sealed class SymbolPlacement
 
     private static List<string> RolesOf(Part part, SymbolRef symbol)
     {
-        var maps = part.SymbolMaps;
-        var own = maps.FirstOrDefault(m => m.Symbol == symbol)?.Role ?? (maps.Count > 0 ? maps[0].Role : "symbol");
+        var maps = part.Functions;
+        var own = maps.FirstOrDefault(m => m.Symbol == symbol)?.Id ?? (maps.Count > 0 ? maps[0].Id : "symbol");
         var roles = new List<string> { own };
-        roles.AddRange(maps.Select(m => m.Role).Where(r => r != own));
+        roles.AddRange(maps.Select(m => m.Id).Where(r => r != own));
         return roles;
     }
 

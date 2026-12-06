@@ -31,13 +31,14 @@ public sealed class SymbolModeTests
 
     private static Part HornPart(string? source) => Samples.Part("bosch/horn-twin", "horn-twin", "Bosch", ProductGroupId.Motor, source: source) with
     {
-        SymbolMaps =
+        Functions =
         [
-            new SymbolMap
+            new PartFunction
             {
-                Role = "horn",
+                Id = "horn",
+                Type = FunctionTypes.BlackBox,
                 Symbol = Horn,
-                PinMap = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("1", new("P", "1")), new KeyValuePair<string, LocalPinRef>("2", new("P", "2"))]),
+                Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("1", new("P", "1")), new KeyValuePair<string, LocalPinRef>("2", new("P", "2"))]),
             },
         ],
     };
@@ -97,8 +98,8 @@ public sealed class SymbolModeTests
             Assert.Single(asked).Lines);
         Assert.Contains(("user.local", Horn), library.SavedSymbols);
         var saved = Assert.Single(library.SavedParts).Part;
-        Assert.Equal(new LocalPinRef("P", "2"), saved.SymbolMaps[0].PinMap["B"]);
-        Assert.False(saved.SymbolMaps[0].PinMap.ContainsKey("2"));
+        Assert.Equal(new LocalPinRef("P", "2"), saved.Functions[0].Points["B"]);
+        Assert.False(saved.Functions[0].Points.ContainsKey("2"));
     }
 
     [Fact]
@@ -147,11 +148,11 @@ public sealed class SymbolModeTests
         Assert.True(await editor.SaveAsync());
 
         Assert.Equal(["A", "2"], store.Current.LocalSymbols[Horn].Pins.Select(p => p.Id));
-        Assert.Equal(new LocalPinRef("P", "1"), store.Current.LocalParts[PartId.Parse("bosch/horn-twin")].SymbolMaps[0].PinMap["A"]);
+        Assert.Equal(new LocalPinRef("P", "1"), store.Current.LocalParts[PartId.Parse("bosch/horn-twin")].Functions[0].Points["A"]);
         Assert.Equal("library.symbol:" + LibraryIndex.ProjectId + "|user.sym/horn", host.Opened.Single());
         store.Undo(1); // one project step: the symbol and the part's map together
         Assert.Equal(["1", "2"], store.Current.LocalSymbols[Horn].Pins.Select(p => p.Id));
-        Assert.True(store.Current.LocalParts[PartId.Parse("bosch/horn-twin")].SymbolMaps[0].PinMap.ContainsKey("1"));
+        Assert.True(store.Current.LocalParts[PartId.Parse("bosch/horn-twin")].Functions[0].Points.ContainsKey("1"));
     }
 
     [Fact]

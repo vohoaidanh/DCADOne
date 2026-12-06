@@ -440,7 +440,7 @@ public sealed partial class PartEditorViewModel
 
     /// <summary>New pins go to the port of the selected pin, else the first port, else P.</summary>
     private string PortForNewPins() =>
-        Selection.Pin?.Port ?? (Session.Draft.Ports.Count > 0 ? Session.Draft.Ports[0].Id : PinEdits.DefaultPort);
+        Selection.Pin?.Port ?? (Session.Draft.ConnectionPoints.Count > 0 ? Session.Draft.ConnectionPoints[0].Id : PinEdits.DefaultPort);
 
     /// <summary>The next property text not placed yet from <paramref name="from"/> on (the same one when all are).</summary>
     private int NextPropertyIndex(int from)

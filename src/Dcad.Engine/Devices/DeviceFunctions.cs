@@ -157,18 +157,18 @@ public static class DeviceFunctions
         var links = DevicePins.Links(device, part).ToList();
         var pieces = new List<DeviceFunction>();
         var covered = new HashSet<LocalPinRef>();
-        foreach (var map in part.SymbolMaps.DistinctBy(m => m.Role))
+        foreach (var map in part.Functions.DistinctBy(m => m.Id))
         {
-            var drawing = symbols.Find(part, map.Role);
-            var pins = drawing is not null ? drawing.PinAnchors.Select(a => a.Pin).Distinct().ToList() : map.PinMap.Values.Distinct().ToList();
+            var drawing = symbols.Find(part, map.Id);
+            var pins = drawing is not null ? drawing.PinAnchors.Select(a => a.Pin).Distinct().ToList() : map.Points.Values.Distinct().ToList();
             covered.UnionWith(pins);
             pieces.Add(new DeviceFunction
             {
-                Role = map.Role,
+                Role = map.Id,
                 Kind = KindOf(pins, links),
                 Pins = ValueList.From(pins),
                 Placements = ValueList.From(placed
-                    .Where(p => drawing is not null && p.Instance.Role == map.Role)
+                    .Where(p => drawing is not null && p.Instance.Role == map.Id)
                     .Select(p => new FunctionPlacement(p.Instance.Id, p.Sheet, p.Zone))),
             });
         }

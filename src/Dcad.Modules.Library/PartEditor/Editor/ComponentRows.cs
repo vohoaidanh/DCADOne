@@ -156,7 +156,7 @@ public sealed class HostSymbolLookup(IUiHost host, IPartSaveTarget target) : ISy
     public IReadOnlyList<Part> PartsMapping(SymbolRef id, PartId part)
     {
         var project = host.Store?.Current.LocalParts.Values ?? [];
-        return [.. project.Concat(host.Library.Catalog.Parts).Where(p => p.Id != part && p.SymbolMaps.Any(m => m.Symbol == id))
+        return [.. project.Concat(host.Library.Catalog.Parts).Where(p => p.Id != part && p.Functions.Any(m => m.Symbol == id))
             .DistinctBy(p => p.Id).OrderBy(p => p.Id)];
     }
 }

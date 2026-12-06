@@ -6,11 +6,11 @@
   "description": "Safety relay, 2 channels, 2 safety NO, 1 auxiliary NC, 24 V",
   "group": "electrical/relays",
   "tagPrefix": "K",
-  "attributes": {
+  "properties": {
     "coilVoltage": "24",
     "contactRating": "6"
   },
-  "ports": [
+  "connectionPoints": [
     {
       "id": "P",
       "kind": "connector",
@@ -106,118 +106,125 @@
       "kind": "contactNC"
     }
   ],
-  "symbolMaps": [
+  "functions": [
     {
-      "role": "supply",
-      "symbol": "dcad.iec/safety-supply",
-      "pins": [
+      "id": "supply",
+      "type": "dcad/safety-supply",
+      "points": [
         {
-          "symbolPin": "A1",
+          "point": "A1",
           "port": "P",
           "pin": "A1"
         },
         {
-          "symbolPin": "A2",
+          "point": "A2",
           "port": "P",
           "pin": "A2"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/safety-supply"
     },
     {
-      "role": "input-1",
-      "symbol": "dcad.iec/safety-input",
-      "pins": [
+      "id": "input-1",
+      "type": "dcad/safety-input",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "P",
           "pin": "S11"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "P",
           "pin": "S12"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/safety-input"
     },
     {
-      "role": "input-2",
-      "symbol": "dcad.iec/safety-input",
-      "pins": [
+      "id": "input-2",
+      "type": "dcad/safety-input",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "P",
           "pin": "S21"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "P",
           "pin": "S22"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/safety-input"
     },
     {
-      "role": "reset",
-      "symbol": "dcad.iec/safety-input",
-      "pins": [
+      "id": "reset",
+      "type": "dcad/safety-input",
+      "points": [
         {
-          "symbolPin": "1",
+          "point": "1",
           "port": "P",
           "pin": "S33"
         },
         {
-          "symbolPin": "2",
+          "point": "2",
           "port": "P",
           "pin": "S34"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/safety-input"
     },
     {
-      "role": "safe-1",
-      "symbol": "dcad.iec/contact-no",
-      "pins": [
+      "id": "safe-1",
+      "type": "dcad/contact-no",
+      "points": [
         {
-          "symbolPin": "13",
+          "point": "13",
           "port": "P",
           "pin": "13"
         },
         {
-          "symbolPin": "14",
+          "point": "14",
           "port": "P",
           "pin": "14"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/contact-no"
     },
     {
-      "role": "safe-2",
-      "symbol": "dcad.iec/contact-no",
-      "pins": [
+      "id": "safe-2",
+      "type": "dcad/contact-no",
+      "points": [
         {
-          "symbolPin": "13",
+          "point": "13",
           "port": "P",
           "pin": "23"
         },
         {
-          "symbolPin": "14",
+          "point": "14",
           "port": "P",
           "pin": "24"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/contact-no"
     },
     {
-      "role": "aux",
-      "symbol": "dcad.iec/contact-nc",
-      "pins": [
+      "id": "aux",
+      "type": "dcad/contact-nc",
+      "points": [
         {
-          "symbolPin": "21",
+          "point": "21",
           "port": "P",
           "pin": "41"
         },
         {
-          "symbolPin": "22",
+          "point": "22",
           "port": "P",
           "pin": "42"
         }
-      ]
+      ],
+      "symbol": "dcad.iec/contact-nc"
     }
   ],
   "defaultFor": [

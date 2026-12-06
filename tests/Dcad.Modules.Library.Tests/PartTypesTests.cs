@@ -23,10 +23,10 @@ public sealed class PartTypesTests
         var relay = Type("relay").Create(Input(ProductGroupId.Relay));
 
         Assert.Equal(PartId.Parse("hella/4ra-933-332"), relay.Id);
-        Assert.Equal(["30", "85", "86", "87", "87a"], relay.Ports.Single().Pins.Select(p => p.Id));
+        Assert.Equal(["30", "85", "86", "87", "87a"], relay.ConnectionPoints.Single().Pins.Select(p => p.Id));
         Assert.Equal([InternalLinkKind.Coil, InternalLinkKind.ContactNO, InternalLinkKind.ContactNC], relay.InternalLinks.Select(l => l.Kind));
-        Assert.Equal([("coil", "dcad.iec/relay-coil"), ("contact", "dcad.iec/contact-changeover")], relay.SymbolMaps.Select(m => (m.Role, m.Symbol.Value)));
-        Assert.Equal(new LocalPinRef("P", "87a"), relay.SymbolMaps[1].PinMap["12"]);
+        Assert.Equal([("coil", "dcad.iec/relay-coil"), ("contact", "dcad.iec/contact-changeover")], relay.Functions.Select(m => (m.Id, m.Symbol.Value)));
+        Assert.Equal(new LocalPinRef("P", "87a"), relay.Functions[1].Points["12"]);
         Assert.Empty(PartValidator.Validate(relay).Errors);
     }
 
@@ -65,8 +65,8 @@ public sealed class PartTypesTests
     {
         var relay = Type("relay").Create(Input(ProductGroupId.Relay, (RelayType.ContactsKey, "make")));
 
-        Assert.Equal(["30", "85", "86", "87"], relay.Ports.Single().Pins.Select(p => p.Id));
-        Assert.Equal("dcad.iec/contact-no", relay.SymbolMaps[1].Symbol.Value);
+        Assert.Equal(["30", "85", "86", "87"], relay.ConnectionPoints.Single().Pins.Select(p => p.Id));
+        Assert.Equal("dcad.iec/contact-no", relay.Functions[1].Symbol.Value);
         Assert.Equal(2, relay.InternalLinks.Count);
     }
 
@@ -97,7 +97,7 @@ public sealed class PartTypesTests
     {
         var connector = Type("connector").Create(Input(ProductGroupId.InlineConnector, ("rows", "2"), ("columns", "6"), ("order", "Snake"), ("pattern", "{r}{c}"), ("port", "X4")));
 
-        var port = connector.Ports.Single();
+        var port = connector.ConnectionPoints.Single();
         Assert.Equal("X4", port.Id);
         Assert.Equal(["A1", "A2", "A3", "A4", "A5", "A6", "B6", "B5", "B4", "B3", "B2", "B1"], port.Pins.Select(p => p.Id));
     }
@@ -157,6 +157,6 @@ public sealed class PartTypesTests
 
         dialog.Options.Single(o => o.Option.Key == "pattern").Value = "{n}";
         dialog.CreateCommand.Execute(null);
-        Assert.Equal(12, dialog.Draft!.Part.Ports.Single().Pins.Count);
+        Assert.Equal(12, dialog.Draft!.Part.ConnectionPoints.Single().Pins.Count);
     }
 }

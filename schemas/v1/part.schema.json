@@ -38,13 +38,14 @@
       "pattern": "^[A-Z]{1,3}$",
       "description": "Capital letters a new device of this part starts its tag with; absent = the group's."
     },
-    "attributes": {
+    "properties": {
       "type": "object",
       "additionalProperties": {
         "type": "string"
-      }
+      },
+      "description": "ADR 0023 §2: the technical data by property id, numbers in their quantity's base unit."
     },
-    "ports": {
+    "connectionPoints": {
       "type": "array",
       "items": {
         "type": "object",
@@ -202,34 +203,36 @@
         "shortAcrossPortsByIndex"
       ]
     },
-    "symbolMaps": {
+    "functions": {
       "type": "array",
+      "description": "ADR 0023 §2: the functions the part has (function templates).",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "role",
+          "id",
+          "type",
           "symbol"
         ],
         "properties": {
-          "role": {
+          "id": {
             "type": "string"
           },
-          "symbol": {
-            "$ref": "common.schema.json#/definitions/symbolRef"
+          "type": {
+            "$ref": "common.schema.json#/definitions/functionTypeId"
           },
-          "pins": {
+          "points": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": false,
               "required": [
-                "symbolPin",
+                "point",
                 "port",
                 "pin"
               ],
               "properties": {
-                "symbolPin": {
+                "point": {
                   "type": "string"
                 },
                 "port": {
@@ -240,6 +243,9 @@
                 }
               }
             }
+          },
+          "symbol": {
+            "$ref": "common.schema.json#/definitions/symbolRef"
           }
         }
       }
@@ -564,9 +570,9 @@
     "ext": {
       "$ref": "common.schema.json#/definitions/ext"
     },
-    "ownAttributes": {
+    "freeProperties": {
       "type": "array",
-      "description": "CR-19: the part's own attribute definitions, for keys no library definition has.",
+      "description": "ADR 0023 §2 (CR-19): the part's own property definitions, for ids no library definition has.",
       "items": {
         "type": "object",
         "additionalProperties": false,
