@@ -39,8 +39,8 @@ public sealed class SampleProjectTests
         var relaySymbols = doc.Sheets.Values.SelectMany(s => s.Symbols.Values).Where(s => s.DeviceId == relay.Id).ToList();
         Assert.Equal(2, relaySymbols.Count);
 
-        var coil = relaySymbols.Single(s => s.SymbolId == "coil");
-        var contact = relaySymbols.Single(s => s.SymbolId == "contact");
+        var coil = relaySymbols.Single(s => s.Function == "coil");
+        var contact = relaySymbols.Single(s => s.Function == "contact");
         var coilRef = crossRefs.DeviceReferences.Single(r => r.SymbolInstance == coil.Id);
         var contactRef = crossRefs.DeviceReferences.Single(r => r.SymbolInstance == contact.Id);
 

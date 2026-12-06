@@ -19,9 +19,9 @@ public sealed class SchemaTests
     public static TheoryData<string, string> InvalidFiles => new()
     {
         { "devices.json", "{\"formatVersion\":1,\"devices\":[],\"colour\":1}" },
-        { "devices.json", "{\"formatVersion\":1,\"devices\":[{\"id\":\"00000000-0000-7000-8000-000000000001\",\"part\":\"a/b\"}]}" },
-        { "devices.json", "{\"formatVersion\":1,\"devices\":[{\"id\":\"nope\",\"tag\":\"K1\",\"part\":\"a/b\"}]}" },
-        { "devices.json", "{\"formatVersion\":1,\"devices\":[{\"id\":\"00000000-0000-7000-8000-000000000001\",\"tag\":\"K1\",\"part\":\"Bosch\"}]}" },
+        { "devices.json", "{\"formatVersion\":1,\"devices\":[{\"id\":\"00000000-0000-7000-8000-000000000001\",\"parts\":[{\"part\":\"a/b\"}]}]}" },
+        { "devices.json", "{\"formatVersion\":1,\"devices\":[{\"id\":\"nope\",\"tag\":\"K1\",\"parts\":[{\"part\":\"a/b\"}]}]}" },
+        { "devices.json", "{\"formatVersion\":1,\"devices\":[{\"id\":\"00000000-0000-7000-8000-000000000001\",\"tag\":\"K1\",\"parts\":[{\"part\":\"Bosch\"}]}]}" },
         { "devices.json", "{\"formatVersion\":2,\"devices\":[]}" },
         { "wires.json", "{\"formatVersion\":1,\"wires\":[{\"id\":\"00000000-0000-7000-8000-000000000001\",\"number\":\"1\",\"a\":{},\"b\":{},\"csaMm2\":0.5,\"color\":\"RD\"}]}" },
         { "networks.json", "{\"formatVersion\":1,\"networks\":[{\"id\":\"00000000-0000-7000-8000-000000000001\",\"name\":\"CAN\",\"kind\":\"flexray\"}]}" },
@@ -115,6 +115,8 @@ public sealed class SchemaTests
             ProjectFileKind.Symbol => "symbol",
             ProjectFileKind.PlotFrame => "plotframe",
             ProjectFileKind.TitleBlock => "titleblock",
+            ProjectFileKind.FunctionTypes => "functions",
+            ProjectFileKind.ProductGroups => "product-groups",
             var kind => throw new ArgumentOutOfRangeException(nameof(path), kind, path),
         };
         return JsonSchema.FromFileAsync(Path.Combine(Repo.Schemas, name + ".schema.json"), TestContext.Current.CancellationToken);

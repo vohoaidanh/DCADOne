@@ -259,7 +259,7 @@ public sealed class SamplePluginTests
         var shell = new MainWindowViewModel(settings, plugins: [new SectionPlugin(new BrokenSection())]);
         var e1 = DeviceId.New();
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
-        Assert.True(store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) })).Succeeded);
         shell.Session.Store = store;
 
         new DesignTabViewModel(shell.Host).SelectDevice(e1);
@@ -411,7 +411,7 @@ public sealed class SamplePluginTests
             plugins: [new HelloPlugin()]);
         var e1 = DeviceId.New();
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
-        Assert.True(store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) })).Succeeded);
         shell.Session.Store = store;
         return (shell, e1);
     }

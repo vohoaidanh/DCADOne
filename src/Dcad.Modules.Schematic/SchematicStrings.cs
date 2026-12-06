@@ -227,8 +227,6 @@ public static class SchematicStrings
 
     public static string JoinNoDevice => Get(nameof(JoinNoDevice));
 
-    public static string PinsBound => Get(nameof(PinsBound));
-
     public static string OpenPageFirst => Get(nameof(OpenPageFirst));
 
     /// <summary>The translated name of an I/O channel kind ("Low-side output" / "Đầu ra low-side").</summary>
@@ -305,16 +303,6 @@ public static class SchematicStrings
     public static string IoKindName(Dcad.Core.Library.IoKind kind) => Get("IoKind" + kind.ToString());
 
     public static string DeviceFullyPlaced => Get(nameof(DeviceFullyPlaced));
-
-    public static string ToolOptionChannel => Get(nameof(ToolOptionChannel));
-
-    public static string ToolOptionFreeChannels => Get(nameof(ToolOptionFreeChannels));
-
-    public static string NoFreeChannel => Get(nameof(NoFreeChannel));
-
-    public static string PropertiesChannel => Get(nameof(PropertiesChannel));
-
-    public static string ChannelNone => Get(nameof(ChannelNone));
 
     public static string JoinNoFree => Get(nameof(JoinNoFree));
 
@@ -1494,6 +1482,8 @@ public static class SchematicStrings
     public static string UndoDeleteDevices => Get(nameof(UndoDeleteDevices));
 
     public static string UndoEdit => Get(nameof(UndoEdit));
+
+    public static string UndoDuplicatePage => Get(nameof(UndoDuplicatePage));
 
     public static string UndoPlace => Get(nameof(UndoPlace));
 

@@ -197,7 +197,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
 {
     private readonly IUiHost _host;
     private DocumentStore? _attachedStore;
-    private IReadOnlyDictionary<DeviceId, IReadOnlyList<DeviceFunction>> _functions = new Dictionary<DeviceId, IReadOnlyList<DeviceFunction>>();
+    private IReadOnlyDictionary<DeviceId, IReadOnlyList<FunctionPlacement>> _functions = new Dictionary<DeviceId, IReadOnlyList<FunctionPlacement>>();
     private bool _mirroring;
 
     /// <summary>The Signals list is shown instead of the devices (the *Signals* chip).</summary>
@@ -357,7 +357,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
         var doc = store.Current;
         var catalog = store.Context.Parts;
         var statuses = DeviceStatus.Of(doc, catalog);
-        _functions = DeviceFunctions.All(doc, catalog);
+        _functions = FunctionPlacements.All(doc, catalog);
 
         var selected = SelectedDevice?.Id;
         var expanded = Groups.SelectMany(g => g.Devices).Where(d => d.IsExpanded).Select(d => d.Id).ToHashSet();
@@ -494,9 +494,9 @@ public sealed partial class DesignTabViewModel : ObservableObject
         SchematicStrings.Format(format, value);
 
     /// <summary>MD-02: the tree rows of a device's pieces.</summary>
-    private static IEnumerable<DesignFunctionNode> FunctionNodes(ProjectDocument doc, DeviceId device, IReadOnlyList<DeviceFunction> pieces)
+    private static IEnumerable<DesignFunctionNode> FunctionNodes(ProjectDocument doc, DeviceId device, IReadOnlyList<FunctionPlacement> pieces)
     {
-        Point2 At(FunctionPlacement p) =>
+        Point2 At(FunctionLocation p) =>
             doc.Sheets.TryGetValue(p.Sheet, out var sheet) && sheet.Symbols.TryGetValue(p.Symbol, out var symbol) ? symbol.Position : Point2.Origin;
         foreach (var piece in pieces.Where(p => p.Role is not null))
         {
@@ -528,22 +528,6 @@ public sealed partial class DesignTabViewModel : ObservableObject
         }
     }
 
-    /// <summary>MD-14: the palette symbol with one required pin of this kind and the fewest pins (an I/O point before a block).</summary>
-    private SymbolRef? IoSymbolFor(IoKind kind)
-    {
-        if (_attachedStore is not { } store)
-        {
-            return null;
-        }
-
-        return store.Current.LocalSymbols.Values.Concat(store.Context.Parts.Symbols)
-            .DistinctBy(s => s.Id)
-            .Where(s => s.Palette && s.IoKind == kind && s.Pins.Count(p => !p.Optional) == 1)
-            .OrderBy(s => s.Pins.Count).ThenBy(s => s.Id.Value, StringComparer.Ordinal)
-            .Select(s => (SymbolRef?)s.Id)
-            .FirstOrDefault();
-    }
-
     /// <summary>MD-02: a free piece goes in hand on the active page; a placed one is shown.</summary>
     [RelayCommand]
     public void OpenFunction(DesignFunctionNode? node)
@@ -560,11 +544,6 @@ public sealed partial class DesignTabViewModel : ObservableObject
         else if (node.Role is { } role)
         {
             SchematicPages.For(_host).PlaceDevice(node.Device, role);
-        }
-        else if (node.IoKind is { } kind && IoSymbolFor(kind) is { } ioSymbol && SchematicPages.For(_host).Active is { } page)
-        {
-            // MD-14: a free channel goes in hand as the I/O symbol of its kind, bound to the device.
-            page.UsePlaceSymbolOn(ioSymbol, node.Device, node.Pins[0]);
         }
         else
         {

@@ -424,7 +424,11 @@ public sealed class SchematicPages
         Open(sheet.Id);
     }
 
-    /// <summary>PG-07: Duplicates a page (active page by default) with fresh item IDs and opens it.</summary>
+    /// <summary>
+    /// PG-07: duplicates a page (active page by default) and opens it - its frame and drawn shapes, then everything on it pasted
+    /// as a copy (new devices with the next tags, new wires with the next numbers), in one undo step. ADR 0023: a function is
+    /// drawn once, so the copy draws new devices, never the originals' functions a second time.
+    /// </summary>
     public void DuplicatePage(SheetId? sourceSheetId = null)
     {
         if (_host.Store is not { } store)
@@ -442,7 +446,28 @@ public sealed class SchematicPages
         var nextNumber = store.Current.Sheets.Values.Select(s => s.Number).DefaultIfEmpty(0).Max() + 1;
         var newSheetId = SheetId.New();
         var title = string.IsNullOrEmpty(source.Title) ? null : $"{source.Title} (Copy)";
-        var result = store.Execute(new DuplicateSheet(source.Id, newSheetId, nextNumber, title));
+        var document = store.Current;
+        var page = new Sheet
+        {
+            Id = newSheetId,
+            Number = nextNumber,
+            Title = title ?? source.Title,
+            Kind = source.Kind,
+            HarnessId = source.HarnessId,
+            PlotFrameId = source.PlotFrameId,
+            TitleBlock = source.TitleBlock,
+            Ext = source.Ext,
+            Graphics = ValueDictionary.FromValues(source.Graphics.Values.Select(g => g with { Id = SheetGraphicId.New() }), g => g.Id),
+        };
+        List<IDocumentCommand> commands = [new AddSheet(page)];
+        var everything = source.Symbols.Keys.Select(EntityRef.Of).Concat(source.Labels.Keys.Select(EntityRef.Of)).Concat(source.Texts.Keys.Select(EntityRef.Of)).ToList();
+        var scene = Canvas.Rendering.SceneBuilder.Build(source, document, store.Context.Parts);
+        if (SheetClipboard.From(document, source, scene, everything, SheetEditorViewModel.DefaultGridStepMm) is { } copy)
+        {
+            commands.Add(copy.Paste(document, store.Context.Parts, newSheetId, Point2.Origin).Command);
+        }
+
+        var result = store.Execute(new Transaction(SchematicStrings.Format(SchematicStrings.UndoDuplicatePage, source.Number), commands));
         if (!result.Succeeded)
         {
             _host.Report(SchematicStrings.Said("DUPSHEET", string.Join("; ", result.Errors.Select(e => e.Message))), MessageSeverity.Error);
@@ -1187,12 +1212,6 @@ public sealed class SchematicPages
         {
             command = new JoinSymbolToDevice(sheet, symbol, target, match.Role, match.PinMap);
         }
-        else if (DrawnLibrary(store, sheet, symbol) is { } library && library.IoKind is not null
-                 && Engine.Devices.PartMatch.BindFree(store.Current, store.Context.Parts, target, library, null) is { } binding)
-        {
-            // MD-14: an I/O symbol joins a controller by binding to its next free channels of the right kind.
-            command = new BindSymbolPins(sheet, symbol, target, library.Id, binding);
-        }
         else
         {
             _host.Report(SchematicStrings.Format(SchematicStrings.JoinNoFree, device.Tag), MessageSeverity.Warning);
@@ -1206,21 +1225,6 @@ public sealed class SchematicPages
         }
 
         return result.Succeeded;
-    }
-
-    /// <summary>The library symbol a placed symbol draws: its own (bound) or its role's.</summary>
-    private static LibrarySymbol? DrawnLibrary(DocumentStore store, SheetId sheet, SymbolInstanceId id)
-    {
-        var document = store.Current;
-        if (!document.Sheets.TryGetValue(sheet, out var page) || !page.Symbols.TryGetValue(id, out var symbol))
-        {
-            return null;
-        }
-
-        var reference = symbol.Library
-            ?? (document.Devices.TryGetValue(symbol.DeviceId, out var device) && DeviceParts.TryMain(document, store.Context.Parts, device, out var part)
-                && part.Functions.FirstOrDefault(m => m.Id == symbol.SymbolId) is { } map ? map.Symbol : (SymbolRef?)null);
-        return reference is { } r && SymbolResolver.TryResolveLibrary(document, store.Context.Parts, r, out var found) ? found : null;
     }
 
     /// <summary>
@@ -1590,7 +1594,7 @@ public sealed class SchematicPages
         var id = device?.Id ?? DeviceId.New();
         _lastGround = id;
         _groundToAsk = tag.Length == 0 && device is not null ? (page, id) : null;
-        page.UsePlaceGround(id, name, device?.PartId ?? BuiltInParts.GroundPoint);
+        page.UsePlaceGround(id, name, (device is { } __d ? DeviceParts.MainId(__d) : null) ?? BuiltInParts.GroundPoint);
         _host.Report(SchematicStrings.Said("GROUND", SchematicStrings.GroundClickToPlace, name));
         _host.RepeatWith($"GROUND {name}");
     }
@@ -1625,7 +1629,7 @@ public sealed class SchematicPages
 
             var target = GroundPoints(now.Current, now.Context.Parts).FirstOrDefault(d => string.Equals(d.Tag.Trim(), tag, StringComparison.OrdinalIgnoreCase));
             var id = target?.Id ?? DeviceId.New();
-            if (editor.PlaceGroundAgain(placed, id, target?.Tag ?? tag, target?.PartId ?? BuiltInParts.GroundPoint))
+            if (editor.PlaceGroundAgain(placed, id, target?.Tag ?? tag, (target is { } __d ? DeviceParts.MainId(__d) : null) ?? BuiltInParts.GroundPoint))
             {
                 _lastGround = id;
                 _host.Report(SchematicStrings.Said("GROUND", SchematicStrings.GroundMovedTo, target?.Tag ?? tag));

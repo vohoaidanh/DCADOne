@@ -68,7 +68,7 @@ public sealed class DialogsAndChecksTests
         var host = ShellTestExtensions.Host(session);
         Assert.True(store.Execute(new Dcad.Core.Commands.Project.AddLocation(new Location("ENG", "Engine bay"))).Succeeded);
         var devId = DeviceId.New();
-        store.Execute(new AddDevice(new Device { Id = devId, Tag = "K1", PartId = TestParts.Relay.Id, Description = "Main Relay" }));
+        store.Execute(new AddDevice(new Device { Id = devId, Tag = "K1", Parts = DeviceParts.Only(TestParts.Relay.Id), Description = "Main Relay" }));
         var dialog = Dialog(store, host, EntityRef.Of(devId));
 
         Assert.Contains(dialog.Pages, p => p.Title == Dcad.Modules.Schematic.SchematicStrings.UiConnections && !p.HasFields);
@@ -104,8 +104,8 @@ public sealed class DialogsAndChecksTests
         var session = NewSession(out var store);
         var host = ShellTestExtensions.Host(session);
         var (k1, k2) = (DeviceId.New(), DeviceId.New());
-        store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = TestParts.Relay.Id }));
-        store.Execute(new AddDevice(new Device { Id = k2, Tag = "K2", PartId = TestParts.Relay.Id }));
+        store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", Parts = DeviceParts.Only(TestParts.Relay.Id) }));
+        store.Execute(new AddDevice(new Device { Id = k2, Tag = "K2", Parts = DeviceParts.Only(TestParts.Relay.Id) }));
         var dialog = Dialog(store, host, EntityRef.Of(k1));
 
         Field(dialog, Dcad.Modules.Schematic.SchematicStrings.DeviceColumnTag).Value = "K2"; // taken
@@ -126,8 +126,8 @@ public sealed class DialogsAndChecksTests
         var host = ShellTestExtensions.Host(session);
         var devA = DeviceId.New();
         var devB = DeviceId.New();
-        store.Execute(new AddDevice(new Device { Id = devA, Tag = "G1", PartId = TestParts.Lamp.Id }));
-        store.Execute(new AddDevice(new Device { Id = devB, Tag = "F1", PartId = TestParts.Fuse.Id }));
+        store.Execute(new AddDevice(new Device { Id = devA, Tag = "G1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }));
+        store.Execute(new AddDevice(new Device { Id = devB, Tag = "F1", Parts = DeviceParts.Only(TestParts.Fuse.Id) }));
         var wireId = WireId.New();
         store.Execute(new AddWire(new Wire { Id = wireId, Number = "101", CsaMm2 = 70, Color = "RD", SignalName = "+12V", A = new PinRef(devA, "X1", "1"), B = new PinRef(devB, "X1", "1") }));
         var dialog = Dialog(store, host, EntityRef.Of(wireId));
@@ -168,7 +168,7 @@ public sealed class DialogsAndChecksTests
 
         // DuplicateDevice
         var devId = DeviceId.New();
-        store.Execute(new AddDevice(new Device { Id = devId, Tag = "K1", PartId = TestParts.Relay.Id }));
+        store.Execute(new AddDevice(new Device { Id = devId, Tag = "K1", Parts = DeviceParts.Only(TestParts.Relay.Id) }));
         host.Selection.SelectEntities(new SelectionTarget { Devices = ImmutableHashSet.Create(devId) });
 
         var duplicated = pages.DuplicateDevice();

@@ -96,9 +96,8 @@ public sealed record ChangeDevicePart(
             return CommandResult.Failure("CHANGE_PART_WIRES_ON_DROPPED_PINS", $"{dropped.Count} wire(s) are on pins the new part does not keep.", subject);
         }
 
-        var changed = device with
+        var changed = DeviceParts.WithMain(device, part) with
         {
-            PartId = PartId,
             DynamicPinCount = dynamicPins,
             PinNotes = ValueDictionary.Create(device.PinNotes.Where(n => PinMap.ContainsKey(n.Key))
                 .Select(n => new KeyValuePair<LocalPinRef, string>(PinMap[n.Key], n.Value))),
@@ -224,31 +223,14 @@ public sealed record ChangeDevicePart(
     /// </summary>
     private SymbolInstance FollowSymbol(SymbolInstance symbol, ValueDictionary<WireGraphicId, WireGraphic> graphics, ProjectDocument document, IPartCatalog catalog, Part part)
     {
-        if (symbol.Kind == SymbolInstanceKind.Bound)
-        {
-            // ADR 0021 §8: a bound symbol keeps its binding through the pin map; with a pin gone it becomes the generated
-            // box of the pins that remain.
-            if (symbol.Binding.Values.All(PinMap.ContainsKey))
-            {
-                return symbol with { Binding = ValueDictionary.Create(symbol.Binding.Select(e => new KeyValuePair<string, LocalPinRef>(e.Key, PinMap[e.Value]))) };
-            }
-
-            return symbol with
-            {
-                Library = null,
-                Binding = ValueDictionary<string, LocalPinRef>.Empty,
-                PinSubset = ValueList.From(symbol.Binding.Values.Where(PinMap.ContainsKey).Select(p => PinMap[p]).Distinct()),
-            };
-        }
-
         var drawnTo = graphics.Values.SelectMany(g => new[] { g.Start, g.End }).OfType<PinGraphicAnchor>().Where(a => a.Symbol == symbol.Id).Select(a => a.Pin).ToList();
-        var role = symbol.Role is { } old ? RoleMap.GetValueOrDefault(old, old) : null;
+        var role = symbol.Function is { } old ? RoleMap.GetValueOrDefault(old, old) : null;
         var definition = role is not null ? SymbolResolver.Find(document, catalog, part, role) : null;
         var shown = definition is not null && drawnTo.All(pin => Draws(definition, pin)) ? definition : null;
         var subset = symbol.PinSubset.Where(PinMap.ContainsKey).Select(p => PinMap[p]).Where(p => shown is null || Draws(shown, p)).ToList();
         return symbol with
         {
-            SymbolId = shown is null ? null : role,
+            Function = shown is null ? null : role,
             PinSubset = subset.Count > 0 && drawnTo.All(subset.Contains) ? ValueList.From(subset) : ValueList<LocalPinRef>.Empty,
         };
     }
@@ -263,7 +245,7 @@ public sealed record ChangeDevicePart(
     {
         if (!DeviceParts.TryMain(document, context.Parts, device, out var oldPart))
         {
-            return CommandErrors.NotFound("Part", device.PartId);
+            return CommandErrors.NotFound("Part", DeviceParts.MainText(device));
         }
 
         var deviceId = device.Id;
@@ -274,7 +256,7 @@ public sealed record ChangeDevicePart(
                 return CommandResult.Failure("CHANGE_PART_ROLE_UNKNOWN", $"The part has no role '{role}'.", subject);
             }
 
-            if (target.PartId != device.PartId || document.Devices.ContainsKey(target.Id))
+            if (DeviceParts.MainId(target) != DeviceParts.MainId(device) || document.Devices.ContainsKey(target.Id))
             {
                 return CommandResult.Failure("CHANGE_PART_SPLIT_INVALID", $"Role '{role}' must go to a new device of the old part.", subject);
             }
@@ -297,18 +279,18 @@ public sealed record ChangeDevicePart(
             // has a wire drawn to one of these pins would keep a drawing on a pin of another device: the user redraws first.
             if (document.Sheets.Values.Any(sheet => sheet.WireGraphics.Values
                 .SelectMany(g => new[] { g.Start, g.End }).OfType<PinGraphicAnchor>()
-                .Any(a => pins.Contains(a.Pin) && sheet.Symbols.TryGetValue(a.Symbol, out var s) && s.DeviceId == deviceId && s.Role != role)))
+                .Any(a => pins.Contains(a.Pin) && sheet.Symbols.TryGetValue(a.Symbol, out var s) && s.DeviceId == deviceId && s.Function != role)))
             {
                 return CommandResult.Failure("CHANGE_PART_SPLIT_DRAWN_ELSEWHERE", $"A pin of role '{role}' has a wire drawn on another symbol of the device; delete that symbol or its wire first.", subject);
             }
 
-            document = document with { Devices = document.Devices.Add(target.Id, DocumentEdits.SyncHarnessConnectors(target, oldPart)) };
+            document = document with { Devices = document.Devices.Add(target.Id, DocumentEdits.SyncHarnessConnectors(DeviceParts.WithMain(target, oldPart), oldPart)) };
             document = DocumentEdits.MovePins(document, deviceId, target.Id, identity);
             document = document with
             {
                 Sheets = document.Sheets.UpdateAll(sheet => sheet with
                 {
-                    Symbols = sheet.Symbols.UpdateAll(s => s.DeviceId == deviceId && s.Role == role ? s with { DeviceId = target.Id } : s),
+                    Symbols = sheet.Symbols.UpdateAll(s => s.DeviceId == deviceId && s.Function == role ? s with { DeviceId = target.Id } : s),
                 }),
             };
             device = document.Devices[deviceId];
@@ -321,7 +303,7 @@ public sealed record ChangeDevicePart(
             {
                 Sheets = document.Sheets.UpdateAll(sheet => DocumentEdits.RemoveSymbols(
                     sheet,
-                    sheet.Symbols.Values.Where(s => s.DeviceId == deviceId && s.Role is { } r && removed.Contains(r)).Select(s => s.Id).ToHashSet())),
+                    sheet.Symbols.Values.Where(s => s.DeviceId == deviceId && s.Function is { } r && removed.Contains(r)).Select(s => s.Id).ToHashSet())),
             };
         }
 

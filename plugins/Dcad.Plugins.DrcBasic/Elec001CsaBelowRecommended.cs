@@ -36,7 +36,7 @@ public sealed class Elec001CsaBelowRecommended : IDrcRule
     }
 
     private static double? RecommendedCsa(ProjectDocument doc, IPartCatalog catalog, PinRef pin) =>
-        doc.Devices.TryGetValue(pin.Device, out var device) && PartResolver.TryResolve(doc, catalog, device.PartId, out var part)
+        doc.Devices.TryGetValue(pin.Device, out var device) && DeviceParts.TryMain(doc, catalog, device, out var part)
             ? PartPins.FindPinDef(part, pin.Local)?.RecommendedCsaMm2
             : null;
 }

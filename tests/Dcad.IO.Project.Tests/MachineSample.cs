@@ -209,7 +209,7 @@ internal static class MachineSample
         {
             var placed = doc.Sheets[S(sheet)].Symbols[Sym(symbol)];
             var device = doc.Devices[placed.DeviceId];
-            Assert.True(PartResolver.TryResolve(doc, library, device.PartId, out var part));
+            Assert.True(DeviceParts.TryMain(doc, library, device, out var part));
             foreach (var pin in SymbolResolver.ShownPins(doc, library, part, device, placed))
             {
                 drawn.TryAdd(new PinRef(device.Id, pin.Port, pin.Pin), (sheet, symbol));
@@ -218,7 +218,7 @@ internal static class MachineSample
 
         void Role(int sheet, int n, int device, string role, double x, double y)
         {
-            Run(new PlaceSymbol(S(sheet), new SymbolInstance { Id = Sym(n), DeviceId = D(device), SymbolId = role, Position = new(x, y) }));
+            Run(new PlaceSymbol(S(sheet), new SymbolInstance { Id = Sym(n), DeviceId = D(device), Function = role, Position = new(x, y) }));
             Note(sheet, n);
         }
 
@@ -233,7 +233,7 @@ internal static class MachineSample
     }
 
     private static Device Device(int n, string tag, string part, string description) =>
-        new() { Id = D(n), Tag = tag, PartId = PartId.Parse(part), Description = description };
+        new() { Id = D(n), Tag = tag, Parts = DeviceParts.Only(PartId.Parse(part)), Description = description };
 
     private static PinRef Pin(int device, string port, string pin) => new(D(device), port, pin);
 

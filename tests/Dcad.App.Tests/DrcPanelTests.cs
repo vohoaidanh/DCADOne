@@ -55,7 +55,7 @@ public sealed class DrcPanelTests
             .SelectMany(s => s.WireGraphics.Values.Select(g => (Sheet: s.Id, g.WireId)))
             .First();
         var wire = sample.Wires[wireId];
-        var stray = new Device { Id = DeviceId.New(), Tag = "E9", PartId = sample.Devices.Values.First(d => d.Tag == "E1").PartId };
+        var stray = new Device { Id = DeviceId.New(), Tag = "E9", Parts = sample.Devices.Values.First(d => d.Tag == "E1").Parts };
         var injected = sample with
         {
             Wires = sample.Wires.SetItem(wire.Id, wire with { Color = "ZZ" }),
@@ -119,7 +119,7 @@ public sealed class DrcPanelTests
         [
             $"device:{e1.Id}:pin:X1.1",
             $"wire:{wire.Id}",
-            $"part:{e2.PartId}",
+            $"part:{DeviceParts.MainId(e2)}",
             $"network:{Guid.NewGuid()}",
             $"device:{Guid.NewGuid()}",
             "garbage",

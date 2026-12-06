@@ -1,0 +1,465 @@
+{
+  "formatVersion": 1,
+  "functions": [
+    {
+      "id": "dcad/alternator",
+      "names": {
+        "en": "Alternator",
+        "vi": "Máy phát"
+      },
+      "group": "source",
+      "points": [
+        "B+",
+        "B-",
+        "IG",
+        "S",
+        "LIN",
+        "D+",
+        "W",
+        "DF"
+      ],
+      "optional": [
+        "B-",
+        "IG",
+        "S",
+        "LIN",
+        "D+",
+        "W",
+        "DF"
+      ]
+    },
+    {
+      "id": "dcad/battery",
+      "names": {
+        "en": "Battery",
+        "vi": "Ắc quy"
+      },
+      "group": "source",
+      "points": [
+        "+",
+        "-"
+      ]
+    },
+    {
+      "id": "dcad/circuit-breaker",
+      "names": {
+        "en": "Circuit breaker",
+        "vi": "Aptomat"
+      },
+      "group": "protection",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "fuse"
+        }
+      ]
+    },
+    {
+      "id": "dcad/coil",
+      "names": {
+        "en": "Coil",
+        "vi": "Cuộn hút"
+      },
+      "group": "coil",
+      "points": [
+        "A1",
+        "A2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "coil"
+        }
+      ],
+      "main": true
+    },
+    {
+      "id": "dcad/contact-co",
+      "names": {
+        "en": "Changeover contact",
+        "vi": "Tiếp điểm đảo"
+      },
+      "group": "contact",
+      "points": [
+        "11",
+        "12",
+        "14"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "contactNC"
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "kind": "contactNO"
+        }
+      ]
+    },
+    {
+      "id": "dcad/contact-nc",
+      "names": {
+        "en": "Normally closed contact",
+        "vi": "Tiếp điểm thường đóng"
+      },
+      "group": "contact",
+      "points": [
+        "21",
+        "22"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "contactNC"
+        }
+      ]
+    },
+    {
+      "id": "dcad/contact-no",
+      "names": {
+        "en": "Normally open contact",
+        "vi": "Tiếp điểm thường mở"
+      },
+      "group": "contact",
+      "points": [
+        "13",
+        "14"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "contactNO"
+        }
+      ]
+    },
+    {
+      "id": "dcad/emergency-stop",
+      "names": {
+        "en": "Emergency stop",
+        "vi": "Dừng khẩn cấp"
+      },
+      "group": "switch",
+      "points": [
+        "11",
+        "12"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "contactNC"
+        }
+      ]
+    },
+    {
+      "id": "dcad/fuse",
+      "names": {
+        "en": "Fuse",
+        "vi": "Cầu chì"
+      },
+      "group": "protection",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "fuse"
+        }
+      ]
+    },
+    {
+      "id": "dcad/fusible-link",
+      "names": {
+        "en": "Fusible link",
+        "vi": "Dây chì"
+      },
+      "group": "protection",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "fuse"
+        }
+      ]
+    },
+    {
+      "id": "dcad/horn",
+      "names": {
+        "en": "Horn",
+        "vi": "Còi"
+      },
+      "group": "load",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "load"
+        }
+      ]
+    },
+    {
+      "id": "dcad/io-ai",
+      "names": {
+        "en": "Analog input",
+        "vi": "Ngõ vào tương tự"
+      },
+      "group": "io",
+      "points": [
+        "I"
+      ],
+      "io": "analogInVoltage"
+    },
+    {
+      "id": "dcad/io-can",
+      "names": {
+        "en": "CAN channel",
+        "vi": "Kênh CAN"
+      },
+      "group": "io",
+      "points": [
+        "H",
+        "L"
+      ],
+      "io": "can"
+    },
+    {
+      "id": "dcad/io-di",
+      "names": {
+        "en": "Digital input",
+        "vi": "Ngõ vào số"
+      },
+      "group": "io",
+      "points": [
+        "I"
+      ],
+      "io": "digitalIn"
+    },
+    {
+      "id": "dcad/io-do-hb",
+      "names": {
+        "en": "Half-bridge output",
+        "vi": "Ngõ ra nửa cầu"
+      },
+      "group": "io",
+      "points": [
+        "Q"
+      ],
+      "io": "halfBridgeOut"
+    },
+    {
+      "id": "dcad/io-do-hs",
+      "names": {
+        "en": "High-side output",
+        "vi": "Ngõ ra high-side"
+      },
+      "group": "io",
+      "points": [
+        "Q"
+      ],
+      "io": "highSideOut"
+    },
+    {
+      "id": "dcad/io-do-ls",
+      "names": {
+        "en": "Low-side output",
+        "vi": "Ngõ ra low-side"
+      },
+      "group": "io",
+      "points": [
+        "Q"
+      ],
+      "io": "lowSideOut"
+    },
+    {
+      "id": "dcad/io-power",
+      "names": {
+        "en": "Controller supply",
+        "vi": "Nguồn bộ điều khiển"
+      },
+      "group": "io",
+      "points": [
+        "L+",
+        "M"
+      ],
+      "optional": [
+        "M"
+      ],
+      "io": "powerIn"
+    },
+    {
+      "id": "dcad/io-pwm",
+      "names": {
+        "en": "PWM output",
+        "vi": "Ngõ ra PWM"
+      },
+      "group": "io",
+      "points": [
+        "Q"
+      ],
+      "io": "pwmOut"
+    },
+    {
+      "id": "dcad/io-supply",
+      "names": {
+        "en": "Sensor supply",
+        "vi": "Nguồn cảm biến"
+      },
+      "group": "io",
+      "points": [
+        "V",
+        "G"
+      ],
+      "optional": [
+        "G"
+      ],
+      "io": "sensorSupply"
+    },
+    {
+      "id": "dcad/lamp",
+      "names": {
+        "en": "Lamp",
+        "vi": "Đèn"
+      },
+      "group": "load",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "load"
+        }
+      ]
+    },
+    {
+      "id": "dcad/safety-input",
+      "names": {
+        "en": "Safety relay input",
+        "vi": "Ngõ vào rơ-le an toàn"
+      },
+      "group": "safety",
+      "points": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "id": "dcad/safety-supply",
+      "names": {
+        "en": "Safety relay supply",
+        "vi": "Nguồn rơ-le an toàn"
+      },
+      "group": "safety",
+      "points": [
+        "A1",
+        "A2"
+      ],
+      "main": true
+    },
+    {
+      "id": "dcad/sensor-3wire",
+      "names": {
+        "en": "Three-wire sensor",
+        "vi": "Cảm biến 3 dây"
+      },
+      "group": "sensor",
+      "points": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "dcad/solenoid",
+      "names": {
+        "en": "Solenoid",
+        "vi": "Van điện từ"
+      },
+      "group": "load",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "load"
+        }
+      ]
+    },
+    {
+      "id": "dcad/starter-motor",
+      "names": {
+        "en": "Starter motor",
+        "vi": "Máy khởi động"
+      },
+      "group": "load",
+      "points": [
+        "30",
+        "50",
+        "31",
+        "45"
+      ],
+      "optional": [
+        "45"
+      ]
+    },
+    {
+      "id": "dcad/switch-ignition",
+      "names": {
+        "en": "Ignition switch",
+        "vi": "Khoá điện"
+      },
+      "group": "switch",
+      "points": [
+        "30",
+        "ACC",
+        "15",
+        "50"
+      ]
+    },
+    {
+      "id": "dcad/switch-toggle",
+      "names": {
+        "en": "Toggle switch",
+        "vi": "Công tắc gạt"
+      },
+      "group": "switch",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "contactNO"
+        }
+      ]
+    }
+  ]
+}

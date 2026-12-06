@@ -28,7 +28,7 @@ public sealed class MoveAndNudgeTests
 
     private static (DocumentStore Store, SheetEditorViewModel Editor, Clock Time) NewEditor()
     {
-        var device = new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id };
+        var device = new Device { Id = DeviceId.New(), Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) };
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UnixEpoch), new CommandContext(TestParts.Catalog));
         store.Execute(new AddDevice(device));
         store.Execute(new AddSheet(new Sheet { Id = Page, Number = 1, Title = "1", PlotFrameId = PlotFrameDefaults.A3LandscapeId }));

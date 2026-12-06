@@ -85,10 +85,10 @@ public sealed class SymbolResolverTests
     [Fact]
     public void ForInstance_DrawsTheRole_OrLeavesItToTheGenerator()
     {
-        var device = new Device { Id = DeviceId.New(), Tag = "K1", PartId = MappedRelay.Id };
-        var role = new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = device.Id, SymbolId = "coil" };
-        var unknownRole = role with { SymbolId = "nope" };
-        var generated = role with { SymbolId = null };
+        var device = new Device { Id = DeviceId.New(), Tag = "K1", Parts = DeviceParts.Only(MappedRelay.Id) };
+        var role = new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = device.Id, Function = "coil" };
+        var unknownRole = role with { Function = "nope" };
+        var generated = role with { Function = null };
         var document = Fixture.Empty();
 
         Assert.NotNull(SymbolResolver.ForInstance(document, Catalog, MappedRelay, role));
@@ -99,16 +99,16 @@ public sealed class SymbolResolverTests
     [Fact]
     public void ShownPins_AreTheRolesPins_ElseTheSubset_ElseEveryPin()
     {
-        var device = new Device { Id = DeviceId.New(), Tag = "K1", PartId = MappedRelay.Id };
-        var role = new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = device.Id, SymbolId = "coil" };
+        var device = new Device { Id = DeviceId.New(), Tag = "K1", Parts = DeviceParts.Only(MappedRelay.Id) };
+        var role = new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = device.Id, Function = "coil" };
         var document = Fixture.Empty();
         LocalPinRef p85 = new("P", "85"), p86 = new("P", "86"), p30 = new("P", "30");
 
         Assert.Equal([p86, p85], SymbolResolver.ShownPins(document, Catalog, MappedRelay, device, role));
         Assert.Equal([p85], SymbolResolver.ShownPins(document, Catalog, MappedRelay, device, role with { PinSubset = [p85, p30] }));
-        Assert.Equal([p30], SymbolResolver.ShownPins(document, Catalog, MappedRelay, device, role with { SymbolId = null, PinSubset = [p30] }));
+        Assert.Equal([p30], SymbolResolver.ShownPins(document, Catalog, MappedRelay, device, role with { Function = null, PinSubset = [p30] }));
         // A role that does not resolve is drawn by the generator, like no role: every pin.
-        Assert.Equal(5, SymbolResolver.ShownPins(document, Catalog, MappedRelay, device, role with { SymbolId = "nope" }).Count);
+        Assert.Equal(5, SymbolResolver.ShownPins(document, Catalog, MappedRelay, device, role with { Function = "nope" }).Count);
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public sealed class SymbolResolverTests
     public void AddingADevice_EmbedsThePartAndTheSymbolsItUses()
     {
         var store = new DocumentStore(Fixture.Empty(), new CommandContext(Catalog));
-        var device = new Device { Id = DeviceId.New(), Tag = "K1", PartId = MappedRelay.Id };
+        var device = new Device { Id = DeviceId.New(), Tag = "K1", Parts = DeviceParts.Only(MappedRelay.Id) };
 
         Assert.True(store.Execute(new AddDevice(device)).Succeeded);
 
@@ -189,9 +189,9 @@ public sealed class SymbolResolverTests
     public void Validator_AcceptsAGoodMapAndAPlacedRole()
     {
         var part = MappedRelay;
-        var device = new Device { Id = DeviceId.New(), Tag = "K1", PartId = part.Id };
+        var device = DeviceParts.WithMain(new Device { Id = DeviceId.New(), Tag = "K1" }, part);
         var sheetId = SheetId.New();
-        var symbol = new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = device.Id, SymbolId = "coil", Position = new Point2(0, 0) };
+        var symbol = new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = device.Id, Function = "coil", Position = new Point2(0, 0) };
         var document = Fixture.Empty() with
         {
             LocalParts = Dict((part.Id, part)),

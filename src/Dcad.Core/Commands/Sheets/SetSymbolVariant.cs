@@ -28,13 +28,7 @@ public sealed record SetSymbolVariant(SheetId SheetId, SymbolInstanceId SymbolId
             return CommandErrors.NotFound("Symbol", SymbolId);
         }
 
-        if (current.Kind == SymbolInstanceKind.Bound)
-        {
-            // ADR 0021 §7: a bound symbol changes by binding, not by variant.
-            return CommandResult.Failure("SYMBOL_VARIANT_BOUND", "A bound symbol has no variants; bind it again instead.", $"symbol:{SymbolId}");
-        }
-
-        var symbols = sheet.Symbols.Update(SymbolId, s => s.SymbolId == Variant ? s : s with { SymbolId = Variant, PinSubset = ValueList<LocalPinRef>.Empty });
+        var symbols = sheet.Symbols.Update(SymbolId, s => s.Function == Variant ? s : s with { Function = Variant, PinSubset = ValueList<LocalPinRef>.Empty });
         return CommandResult.Success(document with { Sheets = document.Sheets.SetItem(SheetId, sheet with { Symbols = symbols }) });
     }
 }

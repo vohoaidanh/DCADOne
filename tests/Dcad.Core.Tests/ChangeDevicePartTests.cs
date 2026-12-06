@@ -102,7 +102,7 @@ public sealed class ChangeDevicePartTests
 
         var after = Apply(before, new ChangeDevicePart(D(1), New.Id, Keep));
 
-        Assert.Equal(New.Id, after.Devices[D(1)].PartId);
+        Assert.Equal(New.Id, DeviceParts.MainId(after.Devices[D(1)]));
         Assert.Equal(new PinRef(D(1), "Q", "a"), after.Wires[W(1)].A);
         Assert.Equal(new PinGraphicAnchor(Sym(1), A), after.Sheets[S(1)].WireGraphics[Gr(1)].Start);
         Assert.Equal("note", Assert.Single(after.Devices[D(1)].PinNotes).Value);
@@ -153,7 +153,7 @@ public sealed class ChangeDevicePartTests
 
         var after = Apply(before, new ChangeDevicePart(D(1), New.Id, Keep));
 
-        Assert.Null(after.Sheets[S(1)].Symbols[Sym(1)].SymbolId);
+        Assert.Null(after.Sheets[S(1)].Symbols[Sym(1)].Function);
         Assert.Empty(DocumentValidator.Validate(after, Parts.Parts));
     }
 
@@ -164,7 +164,7 @@ public sealed class ChangeDevicePartTests
 
         var after = Apply(before, new ChangeDevicePart(D(1), New.Id, Keep));
 
-        Assert.Equal("body", after.Sheets[S(1)].Symbols[Sym(1)].SymbolId);
+        Assert.Equal("body", after.Sheets[S(1)].Symbols[Sym(1)].Function);
     }
 
     [Fact]
@@ -251,7 +251,7 @@ public sealed class ChangeDevicePartTests
 
         var symbol = Apply(before, new ChangeDevicePart(D(1), New.Id, Keep)).Sheets[S(1)].Symbols[Sym(1)];
 
-        Assert.Equal("body", symbol.SymbolId);
+        Assert.Equal("body", symbol.Function);
         Assert.Equal(A, Assert.Single(symbol.PinSubset));
     }
 
@@ -303,7 +303,7 @@ public sealed class ChangeDevicePartTests
             }),
         };
 
-        var rejected = new UpdateDevice(before.Devices[D(1)] with { PartId = New.Id }).Apply(before, Parts);
+        var rejected = new UpdateDevice(before.Devices[D(1)] with { Parts = DeviceParts.Only(New.Id) }).Apply(before, Parts);
 
         Assert.Contains(rejected.Errors, e => e.Code == "CHANGE_PART_CONNECTOR_DATA_LOST");
     }
@@ -316,7 +316,7 @@ public sealed class ChangeDevicePartTests
         var after = Apply(before, new SetSymbolVariant(S(1), Sym(1), "body"));
 
         var symbol = after.Sheets[S(1)].Symbols[Sym(1)];
-        Assert.Equal("body", symbol.SymbolId);
+        Assert.Equal("body", symbol.Function);
         Assert.Empty(symbol.PinSubset);
     }
 
@@ -324,7 +324,7 @@ public sealed class ChangeDevicePartTests
     public void SetSymbolVariant_IsRejectedForAnUnknownRoleOrADrawnPinItLacks()
     {
         var unknown = new SetSymbolVariant(S(1), Sym(1), "nope").Apply(Wired(One), Parts);
-        Assert.Contains(unknown.Errors, e => e.Code == "SYMBOL_DEF_MISSING");
+        Assert.Contains(unknown.Errors, e => e.Code == "SYMBOL_FUNCTION_MISSING");
 
         var drawnOnThree = new SetSymbolVariant(S(1), Sym(1), "body").Apply(Wired(Three), Parts);
         Assert.False(drawnOnThree.Succeeded);
@@ -396,6 +396,6 @@ public sealed class ChangeDevicePartTests
         var result = new ChangeDevicePart(D(1), renamed.Id, Keep) { RoleMap = ValueDictionary.Create([new KeyValuePair<string, string>("body", "body-1")]) }.Apply(before, context);
 
         Assert.True(result.Succeeded, result.ToString());
-        Assert.Equal("body-1", result.Document.Sheets[S(1)].Symbols[Sym(1)].SymbolId);
+        Assert.Equal("body-1", result.Document.Sheets[S(1)].Symbols[Sym(1)].Function);
     }
 }

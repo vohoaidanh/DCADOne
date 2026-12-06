@@ -43,7 +43,7 @@ public sealed class PlaceSymbolTool(DeviceId deviceId, Func<SymbolInstanceId> ne
     {
         ArgumentNullException.ThrowIfNull(context);
         var position = context.State.Snap?.WorldPoint ?? worldPoint;
-        var symbol = new SymbolInstance { Id = nextId(), DeviceId = deviceId, SymbolId = Variant, Position = position, Rotation = Rotation, Mirrored = Mirrored };
+        var symbol = new SymbolInstance { Id = nextId(), DeviceId = deviceId, Function = Variant, Position = position, Rotation = Rotation, Mirrored = Mirrored };
         context.Commands.Add(Placing is { } placing ? placing(context.SheetId, symbol) : new PlaceSymbol(context.SheetId, symbol));
     }
 

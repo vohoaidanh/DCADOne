@@ -67,7 +67,7 @@ public sealed class PlaceSymbolToolTests
         var symbol = Placed(context).Symbol;
         Assert.Equal(new Point2(1, 1), symbol.Position);
         Assert.Equal(D(1), symbol.DeviceId);
-        Assert.Equal("contact", symbol.SymbolId);
+        Assert.Equal("contact", symbol.Function);
         Assert.Equal(Rotation.R90, symbol.Rotation);
         Assert.True(symbol.Mirrored);
     }

@@ -37,7 +37,7 @@ internal static class SampleProject
             .Run(new AddWire(NewWire(2, "1002", Pin(Lamp1, "X1", "2"), Pin(Ground, "P", "1"))))
             .Run(new AddWire(NewWire(3, "1003", Pin(Ecu, "X1", "1"), Pin(Relay, "P", "86"))))
             .Run(new AddSheet(NewSheet(1, 1) with { Title = "Lighting" }))
-            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(Relay), SymbolId = "contact", Position = new(50, 50) }))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(Relay), Function = "contact", Position = new(50, 50) }))
             .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(2), DeviceId = D(Lamp1), Position = new(150, 50) }))
             .Run(new AddWireGraphic(S(1), new WireGraphic
             {

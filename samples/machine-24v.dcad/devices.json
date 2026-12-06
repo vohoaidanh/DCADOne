@@ -4,7 +4,535 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000011",
       "tag": "A1",
-      "part": "ref/controller-mobile-50",
+      "parts": [
+        {
+          "part": "ref/controller-mobile-50"
+        }
+      ],
+      "functions": [
+        {
+          "id": "ai1",
+          "type": "dcad/io-ai",
+          "points": [
+            {
+              "point": "I",
+              "port": "X2",
+              "pin": "1"
+            }
+          ],
+          "partFunction": "ai1"
+        },
+        {
+          "id": "ai2",
+          "type": "dcad/io-ai",
+          "points": [
+            {
+              "point": "I",
+              "port": "X2",
+              "pin": "2"
+            }
+          ],
+          "partFunction": "ai2"
+        },
+        {
+          "id": "ai3",
+          "type": "dcad/io-ai",
+          "points": [
+            {
+              "point": "I",
+              "port": "X2",
+              "pin": "3"
+            }
+          ],
+          "partFunction": "ai3"
+        },
+        {
+          "id": "ai4",
+          "type": "dcad/io-ai",
+          "points": [
+            {
+              "point": "I",
+              "port": "X2",
+              "pin": "4"
+            }
+          ],
+          "partFunction": "ai4"
+        },
+        {
+          "id": "ai5",
+          "type": "dcad/io-ai",
+          "points": [
+            {
+              "point": "I",
+              "port": "X2",
+              "pin": "5"
+            }
+          ],
+          "partFunction": "ai5"
+        },
+        {
+          "id": "ai6",
+          "type": "dcad/io-ai",
+          "points": [
+            {
+              "point": "I",
+              "port": "X2",
+              "pin": "6"
+            }
+          ],
+          "partFunction": "ai6"
+        },
+        {
+          "id": "can-1",
+          "type": "dcad/io-can",
+          "points": [
+            {
+              "point": "H",
+              "port": "X1",
+              "pin": "22"
+            },
+            {
+              "point": "L",
+              "port": "X1",
+              "pin": "23"
+            }
+          ],
+          "partFunction": "can-1"
+        },
+        {
+          "id": "can-2",
+          "type": "dcad/io-can",
+          "points": [
+            {
+              "point": "H",
+              "port": "X1",
+              "pin": "24"
+            },
+            {
+              "point": "L",
+              "port": "X1",
+              "pin": "25"
+            }
+          ],
+          "partFunction": "can-2"
+        },
+        {
+          "id": "di1",
+          "type": "dcad/io-di",
+          "points": [
+            {
+              "point": "I",
+              "port": "X1",
+              "pin": "27"
+            }
+          ],
+          "partFunction": "di1"
+        },
+        {
+          "id": "di10",
+          "type": "dcad/io-di",
+          "points": [
+            {
+              "point": "I",
+              "port": "X2",
+              "pin": "16"
+            }
+          ],
+          "partFunction": "di10"
+        },
+        {
+          "id": "di2",
+          "type": "dcad/io-di",
+          "points": [
+            {
+              "point": "I",
+              "port": "X1",
+              "pin": "28"
+            }
+          ],
+          "partFunction": "di2"
+        },
+        {
+          "id": "di3",
+          "type": "dcad/io-di",
+          "points": [
+            {
+              "point": "I",
+              "port": "X1",
+              "pin": "29"
+            }
+          ],
+          "partFunction": "di3"
+        },
+        {
+          "id": "di4",
+          "type": "dcad/io-di",
+          "points": [
+            {
+              "point": "I",
+              "port": "X1",
+              "pin": "30"
+            }
+          ],
+          "partFunction": "di4"
+        },
+        {
+          "id": "di5",
+          "type": "dcad/io-di",
+          "points": [
+            {
+              "point": "I",
+              "port": "X1",
+              "pin": "31"
+            }
+          ],
+          "partFunction": "di5"
+        },
+        {
+          "id": "di6",
+          "type": "dcad/io-di",
+          "points": [
+            {
+              "point": "I",
+              "port": "X1",
+              "pin": "32"
+            }
+          ],
+          "partFunction": "di6"
+        },
+        {
+          "id": "di7",
+          "type": "dcad/io-di",
+          "points": [
+            {
+              "point": "I",
+              "port": "X2",
+              "pin": "13"
+            }
+          ],
+          "partFunction": "di7"
+        },
+        {
+          "id": "di8",
+          "type": "dcad/io-di",
+          "points": [
+            {
+              "point": "I",
+              "port": "X2",
+              "pin": "14"
+            }
+          ],
+          "partFunction": "di8"
+        },
+        {
+          "id": "di9",
+          "type": "dcad/io-di",
+          "points": [
+            {
+              "point": "I",
+              "port": "X2",
+              "pin": "15"
+            }
+          ],
+          "partFunction": "di9"
+        },
+        {
+          "id": "hb1",
+          "type": "dcad/io-do-hb",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X2",
+              "pin": "17"
+            }
+          ],
+          "partFunction": "hb1"
+        },
+        {
+          "id": "hb2",
+          "type": "dcad/io-do-hb",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X2",
+              "pin": "18"
+            }
+          ],
+          "partFunction": "hb2"
+        },
+        {
+          "id": "hs1",
+          "type": "dcad/io-do-hs",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X1",
+              "pin": "6"
+            }
+          ],
+          "partFunction": "hs1"
+        },
+        {
+          "id": "hs2",
+          "type": "dcad/io-do-hs",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X1",
+              "pin": "7"
+            }
+          ],
+          "partFunction": "hs2"
+        },
+        {
+          "id": "hs3",
+          "type": "dcad/io-do-hs",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X1",
+              "pin": "8"
+            }
+          ],
+          "partFunction": "hs3"
+        },
+        {
+          "id": "hs4",
+          "type": "dcad/io-do-hs",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X1",
+              "pin": "9"
+            }
+          ],
+          "partFunction": "hs4"
+        },
+        {
+          "id": "hs5",
+          "type": "dcad/io-do-hs",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X1",
+              "pin": "10"
+            }
+          ],
+          "partFunction": "hs5"
+        },
+        {
+          "id": "hs6",
+          "type": "dcad/io-do-hs",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X1",
+              "pin": "11"
+            }
+          ],
+          "partFunction": "hs6"
+        },
+        {
+          "id": "hs7",
+          "type": "dcad/io-do-hs",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X1",
+              "pin": "12"
+            }
+          ],
+          "partFunction": "hs7"
+        },
+        {
+          "id": "hs8",
+          "type": "dcad/io-do-hs",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X1",
+              "pin": "13"
+            }
+          ],
+          "partFunction": "hs8"
+        },
+        {
+          "id": "kl15",
+          "type": "dcad/io-di",
+          "points": [
+            {
+              "point": "I",
+              "port": "X1",
+              "pin": "5"
+            }
+          ],
+          "partFunction": "kl15"
+        },
+        {
+          "id": "ls1",
+          "type": "dcad/io-do-ls",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X1",
+              "pin": "18"
+            }
+          ],
+          "partFunction": "ls1"
+        },
+        {
+          "id": "ls2",
+          "type": "dcad/io-do-ls",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X1",
+              "pin": "19"
+            }
+          ],
+          "partFunction": "ls2"
+        },
+        {
+          "id": "ls3",
+          "type": "dcad/io-do-ls",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X1",
+              "pin": "20"
+            }
+          ],
+          "partFunction": "ls3"
+        },
+        {
+          "id": "ls4",
+          "type": "dcad/io-do-ls",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X1",
+              "pin": "21"
+            }
+          ],
+          "partFunction": "ls4"
+        },
+        {
+          "id": "power-1",
+          "type": "dcad/io-power",
+          "points": [
+            {
+              "point": "L+",
+              "port": "X1",
+              "pin": "1"
+            },
+            {
+              "point": "M",
+              "port": "X1",
+              "pin": "3"
+            }
+          ],
+          "partFunction": "power-1"
+        },
+        {
+          "id": "power-2",
+          "type": "dcad/io-power",
+          "points": [
+            {
+              "point": "L+",
+              "port": "X1",
+              "pin": "2"
+            },
+            {
+              "point": "M",
+              "port": "X1",
+              "pin": "4"
+            }
+          ],
+          "partFunction": "power-2"
+        },
+        {
+          "id": "pwm1",
+          "type": "dcad/io-pwm",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X1",
+              "pin": "14"
+            }
+          ],
+          "partFunction": "pwm1"
+        },
+        {
+          "id": "pwm2",
+          "type": "dcad/io-pwm",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X1",
+              "pin": "15"
+            }
+          ],
+          "partFunction": "pwm2"
+        },
+        {
+          "id": "pwm3",
+          "type": "dcad/io-pwm",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X1",
+              "pin": "16"
+            }
+          ],
+          "partFunction": "pwm3"
+        },
+        {
+          "id": "pwm4",
+          "type": "dcad/io-pwm",
+          "points": [
+            {
+              "point": "Q",
+              "port": "X1",
+              "pin": "17"
+            }
+          ],
+          "partFunction": "pwm4"
+        },
+        {
+          "id": "supply-1",
+          "type": "dcad/io-supply",
+          "points": [
+            {
+              "point": "G",
+              "port": "X2",
+              "pin": "11"
+            },
+            {
+              "point": "V",
+              "port": "X2",
+              "pin": "9"
+            }
+          ],
+          "partFunction": "supply-1"
+        },
+        {
+          "id": "supply-2",
+          "type": "dcad/io-supply",
+          "points": [
+            {
+              "point": "G",
+              "port": "X2",
+              "pin": "12"
+            },
+            {
+              "point": "V",
+              "port": "X2",
+              "pin": "10"
+            }
+          ],
+          "partFunction": "supply-2"
+        }
+      ],
       "description": "Machine controller",
       "harnessConnectors": [
         {
@@ -22,7 +550,35 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000013",
       "tag": "B1",
-      "part": "ref/sensor-pressure-0-5v",
+      "parts": [
+        {
+          "part": "ref/sensor-pressure-0-5v"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/sensor-3wire",
+          "points": [
+            {
+              "point": "1",
+              "port": "X1",
+              "pin": "1"
+            },
+            {
+              "point": "2",
+              "port": "X1",
+              "pin": "2"
+            },
+            {
+              "point": "3",
+              "port": "X1",
+              "pin": "3"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Hydraulic pressure",
       "harnessConnectors": [
         {
@@ -35,7 +591,30 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000016",
       "tag": "E1",
-      "part": "ref/worklight-led-24v-30w",
+      "parts": [
+        {
+          "part": "ref/worklight-led-24v-30w"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/lamp",
+          "points": [
+            {
+              "point": "1",
+              "port": "X1",
+              "pin": "1"
+            },
+            {
+              "point": "2",
+              "port": "X1",
+              "pin": "2"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Work light front",
       "harnessConnectors": [
         {
@@ -48,7 +627,30 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000017",
       "tag": "E2",
-      "part": "ref/worklight-led-24v-30w",
+      "parts": [
+        {
+          "part": "ref/worklight-led-24v-30w"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/lamp",
+          "points": [
+            {
+              "point": "1",
+              "port": "X1",
+              "pin": "1"
+            },
+            {
+              "point": "2",
+              "port": "X1",
+              "pin": "2"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Work light rear",
       "harnessConnectors": [
         {
@@ -61,7 +663,30 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000019",
       "tag": "E3",
-      "part": "ref/beacon-led-24v",
+      "parts": [
+        {
+          "part": "ref/beacon-led-24v"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/lamp",
+          "points": [
+            {
+              "point": "1",
+              "port": "X1",
+              "pin": "1"
+            },
+            {
+              "point": "2",
+              "port": "X1",
+              "pin": "2"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Beacon",
       "harnessConnectors": [
         {
@@ -74,7 +699,30 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000003",
       "tag": "F1",
-      "part": "ref/fusible-link-mega-200a",
+      "parts": [
+        {
+          "part": "ref/fusible-link-mega-200a"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/fusible-link",
+          "points": [
+            {
+              "point": "1",
+              "port": "P",
+              "pin": "1"
+            },
+            {
+              "point": "2",
+              "port": "P",
+              "pin": "2"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Main fuse",
       "harnessConnectors": [
         {
@@ -86,7 +734,30 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000008",
       "tag": "F2",
-      "part": "ref/circuit-breaker-30a",
+      "parts": [
+        {
+          "part": "ref/circuit-breaker-30a"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/circuit-breaker",
+          "points": [
+            {
+              "point": "1",
+              "port": "P",
+              "pin": "1"
+            },
+            {
+              "point": "2",
+              "port": "P",
+              "pin": "2"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Controller supply",
       "harnessConnectors": [
         {
@@ -98,7 +769,30 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000009",
       "tag": "F3",
-      "part": "generic/fuse-ato-10a",
+      "parts": [
+        {
+          "part": "generic/fuse-ato-10a"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/fuse",
+          "points": [
+            {
+              "point": "1",
+              "port": "P",
+              "pin": "1"
+            },
+            {
+              "point": "2",
+              "port": "P",
+              "pin": "2"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Safety circuit",
       "harnessConnectors": [
         {
@@ -110,7 +804,30 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000010",
       "tag": "F4",
-      "part": "ref/fuse-maxi-60a",
+      "parts": [
+        {
+          "part": "ref/fuse-maxi-60a"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/fuse",
+          "points": [
+            {
+              "point": "1",
+              "port": "P",
+              "pin": "1"
+            },
+            {
+              "point": "2",
+              "port": "P",
+              "pin": "2"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Lights and beacon",
       "harnessConnectors": [
         {
@@ -122,7 +839,30 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000001",
       "tag": "G1",
-      "part": "ref/battery-24v-180ah",
+      "parts": [
+        {
+          "part": "ref/battery-24v-180ah"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/battery",
+          "points": [
+            {
+              "point": "+",
+              "port": "POS",
+              "pin": "1"
+            },
+            {
+              "point": "-",
+              "port": "NEG",
+              "pin": "1"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Batteries 2 x 12 V",
       "harnessConnectors": [
         {
@@ -138,7 +878,35 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000004",
       "tag": "G2",
-      "part": "ref/alternator-28v-80a-dplus",
+      "parts": [
+        {
+          "part": "ref/alternator-28v-80a-dplus"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/alternator",
+          "points": [
+            {
+              "point": "B+",
+              "port": "B",
+              "pin": "B+"
+            },
+            {
+              "point": "D+",
+              "port": "X1",
+              "pin": "D+"
+            },
+            {
+              "point": "W",
+              "port": "X1",
+              "pin": "W"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Alternator",
       "harnessConnectors": [
         {
@@ -155,7 +923,11 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000023",
       "tag": "GP1",
-      "part": "dcad/ground-point",
+      "parts": [
+        {
+          "part": "dcad/ground-point"
+        }
+      ],
       "description": "Chassis ground",
       "dynamicPins": 12,
       "harnessConnectors": [
@@ -168,7 +940,30 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000020",
       "tag": "H1",
-      "part": "ref/horn-24v-510hz",
+      "parts": [
+        {
+          "part": "ref/horn-24v-510hz"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/horn",
+          "points": [
+            {
+              "point": "1",
+              "port": "P",
+              "pin": "1"
+            },
+            {
+              "point": "2",
+              "port": "P",
+              "pin": "2"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Horn",
       "harnessConnectors": [
         {
@@ -180,7 +975,52 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000007",
       "tag": "K1",
-      "part": "ref/relay-micro-24v-co-10a",
+      "parts": [
+        {
+          "part": "ref/relay-micro-24v-co-10a"
+        }
+      ],
+      "functions": [
+        {
+          "id": "coil",
+          "type": "dcad/coil",
+          "points": [
+            {
+              "point": "A1",
+              "port": "P",
+              "pin": "86"
+            },
+            {
+              "point": "A2",
+              "port": "P",
+              "pin": "85"
+            }
+          ],
+          "partFunction": "coil"
+        },
+        {
+          "id": "contact",
+          "type": "dcad/contact-co",
+          "points": [
+            {
+              "point": "11",
+              "port": "P",
+              "pin": "30"
+            },
+            {
+              "point": "12",
+              "port": "P",
+              "pin": "87a"
+            },
+            {
+              "point": "14",
+              "port": "P",
+              "pin": "87"
+            }
+          ],
+          "partFunction": "contact"
+        }
+      ],
       "description": "Start relay",
       "harnessConnectors": [
         {
@@ -192,7 +1032,47 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000018",
       "tag": "K2",
-      "part": "ref/relay-mini-24v-no-30a",
+      "parts": [
+        {
+          "part": "ref/relay-mini-24v-no-30a"
+        }
+      ],
+      "functions": [
+        {
+          "id": "coil",
+          "type": "dcad/coil",
+          "points": [
+            {
+              "point": "A1",
+              "port": "P",
+              "pin": "86"
+            },
+            {
+              "point": "A2",
+              "port": "P",
+              "pin": "85"
+            }
+          ],
+          "partFunction": "coil"
+        },
+        {
+          "id": "contact",
+          "type": "dcad/contact-no",
+          "points": [
+            {
+              "point": "13",
+              "port": "P",
+              "pin": "30"
+            },
+            {
+              "point": "14",
+              "port": "P",
+              "pin": "87"
+            }
+          ],
+          "partFunction": "contact"
+        }
+      ],
       "description": "Beacon relay",
       "harnessConnectors": [
         {
@@ -204,7 +1084,132 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000022",
       "tag": "K3",
-      "part": "generic/safety-relay-2ch",
+      "parts": [
+        {
+          "part": "generic/safety-relay-2ch"
+        }
+      ],
+      "functions": [
+        {
+          "id": "aux",
+          "type": "dcad/contact-nc",
+          "points": [
+            {
+              "point": "21",
+              "port": "P",
+              "pin": "41"
+            },
+            {
+              "point": "22",
+              "port": "P",
+              "pin": "42"
+            }
+          ],
+          "partFunction": "aux"
+        },
+        {
+          "id": "input-1",
+          "type": "dcad/safety-input",
+          "points": [
+            {
+              "point": "1",
+              "port": "P",
+              "pin": "S11"
+            },
+            {
+              "point": "2",
+              "port": "P",
+              "pin": "S12"
+            }
+          ],
+          "partFunction": "input-1"
+        },
+        {
+          "id": "input-2",
+          "type": "dcad/safety-input",
+          "points": [
+            {
+              "point": "1",
+              "port": "P",
+              "pin": "S21"
+            },
+            {
+              "point": "2",
+              "port": "P",
+              "pin": "S22"
+            }
+          ],
+          "partFunction": "input-2"
+        },
+        {
+          "id": "reset",
+          "type": "dcad/safety-input",
+          "points": [
+            {
+              "point": "1",
+              "port": "P",
+              "pin": "S33"
+            },
+            {
+              "point": "2",
+              "port": "P",
+              "pin": "S34"
+            }
+          ],
+          "partFunction": "reset"
+        },
+        {
+          "id": "safe-1",
+          "type": "dcad/contact-no",
+          "points": [
+            {
+              "point": "13",
+              "port": "P",
+              "pin": "13"
+            },
+            {
+              "point": "14",
+              "port": "P",
+              "pin": "14"
+            }
+          ],
+          "partFunction": "safe-1"
+        },
+        {
+          "id": "safe-2",
+          "type": "dcad/contact-no",
+          "points": [
+            {
+              "point": "13",
+              "port": "P",
+              "pin": "23"
+            },
+            {
+              "point": "14",
+              "port": "P",
+              "pin": "24"
+            }
+          ],
+          "partFunction": "safe-2"
+        },
+        {
+          "id": "supply",
+          "type": "dcad/safety-supply",
+          "points": [
+            {
+              "point": "A1",
+              "port": "P",
+              "pin": "A1"
+            },
+            {
+              "point": "A2",
+              "port": "P",
+              "pin": "A2"
+            }
+          ],
+          "partFunction": "supply"
+        }
+      ],
       "description": "Safety relay",
       "harnessConnectors": [
         {
@@ -216,7 +1221,40 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000005",
       "tag": "M1",
-      "part": "ref/starter-24v-5.5kw",
+      "parts": [
+        {
+          "part": "ref/starter-24v-5.5kw"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/starter-motor",
+          "points": [
+            {
+              "point": "30",
+              "port": "P",
+              "pin": "30"
+            },
+            {
+              "point": "31",
+              "port": "P",
+              "pin": "31"
+            },
+            {
+              "point": "45",
+              "port": "S",
+              "pin": "45"
+            },
+            {
+              "point": "50",
+              "port": "S",
+              "pin": "50"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Starter",
       "harnessConnectors": [
         {
@@ -232,7 +1270,30 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000002",
       "tag": "S1",
-      "part": "ref/battery-switch-300a",
+      "parts": [
+        {
+          "part": "ref/battery-switch-300a"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/switch-toggle",
+          "points": [
+            {
+              "point": "1",
+              "port": "P",
+              "pin": "1"
+            },
+            {
+              "point": "2",
+              "port": "P",
+              "pin": "2"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Battery main switch",
       "harnessConnectors": [
         {
@@ -244,7 +1305,40 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000006",
       "tag": "S2",
-      "part": "ref/switch-ignition-4pos",
+      "parts": [
+        {
+          "part": "ref/switch-ignition-4pos"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/switch-ignition",
+          "points": [
+            {
+              "point": "15",
+              "port": "P",
+              "pin": "15"
+            },
+            {
+              "point": "30",
+              "port": "P",
+              "pin": "30"
+            },
+            {
+              "point": "50",
+              "port": "P",
+              "pin": "50"
+            },
+            {
+              "point": "ACC",
+              "port": "P",
+              "pin": "ACC"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Ignition switch",
       "harnessConnectors": [
         {
@@ -256,7 +1350,30 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000012",
       "tag": "S3",
-      "part": "ref/switch-rocker-spst-20a",
+      "parts": [
+        {
+          "part": "ref/switch-rocker-spst-20a"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/switch-toggle",
+          "points": [
+            {
+              "point": "1",
+              "port": "X1",
+              "pin": "1"
+            },
+            {
+              "point": "2",
+              "port": "X1",
+              "pin": "2"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Work light switch",
       "harnessConnectors": [
         {
@@ -269,7 +1386,47 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000021",
       "tag": "S4",
-      "part": "ref/emergency-stop-2nc",
+      "parts": [
+        {
+          "part": "ref/emergency-stop-2nc"
+        }
+      ],
+      "functions": [
+        {
+          "id": "contact-1",
+          "type": "dcad/emergency-stop",
+          "points": [
+            {
+              "point": "11",
+              "port": "X1",
+              "pin": "11"
+            },
+            {
+              "point": "12",
+              "port": "X1",
+              "pin": "12"
+            }
+          ],
+          "partFunction": "contact-1"
+        },
+        {
+          "id": "contact-2",
+          "type": "dcad/emergency-stop",
+          "points": [
+            {
+              "point": "11",
+              "port": "X1",
+              "pin": "21"
+            },
+            {
+              "point": "12",
+              "port": "X1",
+              "pin": "22"
+            }
+          ],
+          "partFunction": "contact-2"
+        }
+      ],
       "description": "Emergency stop",
       "harnessConnectors": [
         {
@@ -282,7 +1439,30 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000014",
       "tag": "Y1",
-      "part": "ref/solenoid-valve-24v-1.5a",
+      "parts": [
+        {
+          "part": "ref/solenoid-valve-24v-1.5a"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/solenoid",
+          "points": [
+            {
+              "point": "1",
+              "port": "X1",
+              "pin": "1"
+            },
+            {
+              "point": "2",
+              "port": "X1",
+              "pin": "2"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Boom up",
       "harnessConnectors": [
         {
@@ -295,7 +1475,30 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000015",
       "tag": "Y2",
-      "part": "ref/solenoid-valve-24v-1.5a",
+      "parts": [
+        {
+          "part": "ref/solenoid-valve-24v-1.5a"
+        }
+      ],
+      "functions": [
+        {
+          "id": "symbol",
+          "type": "dcad/solenoid",
+          "points": [
+            {
+              "point": "1",
+              "port": "X1",
+              "pin": "1"
+            },
+            {
+              "point": "2",
+              "port": "X1",
+              "pin": "2"
+            }
+          ],
+          "partFunction": "symbol"
+        }
+      ],
       "description": "Boom down",
       "harnessConnectors": [
         {

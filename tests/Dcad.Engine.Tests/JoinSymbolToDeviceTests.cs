@@ -68,8 +68,8 @@ public sealed class JoinSymbolToDeviceTests
         document = Apply(document, new AddDevice(NewDevice(4, "K4", loose.Id)));
         document = Apply(document, new AddDevice(NewDevice(2, "E1", TestParts.Lamp.Id)));
         document = Apply(document, new AddSheet(NewSheet(1, 1)));
-        document = Apply(document, new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), SymbolId = "coil", Position = new(50, 200) }));
-        document = Apply(document, new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(4), DeviceId = D(4), SymbolId = "contact", Position = new(150, 200) }));
+        document = Apply(document, new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Function = "coil", Position = new(50, 200) }));
+        document = Apply(document, new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(4), DeviceId = D(4), Function = "contact", Position = new(150, 200) }));
         document = Apply(document, new AddWire(NewWire(1, "1", Pin(4, "P", "1"), Pin(2, "X1", "1"))));
         document = Apply(document, new AddWire(NewWire(2, "2", Pin(4, "P", "2"), Pin(2, "X1", "2"))));
         return Apply(document, new AddWireGraphic(S(1), new WireGraphic { Id = Gr(1), WireId = W(1), Start = new PinGraphicAnchor(Sym(4), new("P", "1")), End = new OffSheetAnchor(new(300, 200), Direction.Right) }));
@@ -87,7 +87,7 @@ public sealed class JoinSymbolToDeviceTests
         Assert.Equal(Pin(1, "P", "30"), after.Wires[W(1)].A);
         Assert.Equal(Pin(1, "P", "87"), after.Wires[W(2)].A);
         Assert.Equal(new LocalPinRef("P", "30"), ((PinGraphicAnchor)after.Sheets[S(1)].WireGraphics[Gr(1)].Start).Pin);
-        Assert.Equal((D(1), "contact"), (after.Sheets[S(1)].Symbols[Sym(4)].DeviceId, after.Sheets[S(1)].Symbols[Sym(4)].SymbolId));
+        Assert.Equal((D(1), "contact"), (after.Sheets[S(1)].Symbols[Sym(4)].DeviceId, after.Sheets[S(1)].Symbols[Sym(4)].Function));
         Assert.False(after.Devices.ContainsKey(D(4)));
     }
 
@@ -106,7 +106,7 @@ public sealed class JoinSymbolToDeviceTests
     [Fact]
     public void ADeviceWithNoFreePiece_OffersNothing_AndTheCommandRefuses()
     {
-        var document = Apply(LooseContact(LooseChangeover), new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(9), DeviceId = D(1), SymbolId = "contact", Position = new(250, 100) }));
+        var document = Apply(LooseContact(LooseChangeover), new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(9), DeviceId = D(1), Function = "contact", Position = new(250, 100) }));
 
         Assert.Null(PartMatch.ForJoin(document, Catalog, S(1), Sym(4), D(1)));
         var result = new JoinSymbolToDevice(S(1), Sym(4), D(1), "contact", ValueDictionary<LocalPinRef, LocalPinRef>.Empty).Apply(document, Parts);

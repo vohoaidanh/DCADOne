@@ -152,11 +152,6 @@
   <data name="JoinChoiceKeys" xml:space="preserve"><value>GH</value></data>
   <data name="JoinPrompt" xml:space="preserve"><value>Gộp vào thiết bị (tên):</value></data>
   <data name="ContextJoinToDevice" xml:space="preserve"><value>Gộp vào thiết bị</value></data>
-  <data name="ToolOptionChannel" xml:space="preserve"><value>Kênh</value></data>
-  <data name="ToolOptionFreeChannels" xml:space="preserve"><value>{0} · {1}: còn {2}</value></data>
-  <data name="NoFreeChannel" xml:space="preserve"><value>{0} không còn kênh trống loại này.</value></data>
-  <data name="PropertiesChannel" xml:space="preserve"><value>Kênh {0}</value></data>
-  <data name="ChannelNone" xml:space="preserve"><value>(không)</value></data>
   <data name="DeviceFullyPlaced" xml:space="preserve"><value>{0} đã đặt hết.</value></data>
   <data name="IoKindDigitalIn" xml:space="preserve"><value>Đầu vào số</value></data>
   <data name="IoKindAnalogInVoltage" xml:space="preserve"><value>Đầu vào analog (V)</value></data>
@@ -178,7 +173,6 @@
   <data name="IoKindOther" xml:space="preserve"><value>Khác</value></data>
   <data name="JoinSelectSymbol" xml:space="preserve"><value>JOIN: hãy chọn một ký hiệu trước.</value></data>
   <data name="JoinNoDevice" xml:space="preserve"><value>JOIN: không có thiết bị {0}.</value></data>
-  <data name="PinsBound" xml:space="preserve"><value>PINS: ký hiệu đã gắn kênh hiện đúng các chân được gắn; đổi kênh trong Properties.</value></data>
   <data name="OpenPageFirst" xml:space="preserve"><value>{0}: hãy mở một trang trước.</value></data>
   <data name="DesignNoLocation" xml:space="preserve"><value>(Chưa có vị trí)</value></data>
   <data name="SymbolsSearch" xml:space="preserve"><value>Tìm ký hiệu...</value></data>
@@ -892,4 +886,5 @@
   <data name="DevicesAssignPart" xml:space="preserve"><value>Gán linh kiện…</value></data>
   <data name="DeviceNoPartPill" xml:space="preserve"><value>Chưa có linh kiện</value></data>
   <data name="AssignPartNothing" xml:space="preserve"><value>Các thiết bị đã chọn đều đang dùng {0} - không có gì thay đổi.</value></data>
+  <data name="UndoDuplicatePage" xml:space="preserve"><value>Nhân bản trang {0}</value></data>
 </root>

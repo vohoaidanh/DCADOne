@@ -115,7 +115,7 @@ public sealed class LabelAndTextToolTests
 
         new PlaceSymbolTool(D(1), () => Sym(5), symbolId: "coil").PointerDown(context, new Point2(10, 10));
 
-        Assert.Equal("coil", Assert.IsType<PlaceSymbol>(Assert.Single(context.Commands)).Symbol.SymbolId);
+        Assert.Equal("coil", Assert.IsType<PlaceSymbol>(Assert.Single(context.Commands)).Symbol.Function);
     }
 
     [Fact]

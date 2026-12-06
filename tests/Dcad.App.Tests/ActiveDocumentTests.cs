@@ -168,7 +168,7 @@ public sealed class ActiveDocumentTests
         var s = NewSetup();
         var e1 = DeviceId.New();
         var symbol = SymbolInstanceId.New();
-        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id })).Succeeded);
+        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) })).Succeeded);
         Assert.True(s.Store.Execute(new PlaceSymbol(s.Sheet2, new SymbolInstance { Id = symbol, DeviceId = e1, Position = new Point2(100, 100) })).Succeeded);
         var selection = s.Shell.Host.Selection;
 
@@ -198,7 +198,7 @@ public sealed class ActiveDocumentTests
         var s = NewSetup();
         var e1 = DeviceId.New();
         var symbol = SymbolInstanceId.New();
-        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id })).Succeeded);
+        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) })).Succeeded);
         Assert.True(s.Store.Execute(new PlaceSymbol(s.Sheet2, new SymbolInstance { Id = symbol, DeviceId = e1, Position = new Point2(100, 100) })).Succeeded);
         var selection = s.Shell.Host.Selection;
 
@@ -221,7 +221,7 @@ public sealed class ActiveDocumentTests
         var s = NewSetup();
         var e1 = DeviceId.New();
         var onPage2 = SymbolInstanceId.New();
-        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id })).Succeeded);
+        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) })).Succeeded);
         Assert.True(s.Store.Execute(new PlaceSymbol(s.Sheet1, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = e1, Position = new Point2(100, 100) })).Succeeded);
         Assert.True(s.Store.Execute(new PlaceSymbol(s.Sheet2, new SymbolInstance { Id = onPage2, DeviceId = e1, Position = new Point2(100, 100) })).Succeeded);
         Assert.Equal(s.Sheet1, s.Shell.ActiveSheet?.SheetId); // page 1 draws E1 too
@@ -307,7 +307,7 @@ public sealed class ActiveDocumentTests
             dialogs: dialogs);
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
         var e1 = DeviceId.New();
-        Assert.True(store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id })).Succeeded);
+        Assert.True(store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) })).Succeeded);
         shell.Session.Store = store;
         var closed = new List<DocumentRef>();
         shell.Host.DocumentClosed += (_, document) => closed.Add(document);
@@ -360,7 +360,7 @@ public sealed class ActiveDocumentTests
     {
         var s = NewSetup();
         var lamp = DeviceId.New();
-        Assert.True(s.Store.Execute(new AddDevice(new Device { Id = lamp, Tag = "E1", PartId = TestParts.Lamp.Id })).Succeeded);
+        Assert.True(s.Store.Execute(new AddDevice(new Device { Id = lamp, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) })).Succeeded);
         var pages = SchematicPages.For(s.Shell.Host);
         var first = Assert.IsType<SheetEditorViewModel>(pages.Open(s.Sheet1));
         first.UsePlaceDevice(lamp);

@@ -30,7 +30,7 @@ public sealed class DeviceCommandsTests
         Assert.Equal("E1.X1", connector.Tag);
         Assert.Equal(TestParts.Housing2.Id, connector.HousingPartId);
         Assert.Null(doc.Devices[D(Relay)].HarnessConnectors["P"].HousingPartId);
-        Assert.Equal(2, doc.Devices.Count(d => d.Value.PartId.Manufacturer == "dcad"));
+        Assert.Equal(2, doc.Devices.Count(d => DeviceParts.MainId(d.Value)?.Manufacturer == "dcad"));
     }
 
     [Fact]
@@ -72,14 +72,14 @@ public sealed class DeviceCommandsTests
     {
         var doc = Empty().Run(new AddDevice(NewDevice(1, "A1", TestParts.Lamp.Id)));
 
-        doc = doc.Run(new UpdateDevice(doc.Devices[D(1)] with { PartId = TestParts.Relay.Id }));
+        doc = doc.Run(new UpdateDevice(doc.Devices[D(1)] with { Parts = DeviceParts.Only(TestParts.Relay.Id) }));
 
         Assert.Equal(["P"], doc.Devices[D(1)].HarnessConnectors.Keys.ToArray());
     }
 
     [Fact]
     public void UpdateDevice_RejectsPartChangeThatOrphansWires() =>
-        Build().Fails(new UpdateDevice(Build().Devices[D(Lamp1)] with { PartId = TestParts.Relay.Id }), "WIRE_PIN_MISSING");
+        Build().Fails(new UpdateDevice(Build().Devices[D(Lamp1)] with { Parts = DeviceParts.Only(TestParts.Relay.Id) }), "WIRE_PIN_MISSING");
 
     [Fact]
     public void UpdateDevice_RetagsDefaultConnectorTagsOnly()

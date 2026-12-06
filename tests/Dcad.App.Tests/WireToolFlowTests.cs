@@ -30,7 +30,7 @@ public sealed class WireToolFlowTests
         var x = 50.0;
         foreach (var tag in new[] { "E1", "E2", "E3" })
         {
-            var device = new Device { Id = DeviceId.New(), Tag = tag, PartId = TestParts.Lamp.Id };
+            var device = new Device { Id = DeviceId.New(), Tag = tag, Parts = DeviceParts.Only(TestParts.Lamp.Id) };
             store.Execute(new AddDevice(device));
             store.Execute(new PlaceSymbol(Page, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = device.Id, Position = new Point2(x, 100) }));
             ids.Add(device.Id);
@@ -186,7 +186,7 @@ public sealed class WireToolFlowTests
         Draw(s, Pin(s, s.E1, "2"), Pin(s, s.E3, "1"));
 
         Assert.Empty(s.Questions);
-        Assert.Single(s.Store.Current.Devices.Values, d => d.PartId == BuiltInParts.Splice);
+        Assert.Single(s.Store.Current.Devices.Values, d => DeviceParts.MainId(d) == BuiltInParts.Splice);
     }
 
     [Fact]
@@ -200,7 +200,7 @@ public sealed class WireToolFlowTests
         Draw(s, pin, Pin(s, s.E2, "1"));
         Draw(s, pin, Pin(s, s.E3, "1"));
 
-        var splice = s.Store.Current.Devices.Values.Single(d => d.PartId == BuiltInParts.Splice);
+        var splice = s.Store.Current.Devices.Values.Single(d => DeviceParts.MainId(d) == BuiltInParts.Splice);
         var symbol = s.Store.Current.Sheets[Page].Symbols.Values.Single(y => y.DeviceId == splice.Id);
         Assert.Equal(new Point2(pin.X, pin.Y - 2.5), symbol.Position); // 7.5 mm along: out 2.5, down 2.5, back 2.5
     }
@@ -222,7 +222,7 @@ public sealed class WireToolFlowTests
 
         s.Editor.AnswerSecondWire("Y");
 
-        Assert.Single(s.Store.Current.Devices.Values, d => d.PartId == BuiltInParts.Splice);
+        Assert.Single(s.Store.Current.Devices.Values, d => DeviceParts.MainId(d) == BuiltInParts.Splice);
         Assert.True(((WireTool)s.Editor.ActiveTool).IsRouting);
     }
 
@@ -241,7 +241,7 @@ public sealed class WireToolFlowTests
         s.Editor.AnswerSecondWire("N");
         s.Editor.PointerDown(Pin(s, s.E3, "1"));
 
-        Assert.DoesNotContain(s.Store.Current.Devices.Values, d => d.PartId == BuiltInParts.Splice);
+        Assert.DoesNotContain(s.Store.Current.Devices.Values, d => DeviceParts.MainId(d) == BuiltInParts.Splice);
         Assert.Equal(2, s.Store.Current.Wires.Count);
         Assert.Contains(s.Store.Current.Sheets[Page].WireGraphics.Values, g => g.Routing == WireRouting.Manual);
     }
@@ -260,7 +260,7 @@ public sealed class WireToolFlowTests
         s.Editor.AnswerSecondWire("Y");
 
         Assert.False(((WireTool)s.Editor.ActiveTool).IsRouting);
-        var splice = s.Store.Current.Devices.Values.Single(d => d.PartId == BuiltInParts.Splice);
+        var splice = s.Store.Current.Devices.Values.Single(d => DeviceParts.MainId(d) == BuiltInParts.Splice);
         Assert.Contains(s.Store.Current.Wires.Values, w => w.A.Device == s.E3 && w.B == new PinRef(splice.Id, "P", "3"));
     }
 
@@ -277,7 +277,7 @@ public sealed class WireToolFlowTests
         Draw(s, Pin(s, s.E1, "2"), Pin(s, s.E3, "1")); // asks about the second wire
         s.Editor.AnswerSecondWire("C");
 
-        Assert.DoesNotContain(s.Store.Current.Devices.Values, d => d.PartId == BuiltInParts.Splice);
+        Assert.DoesNotContain(s.Store.Current.Devices.Values, d => DeviceParts.MainId(d) == BuiltInParts.Splice);
         Assert.Single(s.Store.Current.Wires.Values);
     }
 
@@ -294,7 +294,7 @@ public sealed class WireToolFlowTests
         s.Editor.UseSelect();
         s.Editor.AnswerSecondWire("Y");
 
-        Assert.DoesNotContain(s.Store.Current.Devices.Values, d => d.PartId == BuiltInParts.Splice);
+        Assert.DoesNotContain(s.Store.Current.Devices.Values, d => DeviceParts.MainId(d) == BuiltInParts.Splice);
         Assert.False(((SelectTool)s.Editor.ActiveTool).IsInGesture);
     }
 

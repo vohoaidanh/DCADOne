@@ -27,7 +27,7 @@ public sealed class UpkeepTests
         var store = new DocumentStore(ProjectDocument.Create("p", DateTimeOffset.UnixEpoch), new CommandContext(library.Catalog));
         Assert.True(store.Execute(new AddLocalPart(Samples.Part(Used.Value, "used", "ACME", ProductGroupId.Lamp))).Succeeded);
         Assert.True(store.Execute(new AddLocalPart(Samples.Part(Spare.Value, "spare", "ACME", ProductGroupId.Lamp))).Succeeded);
-        Assert.True(store.Execute(new AddDevice(new Device { Id = new DeviceId(Guid.Parse("00000000-0000-7000-8000-000000000001")), Tag = "E1", PartId = Used })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = new DeviceId(Guid.Parse("00000000-0000-7000-8000-000000000001")), Tag = "E1", Parts = DeviceParts.Only(Used) })).Succeeded);
         host.Store = store;
         return (host, store, library);
     }

@@ -30,14 +30,14 @@ public sealed class SchematicRibbonCommandsTests
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
         var commands = new List<IDocumentCommand>
         {
-            new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }),
+            new AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
             new AddSheet(new Sheet { Id = sheet, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new PlaceSymbol(sheet, new SymbolInstance { Id = symbol, DeviceId = e1, Position = new Point2(100, 150) }),
         };
         if (withGround)
         {
-            commands.Add(new AddDevice(new Device { Id = DeviceId.New(), Tag = "GP2", PartId = BuiltInParts.GroundPoint, DynamicPinCount = 1 }));
-            commands.Add(new AddDevice(new Device { Id = DeviceId.New(), Tag = "GP1", PartId = BuiltInParts.GroundPoint, DynamicPinCount = 1 }));
+            commands.Add(new AddDevice(new Device { Id = DeviceId.New(), Tag = "GP2", Parts = DeviceParts.Only(BuiltInParts.GroundPoint), DynamicPinCount = 1 }));
+            commands.Add(new AddDevice(new Device { Id = DeviceId.New(), Tag = "GP1", Parts = DeviceParts.Only(BuiltInParts.GroundPoint), DynamicPinCount = 1 }));
         }
 
         foreach (var command in commands)

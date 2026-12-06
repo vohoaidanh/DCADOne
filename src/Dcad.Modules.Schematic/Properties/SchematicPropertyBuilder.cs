@@ -171,7 +171,7 @@ internal sealed partial class SchematicPropertyBuilder
     {
         var (was, now) = (SymbolIn(before, id), SymbolIn(after, id));
         return was is not null && now is not null
-            && (was.SymbolId != now.SymbolId || was.Library != now.Library || !was.Binding.Equals(now.Binding) || !was.PinSubset.Equals(now.PinSubset)
+            && (was.Function != now.Function || !was.PinSubset.Equals(now.PinSubset)
                 || SymbolLock.IsLocked(was) != SymbolLock.IsLocked(now)); // DP-G3: Lock / Unlock makes the place fields read only or not
     }
 

@@ -23,8 +23,8 @@ public sealed class WireListViewModelTests
         var context = new CommandContext(TestParts.Catalog);
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), context);
         var (e1, e2) = (DeviceId.New(), DeviceId.New());
-        store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }));
-        store.Execute(new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }));
+        store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }));
+        store.Execute(new AddDevice(new Device { Id = e2, Tag = "E2", Parts = DeviceParts.Only(TestParts.Lamp.Id) }));
         var wires = new WireId[3];
         string[] numbers = ["10", "2", "100"];
         for (var i = 0; i < 3; i++)

@@ -91,26 +91,26 @@ public sealed class AssignPartTests
         Assert.Empty(plan.NeedChangePart);
         Assert.Null(PartAssignment.Apply(store, plan, "Assign part"));
 
-        Assert.All(fuses, id => Assert.Equal(Maxi, store.Current.Devices[id].PartId));
+        Assert.All(fuses, id => Assert.Equal(Maxi, DeviceParts.MainId(store.Current.Devices[id])));
         Assert.Equal(symbolsBefore, store.Current.Sheets.Values.Single().Symbols.Count);
         var again = PartAssignment.Plan(store.Current, store.Context.Parts, fuses, Resolve(store, Maxi));
         Assert.Empty(again.Changes); // already theirs: nothing to change (the dialog says so)
         Assert.Empty(again.NeedChangePart);
         store.Undo(1);
-        Assert.All(fuses, id => Assert.NotEqual(Maxi, store.Current.Devices[id].PartId));
+        Assert.All(fuses, id => Assert.NotEqual(Maxi, DeviceParts.MainId(store.Current.Devices[id])));
     }
 
     [AvaloniaFact]
     public void ADeviceAPartHasNoRoomFor_KeepsItsPart_AndIsNamed()
     {
         var (_, store, fuses) = TwoFusesFromSymbols();
-        var before = fuses.Select(id => store.Current.Devices[id].PartId).ToList();
+        var before = fuses.Select(id => DeviceParts.MainId(store.Current.Devices[id])).ToList();
 
         var plan = PartAssignment.Plan(store.Current, store.Context.Parts, fuses, Resolve(store, Lamp)); // a lamp draws no fuse
 
         Assert.Empty(plan.Changes);
         Assert.Equal(["F1", "F2"], plan.NeedChangePart);
         Assert.Null(PartAssignment.Apply(store, plan, "Assign part"));
-        Assert.Equal(before, fuses.Select(id => store.Current.Devices[id].PartId));
+        Assert.Equal(before, fuses.Select(id => DeviceParts.MainId(store.Current.Devices[id])));
     }
 }

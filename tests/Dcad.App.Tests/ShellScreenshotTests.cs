@@ -241,7 +241,7 @@ public sealed class ShellScreenshotTests
             page.UsePlacePart(relay);
             Click(25, 70);
             page.Cancel();
-            var k = shell.Session.Store!.Current.Devices.Values.Single(d => d.PartId == relay && !d.Tag.Equals("K1", StringComparison.Ordinal));
+            var k = shell.Session.Store!.Current.Devices.Values.Single(d => Dcad.Core.Model.DeviceParts.MainId(d) == relay && !d.Tag.Equals("K1", StringComparison.Ordinal));
             page.UsePlaceDevice(k.Id);
             Click(75, 80);
             page.UsePlacePart(Dcad.Core.PartId.Parse("generic/lamp-h7-12v-55w"));

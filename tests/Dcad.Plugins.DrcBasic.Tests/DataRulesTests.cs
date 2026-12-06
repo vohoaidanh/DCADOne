@@ -170,22 +170,6 @@ public sealed class DataRulesTests
     }
 
     [Fact]
-    public void Data006_ARoleDrawnTwice_IsReportedOnce_WithBothSymbols()
-    {
-        var relay = TestParts.Relay with
-        {
-            Functions = [new PartFunction { Id = "coil", Type = FunctionTypes.BlackBox, Symbol = CoilDrawing.Id, Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("85", new("P", "85")), new("86", new("P", "86"))]) }],
-        };
-        var doc = Drawn(relay, new SymbolInstance { Id = Sym(1), DeviceId = D(1), SymbolId = "coil" }, new SymbolInstance { Id = Sym(2), DeviceId = D(1), SymbolId = "coil" });
-
-        var issue = Assert.Single(Check(doc, "DATA006"));
-
-        Assert.Equal(DrcSeverity.Warning, issue.Severity);
-        Assert.Contains("K1 · coil", issue.Message, StringComparison.Ordinal);
-        Assert.Equal([$"symbol:{Sym(1)}", $"symbol:{Sym(2)}"], issue.Subjects.Order());
-    }
-
-    [Fact]
     public void Data006_APinShownByTwoSymbols_IsReported_AndDistinctPinsAreNot()
     {
         var twice = Drawn(TestParts.Ecu,

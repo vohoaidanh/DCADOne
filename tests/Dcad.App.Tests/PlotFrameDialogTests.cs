@@ -25,7 +25,7 @@ public sealed class PlotFrameDialogTests
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
         IDocumentCommand[] commands =
         [
-            new AddDevice(new Device { Id = lamp, Tag = "E1", PartId = TestParts.Lamp.Id }),
+            new AddDevice(new Device { Id = lamp, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
             new AddSheet(new Sheet { Id = page1, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new AddSheet(new Sheet { Id = page2, Number = 2, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new PlaceSymbol(page1, new SymbolInstance { Id = symbol, DeviceId = lamp, Position = new Point2(380, 150) }),

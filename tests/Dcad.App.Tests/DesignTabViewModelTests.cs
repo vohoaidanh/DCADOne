@@ -47,9 +47,9 @@ public sealed class DesignTabViewModelTests
         var e1 = DeviceId.New();
         var f1 = DeviceId.New();
 
-        store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = TestParts.Relay.Id, Location = "=CABIN" }));
-        store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id, Location = "=FRONT" }));
-        store.Execute(new AddDevice(new Device { Id = f1, Tag = "F1", PartId = TestParts.Fuse.Id, Location = "=CABIN" }));
+        store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", Parts = DeviceParts.Only(TestParts.Relay.Id), Location = "=CABIN" }));
+        store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id), Location = "=FRONT" }));
+        store.Execute(new AddDevice(new Device { Id = f1, Tag = "F1", Parts = DeviceParts.Only(TestParts.Fuse.Id), Location = "=CABIN" }));
 
         var vm = new DesignTabViewModel(host);
 
@@ -86,7 +86,7 @@ public sealed class DesignTabViewModelTests
         var e1 = DeviceId.New();
 
         // K1 is placed, but has open pins
-        store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = TestParts.Relay.Id }));
+        store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", Parts = DeviceParts.Only(TestParts.Relay.Id) }));
         store.Execute(new PlaceSymbol(sheetId, new SymbolInstance
         {
             Id = SymbolInstanceId.New(),
@@ -95,7 +95,7 @@ public sealed class DesignTabViewModelTests
         }));
 
         // E1 is not placed at all
-        store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }));
+        store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }));
 
         var vm = new DesignTabViewModel(host) { Grouping = DesignGrouping.None };
 
@@ -128,8 +128,8 @@ public sealed class DesignTabViewModelTests
 
         var k1 = DeviceId.New();
         var e1 = DeviceId.New();
-        store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = TestParts.Relay.Id }));
-        store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }));
+        store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", Parts = DeviceParts.Only(TestParts.Relay.Id) }));
+        store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }));
 
         var wireId = WireId.New();
         store.Execute(new AddWire(new Wire
@@ -163,7 +163,7 @@ public sealed class DesignTabViewModelTests
         var host = ShellTestExtensions.Host(session);
 
         var k1 = DeviceId.New();
-        store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = TestParts.Relay.Id, Location = "=CABIN" }));
+        store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", Parts = DeviceParts.Only(TestParts.Relay.Id), Location = "=CABIN" }));
 
         var vm = new DesignTabViewModel(host) { Grouping = DesignGrouping.None };
         var deviceNode = vm.Groups[0].Devices.First(d => d.Id == k1);
@@ -173,7 +173,7 @@ public sealed class DesignTabViewModelTests
         // Should now have K1 and K2
         Assert.Equal(2, store.Current.Devices.Count);
         var k2 = store.Current.Devices.Values.First(d => d.Tag == "K2");
-        Assert.Equal(TestParts.Relay.Id, k2.PartId);
+        Assert.Equal(TestParts.Relay.Id, DeviceParts.MainId(k2));
         Assert.Equal("=CABIN", k2.Location);
     }
 }

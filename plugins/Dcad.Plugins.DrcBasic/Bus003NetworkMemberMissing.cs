@@ -30,7 +30,7 @@ public sealed class Bus003NetworkMemberMissing : IDrcRule
 
         foreach (var device in doc.Devices.Values)
         {
-            if (!PartResolver.TryResolve(doc, context.Catalog, device.PartId, out var part))
+            if (!DeviceParts.TryMain(doc, context.Catalog, device, out var part))
             {
                 continue;
             }

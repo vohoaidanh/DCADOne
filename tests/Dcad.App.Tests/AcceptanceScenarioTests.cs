@@ -100,26 +100,26 @@ public sealed class AcceptanceScenarioTests
         }));
 
         // 2. Add Devices - Sheet 1 (Power & Starting)
-        Run(new AddDevice(new Device { Id = DevBattery, Tag = "G1", PartId = BatteryPart, Description = "12V 60Ah Starter Battery", Location = "=ENGINE" }));
-        Run(new AddDevice(new Device { Id = DevMainFuse, Tag = "F1", PartId = Fuse15Part, Description = "Main Supply Fuse 15A", Location = "=FUSEBOX" }));
-        Run(new AddDevice(new Device { Id = DevIgnSwitch, Tag = "S1", PartId = SwitchPart, Description = "Ignition Switch", Location = "=CABIN" }));
-        Run(new AddDevice(new Device { Id = DevStarterRelay, Tag = "K1", PartId = RelayPart, Description = "Starter Motor Relay", Location = "=FUSEBOX" }));
-        Run(new AddDevice(new Device { Id = DevStarterMotor, Tag = "M1", PartId = LampPart, Description = "Engine Starter Motor (Load)", Location = "=ENGINE" }));
-        Run(new AddDevice(new Device { Id = DevGround1, Tag = "GND1", PartId = PartId.Parse(BuiltInParts.GroundPoint.Value), Description = "Chassis Ground 1", Location = "=ENGINE", DynamicPinCount = 4 }));
+        Run(new AddDevice(new Device { Id = DevBattery, Tag = "G1", Parts = DeviceParts.Only(BatteryPart), Description = "12V 60Ah Starter Battery", Location = "=ENGINE" }));
+        Run(new AddDevice(new Device { Id = DevMainFuse, Tag = "F1", Parts = DeviceParts.Only(Fuse15Part), Description = "Main Supply Fuse 15A", Location = "=FUSEBOX" }));
+        Run(new AddDevice(new Device { Id = DevIgnSwitch, Tag = "S1", Parts = DeviceParts.Only(SwitchPart), Description = "Ignition Switch", Location = "=CABIN" }));
+        Run(new AddDevice(new Device { Id = DevStarterRelay, Tag = "K1", Parts = DeviceParts.Only(RelayPart), Description = "Starter Motor Relay", Location = "=FUSEBOX" }));
+        Run(new AddDevice(new Device { Id = DevStarterMotor, Tag = "M1", Parts = DeviceParts.Only(LampPart), Description = "Engine Starter Motor (Load)", Location = "=ENGINE" }));
+        Run(new AddDevice(new Device { Id = DevGround1, Tag = "GND1", Parts = DeviceParts.Only(PartId.Parse(BuiltInParts.GroundPoint.Value)), Description = "Chassis Ground 1", Location = "=ENGINE", DynamicPinCount = 4 }));
 
         // 3. Add Devices - Sheet 2 (Accessories: A/C & Headlamps)
-        Run(new AddDevice(new Device { Id = DevAcFuse, Tag = "F2", PartId = Fuse10Part, Description = "Air Conditioning Fuse 10A", Location = "=FUSEBOX" }));
-        Run(new AddDevice(new Device { Id = DevAcSwitch, Tag = "S2", PartId = SwitchPart, Description = "A/C Selector Switch", Location = "=CABIN" }));
-        Run(new AddDevice(new Device { Id = DevAcRelay, Tag = "K2", PartId = RelayPart, Description = "A/C Compressor Clutch Relay", Location = "=FUSEBOX" }));
-        Run(new AddDevice(new Device { Id = DevAcClutch, Tag = "Y1", PartId = LampPart, Description = "A/C Magnetic Clutch Solenoid", Location = "=ENGINE" }));
-        Run(new AddDevice(new Device { Id = DevBlowerMotor, Tag = "M2", PartId = LampPart, Description = "Cabin Blower Fan Motor", Location = "=CABIN" }));
-        Run(new AddDevice(new Device { Id = DevLightFuse, Tag = "F3", PartId = Fuse15Part, Description = "Headlamp Main Fuse 15A", Location = "=FUSEBOX" }));
-        Run(new AddDevice(new Device { Id = DevLightSwitch, Tag = "S3", PartId = SwitchPart, Description = "Lighting Master Switch", Location = "=CABIN" }));
-        Run(new AddDevice(new Device { Id = DevHeadlampRelay, Tag = "K3", PartId = RelayPart, Description = "Low Beam Headlamp Relay", Location = "=FUSEBOX" }));
-        Run(new AddDevice(new Device { Id = DevLampLeft, Tag = "E1", PartId = LampPart, Description = "Left Headlamp Unit", Location = "=FRONT_L" }));
-        Run(new AddDevice(new Device { Id = DevLampRight, Tag = "E2", PartId = LampPart, Description = "Right Headlamp Unit", Location = "=FRONT_R" }));
-        Run(new AddDevice(new Device { Id = DevSpliceHeadlamp, Tag = "SP1", PartId = PartId.Parse(BuiltInParts.Splice.Value), Description = "Low Beam Splice", Location = "=FRONT", DynamicPinCount = 3 }));
-        Run(new AddDevice(new Device { Id = DevGround2, Tag = "GND2", PartId = PartId.Parse(BuiltInParts.GroundPoint.Value), Description = "Chassis Ground 2", Location = "=FRONT", DynamicPinCount = 4 }));
+        Run(new AddDevice(new Device { Id = DevAcFuse, Tag = "F2", Parts = DeviceParts.Only(Fuse10Part), Description = "Air Conditioning Fuse 10A", Location = "=FUSEBOX" }));
+        Run(new AddDevice(new Device { Id = DevAcSwitch, Tag = "S2", Parts = DeviceParts.Only(SwitchPart), Description = "A/C Selector Switch", Location = "=CABIN" }));
+        Run(new AddDevice(new Device { Id = DevAcRelay, Tag = "K2", Parts = DeviceParts.Only(RelayPart), Description = "A/C Compressor Clutch Relay", Location = "=FUSEBOX" }));
+        Run(new AddDevice(new Device { Id = DevAcClutch, Tag = "Y1", Parts = DeviceParts.Only(LampPart), Description = "A/C Magnetic Clutch Solenoid", Location = "=ENGINE" }));
+        Run(new AddDevice(new Device { Id = DevBlowerMotor, Tag = "M2", Parts = DeviceParts.Only(LampPart), Description = "Cabin Blower Fan Motor", Location = "=CABIN" }));
+        Run(new AddDevice(new Device { Id = DevLightFuse, Tag = "F3", Parts = DeviceParts.Only(Fuse15Part), Description = "Headlamp Main Fuse 15A", Location = "=FUSEBOX" }));
+        Run(new AddDevice(new Device { Id = DevLightSwitch, Tag = "S3", Parts = DeviceParts.Only(SwitchPart), Description = "Lighting Master Switch", Location = "=CABIN" }));
+        Run(new AddDevice(new Device { Id = DevHeadlampRelay, Tag = "K3", Parts = DeviceParts.Only(RelayPart), Description = "Low Beam Headlamp Relay", Location = "=FUSEBOX" }));
+        Run(new AddDevice(new Device { Id = DevLampLeft, Tag = "E1", Parts = DeviceParts.Only(LampPart), Description = "Left Headlamp Unit", Location = "=FRONT_L" }));
+        Run(new AddDevice(new Device { Id = DevLampRight, Tag = "E2", Parts = DeviceParts.Only(LampPart), Description = "Right Headlamp Unit", Location = "=FRONT_R" }));
+        Run(new AddDevice(new Device { Id = DevSpliceHeadlamp, Tag = "SP1", Parts = DeviceParts.Only(PartId.Parse(BuiltInParts.Splice.Value)), Description = "Low Beam Splice", Location = "=FRONT", DynamicPinCount = 3 }));
+        Run(new AddDevice(new Device { Id = DevGround2, Tag = "GND2", Parts = DeviceParts.Only(PartId.Parse(BuiltInParts.GroundPoint.Value)), Description = "Chassis Ground 2", Location = "=FRONT", DynamicPinCount = 4 }));
 
         // 4. Place Symbols - Sheet 1
         var symBattery = SymbolInstanceId.New();
@@ -132,8 +132,8 @@ public sealed class AcceptanceScenarioTests
 
         Run(new PlaceSymbol(SheetPower, new SymbolInstance { Id = symBattery, DeviceId = DevBattery, Position = new Point2(40, 150) }));
         Run(new PlaceSymbol(SheetPower, new SymbolInstance { Id = symMainFuse, DeviceId = DevMainFuse, Position = new Point2(100, 150) }));
-        Run(new PlaceSymbol(SheetPower, new SymbolInstance { Id = symStarterRelayContact, DeviceId = DevStarterRelay, SymbolId = "contact", Position = new Point2(180, 180) }));
-        Run(new PlaceSymbol(SheetPower, new SymbolInstance { Id = symStarterRelayCoil, DeviceId = DevStarterRelay, SymbolId = "coil", Position = new Point2(180, 100) }));
+        Run(new PlaceSymbol(SheetPower, new SymbolInstance { Id = symStarterRelayContact, DeviceId = DevStarterRelay, Function = "contact", Position = new Point2(180, 180) }));
+        Run(new PlaceSymbol(SheetPower, new SymbolInstance { Id = symStarterRelayCoil, DeviceId = DevStarterRelay, Function = "coil", Position = new Point2(180, 100) }));
         Run(new PlaceSymbol(SheetPower, new SymbolInstance { Id = symIgnSwitch, DeviceId = DevIgnSwitch, Position = new Point2(120, 80) }));
         Run(new PlaceSymbol(SheetPower, new SymbolInstance { Id = symStarterMotor, DeviceId = DevStarterMotor, Position = new Point2(260, 180) }));
         Run(new PlaceSymbol(SheetPower, new SymbolInstance { Id = symGround1, DeviceId = DevGround1, Position = new Point2(260, 40) }));
@@ -155,8 +155,8 @@ public sealed class AcceptanceScenarioTests
 
         Run(new PlaceSymbol(SheetAccessories, new SymbolInstance { Id = symAcFuse, DeviceId = DevAcFuse, Position = new Point2(60, 220) }));
         Run(new PlaceSymbol(SheetAccessories, new SymbolInstance { Id = symAcSwitch, DeviceId = DevAcSwitch, Position = new Point2(120, 220) }));
-        Run(new PlaceSymbol(SheetAccessories, new SymbolInstance { Id = symAcRelayCoil, DeviceId = DevAcRelay, SymbolId = "coil", Position = new Point2(180, 220) }));
-        Run(new PlaceSymbol(SheetAccessories, new SymbolInstance { Id = symAcRelayContact, DeviceId = DevAcRelay, SymbolId = "contact", Position = new Point2(240, 220) }));
+        Run(new PlaceSymbol(SheetAccessories, new SymbolInstance { Id = symAcRelayCoil, DeviceId = DevAcRelay, Function = "coil", Position = new Point2(180, 220) }));
+        Run(new PlaceSymbol(SheetAccessories, new SymbolInstance { Id = symAcRelayContact, DeviceId = DevAcRelay, Function = "contact", Position = new Point2(240, 220) }));
         Run(new PlaceSymbol(SheetAccessories, new SymbolInstance { Id = symAcClutch, DeviceId = DevAcClutch, Position = new Point2(300, 220) }));
         Run(new PlaceSymbol(SheetAccessories, new SymbolInstance { Id = symBlowerMotor, DeviceId = DevBlowerMotor, Position = new Point2(300, 260) }));
 

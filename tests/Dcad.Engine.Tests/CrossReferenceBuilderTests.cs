@@ -50,8 +50,8 @@ public sealed class CrossReferenceBuilderTests
         var doc = Empty()
             .Run(new AddDevice(NewDevice(1, "K1", TestParts.Relay.Id)))
             .Run(new AddSheet(NewSheet(1, 1)))
-            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), SymbolId = "coil", Position = new(10, 280) }))
-            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(2), DeviceId = D(1), SymbolId = "contact", Position = new(400, 10) }));
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Function = "coil", Position = new(10, 280) }))
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(2), DeviceId = D(1), Function = "contact", Position = new(400, 10) }));
 
         var crossRefs = CrossReferenceBuilder.Build(doc, Context.Parts);
 
@@ -68,7 +68,7 @@ public sealed class CrossReferenceBuilderTests
         var doc = Empty()
             .Run(new AddDevice(NewDevice(1, "K1", TestParts.Relay.Id)))
             .Run(new AddSheet(NewSheet(1, 1)))
-            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), SymbolId = "coil", Position = new(10, 280) }));
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Function = "coil", Position = new(10, 280) }));
 
         var coil = Assert.Single(CrossReferenceBuilder.Build(doc, Context.Parts).DeviceReferences);
         var line = Assert.Single(coil.Contacts);
@@ -87,8 +87,8 @@ public sealed class CrossReferenceBuilderTests
             .Run(new AddDevice(NewDevice(1, "K1", TestParts.Relay.Id)))
             .Run(new AddSheet(NewSheet(1, 1)))
             .Run(new AddSheet(NewSheet(2, 2)))
-            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), SymbolId = "coil", Position = new(10, 280) }))
-            .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(2), DeviceId = D(1), SymbolId = "contact", Position = new(400, 10) }));
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Function = "coil", Position = new(10, 280) }))
+            .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(2), DeviceId = D(1), Function = "contact", Position = new(400, 10) }));
 
         var refs = CrossReferenceBuilder.Build(doc, Context.Parts).DeviceReferences;
 

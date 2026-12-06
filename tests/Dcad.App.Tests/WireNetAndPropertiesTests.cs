@@ -40,9 +40,9 @@ public sealed class WireNetAndPropertiesTests
         [
             new DeleteSheet(store.Current.Sheets.Keys.Single()), // the new project's page 1, replaced by this test's own
             new AddSheet(new Sheet { Id = Page, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
-            new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }),
-            new AddDevice(new Device { Id = sp, Tag = "SP1", PartId = BuiltInParts.Splice, DynamicPinCount = 3 }),
-            new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }),
+            new AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
+            new AddDevice(new Device { Id = sp, Tag = "SP1", Parts = DeviceParts.Only(BuiltInParts.Splice), DynamicPinCount = 3 }),
+            new AddDevice(new Device { Id = e2, Tag = "E2", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
             new PlaceSymbol(Page, new SymbolInstance { Id = s1, DeviceId = e1, Position = new Point2(50, 100) }),
             new PlaceSymbol(Page, new SymbolInstance { Id = s2, DeviceId = sp, Position = new Point2(150, 100) }),
             new PlaceSymbol(Page, new SymbolInstance { Id = s3, DeviceId = e2, Position = new Point2(250, 100) }),
@@ -301,7 +301,7 @@ public sealed class WireNetAndPropertiesTests
         };
         var p = await NewProject(new InMemoryPartCatalog([TestParts.Lamp, part]));
         var device = DeviceId.New();
-        Assert.True(p.Store.Execute(new AddDevice(new Device { Id = device, Tag = "SP2", PartId = part.Id, DynamicPinCount = 2 })).Succeeded);
+        Assert.True(p.Store.Execute(new AddDevice(new Device { Id = device, Tag = "SP2", Parts = DeviceParts.Only(part.Id), DynamicPinCount = 2 })).Succeeded);
 
         p.Shell.Host.Selection.SelectEntities(new SelectionTarget { Devices = ImmutableHashSet.Create(device) });
 
@@ -320,7 +320,7 @@ public sealed class WireNetAndPropertiesTests
         Assert.True(p.Store.Execute(new Transaction("Far page",
         [
             new AddSheet(new Sheet { Id = far, Number = 2, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
-            new AddDevice(new Device { Id = e3, Tag = "E3", PartId = TestParts.Lamp.Id }),
+            new AddDevice(new Device { Id = e3, Tag = "E3", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
             new PlaceSymbol(far, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = e3, Position = new Point2(50, 100) }),
             new AddWire(new Wire { Id = wire, Number = "9", A = new PinRef(p.E1, "X1", "1"), B = new PinRef(e3, "X1", "1"), CsaMm2 = 0.5, Color = "BK" }),
             new AddWireGraphic(Page, new WireGraphic { Id = arrow, WireId = wire, Start = new PinGraphicAnchor(near.Id, new("X1", "1")), End = new OffSheetAnchor(new Point2(300, 50), Direction.Right) }),

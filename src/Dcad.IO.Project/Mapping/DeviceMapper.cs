@@ -29,7 +29,17 @@ internal static class DeviceMapper
     {
         Id = d.Id.Value,
         Tag = d.Tag,
-        Part = d.PartId,
+        Parts = Map.List(d.Parts, p => new DevicePartDto { Part = p.PartId, Quantity = Map.Value(p.Quantity, 1) }),
+        Functions = Map.List(d.Functions, f => new DeviceFunctionDto
+        {
+            Id = f.Key,
+            Type = f.Value.Type,
+            Points = Map.List(
+                f.Value.Points.OrderBy(e => e.Key, StringComparer.Ordinal),
+                e => new FunctionPointDto { Point = e.Key, Port = e.Value.Port, Pin = e.Value.Pin }),
+            PartFunction = f.Value.PartFunction,
+        }),
+        Values = Map.Strings(d.Values),
         Description = Map.Text(d.Description),
         Location = d.Location,
         Parent = d.ParentId?.Value,
@@ -69,7 +79,18 @@ internal static class DeviceMapper
     {
         Id = new DeviceId(d.Id),
         Tag = d.Tag,
-        PartId = d.Part,
+        Parts = Map.List(d.Parts, p => new DevicePart(p.Part, p.Quantity ?? 1)),
+        Functions = Map.Dictionary(
+            (d.Functions ?? []).Select(f => new KeyValuePair<string, DeviceFunction>(f.Id, new DeviceFunction
+            {
+                Type = f.Type,
+                Points = Map.Dictionary(
+                    (f.Points ?? []).Select(e => new KeyValuePair<string, LocalPinRef>(e.Point, new LocalPinRef(e.Port, e.Pin))),
+                    $"function point of device '{d.Tag}'"),
+                PartFunction = f.PartFunction,
+            })),
+            $"function of device '{d.Tag}'"),
+        Values = Map.Strings(d.Values),
         Description = d.Description ?? string.Empty,
         Location = d.Location,
         ParentId = d.Parent is { } parent ? new DeviceId(parent) : null,

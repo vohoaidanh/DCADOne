@@ -7,10 +7,7 @@
   <StackPanel Margin="8" Spacing="6">
     <StackPanel IsVisible="{Binding HasSymbol}">
     <StackPanel Spacing="6" DataContext="{Binding Symbol}" x:DataType="vm:PlaceSymbolOptionsViewModel">
-      <Grid ColumnDefinitions="86,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
-        <TextBlock Grid.Row="4" Text="{x:Static loc:SchematicStrings.ToolOptionChannel}" VerticalAlignment="Center" IsVisible="{Binding HasChannels}" />
-        <ComboBox Grid.Row="4" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ChannelChoices}" SelectedItem="{Binding SelectedChannel}"
-                  IsVisible="{Binding HasChannels}" DropDownClosed="OnSymbolDropDownClosed" />
+      <Grid ColumnDefinitions="86,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
         <TextBlock Grid.Row="0" Text="{x:Static loc:SchematicStrings.ToolOptionDevice}" VerticalAlignment="Center" IsVisible="{Binding HasDeviceChoices}" />
         <ComboBox Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding DeviceChoices}" SelectedItem="{Binding SelectedDevice}"
                   IsVisible="{Binding HasDeviceChoices}" DropDownClosed="OnSymbolDropDownClosed" />

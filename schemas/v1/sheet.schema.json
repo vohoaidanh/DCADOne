@@ -50,8 +50,9 @@
           "device": {
             "$ref": "common.schema.json#/definitions/uuid"
           },
-          "symbol": {
-            "type": "string"
+          "function": {
+            "type": "string",
+            "description": "ADR 0023 §3: the id of the device function drawn; absent = the generated box."
           },
           "pins": {
             "type": "array",
@@ -74,32 +75,6 @@
           },
           "ext": {
             "$ref": "common.schema.json#/definitions/ext"
-          },
-          "library": {
-            "$ref": "common.schema.json#/definitions/symbolRef"
-          },
-          "binding": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "symbolPin",
-                "port",
-                "pin"
-              ],
-              "properties": {
-                "symbolPin": {
-                  "type": "string"
-                },
-                "port": {
-                  "type": "string"
-                },
-                "pin": {
-                  "type": "string"
-                }
-              }
-            }
           },
           "texts": {
             "type": "object",

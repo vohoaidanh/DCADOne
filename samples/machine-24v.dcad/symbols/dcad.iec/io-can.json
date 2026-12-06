@@ -1,0 +1,98 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/io-can",
+  "description": "CAN connection of a controller",
+  "names": {
+    "en": "CAN connection",
+    "vi": "Kết nối CAN"
+  },
+  "function": "dcad/io-can",
+  "category": "electrical/control/controller",
+  "keywords": [
+    "io",
+    "plc",
+    "ecu",
+    "controller",
+    "bộ điều khiển",
+    "can",
+    "bus"
+  ],
+  "graphics": [
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": -12.5,
+        "y": -7.5
+      },
+      "corner2": {
+        "x": -2.5,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": -7.5,
+        "y": -3
+      },
+      "text": "CAN",
+      "heightMm": 2,
+      "hAlign": "center"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": -2.5,
+        "y": 0
+      },
+      "pin": "H"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -5
+      },
+      "to": {
+        "x": -2.5,
+        "y": -5
+      },
+      "pin": "L"
+    }
+  ],
+  "pins": [
+    {
+      "id": "H",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "right",
+      "ioKind": "can"
+    },
+    {
+      "id": "L",
+      "position": {
+        "x": 0,
+        "y": -5
+      },
+      "outward": "right",
+      "ioKind": "can"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": -12.5,
+        "y": 3.5
+      }
+    }
+  ],
+  "revision": 1,
+  "sourceLibrary": "dcad.base"
+}

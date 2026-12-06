@@ -101,7 +101,7 @@ public sealed class EngineerWalkthroughTests
             Dispatcher.UIThread.RunJobs();
             Shot("parts-placed");
             var store = shell.Session.Store!;
-            log.Add("devices: " + string.Join(", ", store.Current.Devices.Values.Select(d => $"{d.Tag}={d.PartId}")));
+            log.Add("devices: " + string.Join(", ", store.Current.Devices.Values.Select(d => $"{d.Tag}={DeviceParts.MainId(d)}")));
             log.Add("pins: " + string.Join("; ", page.Scene.Items.OfType<PinMarkerRenderItem>().Select(p => p.Pin.ToString())));
 
             // A wire from the first free pin to the third one.

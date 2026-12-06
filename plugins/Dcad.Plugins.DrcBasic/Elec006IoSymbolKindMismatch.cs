@@ -27,16 +27,17 @@ public sealed class Elec006IoSymbolKindMismatch : IDrcRule
         foreach (var sheet in document.Sheets.Values.OrderBy(s => s.Number))
         {
             document.PlotFrames.TryGetValue(sheet.PlotFrameId, out var template);
-            foreach (var symbol in sheet.Symbols.Values.Where(s => s.Library is not null).OrderBy(s => s.Id.Value))
+            foreach (var symbol in sheet.Symbols.Values.Where(s => s.Function is not null).OrderBy(s => s.Id.Value))
             {
                 if (!document.Devices.TryGetValue(symbol.DeviceId, out var device)
-                    || !PartResolver.TryResolve(document, context.Catalog, device.PartId, out var part)
-                    || !SymbolResolver.TryResolveLibrary(document, context.Catalog, symbol.Library!.Value, out var drawing))
+                    || !DeviceParts.TryMain(document, context.Catalog, device, out var part)
+                    || part.Functions.FirstOrDefault(f => f.Id == symbol.Function) is not { } function
+                    || !SymbolResolver.TryResolveLibrary(document, context.Catalog, function.Symbol, out var drawing))
                 {
                     continue;
                 }
 
-                foreach (var (symbolPin, pin) in symbol.Binding.OrderBy(e => e.Key, StringComparer.Ordinal))
+                foreach (var (symbolPin, pin) in function.Points.OrderBy(e => e.Key, StringComparer.Ordinal))
                 {
                     if (drawing.Pins.FirstOrDefault(p => p.Id == symbolPin)?.IoKind is not { } wanted
                         || PartPins.FindPinDef(part, pin)?.Io is not { } channel)
@@ -53,7 +54,7 @@ public sealed class Elec006IoSymbolKindMismatch : IDrcRule
 
                     var zone = template is null ? "?" : CrossReferenceBuilder.ComputeZone(template, symbol.Position);
                     yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.elec006",
-                        $"{device.Tag} · {pin} is {configured ?? channel.Kind}, drawn by {symbol.Library} ({sheet.Number}.{zone}).")
+                        $"{device.Tag} · {pin} is {configured ?? channel.Kind}, drawn by {function.Symbol} ({sheet.Number}.{zone}).")
                     {
                         Subjects = ValueList.From([$"symbol:{symbol.Id}", $"device:{device.Id}"]),
                     };

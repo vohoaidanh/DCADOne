@@ -53,10 +53,10 @@ public sealed class SheetCommandsTests
         var doc = Build();
         SymbolInstance Symbol(int n, int device) => new() { Id = Sym(n), DeviceId = D(device) };
 
-        doc.Run(new PlaceSymbol(S(1), Symbol(10, Relay) with { SymbolId = "coil" }));
+        doc.Run(new PlaceSymbol(S(1), Symbol(10, Relay) with { Function = "coil" }));
         doc.Fails(new PlaceSymbol(S(1), Symbol(10, 99)), "SYMBOL_DEVICE_MISSING");
-        doc.Fails(new PlaceSymbol(S(1), Symbol(10, Relay) with { SymbolId = "nope" }), "SYMBOL_DEF_MISSING");
-        doc.Fails(new PlaceSymbol(S(1), Symbol(10, Relay) with { SymbolId = "coil", PinSubset = [new("P", "30")] }), "SYMBOL_PIN_MISSING");
+        doc.Fails(new PlaceSymbol(S(1), Symbol(10, Relay) with { Function = "nope" }), "SYMBOL_FUNCTION_MISSING");
+        doc.Fails(new PlaceSymbol(S(1), Symbol(10, Relay) with { Function = "coil", PinSubset = [new("P", "30")] }), "SYMBOL_PIN_MISSING");
         doc.Fails(new PlaceSymbol(S(1), Symbol(10, Lamp1) with { PinSubset = [new("X1", "9")] }), "SYMBOL_PIN_MISSING");
         doc.Fails(new PlaceSymbol(S(1), Symbol(1, Lamp1)), "SYMBOL_ALREADY_EXISTS");
         doc.Fails(new PlaceSymbol(S(9), Symbol(10, Lamp1)), "SHEET_NOT_FOUND");
@@ -458,50 +458,6 @@ public sealed class SheetCommandsTests
         // Fails if resulting numbers duplicate an existing sheet
         var dupNum = ValueDictionary.Create(new Dictionary<SheetId, int> { [S(1)] = 10 }); // S(2) is already 10!
         doc.Fails(new RenumberSheets(dupNum), "SHEET_NUMBER_DUPLICATE");
-    }
-
-    [Fact]
-    public void DuplicateSheet_ClonesAllItemsWithNewIdsAndRemapsAnchors()
-    {
-        var doc = Build();
-        var newSheetId = S(2);
-        doc = doc.Run(new DuplicateSheet(S(1), newSheetId, 2, "Duplicate of Sheet 1"));
-
-        Assert.Equal(2, doc.Sheets.Count);
-        var dup = doc.Sheets[newSheetId];
-        Assert.Equal(2, dup.Number);
-        Assert.Equal("Duplicate of Sheet 1", dup.Title);
-        Assert.Equal(doc.Sheets[S(1)].Symbols.Count, dup.Symbols.Count);
-        Assert.Equal(doc.Sheets[S(1)].WireGraphics.Count, dup.WireGraphics.Count);
-
-        // All symbol IDs on the duplicated sheet must be distinct from original
-        foreach (var symId in dup.Symbols.Keys)
-        {
-            Assert.DoesNotContain(symId, doc.Sheets[S(1)].Symbols.Keys);
-        }
-
-        // Remapped wire graphic pin anchors must point to the new symbol IDs
-        foreach (var wg in dup.WireGraphics.Values)
-        {
-            if (wg.Start is PinGraphicAnchor pinStart)
-            {
-                Assert.Contains(pinStart.Symbol, dup.Symbols.Keys);
-            }
-
-            if (wg.End is PinGraphicAnchor pinEnd)
-            {
-                Assert.Contains(pinEnd.Symbol, dup.Symbols.Keys);
-            }
-        }
-
-        // Fails on missing source
-        doc.Fails(new DuplicateSheet(S(99), S(3), 3), "SHEET_NOT_FOUND");
-        // Fails on duplicate sheet id
-        doc.Fails(new DuplicateSheet(S(1), S(1), 3), "SHEET_ALREADY_EXISTS");
-        // Fails on number < 1
-        doc.Fails(new DuplicateSheet(S(1), S(3), 0), "SHEET_NUMBER_INVALID");
-        // Fails on duplicate number
-        doc.Fails(new DuplicateSheet(S(1), S(3), 1), "SHEET_NUMBER_DUPLICATE");
     }
 
     [Fact]

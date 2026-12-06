@@ -19,7 +19,14 @@ internal sealed class DeviceDto
 
     public required string Tag { get; set; }
 
-    public required PartId Part { get; set; }
+    /// <summary>ADR 0023 §3: the parts the device is made of, the main part first; absent = no part.</summary>
+    public List<DevicePartDto>? Parts { get; set; }
+
+    /// <summary>ADR 0023 §3: the device's functions, sorted by id.</summary>
+    public List<DeviceFunctionDto>? Functions { get; set; }
+
+    /// <summary>ADR 0023 §3: the device's own technical values by property id.</summary>
+    public SortedDictionary<string, string>? Values { get; set; }
 
     public string? Description { get; set; }
 
@@ -38,6 +45,27 @@ internal sealed class DeviceDto
     public List<IoAssignmentDto>? IoAssignments { get; set; }
 
     public ExtDto? Ext { get; set; }
+}
+
+internal sealed class DevicePartDto
+{
+    public required PartId Part { get; set; }
+
+    /// <summary>Written only when not 1.</summary>
+    public int? Quantity { get; set; }
+}
+
+internal sealed class DeviceFunctionDto
+{
+    public required string Id { get; set; }
+
+    public required FunctionTypeId Type { get; set; }
+
+    /// <summary>Sorted by point name.</summary>
+    public List<FunctionPointDto>? Points { get; set; }
+
+    /// <summary>The main part's function this is; absent for a device with no part.</summary>
+    public string? PartFunction { get; set; }
 }
 
 internal sealed class PinNoteDto

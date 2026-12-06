@@ -27,7 +27,7 @@ internal sealed class SymbolVariantChoices : IRibbonChoices
 
     public event EventHandler? Changed;
 
-    public string Current => Selected() is { } selected ? selected.Symbol.SymbolId ?? string.Empty : string.Empty;
+    public string Current => Selected() is { } selected ? selected.Symbol.Function ?? string.Empty : string.Empty;
 
     public IReadOnlyList<string> Options
     {
@@ -45,7 +45,7 @@ internal sealed class SymbolVariantChoices : IRibbonChoices
 
     public void Choose(string choice)
     {
-        if (Selected() is { } selected && selected.Symbol.SymbolId != choice && _host.Store is { } store)
+        if (Selected() is { } selected && selected.Symbol.Function != choice && _host.Store is { } store)
         {
             var result = store.Execute(new SetSymbolVariant(selected.Sheet, selected.Symbol.Id, choice));
             if (!result.Succeeded)

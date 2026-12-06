@@ -35,10 +35,10 @@ public sealed class FasterDrawingTests
         Assert.True(store.Execute(new Transaction("Set up",
         [
             new AddSheet(new Sheet { Id = Page, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
-            new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }),
-            new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }),
-            new AddDevice(new Device { Id = DeviceId.New(), Tag = "F3", PartId = TestParts.Fuse.Id }),
-            new AddDevice(new Device { Id = DeviceId.New(), Tag = "F4", PartId = TestParts.Fuse.Id }),
+            new AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
+            new AddDevice(new Device { Id = e2, Tag = "E2", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
+            new AddDevice(new Device { Id = DeviceId.New(), Tag = "F3", Parts = DeviceParts.Only(TestParts.Fuse.Id) }),
+            new AddDevice(new Device { Id = DeviceId.New(), Tag = "F4", Parts = DeviceParts.Only(TestParts.Fuse.Id) }),
             new PlaceSymbol(Page, new SymbolInstance { Id = s1, DeviceId = e1, Position = new Point2(50, 100) }),
             new PlaceSymbol(Page, new SymbolInstance { Id = s2, DeviceId = e2, Position = new Point2(150, 100) }),
             new AddWire(new Wire { Id = wire, Number = "5", A = new PinRef(e1, "X1", "2"), B = new PinRef(e2, "X1", "1"), CsaMm2 = 1.5, Color = "RD" }),
@@ -129,10 +129,10 @@ public sealed class FasterDrawingTests
         Assert.True(store.Execute(new Transaction("Set up",
         [
             new AddSheet(new Sheet { Id = page, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
-            new AddDevice(new Device { Id = ids[0], Tag = "K7", PartId = TestParts.Lamp.Id }),
-            new AddDevice(new Device { Id = ids[1], Tag = "K3", PartId = TestParts.Lamp.Id }),
-            new AddDevice(new Device { Id = ids[2], Tag = "F12", PartId = TestParts.Fuse.Id }),
-            new AddDevice(new Device { Id = ids[3], Tag = "K2", PartId = TestParts.Lamp.Id }), // not chosen: K2 stays taken
+            new AddDevice(new Device { Id = ids[0], Tag = "K7", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
+            new AddDevice(new Device { Id = ids[1], Tag = "K3", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
+            new AddDevice(new Device { Id = ids[2], Tag = "F12", Parts = DeviceParts.Only(TestParts.Fuse.Id) }),
+            new AddDevice(new Device { Id = ids[3], Tag = "K2", Parts = DeviceParts.Only(TestParts.Lamp.Id) }), // not chosen: K2 stays taken
             new PlaceSymbol(page, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = ids[0], Position = new Point2(50, 200) }),
             new PlaceSymbol(page, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = ids[1], Position = new Point2(150, 100) }),
             new PlaceSymbol(page, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = ids[2], Position = new Point2(100, 100) }),

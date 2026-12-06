@@ -37,16 +37,16 @@ public sealed class ReaderTests
 
     [Theory]
     [InlineData("{\"formatVersion\":1,\"devices\":[],\"colour\":1}", "colour")]
-    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":\"K1\"}]}", "part")]
-    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"x\",\"tag\":\"K1\",\"part\":\"a/b\"}]}", "$.devices[0].id")]
-    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":null,\"part\":\"a/b\"}]}", "$.devices[0].tag")]
-    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"part\":\"A B\"}]}", "not a valid part id")]
-    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"part\":\"Bosch/X\"}]}", "not a valid part id")]
+    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"parts\":[{\"quantity\":2}]}]}", "part")]
+    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"x\",\"tag\":\"K1\",\"parts\":[{\"part\":\"a/b\"}]}]}", "$.devices[0].id")]
+    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":null,\"parts\":[{\"part\":\"a/b\"}]}]}", "$.devices[0].tag")]
+    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"parts\":[{\"part\":\"A B\"}]}]}", "not a valid part id")]
+    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"parts\":[{\"part\":\"Bosch/X\"}]}]}", "not a valid part id")]
     [InlineData("{\"formatVersion\":1,\"devices\":[],\"devices\":[]}", "devices")]
     [InlineData("{\"formatVersion\":1,\"devices\":[]} // comment", "")]
-    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"part\":\"a/b\",\"ioAssignments\":[{\"port\":\"X\",\"pin\":\"1\",\"kind\":\"warpDrive\"}]}]}", "$.devices[0].ioAssignments[0].kind")]
-    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"part\":\"a/b\",\"dynamicPins\":2.5}]}", "dynamicPins")]
-    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"part\":\"a/b\",\"dynamicPins\":\"2\"}]}", "dynamicPins")]
+    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"parts\":[{\"part\":\"a/b\"}],\"ioAssignments\":[{\"port\":\"X\",\"pin\":\"1\",\"kind\":\"warpDrive\"}]}]}", "$.devices[0].ioAssignments[0].kind")]
+    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"parts\":[{\"part\":\"a/b\"}],\"dynamicPins\":2.5}]}", "dynamicPins")]
+    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"parts\":[{\"part\":\"a/b\"}],\"dynamicPins\":\"2\"}]}", "dynamicPins")]
     public void InvalidDevicesFile_NamesThePlace(string json, string expected)
     {
         var error = Fails(ProjectLayout.DevicesFile, json);
@@ -58,7 +58,7 @@ public sealed class ReaderTests
     [Fact]
     public void DuplicateIdsInOneFile_AreReported()
     {
-        const string device = "{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"part\":\"a/b\"}";
+        const string device = "{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"parts\":[{\"part\":\"a/b\"}]}";
 
         var error = Fails(ProjectLayout.DevicesFile, $"{{\"formatVersion\":1,\"devices\":[{device},{device}]}}");
 

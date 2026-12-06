@@ -14,7 +14,7 @@ public sealed class DevicePinsTests
     private static ProjectDocument Document(params Device[] devices) =>
         ProjectDocument.Create("t", Fixture.Now) with { Devices = ValueDictionary.FromValues(devices, d => d.Id) };
 
-    private static Device Relay => new() { Id = Fixture.D(1), Tag = "K1", PartId = TestParts.Relay.Id };
+    private static Device Relay => new() { Id = Fixture.D(1), Tag = "K1", Parts = DeviceParts.Only(TestParts.Relay.Id) };
 
     [Fact]
     public void TheMainPart_IsResolvedFromTheCatalog()
@@ -31,7 +31,7 @@ public sealed class DevicePinsTests
     [Fact]
     public void AnUnknownPart_HasNoPins_AndIsNotResolved()
     {
-        var lost = Relay with { PartId = PartId.Parse("nobody/nothing") };
+        var lost = Relay with { Parts = DeviceParts.Only(PartId.Parse("nobody/nothing")) };
         var document = Document(lost);
 
         Assert.False(DeviceParts.TryMain(document, TestParts.Catalog, lost, out _));
@@ -54,7 +54,7 @@ public sealed class DevicePinsTests
     [Fact]
     public void ADynamicDevice_HasAsManyPinsAsItCounts_AndTheirLinks()
     {
-        var splice = new Device { Id = Fixture.D(2), Tag = "SP1", PartId = BuiltInParts.Splice, DynamicPinCount = 3 };
+        var splice = new Device { Id = Fixture.D(2), Tag = "SP1", Parts = DeviceParts.Only(BuiltInParts.Splice), DynamicPinCount = 3 };
         var document = Document(splice);
 
         Assert.Equal(["1", "2", "3"], DevicePins.Of(document, TestParts.Catalog, splice).Select(p => p.Pin));

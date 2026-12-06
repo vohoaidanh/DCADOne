@@ -17,7 +17,7 @@ public sealed class LivePartCatalogTests
     {
         var document = ProjectDocument.Create("Test", new DateTimeOffset(2026, 11, 14, 0, 0, 0, TimeSpan.Zero));
         var id = new DeviceId(Guid.Parse("00000000-0000-7000-8000-000000000001"));
-        return document with { Devices = document.Devices.Add(id, new Device { Id = id, Tag = "E1", PartId = Lamp.Id }) };
+        return document with { Devices = document.Devices.Add(id, new Device { Id = id, Tag = "E1", Parts = DeviceParts.Only(Lamp.Id) }) };
     }
 
     [Fact]

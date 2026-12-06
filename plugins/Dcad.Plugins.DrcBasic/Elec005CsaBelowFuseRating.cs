@@ -59,7 +59,7 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
         var result = new List<FuseLink>();
         foreach (var device in doc.Devices.Values)
         {
-            if (!PartResolver.TryResolve(doc, catalog, device.PartId, out var part))
+            if (!DeviceParts.TryMain(doc, catalog, device, out var part))
             {
                 continue;
             }
@@ -96,7 +96,7 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
                 continue;
             }
 
-            if (!PartResolver.TryResolve(doc, catalog, dev.PartId, out var part))
+            if (!DeviceParts.TryMain(doc, catalog, dev, out var part))
             {
                 continue;
             }

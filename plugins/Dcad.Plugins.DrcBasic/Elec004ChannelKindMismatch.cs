@@ -25,7 +25,7 @@ public sealed class Elec004ChannelKindMismatch : IDrcRule
         var nets = context.Derived.Nets;
         foreach (var device in doc.Devices.Values)
         {
-            if (!PartResolver.TryResolve(doc, context.Catalog, device.PartId, out _))
+            if (!DeviceParts.TryMain(doc, context.Catalog, device, out _))
             {
                 continue;
             }
@@ -61,7 +61,7 @@ public sealed class Elec004ChannelKindMismatch : IDrcRule
     {
         if (loadDeviceId is not { } loadId
             || !doc.Devices.TryGetValue(loadId, out var loadDevice)
-            || !PartResolver.TryResolve(doc, catalog, loadDevice.PartId, out var loadPart))
+            || !DeviceParts.TryMain(doc, catalog, loadDevice, out var loadPart))
         {
             return false;
         }
@@ -86,6 +86,6 @@ public sealed class Elec004ChannelKindMismatch : IDrcRule
 
     private static bool HasFunction(ProjectDocument doc, IPartCatalog catalog, PinRef pin, PinFunction function) =>
         doc.Devices.TryGetValue(pin.Device, out var device)
-        && PartResolver.TryResolve(doc, catalog, device.PartId, out var part)
+        && DeviceParts.TryMain(doc, catalog, device, out var part)
         && PartPins.FindPinDef(part, pin.Local)?.Function == function;
 }

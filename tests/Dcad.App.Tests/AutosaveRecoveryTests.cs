@@ -97,7 +97,7 @@ public sealed class AutosaveRecoveryTests
         new(dialogs, Settings(root, settings), time, TestParts.Catalog);
 
     private static void AddLamp(ProjectSessionViewModel session, string tag) =>
-        Assert.True(session.Store!.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = tag, PartId = TestParts.Lamp.Id })).Succeeded);
+        Assert.True(session.Store!.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = tag, Parts = DeviceParts.Only(TestParts.Lamp.Id) })).Succeeded);
 
     [Fact]
     public async Task AKilledProcess_LeavesAnAutosave_ThatTheNextSessionRecovers()

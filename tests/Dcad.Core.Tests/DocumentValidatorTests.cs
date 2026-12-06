@@ -55,7 +55,7 @@ public sealed class DocumentValidatorTests
         { "PART_MPN_EMPTY", d => d with { LocalParts = d.LocalParts.SetItem(TestParts.Lamp.Id, TestParts.Lamp with { Mpn = "" }) } },
         { "DEVICE_TAG_EMPTY", d => Dev(d, Lamp1, x => x with { Tag = " " }) },
         { "DEVICE_TAG_DUPLICATE", d => Dev(d, Lamp2, x => x with { Tag = "e1" }) },
-        { "DEVICE_PART_MISSING", d => Dev(d, Lamp2, x => x with { PartId = PartId.Parse("x/y") }) },
+        { "DEVICE_PART_MISSING", d => Dev(d, Lamp2, x => x with { Parts = DeviceParts.Only(PartId.Parse("x/y")) }) },
         { "DEVICE_DYNAMIC_PINS_NEGATIVE", d => Dev(d, Splice, x => x with { DynamicPinCount = -1 }) },
         { "DEVICE_PARENT_MISSING", d => Dev(d, Lamp2, x => x with { ParentId = D(99) }) },
         { "DEVICE_PARENT_CYCLE", d => Dev(Dev(d, Lamp1, x => x with { ParentId = D(Lamp2) }), Lamp2, x => x with { ParentId = D(Lamp1) }) },
@@ -79,7 +79,7 @@ public sealed class DocumentValidatorTests
         { "ITEM_ID_DUPLICATE", d => d with { Sheets = d.Sheets.Add(S(2), NewSheet(2, 2) with { Symbols = d.Sheets[S(1)].Symbols }) } },
         { "SYMBOL_DEVICE_MISSING", d => Sheet1(d, s => s with { Symbols = s.Symbols.Update(Sym(2), x => x with { DeviceId = D(99) }) }) },
         { "GRAPHIC_ANCHOR_PIN_HIDDEN", d => Sheet1(d, s => s with { Symbols = s.Symbols.Update(Sym(2), x => x with { PinSubset = [new("X1", "2")] }) }) },
-        { "GRAPHIC_ANCHOR_PIN_HIDDEN", d => Sheet1(d, s => s with { Symbols = s.Symbols.Update(Sym(1), x => x with { SymbolId = "coil" }) }) },
+        { "GRAPHIC_ANCHOR_PIN_HIDDEN", d => Sheet1(d, s => s with { Symbols = s.Symbols.Update(Sym(1), x => x with { Function = "coil" }) }) },
         { "GRAPHIC_ANCHOR_NOT_WIRE_END", d => Wire1(d, w => w with { B = Pin(Lamp2, "X1", "1") }) },
         { "LABEL_WIRE_MISSING", d => Sheet1(d, s => s with { Labels = s.Labels.Add(Lbl(1), new SignalLabel { Id = Lbl(1), SignalName = "X", AttachedWireId = W(99) }) }) },
         { "LABEL_HEIGHT_INVALID", d => Sheet1(d, s => s with { Labels = s.Labels.Add(Lbl(1), new SignalLabel { Id = Lbl(1), SignalName = "X", HeightMm = -1 }) }) },
@@ -119,7 +119,7 @@ public sealed class DocumentValidatorTests
     [Fact]
     public void IntroducedErrors_IgnoresErrorsThatAlreadyExisted()
     {
-        var broken = Dev(Build(), Lamp2, x => x with { PartId = PartId.Parse("x/y") });
+        var broken = Dev(Build(), Lamp2, x => x with { Parts = DeviceParts.Only(PartId.Parse("x/y")) });
         var edited = broken with { Meta = broken.Meta with { Description = "still editable" } };
 
         Assert.Empty(DocumentValidator.IntroducedErrors(broken, edited, Context.Parts));
@@ -129,7 +129,7 @@ public sealed class DocumentValidatorTests
     [Fact]
     public void Commands_StillWork_OnADocumentWithPreexistingErrors()
     {
-        var broken = Dev(Build(), Lamp2, x => x with { PartId = PartId.Parse("x/y") });
+        var broken = Dev(Build(), Lamp2, x => x with { Parts = DeviceParts.Only(PartId.Parse("x/y")) });
 
         var doc = broken.Run(new Commands.Devices.RenameDeviceTag(D(Lamp1), "E9"));
 

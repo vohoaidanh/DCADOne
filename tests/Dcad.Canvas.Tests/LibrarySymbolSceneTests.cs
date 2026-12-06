@@ -45,8 +45,8 @@ public sealed class LibrarySymbolSceneTests
 
     private static (ProjectDocument Document, Sheet Sheet) Document(string? role)
     {
-        var device = new Device { Id = DeviceId.New(), Tag = "E1", PartId = MappedPart.Id };
-        var symbol = new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = device.Id, SymbolId = role, Position = new Point2(100, 100) };
+        var device = new Device { Id = DeviceId.New(), Tag = "E1", Parts = DeviceParts.Only(MappedPart.Id) };
+        var symbol = new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = device.Id, Function = role, Position = new Point2(100, 100) };
         var sheet = new Sheet
         {
             Id = SheetId.New(),

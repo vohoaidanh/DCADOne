@@ -1,0 +1,100 @@
+{
+  "formatVersion": 1,
+  "functions": [
+    {
+      "id": "dcad/battery",
+      "names": {
+        "en": "Battery",
+        "vi": "Ắc quy"
+      },
+      "group": "source",
+      "points": [
+        "+",
+        "-"
+      ]
+    },
+    {
+      "id": "dcad/coil",
+      "names": {
+        "en": "Coil",
+        "vi": "Cuộn hút"
+      },
+      "group": "coil",
+      "points": [
+        "A1",
+        "A2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "coil"
+        }
+      ],
+      "main": true
+    },
+    {
+      "id": "dcad/contact-co",
+      "names": {
+        "en": "Changeover contact",
+        "vi": "Tiếp điểm đảo"
+      },
+      "group": "contact",
+      "points": [
+        "11",
+        "12",
+        "14"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "contactNC"
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "kind": "contactNO"
+        }
+      ]
+    },
+    {
+      "id": "dcad/fuse",
+      "names": {
+        "en": "Fuse",
+        "vi": "Cầu chì"
+      },
+      "group": "protection",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "fuse"
+        }
+      ]
+    },
+    {
+      "id": "dcad/lamp",
+      "names": {
+        "en": "Lamp",
+        "vi": "Đèn"
+      },
+      "group": "load",
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": 0,
+          "b": 1,
+          "kind": "load"
+        }
+      ]
+    }
+  ]
+}

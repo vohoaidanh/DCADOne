@@ -41,7 +41,7 @@ public sealed class UndoTextTests
         var symbols = ValueList.From([SymbolInstanceId.New(), SymbolInstanceId.New()]);
         IDocumentCommand[] commands =
         [
-            new AddDevice(new Device { Id = DeviceId.New(), Tag = "K1", PartId = TestParts.Lamp.Id }),
+            new AddDevice(new Device { Id = DeviceId.New(), Tag = "K1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
             new RenameDeviceTag(DeviceId.New(), "K2"),
             new Dcad.Core.Commands.Project.RenameLocation("A", "B"),
             new TurnSymbols(sheet, symbols, Point2.Origin, Rotation.R90),

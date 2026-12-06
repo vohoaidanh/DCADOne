@@ -58,7 +58,7 @@ public sealed class ProjectTabViewModelTests
         var changes = 0;
         tree.Sheets.CollectionChanged += (_, _) => changes++;
 
-        store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id }));
+        store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }));
 
         Assert.Equal(0, changes);
     }

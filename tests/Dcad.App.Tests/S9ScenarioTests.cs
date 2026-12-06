@@ -152,7 +152,7 @@ public sealed class S9ScenarioTests : IDisposable
         var lamp = store.Current.Devices.Values.Single(d => d.Tag.StartsWith('E'));
         Wire(page, store, f1, lamp);
         var f2 = Device(store, "F2");
-        var valveDevice = store.Current.Devices.Values.Single(d => d.PartId == PartId.Parse("acme/sv-12"));
+        var valveDevice = store.Current.Devices.Values.Single(d => DeviceParts.MainId(d) == PartId.Parse("acme/sv-12"));
         Wire(page, store, f2, valveDevice);
         Assert.Equal(2, store.Current.Wires.Count);
 
@@ -179,7 +179,7 @@ public sealed class S9ScenarioTests : IDisposable
         box.Fields[0].Text = "F10";
         box.Fields[2].Text = "15";
         Assert.True(box.Apply(), box.Error);
-        Assert.Contains("15", store.Current.Devices[fuse.Id].PartId.Value, StringComparison.Ordinal);
+        Assert.Contains("15", DeviceParts.MainText(store.Current.Devices[fuse.Id]), StringComparison.Ordinal);
 
         // 7. GENERICPARTS lists the devices still generic.
         shell.CommandLine.Invoke("GENERICPARTS");
@@ -207,7 +207,7 @@ public sealed class S9ScenarioTests : IDisposable
         }
 
         Assert.True(library.RemoveSource("acme").Succeeded);
-        Assert.True(PartResolver.TryResolve(store.Current, library.Catalog, valveDevice.PartId, out _)); // the project's own copy
+        Assert.True(DeviceParts.TryMain(store.Current, library.Catalog, valveDevice, out _)); // the project's own copy
         await using (var input = File.OpenRead(package))
         {
             Assert.True(library.ImportPackage(input, Path.Combine(_folder, "acme-imported"), replace: false).Succeeded);

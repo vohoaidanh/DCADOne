@@ -88,8 +88,8 @@ public sealed class SelectionAndPropertiesTests
         var sheet2 = SheetId.New();
         foreach (var command in new IDocumentCommand[]
         {
-            new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id, Description = "Left" }),
-            new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id, Description = "Right" }),
+            new AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id), Description = "Left" }),
+            new AddDevice(new Device { Id = e2, Tag = "E2", Parts = DeviceParts.Only(TestParts.Lamp.Id), Description = "Right" }),
             new AddSheet(new Sheet { Id = sheet1, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new AddSheet(new Sheet { Id = sheet2, Number = 2, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new PlaceSymbol(sheet1, new SymbolInstance { Id = s1a, DeviceId = e1, Position = new Point2(50, 50) }),

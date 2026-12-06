@@ -45,15 +45,10 @@ internal sealed class SymbolDto
 
     public required Guid Device { get; set; }
 
-    public string? Symbol { get; set; }
+    /// <summary>ADR 0023 §3: the id of the device function drawn; absent = the generated box.</summary>
+    public string? Function { get; set; }
 
     public List<LocalPinDto>? Pins { get; set; }
-
-    /// <summary>ADR 0021: the library symbol of a bound instance.</summary>
-    public SymbolRef? Library { get; set; }
-
-    /// <summary>ADR 0021: symbol pin → device pin of a bound instance, sorted by symbol pin.</summary>
-    public List<BindingPinDto>? Binding { get; set; }
 
     public required PointDto Position { get; set; }
 
@@ -183,14 +178,4 @@ internal sealed class GraphicDto
     public string? AssetHash { get; set; }
 
     public ExtDto? Ext { get; set; }
-}
-
-/// <summary>ADR 0021: one pin of a bound instance - the symbol's pin and the device pin it is.</summary>
-internal sealed class BindingPinDto
-{
-    public required string SymbolPin { get; set; }
-
-    public required string Port { get; set; }
-
-    public required string Pin { get; set; }
 }

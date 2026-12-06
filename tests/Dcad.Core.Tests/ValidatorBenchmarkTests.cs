@@ -54,7 +54,7 @@ public sealed class ValidatorBenchmarkTests
     private static ProjectDocument VehicleSized()
     {
         var ids = Enumerable.Range(0, Devices).Select(_ => DeviceId.New()).ToArray();
-        var devices = ids.Select((id, i) => new Device { Id = id, Tag = $"E{i + 1}", PartId = TestParts.Lamp.Id });
+        var devices = ids.Select((id, i) => new Device { Id = id, Tag = $"E{i + 1}", Parts = DeviceParts.Only(TestParts.Lamp.Id) });
         var wires = Enumerable.Range(0, Devices - 1).Select(i => new Wire
         {
             Id = WireId.New(),

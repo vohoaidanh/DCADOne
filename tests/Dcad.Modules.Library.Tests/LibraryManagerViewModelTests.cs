@@ -183,7 +183,7 @@ public sealed class LibraryManagerViewModelTests
         var (vm, host, service) = New();
         var store = new DocumentStore(ProjectDocument.Create("p", DateTimeOffset.UnixEpoch), new CommandContext(service.Catalog));
         var k1 = DeviceId.New();
-        Assert.True(store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = k1, Tag = "K1", PartId = PartId.Parse("acme/relay-xyz") })).Succeeded);
+        Assert.True(store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = k1, Tag = "K1", Parts = DeviceParts.Only(PartId.Parse("acme/relay-xyz")) })).Succeeded);
         host.Store = store;
         vm.State.SearchText = "relay";
 

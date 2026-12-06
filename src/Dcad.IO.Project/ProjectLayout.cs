@@ -18,6 +18,9 @@ public static class ProjectLayout
     public const string WiresFile = "wires.json";
     public const string CablesFile = "cables.json";
     public const string NetworksFile = "networks.json";
+
+    /// <summary>ADR 0023 §3: the project's copies of the function types it uses (a library keeps its own in <c>functions/</c>).</summary>
+    public const string ProjectFunctionsFile = "functions.json";
     public const string SheetsFolder = "sheets";
     public const string HarnessesFolder = "harnesses";
     public const string PartsFolder = "parts";
@@ -96,6 +99,8 @@ public static class ProjectLayout
             case WiresFile: return ProjectFileKind.Wires;
             case CablesFile: return ProjectFileKind.Cables;
             case NetworksFile: return ProjectFileKind.Networks;
+            case ProjectFunctionsFile: return ProjectFileKind.FunctionTypes;
+            case ProductGroupsFile: return ProjectFileKind.ProductGroups;
         }
 
         var segments = path.Split('/');

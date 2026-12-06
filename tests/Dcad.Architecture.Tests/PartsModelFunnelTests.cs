@@ -88,7 +88,8 @@ public sealed partial class PartsModelFunnelTests
     private static List<string> Lines(Func<string, bool> skipFile, Func<string, bool> flagged)
     {
         var found = new List<string>();
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(RepoLayout.Root, "src"), "*.cs", SearchOption.AllDirectories))
+        // The plugins are read too: a plugin reads the model only as any module does (P5 found DRC rules reading a device's part raw).
+        foreach (var file in new[] { "src", "plugins" }.SelectMany(root => Directory.EnumerateFiles(Path.Combine(RepoLayout.Root, root), "*.cs", SearchOption.AllDirectories)))
         {
             var path = Path.GetRelativePath(RepoLayout.Root, file).Replace('\\', '/');
             if (path.Contains("/obj/", StringComparison.Ordinal) || path.Contains("/bin/", StringComparison.Ordinal) || skipFile(path))

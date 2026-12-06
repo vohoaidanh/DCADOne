@@ -52,8 +52,8 @@ public sealed class SettingsAndWireListTests
     {
         var (e1, e2) = (DeviceId.New(), DeviceId.New());
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
-        store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }));
-        store.Execute(new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }));
+        store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }));
+        store.Execute(new AddDevice(new Device { Id = e2, Tag = "E2", Parts = DeviceParts.Only(TestParts.Lamp.Id) }));
         var host = new TestHost { Store = store };
         using var list = new WireListViewModel(host);
         Assert.Empty(list.Rows);
@@ -73,8 +73,8 @@ public sealed class SettingsAndWireListTests
         var first = new DocumentStore(ProjectDocument.Create("A", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
         var second = new DocumentStore(ProjectDocument.Create("B", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
         var (e1, e2) = (DeviceId.New(), DeviceId.New());
-        second.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }));
-        second.Execute(new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }));
+        second.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }));
+        second.Execute(new AddDevice(new Device { Id = e2, Tag = "E2", Parts = DeviceParts.Only(TestParts.Lamp.Id) }));
         second.Execute(new AddWire(new Wire { Id = WireId.New(), Number = "1", A = new PinRef(e1, "X1", "1"), B = new PinRef(e2, "X1", "1"), CsaMm2 = 0.5, Color = "RD" }));
         var host = new TestHost { Store = first };
         var list = new WireListViewModel(host);
@@ -95,8 +95,8 @@ public sealed class SettingsAndWireListTests
     {
         var (e1, e2) = (DeviceId.New(), DeviceId.New());
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
-        store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }));
-        store.Execute(new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }));
+        store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }));
+        store.Execute(new AddDevice(new Device { Id = e2, Tag = "E2", Parts = DeviceParts.Only(TestParts.Lamp.Id) }));
         store.Execute(new AddWire(new Wire { Id = WireId.New(), Number = "1", A = new PinRef(e1, "X1", "1"), B = new PinRef(e2, "X1", "1"), CsaMm2 = 0.5, Color = "RD" }));
         using var list = new WireListViewModel(new TestHost { Store = store });
         var row = Assert.Single(list.Rows);

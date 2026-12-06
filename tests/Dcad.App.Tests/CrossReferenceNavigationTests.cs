@@ -47,7 +47,7 @@ public sealed class CrossReferenceNavigationTests
         var store = new DocumentStore(ProjectDocument.Create("XRefTest", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
         var commands = new List<IDocumentCommand>
         {
-            new AddDevice(new Device { Id = k1, Tag = "K1", PartId = TestParts.Relay.Id }),
+            new AddDevice(new Device { Id = k1, Tag = "K1", Parts = DeviceParts.Only(TestParts.Relay.Id) }),
             new AddSheet(new Sheet { Id = s1, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId, Title = "Control" }),
             new AddSheet(new Sheet { Id = s2, Number = 2, PlotFrameId = PlotFrameDefaults.A3LandscapeId, Title = "Power" }),
             new PlaceSymbol(s1, new SymbolInstance { Id = coil, DeviceId = k1, Position = new Point2(100, 150) }),

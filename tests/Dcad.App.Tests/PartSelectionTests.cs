@@ -135,11 +135,11 @@ public sealed class PartSelectionTests
     {
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
-        editor.Drop(new PlacementRef(Part: PartId.Parse("generic/lamp-h7-12v-55w")), new Point2(50, 50));
+        editor.Drop(new PlacementRef(Part: PartId.Parse("generic/micro-relay-5pin")), new Point2(50, 50));
         editor.Cancel();
         var device = vm.Session.Store!.Current.Devices.Keys.Single();
 
-        editor.Drop(new PlacementRef(Device: device), new Point2(100, 50));
+        editor.Drop(new PlacementRef(Device: device), new Point2(100, 50)); // its function not drawn yet
 
         Assert.Equal(2, vm.Session.Store!.Current.Sheets.Values.SelectMany(s => s.Symbols.Values).Count());
         Assert.Equal("SELECT", editor.ActiveToolName);
@@ -241,7 +241,7 @@ public sealed class PartSelectionTests
         editor.PointerUp(new Point2(50, 50));
 
         var device = Assert.Single(vm.Session.Store!.Current.Devices.Values);
-        Assert.Equal(lamp, device.PartId);
+        Assert.Equal(lamp, DeviceParts.MainId(device));
         var tree = new DesignTabViewModel(vm.Host);
         Assert.Contains(tree.Groups.SelectMany(g => g.Devices), d => d.Id == device.Id);
     }
@@ -388,7 +388,7 @@ public sealed class PartSelectionTests
         var vm = NewViewModel(dialogs);
         var store = vm.Session.Store!;
         var k1 = DeviceId.New();
-        Assert.True(store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = k1, Tag = "K1", PartId = PartId.Parse("generic/micro-relay-5pin") })).Succeeded);
+        Assert.True(store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = k1, Tag = "K1", Parts = DeviceParts.Only(PartId.Parse("generic/micro-relay-5pin")) })).Succeeded);
         vm.Host.Selection.SelectEntities([k1], []);
 
         vm.CommandLine.Invoke("CHANGEPART");
@@ -396,7 +396,7 @@ public sealed class PartSelectionTests
 
         Assert.True(dialogs.SawNarrow);
         Assert.False(dialogs.OfferedALamp); // a lamp cannot hold a relay's pieces: narrowed away
-        Assert.Equal(target, store.Current.Devices[k1].PartId);
+        Assert.Equal(target, DeviceParts.MainId(store.Current.Devices[k1]));
     }
 
     /// <summary>LB-11: the Part selection dialog first (the fitting parts only, then the target), then the pin pairing (OK).</summary>
@@ -507,7 +507,7 @@ public sealed class PartSelectionTests
 
         var symbol = vm.Session.Store!.Current.Sheets.Values.SelectMany(s => s.Symbols.Values).Single();
         Assert.Equal(Rotation.R270, symbol.Rotation);
-        Assert.Equal("coil", symbol.SymbolId);
+        Assert.Equal("coil", symbol.Function);
     }
 
     [AvaloniaFact]

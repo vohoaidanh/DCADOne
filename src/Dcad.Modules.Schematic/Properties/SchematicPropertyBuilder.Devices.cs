@@ -47,7 +47,7 @@ internal sealed partial class SchematicPropertyBuilder
                     : null),
             Field(SchematicStrings.DeviceColumnPart, d => Read(d, DeviceParts.MainText),
                 (d, v) => PartId.TryParse(v.Trim(), out var part)
-                    ? Update(d, x => x with { PartId = part })
+                    ? Update(d, x => x with { Parts = DeviceParts.Only(part) })
                     : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidPartId, v))),
             .. ValueFields(ids),
             Field(SchematicStrings.DeviceColumnDescription, d => Read(d, x => x.Description), (d, v) => Update(d, x => x with { Description = v })),

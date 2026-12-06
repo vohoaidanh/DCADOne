@@ -125,7 +125,7 @@ public sealed class InsertSpliceTool(Action<string> report) : ITool
         var tag = DeviceTagSuggester.Suggest(ProductGroupId.Splice, document.Devices.Values.Select(d => d.Tag));
         var commands = new List<IDocumentCommand>
         {
-            new AddDevice(new Device { Id = spliceId, Tag = tag, PartId = BuiltInParts.Splice, DynamicPinCount = pinCount }),
+            new AddDevice(new Device { Id = spliceId, Tag = tag, Parts = DeviceParts.Only(BuiltInParts.Splice), DynamicPinCount = pinCount }),
             new PlaceSymbol(sheetId, new SymbolInstance { Id = symbolId, DeviceId = spliceId, Position = at, Rotation = rotation }),
             new DeleteWire(wire.Id),
             new AddWire(first),

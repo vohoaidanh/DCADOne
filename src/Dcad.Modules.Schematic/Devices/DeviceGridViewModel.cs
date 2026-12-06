@@ -245,7 +245,7 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
 
     internal static (Device? Updated, string? Error) ApplyPart(Device device, string value) =>
         PartId.TryParse(value, out var partId)
-            ? (device with { PartId = partId }, null)
+            ? (device with { Parts = DeviceParts.Only(partId) }, null)
             : (null, $"'{value}' is not a valid part id (expected 'manufacturer/mpn').");
 
     internal static (Device? Updated, string? Error) ApplyLocation(Device device, string value) =>

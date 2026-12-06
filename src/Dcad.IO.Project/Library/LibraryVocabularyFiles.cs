@@ -18,8 +18,11 @@ public static class FunctionTypesFile
     public static IReadOnlyList<FunctionDefinition> Read(byte[] utf8, string path)
     {
         ArgumentNullException.ThrowIfNull(utf8);
-        var dto = ProjectFormat.Parse(path, utf8).Deserialize<FunctionTypesFileDto>(DcadJson.Options) ?? throw new JsonException("The file is empty.");
-        return [.. dto.Functions.Select(f => new FunctionDefinition
+        return FromDto(ProjectFormat.Parse(path, utf8).Deserialize<FunctionTypesFileDto>(DcadJson.Options) ?? throw new JsonException("The file is empty."));
+    }
+
+    internal static IReadOnlyList<FunctionDefinition> FromDto(FunctionTypesFileDto dto) =>
+        [.. dto.Functions.Select(f => new FunctionDefinition
         {
             Id = f.Id,
             Names = Map.Strings(f.Names),
@@ -33,41 +36,45 @@ public static class FunctionTypesFile
             Io = f.Io,
             Ext = Map.Strings(f.Ext),
         })];
-    }
 
     public static byte[] Write(IEnumerable<FunctionDefinition> types)
     {
         ArgumentNullException.ThrowIfNull(types);
-        return DcadJson.Serialize(new FunctionTypesFileDto
-        {
-            FormatVersion = ProjectDocument.CurrentFormatVersion,
-            Functions = [.. types.OrderBy(t => t.Id).Select(t => new FunctionTypeDto
-            {
-                Id = t.Id,
-                Names = Map.Strings(t.Names),
-                Group = t.Group.Length > 0 ? t.Group : null,
-                Points = Map.List(t.Points, p => p),
-                Optional = Map.List(t.Optional, p => p),
-                MinPoints = t.MinPoints,
-                Links = Map.List(t.Links, l => new FunctionLinkDto { A = l.A, B = l.B, Kind = l.Kind }),
-                ShortAll = Map.Flag(t.ShortAll),
-                Main = Map.Flag(t.Main),
-                Io = t.Io,
-                Ext = Map.Strings(t.Ext),
-            })],
-        });
+        return DcadJson.Serialize(ToDto(types));
     }
+
+    internal static FunctionTypesFileDto ToDto(IEnumerable<FunctionDefinition> types) => new()
+    {
+        FormatVersion = ProjectDocument.CurrentFormatVersion,
+        Functions = [.. types.OrderBy(t => t.Id).Select(t => new FunctionTypeDto
+        {
+            Id = t.Id,
+            Names = Map.Strings(t.Names),
+            Group = t.Group.Length > 0 ? t.Group : null,
+            Points = Map.List(t.Points, p => p),
+            Optional = Map.List(t.Optional, p => p),
+            MinPoints = t.MinPoints,
+            Links = Map.List(t.Links, l => new FunctionLinkDto { A = l.A, B = l.B, Kind = l.Kind }),
+            ShortAll = Map.Flag(t.ShortAll),
+            Main = Map.Flag(t.Main),
+            Io = t.Io,
+            Ext = Map.Strings(t.Ext),
+        })],
+    };
 }
 
-/// <summary>ADR 0023 §2: <c>product-groups.json</c> - the product groups a library brings.</summary>
+/// <summary>ADR 0023 §2: <c>product-groups.json</c> - the product groups a library brings (and a project's copies, §3).</summary>
 public static class ProductGroupsFile
 {
     /// <exception cref="JsonException">The file is not a valid product groups file, or a group has a bad kind.</exception>
     public static IReadOnlyList<ProductGroup> Read(byte[] utf8, string path)
     {
         ArgumentNullException.ThrowIfNull(utf8);
-        var dto = ProjectFormat.Parse(path, utf8).Deserialize<ProductGroupsFileDto>(DcadJson.Options) ?? throw new JsonException("The file is empty.");
-        return [.. dto.Groups.Select(g => new ProductGroup
+        return FromDto(ProjectFormat.Parse(path, utf8).Deserialize<ProductGroupsFileDto>(DcadJson.Options) ?? throw new JsonException("The file is empty."));
+    }
+
+    internal static IReadOnlyList<ProductGroup> FromDto(ProductGroupsFileDto dto) =>
+        [.. dto.Groups.Select(g => new ProductGroup
         {
             Id = g.Id,
             Names = Map.Strings(g.Names),
@@ -79,24 +86,25 @@ public static class ProductGroupsFile
             Functions = Map.List(g.Functions, f => f),
             Ext = Map.Strings(g.Ext),
         })];
-    }
 
     public static byte[] Write(IEnumerable<ProductGroup> groups)
     {
         ArgumentNullException.ThrowIfNull(groups);
-        return DcadJson.Serialize(new ProductGroupsFileDto
-        {
-            FormatVersion = ProjectDocument.CurrentFormatVersion,
-            Groups = [.. groups.OrderBy(g => g.Id).Select(g => new ProductGroupDto
-            {
-                Id = g.Id,
-                Names = Map.Strings(g.Names),
-                Kind = g.Kind?.Value,
-                TagPrefix = g.TagPrefix,
-                Properties = Map.List(g.Properties, p => p),
-                Functions = Map.List(g.Functions, f => f),
-                Ext = Map.Strings(g.Ext),
-            })],
-        });
+        return DcadJson.Serialize(ToDto(groups));
     }
+
+    internal static ProductGroupsFileDto ToDto(IEnumerable<ProductGroup> groups) => new()
+    {
+        FormatVersion = ProjectDocument.CurrentFormatVersion,
+        Groups = [.. groups.OrderBy(g => g.Id).Select(g => new ProductGroupDto
+        {
+            Id = g.Id,
+            Names = Map.Strings(g.Names),
+            Kind = g.Kind?.Value,
+            TagPrefix = g.TagPrefix,
+            Properties = Map.List(g.Properties, p => p),
+            Functions = Map.List(g.Functions, f => f),
+            Ext = Map.Strings(g.Ext),
+        })],
+    };
 }

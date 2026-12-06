@@ -28,12 +28,6 @@ public sealed record SetSymbolPins(SheetId SheetId, SymbolInstanceId SymbolId, V
             return CommandErrors.NotFound("Symbol", SymbolId);
         }
 
-        if (current.Kind == SymbolInstanceKind.Bound)
-        {
-            // ADR 0021 §7: a bound symbol shows the pins it is bound to; it changes by binding.
-            return CommandResult.Failure("SYMBOL_PINS_BOUND", "A bound symbol shows the pins it is bound to; bind it again instead.", $"symbol:{SymbolId}");
-        }
-
         ArgumentNullException.ThrowIfNull(Pins);
         var symbols = sheet.Symbols.Update(SymbolId, s => s with { PinSubset = Pins });
         return CommandResult.Success(document with { Sheets = document.Sheets.SetItem(SheetId, sheet with { Symbols = symbols }) });

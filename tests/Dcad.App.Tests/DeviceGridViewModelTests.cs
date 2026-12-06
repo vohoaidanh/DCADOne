@@ -48,7 +48,7 @@ public sealed class DeviceGridViewModelTests
     {
         Id = DeviceId.New(),
         Tag = tag,
-        PartId = partId,
+        Parts = DeviceParts.Only(partId),
         Location = location,
         ParentId = parentId,
     };
@@ -189,7 +189,7 @@ public sealed class DeviceGridViewModelTests
 
         row.Part = TestParts.Relay.Id.Value;
 
-        Assert.Equal(TestParts.Relay.Id, session.Store!.Current.Devices.Values.Single().PartId);
+        Assert.Equal(TestParts.Relay.Id, DeviceParts.MainId(session.Store!.Current.Devices.Values.Single()));
         Assert.Null(row.Error);
     }
 
@@ -203,7 +203,7 @@ public sealed class DeviceGridViewModelTests
 
         row.Part = "not-a-part-id";
 
-        Assert.Equal(TestParts.Lamp.Id, session.Store!.Current.Devices.Values.Single().PartId);
+        Assert.Equal(TestParts.Lamp.Id, DeviceParts.MainId(session.Store!.Current.Devices.Values.Single()));
         Assert.NotNull(row.Error);
         Assert.False(session.Store!.CanUndo);
     }
@@ -363,7 +363,7 @@ public sealed class DeviceGridViewModelTests
         Assert.Empty(errors);
         var device = session.Store!.Current.Devices.Values.Single();
         Assert.Equal("E1", device.Tag);
-        Assert.Equal(TestParts.Lamp.Id, device.PartId);
+        Assert.Equal(TestParts.Lamp.Id, DeviceParts.MainId(device));
         Assert.Equal("From Excel", device.Description);
     }
 

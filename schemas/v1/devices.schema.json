@@ -20,8 +20,7 @@
         "additionalProperties": false,
         "required": [
           "id",
-          "tag",
-          "part"
+          "tag"
         ],
         "properties": {
           "id": {
@@ -30,8 +29,78 @@
           "tag": {
             "type": "string"
           },
-          "part": {
-            "$ref": "common.schema.json#/definitions/partId"
+          "parts": {
+            "type": "array",
+            "description": "ADR 0023 §3: the parts the device is made of, the main part first.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "part"
+              ],
+              "properties": {
+                "part": {
+                  "$ref": "common.schema.json#/definitions/partId"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 2
+                }
+              }
+            }
+          },
+          "functions": {
+            "type": "array",
+            "description": "ADR 0023 §3: the device's functions.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "type"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "type": {
+                  "$ref": "common.schema.json#/definitions/functionTypeId"
+                },
+                "points": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "point",
+                      "port",
+                      "pin"
+                    ],
+                    "properties": {
+                      "point": {
+                        "type": "string"
+                      },
+                      "port": {
+                        "type": "string"
+                      },
+                      "pin": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "partFunction": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
           },
           "description": {
             "type": "string"

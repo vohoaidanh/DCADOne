@@ -32,7 +32,7 @@ public sealed class UpdateFromLibraryTests
         library.Catalog = new InMemoryPartCatalog([.. library.Catalog.Parts, inLibrary]);
         var host = new TestHost(library);
         var store = new DocumentStore(ProjectDocument.Create("p", DateTimeOffset.UnixEpoch), new CommandContext(library.Catalog));
-        Device D(int n, string tag) => new() { Id = new DeviceId(Guid.Parse($"00000000-0000-7000-8000-{n:D12}")), Tag = tag, PartId = Lamp };
+        Device D(int n, string tag) => new() { Id = new DeviceId(Guid.Parse($"00000000-0000-7000-8000-{n:D12}")), Tag = tag, Parts = DeviceParts.Only(Lamp) };
         Assert.True(store.Execute(new AddLocalPart(LampPart(1, "1", "2"))).Succeeded);
         Assert.True(store.Execute(new AddDevice(D(1, "E1"))).Succeeded);
         Assert.True(store.Execute(new AddDevice(D(2, "E2"))).Succeeded);

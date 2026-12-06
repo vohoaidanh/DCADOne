@@ -23,7 +23,7 @@ public sealed class ExtensionDataTests
         {
             ["id"] = "0192f7c4-0001-7000-8000-000000000099",
             ["tag"] = "PANEL1",
-            ["part"] = "dcad/generic-device",
+            ["parts"] = new JsonArray(new JsonObject { ["part"] = "dcad/generic-device" }),
             ["ext"] = new JsonObject { ["dcad.ui.text.tag"] = new JsonObject { ["x"] = 1, ["y"] = 2 } },
         });
         File.WriteAllText(temp.File("devices.json"), devices.ToJsonString());
@@ -46,7 +46,7 @@ public sealed class ExtensionDataTests
         {
             ["id"] = "0192f7c4-0001-7000-8000-000000000099",
             ["tag"] = "PANEL1",
-            ["part"] = "dcad/generic-device",
+            ["parts"] = new JsonArray(new JsonObject { ["part"] = "dcad/generic-device" }),
             ["ext"] = new JsonObject { ["acme.panel.mounting"] = new JsonObject { ["schemaVersion"] = 1, ["rail"] = "r1", ["xMm"] = 12.123456789 } },
         });
         File.WriteAllText(temp.File("devices.json"), devices.ToJsonString());

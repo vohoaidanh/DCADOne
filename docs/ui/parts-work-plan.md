@@ -142,6 +142,20 @@ binding check -, pin subsets - `PinsShownViewModel`, `SetSymbolPins` -, role var
   for the internal id of the twelve I/O drawings. The SymbolFirst tests of channel binding now test choosing and joining an
   ECU's functions.
 - **P5 b — the swap** (below), commands and invariants test-first, IO, samples rebuilt, golden files read.
+  Built 2026-12-06: `Device.Parts` (`DevicePart`: part, quantity), `Device.Functions` (`DeviceFunction`: type, points,
+  `PartFunction`), `Device.Values`; `SymbolInstance.Function` (the function drawn; null = the generated box);
+  `ProjectDocument.LocalFunctionTypes` / `LocalProductGroups` (project files `functions.json`, `product-groups.json`, embedded
+  by `UsedParts.Embed` with the groups above); `DeviceParts.FunctionsOf` / `WithMain` / `Only`; `AddDevice`,
+  `ChangeDevicePart` and `UpdateDevice` (on a part change; a symbol of a function the new part lacks shows the box) give a
+  device its part's functions; `DocumentValidator`: `DEVICE_FUNCTION_NOT_IN_PART`, `SYMBOL_FUNCTION_MISSING`,
+  `SYMBOL_FUNCTION_TWICE`, `DEVICE_PART_QUANTITY`, a device with no part is valid. Engine `DeviceFunctions` →
+  `FunctionPlacements` (its records `FunctionPlacement`, `FunctionLocation`). Removed: instance-bound symbols
+  (`SymbolInstance.Library` / `Binding` / `Kind`, `SymbolInstanceKind`, `BindSymbolPins`, `SymbolChannels`, channel binding
+  when placing and joining, `PartMatch.FreeChannels` / `BindFree`, six strings), `DuplicateSheet` - *Duplicate page* is now
+  a copy-paste (new devices, tags and wires; a function is drawn once), placing a fully drawn device again. ELEC006 checks the
+  drawn function's symbol against the channel. The architecture funnel test reads `plugins/` too.
+  **Moved to P6** (they exist only for the stand-ins): `Device.DynamicPinCount` and `SymbolInstance.PinSubset` - P6 replaces
+  them with the connection functions of the owner's third decision.
 - Core `Device`: `Parts` (`[{ PartId, Quantity }]`), `Functions`, `Values`; removed `PartId`, `DynamicPinCount`.
   `SymbolInstance`: `Function`, `Symbol`; removed `SymbolId`, `PinSubset`, `Library`, `Binding`, `Kind`.
   `ProjectDocument.LocalFunctionTypes`, `LocalProductGroups`.

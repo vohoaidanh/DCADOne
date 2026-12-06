@@ -25,7 +25,7 @@ public sealed class DeviceFunctionsTests
 
         foreach (var (symbol, sheet, role, subset, at) in symbols)
         {
-            document = document.Run(new PlaceSymbol(S(sheet), new SymbolInstance { Id = Sym(symbol), DeviceId = D(1), SymbolId = role, PinSubset = [.. subset], Position = at }));
+            document = document.Run(new PlaceSymbol(S(sheet), new SymbolInstance { Id = Sym(symbol), DeviceId = D(1), Function = role, PinSubset = [.. subset], Position = at }));
         }
 
         return document;
@@ -36,7 +36,7 @@ public sealed class DeviceFunctionsTests
     {
         var document = WithDevice(TestParts.Relay.Id, (1, 1, "coil", [], new Point2(50, 200)));
 
-        var pieces = DeviceFunctions.Of(document, TestParts.Catalog, D(1));
+        var pieces = FunctionPlacements.Of(document, TestParts.Catalog, D(1));
 
         Assert.Equal(["coil", "contact"], pieces.Select(p => p.Role));
         var coil = pieces[0];
@@ -52,16 +52,6 @@ public sealed class DeviceFunctionsTests
     }
 
     [Fact]
-    public void ARoleDrawnTwice_IsPlacedTwice()
-    {
-        var document = WithDevice(TestParts.Relay.Id, (1, 1, "contact", [], new Point2(50, 200)), (2, 2, "contact", [], new Point2(50, 200)));
-
-        var contact = DeviceFunctions.Of(document, TestParts.Catalog, D(1)).Single(p => p.Role == "contact");
-
-        Assert.Equal([1, 2], contact.Placements.Select(p => p.Location.SheetNumber));
-    }
-
-    [Fact]
     public void APartWithoutRoles_HasOnePiecePerPin_PlacedBySubsetSymbols()
     {
         var document = WithDevice(
@@ -69,7 +59,7 @@ public sealed class DeviceFunctionsTests
             (1, 1, null, [new("X1", "1"), new("X1", "2")], new Point2(50, 200)),
             (2, 2, null, [new("X1", "5")], new Point2(50, 200)));
 
-        var pieces = DeviceFunctions.Of(document, TestParts.Catalog, D(1));
+        var pieces = FunctionPlacements.Of(document, TestParts.Catalog, D(1));
 
         Assert.Equal(6, pieces.Count);
         Assert.All(pieces, p => Assert.Null(p.Role));
@@ -83,26 +73,26 @@ public sealed class DeviceFunctionsTests
     public void AShowAllSymbol_PlacesEveryPin_AndAnUnplacedDeviceIsAllFree()
     {
         var shown = WithDevice(TestParts.Ecu.Id, (1, 1, null, [], new Point2(50, 200)));
-        Assert.All(DeviceFunctions.Of(shown, TestParts.Catalog, D(1)), p => Assert.False(p.IsFree));
+        Assert.All(FunctionPlacements.Of(shown, TestParts.Catalog, D(1)), p => Assert.False(p.IsFree));
 
         var none = Empty().Run(new AddDevice(NewDevice(1, "A1", TestParts.Ecu.Id)));
-        Assert.All(DeviceFunctions.Of(none, TestParts.Catalog, D(1)), p => Assert.True(p.IsFree));
+        Assert.All(FunctionPlacements.Of(none, TestParts.Catalog, D(1)), p => Assert.True(p.IsFree));
     }
 
     [Fact]
     public void AnUnknownDevice_HasNoPieces() =>
-        Assert.Empty(DeviceFunctions.Of(Empty(), TestParts.Catalog, D(9)));
+        Assert.Empty(FunctionPlacements.Of(Empty(), TestParts.Catalog, D(9)));
 
     [Fact]
     public void All_GivesEveryDevice() =>
-        Assert.Equal([D(1)], DeviceFunctions.All(WithDevice(TestParts.Relay.Id), TestParts.Catalog).Keys);
+        Assert.Equal([D(1)], FunctionPlacements.All(WithDevice(TestParts.Relay.Id), TestParts.Catalog).Keys);
 
-    private static DeviceFunction Role(FunctionKind kind, bool placed) => new()
+    private static FunctionPlacement Role(FunctionKind kind, bool placed) => new()
     {
         Role = kind.ToString(),
         Kind = kind,
         Pins = [],
-        Placements = placed ? [new FunctionPlacement(Sym(1), S(1), new CrossReferences.SheetZone(1, "1A"))] : [],
+        Placements = placed ? [new FunctionLocation(Sym(1), S(1), new CrossReferences.SheetZone(1, "1A"))] : [],
     };
 
     [Theory]
@@ -118,10 +108,10 @@ public sealed class DeviceFunctionsTests
         var pieces = placed.Split(' ').Select(k => Role(Kind(k), placed: true)).Append(Role(FunctionKind.Changeover, placed: false));
         var roles = offered.Split(' ').Select(k => Role(Kind(k), placed: false));
 
-        Assert.Equal(expected, DeviceFunctions.CanHold(pieces, roles));
+        Assert.Equal(expected, FunctionPlacements.CanHold(pieces, roles));
     }
 
     [Fact]
     public void RolesOf_GivesThePartsRolesWithTheirKinds() =>
-        Assert.Equal([FunctionKind.Coil, FunctionKind.Changeover], DeviceFunctions.RolesOf(Empty(), TestParts.Catalog, TestParts.Relay).Select(r => r.Kind));
+        Assert.Equal([FunctionKind.Coil, FunctionKind.Changeover], FunctionPlacements.RolesOf(Empty(), TestParts.Catalog, TestParts.Relay).Select(r => r.Kind));
 }

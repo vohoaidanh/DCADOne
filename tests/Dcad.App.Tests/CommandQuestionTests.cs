@@ -51,8 +51,8 @@ public sealed class CommandQuestionTests
         var document = ProjectDocument.Create("Test", DateTimeOffset.UtcNow);
         foreach (var command in new IDocumentCommand[]
         {
-            new AddDevice(new Device { Id = placed, Tag = "E1", PartId = TestParts.Lamp.Id, Description = "Front" }),
-            new AddDevice(new Device { Id = open, Tag = "E2", PartId = TestParts.Lamp.Id, Description = "Rear" }),
+            new AddDevice(new Device { Id = placed, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id), Description = "Front" }),
+            new AddDevice(new Device { Id = open, Tag = "E2", Parts = DeviceParts.Only(TestParts.Lamp.Id), Description = "Rear" }),
             new AddSheet(new Sheet { Id = sheet, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new PlaceSymbol(sheet, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = placed, Position = new Point2(50, 50) }),
         })

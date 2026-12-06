@@ -35,7 +35,7 @@ public sealed class OutputLinesTests
         var document = ProjectDocument.Create("Test", DateTimeOffset.UtcNow);
         return document with
         {
-            Devices = document.Devices.Add(K1, new Device { Id = K1, Tag = "K1", PartId = TestParts.Lamp.Id }),
+            Devices = document.Devices.Add(K1, new Device { Id = K1, Tag = "K1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
             Wires = document.Wires.Add(Wire14, new Wire { Id = Wire14, Number = "14", A = pin, B = pin, CsaMm2 = 1.5, Color = "RD" }),
         };
     }
@@ -45,7 +45,7 @@ public sealed class OutputLinesTests
         var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")));
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
         Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
-        Assert.True(store.Execute(new AddDevice(new Device { Id = K1, Tag = "K1", PartId = TestParts.Lamp.Id })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = K1, Tag = "K1", Parts = DeviceParts.Only(TestParts.Lamp.Id) })).Succeeded);
         shell.Session.Store = store;
         return shell;
     }
@@ -176,7 +176,7 @@ public sealed class OutputLinesTests
         var link = shell.CommandLine.Log.Lines[^1].Parts.Single(part => part.IsLink);
         var store = shell.Session.Store!;
         var other = DeviceId.New();
-        Assert.True(store.Execute(new AddDevice(new Device { Id = other, Tag = "K2", PartId = TestParts.Lamp.Id })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = other, Tag = "K2", Parts = DeviceParts.Only(TestParts.Lamp.Id) })).Succeeded);
         shell.Host.Selection.SelectEntities(new SelectionTarget { Devices = System.Collections.Immutable.ImmutableHashSet.Create(other) });
         Assert.True(store.Execute(new DeleteDevice(K1)).Succeeded);
 

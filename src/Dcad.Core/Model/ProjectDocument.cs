@@ -51,6 +51,12 @@ public sealed record ProjectDocument
     /// <summary>Embedded copies of the library symbols the local parts use (ADR 0018).</summary>
     public ValueDictionary<SymbolRef, LibrarySymbol> LocalSymbols { get; init; } = ValueDictionary<SymbolRef, LibrarySymbol>.Empty;
 
+    /// <summary>ADR 0023 §3: embedded copies of the function types the project's parts and devices use, so it opens with no library.</summary>
+    public ValueDictionary<FunctionTypeId, FunctionDefinition> LocalFunctionTypes { get; init; } = ValueDictionary<FunctionTypeId, FunctionDefinition>.Empty;
+
+    /// <summary>ADR 0023 §3: embedded copies of the product groups the project's parts are in, with the groups above them.</summary>
+    public ValueDictionary<ProductGroupId, ProductGroup> LocalProductGroups { get; init; } = ValueDictionary<ProductGroupId, ProductGroup>.Empty;
+
     /// <summary>
     /// Plugin-owned collections stored under <c>ext/</c> in the project folder (ADR 0013), keyed by the path
     /// below <c>ext/</c> (<c>pluginId/name.json</c>, see <see cref="Commands.Extensions.ExtensionKeys.IsValidFilePath"/>);

@@ -51,8 +51,8 @@ public sealed class CrossSheetWiringTests
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
         foreach (var command in new IDocumentCommand[]
         {
-            new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id }),
-            new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id }),
+            new AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
+            new AddDevice(new Device { Id = e2, Tag = "E2", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
             new AddSheet(new Sheet { Id = sheet1, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new AddSheet(new Sheet { Id = sheet2, Number = 2, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new PlaceSymbol(sheet1, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = e1, Position = new Point2(100, 150) }),
@@ -280,7 +280,7 @@ public sealed class CrossSheetWiringTests
     {
         var s = NewSetup();
         var gp = DeviceId.New();
-        Assert.True(s.Store.Execute(new AddDevice(new Device { Id = gp, Tag = "GP1", PartId = BuiltInParts.GroundPoint, DynamicPinCount = 1 })).Succeeded);
+        Assert.True(s.Store.Execute(new AddDevice(new Device { Id = gp, Tag = "GP1", Parts = DeviceParts.Only(BuiltInParts.GroundPoint), DynamicPinCount = 1 })).Succeeded);
 
         void PlaceAt(SheetEditorViewModel editor, Point2 at)
         {
@@ -325,8 +325,8 @@ public sealed class CrossSheetWiringTests
         var e2 = DeviceId.New();
         var sheet = SheetId.New();
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
-        store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", PartId = TestParts.Lamp.Id, Description = "Left" }));
-        store.Execute(new AddDevice(new Device { Id = e2, Tag = "E2", PartId = TestParts.Lamp.Id, Description = "Right" }));
+        store.Execute(new AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id), Description = "Left" }));
+        store.Execute(new AddDevice(new Device { Id = e2, Tag = "E2", Parts = DeviceParts.Only(TestParts.Lamp.Id), Description = "Right" }));
         store.Execute(new AddSheet(new Sheet { Id = sheet, Number = 3, PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
         store.Execute(new PlaceSymbol(sheet, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = e2 }));
 

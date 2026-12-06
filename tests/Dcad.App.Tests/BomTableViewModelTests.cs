@@ -22,10 +22,10 @@ public sealed class BomTableViewModelTests
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
         foreach (var tag in new[] { "E2", "E1" })
         {
-            Assert.True(store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = tag, PartId = TestParts.Lamp.Id })).Succeeded);
+            Assert.True(store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = tag, Parts = DeviceParts.Only(TestParts.Lamp.Id) })).Succeeded);
         }
 
-        Assert.True(store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = "K1", PartId = TestParts.Relay.Id })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = "K1", Parts = DeviceParts.Only(TestParts.Relay.Id) })).Succeeded);
         var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json")));
         shell.Session.Store = store;
         return (shell, store);
@@ -52,11 +52,11 @@ public sealed class BomTableViewModelTests
         var (shell, store) = Project();
         using var bom = new BomTableViewModel(shell.Host);
 
-        store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = "E3", PartId = TestParts.Lamp.Id }));
+        store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = "E3", Parts = DeviceParts.Only(TestParts.Lamp.Id) }));
         Assert.Equal(3, bom.Rows.Single(r => r.Tags.Contains("E1", StringComparison.Ordinal)).Quantity);
 
         bom.IsShown = false;
-        store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = "F1", PartId = TestParts.Fuse.Id }));
+        store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = "F1", Parts = DeviceParts.Only(TestParts.Fuse.Id) }));
         Assert.Equal(2, bom.Rows.Count); // hidden: not rebuilt
         bom.IsShown = true;
         Assert.Equal(3, bom.Rows.Count);

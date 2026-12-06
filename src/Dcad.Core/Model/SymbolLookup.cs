@@ -35,7 +35,7 @@ public sealed class SymbolLookup(ProjectDocument document, IPartCatalog catalog)
     public string? DrawnRole(Part part, SymbolInstance instance)
     {
         ArgumentNullException.ThrowIfNull(instance);
-        return instance.Role is { } role && Find(part, role) is not null ? role : null;
+        return instance.Function is { } role && Find(part, role) is not null ? role : null;
     }
 
     /// <summary><see cref="SymbolResolver.ShownPins(ProjectDocument, IPartCatalog, Part, Device, SymbolInstance)"/> through this lookup.</summary>

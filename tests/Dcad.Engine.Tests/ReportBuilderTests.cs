@@ -91,12 +91,12 @@ public sealed class ReportBuilderTests
         var qty = bom.ColumnIndex("qty");
         var tags = bom.ColumnIndex("tags");
 
-        Assert.Equal(document.Devices.Values.Count(d => !ReportBuilder.IsLeftOutOfBom(d.PartId)), bom.Rows.Sum(r => (int)r[qty]!));
+        Assert.Equal(document.Devices.Values.Count(d => !(DeviceParts.MainId(d) is { } id && ReportBuilder.IsLeftOutOfBom(id))), bom.Rows.Sum(r => (int)r[qty]!));
         Assert.DoesNotContain(bom.Rows, r => ((string)r[tags]!).Split(", ").Any(t => t.StartsWith("GP", StringComparison.Ordinal)));
         Assert.Equal(Enumerable.Range(1, bom.Rows.Count), bom.Rows.Select(r => (int)r[bom.ColumnIndex("item")]!));
 
         var id = DeviceId.New();
-        var generic = document with { Devices = document.Devices.SetItem(id, new Device { Id = id, Tag = "Z9", PartId = BuiltInParts.Generic2Pin }) };
+        var generic = document with { Devices = document.Devices.SetItem(id, new Device { Id = id, Tag = "Z9", Parts = DeviceParts.Only(BuiltInParts.Generic2Pin) }) };
         var row = ReportBuilder.Bom(generic, library).Rows.Single(r => (string)r[tags]! == "Z9");
         Assert.Equal(ReportBuilder.NoMaker, row[bom.ColumnIndex("maker")]);
     }

@@ -205,7 +205,7 @@ public sealed class HeadlampScenarioTests
 
     private static List<string> DevicesOf(ProjectDocument document) =>
         document.Devices.Values
-            .Select(d => $"{d.Tag}|{d.PartId}|{d.Description}|{(d.ParentId is { } p ? document.Devices[p].Tag : "")}|{d.DynamicPinCount}")
+            .Select(d => $"{d.Tag}|{DeviceParts.MainId(d)}|{d.Description}|{(d.ParentId is { } p ? document.Devices[p].Tag : "")}|{d.DynamicPinCount}")
             .Order(StringComparer.Ordinal)
             .ToList();
 

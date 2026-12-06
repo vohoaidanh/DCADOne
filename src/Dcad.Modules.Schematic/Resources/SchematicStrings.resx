@@ -152,11 +152,6 @@
   <data name="JoinChoiceKeys" xml:space="preserve"><value>JC</value></data>
   <data name="JoinPrompt" xml:space="preserve"><value>Join to device (tag):</value></data>
   <data name="ContextJoinToDevice" xml:space="preserve"><value>Join to device</value></data>
-  <data name="ToolOptionChannel" xml:space="preserve"><value>Channel</value></data>
-  <data name="ToolOptionFreeChannels" xml:space="preserve"><value>{0} · {1}: {2} free</value></data>
-  <data name="NoFreeChannel" xml:space="preserve"><value>{0} has no free channel of that kind left.</value></data>
-  <data name="PropertiesChannel" xml:space="preserve"><value>Channel {0}</value></data>
-  <data name="ChannelNone" xml:space="preserve"><value>(none)</value></data>
   <data name="DeviceFullyPlaced" xml:space="preserve"><value>{0} is fully placed.</value></data>
   <data name="IoKindDigitalIn" xml:space="preserve"><value>Digital input</value></data>
   <data name="IoKindAnalogInVoltage" xml:space="preserve"><value>Analog input (V)</value></data>
@@ -178,7 +173,6 @@
   <data name="IoKindOther" xml:space="preserve"><value>Other</value></data>
   <data name="JoinSelectSymbol" xml:space="preserve"><value>JOIN: select one symbol first.</value></data>
   <data name="JoinNoDevice" xml:space="preserve"><value>JOIN: there is no device {0}.</value></data>
-  <data name="PinsBound" xml:space="preserve"><value>PINS: a bound symbol shows the pins it is bound to; change its channels in Properties.</value></data>
   <data name="OpenPageFirst" xml:space="preserve"><value>{0}: open a page first.</value></data>
   <data name="DesignNoLocation" xml:space="preserve"><value>(No location)</value></data>
   <data name="SymbolsSearch" xml:space="preserve"><value>Search symbols...</value></data>
@@ -892,4 +886,5 @@
   <data name="DevicesAssignPart" xml:space="preserve"><value>Assign part…</value></data>
   <data name="DeviceNoPartPill" xml:space="preserve"><value>No part</value></data>
   <data name="AssignPartNothing" xml:space="preserve"><value>The selected devices already use {0} - nothing changed.</value></data>
+  <data name="UndoDuplicatePage" xml:space="preserve"><value>Duplicate page {0}</value></data>
 </root>

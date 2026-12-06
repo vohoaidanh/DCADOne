@@ -48,7 +48,7 @@ internal static class Fixture
     public static ProjectDocument Empty() => ProjectDocument.Create("Test", Now);
 
     public static Device NewDevice(int n, string tag, PartId part, int dynamicPins = 0) =>
-        new() { Id = D(n), Tag = tag, PartId = part, DynamicPinCount = dynamicPins };
+        new() { Id = D(n), Tag = tag, Parts = DeviceParts.Only(part), DynamicPinCount = dynamicPins };
 
     public static Wire NewWire(int n, string number, PinRef a, PinRef b) =>
         new() { Id = W(n), Number = number, A = a, B = b, CsaMm2 = 0.5, Color = "RD" };

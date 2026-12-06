@@ -191,7 +191,7 @@ public sealed class SceneBuilderTests
         var doc = Empty()
             .Run(new AddDevice(NewDevice(1, "K1", TestParts.Relay.Id)))
             .Run(new AddSheet(NewSheet(1, 1)))
-            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), SymbolId = "coil", Position = Point2.Origin }));
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Function = "coil", Position = Point2.Origin }));
 
         var scene = SceneBuilder.Build(doc.Sheets[S(1)], doc, TestParts.Catalog);
 

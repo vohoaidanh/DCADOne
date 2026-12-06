@@ -31,6 +31,20 @@ public sealed record UpdateDevice(Device Device) : DocumentCommand
             }
 
             device = DocumentEdits.SyncHarnessConnectors(device, part);
+            if (DeviceParts.MainId(old) != part.Id && device.Functions == old.Functions)
+            {
+                // ADR 0023 §3: a device given another part takes the part's functions; a symbol of a function the new part
+                // lacks shows the generated box until it is drawn again (Change part maps them instead).
+                device = device with { Functions = DeviceParts.FunctionsOf(part) };
+                var kept = device.Functions;
+                document = document with
+                {
+                    Sheets = document.Sheets.UpdateAll(sheet => sheet with
+                    {
+                        Symbols = sheet.Symbols.UpdateAll(s => s.DeviceId == device.Id && s.Function is { } f && !kept.ContainsKey(f) ? s with { Function = null } : s),
+                    }),
+                };
+            }
         }
 
         return CommandResult.Success(document with { Devices = document.Devices.SetItem(device.Id, device) });

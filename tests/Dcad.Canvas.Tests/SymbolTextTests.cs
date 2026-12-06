@@ -202,7 +202,7 @@ public sealed class SymbolTextTests
         {
             new AddDevice(NewDevice(1, "E1", part.Id)),
             new AddSheet(NewSheet(1, 1)),
-            new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), SymbolId = "s", Position = new Point2(50, 50) }),
+            new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Function = "s", Position = new Point2(50, 50) }),
         })
         {
             document = command.Apply(document, context).Document!;
@@ -266,9 +266,9 @@ public sealed class SymbolTextTests
     }
 
     [Fact]
-    public void ABoundIoSymbol_NamesItsChannel_BesideThePin()
+    public void AnIoFunction_NamesItsChannel_BesideThePin()
     {
-        // MD-14: an output point bound to pin 12 of an ECU whose channel is HS_03 reads "12 HS_03".
+        // MD-14, ADR 0023: the ECU's output function on pin 12, whose channel is HS_03, reads "12 HS_03".
         var output = new LibrarySymbol
         {
             Id = SymbolRef.Parse("test/io-out"),
@@ -279,15 +279,17 @@ public sealed class SymbolTextTests
             Id = PartId.Parse("test/ecu"),
             Group = ProductGroupId.Controller,
             ConnectionPoints = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "12", Io = new IoChannel { Kind = IoKind.HighSideOut, ChannelName = "HS_03" } }] }],
+            Functions = [new PartFunction { Id = "hs3", Type = FunctionTypeId.Parse("dcad/io-do-hs"), Symbol = output.Id, Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("Q", new("X1", "12"))]) }],
         };
-        var catalog = new InMemoryPartCatalog([ecu], [output]);
+        var highSide = new FunctionDefinition { Id = FunctionTypeId.Parse("dcad/io-do-hs"), Points = ["Q"], Io = IoKind.HighSideOut };
+        var catalog = new InMemoryPartCatalog([ecu], [output], functionTypes: [highSide]);
         var context = new CommandContext(catalog);
         var document = Empty();
         foreach (var command in new IDocumentCommand[]
         {
             new AddDevice(NewDevice(1, "A1", ecu.Id)),
             new AddSheet(NewSheet(1, 1)),
-            new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Library = output.Id, Binding = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("Q", new("X1", "12"))]), Position = new Point2(50, 50) }),
+            new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Function = "hs3", Position = new Point2(50, 50) }),
         })
         {
             document = command.Apply(document, context).Document!;
@@ -467,7 +469,7 @@ public sealed class SymbolTextTests
         {
             new AddDevice(NewDevice(1, "E1", part.Id)),
             new AddSheet(NewSheet(1, 1)),
-            new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), SymbolId = "s", Position = new Point2(50, 50), Mirrored = mirrored, Rotation = rotation }),
+            new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Function = "s", Position = new Point2(50, 50), Mirrored = mirrored, Rotation = rotation }),
         })
         {
             document = command.Apply(document, context).Document!;

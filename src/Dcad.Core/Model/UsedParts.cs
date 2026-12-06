@@ -75,7 +75,6 @@ public static class UsedParts
         var parts = document.LocalParts.Keys.Where(id => !used.Contains(id)).Order().ToList();
         var kept = document.LocalParts.Values.Where(p => !parts.Contains(p.Id));
         var mapped = new HashSet<SymbolRef>(kept.SelectMany(p => p.Functions.Select(m => m.Symbol)));
-        mapped.UnionWith(Placed(document));
         return (parts, [.. document.LocalSymbols.Keys.Where(id => !mapped.Contains(id)).Order()]);
     }
 
@@ -83,18 +82,14 @@ public static class UsedParts
     public static IReadOnlySet<SymbolRef> UsedSymbols(ProjectDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var used = new HashSet<SymbolRef>(document.LocalParts.Values.SelectMany(p => p.Functions.Select(m => m.Symbol)));
-        used.UnionWith(Placed(document));
-        return used;
+        return new HashSet<SymbolRef>(document.LocalParts.Values.SelectMany(p => p.Functions.Select(m => m.Symbol)));
     }
-
-    private static IEnumerable<SymbolRef> Placed(ProjectDocument document) =>
-        document.Sheets.Values.SelectMany(s => s.Symbols.Values).Select(i => i.Library).OfType<SymbolRef>();
 
     /// <summary>
     /// Copies every referenced part that is neither local nor built in from <paramref name="catalog"/> into
-    /// <see cref="ProjectDocument.LocalParts"/>, and every library symbol a local or built-in part in use draws with into
-    /// <see cref="ProjectDocument.LocalSymbols"/>. Existing local copies are never replaced (updates are explicit).
+    /// <see cref="ProjectDocument.LocalParts"/>, every library symbol a local or built-in part in use draws with into
+    /// <see cref="ProjectDocument.LocalSymbols"/>, and (ADR 0023 §3) the function types of the parts and devices and the
+    /// product groups of the parts, with the groups above them. Existing local copies are never replaced (updates are explicit).
     /// Returns <paramref name="document"/> itself when nothing was added.
     /// </summary>
     public static ProjectDocument Embed(ProjectDocument document, IPartCatalog catalog)
@@ -133,18 +128,30 @@ public static class UsedParts
             }
         }
 
-        // ADR 0021 §5: a bound instance's symbol is embedded like a mapped one.
-        foreach (var id in document.Sheets.Values.SelectMany(s => s.Symbols.Values).Select(s => s.Library).OfType<SymbolRef>().Distinct())
+        var types = document.LocalFunctionTypes;
+        var typeIds = new HashSet<FunctionTypeId>(local.Values.SelectMany(p => p.Functions.Select(f => f.Type)));
+        typeIds.UnionWith(document.Devices.Values.SelectMany(d => d.Functions.Values.Select(f => f.Type)));
+        foreach (var id in typeIds.Where(id => !types.ContainsKey(id)))
         {
-            if (!symbols.ContainsKey(id) && catalog.TryGetSymbol(id, out var symbol))
+            if (catalog.FunctionTypes.FirstOrDefault(t => t.Id == id) is { } type)
             {
-                symbols = symbols.Add(id, symbol);
+                types = types.Add(id, type);
+            }
+        }
+
+        var groups = document.LocalProductGroups;
+        foreach (var group in local.Values.Select(p => p.Group).Distinct().SelectMany(g => ProductGroups.Path(catalog, g)))
+        {
+            if (!groups.ContainsKey(group.Id))
+            {
+                groups = groups.Add(group.Id, group);
             }
         }
 
         return ReferenceEquals(local, document.LocalParts) && ReferenceEquals(symbols, document.LocalSymbols)
+               && ReferenceEquals(types, document.LocalFunctionTypes) && ReferenceEquals(groups, document.LocalProductGroups)
             ? document
-            : document with { LocalParts = local, LocalSymbols = symbols };
+            : document with { LocalParts = local, LocalSymbols = symbols, LocalFunctionTypes = types, LocalProductGroups = groups };
     }
 
     private static void AddIfSet(SortedSet<PartId> ids, PartId? id)

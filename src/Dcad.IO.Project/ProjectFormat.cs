@@ -12,6 +12,7 @@ using Dcad.Core.Model;
 using Dcad.Core.Validation;
 using Dcad.IO.Project.Dto;
 using Dcad.IO.Project.Json;
+using Dcad.IO.Project.Library;
 using Dcad.IO.Project.Mapping;
 
 namespace Dcad.IO.Project;
@@ -37,6 +38,8 @@ public static class ProjectFormat
             [ProjectLayout.WiresFile] = DcadJson.Serialize(WireMapper.ToDto(document)),
             [ProjectLayout.CablesFile] = DcadJson.Serialize(WireMapper.CablesToDto(document)),
             [ProjectLayout.NetworksFile] = DcadJson.Serialize(WireMapper.NetworksToDto(document)),
+            [ProjectLayout.ProjectFunctionsFile] = DcadJson.Serialize(FunctionTypesFile.ToDto(document.LocalFunctionTypes.Values)),
+            [ProjectLayout.ProductGroupsFile] = DcadJson.Serialize(ProductGroupsFile.ToDto(document.LocalProductGroups.Values)),
         };
 
         foreach (var sheet in document.Sheets.Values)
@@ -186,6 +189,18 @@ public static class ProjectFormat
                     break;
                 case ProjectFileKind.Networks:
                     document = document with { Networks = reader.Read<NetworksFileDto, ValueDictionary<NetworkId, BusNetwork>>(path, WireMapper.NetworksFromDto) };
+                    break;
+                case ProjectFileKind.FunctionTypes:
+                    document = document with
+                    {
+                        LocalFunctionTypes = Map.Index(reader.Read<FunctionTypesFileDto, IReadOnlyList<FunctionDefinition>>(path, FunctionTypesFile.FromDto), t => t.Id, "function type"),
+                    };
+                    break;
+                case ProjectFileKind.ProductGroups:
+                    document = document with
+                    {
+                        LocalProductGroups = Map.Index(reader.Read<ProductGroupsFileDto, IReadOnlyList<ProductGroup>>(path, ProductGroupsFile.FromDto), g => g.Id, "product group"),
+                    };
                     break;
                 case ProjectFileKind.Sheet:
                     sheets.Add((path, reader.Read<SheetFileDto, Sheet>(path, SheetMapper.FromDto)));

@@ -58,8 +58,8 @@ public static class SymbolResolver
     }
 
     /// <summary>
-    /// The drawing of a placed symbol (ADR 0021 §2): its role's drawing, or null when the instance is drawn by the
-    /// generator (no role, or a role that does not resolve). This is the only place that decides it.
+    /// The drawing of a placed symbol (ADR 0023 §3): its function's drawing, or null when the instance is drawn by the
+    /// generator (no function, or one that does not resolve). This is the only place that decides it.
     /// </summary>
     public static SymbolDef? ForInstance(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance instance) =>
         ForInstance(document, catalog, part, instance, (p, role) => Find(document, catalog, p, role));
@@ -68,14 +68,7 @@ public static class SymbolResolver
     internal static SymbolDef? ForInstance(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance instance, Func<Part, string, SymbolDef?> findRole)
     {
         ArgumentNullException.ThrowIfNull(instance);
-        return instance.Kind switch
-        {
-            SymbolInstanceKind.Bound => TryResolveLibrary(document, catalog, instance.Library!.Value, out var symbol)
-                ? Apply(symbol, new PartFunction { Id = string.Empty, Type = FunctionTypes.ForSymbol(symbol), Symbol = instance.Library.Value, Points = instance.Binding }, part)
-                : null,
-            SymbolInstanceKind.Role => findRole(part, instance.SymbolId!),
-            _ => Ground(document, catalog, part, instance),
-        };
+        return instance.Function is { } function ? findRole(part, function) : Ground(document, catalog, part, instance);
     }
 
     /// <summary>
@@ -101,13 +94,13 @@ public static class SymbolResolver
     }
 
     /// <summary>
-    /// The role an instance draws: its role when the part has it and it resolves, else null (a bound or generated
-    /// instance, or a role drawn by the generator because its map does not apply).
+    /// The function an instance draws: its function when the part has it and it resolves, else null (a generated instance,
+    /// or a function drawn by the generator because its points do not apply).
     /// </summary>
     public static string? DrawnRole(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance instance)
     {
         ArgumentNullException.ThrowIfNull(instance);
-        return instance.Role is { } role && Find(document, catalog, part, role) is not null ? role : null;
+        return instance.Function is { } role && Find(document, catalog, part, role) is not null ? role : null;
     }
 
     /// <summary>
@@ -146,12 +139,6 @@ public static class SymbolResolver
         {
             var pins = drawing.PinAnchors.Select(a => a.Pin).Distinct();
             return (instance.PinSubset.Count > 0 ? pins.Where(instance.PinSubset.Contains) : pins).ToList();
-        }
-
-        // A bound instance whose symbol is missing still shows the pins it is bound to.
-        if (instance.Kind == SymbolInstanceKind.Bound)
-        {
-            return instance.Binding.Values.Distinct().ToList();
         }
 
         return instance.PinSubset.Count > 0 ? instance.PinSubset : DevicePins.Of(device, part).ToList();

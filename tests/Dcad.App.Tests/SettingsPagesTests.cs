@@ -202,7 +202,7 @@ public sealed class SettingsPagesTests
         var file = NewSettingsFile();
         var shell = Shell(file, withProject: true);
         var store = shell.Session.Store!;
-        Assert.True(store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Dcad.Core.Model.Device { Id = Dcad.Core.DeviceId.New(), Tag = "K1", PartId = TestParts.Relay.Id, Location = "dash" })).Succeeded);
+        Assert.True(store.Execute(new Dcad.Core.Commands.Devices.AddDevice(new Dcad.Core.Model.Device { Id = Dcad.Core.DeviceId.New(), Tag = "K1", Parts = DeviceParts.Only(TestParts.Relay.Id), Location = "dash" })).Succeeded);
         var dialog = new Dcad.Modules.Schematic.Pages.LocationsViewModel(store, shell.Host);
 
         // A code edited in place: the device follows; a name: one step.

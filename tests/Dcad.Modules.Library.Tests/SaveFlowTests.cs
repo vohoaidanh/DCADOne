@@ -21,7 +21,7 @@ public sealed class SaveFlowTests
 {
     private static readonly PartId RelayId = PartId.Parse("acme/relay-4p");
 
-    private static Device Device(int n, string tag) => new() { Id = new DeviceId(Guid.Parse($"00000000-0000-7000-8000-{n:D12}")), Tag = tag, PartId = RelayId };
+    private static Device Device(int n, string tag) => new() { Id = new DeviceId(Guid.Parse($"00000000-0000-7000-8000-{n:D12}")), Tag = tag, Parts = DeviceParts.Only(RelayId) };
 
     /// <summary>K-06: the project holds acme/relay-4p (pins 30, 87a); K1 and K2 use it; one wire K1.87a - K2.30.</summary>
     private static (TestHost Host, PartEditorViewModel Editor, List<SavePreview> Asked) RelayInProject(bool answer = true)

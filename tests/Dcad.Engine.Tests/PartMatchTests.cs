@@ -88,7 +88,7 @@ public sealed class PartMatchTests
         var document = Apply(Apply(Empty(), new AddDevice(NewDevice(1, "K1", part))), new AddSheet(NewSheet(1, 1)));
         for (var i = 0; i < roles.Length; i++)
         {
-            document = Apply(document, new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(i + 1), DeviceId = D(1), SymbolId = roles[i], Position = new Point2(50 + (50 * i), 100) }));
+            document = Apply(document, new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(i + 1), DeviceId = D(1), Function = roles[i], Position = new Point2(50 + (50 * i), 100) }));
         }
 
         return document;
@@ -216,8 +216,8 @@ public sealed class PartMatchTests
     {
         var document = Placed(TestParts.Relay.Id, "coil", "contact");
 
-        Assert.Same(DeviceFunctions.All(document, Catalog), DeviceFunctions.All(document, Catalog));
-        Assert.NotSame(DeviceFunctions.All(document, Catalog), DeviceFunctions.All(document, TestParts.Catalog));
+        Assert.Same(FunctionPlacements.All(document, Catalog), FunctionPlacements.All(document, Catalog));
+        Assert.NotSame(FunctionPlacements.All(document, Catalog), FunctionPlacements.All(document, TestParts.Catalog));
     }
 
     [Fact]
@@ -236,8 +236,8 @@ public sealed class PartMatchTests
 
         Assert.Equal(Pin(3, "P", "87"), after.Wires[W(1)].A);
         Assert.Equal(D(3), after.Sheets[S(1)].Symbols[Sym(2)].DeviceId);
-        Assert.Equal("contact", after.Sheets[S(1)].Symbols[Sym(2)].SymbolId);
-        Assert.Equal("coil", after.Sheets[S(1)].Symbols[Sym(1)].SymbolId);
-        Assert.Equal(TwoNormallyOpen.Id, after.Devices[D(1)].PartId);
+        Assert.Equal("contact", after.Sheets[S(1)].Symbols[Sym(2)].Function);
+        Assert.Equal("coil", after.Sheets[S(1)].Symbols[Sym(1)].Function);
+        Assert.Equal(TwoNormallyOpen.Id, DeviceParts.MainId(after.Devices[D(1)]));
     }
 }

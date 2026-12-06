@@ -29,7 +29,7 @@ public sealed class RenumberWiresTests
         for (var i = 0; i < 14; i++)
         {
             var device = DeviceId.New();
-            Assert.True(store.Execute(new AddDevice(new Device { Id = device, Tag = $"E{i + 1}", PartId = TestParts.Lamp.Id })).Succeeded);
+            Assert.True(store.Execute(new AddDevice(new Device { Id = device, Tag = $"E{i + 1}", Parts = DeviceParts.Only(TestParts.Lamp.Id) })).Succeeded);
             wires[i] = WireId.New();
             var wire = new Wire
             {

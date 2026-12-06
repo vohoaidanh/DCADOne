@@ -64,7 +64,7 @@ public sealed record UpdateLocalPart(Part Part) : DocumentCommand
         }
 
         // K-06: every device of the part re-pinned by the map, as a part change to the same part does.
-        foreach (var device in result.Devices.Values.Where(d => d.PartId == Part.Id).OrderBy(d => d.Id).ToList())
+        foreach (var device in result.Devices.Values.Where(d => DeviceParts.Uses(d, Part.Id)).OrderBy(d => d.Id).ToList())
         {
             // A harness cavity or an I/O assignment on a pin that goes is data, as a wire is: never dropped silently.
             var lost = device.HarnessConnectors.Values.SelectMany(c => c.Cavities.Keys.Select(pin => new LocalPinRef(c.PortId, pin)))

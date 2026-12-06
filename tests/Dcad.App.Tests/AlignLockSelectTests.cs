@@ -32,8 +32,8 @@ public sealed class AlignLockSelectTests
         var (relay, relaySymbol, second) = (DeviceId.New(), SymbolInstanceId.New(), SymbolInstanceId.New());
         var at = new[] { new Point2(50, 100), new Point2(150, 120), new Point2(250, 80) };
         var commands = new List<IDocumentCommand> { new AddSheet(new Sheet { Id = Page, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }) };
-        commands.AddRange(devices.Select((d, i) => new AddDevice(new Device { Id = d, Tag = $"E{i + 1}", PartId = TestParts.Lamp.Id })));
-        commands.Add(new AddDevice(new Device { Id = relay, Tag = "K1", PartId = TestParts.Relay.Id }));
+        commands.AddRange(devices.Select((d, i) => new AddDevice(new Device { Id = d, Tag = $"E{i + 1}", Parts = DeviceParts.Only(TestParts.Lamp.Id) })));
+        commands.Add(new AddDevice(new Device { Id = relay, Tag = "K1", Parts = DeviceParts.Only(TestParts.Relay.Id) }));
         commands.AddRange(lamps.Select((s, i) => new PlaceSymbol(Page, new SymbolInstance { Id = s, DeviceId = devices[i], Position = at[i] })));
         commands.Add(new PlaceSymbol(Page, new SymbolInstance { Id = second, DeviceId = devices[0], Position = new Point2(50, 40) }));
         commands.Add(new PlaceSymbol(Page, new SymbolInstance { Id = relaySymbol, DeviceId = relay, Position = new Point2(150, 40) }));

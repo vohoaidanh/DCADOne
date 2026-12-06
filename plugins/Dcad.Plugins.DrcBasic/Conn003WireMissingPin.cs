@@ -36,6 +36,6 @@ public sealed class Conn003WireMissingPin : IDrcRule
 
     private static bool PinExists(ProjectDocument doc, IPartCatalog catalog, PinRef pin) =>
         doc.Devices.TryGetValue(pin.Device, out var device)
-        && PartResolver.TryResolve(doc, catalog, device.PartId, out var part)
+        && DeviceParts.TryMain(doc, catalog, device, out var part)
         && PartPins.Contains(part, pin.Local, device.DynamicPinCount);
 }

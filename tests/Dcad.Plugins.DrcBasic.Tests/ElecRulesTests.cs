@@ -242,7 +242,12 @@ public sealed class ElecRulesTests
 
     private static ProjectDocument OutputBoundTo(string pin, IoKind? configured = null)
     {
-        var device = NewDevice(1, "A1", TestParts.Ecu.Id);
+        // ADR 0023 (owner, 2026-12-06): the ECU's channel is a function of its part, drawn by the output point.
+        var ecu = TestParts.Ecu with
+        {
+            Functions = [new PartFunction { Id = "out", Type = Dcad.Core.FunctionTypeId.Parse("dcad/io-do-hs"), Symbol = OutputPoint.Id, Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("Q", new("X1", pin))]) }],
+        };
+        var device = NewDevice(1, "A1", ecu.Id) with { Functions = DeviceParts.FunctionsOf(ecu) };
         if (configured is { } kind)
         {
             device = device with
@@ -255,14 +260,14 @@ public sealed class ElecRulesTests
         {
             Id = Sym(1),
             DeviceId = D(1),
-            Library = OutputPoint.Id,
-            Binding = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("Q", new("X1", pin))]),
+            Function = "out",
         };
         return Empty() with
         {
             Devices = ValueDictionary.FromValues([device], d => d.Id),
             Sheets = ValueDictionary.FromValues([NewSheet(1, 1) with { Symbols = ValueDictionary.FromValues([symbol], s => s.Id) }], s => s.Id),
             LocalSymbols = ValueDictionary.FromValues([OutputPoint], s => s.Id),
+            LocalParts = ValueDictionary.FromValues([ecu], p => p.Id),
         };
     }
 

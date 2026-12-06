@@ -154,7 +154,7 @@ internal static class HeadlampSample
         }
 
         void Symbol(int sheet, int n, int device, string? symbol, double x, double y) =>
-            Run(new PlaceSymbol(S(sheet), new SymbolInstance { Id = Sym(n), DeviceId = D(device), SymbolId = symbol, Position = new(x, y) }));
+            Run(new PlaceSymbol(S(sheet), new SymbolInstance { Id = Sym(n), DeviceId = D(device), Function = symbol, Position = new(x, y) }));
 
         void Graphic(int sheet, int n, int wire, GraphicAnchor start, GraphicAnchor end) =>
             Run(new AddWireGraphic(S(sheet), new WireGraphic { Id = new WireGraphicId(G(4, n)), WireId = W(wire), Start = start, End = end }));
@@ -163,7 +163,7 @@ internal static class HeadlampSample
     }
 
     private static Device Device(int n, string tag, string part, string description, string? location = null) =>
-        new() { Id = D(n), Tag = tag, PartId = PartId.Parse(part), Description = description, Location = location };
+        new() { Id = D(n), Tag = tag, Parts = DeviceParts.Only(PartId.Parse(part)), Description = description, Location = location };
 
     private static Wire Wire(int n, string number, PinRef a, PinRef b, double csa, string color, PartId? type) =>
         new() { Id = W(n), Number = number, A = a, B = b, CsaMm2 = csa, Color = color, WireTypePartId = type };

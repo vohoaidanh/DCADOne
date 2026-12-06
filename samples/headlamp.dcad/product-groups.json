@@ -1,0 +1,150 @@
+{
+  "formatVersion": 1,
+  "groups": [
+    {
+      "id": "electrical",
+      "names": {
+        "en": "Electrical",
+        "vi": "Điện"
+      },
+      "kind": "device"
+    },
+    {
+      "id": "electrical/conductors",
+      "names": {
+        "en": "Wires & cables",
+        "vi": "Dây & cáp"
+      },
+      "kind": "wire",
+      "tagPrefix": "W"
+    },
+    {
+      "id": "electrical/conductors/wire",
+      "names": {
+        "en": "Single wire",
+        "vi": "Dây đơn"
+      }
+    },
+    {
+      "id": "electrical/distribution",
+      "names": {
+        "en": "Distribution",
+        "vi": "Phân phối"
+      },
+      "tagPrefix": "A",
+      "functions": [
+        "dcad/black-box"
+      ]
+    },
+    {
+      "id": "electrical/distribution/fuse-relay-box",
+      "names": {
+        "en": "Fuse and relay box",
+        "vi": "Hộp cầu chì rơ-le"
+      }
+    },
+    {
+      "id": "electrical/harness",
+      "names": {
+        "en": "Harness components",
+        "vi": "Vật tư bó dây"
+      },
+      "kind": "accessory"
+    },
+    {
+      "id": "electrical/harness/housing",
+      "names": {
+        "en": "Connector housing",
+        "vi": "Vỏ giắc"
+      },
+      "kind": "housing"
+    },
+    {
+      "id": "electrical/loads",
+      "names": {
+        "en": "Loads",
+        "vi": "Phụ tải"
+      },
+      "properties": [
+        "ratedCurrent"
+      ]
+    },
+    {
+      "id": "electrical/loads/lamp",
+      "names": {
+        "en": "Lamp",
+        "vi": "Đèn"
+      },
+      "tagPrefix": "E",
+      "properties": [
+        "power"
+      ],
+      "functions": [
+        "dcad/lamp"
+      ]
+    },
+    {
+      "id": "electrical/protection",
+      "names": {
+        "en": "Protection",
+        "vi": "Bảo vệ"
+      },
+      "tagPrefix": "F",
+      "properties": [
+        "rating"
+      ],
+      "functions": [
+        "dcad/fuse"
+      ]
+    },
+    {
+      "id": "electrical/relays",
+      "names": {
+        "en": "Relays & contactors",
+        "vi": "Rơ-le & contactor"
+      },
+      "tagPrefix": "K",
+      "properties": [
+        "coilVoltage",
+        "contactRating"
+      ],
+      "functions": [
+        "dcad/coil",
+        "dcad/contact-co"
+      ]
+    },
+    {
+      "id": "electrical/supply",
+      "names": {
+        "en": "Supply",
+        "vi": "Nguồn"
+      },
+      "tagPrefix": "G"
+    },
+    {
+      "id": "electrical/supply/battery",
+      "names": {
+        "en": "Battery",
+        "vi": "Ắc quy"
+      },
+      "properties": [
+        "voltage",
+        "capacity"
+      ],
+      "functions": [
+        "dcad/battery"
+      ]
+    },
+    {
+      "id": "electrical/switches",
+      "names": {
+        "en": "Switches & buttons",
+        "vi": "Công tắc & nút nhấn"
+      },
+      "tagPrefix": "S",
+      "functions": [
+        "dcad/switch-toggle"
+      ]
+    }
+  ]
+}

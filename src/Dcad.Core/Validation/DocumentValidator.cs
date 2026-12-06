@@ -55,6 +55,7 @@ public static class DocumentValidator
         private readonly List<ValidationError> _errors = [];
         private readonly Dictionary<DeviceId, Part?> _parts = [];
         private readonly SymbolLookup _symbols = new(doc, catalog);
+        private readonly HashSet<(DeviceId, string)> _placedFunctions = [];
         private readonly HashSet<SegmentId> _allSegments = [];
 
         public List<ValidationError> Run()
@@ -291,11 +292,34 @@ public static class DocumentValidator
                 CheckParent(device, subject);
                 Variant(device.VariantExpr, subject);
 
+                foreach (var listed in device.Parts)
+                {
+                    if (listed.Quantity < 1)
+                    {
+                        Add("DEVICE_PART_QUANTITY", $"Part '{listed.PartId}' is listed {listed.Quantity} times; at least once.", subject);
+                    }
+
+                    if (!PartResolver.TryResolve(doc, catalog, listed.PartId, out _))
+                    {
+                        Add("DEVICE_PART_MISSING", $"Part '{listed.PartId}' was not found.", subject);
+                    }
+                }
+
                 var part = PartOf(device.Id);
                 if (part is null)
                 {
-                    Add("DEVICE_PART_MISSING", $"Part '{device.PartId}' was not found.", subject);
                     continue;
+                }
+
+                // ADR 0023 §3 invariant 2: with a part, every function is one of the part's, with its type and pins.
+                foreach (var (id, function) in device.Functions)
+                {
+                    if (function.PartFunction is not { } template
+                        || part.Functions.FirstOrDefault(f => f.Id == template) is not { } partFunction
+                        || partFunction.Type != function.Type || !partFunction.Points.Equals(function.Points))
+                    {
+                        Add("DEVICE_FUNCTION_NOT_IN_PART", $"Function '{id}' is not a function of part '{part.Id}' as the part has it.", $"{subject}:function:{id}");
+                    }
                 }
 
                 foreach (var pin in device.PinNotes.Keys.Where(p => !DevicePins.Has(device, part, p)))
@@ -702,20 +726,21 @@ public static class DocumentValidator
                 return;
             }
 
-            if (symbol.Library is { } library)
-            {
-                CheckBound(symbol, library, part, device, subject);
-                return;
-            }
-
-            if (symbol.Binding.Count > 0)
-            {
-                Add("SYMBOL_INSTANCE_MIXED", "A pin binding needs a library symbol.", subject);
-            }
-
             SymbolDef? definition = null;
-            if (symbol.SymbolId is { } symbolId)
+            if (symbol.Function is { } symbolId)
             {
+                // ADR 0023 §3 invariant 3: a symbol draws a function of its device, and a function is drawn once.
+                if (!device.Functions.ContainsKey(symbolId) && part.Functions.Count > 0)
+                {
+                    Add("SYMBOL_FUNCTION_MISSING", $"Device '{device.Tag}' has no function '{symbolId}'.", subject);
+                    return;
+                }
+
+                if (!_placedFunctions.Add((device.Id, symbolId)))
+                {
+                    Add("SYMBOL_FUNCTION_TWICE", $"Function '{symbolId}' of '{device.Tag}' is drawn more than once.", subject);
+                }
+
                 definition = _symbols.Find(part, symbolId);
                 if (definition is null)
                 {
@@ -733,41 +758,6 @@ public static class DocumentValidator
                 {
                     Add("SYMBOL_PIN_MISSING", $"Pin '{pin}' is not available on this symbol.", subject);
                 }
-            }
-        }
-
-        /// <summary>ADR 0021 §3: a bound instance - its symbol, its binding against the symbol and the device's pins.</summary>
-        private void CheckBound(SymbolInstance symbol, SymbolRef library, Part part, Device device, string subject)
-        {
-            if (symbol.SymbolId is not null || symbol.PinSubset.Count > 0)
-            {
-                Add("SYMBOL_INSTANCE_MIXED", "A bound symbol has no role and no pin subset.", subject);
-            }
-
-            if (!SymbolResolver.TryResolveLibrary(doc, catalog, library, out var drawing))
-            {
-                Add("SYMBOL_INSTANCE_SYMBOL_MISSING", $"Library symbol '{library}' is unknown.", subject);
-                return;
-            }
-
-            foreach (var pin in drawing.Pins.Where(p => !p.Optional && !symbol.Binding.ContainsKey(p.Id)))
-            {
-                Add("SYMBOL_INSTANCE_MAP_INCOMPLETE", $"Symbol pin '{pin.Id}' is not bound.", subject);
-            }
-
-            foreach (var key in symbol.Binding.Keys.Where(k => drawing.Pins.All(p => p.Id != k)))
-            {
-                Add("SYMBOL_INSTANCE_MAP_INCOMPLETE", $"Symbol '{library}' has no pin '{key}'.", subject);
-            }
-
-            foreach (var pin in symbol.Binding.Values.Distinct().Where(p => !DevicePins.Has(device, part, p)))
-            {
-                Add("SYMBOL_INSTANCE_PIN_MISSING", $"The device has no pin '{pin}'.", subject);
-            }
-
-            foreach (var group in symbol.Binding.Values.GroupBy(p => p).Where(g => g.Count() > 1))
-            {
-                Add("SYMBOL_INSTANCE_PIN_TWICE", $"Pin '{group.Key}' is bound twice.", subject);
             }
         }
 

@@ -72,10 +72,8 @@ public static class CrossReferenceBuilder
         ProjectDocument document, IPartCatalog catalog, Dictionary<SymbolInstanceId, Loc> locations)
     {
         var result = new List<DeviceCrossReference>();
-        var functions = Devices.DeviceFunctions.All(document, catalog);
-        // A bound I/O symbol (ADR 0021) is known by its channel, like an EPLAN PLC connection point: it neither lists the
-        // device's other symbols nor is listed by them, so a controller drawn as forty points carries no forty-entry lists.
-        foreach (var group in locations.Values.Where(l => l.Instance.Kind != SymbolInstanceKind.Bound).GroupBy(l => l.Device))
+        var functions = Devices.FunctionPlacements.All(document, catalog);
+        foreach (var group in locations.Values.GroupBy(l => l.Device))
         {
             var instances = group.ToList();
 
@@ -132,7 +130,7 @@ public static class CrossReferenceBuilder
     /// </summary>
     private static bool TryRoleImage(
         ProjectDocument document,
-        IReadOnlyList<Devices.DeviceFunction> pieces,
+        IReadOnlyList<Devices.FunctionPlacement> pieces,
         out HashSet<SymbolInstanceId> coils,
         out HashSet<SymbolInstanceId> contacts,
         out ValueList<ContactImageLine> lines)
@@ -296,6 +294,6 @@ public static class CrossReferenceBuilder
 
         public DeviceId Device => Instance.DeviceId;
 
-        public string? SymbolId => Instance.SymbolId;
+        public string? SymbolId => Instance.Function;
     }
 }

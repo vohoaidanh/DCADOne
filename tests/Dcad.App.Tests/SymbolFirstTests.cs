@@ -184,7 +184,7 @@ public sealed class SymbolFirstTests
 
         var placed = Assert.Single(store.Current.Devices.Values);
         Assert.Equal("F1", placed.Tag);
-        Assert.Equal(PartId.Parse("generic/fuse-blade"), placed.PartId);
+        Assert.Equal(PartId.Parse("generic/fuse-blade"), DeviceParts.MainId(placed));
         Assert.Equal("Blade fuse", placed.Description);
         var symbol = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values);
         Assert.Equal(placed.Id, symbol.DeviceId);
@@ -202,7 +202,7 @@ public sealed class SymbolFirstTests
         Click(editor, 100, 50);
 
         Assert.Equal(["F1", "F2"], store.Current.Devices.Values.Select(d => d.Tag).Order());
-        Assert.All(store.Current.Devices.Values, d => Assert.Equal(PartId.Parse("generic/fuse-blade_20"), d.PartId));
+        Assert.All(store.Current.Devices.Values, d => Assert.Equal(PartId.Parse("generic/fuse-blade_20"), DeviceParts.MainId(d)));
         var part = store.Current.LocalParts[PartId.Parse("generic/fuse-blade_20")];
         Assert.Equal("20", part.Properties["rating"]);
         Assert.All(part.ConnectionPoints.Single().Pins, p => Assert.Equal(20, p.MaxCurrentA));
@@ -228,7 +228,7 @@ public sealed class SymbolFirstTests
         options.CommitValue();
         Assert.Null(options.ValueError);
         Click(editor, 50, 50);
-        Assert.Equal(PartId.Parse("generic/fuse-blade_15"), Assert.Single(store.Current.Devices.Values).PartId);
+        Assert.Equal(PartId.Parse("generic/fuse-blade_15"), DeviceParts.MainId(Assert.Single(store.Current.Devices.Values)));
 
         options = editor.PlacementOptions!.Symbol!;
         options.ValueText = "4k7";
@@ -236,7 +236,7 @@ public sealed class SymbolFirstTests
         Assert.Contains("'4k7'", options.ValueError, StringComparison.Ordinal);
         Click(editor, 100, 50);
         Assert.Equal(2, store.Current.Devices.Count);
-        Assert.All(store.Current.Devices.Values, d => Assert.Equal(PartId.Parse("generic/fuse-blade_15"), d.PartId));
+        Assert.All(store.Current.Devices.Values, d => Assert.Equal(PartId.Parse("generic/fuse-blade_15"), DeviceParts.MainId(d)));
     }
 
     [AvaloniaFact]
@@ -264,8 +264,8 @@ public sealed class SymbolFirstTests
         Click(editor, 50, 50);
 
         var device = Assert.Single(store.Current.Devices.Values);
-        Assert.Equal(PartId.Parse("local/dcad.iec.ground-chassis"), device.PartId);
-        Assert.Single(store.Current.LocalParts[device.PartId].ConnectionPoints.Single().Pins);
+        Assert.Equal(PartId.Parse("local/dcad.iec.ground-chassis"), DeviceParts.MainId(device));
+        Assert.Single(store.Current.LocalParts[DeviceParts.MainId(device)!.Value].ConnectionPoints.Single().Pins);
     }
 
     [AvaloniaFact]
@@ -280,7 +280,7 @@ public sealed class SymbolFirstTests
 
         var relay = Assert.Single(store.Current.Devices.Values);
         Assert.Equal("K1", relay.Tag);
-        Assert.Equal(PartId.Parse("generic/micro-relay-5pin"), relay.PartId);
+        Assert.Equal(PartId.Parse("generic/micro-relay-5pin"), DeviceParts.MainId(relay));
         var next = Assert.IsType<Dcad.Canvas.Tools.PlaceSymbolTool>(editor.ActiveTool);
         Assert.Equal(relay.Id, next.DeviceId);
         Assert.Equal("contact", next.Variant);
@@ -288,13 +288,13 @@ public sealed class SymbolFirstTests
         Click(editor, 100, 50);
 
         Assert.Single(store.Current.Devices);
-        Assert.Equal(["coil", "contact"], store.Current.Sheets[editor.SheetId].Symbols.Values.Select(s => s.SymbolId).Order());
+        Assert.Equal(["coil", "contact"], store.Current.Sheets[editor.SheetId].Symbols.Values.Select(s => s.Function).Order());
         var again = Assert.IsType<Dcad.Canvas.Tools.PlaceSymbolTool>(editor.ActiveTool);
         Assert.Equal(default, again.DeviceId);
         Assert.Equal("coil", again.Variant);
 
         Assert.True(store.Undo());
-        Assert.Equal(["coil"], store.Current.Sheets[editor.SheetId].Symbols.Values.Select(s => s.SymbolId));
+        Assert.Equal(["coil"], store.Current.Sheets[editor.SheetId].Symbols.Values.Select(s => s.Function));
         Assert.True(store.Undo());
         Assert.Empty(store.Current.Devices);
     }
@@ -375,7 +375,7 @@ public sealed class SymbolFirstTests
         Assert.False(options.HasValue);
         Click(editor, 50, 50);
 
-        Assert.Equal(PartId.Parse("generic/battery-12v-60ah"), Assert.Single(store.Current.Devices.Values).PartId);
+        Assert.Equal(PartId.Parse("generic/battery-12v-60ah"), DeviceParts.MainId(Assert.Single(store.Current.Devices.Values)));
     }
 
     [AvaloniaFact]
@@ -392,7 +392,7 @@ public sealed class SymbolFirstTests
         options.SelectedPart = options.PartChoices[0];
         Click(editor, 50, 50);
 
-        Assert.Equal(PartId.Parse("generic/battery_12"), Assert.Single(store.Current.Devices.Values).PartId);
+        Assert.Equal(PartId.Parse("generic/battery_12"), DeviceParts.MainId(Assert.Single(store.Current.Devices.Values)));
     }
 
     [AvaloniaFact]
@@ -464,10 +464,10 @@ public sealed class SymbolFirstTests
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
         var k1 = DeviceId.New();
-        Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = PartId.Parse("generic/relay-4co") })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", Parts = DeviceParts.Only(PartId.Parse("generic/relay-4co")) })).Succeeded);
         foreach (var (role, x) in new[] { ("coil", 50.0), ("contact-1", 100.0), ("contact-2", 150.0), ("contact-3", 200.0) })
         {
-            Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = k1, SymbolId = role, Position = new Point2(x, 100) })).Succeeded);
+            Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = k1, Function = role, Position = new Point2(x, 100) })).Succeeded);
         }
 
         var offered = store.Context.Parts.Parts.Where(p => p.Group == ProductGroupId.Relay);
@@ -486,10 +486,10 @@ public sealed class SymbolFirstTests
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
         var k1 = DeviceId.New();
-        Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = PartId.Parse("generic/micro-relay-5pin") })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", Parts = DeviceParts.Only(PartId.Parse("generic/micro-relay-5pin")) })).Succeeded);
         var contact = SymbolInstanceId.New();
-        Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = k1, SymbolId = "coil", Position = new Point2(50, 100) })).Succeeded);
-        Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = contact, DeviceId = k1, SymbolId = "contact", Position = new Point2(100, 100) })).Succeeded);
+        Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = k1, Function = "coil", Position = new Point2(50, 100) })).Succeeded);
+        Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = contact, DeviceId = k1, Function = "contact", Position = new Point2(100, 100) })).Succeeded);
         var offered = store.Context.Parts.Parts.Where(p => p.Group == ProductGroupId.Relay);
 
         var dialog = new Dcad.Modules.Schematic.Devices.ChangePartViewModel(store, k1, offered) { CompatibleOnly = false };
@@ -505,8 +505,8 @@ public sealed class SymbolFirstTests
         Assert.Null(dialog.Error);
         var moved = store.Current.Sheets[editor.SheetId].Symbols[contact];
         Assert.NotEqual(k1, moved.DeviceId);
-        Assert.Equal(PartId.Parse("generic/micro-relay-5pin"), store.Current.Devices[moved.DeviceId].PartId);
-        Assert.Equal(PartId.Parse("generic/relay-2no"), store.Current.Devices[k1].PartId);
+        Assert.Equal(PartId.Parse("generic/micro-relay-5pin"), DeviceParts.MainId(store.Current.Devices[moved.DeviceId]));
+        Assert.Equal(PartId.Parse("generic/relay-2no"), DeviceParts.MainId(store.Current.Devices[k1]));
     }
 
     [AvaloniaFact]
@@ -517,8 +517,8 @@ public sealed class SymbolFirstTests
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
         var k1 = DeviceId.New();
-        Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = PartId.Parse("generic/relay-4co") })).Succeeded);
-        Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = k1, SymbolId = "coil", Position = new Point2(50, 100) })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", Parts = DeviceParts.Only(PartId.Parse("generic/relay-4co")) })).Succeeded);
+        Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = k1, Function = "coil", Position = new Point2(50, 100) })).Succeeded);
         var design = new DesignTabViewModel(vm.Host) { Filter = DesignFilter.NotPlaced };
 
         var node = Assert.Single(design.Groups.SelectMany(g => g.Devices));
@@ -532,7 +532,7 @@ public sealed class SymbolFirstTests
         design.OpenFunctionCommand.Execute(free);
         Click(editor, 150, 100);
 
-        Assert.Contains(store.Current.Sheets[editor.SheetId].Symbols.Values, s => s.DeviceId == k1 && s.SymbolId == "contact-2");
+        Assert.Contains(store.Current.Sheets[editor.SheetId].Symbols.Values, s => s.DeviceId == k1 && s.Function == "contact-2");
         Assert.Equal(3, Assert.Single(design.Groups.SelectMany(g => g.Devices)).FreeCount);
     }
 
@@ -544,7 +544,7 @@ public sealed class SymbolFirstTests
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
         var a1 = DeviceId.New();
-        Assert.True(store.Execute(new AddDevice(new Device { Id = a1, Tag = "A1", PartId = PartId.Parse("generic/bcm-48") })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = a1, Tag = "A1", Parts = DeviceParts.Only(PartId.Parse("generic/bcm-48")) })).Succeeded);
         var design = new DesignTabViewModel(vm.Host);
 
         var node = Assert.Single(design.Groups.SelectMany(g => g.Devices));
@@ -553,7 +553,7 @@ public sealed class SymbolFirstTests
         Click(editor, 150, 100);
 
         var placed = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values, s => s.DeviceId == a1);
-        Assert.Equal("ls1", placed.Role);
+        Assert.Equal("ls1", placed.Function);
     }
 
     [AvaloniaFact]
@@ -564,8 +564,8 @@ public sealed class SymbolFirstTests
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
         var k1 = DeviceId.New();
-        Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = PartId.Parse("generic/relay-4co") })).Succeeded);
-        Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = k1, SymbolId = "coil", Position = new Point2(50, 100) })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", Parts = DeviceParts.Only(PartId.Parse("generic/relay-4co")) })).Succeeded);
+        Assert.True(store.Execute(new PlaceSymbol(editor.SheetId, new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = k1, Function = "coil", Position = new Point2(50, 100) })).Succeeded);
         editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/contact-no"));
         Click(editor, 150, 100);
         editor.Cancel();
@@ -577,7 +577,7 @@ public sealed class SymbolFirstTests
 
         var joined = store.Current.Sheets[editor.SheetId].Symbols[loose.Id];
         Assert.Equal(k1, joined.DeviceId);
-        Assert.Equal("contact-1", joined.SymbolId);
+        Assert.Equal("contact-1", joined.Function);
         Assert.False(store.Current.Devices.ContainsKey(provisional));
         Assert.True(store.Undo());
         Assert.True(store.Current.Devices.ContainsKey(provisional));
@@ -589,7 +589,7 @@ public sealed class SymbolFirstTests
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
         var a1 = DeviceId.New();
-        Assert.True(store.Execute(new AddDevice(new Device { Id = a1, Tag = "A1", PartId = PartId.Parse("generic/bcm-48") })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = a1, Tag = "A1", Parts = DeviceParts.Only(PartId.Parse("generic/bcm-48")) })).Succeeded);
         return (vm, editor, store, a1);
     }
 
@@ -605,7 +605,7 @@ public sealed class SymbolFirstTests
 
         Click(editor, 100, 100);
 
-        Assert.Equal("ls2", Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values, s => s.DeviceId == a1).Role);
+        Assert.Equal("ls2", Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values, s => s.DeviceId == a1).Function);
     }
 
     [AvaloniaFact]
@@ -623,7 +623,7 @@ public sealed class SymbolFirstTests
 
         var joined = store.Current.Sheets[editor.SheetId].Symbols[loose.Id];
         Assert.Equal(a1, joined.DeviceId);
-        Assert.Equal("ls1", joined.Role);
+        Assert.Equal("ls1", joined.Function);
         Assert.False(store.Current.Devices.ContainsKey(provisional));
     }
 
@@ -665,7 +665,7 @@ public sealed class SymbolFirstTests
         editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20");
         Click(editor, 50, 50);
         var symbol = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values);
-        var before = store.Current.Devices[symbol.DeviceId].PartId;
+        var before = DeviceParts.MainId(store.Current.Devices[symbol.DeviceId]);
         editor.State.ReplaceSelection([EntityRef.Of(symbol.Id)]);
 
         vm.CommandLine.Invoke("EDITTEXT"); // F2
@@ -680,9 +680,9 @@ public sealed class SymbolFirstTests
 
         box.Fields[2].Text = "15";
         Assert.True(box.Apply());
-        var after = store.Current.Devices[symbol.DeviceId].PartId;
+        var after = DeviceParts.MainId(store.Current.Devices[symbol.DeviceId]);
         Assert.NotEqual(before, after);
-        Assert.Contains("15", after.Value, StringComparison.Ordinal);
+        Assert.Contains("15", after!.Value.Value, StringComparison.Ordinal);
     }
 
     [AvaloniaFact]
@@ -719,7 +719,7 @@ public sealed class SymbolFirstTests
 
         var lamp = Assert.Single(store.Current.Devices.Values);
         Assert.Equal("E1", lamp.Tag);
-        Assert.Equal(PartId.Parse("generic/lamp"), lamp.PartId);
+        Assert.Equal(PartId.Parse("generic/lamp"), DeviceParts.MainId(lamp));
     }
 
     [AvaloniaFact]
@@ -732,7 +732,7 @@ public sealed class SymbolFirstTests
         editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20");
         Click(editor, 50, 50);
         var device = Assert.Single(store.Current.Devices.Values);
-        Assert.Equal(PartId.Parse("generic/fuse-blade_20"), device.PartId);
+        Assert.Equal(PartId.Parse("generic/fuse-blade_20"), DeviceParts.MainId(device));
 
         var targetPart = PartId.Parse("generic/fuse-ato-10a");
         var pinMap = Dcad.Core.Collections.ValueDictionary.Create([
@@ -741,10 +741,10 @@ public sealed class SymbolFirstTests
         ]);
 
         Assert.True(store.Execute(new ChangeDevicePart(device.Id, targetPart, pinMap)).Succeeded);
-        Assert.Equal(targetPart, store.Current.Devices[device.Id].PartId);
+        Assert.Equal(targetPart, DeviceParts.MainId(store.Current.Devices[device.Id]));
 
         Assert.True(store.Undo());
-        Assert.Equal(PartId.Parse("generic/fuse-blade_20"), store.Current.Devices[device.Id].PartId);
+        Assert.Equal(PartId.Parse("generic/fuse-blade_20"), DeviceParts.MainId(store.Current.Devices[device.Id]));
     }
 
     [AvaloniaFact]
@@ -766,16 +766,16 @@ public sealed class SymbolFirstTests
 
         field.Value = "25";
 
-        Assert.Equal(PartId.Parse("generic/fuse-blade_25"), store.Current.Devices[f1.Id].PartId);
-        Assert.Equal(PartId.Parse("generic/fuse-blade_15"), store.Current.Devices.Values.Single(d => d.Tag == "F2").PartId);
+        Assert.Equal(PartId.Parse("generic/fuse-blade_25"), DeviceParts.MainId(store.Current.Devices[f1.Id]));
+        Assert.Equal(PartId.Parse("generic/fuse-blade_15"), DeviceParts.MainId(store.Current.Devices.Values.Single(d => d.Tag == "F2")));
         Assert.Equal("25", store.Current.LocalParts[PartId.Parse("generic/fuse-blade_25")].Properties["rating"]);
 
         Assert.True(store.Undo());
-        Assert.Equal(PartId.Parse("generic/fuse-blade_15"), store.Current.Devices[f1.Id].PartId);
+        Assert.Equal(PartId.Parse("generic/fuse-blade_15"), DeviceParts.MainId(store.Current.Devices[f1.Id]));
 
         field = vm.Properties.Sections.Single().Fields.First(f => f.Label == Dcad.Modules.Schematic.SchematicStrings.DeviceColumnValue);
         field.Value = string.Empty;
-        Assert.Equal(PartId.Parse("generic/fuse-blade"), store.Current.Devices[f1.Id].PartId);
+        Assert.Equal(PartId.Parse("generic/fuse-blade"), DeviceParts.MainId(store.Current.Devices[f1.Id]));
     }
 
     [AvaloniaFact]

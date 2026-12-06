@@ -217,12 +217,13 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var roles = document.Devices.TryGetValue(deviceId, out var device) && DeviceParts.TryMain(document, parts, device, out var part)
             ? SymbolResolver.Roles(document, parts, part)
             : [];
-        var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Where(s => s.DeviceId == deviceId).Select(s => s.SymbolId).ToHashSet();
+        var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Where(s => s.DeviceId == deviceId).Select(s => s.Function).ToHashSet();
         var role = symbolId ?? roles.FirstOrDefault(r => !placed.Contains(r)) ?? (roles.Count > 0 ? roles[0] : null);
         if (symbolId is null && roles.Count > 0 && roles.All(placed.Contains) && device is not null)
         {
-            // MD-08: every piece is drawn; the main one goes in hand again (a deliberate repeat, DATA006 warns).
+            // ADR 0023 §3: a function is drawn once - a device whose functions are all drawn has nothing left to place.
             Message?.Invoke(this, new EditorMessage(SchematicStrings.Format(SchematicStrings.DeviceFullyPlaced, device.Tag), MessageSeverity.Info));
+            return;
         }
         var tool = new PlaceSymbolTool(deviceId, SymbolInstanceId.New, role)
         {
@@ -284,7 +285,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             Placing = (sheet, symbol) =>
             {
                 var tag = NextTag();
-                var device = new Device { Id = DeviceId.New(), Tag = tag, PartId = partId, DynamicPinCount = dynamicPins };
+                var device = new Device { Id = DeviceId.New(), Tag = tag, Parts = DeviceParts.Only(partId), DynamicPinCount = dynamicPins };
                 _deviceFromPart = device.Id;
                 return new Transaction(SchematicStrings.Format(SchematicStrings.UndoPlace, tag), [new AddDevice(device), new PlaceSymbol(sheet, symbol with { DeviceId = device.Id })]);
             },
@@ -331,7 +332,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         _store.Current.Devices.ContainsKey(deviceId)
             ? new PlaceSymbol(sheet, symbol)
             : new Transaction(SchematicStrings.Format(SchematicStrings.UndoPlace, tag),
-                [new AddDevice(new Device { Id = deviceId, Tag = tag, PartId = partId, DynamicPinCount = 1 }), new PlaceSymbol(sheet, symbol)]);
+                [new AddDevice(new Device { Id = deviceId, Tag = tag, Parts = DeviceParts.Only(partId), DynamicPinCount = 1 }), new PlaceSymbol(sheet, symbol)]);
 
     /// <summary>
     /// CR-30: the ground symbol just placed (<paramref name="placedId"/>, the last undo step) belongs to another ground

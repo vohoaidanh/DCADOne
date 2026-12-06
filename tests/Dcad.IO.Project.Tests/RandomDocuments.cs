@@ -48,6 +48,8 @@ internal sealed class RandomDocuments(int seed)
             Topologies = ValueDictionary.FromValues(topologies, t => t.Id),
             LocalParts = ValueDictionary.FromValues(Many(3, Part).Append(Part() with { Id = PartId.Parse("nul/con.x") }).DistinctBy(p => p.Id), p => p.Id),
             LocalSymbols = ValueDictionary.FromValues(Many(2, LibrarySymbolOf).Append(LibrarySymbolOf() with { Id = SymbolRef.Parse("nul/con.x") }).DistinctBy(s => s.Id), s => s.Id),
+            LocalFunctionTypes = ValueDictionary.FromValues(Many(2, () => new FunctionDefinition { Id = FunctionTypeId.Parse($"dcad/t{_r.Next(5)}"), Points = ["1", Key()], Group = Key() }).DistinctBy(t => t.Id), t => t.Id),
+            LocalProductGroups = ValueDictionary.FromValues(Many(2, () => new ProductGroup { Id = ProductGroupId.Parse($"electrical/g{_r.Next(5)}"), Kind = PartKind.Device, TagPrefix = Maybe(() => "K") }).DistinctBy(g => g.Id), g => g.Id),
             ExtFiles = ValueDictionary.Create(Many(2, () => new KeyValuePair<string, string>($"plugin-{_r.Next(3)}.x/{Key().ToLowerInvariant()}.json", Json())).DistinctBy(p => p.Key)),
         };
     }
@@ -129,7 +131,14 @@ internal sealed class RandomDocuments(int seed)
     {
         Id = new DeviceId(Id()),
         Tag = Text(),
-        PartId = PartRef(),
+        Parts = [.. Many(2, () => new DevicePart(PartRef(), _r.Next(1, 4))).DistinctBy(p => p.PartId)],
+        Functions = ValueDictionary.Create(Many(2, () => new KeyValuePair<string, DeviceFunction>(Key(), new DeviceFunction
+        {
+            Type = FunctionTypeId.Parse($"dcad/t{_r.Next(3)}"),
+            Points = ValueDictionary.Create(Many(2, () => new KeyValuePair<string, LocalPinRef>(Key(), Local())).DistinctBy(e => e.Key)),
+            PartFunction = Maybe(Key),
+        })).DistinctBy(e => e.Key)),
+        Values = ValueDictionary.Create(Many(2, () => new KeyValuePair<string, string>(Key(), Text())).DistinctBy(e => e.Key)),
         Description = Maybe(Text) ?? string.Empty,
         Location = Maybe(Key),
         ParentId = MaybeId(g => new DeviceId(g)),
@@ -224,10 +233,8 @@ internal sealed class RandomDocuments(int seed)
         {
             Id = new SymbolInstanceId(Id()),
             DeviceId = new DeviceId(Id()),
-            SymbolId = Maybe(Key),
+            Function = Maybe(Key),
             PinSubset = List(2, Local),
-            Library = Bool() ? SymbolRefOf() : null,
-            Binding = ValueDictionary.Create(Many(2, () => new KeyValuePair<string, LocalPinRef>(Key(), Local())).DistinctBy(e => e.Key)),
             Position = Point(),
             Rotation = Pick<Rotation>(),
             Mirrored = Bool(),

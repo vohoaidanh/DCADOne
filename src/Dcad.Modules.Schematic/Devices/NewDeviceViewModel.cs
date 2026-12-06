@@ -158,7 +158,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         {
             Id = DeviceId.New(),
             Tag = Tag.Trim(),
-            PartId = part.Id,
+            Parts = DeviceParts.Only(part.Id),
             Description = Description.Trim(),
             Location = SelectedLocation?.Code,
             DynamicPinCount = NeedsPinCount && PinCount is { } count ? (int)count : 0,

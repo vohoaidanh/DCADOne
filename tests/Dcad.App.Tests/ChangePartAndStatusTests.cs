@@ -52,8 +52,8 @@ public sealed class ChangePartAndStatusTests
     private static DocumentStore NewStore(bool wired, string wiredPin = "3")
     {
         var store = new DocumentStore(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), new CommandContext(new InMemoryPartCatalog([Old, SameNames, SameIds, Other])));
-        Assert.True(store.Execute(new AddDevice(new Device { Id = K1, Tag = "K1", PartId = Old.Id })).Succeeded);
-        Assert.True(store.Execute(new AddDevice(new Device { Id = K2, Tag = "K2", PartId = Other.Id })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = K1, Tag = "K1", Parts = DeviceParts.Only(Old.Id) })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = K2, Tag = "K2", Parts = DeviceParts.Only(Other.Id) })).Succeeded);
         if (wired)
         {
             var wire = new Wire { Id = WireId.New(), Number = "7", A = new PinRef(K1, "P", wiredPin), B = new PinRef(K2, "R", "9"), CsaMm2 = 0.5, Color = "RD" };
@@ -110,7 +110,7 @@ public sealed class ChangePartAndStatusTests
 
         Assert.True(applied);
         Assert.Empty(store.Current.Wires);
-        Assert.Equal(SameNames.Id, store.Current.Devices[K1].PartId);
+        Assert.Equal(SameNames.Id, DeviceParts.MainId(store.Current.Devices[K1]));
     }
 
     [Fact]
@@ -140,7 +140,7 @@ public sealed class ChangePartAndStatusTests
 
         Assert.False(applied);
         Assert.NotNull(dialog.Error);
-        Assert.Equal(Old.Id, store.Current.Devices[K1].PartId);
+        Assert.Equal(Old.Id, DeviceParts.MainId(store.Current.Devices[K1]));
     }
 
     [Fact]
@@ -159,7 +159,7 @@ public sealed class ChangePartAndStatusTests
         var old = TwoPorts("x/two", ("A", "1"), ("B", "1"));
         var target = TwoPorts("x/one", ("B", "1"));
         var store = new DocumentStore(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), new CommandContext(new InMemoryPartCatalog([old, target])));
-        Assert.True(store.Execute(new AddDevice(new Device { Id = K1, Tag = "K1", PartId = old.Id })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = K1, Tag = "K1", Parts = DeviceParts.Only(old.Id) })).Succeeded);
         var dialog = new ChangePartViewModel(store, K1, [target]);
 
         dialog.SelectedPart = target;
@@ -251,7 +251,7 @@ public sealed class ChangePartAndStatusTests
     {
         var part = TwoPorts("x/two", ("A", "1"), ("B", "1"));
         var store = new DocumentStore(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), new CommandContext(new InMemoryPartCatalog([part])));
-        Assert.True(store.Execute(new AddDevice(new Device { Id = K1, Tag = "K1", PartId = part.Id })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = K1, Tag = "K1", Parts = DeviceParts.Only(part.Id) })).Succeeded);
         PlaceOnANewSheet(store, K1);
 
         Assert.Contains("A.1, B.1", DeviceStatus.Of(store.Current, store.Context.Parts)[K1].Detail, StringComparison.Ordinal);
@@ -282,7 +282,7 @@ public sealed class ChangePartAndStatusTests
         Assert.True(store.Execute(new MoveSymbols(sheet, [symbol], new Point2(10, 0))).Succeeded);
         Assert.False(mayChange);
 
-        Assert.True(store.Execute(new UpdateDevice(store.Current.Devices[K1] with { PartId = SameIds.Id })).Succeeded);
+        Assert.True(store.Execute(new UpdateDevice(store.Current.Devices[K1] with { Parts = DeviceParts.Only(SameIds.Id) })).Succeeded);
         Assert.True(mayChange);
     }
 
@@ -314,7 +314,7 @@ public sealed class ChangePartAndStatusTests
     private static (DocumentStore Store, ProjectSessionViewModel Session, SelectionModel Selection, SheetId Sheet, SymbolInstanceId Symbol) SelectedSymbol()
     {
         var store = new DocumentStore(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), new CommandContext(new InMemoryPartCatalog([Coil, Contact], [.. CoilDrawn.Symbols, .. ContactDrawn.Symbols])));
-        Assert.True(store.Execute(new AddDevice(new Device { Id = K1, Tag = "K1", PartId = Coil.Id })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = K1, Tag = "K1", Parts = DeviceParts.Only(Coil.Id) })).Succeeded);
         var sheet = PlaceOnANewSheet(store, K1);
         var symbol = store.Current.Sheets[sheet].Symbols.Keys.Single();
         var settings = new AppSettingsStore(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json"));
@@ -335,7 +335,7 @@ public sealed class ChangePartAndStatusTests
         selection.Select(SelectionSet.Of(devices: [K1]), origin: null);
         var first = properties.Preview;
         Assert.NotNull(first);
-        Assert.True(store.Execute(new UpdateDevice(store.Current.Devices[K1] with { PartId = Contact.Id })).Succeeded);
+        Assert.True(store.Execute(new UpdateDevice(store.Current.Devices[K1] with { Parts = DeviceParts.Only(Contact.Id) })).Succeeded);
         Assert.NotSame(first, properties.Preview);
 
         // A symbol drawn as another role: its preview (and Channel rows) are built again.
@@ -353,7 +353,7 @@ public sealed class ChangePartAndStatusTests
         PropertyFieldViewModel Variant() => properties.Sections.SelectMany(s => s.Fields).Single(f => f.Label == Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbolVariant);
         Assert.Contains("coil", Variant().Options!);
 
-        Assert.True(store.Execute(new UpdateDevice(store.Current.Devices[K1] with { PartId = Contact.Id })).Succeeded);
+        Assert.True(store.Execute(new UpdateDevice(store.Current.Devices[K1] with { Parts = DeviceParts.Only(Contact.Id) })).Succeeded);
 
         Assert.Equal(["contact", "changeover", Dcad.Modules.Schematic.SchematicStrings.PropertiesVariantGenerated], Variant().Options);
     }

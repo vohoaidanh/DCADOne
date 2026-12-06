@@ -102,7 +102,7 @@ public sealed class SelectionSetTests
             {
                 Id = device,
                 Tag = "K1",
-                PartId = PartId.Parse("dcad/generic-device"),
+                Parts = DeviceParts.Only(PartId.Parse("dcad/generic-device")),
                 HarnessConnectors = ValueDictionary<string, HarnessConnector>.Empty.SetItem("X1", connector),
             }),
         };

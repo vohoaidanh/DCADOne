@@ -177,7 +177,7 @@ public sealed class NetBuilderTests
         var wires = ValueDictionary<WireId, Wire>.Empty;
         for (var i = 0; i < DeviceCount; i++)
         {
-            devices = devices.Add(D(i), new Device { Id = D(i), Tag = $"E{i}", PartId = TestParts.Lamp.Id });
+            devices = devices.Add(D(i), new Device { Id = D(i), Tag = $"E{i}", Parts = DeviceParts.Only(TestParts.Lamp.Id) });
         }
 
         for (var i = 0; i < DeviceCount - 1; i++)

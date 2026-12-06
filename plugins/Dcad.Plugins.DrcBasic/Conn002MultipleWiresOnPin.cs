@@ -29,7 +29,7 @@ public sealed class Conn002MultipleWiresOnPin : IDrcRule
 
         foreach (var (pin, count) in countByPin)
         {
-            if (count < 2 || !doc.Devices.TryGetValue(pin.Device, out var device) || ExemptParts.Contains(device.PartId))
+            if (count < 2 || !doc.Devices.TryGetValue(pin.Device, out var device) || DeviceParts.MainId(device) is { } partId && ExemptParts.Contains(partId))
             {
                 continue;
             }

@@ -52,7 +52,7 @@ public sealed record JoinSymbolToDevice(
 
         if (!DeviceParts.TryMain(document, context.Parts, target, out var targetPart))
         {
-            return CommandErrors.NotFound("Part", target.PartId);
+            return CommandErrors.NotFound("Part", DeviceParts.MainText(target));
         }
 
         SymbolInstance moved;
@@ -65,12 +65,12 @@ public sealed record JoinSymbolToDevice(
                 return CommandResult.Failure("JOIN_NO_FREE", $"{target.Tag} has no free '{role}'.", subject);
             }
 
-            moved = symbol with { DeviceId = Target, SymbolId = role, PinSubset = [], Library = null, Binding = ValueDictionary<string, LocalPinRef>.Empty };
+            moved = symbol with { DeviceId = Target, Function = role, PinSubset = [] };
         }
         else
         {
             // MD-03: a generated symbol (a connector's or an ECU's pins) joins as the target's pins the map names.
-            moved = symbol with { DeviceId = Target, SymbolId = null, PinSubset = ValueList.From(PinMap.Values.Distinct()), Library = null, Binding = ValueDictionary<string, LocalPinRef>.Empty };
+            moved = symbol with { DeviceId = Target, Function = null, PinSubset = ValueList.From(PinMap.Values.Distinct()) };
         }
 
         return SymbolMove.Apply(document, context.Parts, SheetId, symbol, Target, PinMap, moved, "JOIN");

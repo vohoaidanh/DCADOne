@@ -44,7 +44,7 @@ public sealed class NewDeviceViewModelTests
 
         var device = Assert.Single(store.Current.Devices.Values);
         Assert.Equal("E1", device.Tag);
-        Assert.Equal(TestParts.Lamp.Id, device.PartId);
+        Assert.Equal(TestParts.Lamp.Id, DeviceParts.MainId(device));
         Assert.Equal("Left headlamp", device.Description);
         var connector = Assert.Single(device.HarnessConnectors.Values);
         Assert.Equal("X1", connector.PortId);
@@ -85,7 +85,7 @@ public sealed class NewDeviceViewModelTests
     [Fact]
     public void SelectingAPart_SuggestsTheNextFreeTagForItsCategory()
     {
-        var dialog = NewDialog(NewStore(new Device { Id = DeviceId.New(), Tag = "K1", PartId = TestParts.Relay.Id }));
+        var dialog = NewDialog(NewStore(new Device { Id = DeviceId.New(), Tag = "K1", Parts = DeviceParts.Only(TestParts.Relay.Id) }));
 
         SelectPart(dialog, TestParts.Relay.Id);
 
@@ -133,7 +133,7 @@ public sealed class NewDeviceViewModelTests
     [Fact]
     public void Create_WithATagAlreadyInUse_ShowsAnError_AndAddsNothing()
     {
-        var store = NewStore(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id });
+        var store = NewStore(new Device { Id = DeviceId.New(), Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) });
         var dialog = NewDialog(store);
         SelectPart(dialog, TestParts.Lamp.Id);
         dialog.Tag = "E1";
@@ -149,7 +149,7 @@ public sealed class NewDeviceViewModelTests
     public void ATakenTagOrABadPinCount_IsShownWhileTyping_AndDisablesCreate()
     {
         // docs/ui SH-20: validation errors inline, OK disabled while invalid.
-        var store = NewStore(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id });
+        var store = NewStore(new Device { Id = DeviceId.New(), Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) });
         var dialog = NewDialog(store);
         dialog.UseTemporaryDeviceCommand.Execute(null);
 
@@ -173,7 +173,7 @@ public sealed class NewDeviceViewModelTests
     [Fact]
     public void Create_WithATagThatDiffersOnlyInCase_IsTreatedAsTaken()
     {
-        var store = NewStore(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id });
+        var store = NewStore(new Device { Id = DeviceId.New(), Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) });
         var dialog = NewDialog(store);
         SelectPart(dialog, TestParts.Lamp.Id);
         dialog.Tag = "e1";
@@ -209,7 +209,7 @@ public sealed class NewDeviceViewModelTests
         dialog.CreateCommand.Execute(null);
 
         var device = Assert.Single(store.Current.Devices.Values);
-        Assert.Equal(BuiltInParts.Generic2Pin, device.PartId);
+        Assert.Equal(BuiltInParts.Generic2Pin, DeviceParts.MainId(device));
         Assert.Equal(0, device.DynamicPinCount);
         Assert.Equal("P", Assert.Single(device.HarnessConnectors.Values).PortId);
     }
@@ -227,7 +227,7 @@ public sealed class NewDeviceViewModelTests
         dialog.CreateCommand.Execute(null);
 
         var device = Assert.Single(store.Current.Devices.Values);
-        Assert.Equal(BuiltInParts.GenericDevice, device.PartId);
+        Assert.Equal(BuiltInParts.GenericDevice, DeviceParts.MainId(device));
         Assert.Equal(6, device.DynamicPinCount);
     }
 

@@ -22,13 +22,13 @@ public enum FunctionKind
 }
 
 /// <summary>Where one piece of a device is drawn.</summary>
-public sealed record FunctionPlacement(SymbolInstanceId Symbol, SheetId Sheet, SheetZone Location);
+public sealed record FunctionLocation(SymbolInstanceId Symbol, SheetId Sheet, SheetZone Location);
 
 /// <summary>
 /// One piece of a device (MD-01): a role its part declares (a function piece: coil, contact), or one pin no role covers
 /// (a channel piece: an ECU output, a connector pin). Free when no placed symbol draws it.
 /// </summary>
-public sealed record DeviceFunction
+public sealed record FunctionPlacement
 {
     /// <summary>The role, for a function piece; null for a pin piece.</summary>
     public string? Role { get; init; }
@@ -48,7 +48,7 @@ public sealed record DeviceFunction
     public string Channel { get; init; } = string.Empty;
 
     /// <summary>Every placed symbol that draws the piece, by page and zone.</summary>
-    public ValueList<FunctionPlacement> Placements { get; init; } = [];
+    public ValueList<FunctionLocation> Placements { get; init; } = [];
 
     public bool IsFree => Placements.Count == 0;
 
@@ -62,14 +62,14 @@ public sealed record DeviceFunction
 /// is "placed" is exactly what is drawn (ADR 0021 §2). Worked out once per document snapshot and catalog and shared
 /// by every reader (the cross-reference builder, the device tree, Properties, placing, part change, join).
 /// </summary>
-public static class DeviceFunctions
+public static class FunctionPlacements
 {
     private static readonly ConditionalWeakTable<ProjectDocument, Entry> Cache = new();
 
-    public static IReadOnlyList<DeviceFunction> Of(ProjectDocument document, IPartCatalog catalog, DeviceId device) =>
+    public static IReadOnlyList<FunctionPlacement> Of(ProjectDocument document, IPartCatalog catalog, DeviceId device) =>
         All(document, catalog).GetValueOrDefault(device) ?? [];
 
-    public static IReadOnlyDictionary<DeviceId, IReadOnlyList<DeviceFunction>> All(ProjectDocument document, IPartCatalog catalog)
+    public static IReadOnlyDictionary<DeviceId, IReadOnlyList<FunctionPlacement>> All(ProjectDocument document, IPartCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
@@ -85,7 +85,7 @@ public static class DeviceFunctions
         return built;
     }
 
-    private static Dictionary<DeviceId, IReadOnlyList<DeviceFunction>> Build(ProjectDocument document, IPartCatalog catalog)
+    private static Dictionary<DeviceId, IReadOnlyList<FunctionPlacement>> Build(ProjectDocument document, IPartCatalog catalog)
     {
         var symbols = new SymbolLookup(document, catalog);
         var placedBy = new Dictionary<DeviceId, List<(SymbolInstance Instance, SheetId Sheet, SheetZone Zone)>>();
@@ -104,7 +104,7 @@ public static class DeviceFunctions
             }
         }
 
-        var result = new Dictionary<DeviceId, IReadOnlyList<DeviceFunction>>();
+        var result = new Dictionary<DeviceId, IReadOnlyList<FunctionPlacement>>();
         foreach (var device in document.Devices.Values)
         {
             if (!DeviceParts.TryMain(document, catalog, device, out var part))
@@ -122,10 +122,10 @@ public static class DeviceFunctions
     }
 
     /// <summary>The role pieces a part declares, with no placements: what a device of this part could hold.</summary>
-    public static IReadOnlyList<DeviceFunction> RolesOf(ProjectDocument document, IPartCatalog catalog, Part part)
+    public static IReadOnlyList<FunctionPlacement> RolesOf(ProjectDocument document, IPartCatalog catalog, Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        var device = new Device { Id = DeviceId.New(), Tag = string.Empty, PartId = part.Id };
+        var device = new Device { Id = DeviceId.New(), Tag = string.Empty, Parts = DeviceParts.Only(part.Id) };
         return Pieces(part, device, [], new SymbolLookup(document, catalog)).Where(p => p.Role is not null).ToList();
     }
 
@@ -133,7 +133,7 @@ public static class DeviceFunctions
     /// Whether a part with <paramref name="roles"/> can hold the role pieces of <paramref name="pieces"/> that are
     /// placed, kind by kind (MD-07): a changeover can stand in for a missing NO or NC (D-55), nothing else swaps.
     /// </summary>
-    public static bool CanHold(IEnumerable<DeviceFunction> pieces, IEnumerable<DeviceFunction> roles)
+    public static bool CanHold(IEnumerable<FunctionPlacement> pieces, IEnumerable<FunctionPlacement> roles)
     {
         ArgumentNullException.ThrowIfNull(pieces);
         ArgumentNullException.ThrowIfNull(roles);
@@ -152,24 +152,24 @@ public static class DeviceFunctions
         return missing <= spareChangeovers;
     }
 
-    private static List<DeviceFunction> Pieces(Part part, Device device, List<(SymbolInstance Instance, SheetId Sheet, SheetZone Zone)> placed, SymbolLookup symbols)
+    private static List<FunctionPlacement> Pieces(Part part, Device device, List<(SymbolInstance Instance, SheetId Sheet, SheetZone Zone)> placed, SymbolLookup symbols)
     {
         var links = DevicePins.Links(device, part).ToList();
-        var pieces = new List<DeviceFunction>();
+        var pieces = new List<FunctionPlacement>();
         var covered = new HashSet<LocalPinRef>();
         foreach (var map in part.Functions.DistinctBy(m => m.Id))
         {
             var drawing = symbols.Find(part, map.Id);
             var pins = drawing is not null ? drawing.PinAnchors.Select(a => a.Pin).Distinct().ToList() : map.Points.Values.Distinct().ToList();
             covered.UnionWith(pins);
-            pieces.Add(new DeviceFunction
+            pieces.Add(new FunctionPlacement
             {
                 Role = map.Id,
                 Kind = KindOf(pins, links),
                 Pins = ValueList.From(pins),
                 Placements = ValueList.From(placed
-                    .Where(p => drawing is not null && p.Instance.Role == map.Id)
-                    .Select(p => new FunctionPlacement(p.Instance.Id, p.Sheet, p.Zone))),
+                    .Where(p => drawing is not null && p.Instance.Function == map.Id)
+                    .Select(p => new FunctionLocation(p.Instance.Id, p.Sheet, p.Zone))),
             });
         }
 
@@ -181,13 +181,13 @@ public static class DeviceFunctions
         foreach (var pin in DevicePins.Of(device, part).Where(p => !covered.Contains(p)))
         {
             var channel = PartPins.FindPinDef(part, pin)?.Io;
-            pieces.Add(new DeviceFunction
+            pieces.Add(new FunctionPlacement
             {
                 Pin = pin,
                 Pins = [pin],
                 IoKind = channel?.Kind,
                 Channel = channel?.ChannelName ?? string.Empty,
-                Placements = ValueList.From(shown.Where(s => s.Pins.Contains(pin)).Select(s => new FunctionPlacement(s.Instance.Id, s.Sheet, s.Zone))),
+                Placements = ValueList.From(shown.Where(s => s.Pins.Contains(pin)).Select(s => new FunctionLocation(s.Instance.Id, s.Sheet, s.Zone))),
             });
         }
 
@@ -209,5 +209,5 @@ public static class DeviceFunctions
         public Built? Result;
     }
 
-    private sealed record Built(object Catalog, IReadOnlyDictionary<DeviceId, IReadOnlyList<DeviceFunction>> Pieces);
+    private sealed record Built(object Catalog, IReadOnlyDictionary<DeviceId, IReadOnlyList<FunctionPlacement>> Pieces);
 }

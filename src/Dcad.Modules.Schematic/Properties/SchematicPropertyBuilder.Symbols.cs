@@ -54,7 +54,6 @@ internal sealed partial class SchematicPropertyBuilder
         return new PropertySection(Title(SchematicStrings.PropertiesSymbol, ids.Count),
         [
             VariantField(Find, Read, PerSymbol),
-            .. ChannelFields(ids),
             .. GroundFields(Find, Read, PerSymbol),
             Field(Place("X"), d => Read(d, s => Mm(s.Position.X)), Movable((d, v) => Coordinate(d, v, x: true)), unit: "mm"),
             Field(Place("Y"), d => Read(d, s => Mm(s.Position.Y)), Movable((d, v) => Coordinate(d, v, x: false)), unit: "mm"),
@@ -67,24 +66,6 @@ internal sealed partial class SchematicPropertyBuilder
                 Movable((d, v) => PerSymbol(d, (sheet, s) => s.Mirrored != (v == PropertyField.True) ? new MirrorSymbols(sheet, [s.Id]) : null)),
                 Toggle),
         ]);
-    }
-
-    /// <summary>
-    /// MD-14: for one bound symbol, a Channel row per symbol pin - the device's pins its kind fits, free ones and the
-    /// current one, from <see cref="SymbolChannels"/>. A change runs BindSymbolPins: wire ends move by symbol pin, one undo step.
-    /// </summary>
-    private IEnumerable<PropertyField> ChannelFields(List<SymbolInstanceId> ids)
-    {
-        if (ids.Count != 1)
-        {
-            return [];
-        }
-
-        return SymbolChannels.Of(_store.Current, _store.Context.Parts, ids[0]).Select(row => Field(
-            row.Label,
-            d => [row.Read(d)],
-            (d, v) => row.Write(d, v) is { } command ? PropertyEdit.Of([command]) : PropertyEdit.None,
-            row.Choices));
     }
 
     /// <summary>SY-22: the roles every selected symbol can draw; a symbol with none has only the generated one.</summary>
@@ -103,11 +84,11 @@ internal sealed partial class SchematicPropertyBuilder
         var shared = find(document).Select(x => Roles(document, x.Symbol)).Aggregate((IEnumerable<string>?)null, (all, roles) => all is null ? roles : all.Intersect(roles))?.ToList() ?? [];
         return Field(
             SchematicStrings.PropertiesSymbolVariant,
-            d => read(d, s => Label(s.SymbolId)),
+            d => read(d, s => Label(s.Function)),
             (d, v) => perSymbol(d, (sheet, s) =>
             {
                 var role = v == SchematicStrings.PropertiesVariantGenerated ? null : v;
-                return s.SymbolId == role ? null : new SetSymbolVariant(sheet, s.Id, role);
+                return s.Function == role ? null : new SetSymbolVariant(sheet, s.Id, role);
             }),
             [.. shared, SchematicStrings.PropertiesVariantGenerated]);
     }

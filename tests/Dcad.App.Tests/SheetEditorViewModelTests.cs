@@ -33,8 +33,8 @@ public sealed class SheetEditorViewModelTests
         var document = ProjectDocument.Create("Test", DateTimeOffset.UtcNow);
         foreach (var command in new IDocumentCommand[]
         {
-            new AddDevice(new Device { Id = lamp1, Tag = "E1", PartId = TestParts.Lamp.Id }),
-            new AddDevice(new Device { Id = lamp2, Tag = "E2", PartId = TestParts.Lamp.Id }),
+            new AddDevice(new Device { Id = lamp1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
+            new AddDevice(new Device { Id = lamp2, Tag = "E2", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
             new AddSheet(new Sheet { Id = Sheet1, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
         })
         {
@@ -192,7 +192,7 @@ public sealed class SheetEditorViewModelTests
     {
         var s = NewSetup();
         var added = DeviceId.New();
-        Assert.True(s.Store.Execute(new AddDevice(new Device { Id = added, Tag = "E3", PartId = TestParts.Lamp.Id })).Succeeded);
+        Assert.True(s.Store.Execute(new AddDevice(new Device { Id = added, Tag = "E3", Parts = DeviceParts.Only(TestParts.Lamp.Id) })).Succeeded);
         var messages = new List<EditorMessage>();
         s.Editor.Message += (_, message) => messages.Add(message);
         s.Editor.UsePlaceDevice(added);
@@ -290,7 +290,7 @@ public sealed class SheetEditorViewModelTests
     {
         var s = NewSetup();
         var added = DeviceId.New();
-        Assert.True(s.Store.Execute(new AddDevice(new Device { Id = added, Tag = "E3", PartId = TestParts.Lamp.Id })).Succeeded);
+        Assert.True(s.Store.Execute(new AddDevice(new Device { Id = added, Tag = "E3", Parts = DeviceParts.Only(TestParts.Lamp.Id) })).Succeeded);
         var messages = new List<EditorMessage>();
         s.Editor.Message += (_, message) => messages.Add(message);
         s.Editor.UsePlaceDevice(added);
@@ -320,15 +320,15 @@ public sealed class SheetEditorViewModelTests
         var document = ProjectDocument.Create("Test", DateTimeOffset.UtcNow);
         var store = new DocumentStore(document, new CommandContext(new InMemoryPartCatalog([relay], drawings)));
         var k1 = DeviceId.New();
-        Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", PartId = relay.Id })).Succeeded);
+        Assert.True(store.Execute(new AddDevice(new Device { Id = k1, Tag = "K1", Parts = DeviceParts.Only(relay.Id) })).Succeeded);
         Assert.True(store.Execute(new AddSheet(new Sheet { Id = Sheet1, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
         var editor = new SheetEditorViewModel(store, Sheet1, new WireDefaults());
 
         Place(editor, k1, new Point2(50, 100));
         Place(editor, k1, new Point2(100, 100));
-        Place(editor, k1, new Point2(150, 100)); // both placed: the first again
+        Place(editor, k1, new Point2(150, 100)); // both placed: nothing left (ADR 0023 §3: a function is drawn once)
 
-        Assert.Equal(["coil", "contact", "coil"], store.Current.Sheets[Sheet1].Symbols.Values.OrderBy(s => s.Position.X).Select(s => s.SymbolId));
+        Assert.Equal(["coil", "contact"], store.Current.Sheets[Sheet1].Symbols.Values.OrderBy(s => s.Position.X).Select(s => s.Function));
     }
 
     [Fact]
@@ -589,7 +589,7 @@ public sealed class SheetEditorViewModelTests
         s.Editor.PointerDown(onWire);
 
         var document = s.Store.Current;
-        var splice = Assert.Single(document.Devices.Values, d => d.PartId == Dcad.Core.Library.BuiltInParts.Splice);
+        var splice = Assert.Single(document.Devices.Values, d => DeviceParts.MainId(d) == Dcad.Core.Library.BuiltInParts.Splice);
         Assert.Equal("SP1", splice.Tag);
         Assert.Equal(2, document.Wires.Count);
         Assert.Contains(document.Wires.Values, w => w.A == original.A && w.B == new PinRef(splice.Id, "P", "1") && w.Number == original.Number);
@@ -822,7 +822,7 @@ public sealed class SheetEditorViewModelTests
         s.Editor.AnswerSecondWire("S");
 
         var document = s.Store.Current;
-        var splice = Assert.Single(document.Devices.Values, d => d.PartId == Dcad.Core.Library.BuiltInParts.Splice);
+        var splice = Assert.Single(document.Devices.Values, d => DeviceParts.MainId(d) == Dcad.Core.Library.BuiltInParts.Splice);
         Assert.Equal(3, splice.DynamicPinCount);
         Assert.Equal(3, document.Wires.Count);
         Assert.Single(document.Wires.Values, w => w.A == pin || w.B == pin);

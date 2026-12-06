@@ -83,9 +83,9 @@ public sealed record FunctionDefinition
 }
 
 /// <summary>
-/// ADR 0023 §4: the one place that says what a function type is - the catalog's, then the few types Core itself needs
-/// (<see cref="BuiltIn"/>); every other type is library data. The project's own copies (<c>LocalFunctionTypes</c>) come first
-/// once the document has them (step P5), which is why the document is asked for already.
+/// ADR 0023 §4: the one place that says what a function type is - the project's copies
+/// (<see cref="ProjectDocument.LocalFunctionTypes"/>), the catalog's, then the few types Core itself needs (<see cref="BuiltIn"/>);
+/// every other type is library data.
 /// </summary>
 public static class FunctionTypes
 {
@@ -137,11 +137,12 @@ public static class FunctionTypes
         Dynamic(BlackBox, "box", "Black box", "Hộp đen", 1, shortAll: false),
     ];
 
+    /// <summary>A function type from the project's copies, else the catalog, else the built-in ones.</summary>
     public static bool TryFind(ProjectDocument document, IPartCatalog catalog, FunctionTypeId id, [NotNullWhen(true)] out FunctionDefinition? type)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
-        type = catalog.FunctionTypes.FirstOrDefault(t => t.Id == id) ?? BuiltIn.FirstOrDefault(t => t.Id == id);
+        type = document.LocalFunctionTypes.GetValueOrDefault(id) ?? catalog.FunctionTypes.FirstOrDefault(t => t.Id == id) ?? BuiltIn.FirstOrDefault(t => t.Id == id);
         return type is not null;
     }
 

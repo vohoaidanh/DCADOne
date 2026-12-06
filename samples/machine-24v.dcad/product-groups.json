@@ -1,0 +1,186 @@
+{
+  "formatVersion": 1,
+  "groups": [
+    {
+      "id": "electrical",
+      "names": {
+        "en": "Electrical",
+        "vi": "Điện"
+      },
+      "kind": "device"
+    },
+    {
+      "id": "electrical/control",
+      "names": {
+        "en": "Control units",
+        "vi": "Điều khiển"
+      },
+      "tagPrefix": "A",
+      "functions": [
+        "dcad/black-box"
+      ]
+    },
+    {
+      "id": "electrical/control/controller",
+      "names": {
+        "en": "Controller",
+        "vi": "Bộ điều khiển"
+      }
+    },
+    {
+      "id": "electrical/harness",
+      "names": {
+        "en": "Harness components",
+        "vi": "Vật tư bó dây"
+      },
+      "kind": "accessory"
+    },
+    {
+      "id": "electrical/harness/housing",
+      "names": {
+        "en": "Connector housing",
+        "vi": "Vỏ giắc"
+      },
+      "kind": "housing"
+    },
+    {
+      "id": "electrical/loads",
+      "names": {
+        "en": "Loads",
+        "vi": "Phụ tải"
+      },
+      "properties": [
+        "ratedCurrent"
+      ]
+    },
+    {
+      "id": "electrical/loads/lamp",
+      "names": {
+        "en": "Lamp",
+        "vi": "Đèn"
+      },
+      "tagPrefix": "E",
+      "properties": [
+        "power"
+      ],
+      "functions": [
+        "dcad/lamp"
+      ]
+    },
+    {
+      "id": "electrical/loads/motor",
+      "names": {
+        "en": "Motor",
+        "vi": "Động cơ"
+      },
+      "tagPrefix": "M",
+      "functions": [
+        "dcad/motor"
+      ]
+    },
+    {
+      "id": "electrical/loads/solenoid",
+      "names": {
+        "en": "Solenoid valve / actuator",
+        "vi": "Van điện từ / cơ cấu chấp hành"
+      },
+      "tagPrefix": "M",
+      "properties": [
+        "power"
+      ],
+      "functions": [
+        "dcad/solenoid"
+      ]
+    },
+    {
+      "id": "electrical/other",
+      "names": {
+        "en": "Other device",
+        "vi": "Thiết bị khác"
+      },
+      "tagPrefix": "A",
+      "properties": [
+        "voltage",
+        "resistance",
+        "capacitance"
+      ],
+      "functions": [
+        "dcad/black-box"
+      ]
+    },
+    {
+      "id": "electrical/protection",
+      "names": {
+        "en": "Protection",
+        "vi": "Bảo vệ"
+      },
+      "tagPrefix": "F",
+      "properties": [
+        "rating"
+      ],
+      "functions": [
+        "dcad/fuse"
+      ]
+    },
+    {
+      "id": "electrical/relays",
+      "names": {
+        "en": "Relays & contactors",
+        "vi": "Rơ-le & contactor"
+      },
+      "tagPrefix": "K",
+      "properties": [
+        "coilVoltage",
+        "contactRating"
+      ],
+      "functions": [
+        "dcad/coil",
+        "dcad/contact-co"
+      ]
+    },
+    {
+      "id": "electrical/sensing",
+      "names": {
+        "en": "Sensors",
+        "vi": "Cảm biến"
+      },
+      "tagPrefix": "B",
+      "functions": [
+        "dcad/sensor-3wire"
+      ]
+    },
+    {
+      "id": "electrical/supply",
+      "names": {
+        "en": "Supply",
+        "vi": "Nguồn"
+      },
+      "tagPrefix": "G"
+    },
+    {
+      "id": "electrical/supply/battery",
+      "names": {
+        "en": "Battery",
+        "vi": "Ắc quy"
+      },
+      "properties": [
+        "voltage",
+        "capacity"
+      ],
+      "functions": [
+        "dcad/battery"
+      ]
+    },
+    {
+      "id": "electrical/switches",
+      "names": {
+        "en": "Switches & buttons",
+        "vi": "Công tắc & nút nhấn"
+      },
+      "tagPrefix": "S",
+      "functions": [
+        "dcad/switch-toggle"
+      ]
+    }
+  ]
+}

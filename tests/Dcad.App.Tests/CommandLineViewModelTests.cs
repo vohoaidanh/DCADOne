@@ -66,7 +66,7 @@ public sealed class CommandLineViewModelTests
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString(), "settings.json");
         var context = new CommandContext(TestParts.Catalog);
         var document = ProjectDocument.Create("Test", DateTimeOffset.UtcNow);
-        document = new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id }).Apply(document, context).Document!;
+        document = new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }).Apply(document, context).Document!;
         document = new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }).Apply(document, context).Document!;
         var store = new DocumentStore(document, context);
         var shell = new MainWindowViewModel(new AppSettingsStore(path));
@@ -95,7 +95,7 @@ public sealed class CommandLineViewModelTests
         var picker = new FakeDevicePicker("e1");
         var context = new CommandContext(TestParts.Catalog);
         var document = ProjectDocument.Create("Test", DateTimeOffset.UtcNow);
-        document = new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", PartId = TestParts.Lamp.Id }).Apply(document, context).Document!;
+        document = new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }).Apply(document, context).Document!;
         document = new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }).Apply(document, context).Document!;
         var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")), dialogs: picker);
         shell.Session.Store = new DocumentStore(document, context);

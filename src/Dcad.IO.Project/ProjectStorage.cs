@@ -29,6 +29,7 @@ public sealed class ProjectStorage
     private static readonly string[] RootFiles =
     [
         ProjectLayout.ProjectFile, ProjectLayout.DevicesFile, ProjectLayout.WiresFile, ProjectLayout.CablesFile, ProjectLayout.NetworksFile,
+        ProjectLayout.ProjectFunctionsFile, ProjectLayout.ProductGroupsFile,
     ];
 
     private static readonly string[] ManagedFolders =

@@ -48,8 +48,8 @@ public static class PartMatch
             return new PartMatchResult(ValueDictionary<string, string>.Empty, [], ValueDictionary<LocalPinRef, LocalPinRef>.Empty);
         }
 
-        var oldPieces = DeviceFunctions.Of(document, catalog, deviceId);
-        var newRoles = DeviceFunctions.RolesOf(document, catalog, newPart).ToList();
+        var oldPieces = FunctionPlacements.Of(document, catalog, deviceId);
+        var newRoles = FunctionPlacements.RolesOf(document, catalog, newPart).ToList();
         var oldLinks = DevicePins.Links(device, oldPart).ToList();
         // The device keeps its dynamic pin count across a part change (ChangeDevicePart), so the new part's pins use it.
         var newLinks = DevicePins.Links(device, newPart).ToList();
@@ -125,12 +125,12 @@ public static class PartMatch
             return null;
         }
 
-        if (symbol.Kind == SymbolInstanceKind.Generated)
+        if (symbol.Function is null)
         {
             return ForGeneratedJoin(document, catalog, symbol, target);
         }
 
-        if (symbol.Role is not { } role
+        if (symbol.Function is not { } role
             || !document.Devices.TryGetValue(symbol.DeviceId, out var oldDevice) || !document.Devices.TryGetValue(target, out var targetDevice)
             || !DeviceParts.TryMain(document, catalog, oldDevice, out var oldPart)
             || !DeviceParts.TryMain(document, catalog, targetDevice, out var targetPart)
@@ -139,8 +139,8 @@ public static class PartMatch
             return null;
         }
 
-        var old = DeviceFunctions.Of(document, catalog, oldDevice.Id).FirstOrDefault(p => p.Role == role);
-        var free = DeviceFunctions.Of(document, catalog, target).Where(p => p.Role is not null && p.IsFree).ToList();
+        var old = FunctionPlacements.Of(document, catalog, oldDevice.Id).FirstOrDefault(p => p.Role == role);
+        var free = FunctionPlacements.Of(document, catalog, target).Where(p => p.Role is not null && p.IsFree).ToList();
         if (old is null)
         {
             return null;
@@ -173,7 +173,7 @@ public static class PartMatch
             return null;
         }
 
-        var free = DeviceFunctions.Of(document, catalog, target).Where(p => p.Role is null && p.IsFree).Select(p => p.Pins[0]).ToList();
+        var free = FunctionPlacements.Of(document, catalog, target).Where(p => p.Role is null && p.IsFree).Select(p => p.Pins[0]).ToList();
         var map = new List<KeyValuePair<LocalPinRef, LocalPinRef>>();
         foreach (var pin in SymbolResolver.ShownPins(document, catalog, oldPart, old, symbol))
         {
@@ -190,68 +190,11 @@ public static class PartMatch
         return map.Count == 0 ? null : (null, ValueDictionary.Create(map));
     }
 
-    /// <summary>MD-14: the device's free pins (on no role, drawn nowhere) whose channel supports <paramref name="kind"/>, in part order.</summary>
-    public static IReadOnlyList<DeviceFunction> FreeChannels(ProjectDocument document, IPartCatalog catalog, DeviceId deviceId, IoKind kind)
-    {
-        ArgumentNullException.ThrowIfNull(document);
-        if (!document.Devices.TryGetValue(deviceId, out var device) || !DeviceParts.TryMain(document, catalog, device, out var part))
-        {
-            return [];
-        }
-
-        return DeviceFunctions.Of(document, catalog, deviceId)
-            .Where(p => p.Role is null && p.IsFree && PartPins.FindPinDef(part, p.Pins[0])?.Io is { } io && io.Supports(kind))
-            .ToList();
-    }
-
-    /// <summary>
-    /// MD-14, D-62: binds each pin of <paramref name="symbol"/> to the device's next free channel of the pin's kind,
-    /// starting at <paramref name="from"/> (in part order, then from the start); a pin with no kind takes the next free pin
-    /// of any kind. Null when a required pin finds nothing; an optional pin that finds nothing stays unbound.
-    /// </summary>
-    public static ValueDictionary<string, LocalPinRef>? BindFree(ProjectDocument document, IPartCatalog catalog, DeviceId deviceId, LibrarySymbol symbol, LocalPinRef? from)
-    {
-        ArgumentNullException.ThrowIfNull(document);
-        ArgumentNullException.ThrowIfNull(symbol);
-        if (!document.Devices.TryGetValue(deviceId, out var device) || !DeviceParts.TryMain(document, catalog, device, out var part))
-        {
-            return null;
-        }
-
-        var free = DeviceFunctions.Of(document, catalog, deviceId).Where(p => p.Role is null && p.IsFree).Select(p => p.Pins[0]).ToList();
-        if (from is { } start && free.IndexOf(start) is > 0 and var at)
-        {
-            free = [.. free.Skip(at), .. free.Take(at)];
-        }
-
-        var taken = new HashSet<LocalPinRef>();
-        var binding = new List<KeyValuePair<string, LocalPinRef>>();
-        foreach (var pin in symbol.Pins)
-        {
-            var match = free.FirstOrDefault(p => !taken.Contains(p)
-                && (pin.IoKind is not { } kind || PartPins.FindPinDef(part, p)?.Io is { } io && io.Supports(kind)));
-            if (match == default)
-            {
-                if (!pin.Optional)
-                {
-                    return null;
-                }
-
-                continue;
-            }
-
-            taken.Add(match);
-            binding.Add(new(pin.Id, match));
-        }
-
-        return ValueDictionary.Create(binding);
-    }
-
     /// <summary>
     /// MD-10, MD-03: the role of <paramref name="candidates"/> an old role goes to - one rule for a part change and a
     /// join: the same kind drawn by the same symbol first, then the same kind, then a changeover for an NO or NC (D-55).
     /// </summary>
-    private static DeviceFunction? ChooseRole(DeviceFunction old, SymbolRef oldSymbol, IEnumerable<DeviceFunction> candidates, Func<DeviceFunction, SymbolRef> symbolOf)
+    private static FunctionPlacement? ChooseRole(FunctionPlacement old, SymbolRef oldSymbol, IEnumerable<FunctionPlacement> candidates, Func<FunctionPlacement, SymbolRef> symbolOf)
     {
         var open = candidates.ToList();
         return open.Where(n => n.Kind == old.Kind).OrderBy(n => symbolOf(n) == oldSymbol ? 0 : 1).FirstOrDefault()
@@ -260,10 +203,10 @@ public static class PartMatch
 
     /// <summary>How two paired roles' pins pair: through the symbol pins when both draw the same symbol, else by function.</summary>
     private static IEnumerable<(LocalPinRef, LocalPinRef)> PairRolePins(
-        DeviceFunction old,
+        FunctionPlacement old,
         PartFunction oldMap,
         List<InternalLink> oldLinks,
-        DeviceFunction @new,
+        FunctionPlacement @new,
         PartFunction newMap,
         List<InternalLink> newLinks) =>
         newMap.Symbol == oldMap.Symbol
@@ -271,7 +214,7 @@ public static class PartMatch
             : ByFunction(old, oldLinks, @new, newLinks);
 
     /// <summary>Pairs two roles' pins by what each pin does: a contact's common, NO and NC ends; otherwise by drawing order.</summary>
-    private static List<(LocalPinRef, LocalPinRef)> ByFunction(DeviceFunction old, List<InternalLink> oldLinks, DeviceFunction @new, List<InternalLink> newLinks)
+    private static List<(LocalPinRef, LocalPinRef)> ByFunction(FunctionPlacement old, List<InternalLink> oldLinks, FunctionPlacement @new, List<InternalLink> newLinks)
     {
         var a = Functions(old, oldLinks);
         var b = Functions(@new, newLinks);
@@ -285,7 +228,7 @@ public static class PartMatch
         return pairs;
     }
 
-    private static Dictionary<string, LocalPinRef> Functions(DeviceFunction piece, List<InternalLink> links)
+    private static Dictionary<string, LocalPinRef> Functions(FunctionPlacement piece, List<InternalLink> links)
     {
         var inside = links.Where(l => piece.Pins.Contains(l.A) && piece.Pins.Contains(l.B)).ToList();
         var no = inside.FirstOrDefault(l => l.Kind == InternalLinkKind.ContactNO);

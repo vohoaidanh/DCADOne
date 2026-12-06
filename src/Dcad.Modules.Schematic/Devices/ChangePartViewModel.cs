@@ -59,7 +59,7 @@ public sealed partial class ChangePartViewModel : ObservableObject
     private readonly Device _device;
     private readonly Part _oldPart;
     private readonly List<Part> _all;
-    private readonly IReadOnlyList<DeviceFunction> _pieces;
+    private readonly IReadOnlyList<FunctionPlacement> _pieces;
     private readonly Dictionary<PartId, bool> _compatible = [];
     private List<LocalPinRef> _newPins = [];
     private IReadOnlyList<WireId> _dropped = [];
@@ -102,7 +102,7 @@ public sealed partial class ChangePartViewModel : ObservableObject
         }
 
         _oldPart = oldPart;
-        _pieces = DeviceFunctions.Of(store.Current, store.Context.Parts, deviceId);
+        _pieces = FunctionPlacements.Of(store.Current, store.Context.Parts, deviceId);
         _all = offered.Where(p => !DeviceParts.Uses(_device, p.Id)).ToList();
         Filter();
     }

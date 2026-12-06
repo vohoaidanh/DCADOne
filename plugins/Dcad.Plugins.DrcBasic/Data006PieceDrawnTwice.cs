@@ -9,9 +9,8 @@ using Dcad.Sdk.Drc;
 namespace Dcad.Plugins.DrcBasic;
 
 /// <summary>
-/// DATA006 (Warning, MD-06): a piece of a device drawn by more than one symbol - a role placed twice, or a pin shown by
-/// two symbols. A deliberate repeat exists in practice, so it warns and never blocks. Drawing a piece the part lacks is
-/// impossible (the validator refuses it), so no rule is needed for that.
+/// DATA006 (Warning, MD-06): a pin of a device shown by two generated symbols (a stand-in's pin subsets, until P6). A function
+/// drawn twice is impossible (ADR 0023 §3: the validator refuses it), as is drawing a function the part lacks.
 /// </summary>
 public sealed class Data006PieceDrawnTwice : IDrcRule
 {
@@ -21,7 +20,7 @@ public sealed class Data006PieceDrawnTwice : IDrcRule
     {
         ArgumentNullException.ThrowIfNull(context);
         var document = context.Document;
-        foreach (var (deviceId, pieces) in DeviceFunctions.All(document, context.Catalog).OrderBy(e => document.Devices[e.Key].Tag, StringComparer.Ordinal))
+        foreach (var (deviceId, pieces) in FunctionPlacements.All(document, context.Catalog).OrderBy(e => document.Devices[e.Key].Tag, StringComparer.Ordinal))
         {
             var tag = document.Devices[deviceId].Tag;
             foreach (var piece in pieces.Where(p => p.Placements.Count > 1))

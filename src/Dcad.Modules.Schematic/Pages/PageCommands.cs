@@ -1051,12 +1051,6 @@ public static class PageCommands
                 return null;
             }
 
-            if (instance.Kind == SymbolInstanceKind.Bound)
-            {
-                host.Report(SchematicStrings.PinsBound, MessageSeverity.Warning);
-                return null;
-            }
-
             _ = host.ShowDialogAsync(new PinsShownDialog { DataContext = new PinsShownViewModel(host.Store!, page.SheetId, only) });
             return null;
         },

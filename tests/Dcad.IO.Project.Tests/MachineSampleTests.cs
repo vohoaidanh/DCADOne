@@ -22,7 +22,7 @@ public sealed class MachineSampleTests
         Assert.Empty(DocumentValidator.Validate(doc, InMemoryPartCatalog.Empty));
         Assert.Equal(4, doc.Sheets.Count);
         Assert.Equal(23, doc.Devices.Count);
-        Assert.Contains(doc.Sheets.Values.SelectMany(s => s.Symbols.Values), s => s.Role == "hs1"); // ECU channels are functions of the part (owner, 2026-12-06)
+        Assert.Contains(doc.Sheets.Values.SelectMany(s => s.Symbols.Values), s => s.Function == "hs1"); // ECU channels are functions of the part (owner, 2026-12-06)
     }
 
     [Fact]

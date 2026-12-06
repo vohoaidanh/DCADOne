@@ -23,7 +23,7 @@ public sealed record RemoveLocalPart(PartId Id) : DocumentCommand
             return CommandErrors.NotFound("Part", Id);
         }
 
-        var users = document.Devices.Values.Where(d => d.PartId == Id).Select(d => d.Tag).Order(StringComparer.Ordinal).ToList();
+        var users = document.Devices.Values.Where(d => DeviceParts.Uses(d, Id)).Select(d => d.Tag).Order(StringComparer.Ordinal).ToList();
         if (users.Count > 0)
         {
             var tags = string.Join(", ", users.Take(5)) + (users.Count > 5 ? ", …" : string.Empty);
