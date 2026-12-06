@@ -126,6 +126,9 @@ over today's model:
   until P7 draws a function by its type. Open for P5 (invariant 1): a pin two functions use - the H4 lamp's 31 shared by
   its two filaments; the part validator does not forbid it yet. Kept for P10: the class names `AttributeDef`,
   `PartAttributes`, `AttributeDefsFile` (renamed with the part editor's rewrite).
+  `PartKinds.SectionKind` / `Check`: `LibraryStore` reports a part whose group no library has (`PART_GROUP_UNKNOWN`) or
+  whose harness section does not fit its group's kind (`PART_KIND_GROUP`). The harness and display data stay flat fields of
+  `Part` (no `harness` / `display` object in the file): one section per kind is what the check holds.
 
 ### P5 — swap the device and symbol model
 - Core `Device`: `Parts` (`[{ PartId, Quantity }]`), `Functions`, `Values`; removed `PartId`, `DynamicPinCount`.

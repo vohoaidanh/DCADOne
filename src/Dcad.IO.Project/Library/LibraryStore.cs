@@ -151,8 +151,12 @@ public sealed class LibraryStore : IPartCatalog
 
         var productGroups = LoadVocabulary(libraries, issues, l => [Path.Combine(l.Root, ProjectLayout.ProductGroupsFile)],
             ProductGroupsFile.Read, g => g.Id, "PRODUCT_GROUPS_INVALID");
-        issues.AddRange(Dcad.Core.Library.ProductGroups.Validate(new InMemoryPartCatalog([], productGroups: productGroups))
-            .Select(e => new LibraryIssue(e.Code, e.Message, e.Subject)));
+        var groups = new InMemoryPartCatalog([], productGroups: productGroups);
+        issues.AddRange(Dcad.Core.Library.ProductGroups.Validate(groups).Select(e => new LibraryIssue(e.Code, e.Message, e.Subject)));
+        if (productGroups.Count > 0)
+        {
+            issues.AddRange(parts.Values.SelectMany(p => PartKinds.Check(p, groups)).Select(e => new LibraryIssue(e.Code, e.Message, e.Subject)));
+        }
         return new LibraryStore(parts, symbols, templates, titleBlocks, libraries, issues, holders, LoadAttributeDefs(libraries, issues), functionTypes, productGroups);
     }
 

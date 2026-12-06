@@ -67,4 +67,23 @@ public sealed class PartFunctionsTests
 
         Assert.Empty(FunctionTypes.CheckPart(splice, Find));
     }
+
+    [Fact]
+    public void APartsKind_IsItsHarnessSection_AndMustFitItsGroup()
+    {
+        var electrical = new ProductGroup { Id = ProductGroupId.Parse("electrical"), Kind = PartKind.Device };
+        var housing = new ProductGroup { Id = ProductGroupId.ConnectorHousing, Kind = PartKind.Housing };
+        var harness = new ProductGroup { Id = ProductGroupId.Parse("electrical/harness"), Kind = PartKind.Accessory };
+        var relays = new ProductGroup { Id = ProductGroupId.Relay };
+        var catalog = new InMemoryPartCatalog([], productGroups: [electrical, harness, housing, relays]);
+
+        Assert.Equal(PartKind.Housing, PartKinds.SectionKind(TestParts.Housing2));
+        Assert.Equal(PartKind.Device, PartKinds.SectionKind(TestParts.Relay));
+        Assert.Empty(PartKinds.Check(TestParts.Relay with { Group = ProductGroupId.Relay }, catalog));
+        Assert.Empty(PartKinds.Check(TestParts.Housing2 with { Group = ProductGroupId.ConnectorHousing }, catalog));
+        Assert.Empty(PartKinds.Check(TestParts.Relay with { Group = harness.Id }, catalog)); // an accessory has no section
+        Assert.Equal(["PART_KIND_GROUP"], PartKinds.Check(TestParts.Relay with { Group = ProductGroupId.ConnectorHousing }, catalog).Select(e => e.Code));
+        Assert.Equal(["PART_KIND_GROUP"], PartKinds.Check(TestParts.Housing2 with { Group = ProductGroupId.Relay }, catalog).Select(e => e.Code));
+        Assert.Equal(["PART_GROUP_UNKNOWN"], PartKinds.Check(TestParts.Relay with { Group = ProductGroupId.Parse("electrical/nothing") }, catalog).Select(e => e.Code));
+    }
 }
