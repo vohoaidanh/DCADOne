@@ -131,6 +131,15 @@ over today's model:
   `Part` (no `harness` / `display` object in the file): one section per kind is what the check holds.
 
 ### P5 — swap the device and symbol model
+Split (2026-12-06), each step green:
+- **P5 a — funnel the symbol instances.** Every reader of `SymbolInstance.SymbolId` / `Role` / `Kind` / `PinSubset` /
+  `Library` / `Binding` goes through Core (`SymbolResolver`, a `Placements` helper: what an instance draws, which pins it
+  shows); the architecture test closes it. No data change.
+- **P5 b — data the decisions need, still in the old model.** `dcad/lamp-dual` + symbol `dcad.iec/lamp-dual`, the H4 test part
+  as one function, `PART_FUNCTION_PIN_SHARED`; the test ECU parts list a function per channel the samples draw and a box per
+  group drawn together; the samples draw them as part functions (role instances), not bound ones - the scene snapshots must
+  not change.
+- **P5 c — the swap** (below), commands and invariants test-first, IO, samples rebuilt, golden files read.
 - Core `Device`: `Parts` (`[{ PartId, Quantity }]`), `Functions`, `Values`; removed `PartId`, `DynamicPinCount`.
   `SymbolInstance`: `Function`, `Symbol`; removed `SymbolId`, `PinSubset`, `Library`, `Binding`, `Kind`.
   `ProjectDocument.LocalFunctionTypes`, `LocalProductGroups`.

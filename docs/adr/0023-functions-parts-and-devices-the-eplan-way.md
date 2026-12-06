@@ -199,6 +199,19 @@ SymbolInstance  Id, DeviceId, Function (FunctionId), Symbol (SymbolRef, null = g
 4. A symbol's type equals its function's type.
 5. Parts listed on a device resolve (project copy or catalog); `Quantity ≥ 1`.
 
+**Owner's decisions on three cases** (2026-12-06, before P5; the agent showed how EPLAN and Capital handle each):
+- *A pin used by two functions* (an H4 bulb: high and low filaments share ground 31) - "B, ký hiệu 3 chân": invariant 1 has
+  no exception. Such a part has **one** function of a type with all those points (`dcad/lamp-dual`: 56a, 56b, 31), drawn by one
+  symbol; `PartValidator` reports a pin in two functions (`PART_FUNCTION_PIN_SHARED`).
+- *An ECU channel or a box of some pins the part does not list* - "B, khai báo trong phần tạo linh kiện riêng, với ECU ta nên
+  tạo cụ thể cho ECU nào": invariant 2 has no exception. An ECU part is made for one ECU model and lists a function per I/O
+  channel drawn on its own (its I/O type and symbol) and a box function per group of pins drawn together (supply,
+  connectors); drawing never makes a function the part lacks (a gap is a DRC repair case).
+- *A splice or ground point drawn in several places* - "Làm giống Capital": one device appears on several pages and is one node
+  electrically. Each place draws one **connection** of the device - a function of the connection type (`dcad/ground-point`,
+  `dcad/splice`) with its one point (`GP1` point 1 on page 2, point 2 on page 5), placed once like any function; the type's
+  "all" links short every connection function of the device (P7's net builder), as `DynamicPinCount` did.
+
 ### 4. One place per question
 
 | Question | Answered only by |
