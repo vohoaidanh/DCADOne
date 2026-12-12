@@ -233,8 +233,8 @@ A symbol file holds `id`, `description`, `graphics`, `pins` (`id`, `position`, `
 ```
 
 Symbols resolve in the same priority order as parts. A map must name every pin of its symbol that is not `optional`
-and no other, with pins the part has (ADR 0020); a symbol pin may give the I/O kind it takes when bound (`ioKind`,
-ADR 0021); a library part that breaks this, or names a symbol no library has, is skipped and reported.
+and no other, with pins the part has (ADR 0020); a symbol's I/O kind and its group in a list are those of the block it
+draws (`function`, ADR 0023 §8 - symbol files have no `category` and no pin `ioKind`); a library part that breaks this, or names a symbol no library has, is skipped and reported.
 
 ### 7.1 Quantities and attributes (CR-19)
 

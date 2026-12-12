@@ -13,8 +13,8 @@ namespace Dcad.Plugins.DrcBasic;
 /// <summary>
 /// ELEC006 (Warning, ADR 0021 §4, MD-14): an I/O symbol bound to a channel of another kind - an output symbol on a
 /// digital input. The channel's configured kind (<see cref="IoAssignment.ConfiguredKind"/>) counts first, then what the
-/// channel supports. A symbol pin without a kind, or a part pin without a channel, is never reported: a drawer may show
-/// a pin before configuring it.
+/// channel supports. The symbol's kind is its block's <c>io</c> (ADR 0023 §8). A symbol whose block is no I/O channel, or a
+/// part pin without a channel, is never reported: a drawer may show a pin before configuring it.
 /// </summary>
 public sealed class Elec006IoSymbolKindMismatch : IDrcRule
 {
@@ -32,15 +32,16 @@ public sealed class Elec006IoSymbolKindMismatch : IDrcRule
                 if (!document.Devices.TryGetValue(symbol.DeviceId, out var device)
                     || !DeviceParts.TryMain(document, context.Catalog, device, out var part)
                     || part.Functions.FirstOrDefault(f => f.Id == symbol.Function) is not { } function
-                    || !SymbolResolver.TryResolveLibrary(document, context.Catalog, function.Symbol, out var drawing))
+                    || !SymbolResolver.TryResolveLibrary(document, context.Catalog, function.Symbol, out var drawing)
+                    || !FunctionTypes.TryFind(document, context.Catalog, FunctionTypes.ForSymbol(drawing), out var block)
+                    || block.Io is not { } wanted)
                 {
                     continue;
                 }
 
-                foreach (var (symbolPin, pin) in function.Points.OrderBy(e => e.Key, StringComparer.Ordinal))
+                foreach (var (_, pin) in function.Points.OrderBy(e => e.Key, StringComparer.Ordinal))
                 {
-                    if (drawing.Pins.FirstOrDefault(p => p.Id == symbolPin)?.IoKind is not { } wanted
-                        || PartPins.FindPinDef(part, pin)?.Io is not { } channel)
+                    if (PartPins.FindPinDef(part, pin)?.Io is not { } channel)
                     {
                         continue;
                     }

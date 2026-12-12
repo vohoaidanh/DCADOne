@@ -7,7 +7,6 @@
     "vi": "Van điện từ"
   },
   "function": "dcad/solenoid",
-  "category": "electrical/loads/solenoid",
   "graphics": [
     {
       "kind": "line",

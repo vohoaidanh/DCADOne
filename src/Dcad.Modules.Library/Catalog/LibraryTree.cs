@@ -9,11 +9,11 @@ using Dcad.Sdk.Library;
 namespace Dcad.Modules.Library.Catalog;
 
 /// <summary>What one node of the tree shows: a source (or all of them) and, under it, one category.</summary>
-public sealed record LibraryScope(string? SourceId, ProductGroupId? Category)
+public sealed record LibraryScope(string? SourceId, string? Category)
 {
     public static LibraryScope All { get; } = new(null, null);
 
-    public string Key => string.Concat(SourceId, "|", Category?.Value);
+    public string Key => string.Concat(SourceId, "|", Category);
 
     /// <summary><c>All libraries</c> lists the copies that win; a source lists every copy it holds, hidden ones too.</summary>
     public bool Includes(LibraryEntry entry)
@@ -54,7 +54,7 @@ public static class LibraryTree
         var order = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
         return new TreeNodeData(scope, label, entries.Count, source,
         [
-            .. entries.Where(e => e.Category is not null).GroupBy(e => e.Category!.Value)
+            .. entries.Where(e => e.Category is not null).GroupBy(e => e.Category!)
                 .OrderBy(g => g.First().CategoryName, order)
                 .Select(g => new TreeNodeData(scope with { Category = g.Key }, g.First().CategoryName, g.Count(), source, [])),
         ]);

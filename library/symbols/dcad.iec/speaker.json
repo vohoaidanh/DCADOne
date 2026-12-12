@@ -7,7 +7,6 @@
     "vi": "Loa"
   },
   "function": "dcad/speaker",
-  "category": "electrical/loads/solenoid",
   "graphics": [
     {
       "kind": "line",

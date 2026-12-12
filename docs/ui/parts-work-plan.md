@@ -173,7 +173,10 @@ Three sub-slices, each test-first in Core and each leaving the suite green and t
 **P6 a — blocks** (library vocabulary). *a1 built 2026-12-12:* links by name, block `properties`, `PartFunction.Values`
 checked by `CheckPart`, `AttributeDef.Categories` gone (`PartAttributes.FieldsOf` = group + blocks), block fields in the
 bundled library, the missing I/O kinds' blocks (the existing ids `io-di`, `io-ai`, … are kept; new ones follow them:
-`io-ai-c`, `io-ai-r`, `io-fi`, `io-sensor-gnd`, `io-ground`, `io-canfd`, `io-lin`, `io-eth`). *a2:* the symbol fields.
+`io-ai-c`, `io-ai-r`, `io-fi`, `io-sensor-gnd`, `io-ground`, `io-canfd`, `io-lin`, `io-eth`). *a2 built 2026-12-12:* the
+symbol pin `IoKind` and `LibrarySymbol.Category` gone; symbol lists (Library Manager, Insert) group by the block's group
+(`FunctionTypes.GroupOf`, names in Sdk `CategoryNames.OfFunctionGroup`), a part made from a symbol starts in
+`ProductGroups.StartingWith`; ELEC006 reads the block's `io` (a multi-channel block such as `io-block-8-di` has none).
 - `FunctionDefinition`: `links` by point name (was by index), `properties` (the block's fields); `FunctionTypes.CheckPart`
   checks a part function's `values` against the block's fields (`PART_FUNCTION_VALUE_UNKNOWN`) and quantities.
 - `AttributeDef.Categories` removed; `properties.json` gets the block fields (coil voltage / resistance / power, rated

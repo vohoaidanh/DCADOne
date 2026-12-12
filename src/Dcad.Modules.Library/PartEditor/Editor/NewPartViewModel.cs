@@ -415,8 +415,9 @@ public sealed partial class NewPartViewModel : ObservableObject
     partial void OnSelectedSymbolChanged(FieldChoice? value)
     {
         UpdatePreview();
-        // PE-01: the category is pre-filled from the symbol's.
-        if (value is not null && SymbolRef.TryParse(value.Value, out var id) && _host.Library.Catalog.TryGetSymbol(id, out var symbol) && symbol.Category is { } category)
+        // PE-01, ADR 0023 §8: the category is pre-filled from the group the symbol's block starts.
+        if (value is not null && SymbolRef.TryParse(value.Value, out var id) && _host.Library.Catalog.TryGetSymbol(id, out var symbol)
+            && ProductGroups.StartingWith(_host.Library.Catalog, FunctionTypes.ForSymbol(symbol)) is { } category)
         {
             SelectedCategory = Categories.FirstOrDefault(c => c.Value == category.Value) ?? SelectedCategory;
         }

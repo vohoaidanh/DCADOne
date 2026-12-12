@@ -7,7 +7,6 @@
     "vi": "Máy khởi động"
   },
   "function": "dcad/starter-motor",
-  "category": "electrical/loads/motor",
   "graphics": [
     {
       "kind": "line",

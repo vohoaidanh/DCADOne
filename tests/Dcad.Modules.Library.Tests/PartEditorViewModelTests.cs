@@ -184,8 +184,8 @@ public sealed class PartEditorViewModelTests
     public void NewPart_FromASymbol_NeedsTheSymbol_AndTakesItsCategory()
     {
         var library = Samples.Service();
-        var symbol = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/fuse"), Category = ProductGroupId.Fuse, Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left)] };
-        library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [symbol]);
+        var symbol = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/fuse"), Function = FunctionTypeId.Parse("dcad/fuse"), Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left)] };
+        library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [symbol], functionTypes: Samples.Blocks, productGroups: [new ProductGroup { Id = ProductGroupId.Fuse, Functions = [FunctionTypeId.Parse("dcad/fuse")] }]);
         var dialog = new NewPartViewModel(new TestHost(library));
         dialog.Starts.Single(s => s.Start.Id == "symbol").IsSelected = true;
         dialog.Maker = "ACME";

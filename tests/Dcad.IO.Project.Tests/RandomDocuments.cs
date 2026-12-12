@@ -348,7 +348,7 @@ internal sealed class RandomDocuments(int seed)
         Id = SymbolRefOf(),
         Description = Maybe(Text) ?? string.Empty,
         Graphics = ValueList.From(Primitives().Select(g => Bool() ? g with { Pin = Key() } : g)),
-        Pins = List(2, () => new LibrarySymbolPin(Key(), Point(), Pick<Direction>(), Bool(), Bool() ? Pick<IoKind>() : null)),
+        Pins = List(2, () => new LibrarySymbolPin(Key(), Point(), Pick<Direction>(), Bool())),
         Anchors = Anchors(),
         Revision = _r.Next(1, 9),
         SourceLibrary = Maybe(Text),

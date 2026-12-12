@@ -52,8 +52,11 @@ public static class PartTemplates
     private static Part? Claims(IEnumerable<Part> parts, SymbolRef symbol) =>
         parts.Where(p => p.DefaultFor.Contains(symbol)).OrderBy(p => p.Id).FirstOrDefault();
 
-    /// <summary>The plain part of a symbol no template claims: one connector port with one pin per symbol pin (SF-03 step 2).</summary>
-    public static Part Plain(LibrarySymbol symbol)
+    /// <summary>
+    /// The plain part of a symbol no template claims: one connector port with one pin per symbol pin (SF-03 step 2), in the
+    /// group its block starts (<see cref="ProductGroups.StartingWith"/>), else generic.
+    /// </summary>
+    public static Part Plain(LibrarySymbol symbol, IPartCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(symbol);
         var part = new Part
@@ -62,7 +65,7 @@ public static class PartTemplates
             Manufacturer = "Local",
             Mpn = symbol.Id.Id,
             Description = symbol.DisplayName("en"),
-            Group = symbol.Category ?? ProductGroupId.Generic,
+            Group = ProductGroups.StartingWith(catalog, FunctionTypes.ForSymbol(symbol)) ?? ProductGroupId.Generic,
             ConnectionPoints = [new PortDef { Id = "P", Kind = PortKind.Connector, Pins = ValueList.From(symbol.Pins.Select(p => new PinDef { Id = p.Id })) }],
             Functions =
             [

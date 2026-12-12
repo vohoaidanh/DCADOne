@@ -7,7 +7,6 @@
     "vi": "Công tắc xoay"
   },
   "function": "dcad/switch-rotary",
-  "category": "electrical/switches",
   "graphics": [
     {
       "kind": "line",

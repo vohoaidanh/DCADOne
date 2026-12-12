@@ -19,12 +19,11 @@ public sealed record LibrarySymbol
     /// <summary>Display names by language code (<c>en</c>, <c>vi</c>); for listing and searching only (CORE-F1).</summary>
     public ValueDictionary<string, string> Names { get; init; } = ValueDictionary<string, string>.Empty;
 
-    /// <summary>ADR 0023: the function type the symbol draws (<c>dcad/coil</c>); its pins are the type's points in order. Null
-    /// until every symbol names one (step P2).</summary>
+    /// <summary>
+    /// ADR 0023 §8: the function block the symbol draws (<c>dcad/coil</c>); its pins are the block's points, by name. The
+    /// block also says the symbol's group in a list and its I/O kind (<see cref="FunctionTypes.GroupOf"/>); null = a black box.
+    /// </summary>
     public FunctionTypeId? Function { get; init; }
-
-    /// <summary>What kind of thing the symbol draws, for filtering a list; null = not stated (listed as generic).</summary>
-    public ProductGroupId? Category { get; init; }
 
     /// <summary>Words a user may type that the name does not hold.</summary>
     public ValueList<string> Keywords { get; init; } = [];
@@ -37,12 +36,6 @@ public sealed record LibrarySymbol
     public ValueList<LibrarySymbolPin> Pins { get; init; } = [];
 
     public ValueList<SymbolAnchor> Anchors { get; init; } = [];
-
-    /// <summary>
-    /// MD-14: the I/O kind this symbol stands for - its first required pin's kind - or null when it is not an I/O
-    /// symbol. The one rule for "is an I/O symbol" (placing, joining, the device tree); derived, never stored.
-    /// </summary>
-    public IoKind? IoKind => Pins.FirstOrDefault(p => !p.Optional)?.IoKind;
 
     /// <summary>Incremented on every saved change (update detection, ADR 0012).</summary>
     public int Revision { get; init; } = 1;

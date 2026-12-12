@@ -7,7 +7,6 @@
     "vi": "Nút CAN"
   },
   "function": "dcad/can-node",
-  "category": "electrical/control/controller",
   "palette": false,
   "graphics": [
     {

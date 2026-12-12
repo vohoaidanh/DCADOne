@@ -7,7 +7,6 @@
     "vi": "Biến trở"
   },
   "function": "dcad/potentiometer",
-  "category": "electrical/other",
   "graphics": [
     {
       "kind": "line",

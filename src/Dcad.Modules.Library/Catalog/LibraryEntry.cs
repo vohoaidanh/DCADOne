@@ -51,9 +51,13 @@ public sealed record LibraryEntry
 
     public string Description { get; init; } = string.Empty;
 
-    public ProductGroupId? Category { get; init; }
+    /// <summary>
+    /// What a list groups the entry under: a part's product group (its id), a symbol's block group (ADR 0023 §8,
+    /// <see cref="FunctionTypes.GroupOf"/>).
+    /// </summary>
+    public string? Category { get; init; }
 
-    /// <summary>The name of <see cref="Category"/> in the UI language, from the catalog's groups; empty without one.</summary>
+    /// <summary>The name of <see cref="Category"/> in the UI language; empty without one.</summary>
     public string CategoryName { get; init; } = string.Empty;
 
     public int Pins { get; init; }

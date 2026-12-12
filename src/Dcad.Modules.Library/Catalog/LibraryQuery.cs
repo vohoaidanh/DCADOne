@@ -58,7 +58,7 @@ public sealed class LibraryQuery
             switch (lower[..colon])
             {
                 case "cat":
-                    return (e, _) => e.Category is { } c && (c.Value.Contains(value, StringComparison.OrdinalIgnoreCase)
+                    return (e, _) => e.Category is { } c && (c.Contains(value, StringComparison.OrdinalIgnoreCase)
                         || e.CategoryName.Contains(value, StringComparison.OrdinalIgnoreCase));
                 case "maker":
                     return (e, _) => e.Maker.Contains(value, StringComparison.OrdinalIgnoreCase);

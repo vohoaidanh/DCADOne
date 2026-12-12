@@ -20,7 +20,6 @@ public sealed class PartTemplatesTests
         Id = FuseSymbol,
         Description = "Fuse, blade",
         Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Fuse")]),
-        Category = ProductGroupId.Fuse,
         Pins = [new("1", new Point2(0, 0), Direction.Left), new("2", new Point2(15, 0), Direction.Right)],
     };
 
@@ -201,11 +200,12 @@ public sealed class PartTemplatesTests
         {
             Id = SymbolRef.Parse("acme.sym/valve"),
             Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Valve")]),
-            Category = ProductGroupId.Actuator,
+            Function = FunctionTypeId.Parse("acme/valve"),
             Pins = [new("1", new Point2(0, 0), Direction.Left), new("2", new Point2(5, 0), Direction.Right), new("3", new Point2(5, 5), Direction.Down)],
         };
 
-        var plain = PartTemplates.Plain(symbol);
+        var catalog = new InMemoryPartCatalog([], productGroups: [new ProductGroup { Id = ProductGroupId.Actuator, Functions = [FunctionTypeId.Parse("acme/valve")] }]);
+        var plain = PartTemplates.Plain(symbol, catalog);
 
         Assert.Equal(PartId.Parse("local/acme.sym.valve"), plain.Id);
         Assert.Equal("Local", plain.Manufacturer);
@@ -235,13 +235,13 @@ public sealed class PartTemplatesTests
 
         Assert.True(PartTemplates.IsGeneric(FuseTemplate));
         Assert.True(PartTemplates.IsGeneric(PartTemplates.Derive(FuseTemplate, "20")));
-        Assert.True(PartTemplates.IsGeneric(PartTemplates.Plain(symbol)));
+        Assert.True(PartTemplates.IsGeneric(PartTemplates.Plain(symbol, InMemoryPartCatalog.Empty)));
         Assert.False(PartTemplates.IsGeneric(FuseTemplate with { Template = null }));
     }
 
     [Fact]
-    public void Plain_WithoutACategory_IsGeneric() =>
-        Assert.Equal(ProductGroupId.Generic, PartTemplates.Plain(Fuse with { Category = null, Names = ValueDictionary<string, string>.Empty }).Group);
+    public void Plain_OfABlockNoGroupStartsWith_IsGeneric() =>
+        Assert.Equal(ProductGroupId.Generic, PartTemplates.Plain(Fuse with { Names = ValueDictionary<string, string>.Empty }, InMemoryPartCatalog.Empty).Group);
 
     [Fact]
     public void DefaultFor_MayBeARealPart_WhichStaysNotGeneric_AndADerivedPartClaimsNothing()

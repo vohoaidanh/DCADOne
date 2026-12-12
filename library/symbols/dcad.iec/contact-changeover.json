@@ -7,7 +7,6 @@
     "vi": "Tiếp điểm chuyển mạch"
   },
   "function": "dcad/contact-co",
-  "category": "electrical/relays",
   "graphics": [
     {
       "kind": "line",

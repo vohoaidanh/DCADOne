@@ -49,8 +49,10 @@ public sealed class LibraryIndex
 
     public string SourceName(string id) => Source(id)?.Name ?? id;
 
-    /// <summary>The name of a product group, from the groups of the catalog the index was built from.</summary>
-    public string CategoryName(ProductGroupId group) => CategoryNames.Of(_catalog, group);
+    /// <summary>The name of a list group (<see cref="LibraryEntry.Category"/>): an entry's of that group, else a product group's.</summary>
+    public string CategoryName(string category) =>
+        Parts.Concat(Symbols).FirstOrDefault(e => e.Category == category)?.CategoryName
+        ?? (ProductGroupId.TryParse(category, out var group) ? CategoryNames.Of(_catalog, group) : category);
 
     public static LibraryIndex Build(ILibraryService library, ProjectDocument? project)
     {
@@ -147,7 +149,7 @@ public sealed class LibraryIndex
             Title = string.IsNullOrWhiteSpace(part.Mpn) ? part.Id.Value : part.Mpn,
             Maker = part.Manufacturer,
             Description = part.Description,
-            Category = part.Group,
+            Category = part.Group.Value,
             CategoryName = CategoryNames.Of(catalog, part.Group),
             Pins = PartPins.Fixed(part).Count(),
             Value = value,
@@ -168,8 +170,8 @@ public sealed class LibraryIndex
         SourceId = source,
         Title = symbol.DisplayName(language),
         Description = symbol.Description,
-        Category = symbol.Category,
-        CategoryName = symbol.Category is { } group ? CategoryNames.Of(catalog, group) : string.Empty,
+        Category = FunctionTypes.GroupOf(catalog, symbol),
+        CategoryName = CategoryNames.OfFunctionGroup(FunctionTypes.GroupOf(catalog, symbol)),
         Pins = symbol.Pins.Count,
         Revision = symbol.Revision,
         Status = EntryStatus.Complete,
@@ -177,7 +179,7 @@ public sealed class LibraryIndex
         Symbol = symbol,
         Text = Lower(
             symbol.Id.Value, symbol.Description, string.Join(' ', symbol.Names.Values), string.Join(' ', symbol.Keywords),
-            symbol.Category?.Value ?? string.Empty, symbol.Category is { } category ? CategoryNames.Of(catalog, category) : string.Empty),
+            FunctionTypes.GroupOf(catalog, symbol), CategoryNames.OfFunctionGroup(FunctionTypes.GroupOf(catalog, symbol))),
     };
 
     private static string Lower(params string[] parts) => string.Join(' ', parts).ToLowerInvariant();

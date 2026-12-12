@@ -117,6 +117,16 @@ public static class ProductGroups
     public static IReadOnlyList<string> PropertiesOf(IPartCatalog catalog, ProductGroupId id) =>
         [.. Path(catalog, id).SelectMany(g => g.Properties).Distinct(StringComparer.Ordinal)];
 
+    /// <summary>
+    /// ADR 0023 §8: the group a new part made of <paramref name="block"/> starts in - the shallowest group whose starting
+    /// functions list it (catalog order breaks a tie); null when none does.
+    /// </summary>
+    public static ProductGroupId? StartingWith(IPartCatalog catalog, FunctionTypeId block)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        return catalog.ProductGroups.Where(g => g.Functions.Contains(block)).OrderBy(g => g.Id.Value.Count(c => c == '/')).FirstOrDefault()?.Id;
+    }
+
     /// <summary>What is wrong with the catalog's groups: an id twice, a missing parent, a group with no kind on its path.</summary>
     public static IReadOnlyList<ValidationError> Validate(IPartCatalog catalog)
     {

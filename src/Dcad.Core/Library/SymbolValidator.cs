@@ -49,11 +49,6 @@ public static class SymbolValidator
             errors.Add(new("SYMBOL_PRIMITIVE_PIN_UNKNOWN", $"A graphic belongs to pin '{pin}', which the symbol does not have.", subject));
         }
 
-        if (symbol.Category is { Value.Length: 0 })
-        {
-            errors.Add(new("SYMBOL_CATEGORY_INVALID", "The symbol's category is empty.", subject));
-        }
-
         return errors;
     }
 

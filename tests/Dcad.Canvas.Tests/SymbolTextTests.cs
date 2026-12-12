@@ -272,7 +272,8 @@ public sealed class SymbolTextTests
         var output = new LibrarySymbol
         {
             Id = SymbolRef.Parse("test/io-out"),
-            Pins = [new LibrarySymbolPin("Q", Point2.Origin, Direction.Right, IoKind: IoKind.HighSideOut)],
+            Function = FunctionTypeId.Parse("dcad/io-do-hs"),
+            Pins = [new LibrarySymbolPin("Q", Point2.Origin, Direction.Right)],
         };
         var ecu = TestParts.Lamp with
         {

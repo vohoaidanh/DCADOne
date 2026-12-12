@@ -7,7 +7,6 @@
     "vi": "Điện trở"
   },
   "function": "dcad/resistor",
-  "category": "electrical/other",
   "keywords": [
     "R"
   ],

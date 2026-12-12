@@ -18,8 +18,6 @@ internal sealed class SymbolFileDto : FileDto
 
     public FunctionTypeId? Function { get; set; }
 
-    public ProductGroupId? Category { get; set; }
-
     public List<string>? Keywords { get; set; }
 
     /// <summary>Written only when false.</summary>
@@ -46,7 +44,4 @@ internal sealed class LibrarySymbolPinDto
 
     /// <summary>Written only when true (ADR 0020 §6).</summary>
     public bool? Optional { get; set; }
-
-    /// <summary>ADR 0021 §4: the channel kind the pin takes when bound.</summary>
-    public IoKind? IoKind { get; set; }
 }

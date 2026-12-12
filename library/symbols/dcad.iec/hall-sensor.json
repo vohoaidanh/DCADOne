@@ -7,7 +7,6 @@
     "vi": "Cảm biến Hall"
   },
   "function": "dcad/sensor-3wire",
-  "category": "electrical/sensing",
   "graphics": [
     {
       "kind": "line",

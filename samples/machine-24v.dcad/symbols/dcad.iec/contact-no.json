@@ -7,7 +7,6 @@
     "vi": "Tiếp điểm thường mở"
   },
   "function": "dcad/contact-no",
-  "category": "electrical/relays",
   "graphics": [
     {
       "kind": "line",

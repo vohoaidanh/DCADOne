@@ -124,7 +124,7 @@ public sealed class LibrarySymbolStoreTests
             Id = SymbolRef.Parse("my.ns/coil"),
             Description = "Coil",
             Names = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, string>("en", "Coil"), new KeyValuePair<string, string>("vi", "Cuộn dây")]),
-            Category = ProductGroupId.Relay,
+            Function = FunctionTypeId.Parse("dcad/coil"),
             Keywords = ["relay", "rơ-le"],
             Palette = false,
             Graphics = [new LinePrimitive(new Point2(0, 0), new Point2(5, 0))],

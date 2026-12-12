@@ -7,7 +7,6 @@
     "vi": "Đi-ốt Zener"
   },
   "function": "dcad/diode-zener",
-  "category": "electrical/other",
   "graphics": [
     {
       "kind": "line",

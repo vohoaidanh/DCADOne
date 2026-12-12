@@ -5,4 +5,18 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="All" xml:space="preserve"><value>Tất cả các loại</value></data>
+  <data name="FunctionGroup_box" xml:space="preserve"><value>Hộp đen</value></data>
+  <data name="FunctionGroup_coil" xml:space="preserve"><value>Cuộn hút</value></data>
+  <data name="FunctionGroup_connection" xml:space="preserve"><value>Đấu nối</value></data>
+  <data name="FunctionGroup_contact" xml:space="preserve"><value>Tiếp điểm</value></data>
+  <data name="FunctionGroup_io" xml:space="preserve"><value>Vào / ra bộ điều khiển</value></data>
+  <data name="FunctionGroup_load" xml:space="preserve"><value>Tải</value></data>
+  <data name="FunctionGroup_network" xml:space="preserve"><value>Mạng truyền thông</value></data>
+  <data name="FunctionGroup_passive" xml:space="preserve"><value>Linh kiện thụ động</value></data>
+  <data name="FunctionGroup_protection" xml:space="preserve"><value>Bảo vệ</value></data>
+  <data name="FunctionGroup_safety" xml:space="preserve"><value>An toàn</value></data>
+  <data name="FunctionGroup_semiconductor" xml:space="preserve"><value>Bán dẫn</value></data>
+  <data name="FunctionGroup_sensor" xml:space="preserve"><value>Cảm biến</value></data>
+  <data name="FunctionGroup_source" xml:space="preserve"><value>Nguồn</value></data>
+  <data name="FunctionGroup_switch" xml:space="preserve"><value>Công tắc</value></data>
 </root>

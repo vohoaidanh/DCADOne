@@ -7,7 +7,6 @@
     "vi": "Khoá điện"
   },
   "function": "dcad/switch-ignition",
-  "category": "electrical/switches",
   "graphics": [
     {
       "kind": "line",

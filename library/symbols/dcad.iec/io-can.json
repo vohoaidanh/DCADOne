@@ -7,7 +7,6 @@
     "vi": "Kết nối CAN"
   },
   "function": "dcad/io-can",
-  "category": "electrical/control/controller",
   "keywords": [
     "io",
     "plc",
@@ -71,8 +70,7 @@
         "x": 0,
         "y": 0
       },
-      "outward": "right",
-      "ioKind": "can"
+      "outward": "right"
     },
     {
       "id": "L",
@@ -80,8 +78,7 @@
         "x": 0,
         "y": -5
       },
-      "outward": "right",
-      "ioKind": "can"
+      "outward": "right"
     }
   ],
   "anchors": [

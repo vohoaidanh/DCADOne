@@ -7,7 +7,6 @@
     "vi": "Khối 8 đầu vào số"
   },
   "function": "dcad/io-block-8-di",
-  "category": "electrical/control/controller",
   "keywords": [
     "io",
     "plc",
@@ -156,8 +155,7 @@
         "x": 0,
         "y": 0
       },
-      "outward": "up",
-      "ioKind": "digitalIn"
+      "outward": "up"
     },
     {
       "id": "I1",
@@ -166,8 +164,7 @@
         "y": 0
       },
       "outward": "up",
-      "optional": true,
-      "ioKind": "digitalIn"
+      "optional": true
     },
     {
       "id": "I2",
@@ -176,8 +173,7 @@
         "y": 0
       },
       "outward": "up",
-      "optional": true,
-      "ioKind": "digitalIn"
+      "optional": true
     },
     {
       "id": "I3",
@@ -186,8 +182,7 @@
         "y": 0
       },
       "outward": "up",
-      "optional": true,
-      "ioKind": "digitalIn"
+      "optional": true
     },
     {
       "id": "I4",
@@ -196,8 +191,7 @@
         "y": 0
       },
       "outward": "up",
-      "optional": true,
-      "ioKind": "digitalIn"
+      "optional": true
     },
     {
       "id": "I5",
@@ -206,8 +200,7 @@
         "y": 0
       },
       "outward": "up",
-      "optional": true,
-      "ioKind": "digitalIn"
+      "optional": true
     },
     {
       "id": "I6",
@@ -216,8 +209,7 @@
         "y": 0
       },
       "outward": "up",
-      "optional": true,
-      "ioKind": "digitalIn"
+      "optional": true
     },
     {
       "id": "I7",
@@ -226,8 +218,7 @@
         "y": 0
       },
       "outward": "up",
-      "optional": true,
-      "ioKind": "digitalIn"
+      "optional": true
     },
     {
       "id": "M",
@@ -236,8 +227,7 @@
         "y": -15
       },
       "outward": "down",
-      "optional": true,
-      "ioKind": "groundIn"
+      "optional": true
     }
   ],
   "anchors": [

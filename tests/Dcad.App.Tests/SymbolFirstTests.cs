@@ -85,10 +85,10 @@ public sealed class SymbolFirstTests
         Assert.Equal(SymbolRef.Parse("dcad.iec/emergency-stop"), Id(Assert.Single(tab.Rows)));
 
         tab.SearchText = string.Empty;
-        var fuseCategory = tab.Categories.FirstOrDefault(c => c.Value == ProductGroupId.Fuse);
+        var fuseCategory = tab.Categories.FirstOrDefault(c => c.Value == "protection"); // ADR 0023 §8: the block's group
         Assert.NotNull(fuseCategory);
         tab.SelectedCategory = fuseCategory;
-        Assert.All(tab.Rows, s => Assert.Equal(ProductGroupId.Fuse, s.Category));
+        Assert.All(tab.Rows, s => Assert.Equal("protection", s.Category));
     }
 
     [AvaloniaFact]
@@ -98,7 +98,7 @@ public sealed class SymbolFirstTests
 
         tab.SearchText = "cầu chì";
         Assert.Contains(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/fuse"));
-        Assert.All(tab.Rows, s => Assert.Equal(ProductGroupId.Fuse, s.Category));
+        Assert.All(tab.Rows, s => Assert.Equal("protection", s.Category));
 
         tab.SearchText = "bulb";
         Assert.Equal([SymbolRef.Parse("dcad.iec/lamp"), SymbolRef.Parse("dcad.iec/lamp-dual")], tab.Rows.Select(Id).Order());
@@ -111,13 +111,13 @@ public sealed class SymbolFirstTests
     }
 
     [AvaloniaFact]
-    public void TheCategory_ComesFromTheSymbol_NotFromItsId()
+    public void TheCategory_ComesFromTheSymbolsBlock_NotFromItsId()
     {
         var tab = Tab(NewViewModel());
 
-        // "dcad.iec/resistor" has no 'fuse' in its id and is generic; "alternator" is generic, not guessed from the id.
-        Assert.Equal(ProductGroupId.Generic, tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/alternator")).Category);
-        Assert.Equal(ProductGroupId.Relay, tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/relay-coil")).Category);
+        // ADR 0023 §8: the group of the block the symbol draws, never guessed from the id.
+        Assert.Equal("source", tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/alternator")).Category);
+        Assert.Equal("coil", tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/relay-coil")).Category);
     }
 
     [AvaloniaFact]

@@ -30,7 +30,7 @@ public static class CatalogRows
             {
                 var part = PartTemplates.DefaultFor(symbol.Id, document, catalog);
                 var label = part is null ? null : $"{part.Mpn} · {part.Manufacturer}{(PartTemplates.IsGeneric(part) ? " ◇" : string.Empty)}";
-                items.Add(new SymbolItem(symbol, CategoryNames.Of(catalog, symbol.Category ?? ProductGroupId.Generic), label));
+                items.Add(new SymbolItem(symbol, FunctionTypes.GroupOf(catalog, symbol), label));
             }
         }
 
@@ -86,7 +86,7 @@ public static class CatalogRows
                 part.Id,
                 string.IsNullOrWhiteSpace(part.Mpn) ? part.Id.Value : part.Mpn,
                 maker + part.Description,
-                part.Group,
+                part.Group.Value,
                 term => PartItem.Matches(part, term),
                 () => Previews(document, catalog, part, roles),
                 () =>

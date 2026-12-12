@@ -73,7 +73,7 @@ public sealed class SymbolPlacement
             return false;
         }
 
-        var template = PartTemplates.DefaultFor(symbol, document, catalog) ?? PartTemplates.Plain(librarySymbol);
+        var template = PartTemplates.DefaultFor(symbol, document, catalog) ?? PartTemplates.Plain(librarySymbol, catalog);
         var value = string.Empty;
         var typed = valueText?.Trim() ?? string.Empty;
         if (typed.Length > 0 && !PartTemplates.TryNormalizeValue(template, typed, out value, out error))

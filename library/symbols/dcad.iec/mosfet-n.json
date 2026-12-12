@@ -7,7 +7,6 @@
     "vi": "N-MOSFET"
   },
   "function": "dcad/mosfet-n",
-  "category": "electrical/other",
   "graphics": [
     {
       "kind": "line",

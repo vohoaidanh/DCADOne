@@ -7,7 +7,6 @@
     "vi": "Nguồn cảm biến"
   },
   "function": "dcad/io-supply",
-  "category": "electrical/control/controller",
   "keywords": [
     "io",
     "plc",
@@ -71,8 +70,7 @@
         "x": 0,
         "y": 0
       },
-      "outward": "right",
-      "ioKind": "sensorSupply"
+      "outward": "right"
     },
     {
       "id": "G",
@@ -81,8 +79,7 @@
         "y": -5
       },
       "outward": "right",
-      "optional": true,
-      "ioKind": "sensorGround"
+      "optional": true
     }
   ],
   "anchors": [

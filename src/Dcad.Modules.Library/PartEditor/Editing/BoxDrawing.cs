@@ -96,7 +96,6 @@ public static class BoxDrawing
                 var empty = new LibrarySymbol
                 {
                     Id = id,
-                    Category = d.Part.Group,
                     Names = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, string>("en", title)]),
                 };
                 var (drawn, pinMap) = Box(empty, pins, names);

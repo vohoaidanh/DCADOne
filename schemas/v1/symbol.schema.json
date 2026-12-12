@@ -33,9 +33,6 @@
     "function": {
       "$ref": "common.schema.json#/definitions/functionTypeId"
     },
-    "category": {
-      "$ref": "common.schema.json#/definitions/productGroupId"
-    },
     "keywords": {
       "type": "array",
       "items": {
@@ -74,9 +71,6 @@
           },
           "optional": {
             "type": "boolean"
-          },
-          "ioKind": {
-            "type": "string"
           }
         }
       }

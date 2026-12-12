@@ -7,7 +7,6 @@
     "vi": "Mass thân xe"
   },
   "function": "dcad/ground-point",
-  "category": "electrical/connection/ground-point",
   "palette": false,
   "graphics": [
     {

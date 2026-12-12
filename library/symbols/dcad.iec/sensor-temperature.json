@@ -7,7 +7,6 @@
     "vi": "Cảm biến nhiệt độ"
   },
   "function": "dcad/sensor-2wire",
-  "category": "electrical/sensing",
   "graphics": [
     {
       "kind": "line",

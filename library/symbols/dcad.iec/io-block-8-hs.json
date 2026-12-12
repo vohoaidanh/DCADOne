@@ -7,7 +7,6 @@
     "vi": "Khối 8 đầu ra high-side"
   },
   "function": "dcad/io-block-8-hs",
-  "category": "electrical/control/controller",
   "keywords": [
     "io",
     "plc",
@@ -168,8 +167,7 @@
         "x": 0,
         "y": 0
       },
-      "outward": "up",
-      "ioKind": "powerIn"
+      "outward": "up"
     },
     {
       "id": "M",
@@ -178,8 +176,7 @@
         "y": 0
       },
       "outward": "up",
-      "optional": true,
-      "ioKind": "groundIn"
+      "optional": true
     },
     {
       "id": "Q0",
@@ -187,8 +184,7 @@
         "x": 0,
         "y": -15
       },
-      "outward": "down",
-      "ioKind": "highSideOut"
+      "outward": "down"
     },
     {
       "id": "Q1",
@@ -197,8 +193,7 @@
         "y": -15
       },
       "outward": "down",
-      "optional": true,
-      "ioKind": "highSideOut"
+      "optional": true
     },
     {
       "id": "Q2",
@@ -207,8 +202,7 @@
         "y": -15
       },
       "outward": "down",
-      "optional": true,
-      "ioKind": "highSideOut"
+      "optional": true
     },
     {
       "id": "Q3",
@@ -217,8 +211,7 @@
         "y": -15
       },
       "outward": "down",
-      "optional": true,
-      "ioKind": "highSideOut"
+      "optional": true
     },
     {
       "id": "Q4",
@@ -227,8 +220,7 @@
         "y": -15
       },
       "outward": "down",
-      "optional": true,
-      "ioKind": "highSideOut"
+      "optional": true
     },
     {
       "id": "Q5",
@@ -237,8 +229,7 @@
         "y": -15
       },
       "outward": "down",
-      "optional": true,
-      "ioKind": "highSideOut"
+      "optional": true
     },
     {
       "id": "Q6",
@@ -247,8 +238,7 @@
         "y": -15
       },
       "outward": "down",
-      "optional": true,
-      "ioKind": "highSideOut"
+      "optional": true
     },
     {
       "id": "Q7",
@@ -257,8 +247,7 @@
         "y": -15
       },
       "outward": "down",
-      "optional": true,
-      "ioKind": "highSideOut"
+      "optional": true
     }
   ],
   "anchors": [

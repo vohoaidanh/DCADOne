@@ -167,6 +167,23 @@ public static class FunctionTypes
         Dynamic(BlackBox, "box", "Black box", "Hộp đen", 1, shortAll: false),
     ];
 
+    /// <summary>A function type from the catalog, else the built-in ones; null when neither has it.</summary>
+    public static FunctionDefinition? Find(IPartCatalog catalog, FunctionTypeId id)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        return catalog.FunctionTypes.FirstOrDefault(t => t.Id == id) ?? BuiltIn.FirstOrDefault(t => t.Id == id);
+    }
+
+    /// <summary>
+    /// ADR 0023 §8: the group a list shows <paramref name="symbol"/> under - its block's (<c>coil</c>, <c>protection</c>,
+    /// <c>io</c>); a black box's when it names none or an unknown one.
+    /// </summary>
+    public static string GroupOf(IPartCatalog catalog, LibrarySymbol symbol)
+    {
+        ArgumentNullException.ThrowIfNull(symbol);
+        return Find(catalog, ForSymbol(symbol)) is { Group.Length: > 0 } type ? type.Group : BuiltIn.Single(t => t.Id == BlackBox).Group;
+    }
+
     /// <summary>A function type from the project's copies, else the catalog, else the built-in ones.</summary>
     public static bool TryFind(ProjectDocument document, IPartCatalog catalog, FunctionTypeId id, [NotNullWhen(true)] out FunctionDefinition? type)
     {

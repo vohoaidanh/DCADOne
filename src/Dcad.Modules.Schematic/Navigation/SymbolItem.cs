@@ -7,12 +7,13 @@ using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Sdk.Library;
 
 namespace Dcad.Modules.Schematic.Navigation;
 
 /// <summary>One row of the Symbols tab, with its symbol preview (CR-07, Step S2).</summary>
-/// <param name="categoryName">The name of the symbol's product group, from the catalog (<c>CategoryNames</c>).</param>
-public sealed class SymbolItem(LibrarySymbol symbol, string categoryName, string? defaultPart = null)
+/// <param name="category">The symbol's block group (ADR 0023 §8, <see cref="FunctionTypes.GroupOf"/>).</param>
+public sealed class SymbolItem(LibrarySymbol symbol, string category, string? defaultPart = null)
 {
     private readonly Lazy<SymbolDef> _preview = new(() => new SymbolDef
     {
@@ -37,10 +38,10 @@ public sealed class SymbolItem(LibrarySymbol symbol, string categoryName, string
     /// <summary>The second line of the row: the default part, else the description.</summary>
     public string SecondLine => DefaultPart.Length > 0 ? DefaultPart : Description;
 
-    /// <summary>What the library says the symbol is; a symbol that says nothing is generic (CORE-F1).</summary>
-    public ProductGroupId Category => Symbol.Category ?? ProductGroupId.Generic;
+    /// <summary>The group of the block the symbol draws (<c>coil</c>, <c>protection</c>); a black box's for one that names none.</summary>
+    public string Category { get; } = category;
 
-    public string CategoryName { get; } = categoryName;
+    public string CategoryName => CategoryNames.OfFunctionGroup(Category);
 
     public int PinCount => Symbol.Pins.Count;
 
@@ -56,7 +57,7 @@ public sealed class SymbolItem(LibrarySymbol symbol, string categoryName, string
                || Symbol.Names.Values.Any(n => n.Contains(term, StringComparison.OrdinalIgnoreCase))
                || Symbol.Id.Value.Contains(term, StringComparison.OrdinalIgnoreCase)
                || Description.Contains(term, StringComparison.OrdinalIgnoreCase)
-               || Category.Value.Contains(term, StringComparison.OrdinalIgnoreCase)
+               || Category.Contains(term, StringComparison.OrdinalIgnoreCase)
                || CategoryName.Contains(term, StringComparison.OrdinalIgnoreCase)
                || Symbol.Keywords.Any(k => k.Contains(term, StringComparison.OrdinalIgnoreCase));
     }

@@ -35,7 +35,7 @@ public static class PartAttributes
         return
         [
             .. ProductGroups.PropertiesOf(catalog, part.Group)
-                .Concat(blocks.Distinct().SelectMany(id => BlockOf(catalog, id)?.Properties ?? []))
+                .Concat(blocks.Distinct().SelectMany(id => FunctionTypes.Find(catalog, id)?.Properties ?? []))
                 .Distinct(StringComparer.Ordinal),
         ];
     }
@@ -64,9 +64,6 @@ public static class PartAttributes
                 .Distinct(StringComparer.Ordinal),
         ];
     }
-
-    private static FunctionDefinition? BlockOf(IPartCatalog catalog, FunctionTypeId id) =>
-        catalog.FunctionTypes.FirstOrDefault(t => t.Id == id) ?? FunctionTypes.BuiltIn.FirstOrDefault(t => t.Id == id);
 
     /// <summary>The name of <paramref name="key"/> in <paramref name="language"/>; the key itself when no definition names it.</summary>
     public static string NameOf(Part part, IEnumerable<AttributeDef> library, string key, string language) =>

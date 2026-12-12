@@ -18,7 +18,7 @@ public sealed record CatalogPreview(SymbolDef? Symbol, string Caption);
 public sealed record CatalogFact(string Label, string Value);
 
 /// <summary>A category entry of the dialog's left list; no value = every row.</summary>
-public sealed record CatalogCategory(ProductGroupId? Value, string Label, int Count)
+public sealed record CatalogCategory(string? Value, string Label, int Count)
 {
     public override string ToString() => Label;
 }
@@ -32,7 +32,7 @@ public sealed class CatalogRow(
     object key,
     string title,
     string subtitle,
-    ProductGroupId category,
+    string category,
     Func<string, bool> matches,
     Func<IReadOnlyList<CatalogPreview>> previews,
     Func<IReadOnlyList<CatalogFact>> facts)
@@ -46,9 +46,10 @@ public sealed class CatalogRow(
 
     public string Subtitle { get; } = subtitle;
 
-    public ProductGroupId Category { get; } = category;
+    /// <summary>What the left list groups the row under: a part's product group id, a symbol's block group (ADR 0023 §8).</summary>
+    public string Category { get; } = category;
 
-    /// <summary>The name of <see cref="Category"/>, from the catalog the row came from.</summary>
+    /// <summary>The name of <see cref="Category"/> in the UI language.</summary>
     public string CategoryName { get; init; } = string.Empty;
 
     /// <summary>A short note at the right of the row: a pin count, a number of pieces.</summary>
@@ -77,7 +78,7 @@ public sealed class CatalogMemory
 {
     public string Search { get; set; } = string.Empty;
 
-    public ProductGroupId? Category { get; set; }
+    public string? Category { get; set; }
 
     public object? Last { get; set; }
 }

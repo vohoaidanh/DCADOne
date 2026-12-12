@@ -1351,7 +1351,7 @@ public sealed class SchematicPages
         {
             AcceptLabel = SchematicStrings.CatalogChoose,
             NarrowLabel = SchematicStrings.AssignPartSameKind,
-            Narrow = first is null ? null : row => row.Category == first,
+            Narrow = first is not { } group ? null : row => row.Category == group.Value,
         };
         await ShowSelectionAsync(selection, s => CatalogRows.Parts(s.Current, s.Context.Parts, _host.Library)).ConfigureAwait(true);
         if (selection.Chosen is not PartId chosen || !PartResolver.TryResolve(store.Current, store.Context.Parts, chosen, out var newPart))

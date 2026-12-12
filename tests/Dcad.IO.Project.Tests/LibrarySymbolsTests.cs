@@ -75,12 +75,12 @@ public sealed class LibrarySymbolsTests
 
     [Theory]
     [MemberData(nameof(SymbolIds))]
-    public void EverySymbol_HasAnEnglishAndAVietnameseName_AndACategory(string id)
+    public void EverySymbol_HasAnEnglishAndAVietnameseName_AndABlock(string id)
     {
         var symbol = Symbol(id);
         Assert.False(string.IsNullOrWhiteSpace(symbol.Names.GetValueOrDefault("en")), $"{id} has no English name");
         Assert.False(string.IsNullOrWhiteSpace(symbol.Names.GetValueOrDefault("vi")), $"{id} has no Vietnamese name");
-        Assert.NotNull(symbol.Category);
+        Assert.NotNull(symbol.Function);
         Assert.Empty(SymbolValidator.Validate(symbol));
     }
 
@@ -97,16 +97,18 @@ public sealed class LibrarySymbolsTests
     }
 
     [Theory]
-    [InlineData("dcad.iec/fuse", "Cầu chì", "electrical/protection")]
-    [InlineData("dcad.iec/lamp", "Bóng đèn", "electrical/loads/lamp")]
-    [InlineData("dcad.iec/relay-coil", "Cuộn rơ-le", "electrical/relays")]
-    [InlineData("dcad.iec/battery", "Ắc quy", "electrical/supply/battery")]
-    [InlineData("dcad.iec/resistor", "Điện trở", "electrical/other")]
-    public void TheNames_AndCategories_FollowTheTable(string id, string vi, string category)
+    [InlineData("dcad.iec/fuse", "Cầu chì", "protection", "electrical/protection")]
+    [InlineData("dcad.iec/lamp", "Bóng đèn", "load", "electrical/loads/lamp")]
+    [InlineData("dcad.iec/relay-coil", "Cuộn rơ-le", "coil", "electrical/relays")]
+    [InlineData("dcad.iec/battery", "Ắc quy", "source", "electrical/supply/battery")]
+    [InlineData("dcad.iec/resistor", "Điện trở", "passive", "electrical/electronic/resistor")]
+    public void TheNames_AndTheGroupsOfTheBlocks_FollowTheTable(string id, string vi, string group, string startsIn)
     {
+        // ADR 0023 §8: a symbol's group in a list, and the group a new part of it starts in, are its block's.
         var symbol = Symbol(id);
         Assert.Equal(vi, symbol.Names["vi"]);
-        Assert.Equal(ProductGroupId.Parse(category), symbol.Category);
+        Assert.Equal(group, FunctionTypes.GroupOf(Library, symbol));
+        Assert.Equal(ProductGroupId.Parse(startsIn), ProductGroups.StartingWith(Library, FunctionTypes.ForSymbol(symbol)));
     }
 
     [Fact]

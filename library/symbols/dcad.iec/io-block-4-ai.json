@@ -7,7 +7,6 @@
     "vi": "Khối 4 đầu vào analog"
   },
   "function": "dcad/io-block-4-ai",
-  "category": "electrical/control/controller",
   "keywords": [
     "io",
     "plc",
@@ -121,8 +120,7 @@
         "x": 0,
         "y": 0
       },
-      "outward": "up",
-      "ioKind": "analogInVoltage"
+      "outward": "up"
     },
     {
       "id": "I1",
@@ -131,8 +129,7 @@
         "y": 0
       },
       "outward": "up",
-      "optional": true,
-      "ioKind": "analogInVoltage"
+      "optional": true
     },
     {
       "id": "I2",
@@ -141,8 +138,7 @@
         "y": 0
       },
       "outward": "up",
-      "optional": true,
-      "ioKind": "analogInVoltage"
+      "optional": true
     },
     {
       "id": "I3",
@@ -151,8 +147,7 @@
         "y": 0
       },
       "outward": "up",
-      "optional": true,
-      "ioKind": "analogInVoltage"
+      "optional": true
     },
     {
       "id": "V",
@@ -161,8 +156,7 @@
         "y": 0
       },
       "outward": "up",
-      "optional": true,
-      "ioKind": "sensorSupply"
+      "optional": true
     },
     {
       "id": "G",
@@ -171,8 +165,7 @@
         "y": 0
       },
       "outward": "up",
-      "optional": true,
-      "ioKind": "sensorGround"
+      "optional": true
     }
   ],
   "anchors": [

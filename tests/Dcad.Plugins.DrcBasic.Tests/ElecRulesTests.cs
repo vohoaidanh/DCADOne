@@ -234,10 +234,14 @@ public sealed class ElecRulesTests
         Assert.Empty(issues);
     }
 
+    private static readonly FunctionDefinition HighSideBlock = new() { Id = Dcad.Core.FunctionTypeId.Parse("dcad/io-do-hs"), Points = ["Q"], Io = IoKind.HighSideOut };
+
+    // ADR 0023 §8: the symbol's I/O kind is its block's.
     private static readonly LibrarySymbol OutputPoint = new()
     {
         Id = Dcad.Core.SymbolRef.Parse("test/io-out"),
-        Pins = [new LibrarySymbolPin("Q", Dcad.Core.Point2.Origin, Dcad.Core.Direction.Right, IoKind: IoKind.HighSideOut)],
+        Function = HighSideBlock.Id,
+        Pins = [new LibrarySymbolPin("Q", Dcad.Core.Point2.Origin, Dcad.Core.Direction.Right)],
     };
 
     private static ProjectDocument OutputBoundTo(string pin, IoKind? configured = null)
@@ -267,6 +271,7 @@ public sealed class ElecRulesTests
             Devices = ValueDictionary.FromValues([device], d => d.Id),
             Sheets = ValueDictionary.FromValues([NewSheet(1, 1) with { Symbols = ValueDictionary.FromValues([symbol], s => s.Id) }], s => s.Id),
             LocalSymbols = ValueDictionary.FromValues([OutputPoint], s => s.Id),
+            LocalFunctionTypes = ValueDictionary.FromValues([HighSideBlock], t => t.Id),
             LocalParts = ValueDictionary.FromValues([ecu], p => p.Id),
         };
     }

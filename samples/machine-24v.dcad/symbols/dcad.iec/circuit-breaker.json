@@ -7,7 +7,6 @@
     "vi": "Aptomat"
   },
   "function": "dcad/circuit-breaker",
-  "category": "electrical/protection",
   "graphics": [
     {
       "kind": "line",

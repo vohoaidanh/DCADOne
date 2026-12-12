@@ -7,7 +7,6 @@
     "vi": "Điện trở đầu cuối"
   },
   "function": "dcad/can-termination",
-  "category": "electrical/other",
   "graphics": [
     {
       "kind": "line",

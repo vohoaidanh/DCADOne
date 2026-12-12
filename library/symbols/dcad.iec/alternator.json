@@ -7,7 +7,6 @@
     "vi": "Máy phát"
   },
   "function": "dcad/alternator",
-  "category": "electrical/other",
   "keywords": [
     "generator",
     "charging",

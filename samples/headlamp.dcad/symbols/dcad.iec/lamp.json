@@ -7,7 +7,6 @@
     "vi": "Bóng đèn"
   },
   "function": "dcad/lamp",
-  "category": "electrical/loads/lamp",
   "keywords": [
     "bulb",
     "light",

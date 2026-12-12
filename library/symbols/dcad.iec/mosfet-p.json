@@ -7,7 +7,6 @@
     "vi": "P-MOSFET"
   },
   "function": "dcad/mosfet-p",
-  "category": "electrical/other",
   "graphics": [
     {
       "kind": "line",

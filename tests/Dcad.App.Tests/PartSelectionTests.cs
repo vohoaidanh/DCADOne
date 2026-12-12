@@ -58,7 +58,7 @@ public sealed class PartSelectionTests
 
         Assert.Contains(tab.Rows, p => Id(p) == PartId.Parse("generic/micro-relay-5pin"));
         Assert.Contains(tab.Rows, p => Id(p) == PartId.Parse("dcad/generic-2pin"));
-        Assert.DoesNotContain(tab.Rows, p => p.Category == ProductGroupId.ConnectorHousing);
+        Assert.DoesNotContain(tab.Rows, p => p.Category == ProductGroupId.ConnectorHousing.Value);
         Assert.DoesNotContain(tab.Rows, p => Id(p) == BuiltInParts.GroundPoint); // a dynamic port: New device asks its pin count
     }
 
@@ -71,8 +71,8 @@ public sealed class PartSelectionTests
         Assert.Equal(PartId.Parse("generic/micro-relay-5pin"), Id(Assert.Single(tab.Rows)));
 
         tab.SearchText = string.Empty;
-        tab.SelectedCategory = tab.Categories.Single(c => c.Value == ProductGroupId.Lamp);
-        Assert.All(tab.Rows, p => Assert.Equal(ProductGroupId.Lamp, p.Category));
+        tab.SelectedCategory = tab.Categories.Single(c => c.Value == ProductGroupId.Lamp.Value);
+        Assert.All(tab.Rows, p => Assert.Equal(ProductGroupId.Lamp.Value, p.Category));
     }
 
     [AvaloniaFact]
@@ -314,9 +314,9 @@ public sealed class PartSelectionTests
     public void Replace_FallsBackToAll_WhenTheCategoryIsGone_AndToTheFirstRow_WhenThePickIsGone()
     {
         var tab = Tab(NewViewModel());
-        tab.SelectedCategory = tab.Categories.Single(c => c.Value == ProductGroupId.Lamp);
+        tab.SelectedCategory = tab.Categories.Single(c => c.Value == ProductGroupId.Lamp.Value);
         tab.SelectedRow = tab.Rows[0];
-        var others = tab.Categories.Where(c => c.Value is { } v && v != ProductGroupId.Lamp).Select(c => c.Value).ToHashSet();
+        var others = tab.Categories.Where(c => c.Value is { } v && v != ProductGroupId.Lamp.Value).Select(c => c.Value).ToHashSet();
         var all = SchematicPages.For(NewViewModel().Host).NewPartSelection()!;
         all.SearchText = string.Empty;
         all.SelectedCategory = all.Categories[0];
@@ -411,7 +411,7 @@ public sealed class PartSelectionTests
             if (dialog is CatalogSelectionDialog { DataContext: CatalogSelectionViewModel selection })
             {
                 SawNarrow = selection.HasNarrow && selection.NarrowOn;
-                OfferedALamp = selection.Rows.Any(r => r.Category == ProductGroupId.Lamp);
+                OfferedALamp = selection.Rows.Any(r => r.Category == ProductGroupId.Lamp.Value);
                 selection.SearchText = string.Empty;
                 selection.SelectedRow = selection.Rows.Single(r => Id(r) == target);
                 selection.AcceptCommand.Execute(null);
