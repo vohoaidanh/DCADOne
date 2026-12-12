@@ -92,6 +92,21 @@
                 },
                 "partFunction": {
                   "type": "string"
+                },
+                "values": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "signal": {
+                  "type": "string"
+                },
+                "load": {
+                  "$ref": "common.schema.json#/definitions/uuid"
+                },
+                "notes": {
+                  "type": "string"
                 }
               }
             }

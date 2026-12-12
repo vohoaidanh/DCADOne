@@ -97,8 +97,8 @@ public sealed class FormatRulesTests
     {
         var all = string.Concat(ProjectFormat.Serialize(RandomDocuments.Create(5)).Values.Select(Encoding.UTF8.GetString));
 
-        Assert.DoesNotMatch("\"(kind|category|function|direction|completeness)\": [0-9]", all);
-        Assert.DoesNotMatch("\"(kind|category|function|direction|completeness)\": \"[A-Z]", all);
+        Assert.DoesNotMatch("\"(kind|category|role|direction|completeness)\": [0-9]", all);
+        Assert.DoesNotMatch("\"(kind|category|role|direction|completeness)\": \"[A-Z]", all);
         Assert.DoesNotMatch("\"rotation\": \"", all);
     }
 

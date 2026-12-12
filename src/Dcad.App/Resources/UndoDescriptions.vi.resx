@@ -58,6 +58,10 @@
   <data name="JoinSymbolToDevice" xml:space="preserve"><value>Gộp ký hiệu vào thiết bị</value></data>
   <data name="MirrorSymbols" xml:space="preserve"><value>Lật ký hiệu</value></data>
   <data name="MoveSymbols" xml:space="preserve"><value>Di chuyển ký hiệu</value></data>
+  <data name="AddFunction" xml:space="preserve"><value>Thêm chức năng {0}</value></data>
+  <data name="RemoveFunction" xml:space="preserve"><value>Xóa chức năng {0}</value></data>
+  <data name="SetFunction" xml:space="preserve"><value>Đổi chức năng {0}</value></data>
+  <data name="PlaceFunction" xml:space="preserve"><value>Đặt ký hiệu</value></data>
   <data name="PlaceSymbol" xml:space="preserve"><value>Đặt ký hiệu</value></data>
   <data name="RemoveLabel" xml:space="preserve"><value>Xoá nhãn</value></data>
   <data name="RemoveSheetGraphic" xml:space="preserve"><value>Xoá hình vẽ</value></data>

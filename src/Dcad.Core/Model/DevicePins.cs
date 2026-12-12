@@ -8,14 +8,15 @@ namespace Dcad.Core.Model;
 
 /// <summary>
 /// ADR 0023 §4: which pins a device has, what each one is and how they are linked inside it. Today they come from the main
-/// part (and <see cref="Device.DynamicPinCount"/>); from step P5 a device with no part has the pins of its functions. Read a
+/// part (and <see cref="Device.DynamicPinCount"/>); a device with no part has the pins of its functions
+/// (<see cref="DeviceParts.TryBody"/>). Read a
 /// device's pins only here - <see cref="PartPins"/> is for a part on its own (a library preview, the part editor).
 /// </summary>
 public static class DevicePins
 {
-    /// <summary>The device's pins in its part's order; empty when its part cannot be found.</summary>
+    /// <summary>The device's pins in its part's order (its functions' for a device with no part); empty when its part cannot be found.</summary>
     public static IReadOnlyList<LocalPinRef> Of(ProjectDocument document, IPartCatalog catalog, Device device) =>
-        DeviceParts.TryMain(document, catalog, device, out var part) ? Of(device, part) : [];
+        DeviceParts.TryBody(document, catalog, device, out var part) ? Of(device, part) : [];
 
     /// <summary>The pins of <paramref name="device"/> when its main part, <paramref name="part"/>, is already at hand.</summary>
     public static IReadOnlyList<LocalPinRef> Of(Device device, Part part)
@@ -33,7 +34,7 @@ public static class DevicePins
     }
 
     public static bool Has(ProjectDocument document, IPartCatalog catalog, Device device, LocalPinRef pin) =>
-        DeviceParts.TryMain(document, catalog, device, out var part) && Has(device, part, pin);
+        DeviceParts.TryBody(document, catalog, device, out var part) && Has(device, part, pin);
 
     public static bool Has(Device device, Part part, LocalPinRef pin)
     {
@@ -46,9 +47,9 @@ public static class DevicePins
     /// a contact's 11-14), the part's own bridges, and those of its dynamic pins (a splice shorts them all).
     /// </summary>
     public static IEnumerable<InternalLink> Links(ProjectDocument document, IPartCatalog catalog, Device device) =>
-        DeviceParts.TryMain(document, catalog, device, out var part) ? Links(document, catalog, device, part) : [];
+        DeviceParts.TryBody(document, catalog, device, out var part) ? Links(document, catalog, device, part) : [];
 
-    /// <summary><see cref="Links(ProjectDocument, IPartCatalog, Device)"/> when the device's main part, <paramref name="part"/>, is at hand.</summary>
+    /// <summary><see cref="Links(ProjectDocument, IPartCatalog, Device)"/> when the device's body (<see cref="DeviceParts.TryBody"/>), <paramref name="part"/>, is at hand.</summary>
     public static IEnumerable<InternalLink> Links(ProjectDocument document, IPartCatalog catalog, Device device, Part part)
     {
         ArgumentNullException.ThrowIfNull(device);

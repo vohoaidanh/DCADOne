@@ -144,9 +144,7 @@ public static class DocumentValidator
         }
 
         private bool PinExists(PinRef pin) =>
-            doc.Devices.TryGetValue(pin.Device, out var device)
-            && PartOf(pin.Device) is { } part
-            && DevicePins.Has(device, part, pin.Local);
+            doc.Devices.TryGetValue(pin.Device, out var device) && DevicePins.Has(doc, catalog, device, pin.Local);
 
         private bool HarnessExists(HarnessId? id) => id is null || doc.Harnesses.ContainsKey(id.Value);
 
@@ -308,15 +306,22 @@ public static class DocumentValidator
                 var part = PartOf(device.Id);
                 if (part is null)
                 {
+                    if (device.Parts.Count == 0)
+                    {
+                        CheckOwnFunctions(device, subject);
+                    }
+
                     continue;
                 }
 
-                // ADR 0023 §3 invariant 2: with a part, every function is one of the part's, with its type and pins.
+                // ADR 0023 §3 invariant 2: with a part, every function is one of the part's, with its pins and its type or
+                // one of the part function's alternatives.
                 foreach (var (id, function) in device.Functions)
                 {
                     if (function.PartFunction is not { } template
                         || PartFunctions.Find(doc, catalog, part, template) is not { } partFunction
-                        || partFunction.Type != function.Type || !partFunction.Points.Equals(function.Points))
+                        || (partFunction.Type != function.Type && !partFunction.Alternatives.Contains(function.Type))
+                        || !partFunction.Points.Equals(function.Points))
                     {
                         Add("DEVICE_FUNCTION_NOT_IN_PART", $"Function '{id}' is not a function of part '{part.Id}' as the part has it.", $"{subject}:function:{id}");
                     }
@@ -330,6 +335,51 @@ public static class DocumentValidator
                 CheckConnectors(device, part, subject);
                 CheckIo(device, part, subject);
             }
+        }
+
+        /// <summary>
+        /// ADR 0023 §3 invariant 1: a device with no part has the pins of its functions - each function's points fit its
+        /// type and no pin belongs to two functions.
+        /// </summary>
+        private void CheckOwnFunctions(Device device, string subject)
+        {
+            var owners = new Dictionary<LocalPinRef, string>();
+            foreach (var (id, function) in device.Functions)
+            {
+                var functionSubject = $"{subject}:function:{id}";
+                if (function.PartFunction is not null)
+                {
+                    Add("DEVICE_FUNCTION_NOT_IN_PART", $"Function '{id}' names a part function, but the device has no part.", functionSubject);
+                }
+
+                if (!FunctionTypes.TryFind(doc, catalog, function.Type, out var block))
+                {
+                    Add("DEVICE_FUNCTION_TYPE_UNKNOWN", $"Function type '{function.Type}' was not found.", functionSubject);
+                }
+                else if (!PointsFit(block, function.Points.Keys.ToList()))
+                {
+                    Add("DEVICE_FUNCTION_POINTS", $"The points of function '{id}' do not fit its type '{block.Id}'.", functionSubject);
+                }
+
+                foreach (var pin in function.Points.Values)
+                {
+                    if (!owners.TryAdd(pin, id))
+                    {
+                        Add("DEVICE_FUNCTION_PIN_SHARED", $"Pin '{pin}' belongs to functions '{owners[pin]}' and '{id}'.", $"{subject}:pin:{pin}");
+                    }
+                }
+            }
+        }
+
+        private static bool PointsFit(FunctionDefinition block, List<string> points)
+        {
+            // A dynamic type (a black box, a splice) takes points of any name, as many as drawn so far.
+            if (block.MinPoints is not null)
+            {
+                return true;
+            }
+
+            return points.All(block.Points.Contains) && block.Points.All(p => points.Contains(p) || block.Optional.Contains(p));
         }
 
         private void CheckParent(Device device, string subject)

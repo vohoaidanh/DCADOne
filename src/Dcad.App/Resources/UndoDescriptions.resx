@@ -58,6 +58,10 @@
   <data name="JoinSymbolToDevice" xml:space="preserve"><value>Join symbol to device</value></data>
   <data name="MirrorSymbols" xml:space="preserve"><value>Mirror symbols</value></data>
   <data name="MoveSymbols" xml:space="preserve"><value>Move symbols</value></data>
+  <data name="AddFunction" xml:space="preserve"><value>Add function {0}</value></data>
+  <data name="RemoveFunction" xml:space="preserve"><value>Remove function {0}</value></data>
+  <data name="SetFunction" xml:space="preserve"><value>Change function {0}</value></data>
+  <data name="PlaceFunction" xml:space="preserve"><value>Place symbol</value></data>
   <data name="PlaceSymbol" xml:space="preserve"><value>Place symbol</value></data>
   <data name="RemoveLabel" xml:space="preserve"><value>Remove label</value></data>
   <data name="RemoveSheetGraphic" xml:space="preserve"><value>Remove graphic</value></data>

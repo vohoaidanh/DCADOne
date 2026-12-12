@@ -129,6 +129,12 @@ were removed by ADR 0020; a file with `defaultSymbols` no longer reads.)
 ```
 A harness connector is identified by its device and `port`; `cavities` map a pin to a cavity,
 terminal and seal.
+A device's `functions` (ADR 0023 §3) are its pieces: `id`, `type` (a function block), `points` (block point to the
+device's `port` / `pin`), `partFunction` (the main part's function it is; absent with no part) and the optional
+`values` (the block's fields, base-unit numbers), `signal`, `load` (the id of the device it drives) and `notes`. A
+device with no `parts` has exactly the pins its functions' points name; a pin belongs to one function, and a fixed
+block's points are all there but its optional ones (`DEVICE_FUNCTION_PIN_SHARED`, `DEVICE_FUNCTION_POINTS`). With a
+part, a function has its template's points and its type or one of the template's `alternatives`.
 
 `wires.json`
 ```json

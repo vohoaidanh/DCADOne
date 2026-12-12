@@ -19,6 +19,20 @@ public sealed record DeviceFunction
 
     /// <summary>The id of the main part's function this is (its template); null for a device with no part.</summary>
     public string? PartFunction { get; init; }
+
+    /// <summary>
+    /// ADR 0023 §8: the piece's own values by its block's fields (a fuse's <c>rating</c>), numbers in their base unit (CR-19);
+    /// with a part they override the part function's values.
+    /// </summary>
+    public ValueDictionary<string, string> Values { get; init; } = ValueDictionary<string, string>.Empty;
+
+    /// <summary>The signal the piece carries (an ECU channel's <c>HORN</c>); empty = none.</summary>
+    public string Signal { get; init; } = string.Empty;
+
+    /// <summary>The device the piece drives (an ECU output's load); null = none.</summary>
+    public DeviceId? Load { get; init; }
+
+    public string Notes { get; init; } = string.Empty;
 }
 
 /// <summary>ADR 0023 §3: a part a device is made of, with how many of it (a relay, its socket, two diodes).</summary>

@@ -206,6 +206,14 @@ their symbols resolved when it opens one (`ComponentFunctions.Resolved`).
   functions, relays drop the links their blocks give, one-block parts drop their function list.
 
 **P6 c — devices**
+Split in four commits, each green: **c1** (built 2026-12-12) - a device with no part has the pins and links of its
+functions through `DeviceParts.TryBody` (a part made of its functions, never stored; `DevicePins` reads every device
+through it), `DeviceFunction.Values` / `Signal` / `Load` / `Notes` in the file, `AddFunction` / `RemoveFunction` /
+`SetFunction` / `PlaceFunction`, invariant 1 for a device with no part (`DEVICE_FUNCTION_POINTS`, `_PIN_SHARED`,
+`_TYPE_UNKNOWN`) and invariant 2 with alternatives; **c2** splice / ground point / inline connector as devices of
+connection functions (`DynamicPinCount`, `BuiltInParts`, `DynamicLinks`, `PinSubset` go); **c3** ECU channels as
+functions (`IoAssignments`, `PinDef.Io` go; readers move to `DeviceIo`); **c4** symbol-first placing makes a device with
+no part (`Template`, `DerivedFrom`, `DefaultFor`, `PartTemplates` go) and `DeviceProperties`.
 - `DeviceFunction`: `Values`, `Signal`, `Load`, `Notes`; `Device.IoAssignments`, `PinDef.Io` and `Device.DynamicPinCount` removed;
   `SymbolInstance.PinSubset` removed; `BuiltInParts` removed.
 - Commands: `SetFunction` (replaces `AssignIo` / `RemoveIoAssignment`), `PlaceFunction` (drawing a symbol first makes a

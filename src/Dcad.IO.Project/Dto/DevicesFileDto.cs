@@ -66,6 +66,14 @@ internal sealed class DeviceFunctionDto
 
     /// <summary>The main part's function this is; absent for a device with no part.</summary>
     public string? PartFunction { get; set; }
+
+    public SortedDictionary<string, string>? Values { get; set; }
+
+    public string? Signal { get; set; }
+
+    public Guid? Load { get; set; }
+
+    public string? Notes { get; set; }
 }
 
 internal sealed class PinNoteDto

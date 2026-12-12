@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using Dcad.Core.Collections;
 using Dcad.Core.Library;
 
@@ -27,6 +28,72 @@ public static class DeviceParts
         ArgumentNullException.ThrowIfNull(device);
         part = null;
         return MainId(device) is { } id && PartResolver.TryResolve(document, catalog, id, out part);
+    }
+
+    /// <summary>
+    /// ADR 0023 §3: what the device is made of as one part - its main part, or, for a device with no part, a part made of its
+    /// own functions (their points as pins, in the blocks' point order; their values; never stored). False when a listed part
+    /// cannot be found. Read pins, links and functions of any device through it.
+    /// </summary>
+    public static bool TryBody(ProjectDocument document, IPartCatalog catalog, Device device, [NotNullWhen(true)] out Part? body)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(device);
+        if (device.Parts.Count > 0)
+        {
+            return TryMain(document, catalog, device, out body);
+        }
+
+        if (!Bodies.TryGetValue(device, out var cached) || !ReferenceEquals(cached.Types, document.LocalFunctionTypes)
+            || !ReferenceEquals(cached.Revision, catalog.Revision))
+        {
+            cached = new BodyEntry(document.LocalFunctionTypes, catalog.Revision, MakeBody(device, PartFunctions.BlockLookup(document, catalog)));
+            Bodies.AddOrUpdate(device, cached);
+        }
+
+        body = cached.Body;
+        return true;
+    }
+
+    private static readonly ConditionalWeakTable<Device, BodyEntry> Bodies = new();
+
+    private sealed record BodyEntry(object Types, object Revision, Part Body);
+
+    private static Part MakeBody(Device device, Func<FunctionTypeId, FunctionDefinition?> find)
+    {
+        var ports = new List<(string Port, List<string> Pins)>();
+        var functions = new List<PartFunction>();
+        foreach (var (id, function) in device.Functions)
+        {
+            var order = find(function.Type)?.Points.ToList() ?? [];
+            foreach (var pin in function.Points.OrderBy(p => order.IndexOf(p.Key) is var i and >= 0 ? i : int.MaxValue).Select(p => p.Value))
+            {
+                var port = ports.FirstOrDefault(p => p.Port == pin.Port);
+                if (port.Pins is null)
+                {
+                    port = (pin.Port, []);
+                    ports.Add(port);
+                }
+
+                if (!port.Pins.Contains(pin.Pin))
+                {
+                    port.Pins.Add(pin.Pin);
+                }
+            }
+
+            functions.Add(new PartFunction { Id = id, Type = function.Type, Points = function.Points, Values = function.Values });
+        }
+
+        return new Part
+        {
+            Id = PartId.Parse($"device/{device.Id}"),
+            Manufacturer = string.Empty,
+            Mpn = string.Empty,
+            Group = ProductGroupId.Generic,
+            ConnectionPoints = [.. ports.Select(p => new PortDef { Id = p.Port, Pins = [.. p.Pins.Select(pin => new PinDef { Id = pin })] })],
+            Functions = [.. functions],
+        };
     }
 
     /// <summary>Every part the device lists, the main one first; empty when it has none.</summary>
