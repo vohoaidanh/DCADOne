@@ -167,25 +167,53 @@ binding check -, pin subsets - `PinsShownViewModel`, `SetSymbolPins` -, role var
 - Funnel classes re-implemented; `DevicePins` now reads functions for a device with no part.
 - **Done when** both samples open, draw and number exactly as before (scene snapshot tests) and the suite passes.
 
-### P6 — remove the stand-ins
-- Removed: `BuiltInParts`, `PartTemplate`, `PartTemplates` (`Derive`, `Plain`, `DefaultFor`, `IsGeneric`), the
-  `generic/` template parts, `GenericPartFactory` leftovers, the "plain part" path of placing a symbol.
-- Drawing a symbol first makes a device with no part and one function of the symbol's type (`PlaceFunction`); its value
-  ("20 A") is a device value; *No part* means `Device.Parts` is empty.
-- Splice, ground point and inline connector are devices whose functions are the built-in types (points added as wires
-  land, as `DynamicPinCount` did); they may take a real part later (a splice sleeve, a ring terminal) like any device.
-- `library/parts/generic/` is split: wire types, housings, terminals, seals become parts of their groups; templates go.
-- **Done when** no code names a stand-in (architecture test) and the suite passes.
+### P6 — function blocks carry their data, the stand-ins go (ADR 0023 §8)
+Three sub-slices, each test-first in Core and each leaving the suite green and the samples drawing as before.
 
-### P7 — Engine and Canvas by function type
+**P6 a — blocks** (library vocabulary)
+- `FunctionDefinition`: `links` by point name (was by index), `properties` (the block's fields); `FunctionTypes.CheckPart`
+  checks a part function's `values` against the block's fields (`PART_FUNCTION_VALUE_UNKNOWN`) and quantities.
+- `AttributeDef.Categories` removed; `properties.json` gets the block fields (coil voltage / resistance / power, rated
+  current NO / NC, rated voltage, lamp power, fuse rating, battery capacity and voltage, max / peak current, PWM max
+  frequency, range min / max, resolution); `library/functions/dcad.json` and the test library's blocks list them.
+- Every I/O kind of ADR 0015 gets its block (`dcad/io-digital-in`, `io-analog-in-v`, … `io-can`); the symbol pin
+  `IoKind` and `LibrarySymbol.Category` go (the symbol's block says both).
+
+**P6 b — parts**
+- `PartFunction`: `name`, `values`, `alternatives`; `symbol` optional. `PinDef.Function` renamed `Role`. `Part.Template`, `DerivedFrom`, `DefaultFor`, `DynamicLinks` removed with `PartTemplates`, `GenericPartFactory`
+  leftovers and the `generic/` template parts.
+- `PartFunctions.Of` (the one-block rule) - every reader of a part's functions goes through it (architecture test).
+- `PartValidator`: an `internalLinks` entry that a block of the part already gives is an error
+  (`PART_LINK_FROM_FUNCTION`); `alternatives` must have the template's points (`PART_FUNCTION_ALTERNATIVE_POINTS`).
+- Test library and both samples rewritten: values move from `properties` to their functions, ECU channels from pins to
+  functions, relays drop the links their blocks give, one-block parts drop their function list.
+
+**P6 c — devices**
+- `DeviceFunction`: `Values`, `Signal`, `Load`, `Notes`; `Device.IoAssignments`, `PinDef.Io` and `Device.DynamicPinCount` removed;
+  `SymbolInstance.PinSubset` removed; `BuiltInParts` removed.
+- Commands: `SetFunction` (replaces `AssignIo` / `RemoveIoAssignment`), `PlaceFunction` (drawing a symbol first makes a
+  device with no part and one function of the symbol's block; its "20 A" is a function value), `AddFunction`,
+  `RemoveFunction`. Invariant 2 accepts a template's alternative.
+- Splice, ground point, inline connector (Capital, §3): a device whose functions are connection blocks, one per place
+  drawn, points added as wires land; `DevicePins` gives a device with no part the points of its functions.
+- Their readers move with them, so the build stays green: `IoList`, `Pinout`, `Networks`, ELEC003 / ELEC004, `PartMatch`'s
+  channel match and the symbol texts read `DeviceIo` (channel = function, limits = values).
+- `DeviceProperties` / `DeviceIo` are the readers (architecture test: no `Device.Values`, `DeviceFunction.Values` or
+  `PartFunction.Values` read elsewhere).
+- **Done when** no code names a stand-in or `PinDef.Io` (architecture test), the samples draw as before and the suite
+  passes.
+
+### P7 — Engine and Canvas by function block
+- Net builder and every link reader: `DevicePins.Links` = the blocks' links through the points plus the part's bridges;
+  `FunctionPlacements.KindOf` goes (the block says coil / contact and `main`).
 - `PartMatch` matches functions by type, then order (the `Fits` rule of CR-37 becomes "every function of the device has
   a function of the same type in the part, with points to spare").
-- Net builder: the links of a function type plus the part's `InternalLinks`. DRC rules read `DevicePins` and types
-  (DATA006 by function; a new info rule "device with no part"; a repair rule "the part has a function the device lacks").
-- Cross-references and the contact image read `main` from the type; BOM from `Device.Parts` with quantities, devices with
-  no part listed apart; reports (`io-list`, `pinout`) through `DevicePins`.
-- Canvas: `SymbolResolver` draws a function (its symbol, else the type's first symbol, else the box of its points);
-  texts through `DeviceProperties`.
+- DRC rules read `DevicePins` and blocks (DATA006 by function; a new info rule "device with no part"; a repair
+  rule "the part has a function the device lacks"); ELEC005 reads the fuse block's rating.
+- Cross-references and the contact image read `main` from the block; BOM from `Device.Parts` with quantities, devices with
+  no part listed apart.
+- Canvas: `SymbolResolver` draws a function (the placed symbol's choice, the part function's symbol, the block's first
+  symbol in the active set, else the box of its points); texts through `DeviceProperties`.
 - **Done when** the Engine and Canvas suites pass with the same outputs on the samples.
 
 ### P8 — Schematic module
