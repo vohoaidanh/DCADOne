@@ -1483,3 +1483,7 @@ Note (P6 c4, 2026-12-12): symbol-first placing makes a device with no part and o
                    follows a part change to a function of another block. Change part / Assign part for a device with no
                    part take any part with a function of the same block (or one that allows it; a changeover for an NO /
                    NC contact) for each drawn function; what the project gave a function follows it.
+                   Owner's run (2026-12-12): giving a symbol of a device with no part the tag of another device with no
+                   part (Properties, F2 in place, JOIN) joins it at once, with its function (Core `JoinFunctionToDevice`;
+                   pins keep their names, a counter on a clash; one undo) - no question, as in EPLAN; a part still asks
+                   and joins into a free piece (MD-03).
