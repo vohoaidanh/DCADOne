@@ -170,7 +170,10 @@ binding check -, pin subsets - `PinsShownViewModel`, `SetSymbolPins` -, role var
 ### P6 — function blocks carry their data, the stand-ins go (ADR 0023 §8)
 Three sub-slices, each test-first in Core and each leaving the suite green and the samples drawing as before.
 
-**P6 a — blocks** (library vocabulary)
+**P6 a — blocks** (library vocabulary). *a1 built 2026-12-12:* links by name, block `properties`, `PartFunction.Values`
+checked by `CheckPart`, `AttributeDef.Categories` gone (`PartAttributes.FieldsOf` = group + blocks), block fields in the
+bundled library, the missing I/O kinds' blocks (the existing ids `io-di`, `io-ai`, … are kept; new ones follow them:
+`io-ai-c`, `io-ai-r`, `io-fi`, `io-sensor-gnd`, `io-ground`, `io-canfd`, `io-lin`, `io-eth`). *a2:* the symbol fields.
 - `FunctionDefinition`: `links` by point name (was by index), `properties` (the block's fields); `FunctionTypes.CheckPart`
   checks a part function's `values` against the block's fields (`PART_FUNCTION_VALUE_UNKNOWN`) and quantities.
 - `AttributeDef.Categories` removed; `properties.json` gets the block fields (coil voltage / resistance / power, rated

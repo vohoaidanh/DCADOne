@@ -16,8 +16,7 @@ public enum AttributeKind
 
 /// <summary>
 /// The definition of a part attribute (CORE-B7, PE-09): library metadata read from <c>properties.json</c>, never
-/// part data - <see cref="Part.Attributes"/> stays a plain key / value map. It says which categories have the attribute,
-/// its name, its unit, whether a part is <see cref="Completeness.Complete"/> without it, and how a typed value is kept.
+/// part data - <see cref="Part.Attributes"/> stays a plain key / value map. It says the attribute's name, its unit, whether a part is <see cref="Completeness.Complete"/> without it, and how a typed value is kept.
 /// </summary>
 public sealed record AttributeDef(string Key, AttributeKind Kind)
 {
@@ -30,16 +29,11 @@ public sealed record AttributeDef(string Key, AttributeKind Kind)
     /// <summary>The name by language (<c>en</c>, <c>vi</c>…).</summary>
     public ValueDictionary<string, string> Names { get; init; } = ValueDictionary<string, string>.Empty;
 
-    public ValueList<ProductGroupId> Categories { get; init; } = [];
-
     /// <summary>A part of these categories is not complete while the attribute is empty.</summary>
     public bool Required { get; init; }
 
     /// <summary>The values a <see cref="AttributeKind.Choice"/> takes.</summary>
     public ValueList<string> Choices { get; init; } = [];
-
-    /// <summary>True for a part of one of <see cref="Categories"/> or of a group under one of them.</summary>
-    public bool AppliesTo(ProductGroupId group) => Categories.Any(group.IsWithin);
 
     /// <summary>The name in <paramref name="language"/>, else the English one, else the key.</summary>
     public string NameIn(string language) =>

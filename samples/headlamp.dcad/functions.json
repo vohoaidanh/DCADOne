@@ -11,6 +11,10 @@
       "points": [
         "+",
         "-"
+      ],
+      "properties": [
+        "voltage",
+        "capacity"
       ]
     },
     {
@@ -26,10 +30,15 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "A1",
+          "b": "A2",
           "kind": "coil"
         }
+      ],
+      "properties": [
+        "coilVoltage",
+        "coilResistance",
+        "coilPower"
       ],
       "main": true
     },
@@ -47,15 +56,20 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "11",
+          "b": "12",
           "kind": "contactNC"
         },
         {
-          "a": 0,
-          "b": 2,
+          "a": "11",
+          "b": "14",
           "kind": "contactNO"
         }
+      ],
+      "properties": [
+        "ratedCurrentNO",
+        "ratedCurrentNC",
+        "ratedVoltage"
       ]
     },
     {
@@ -71,10 +85,13 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "fuse"
         }
+      ],
+      "properties": [
+        "rating"
       ]
     },
     {
@@ -90,10 +107,14 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "load"
         }
+      ],
+      "properties": [
+        "power",
+        "ratedCurrent"
       ]
     }
   ]

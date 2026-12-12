@@ -36,8 +36,8 @@ public sealed class PartTypesTests
         var library = Samples.Service();
         library.AttributeDefs =
         [
-            new AttributeDef("coilVoltage", AttributeKind.Text) { Categories = [ProductGroupId.Relay], Required = true },
-            new AttributeDef("contactRating", AttributeKind.Text) { Categories = [ProductGroupId.Relay], Required = true },
+            new AttributeDef("coilVoltage", AttributeKind.Text) { Required = true },
+            new AttributeDef("contactRating", AttributeKind.Text) { Required = true },
         ];
         var dialog = new NewPartViewModel(new TestHost(library));
 

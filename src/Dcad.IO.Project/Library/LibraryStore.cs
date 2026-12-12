@@ -143,9 +143,10 @@ public sealed class LibraryStore : IPartCatalog
         }
 
         CheckSymbolFunctions(symbols.Values, functionTypes, issues);
+        var attributeDefs = LoadAttributeDefs(libraries, issues);
         foreach (var part in parts.Values)
         {
-            issues.AddRange(Dcad.Core.Library.FunctionTypes.CheckPart(part, id => functionTypes.FirstOrDefault(t => t.Id == id))
+            issues.AddRange(Dcad.Core.Library.FunctionTypes.CheckPart(part, id => functionTypes.FirstOrDefault(t => t.Id == id), attributeDefs)
                 .Select(e => new LibraryIssue(e.Code, e.Message, e.Subject)));
         }
 
@@ -157,7 +158,7 @@ public sealed class LibraryStore : IPartCatalog
         {
             issues.AddRange(parts.Values.SelectMany(p => PartKinds.Check(p, groups)).Select(e => new LibraryIssue(e.Code, e.Message, e.Subject)));
         }
-        return new LibraryStore(parts, symbols, templates, titleBlocks, libraries, issues, holders, LoadAttributeDefs(libraries, issues), functionTypes, productGroups);
+        return new LibraryStore(parts, symbols, templates, titleBlocks, libraries, issues, holders, attributeDefs, functionTypes, productGroups);
     }
 
     /// <summary>ADR 0023: function types or product groups of every library, the first library's copy of an id kept.</summary>

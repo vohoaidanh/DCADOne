@@ -45,7 +45,7 @@ public sealed class ShownTextsSection : PartEditorSection
     {
         ArgumentNullException.ThrowIfNull(part);
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        var attributes = PartAttributes.Keys(part, _library.AttributeDefs).Where(k => part.Properties.TryGetValue(k, out var v) && v.Length > 0 && k != part.Template?.ValueAttribute).ToList();
+        var attributes = PartAttributes.Keys(part, _library.Catalog).Where(k => part.Properties.TryGetValue(k, out var v) && v.Length > 0 && k != part.Template?.ValueAttribute).ToList();
         (string Field, string Label)[] rows =
         [
             (TextField.Description, LibraryStrings.PropDescription),

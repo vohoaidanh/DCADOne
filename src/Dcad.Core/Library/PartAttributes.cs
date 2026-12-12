@@ -7,9 +7,10 @@ using Dcad.Core.Model;
 namespace Dcad.Core.Library;
 
 /// <summary>
-/// CR-19: what an attribute of a part is - the library definition of its key (one for the part's category first), else the
-/// part's own (<see cref="Part.OwnAttributes"/>), else a standard one (<see cref="StandardAttributes"/>), else none (a free
-/// text) - and how its value reads. The standard ones keep a project readable where its libraries are not installed.
+/// CR-19, ADR 0023 §8: what an attribute of a part is - the library definition of its key, else the part's own
+/// (<see cref="Part.FreeProperties"/>), else a standard one (<see cref="StandardAttributes"/>), else none (a free text) - which
+/// fields a part has (its group's and its blocks') and how a value reads. The standard ones keep a project readable where its
+/// libraries are not installed.
 /// </summary>
 public static class PartAttributes
 {
@@ -17,59 +18,55 @@ public static class PartAttributes
     {
         ArgumentNullException.ThrowIfNull(part);
         ArgumentNullException.ThrowIfNull(library);
-        AttributeDef? any = null;
-        foreach (var def in library)
-        {
-            if (def.Key != key)
-            {
-                continue;
-            }
-
-            if (def.AppliesTo(part.Group))
-            {
-                return def;
-            }
-
-            any ??= def;
-        }
-
-        return any ?? part.FreeProperties.FirstOrDefault(d => d.Key == key) ?? StandardAttributes.Find(key);
+        return library.FirstOrDefault(d => d.Key == key) ?? part.FreeProperties.FirstOrDefault(d => d.Key == key) ?? StandardAttributes.Find(key);
     }
 
     /// <summary>
-    /// The keys of the part, in the order a form lists them: the library definitions of its category, then its own
-    /// definitions, then any other key it has a value for.
+    /// ADR 0023 §8: the part's fields, each once - its group's (the whole item, parents first), then the fields of its blocks
+    /// (the blocks its group starts with while it has no functions).
     /// </summary>
-    public static IReadOnlyList<string> Keys(Part part, IEnumerable<AttributeDef> library)
+    public static IReadOnlyList<string> FieldsOf(Part part, IPartCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(part);
-        ArgumentNullException.ThrowIfNull(library);
-        var keys = new List<string>();
-        void Add(string key)
-        {
-            if (!keys.Contains(key))
-            {
-                keys.Add(key);
-            }
-        }
-
-        foreach (var def in library.Where(d => d.AppliesTo(part.Group)))
-        {
-            Add(def.Key);
-        }
-
-        foreach (var def in part.FreeProperties)
-        {
-            Add(def.Key);
-        }
-
-        foreach (var key in part.Properties.Keys.Order(StringComparer.Ordinal))
-        {
-            Add(key);
-        }
-
-        return keys;
+        ArgumentNullException.ThrowIfNull(catalog);
+        var blocks = part.Functions.Count > 0
+            ? part.Functions.Select(f => f.Type)
+            : ProductGroups.Path(catalog, part.Group).LastOrDefault(g => g.Functions.Count > 0)?.Functions ?? [];
+        return
+        [
+            .. ProductGroups.PropertiesOf(catalog, part.Group)
+                .Concat(blocks.Distinct().SelectMany(id => BlockOf(catalog, id)?.Properties ?? []))
+                .Distinct(StringComparer.Ordinal),
+        ];
     }
+
+    /// <summary>The definitions in <paramref name="library"/> of the part's fields (<see cref="FieldsOf"/>), in that order.</summary>
+    public static IReadOnlyList<AttributeDef> DefinitionsOf(Part part, IPartCatalog catalog, IEnumerable<AttributeDef> library)
+    {
+        ArgumentNullException.ThrowIfNull(library);
+        var defs = library.ToList();
+        return [.. FieldsOf(part, catalog).Select(key => defs.FirstOrDefault(d => d.Key == key)).OfType<AttributeDef>()];
+    }
+
+    /// <summary>
+    /// The keys of the part, in the order a form lists them: its fields (<see cref="FieldsOf"/>), then its own definitions,
+    /// then any other key it has a value for.
+    /// </summary>
+    public static IReadOnlyList<string> Keys(Part part, IPartCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(catalog);
+        return
+        [
+            .. FieldsOf(part, catalog)
+                .Concat(part.FreeProperties.Select(d => d.Key))
+                .Concat(part.Properties.Keys.Order(StringComparer.Ordinal))
+                .Distinct(StringComparer.Ordinal),
+        ];
+    }
+
+    private static FunctionDefinition? BlockOf(IPartCatalog catalog, FunctionTypeId id) =>
+        catalog.FunctionTypes.FirstOrDefault(t => t.Id == id) ?? FunctionTypes.BuiltIn.FirstOrDefault(t => t.Id == id);
 
     /// <summary>The name of <paramref name="key"/> in <paramref name="language"/>; the key itself when no definition names it.</summary>
     public static string NameOf(Part part, IEnumerable<AttributeDef> library, string key, string language) =>

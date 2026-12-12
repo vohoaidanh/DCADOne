@@ -24,6 +24,14 @@ internal static class Samples
             ConnectionPoints = [new PortDef { Id = "P", Pins = [.. Enumerable.Range(1, pins).Select(i => new PinDef { Id = i.ToString(CultureInfo.InvariantCulture) })] }],
         };
 
+    /// <summary>ADR 0023 §8: the blocks whose fields the tests' attribute definitions fill (a relay's coil and contact, a fuse).</summary>
+    public static IReadOnlyList<FunctionDefinition> Blocks { get; } =
+    [
+        new() { Id = FunctionTypeId.Parse("dcad/coil"), Points = ["A1", "A2"], Properties = ["coilVoltage"] },
+        new() { Id = FunctionTypeId.Parse("dcad/contact-co"), Points = ["11", "12", "14"], Properties = ["contactRating"] },
+        new() { Id = FunctionTypeId.Parse("dcad/fuse"), Points = ["1", "2"], Properties = ["ratingA"] },
+    ];
+
     public static FakeLibraryService Service()
     {
         var relay = Part("acme/relay-xyz", "RX-12-5", "ACME", ProductGroupId.Relay, 5, "Mini relay 12 V", "acme");
@@ -35,7 +43,7 @@ internal static class Samples
             FakeLibraryService.User("user.local", "My library"),
             FakeLibraryService.Bundled())
         {
-            Catalog = new InMemoryPartCatalog([relay, fuse, lamp, horn]),
+            Catalog = new InMemoryPartCatalog([relay, fuse, lamp, horn], functionTypes: Blocks),
         };
         service.Holders[relay.Id] = ["acme"];
         service.Holders[fuse.Id] = ["acme", "dcad.base"]; // the bundled copy is hidden by ACME's

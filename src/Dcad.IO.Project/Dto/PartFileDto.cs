@@ -166,6 +166,9 @@ internal sealed class PartFunctionDto
     /// <summary>Sorted by point name.</summary>
     public List<FunctionPointDto>? Points { get; set; }
 
+    /// <summary>The piece's values by its block's fields (ADR 0023 §8).</summary>
+    public SortedDictionary<string, string>? Values { get; set; }
+
     public required SymbolRef Symbol { get; set; }
 }
 

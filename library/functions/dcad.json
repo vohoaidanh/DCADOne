@@ -38,6 +38,10 @@
       "points": [
         "+",
         "-"
+      ],
+      "properties": [
+        "voltage",
+        "capacity"
       ]
     },
     {
@@ -65,8 +69,8 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "H",
+          "b": "L",
           "kind": "load"
         }
       ]
@@ -81,6 +85,9 @@
       "points": [
         "1",
         "2"
+      ],
+      "properties": [
+        "capacitance"
       ]
     },
     {
@@ -96,10 +103,13 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "fuse"
         }
+      ],
+      "properties": [
+        "rating"
       ]
     },
     {
@@ -115,10 +125,15 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "A1",
+          "b": "A2",
           "kind": "coil"
         }
+      ],
+      "properties": [
+        "coilVoltage",
+        "coilResistance",
+        "coilPower"
       ],
       "main": true
     },
@@ -136,15 +151,20 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "11",
+          "b": "12",
           "kind": "contactNC"
         },
         {
-          "a": 0,
-          "b": 2,
+          "a": "11",
+          "b": "14",
           "kind": "contactNO"
         }
+      ],
+      "properties": [
+        "ratedCurrentNO",
+        "ratedCurrentNC",
+        "ratedVoltage"
       ]
     },
     {
@@ -160,10 +180,14 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "21",
+          "b": "22",
           "kind": "contactNC"
         }
+      ],
+      "properties": [
+        "ratedCurrentNC",
+        "ratedVoltage"
       ]
     },
     {
@@ -179,10 +203,14 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "13",
+          "b": "14",
           "kind": "contactNO"
         }
+      ],
+      "properties": [
+        "ratedCurrentNO",
+        "ratedVoltage"
       ]
     },
     {
@@ -222,8 +250,8 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "11",
+          "b": "12",
           "kind": "contactNC"
         }
       ]
@@ -241,10 +269,13 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "fuse"
         }
+      ],
+      "properties": [
+        "rating"
       ]
     },
     {
@@ -260,10 +291,13 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "fuse"
         }
+      ],
+      "properties": [
+        "rating"
       ]
     },
     {
@@ -279,10 +313,14 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "load"
         }
+      ],
+      "properties": [
+        "power",
+        "ratedCurrent"
       ]
     },
     {
@@ -298,10 +336,13 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "load"
         }
+      ],
+      "properties": [
+        "ratedCurrent"
       ]
     },
     {
@@ -314,7 +355,46 @@
       "points": [
         "I"
       ],
+      "properties": [
+        "rangeMin",
+        "rangeMax",
+        "resolution"
+      ],
       "io": "analogInVoltage"
+    },
+    {
+      "id": "dcad/io-ai-c",
+      "names": {
+        "en": "Analog input (current)",
+        "vi": "Ngõ vào tương tự (dòng)"
+      },
+      "group": "io",
+      "points": [
+        "I"
+      ],
+      "properties": [
+        "rangeMin",
+        "rangeMax",
+        "resolution"
+      ],
+      "io": "analogInCurrent"
+    },
+    {
+      "id": "dcad/io-ai-r",
+      "names": {
+        "en": "Analog input (resistive)",
+        "vi": "Ngõ vào tương tự (điện trở)"
+      },
+      "group": "io",
+      "points": [
+        "I"
+      ],
+      "properties": [
+        "rangeMin",
+        "rangeMax",
+        "resolution"
+      ],
+      "io": "analogInResistive"
     },
     {
       "id": "dcad/io-block-4-ai",
@@ -412,6 +492,19 @@
       "io": "can"
     },
     {
+      "id": "dcad/io-canfd",
+      "names": {
+        "en": "CAN FD channel",
+        "vi": "Kênh CAN FD"
+      },
+      "group": "io",
+      "points": [
+        "H",
+        "L"
+      ],
+      "io": "canFd"
+    },
+    {
       "id": "dcad/io-di",
       "names": {
         "en": "Digital input",
@@ -433,6 +526,10 @@
       "points": [
         "Q"
       ],
+      "properties": [
+        "maxCurrent",
+        "peakCurrent"
+      ],
       "io": "halfBridgeOut"
     },
     {
@@ -444,6 +541,10 @@
       "group": "io",
       "points": [
         "Q"
+      ],
+      "properties": [
+        "maxCurrent",
+        "peakCurrent"
       ],
       "io": "highSideOut"
     },
@@ -457,7 +558,62 @@
       "points": [
         "Q"
       ],
+      "properties": [
+        "maxCurrent",
+        "peakCurrent"
+      ],
       "io": "lowSideOut"
+    },
+    {
+      "id": "dcad/io-eth",
+      "names": {
+        "en": "Ethernet port",
+        "vi": "Cổng Ethernet"
+      },
+      "group": "io",
+      "points": [
+        "TX+",
+        "TX-",
+        "RX+",
+        "RX-"
+      ],
+      "io": "ethernet"
+    },
+    {
+      "id": "dcad/io-fi",
+      "names": {
+        "en": "Frequency input",
+        "vi": "Ngõ vào tần số"
+      },
+      "group": "io",
+      "points": [
+        "I"
+      ],
+      "io": "frequencyIn"
+    },
+    {
+      "id": "dcad/io-ground",
+      "names": {
+        "en": "Controller ground",
+        "vi": "Mát bộ điều khiển"
+      },
+      "group": "io",
+      "points": [
+        "M"
+      ],
+      "io": "groundIn"
+    },
+    {
+      "id": "dcad/io-lin",
+      "names": {
+        "en": "LIN channel",
+        "vi": "Kênh LIN"
+      },
+      "group": "io",
+      "points": [
+        "LIN"
+      ],
+      "io": "lin"
     },
     {
       "id": "dcad/io-power",
@@ -485,7 +641,24 @@
       "points": [
         "Q"
       ],
+      "properties": [
+        "maxCurrent",
+        "peakCurrent",
+        "pwmMaxFrequency"
+      ],
       "io": "pwmOut"
+    },
+    {
+      "id": "dcad/io-sensor-gnd",
+      "names": {
+        "en": "Sensor ground",
+        "vi": "Mát cảm biến"
+      },
+      "group": "io",
+      "points": [
+        "G"
+      ],
+      "io": "sensorGround"
     },
     {
       "id": "dcad/io-supply",
@@ -500,6 +673,10 @@
       ],
       "optional": [
         "G"
+      ],
+      "properties": [
+        "voltage",
+        "maxCurrent"
       ],
       "io": "sensorSupply"
     },
@@ -516,10 +693,14 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "load"
         }
+      ],
+      "properties": [
+        "power",
+        "ratedCurrent"
       ]
     },
     {
@@ -536,15 +717,19 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 2,
+          "a": "1",
+          "b": "C",
           "kind": "load"
         },
         {
-          "a": 1,
-          "b": 2,
+          "a": "2",
+          "b": "C",
           "kind": "load"
         }
+      ],
+      "properties": [
+        "power",
+        "ratedCurrent"
       ]
     },
     {
@@ -560,10 +745,13 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "A",
+          "b": "K",
           "kind": "load"
         }
+      ],
+      "properties": [
+        "ratedCurrent"
       ]
     },
     {
@@ -605,10 +793,14 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "load"
         }
+      ],
+      "properties": [
+        "power",
+        "ratedCurrent"
       ]
     },
     {
@@ -637,8 +829,8 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "contactNO"
         }
       ]
@@ -656,10 +848,13 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "load"
         }
+      ],
+      "properties": [
+        "resistance"
       ]
     },
     {
@@ -725,10 +920,14 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "load"
         }
+      ],
+      "properties": [
+        "power",
+        "ratedCurrent"
       ]
     },
     {
@@ -744,10 +943,13 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "load"
         }
+      ],
+      "properties": [
+        "power"
       ]
     },
     {
@@ -808,8 +1010,8 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "contactNO"
         }
       ]

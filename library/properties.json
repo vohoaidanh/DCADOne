@@ -9,9 +9,6 @@
         "en": "Rated current",
         "vi": "Dòng định mức"
       },
-      "categories": [
-        "electrical/protection"
-      ],
       "required": true
     },
     {
@@ -22,11 +19,6 @@
         "en": "Load current",
         "vi": "Dòng tải"
       },
-      "categories": [
-        "electrical/loads/lamp",
-        "electrical/loads/motor",
-        "electrical/loads/solenoid"
-      ],
       "required": false
     },
     {
@@ -37,10 +29,6 @@
         "en": "Power",
         "vi": "Công suất"
       },
-      "categories": [
-        "electrical/loads/lamp",
-        "electrical/loads/solenoid"
-      ],
       "required": false
     },
     {
@@ -51,10 +39,6 @@
         "en": "Voltage",
         "vi": "Điện áp"
       },
-      "categories": [
-        "electrical/supply/battery",
-        "electrical/other"
-      ],
       "required": false
     },
     {
@@ -65,9 +49,6 @@
         "en": "Capacity",
         "vi": "Dung lượng"
       },
-      "categories": [
-        "electrical/supply/battery"
-      ],
       "required": false
     },
     {
@@ -78,9 +59,6 @@
         "en": "Coil voltage",
         "vi": "Điện áp cuộn"
       },
-      "categories": [
-        "electrical/relays"
-      ],
       "required": true
     },
     {
@@ -91,9 +69,6 @@
         "en": "Contact rating",
         "vi": "Dòng tiếp điểm"
       },
-      "categories": [
-        "electrical/relays"
-      ],
       "required": true
     },
     {
@@ -104,9 +79,6 @@
         "en": "Resistance",
         "vi": "Điện trở"
       },
-      "categories": [
-        "electrical/other"
-      ],
       "required": false
     },
     {
@@ -117,9 +89,113 @@
         "en": "Capacitance",
         "vi": "Điện dung"
       },
-      "categories": [
-        "electrical/other"
-      ],
+      "required": false
+    },
+    {
+      "key": "coilResistance",
+      "type": "number",
+      "quantity": "resistance",
+      "names": {
+        "en": "Coil resistance",
+        "vi": "Điện trở cuộn"
+      },
+      "required": false
+    },
+    {
+      "key": "coilPower",
+      "type": "number",
+      "quantity": "power",
+      "names": {
+        "en": "Coil power",
+        "vi": "Công suất cuộn"
+      },
+      "required": false
+    },
+    {
+      "key": "ratedCurrentNO",
+      "type": "number",
+      "quantity": "current",
+      "names": {
+        "en": "Rated current NO",
+        "vi": "Dòng định mức NO"
+      },
+      "required": false
+    },
+    {
+      "key": "ratedCurrentNC",
+      "type": "number",
+      "quantity": "current",
+      "names": {
+        "en": "Rated current NC",
+        "vi": "Dòng định mức NC"
+      },
+      "required": false
+    },
+    {
+      "key": "ratedVoltage",
+      "type": "number",
+      "quantity": "voltage",
+      "names": {
+        "en": "Rated voltage",
+        "vi": "Điện áp định mức"
+      },
+      "required": false
+    },
+    {
+      "key": "maxCurrent",
+      "type": "number",
+      "quantity": "current",
+      "names": {
+        "en": "Max current",
+        "vi": "Dòng tối đa"
+      },
+      "required": false
+    },
+    {
+      "key": "peakCurrent",
+      "type": "number",
+      "quantity": "current",
+      "names": {
+        "en": "Peak current",
+        "vi": "Dòng đỉnh"
+      },
+      "required": false
+    },
+    {
+      "key": "pwmMaxFrequency",
+      "type": "number",
+      "quantity": "frequency",
+      "names": {
+        "en": "PWM max frequency",
+        "vi": "Tần số PWM tối đa"
+      },
+      "required": false
+    },
+    {
+      "key": "rangeMin",
+      "type": "number",
+      "names": {
+        "en": "Range min",
+        "vi": "Ngưỡng dưới"
+      },
+      "required": false
+    },
+    {
+      "key": "rangeMax",
+      "type": "number",
+      "names": {
+        "en": "Range max",
+        "vi": "Ngưỡng trên"
+      },
+      "required": false
+    },
+    {
+      "key": "resolution",
+      "type": "number",
+      "names": {
+        "en": "Resolution (bits)",
+        "vi": "Độ phân giải (bit)"
+      },
       "required": false
     }
   ]

@@ -314,7 +314,7 @@ public sealed partial class NewPartViewModel : ObservableObject
         else
         {
             var part = draft.Part;
-            var toFill = _host.Library.AttributeDefs.Count(d => d.Required && d.AppliesTo(part.Group) && !part.Properties.ContainsKey(d.Key));
+            var toFill = PartAttributes.DefinitionsOf(part, _host.Library.Catalog, _host.Library.AttributeDefs).Count(d => d.Required && !part.Properties.ContainsKey(d.Key));
             YouGet = LibraryStrings.Format(LibraryStrings.NewPartYouGet, part.Functions.Count, part.ConnectionPoints.Sum(p => p.Pins.Count), part.InternalLinks.Count)
                 + (toFill > 0 ? "  ·  " + LibraryStrings.Format(LibraryStrings.NewPartToFill, toFill) : string.Empty);
         }

@@ -33,11 +33,11 @@ public sealed class ComponentEditorScenarioTests
     private static (FakeLibraryService Library, TestHost Host) Setup()
     {
         var library = Samples.Service();
-        library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [Lamp]);
+        library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [Lamp], functionTypes: Samples.Blocks);
         library.AttributeDefs =
         [
-            new AttributeDef("coilVoltage", AttributeKind.Text) { Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Coil voltage")]), Categories = [ProductGroupId.Relay], Required = true },
-            new AttributeDef("contactRating", AttributeKind.Text) { Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Contact rating")]), Categories = [ProductGroupId.Relay], Required = true },
+            new AttributeDef("coilVoltage", AttributeKind.Text) { Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Coil voltage")]), Required = true },
+            new AttributeDef("contactRating", AttributeKind.Text) { Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Contact rating")]), Required = true },
         ];
         return (library, new TestHost(library));
     }

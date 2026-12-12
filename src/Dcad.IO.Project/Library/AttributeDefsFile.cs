@@ -50,7 +50,6 @@ public static class AttributeDefsFile
             Quantity = string.IsNullOrWhiteSpace(a.Quantity) ? null : a.Quantity,
             DisplayUnit = string.IsNullOrWhiteSpace(a.DisplayUnit) ? null : a.DisplayUnit,
             Names = ValueDictionary.Create(a.Names),
-            Categories = [.. a.Categories.Select(ProductGroupId.Parse)],
             Required = a.Required,
             Choices = [.. a.Choices],
         };
@@ -63,7 +62,6 @@ public static class AttributeDefsFile
         Quantity = d.Quantity,
         DisplayUnit = d.DisplayUnit,
         Names = d.Names.OrderBy(n => n.Key, StringComparer.Ordinal).ToDictionary(n => n.Key, n => n.Value),
-        Categories = [.. d.Categories.Select(c => c.Value)],
         Required = d.Required,
         Choices = [.. d.Choices],
     };

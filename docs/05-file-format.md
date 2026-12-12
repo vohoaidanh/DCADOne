@@ -248,7 +248,9 @@ unit - A, V, W, Ω, F, H, Hz, Ah, Wh, s, mm, mm², °C, g, bar, rpm, % - several
 ```
 
 `properties.json` at a library's root (named `attribute-defs.json` before ADR 0023): `{ "key", "type": "number|text|choice", "quantity"?, "displayUnit"?, "names",
-"categories", "required", "choices" }`. A part may bring its own definitions for keys no library defines
+"required", "choices" }`. A definition does not say who uses it (ADR 0023 §8): a product group's `properties` list the fields
+of the whole item, a function block's `properties` (`library/functions/*.json`, with its `links` by point name) the fields
+of one piece, which a part function fills in its `values`. A part may bring its own definitions for keys no library defines
 (`ownAttributes`, same shape) and list the text fields its placed symbols show (`shownTexts`, §7.2). A template names the
 quantity of its value (`template.quantity`). The keys every library shares (`rating`, `ratedCurrent`, `power`, `voltage`,
 `capacity`, `coilVoltage`, `contactRating`, `resistance`, `capacitance`) are known in code, so a project reads with its

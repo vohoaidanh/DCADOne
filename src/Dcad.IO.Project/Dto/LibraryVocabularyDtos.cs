@@ -31,6 +31,9 @@ internal sealed class FunctionTypeDto
 
     public List<FunctionLinkDto>? Links { get; set; }
 
+    /// <summary>The block's technical-data fields, by property id.</summary>
+    public List<string>? Properties { get; set; }
+
     public bool? ShortAll { get; set; }
 
     public bool? Main { get; set; }
@@ -42,9 +45,9 @@ internal sealed class FunctionTypeDto
 
 internal sealed class FunctionLinkDto
 {
-    public int A { get; set; }
+    public required string A { get; set; }
 
-    public int B { get; set; }
+    public required string B { get; set; }
 
     public InternalLinkKind Kind { get; set; }
 }

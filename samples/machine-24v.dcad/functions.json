@@ -38,6 +38,10 @@
       "points": [
         "+",
         "-"
+      ],
+      "properties": [
+        "voltage",
+        "capacity"
       ]
     },
     {
@@ -53,10 +57,13 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "fuse"
         }
+      ],
+      "properties": [
+        "rating"
       ]
     },
     {
@@ -72,10 +79,15 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "A1",
+          "b": "A2",
           "kind": "coil"
         }
+      ],
+      "properties": [
+        "coilVoltage",
+        "coilResistance",
+        "coilPower"
       ],
       "main": true
     },
@@ -93,15 +105,20 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "11",
+          "b": "12",
           "kind": "contactNC"
         },
         {
-          "a": 0,
-          "b": 2,
+          "a": "11",
+          "b": "14",
           "kind": "contactNO"
         }
+      ],
+      "properties": [
+        "ratedCurrentNO",
+        "ratedCurrentNC",
+        "ratedVoltage"
       ]
     },
     {
@@ -117,10 +134,14 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "21",
+          "b": "22",
           "kind": "contactNC"
         }
+      ],
+      "properties": [
+        "ratedCurrentNC",
+        "ratedVoltage"
       ]
     },
     {
@@ -136,10 +157,14 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "13",
+          "b": "14",
           "kind": "contactNO"
         }
+      ],
+      "properties": [
+        "ratedCurrentNO",
+        "ratedVoltage"
       ]
     },
     {
@@ -155,8 +180,8 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "11",
+          "b": "12",
           "kind": "contactNC"
         }
       ]
@@ -174,10 +199,13 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "fuse"
         }
+      ],
+      "properties": [
+        "rating"
       ]
     },
     {
@@ -193,10 +221,13 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "fuse"
         }
+      ],
+      "properties": [
+        "rating"
       ]
     },
     {
@@ -212,10 +243,13 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "load"
         }
+      ],
+      "properties": [
+        "ratedCurrent"
       ]
     },
     {
@@ -227,6 +261,11 @@
       "group": "io",
       "points": [
         "I"
+      ],
+      "properties": [
+        "rangeMin",
+        "rangeMax",
+        "resolution"
       ],
       "io": "analogInVoltage"
     },
@@ -265,6 +304,10 @@
       "points": [
         "Q"
       ],
+      "properties": [
+        "maxCurrent",
+        "peakCurrent"
+      ],
       "io": "halfBridgeOut"
     },
     {
@@ -277,6 +320,10 @@
       "points": [
         "Q"
       ],
+      "properties": [
+        "maxCurrent",
+        "peakCurrent"
+      ],
       "io": "highSideOut"
     },
     {
@@ -288,6 +335,10 @@
       "group": "io",
       "points": [
         "Q"
+      ],
+      "properties": [
+        "maxCurrent",
+        "peakCurrent"
       ],
       "io": "lowSideOut"
     },
@@ -317,6 +368,11 @@
       "points": [
         "Q"
       ],
+      "properties": [
+        "maxCurrent",
+        "peakCurrent",
+        "pwmMaxFrequency"
+      ],
       "io": "pwmOut"
     },
     {
@@ -333,6 +389,10 @@
       "optional": [
         "G"
       ],
+      "properties": [
+        "voltage",
+        "maxCurrent"
+      ],
       "io": "sensorSupply"
     },
     {
@@ -348,10 +408,14 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "load"
         }
+      ],
+      "properties": [
+        "power",
+        "ratedCurrent"
       ]
     },
     {
@@ -405,10 +469,14 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "load"
         }
+      ],
+      "properties": [
+        "power",
+        "ratedCurrent"
       ]
     },
     {
@@ -455,8 +523,8 @@
       ],
       "links": [
         {
-          "a": 0,
-          "b": 1,
+          "a": "1",
+          "b": "2",
           "kind": "contactNO"
         }
       ]

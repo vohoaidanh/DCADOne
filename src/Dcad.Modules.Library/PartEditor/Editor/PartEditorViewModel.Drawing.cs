@@ -52,7 +52,7 @@ public sealed partial class PartEditorViewModel
         .. PropertyTexts.Take(4),
         TextField.AnchorName(TextField.Manufacturer),
         TextField.AnchorName(TextField.Location),
-        .. PartAttributes.Keys(Session.Draft, _host.Library.AttributeDefs).Select(k => TextField.AnchorName(TextField.Attribute(k))),
+        .. PartAttributes.Keys(Session.Draft, _host.Library.Catalog).Select(k => TextField.AnchorName(TextField.Attribute(k))),
         .. PropertyTexts.Skip(4),
     ];
 

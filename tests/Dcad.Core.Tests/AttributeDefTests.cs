@@ -7,23 +7,15 @@ using Dcad.Core.Library;
 
 namespace Dcad.Core.Tests;
 
-/// <summary>CORE-B7 (PE-09): the definition of a part attribute - which categories have it, its name, its value rule.</summary>
+/// <summary>CORE-B7 (PE-09): the definition of a part attribute - its name, its value rule.</summary>
 public sealed class AttributeDefTests
 {
     private static readonly AttributeDef Rating = new("ratingA", AttributeKind.Number)
     {
         Quantity = "current",
         Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", "Rated current"), new KeyValuePair<string, string>("vi", "Dòng định mức")]),
-        Categories = [ProductGroupId.Fuse],
         Required = true,
     };
-
-    [Fact]
-    public void AppliesTo_TheCategoriesItNames()
-    {
-        Assert.True(Rating.AppliesTo(ProductGroupId.Fuse));
-        Assert.False(Rating.AppliesTo(ProductGroupId.Relay));
-    }
 
     [Fact]
     public void NameIn_TheLanguage_ElseEnglish_ElseTheKey()

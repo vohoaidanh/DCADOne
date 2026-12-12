@@ -43,6 +43,7 @@ internal static class PartMapper
             Points = Map.List(
                 f.Points.OrderBy(e => e.Key, StringComparer.Ordinal),
                 e => new FunctionPointDto { Point = e.Key, Port = e.Value.Port, Pin = e.Value.Pin }),
+            Values = Map.Strings(f.Values),
             Symbol = f.Symbol,
         }),
         DefaultFor = Map.List(p.DefaultFor, s => s),
@@ -156,6 +157,7 @@ internal static class PartMapper
             Points = Map.Dictionary(
                 (f.Points ?? []).Select(e => new KeyValuePair<string, LocalPinRef>(e.Point, new LocalPinRef(e.Port, e.Pin))),
                 "function point"),
+            Values = Map.Strings(f.Values),
             Symbol = f.Symbol,
         }),
         DefaultFor = Map.List(p.DefaultFor, s => s),

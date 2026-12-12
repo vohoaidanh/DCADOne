@@ -244,6 +244,13 @@
               }
             }
           },
+          "values": {
+            "type": "object",
+            "description": "ADR 0023 §8: the piece's values by its block's fields (numbers in their base unit).",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
           "symbol": {
             "$ref": "common.schema.json#/definitions/symbolRef"
           }
@@ -600,12 +607,6 @@
           "names": {
             "type": "object",
             "additionalProperties": {
-              "type": "string"
-            }
-          },
-          "categories": {
-            "type": "array",
-            "items": {
               "type": "string"
             }
           },

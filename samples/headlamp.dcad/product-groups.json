@@ -104,10 +104,7 @@
       "names": {
         "en": "Loads",
         "vi": "Phụ tải"
-      },
-      "properties": [
-        "ratedCurrent"
-      ]
+      }
     },
     {
       "id": "electrical/loads/lamp",
@@ -116,9 +113,6 @@
         "vi": "Đèn"
       },
       "tagPrefix": "E",
-      "properties": [
-        "power"
-      ],
       "functions": [
         "dcad/lamp"
       ]
@@ -130,9 +124,6 @@
         "vi": "Bảo vệ"
       },
       "tagPrefix": "F",
-      "properties": [
-        "rating"
-      ],
       "functions": [
         "dcad/fuse"
       ]
@@ -144,10 +135,6 @@
         "vi": "Rơ-le & contactor"
       },
       "tagPrefix": "K",
-      "properties": [
-        "coilVoltage",
-        "contactRating"
-      ],
       "functions": [
         "dcad/coil",
         "dcad/contact-co"
@@ -167,10 +154,6 @@
         "en": "Battery",
         "vi": "Ắc quy"
       },
-      "properties": [
-        "voltage",
-        "capacity"
-      ],
       "functions": [
         "dcad/battery"
       ]

@@ -10,20 +10,20 @@ using Dcad.Modules.Library.PartEditor.Editor;
 
 namespace Dcad.Modules.Library.Tests;
 
-/// <summary>CR-14 slice S4 g: attributes by the category's definitions (PE-09, CORE-B7, D-79) - K-01's last steps.</summary>
+/// <summary>CR-14 slice S4 g: attributes by the definitions of the part's fields (ADR 0023 §8) (PE-09, CORE-B7, D-79) - K-01's last steps.</summary>
 public sealed class AttributesTests
 {
-    private static AttributeDef Def(string key, AttributeKind kind, string en, ProductGroupId category, bool required, string? quantity = null) =>
-        new(key, kind) { Quantity = quantity, Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", en)]), Categories = [category], Required = required };
+    private static AttributeDef Def(string key, AttributeKind kind, string en, bool required, string? quantity = null) =>
+        new(key, kind) { Quantity = quantity, Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", en)]), Required = required };
 
     private static PartEditorViewModel Editor(string type, ProductGroupId category)
     {
         var library = Samples.Service();
         library.AttributeDefs =
         [
-            Def("coilVoltage", AttributeKind.Text, "Coil voltage", ProductGroupId.Relay, true),
-            Def("contactRating", AttributeKind.Text, "Contact rating", ProductGroupId.Relay, true),
-            Def("ratingA", AttributeKind.Number, "Rated current", ProductGroupId.Fuse, true, Quantities.Current.Id),
+            Def("coilVoltage", AttributeKind.Text, "Coil voltage", true),
+            Def("contactRating", AttributeKind.Text, "Contact rating", true),
+            Def("ratingA", AttributeKind.Number, "Rated current", true, Quantities.Current.Id),
         ];
         var host = new TestHost(library);
         var draft = PartStarts.All.Single(s => s.Id == type).CreateDraft(new PartStartInput("Hella", "4RA 933 332", category));

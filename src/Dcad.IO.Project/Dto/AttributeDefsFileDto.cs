@@ -25,8 +25,6 @@ internal sealed class AttributeDefDto
 
     public Dictionary<string, string> Names { get; set; } = [];
 
-    public List<string> Categories { get; set; } = [];
-
     public bool Required { get; set; }
 
     public List<string> Choices { get; set; } = [];

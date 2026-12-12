@@ -48,7 +48,7 @@ public sealed class QuantityFilesTests
         Assert.Equal("7.2 Ω", PartAttributes.ValueOf(Valve, library, "coilResistance"));
         Assert.Equal("Điện trở cuộn", PartAttributes.NameOf(Valve, library, "coilResistance", "vi"));
         Assert.Equal("Protection", PartAttributes.NameOf(Valve, library, "ip", "en"));
-        Assert.Equal(["coilResistance", "ip"], PartAttributes.Keys(Valve, library));
+        Assert.Equal(["coilResistance", "ip"], PartAttributes.Keys(Valve, new InMemoryPartCatalog([], attributeDefs: library)));
         Assert.Equal("IP67", PartAttributes.ValueOf(Valve with { FreeProperties = [] }, [], "ip"));
     }
 }

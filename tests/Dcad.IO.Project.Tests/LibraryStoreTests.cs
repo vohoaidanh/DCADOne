@@ -152,9 +152,11 @@ public sealed class LibraryStoreTests
 
         var rating = Assert.Single(defs, d => d.Key == "rating");
         Assert.Equal((AttributeKind.Number, "current", true), (rating.Kind, rating.Quantity, rating.Required));
-        Assert.True(rating.AppliesTo(ProductGroupId.Fuse));
         Assert.Equal("Điện áp cuộn", defs.Single(d => d.Key == "coilVoltage").NameIn("vi"));
-        Assert.Equal(9, defs.Count);
+        Assert.Equal(20, defs.Count);
+        var blocks = LibraryStore.Load([Repo.Library]).FunctionTypes;
+        Assert.Contains("rating", blocks.Single(b => b.Id == FunctionTypeId.Parse("dcad/fuse")).Properties);
+        Assert.All(blocks.SelectMany(b => b.Properties), key => Assert.Contains(defs, d => d.Key == key));
     }
 
     [Fact]
@@ -164,8 +166,8 @@ public sealed class LibraryStoreTests
         var user = Library(temp, "user", "user.lib");
         var bad = Library(temp, "bad", "bad.lib");
         Write(user, ProjectLayout.AttributeDefsFile, Encoding.UTF8.GetBytes(
-            "{\"formatVersion\":1,\"properties\":[{\"key\":\"rating\",\"type\":\"number\",\"quantity\":\"current\",\"categories\":[\"electrical/protection\"],\"required\":false}," +
-            "{\"key\":\"mounting\",\"type\":\"choice\",\"choices\":[\"socket\",\"pcb\"],\"categories\":[\"electrical/relays\"]}]}"));
+            "{\"formatVersion\":1,\"properties\":[{\"key\":\"rating\",\"type\":\"number\",\"quantity\":\"current\",\"required\":false}," +
+            "{\"key\":\"mounting\",\"type\":\"choice\",\"choices\":[\"socket\",\"pcb\"]}]}"));
         Write(bad, ProjectLayout.AttributeDefsFile, Encoding.UTF8.GetBytes("{\"formatVersion\":1,\"properties\":[{\"key\":\"x\",\"type\":\"colour\"}]}"));
 
         var store = LibraryStore.Load([user, bad, Repo.Library]);

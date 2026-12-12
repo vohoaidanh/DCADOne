@@ -15,7 +15,8 @@ public sealed class FunctionTypesTests
         Id = FunctionTypeId.Parse("test/contact-co"),
         Group = "contact",
         Points = ["11", "12", "14"],
-        Links = [new FunctionLink(0, 1, InternalLinkKind.ContactNC), new FunctionLink(0, 2, InternalLinkKind.ContactNO)],
+        Links = [new FunctionLink("11", "12", InternalLinkKind.ContactNC), new FunctionLink("11", "14", InternalLinkKind.ContactNO)],
+        Properties = ["ratedCurrentNO", "ratedCurrentNC"],
     };
 
     [Theory]
@@ -32,7 +33,7 @@ public sealed class FunctionTypesTests
     {
         Assert.False(Contact.IsDynamic);
         Assert.Equal(["11", "12", "14"], Contact.PointNames(3));
-        Assert.Equal(2, Contact.LinksFor(3).Count);
+        Assert.Equal(2, Contact.LinksFor(["11", "12", "14"]).Count);
         Assert.True(Contact.Accepts(["11", "12", "14"]));
         Assert.False(Contact.Accepts(["11", "12"]));
         Assert.Empty(FunctionTypes.Validate(Contact));
@@ -58,14 +59,29 @@ public sealed class FunctionTypesTests
     }
 
     [Fact]
+    public void ABlocksLinks_NamePoints_AndAFunctionWithoutAnOptionalPoint_KeepsOnlyTheLinksItHas()
+    {
+        var lampDual = new FunctionDefinition
+        {
+            Id = FunctionTypeId.Parse("test/lamp-dual"),
+            Points = ["1", "2", "C"],
+            Optional = ["2"],
+            Links = [new FunctionLink("1", "C", InternalLinkKind.Load), new FunctionLink("2", "C", InternalLinkKind.Load)],
+        };
+
+        Assert.Equal([("1", "C"), ("2", "C")], lampDual.LinksFor(["1", "2", "C"]).Select(l => (l.A, l.B)));
+        Assert.Equal([("1", "C")], lampDual.LinksFor(["1", "C"]).Select(l => (l.A, l.B)));
+    }
+
+    [Fact]
     public void ADynamicType_NamesItsPoints1ToN_AndShortsThemAll()
     {
         var splice = FunctionTypes.BuiltIn.Single(t => t.Id == FunctionTypes.Splice);
 
         Assert.True(splice.IsDynamic);
         Assert.Equal(["1", "2", "3", "4"], splice.PointNames(4));
-        Assert.Equal(3, splice.LinksFor(4).Count);
-        Assert.All(splice.LinksFor(4), l => Assert.Equal(InternalLinkKind.Short, l.Kind));
+        Assert.Equal([("1", "2"), ("1", "3"), ("1", "4")], splice.LinksFor(splice.PointNames(4)).Select(l => (l.A, l.B)));
+        Assert.All(splice.LinksFor(splice.PointNames(4)), l => Assert.Equal(InternalLinkKind.Short, l.Kind));
         Assert.True(splice.Accepts(["1", "2"]));
         Assert.False(splice.Accepts(["1"]));
     }
@@ -75,7 +91,7 @@ public sealed class FunctionTypesTests
     {
         Assert.Equal([FunctionTypes.Splice, FunctionTypes.GroundPoint, FunctionTypes.InlineConnector, FunctionTypes.BlackBox], FunctionTypes.BuiltIn.Select(t => t.Id));
         Assert.All(FunctionTypes.BuiltIn, t => Assert.Empty(FunctionTypes.Validate(t)));
-        Assert.Empty(FunctionTypes.BuiltIn.Single(t => t.Id == FunctionTypes.BlackBox).LinksFor(5));
+        Assert.Empty(FunctionTypes.BuiltIn.Single(t => t.Id == FunctionTypes.BlackBox).LinksFor(["1", "2", "3"]));
     }
 
     [Fact]
@@ -97,7 +113,8 @@ public sealed class FunctionTypesTests
         {
             Points = ["1", "1"],
             MinPoints = 2,
-            Links = [new FunctionLink(0, 5, InternalLinkKind.Short)],
+            Links = [new FunctionLink("11", "99", InternalLinkKind.Short), new FunctionLink("12", "12", InternalLinkKind.Short)],
+            Properties = ["coilVoltage", "coilVoltage"],
             Names = Collections.ValueDictionary<string, string>.Empty.SetItem("english", "x"),
         };
 
@@ -105,7 +122,8 @@ public sealed class FunctionTypesTests
 
         Assert.Contains("FUNCTION_POINT_DUPLICATE", codes);
         Assert.Contains("FUNCTION_POINTS_FIXED_AND_DYNAMIC", codes);
-        Assert.Contains("FUNCTION_LINK_OUT_OF_RANGE", codes);
+        Assert.Equal(2, codes.Count(c => c == "FUNCTION_LINK_POINT_UNKNOWN"));
+        Assert.Contains("FUNCTION_PROPERTY_DUPLICATE", codes);
         Assert.Contains("FUNCTION_NAME_LANGUAGE_INVALID", codes);
         Assert.Contains("FUNCTION_POINTS_NONE", FunctionTypes.Validate(Contact with { Points = [] }).Select(e => e.Code));
     }

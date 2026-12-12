@@ -20,6 +20,12 @@ public sealed record PartFunction
     /// <summary>The type's point name (the symbol's pin id) to the part's pin; an optional point of the type may be left out.</summary>
     public ValueDictionary<string, LocalPinRef> Points { get; init; } = ValueDictionary<string, LocalPinRef>.Empty;
 
+    /// <summary>
+    /// ADR 0023 §8: the piece's values, by its block's fields (<c>coilVoltage</c> → <c>12</c>; numbers in their base unit,
+    /// CR-19). Read through <see cref="PartAttributes"/>-style funnels, never directly.
+    /// </summary>
+    public ValueDictionary<string, string> Values { get; init; } = ValueDictionary<string, string>.Empty;
+
     /// <summary>The symbol that draws the function (ADR 0023 §2: optional from step P7, the type's first symbol then).</summary>
     public required SymbolRef Symbol { get; init; }
 }

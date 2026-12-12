@@ -10,7 +10,13 @@ namespace Dcad.Core.Tests;
 /// <summary>ADR 0023 §2 (step P4): a part's functions have a type whose points they name, and a symbol of that type.</summary>
 public sealed class PartFunctionsTests
 {
-    private static readonly FunctionDefinition CoilType = new() { Id = FunctionTypeId.Parse("dcad/coil"), Points = ["A1", "A2"] };
+    private static readonly FunctionDefinition CoilType = new() { Id = FunctionTypeId.Parse("dcad/coil"), Points = ["A1", "A2"], Properties = ["coilVoltage", "coilCode"] };
+
+    private static readonly AttributeDef[] Fields =
+    [
+        new("coilVoltage", AttributeKind.Number) { Quantity = "voltage" },
+        new("coilCode", AttributeKind.Text),
+    ];
 
     private static readonly LibrarySymbol Coil = TestParts.RelayCoil with
     {
@@ -45,6 +51,22 @@ public sealed class PartFunctionsTests
 
         Assert.Equal(["PART_FUNCTION_TYPE_UNKNOWN"], FunctionTypes.CheckPart(unknown, Find).Select(e => e.Code));
         Assert.Equal(["PART_FUNCTION_POINTS_TYPE"], FunctionTypes.CheckPart(wrongPoints, Find).Select(e => e.Code));
+    }
+
+    [Fact]
+    public void AFunctionsValues_AreTheBlocksFields_AndANumberIsStoredInItsBaseUnit()
+    {
+        PartFunction With(params (string Key, string Value)[] values) =>
+            CoilOf(("A1", "86"), ("A2", "85")) with { Values = ValueDictionary.Create(values.Select(v => new KeyValuePair<string, string>(v.Key, v.Value))) };
+
+        var good = TestParts.Relay with { Functions = [With(("coilVoltage", "12"), ("coilCode", "B"))] };
+        var unknown = TestParts.Relay with { Functions = [With(("ratedCurrentNO", "40"))] };
+        var notANumber = TestParts.Relay with { Functions = [With(("coilVoltage", "12 V"))] };
+
+        Assert.Empty(FunctionTypes.CheckPart(good, Find, Fields));
+        Assert.Equal(["PART_FUNCTION_VALUE_UNKNOWN"], FunctionTypes.CheckPart(unknown, Find, Fields).Select(e => e.Code));
+        Assert.Equal(["PART_FUNCTION_VALUE_INVALID"], FunctionTypes.CheckPart(notANumber, Find, Fields).Select(e => e.Code));
+        Assert.Empty(FunctionTypes.CheckPart(notANumber, Find));
     }
 
     [Fact]

@@ -67,12 +67,11 @@
               ],
               "properties": {
                 "a": {
-                  "type": "integer",
-                  "minimum": 0
+                  "type": "string",
+                  "description": "ADR 0023 §8: a point of the block, by name."
                 },
                 "b": {
-                  "type": "integer",
-                  "minimum": 0
+                  "type": "string"
                 },
                 "kind": {
                   "enum": [
@@ -86,6 +85,13 @@
                   ]
                 }
               }
+            }
+          },
+          "properties": {
+            "type": "array",
+            "description": "ADR 0023 §8: the block's technical-data fields, by property id.",
+            "items": {
+              "type": "string"
             }
           },
           "shortAll": {

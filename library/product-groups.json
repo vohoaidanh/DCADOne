@@ -253,9 +253,6 @@
         "vi": "Tụ điện"
       },
       "tagPrefix": "C",
-      "properties": [
-        "capacitance"
-      ],
       "functions": [
         "dcad/capacitor"
       ]
@@ -278,9 +275,6 @@
         "vi": "Điện trở"
       },
       "tagPrefix": "R",
-      "properties": [
-        "resistance"
-      ],
       "functions": [
         "dcad/resistor"
       ]
@@ -358,10 +352,7 @@
       "names": {
         "en": "Loads",
         "vi": "Phụ tải"
-      },
-      "properties": [
-        "ratedCurrent"
-      ]
+      }
     },
     {
       "id": "electrical/loads/heater",
@@ -370,9 +361,6 @@
         "vi": "Bộ sấy"
       },
       "tagPrefix": "E",
-      "properties": [
-        "power"
-      ],
       "functions": [
         "dcad/heater"
       ]
@@ -395,9 +383,6 @@
         "vi": "Đèn"
       },
       "tagPrefix": "E",
-      "properties": [
-        "power"
-      ],
       "functions": [
         "dcad/lamp"
       ]
@@ -420,9 +405,6 @@
         "vi": "Van điện từ / cơ cấu chấp hành"
       },
       "tagPrefix": "M",
-      "properties": [
-        "power"
-      ],
       "functions": [
         "dcad/solenoid"
       ]
@@ -445,11 +427,6 @@
         "vi": "Thiết bị khác"
       },
       "tagPrefix": "A",
-      "properties": [
-        "voltage",
-        "resistance",
-        "capacitance"
-      ],
       "functions": [
         "dcad/black-box"
       ]
@@ -461,9 +438,6 @@
         "vi": "Bảo vệ"
       },
       "tagPrefix": "F",
-      "properties": [
-        "rating"
-      ],
       "functions": [
         "dcad/fuse"
       ]
@@ -537,10 +511,6 @@
         "vi": "Rơ-le & contactor"
       },
       "tagPrefix": "K",
-      "properties": [
-        "coilVoltage",
-        "contactRating"
-      ],
       "functions": [
         "dcad/coil",
         "dcad/contact-co"
@@ -691,10 +661,6 @@
         "en": "Battery",
         "vi": "Ắc quy"
       },
-      "properties": [
-        "voltage",
-        "capacity"
-      ],
       "functions": [
         "dcad/battery"
       ]

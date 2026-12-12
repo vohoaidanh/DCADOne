@@ -23,15 +23,15 @@ public interface IPartCheckSource
 }
 
 /// <summary>
-/// PE-09 (D-79): the attribute definitions of the part's category - a required one left empty is a warning (the part is
+/// PE-09 (D-79), ADR 0023 §8: the definitions of the part's fields (its group's and its blocks') - a required one left empty is a warning (the part is
 /// not complete without it), a kept value its definition does not take (a number that is not one) is a warning too.
 /// </summary>
-public sealed class AttributeChecks(Func<IReadOnlyList<AttributeDef>> definitions, string language = "en") : IPartCheckSource
+public sealed class AttributeChecks(Func<IReadOnlyList<AttributeDef>> definitions, Func<IPartCatalog> catalog, string language = "en") : IPartCheckSource
 {
     public IEnumerable<PartCheck> Check(Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        foreach (var def in definitions().Where(d => d.AppliesTo(part.Group)))
+        foreach (var def in PartAttributes.DefinitionsOf(part, catalog(), definitions()))
         {
             var field = AttributeField(def.Key);
             if (!part.Properties.TryGetValue(def.Key, out var value) || value.Length == 0)

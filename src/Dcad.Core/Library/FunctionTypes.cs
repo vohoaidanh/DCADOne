@@ -10,13 +10,14 @@ using Dcad.Core.Validation;
 
 namespace Dcad.Core.Library;
 
-/// <summary>A link between two connection points of a function, by their index in the type's order.</summary>
-public sealed record FunctionLink(int A, int B, InternalLinkKind Kind);
+/// <summary>A link between two connection points of a function block, by the points' names (ADR 0023 §8).</summary>
+public sealed record FunctionLink(string A, string B, InternalLinkKind Kind);
 
 /// <summary>
-/// ADR 0023 §2: a function type - what one piece of a device means (EPLAN's function definition): its connection points with
-/// their default names, how they are linked, whether it is the main piece of its device and which I/O channel it is. Library
-/// data (<c>library/functions/&lt;namespace&gt;.json</c>); a symbol draws one, a part lists the ones it has.
+/// ADR 0023 §2, §8: a function type, the function block - what one piece of a device means (EPLAN's function definition):
+/// its connection points with their standard names, how they are linked, its technical-data fields, whether it is the main
+/// piece of its device and which I/O channel it is. Library data (<c>library/functions/&lt;namespace&gt;.json</c>); a symbol
+/// draws one, a part lists the ones it is made of with their values.
 /// </summary>
 public sealed record FunctionDefinition
 {
@@ -37,8 +38,11 @@ public sealed record FunctionDefinition
     /// <summary>Set for a dynamic type (a splice, a black box): any number of points from this many, named 1…n.</summary>
     public int? MinPoints { get; init; }
 
-    /// <summary>The links of a fixed type, by point index.</summary>
+    /// <summary>The links of a fixed type, by point name.</summary>
     public ValueList<FunctionLink> Links { get; init; } = [];
+
+    /// <summary>The block's technical-data fields, by property id (<c>coilVoltage</c>); a part function's values fill them.</summary>
+    public ValueList<string> Properties { get; init; } = [];
 
     /// <summary>Every point is shorted to the first (a splice, a ground point).</summary>
     public bool ShortAll { get; init; }
@@ -71,10 +75,16 @@ public sealed record FunctionDefinition
     public IReadOnlyList<string> PointNames(int count) =>
         IsDynamic ? [.. Enumerable.Range(1, Math.Max(0, count)).Select(i => i.ToString(CultureInfo.InvariantCulture))] : Points;
 
-    /// <summary>The links of a function of this type with <paramref name="count"/> points.</summary>
-    public IReadOnlyList<FunctionLink> LinksFor(int count) =>
-        ShortAll ? [.. Enumerable.Range(1, Math.Max(0, count - 1)).Select(i => new FunctionLink(0, i, InternalLinkKind.Short))]
-        : [.. Links.Where(l => l.A < count && l.B < count)];
+    /// <summary>
+    /// The links of a function of this type that has <paramref name="points"/> (by name): every point shorted to the first,
+    /// or the type's links between two points the function has.
+    /// </summary>
+    public IReadOnlyList<FunctionLink> LinksFor(IReadOnlyList<string> points)
+    {
+        ArgumentNullException.ThrowIfNull(points);
+        return ShortAll ? [.. points.Skip(1).Select(p => new FunctionLink(points[0], p, InternalLinkKind.Short))]
+            : [.. Links.Where(l => points.Contains(l.A) && points.Contains(l.B))];
+    }
 
     public string NameIn(string language) =>
         Names.TryGetValue(language, out var name) && name.Length > 0 ? name
@@ -97,12 +107,12 @@ public static class FunctionTypes
 
     public static FunctionTypeId BlackBox { get; } = FunctionTypeId.Parse("dcad/black-box");
 
-    /// <summary>The types a project needs even with no library: splices, ground points, inline connectors, boxes.</summary>
     /// <summary>
-    /// ADR 0023 §2: every function of <paramref name="part"/> has a type <paramref name="find"/> or the built-ins know, and
-    /// names only points that type accepts.
+    /// ADR 0023 §2, §8: every function of <paramref name="part"/> has a type <paramref name="find"/> or the built-ins know,
+    /// names only points that type accepts, and has values only for the block's fields - a number one in its base unit when
+    /// <paramref name="definitions"/> say the field is a number (CR-19).
     /// </summary>
-    public static IReadOnlyList<ValidationError> CheckPart(Part part, Func<FunctionTypeId, FunctionDefinition?> find)
+    public static IReadOnlyList<ValidationError> CheckPart(Part part, Func<FunctionTypeId, FunctionDefinition?> find, IEnumerable<AttributeDef>? definitions = null)
     {
         ArgumentNullException.ThrowIfNull(part);
         ArgumentNullException.ThrowIfNull(find);
@@ -112,14 +122,34 @@ public static class FunctionTypes
             if ((find(function.Type) ?? BuiltIn.FirstOrDefault(t => t.Id == function.Type)) is not { } type)
             {
                 errors.Add(new("PART_FUNCTION_TYPE_UNKNOWN", $"Function '{function.Id}' is of unknown type '{function.Type}'.", $"part:{part.Id}"));
+                continue;
             }
-            else if (!type.Accepts(function.Points.Keys))
+
+            if (!type.Accepts(function.Points.Keys))
             {
                 errors.Add(new("PART_FUNCTION_POINTS_TYPE", $"Function '{function.Id}' names points ({string.Join(", ", function.Points.Keys)}) that type '{type.Id}' does not take.", $"part:{part.Id}"));
             }
+
+            CheckValues(part, function, type, definitions ?? [], errors);
         }
 
         return errors;
+    }
+
+    private static void CheckValues(Part part, PartFunction function, FunctionDefinition type, IEnumerable<AttributeDef> definitions, List<ValidationError> errors)
+    {
+        foreach (var (key, value) in function.Values)
+        {
+            if (!type.Properties.Contains(key))
+            {
+                errors.Add(new("PART_FUNCTION_VALUE_UNKNOWN", $"Function '{function.Id}' has a value for '{key}', which is not a field of type '{type.Id}'.", $"part:{part.Id}"));
+            }
+            else if (definitions.FirstOrDefault(d => d.Key == key) is { Kind: AttributeKind.Number }
+                && !double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+            {
+                errors.Add(new("PART_FUNCTION_VALUE_INVALID", $"Function '{function.Id}' stores '{value}' for '{key}', which is not a number in its base unit.", $"part:{part.Id}"));
+            }
+        }
     }
 
     /// <summary>The type a function drawn by <paramref name="symbol"/> has: the symbol's, else a black box.</summary>
@@ -146,7 +176,10 @@ public static class FunctionTypes
         return type is not null;
     }
 
-    /// <summary>What is wrong with a type: no points, a point named twice, fixed and dynamic at once, a link past the points.</summary>
+    /// <summary>
+    /// What is wrong with a type: no points, a point named twice, fixed and dynamic at once, a link that does not join two of
+    /// its points, a field listed twice.
+    /// </summary>
     public static IReadOnlyList<ValidationError> Validate(FunctionDefinition type)
     {
         ArgumentNullException.ThrowIfNull(type);
@@ -179,10 +212,15 @@ public static class FunctionTypes
 
         if (!type.IsDynamic || type.Points.Count > 0)
         {
-            foreach (var link in type.Links.Where(l => l.A < 0 || l.B < 0 || l.A >= type.Points.Count || l.B >= type.Points.Count || l.A == l.B))
+            foreach (var link in type.Links.Where(l => !type.Points.Contains(l.A) || !type.Points.Contains(l.B) || l.A == l.B))
             {
-                errors.Add(new("FUNCTION_LINK_OUT_OF_RANGE", $"Link {link.A}-{link.B} does not join two of the type's points.", subject));
+                errors.Add(new("FUNCTION_LINK_POINT_UNKNOWN", $"Link {link.A}-{link.B} does not join two of the type's points.", subject));
             }
+        }
+
+        foreach (var twice in type.Properties.GroupBy(p => p, StringComparer.Ordinal).Where(g => g.Count() > 1 || g.Key.Length == 0))
+        {
+            errors.Add(new("FUNCTION_PROPERTY_DUPLICATE", $"Field '{twice.Key}' is empty or listed more than once.", subject));
         }
 
         foreach (var language in type.Names.Keys.Where(k => !(k.Length == 2 && k.All(c => c is >= 'a' and <= 'z'))))
