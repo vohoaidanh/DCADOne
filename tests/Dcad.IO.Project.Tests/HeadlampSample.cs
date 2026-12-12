@@ -124,15 +124,15 @@ internal static class HeadlampSample
         // Sheet 1: supply, fuse, relay and switch. Sheet 2: splice, lamps and ground.
         Run(new AddSheet(new Sheet { Id = S(1), Number = 1, Title = "Supply and relay", PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
         Run(new AddSheet(new Sheet { Id = S(2), Number = 2, Title = "Headlamps", PlotFrameId = PlotFrameDefaults.A3LandscapeId }));
-        Symbol(1, 1, Battery, null, 40, 120);
-        Symbol(1, 2, Fuse, null, 100, 120);
+        Symbol(1, 1, Battery, "symbol", 40, 120);
+        Symbol(1, 2, Fuse, "fuse", 100, 120);
         Symbol(1, 3, Relay, "contact", 180, 140);
         Symbol(1, 4, Relay, "coil", 180, 80);
         Symbol(1, 5, Switch, null, 300, 80);
         Symbol(1, 6, Ground, "1", 180, 30);
         Symbol(2, 7, Splice, "1", 80, 150);
-        Symbol(2, 8, LampLeft, null, 200, 200);
-        Symbol(2, 9, LampRight, null, 200, 100);
+        Symbol(2, 8, LampLeft, "lamp", 200, 200);
+        Symbol(2, 9, LampRight, "lamp", 200, 100);
         Symbol(2, 10, Ground, "2", 320, 150);
 
         Graphic(1, 1, 3, PinAnchor(2, "P", "2"), PinAnchor(3, "P", "30"));
