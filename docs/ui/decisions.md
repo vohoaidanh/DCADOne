@@ -584,7 +584,7 @@ Decision (owner):  Approved 2026-11-14 ("ok, code", after the mockup). Built fro
                    texts), and `UpdateLocalPart` now changes the pins of a project part no device uses (else `PART_PINS_CHANGED`
                    until S6).
 
-### CR-15  I/O kind and channel name in the pin table    Status: Approved
+### CR-15  I/O kind and channel name in the pin table    Status: Approved (withdrawn by CR-38, P6 c3)
 Requested by / date: owner, 2026-11-15 (asked whether the column is needed: "Nếu càn bạn cứ thêm").
 Change:            The pin table of the component editor shows and pastes two more columns, *I/O* (a short code: DI,
                    AI-V, AI-mA, AI-R, FI, HS, LS, HB, PWM, SUP, SGND, PWR, GND, CAN, CANFD, LIN, ETH, IO; the enum name is
@@ -1467,3 +1467,7 @@ Rework estimate:   Large - Core, IO, Engine, Canvas, both modules, 114 parts, 59
 Note (P6 c2, 2026-12-12): Pins shown (SR-SYM-06, the PINS command and its dialog, CR-28 §2) is withdrawn - a placed
                    symbol draws a function and shows that function's pins, so there is no pin subset left to choose; a
                    ground point drawn again is a new place (a function with a pin of its own), as in Capital.
+Note (P6 c3, 2026-12-12): the pin table's *I/O* and *Channel* columns and the pin Properties *I/O kind* / *Channel
+                   name* (CR-15) are withdrawn with `PinDef.Io` (ADR 0023 §8): a channel is a function of the part (its
+                   block gives the kind, its name and values the channel name and limits), edited with the part's
+                   functions (P9). *Generate box drawing* groups by pin role and direction only.

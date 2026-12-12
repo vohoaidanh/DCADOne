@@ -101,7 +101,8 @@
             "type": "boolean"
           },
           "io": {
-            "type": "string"
+            "$ref": "common.schema.json#/definitions/ioKind",
+            "description": "ADR 0023 §8: a block with an I/O kind is an ECU channel."
           },
           "ext": {
             "type": "object",

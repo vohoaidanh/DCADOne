@@ -283,6 +283,7 @@ public static class DocumentValidator
                 }
 
                 CheckParent(device, subject);
+                CheckFunctionLoads(device, subject);
                 Variant(device.VariantExpr, subject);
 
                 foreach (var listed in device.Parts)
@@ -328,7 +329,6 @@ public static class DocumentValidator
                 }
 
                 CheckConnectors(device, part, subject);
-                CheckIo(device, part, subject);
             }
         }
 
@@ -449,36 +449,21 @@ public static class DocumentValidator
             }
         }
 
-        private void CheckIo(Device device, Part part, string subject)
+        /// <summary>ADR 0023 §8: a function's load (an ECU channel's) is a device of the project, and a load current it gives is
+        /// not negative.</summary>
+        private void CheckFunctionLoads(Device device, string subject)
         {
-            Keys(device.IoAssignments, a => a.Pin, $"device:{device.Id}:io");
-            foreach (var assignment in device.IoAssignments.Values)
+            foreach (var (id, function) in device.Functions)
             {
-                var ioSubject = $"{subject}:io:{assignment.Pin}";
-                if (!DevicePins.Has(device, part, assignment.Pin))
+                if (function.Load is { } load && !doc.Devices.ContainsKey(load))
                 {
-                    Add("DEVICE_IO_PIN_MISSING", $"Pin '{assignment.Pin}' does not exist.", ioSubject);
-                    continue;
+                    Add("DEVICE_FUNCTION_LOAD_MISSING", $"The load '{load}' of function '{id}' does not exist.", $"{subject}:function:{id}");
                 }
 
-                var channel = PartPins.FindPinDef(part, assignment.Pin)?.Io;
-                if (channel is null)
+                if (function.Values.TryGetValue(DeviceIo.LoadCurrent, out var text)
+                    && (!double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var amps) || !(amps >= 0)))
                 {
-                    Add("DEVICE_IO_NOT_IO_PIN", $"Pin '{assignment.Pin}' has no I/O channel.", ioSubject);
-                }
-                else if (!channel.Supports(assignment.ConfiguredKind))
-                {
-                    Add("DEVICE_IO_KIND_UNSUPPORTED", $"Channel cannot be configured as {assignment.ConfiguredKind}.", ioSubject);
-                }
-
-                if (assignment.LoadDeviceId is { } load && !doc.Devices.ContainsKey(load))
-                {
-                    Add("DEVICE_IO_LOAD_MISSING", $"Load device '{load}' does not exist.", ioSubject);
-                }
-
-                if (assignment.LoadCurrentA is { } current && !(current >= 0))
-                {
-                    Add("DEVICE_IO_LOAD_INVALID", "Load current must not be negative.", ioSubject);
+                    Add("DEVICE_FUNCTION_LOAD_INVALID", $"The load current of function '{id}' must be a number, not negative.", $"{subject}:function:{id}");
                 }
             }
         }

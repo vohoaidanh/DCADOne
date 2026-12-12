@@ -118,7 +118,7 @@ public sealed record SheetClipboard(
             var devices = originals.ToDictionary(d => d.Id, _ => DeviceId.New());
 
             // DP-G3: an output's load device stays its load when the load is copied too (the copy's), else it is cleared.
-            DeviceId? Load(IoAssignment assignment) => assignment.LoadDeviceId is { } load ? devices.GetValueOrDefault(load) is var copy && copy != default ? copy : null : null;
+            DeviceId? Load(DeviceFunction function) => function.Load is { } load ? devices.GetValueOrDefault(load) is var copy && copy != default ? copy : null : null;
             foreach (var original in originals)
             {
                 var tag = DeviceParts.TryMain(document, catalog, original, out var part)
@@ -131,7 +131,7 @@ public sealed record SheetClipboard(
                     Tag = tag,
                     ParentId = null,
                     HarnessConnectors = ValueDictionary<string, HarnessConnector>.Empty, // AddDevice makes the new device's own
-                    IoAssignments = ValueDictionary.Create(original.IoAssignments.Select(a => new KeyValuePair<LocalPinRef, IoAssignment>(a.Key, a.Value with { LoadDeviceId = Load(a.Value) }))),
+                    Functions = original.Functions.UpdateAll(f => f.Load is null ? f : f with { Load = Load(f) }),
                 }));
             }
 

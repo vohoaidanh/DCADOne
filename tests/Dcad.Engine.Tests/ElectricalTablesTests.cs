@@ -6,7 +6,6 @@ using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
-using Dcad.Core.Commands.Electrical;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
@@ -28,7 +27,7 @@ public sealed class ElectricalTablesTests
         ConnectionPoints = [new PortDef { Id = "X1", Kind = PortKind.Connector, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
     };
 
-    private static readonly InMemoryPartCatalog Catalog = new([.. TestParts.Catalog.Parts, Solenoid], []);
+    private static readonly InMemoryPartCatalog Catalog = new([.. TestParts.Catalog.Parts, Solenoid], [], functionTypes: TestParts.Catalog.FunctionTypes);
 
     private static readonly CommandContext WithSolenoid = new(Catalog);
 
@@ -53,9 +52,10 @@ public sealed class ElectricalTablesTests
         return document;
     }
 
-    private static ProjectDocument Assign(ProjectDocument document, IoAssignment assignment)
+    // ADR 0023 §8: a channel is a function of the ECU; the project sets it with SetFunction.
+    private static ProjectDocument Assign(ProjectDocument document, string channel, Func<DeviceFunction, DeviceFunction> change)
     {
-        var result = new AssignIo(D(1), assignment).Apply(document, WithSolenoid);
+        var result = new SetFunction(D(1), channel, change(document.Devices[D(1)].Functions[channel])).Apply(document, WithSolenoid);
         Assert.True(result.Succeeded, result.ToString());
         return result.Document;
     }
@@ -65,9 +65,10 @@ public sealed class ElectricalTablesTests
     {
         var rows = IoList.Build(Project(), Catalog);
 
-        Assert.Equal(["1", "2", "3", "4"], rows.Select(r => r.Pin.Pin));
+        Assert.Equal(["out1", "out2", "can"], rows.Select(r => r.Function));
+        Assert.Equal("X1.3, X1.4", rows[2].PinText);
         var lamp = rows[0];
-        Assert.Equal(("A1", "CH1", IoKind.HighSideOut, "LAMP_FRONT", "E1", true), (lamp.DeviceTag, lamp.Channel.ChannelName, lamp.Kind, lamp.Signal, lamp.LoadTag, lamp.LoadFromWiring));
+        Assert.Equal(("A1", "CH1", IoKind.HighSideOut, "LAMP_FRONT", "E1", true), (lamp.DeviceTag, lamp.Channel.Name, lamp.Kind, lamp.Signal, lamp.LoadTag, lamp.LoadFromWiring));
         Assert.Equal(IoStatus.Ok, lamp.Status);
         Assert.Null(lamp.LoadCurrentA); // the lamp says no current
         Assert.Equal(10, lamp.RatingA);
@@ -84,18 +85,20 @@ public sealed class ElectricalTablesTests
     }
 
     [Fact]
-    public void AnAssignment_GivesTheKindSignalLoadAndCurrent_AndAKindTheChannelLacksIsSaid()
+    public void TheChannelsFunction_GivesTheKindSignalLoadAndCurrent()
     {
-        var document = Assign(Project(), new IoAssignment { Pin = new("X1", "2"), ConfiguredKind = IoKind.LowSideOut, SignalName = "VALVE", LoadCurrentA = 1.5, Notes = "ramp" });
-        // A kind the channel no longer has (its part changed after the assignment): commands refuse to set one.
-        var ecu = document.Devices[D(1)];
-        var pwm = new IoAssignment { Pin = new("X1", "1"), ConfiguredKind = IoKind.PwmOut };
-        document = document with { Devices = document.Devices.SetItem(D(1), ecu with { IoAssignments = ecu.IoAssignments.SetItem(pwm.Pin, pwm) }) };
+        var document = Assign(Project(), "out2", f => f with
+        {
+            Signal = "VALVE",
+            Notes = "ramp",
+            Values = ValueDictionary.Create([new KeyValuePair<string, string>(DeviceIo.LoadCurrent, "1.5")]),
+        });
+        document = Assign(document, "out1", f => f with { Type = TestParts.Pwm.Id });
 
         var rows = IoList.Build(document, Catalog);
 
-        Assert.Equal(("VALVE", 1.5, IoStatus.Ok, "ramp"), (rows[1].Signal, rows[1].LoadCurrentA!.Value, rows[1].Status, rows[1].Notes));
-        Assert.Equal((IoKind.PwmOut, IoStatus.KindNotSupported), (rows[0].Kind, rows[0].Status));
+        Assert.Equal(("VALVE", 1.5, IoStatus.Ok, "ramp", true), (rows[1].Signal, rows[1].LoadCurrentA!.Value, rows[1].Status, rows[1].Notes, rows[1].LoadCurrentGiven));
+        Assert.Equal((IoKind.PwmOut, true), (rows[0].Kind, rows[0].IsAssigned));
     }
 
     [Fact]

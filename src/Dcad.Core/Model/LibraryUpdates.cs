@@ -68,7 +68,7 @@ public static class LibraryUpdates
         return updates;
     }
 
-    /// <summary>How many wires, harness cavities and I/O assignments of the devices of <paramref name="part"/> use
+    /// <summary>How many wires, harness cavities and functions with own data of the devices of <paramref name="part"/> use
     /// <paramref name="pin"/> (a removed pin with uses needs a choice before an update).</summary>
     public static int PinUses(ProjectDocument document, PartId part, LocalPinRef pin)
     {
@@ -77,7 +77,7 @@ public static class LibraryUpdates
         var ids = devices.Select(d => d.Id).ToHashSet();
         var wires = document.Wires.Values.Count(w => (ids.Contains(w.A.Device) && w.A.Local == pin) || (ids.Contains(w.B.Device) && w.B.Local == pin));
         var cavities = devices.Sum(d => d.HarnessConnectors.Values.Count(c => c.PortId == pin.Port && c.Cavities.ContainsKey(pin.Pin)));
-        var io = devices.Count(d => d.IoAssignments.ContainsKey(pin));
+        var io = devices.Count(d => d.Functions.Values.Any(f => f.HasOwnData && f.Points.Values.Contains(pin)));
         return wires + cavities + io;
     }
 }

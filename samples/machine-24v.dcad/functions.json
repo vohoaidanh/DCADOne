@@ -306,7 +306,8 @@
       ],
       "properties": [
         "maxCurrent",
-        "peakCurrent"
+        "peakCurrent",
+        "loadCurrent"
       ],
       "io": "halfBridgeOut"
     },
@@ -322,7 +323,8 @@
       ],
       "properties": [
         "maxCurrent",
-        "peakCurrent"
+        "peakCurrent",
+        "loadCurrent"
       ],
       "io": "highSideOut"
     },
@@ -338,9 +340,34 @@
       ],
       "properties": [
         "maxCurrent",
-        "peakCurrent"
+        "peakCurrent",
+        "loadCurrent"
       ],
       "io": "lowSideOut"
+    },
+    {
+      "id": "dcad/io-fi",
+      "names": {
+        "en": "Frequency input",
+        "vi": "Ngõ vào tần số"
+      },
+      "group": "io",
+      "points": [
+        "I"
+      ],
+      "io": "frequencyIn"
+    },
+    {
+      "id": "dcad/io-lin",
+      "names": {
+        "en": "LIN channel",
+        "vi": "Kênh LIN"
+      },
+      "group": "io",
+      "points": [
+        "LIN"
+      ],
+      "io": "lin"
     },
     {
       "id": "dcad/io-power",
@@ -371,7 +398,8 @@
       "properties": [
         "maxCurrent",
         "peakCurrent",
-        "pwmMaxFrequency"
+        "pwmMaxFrequency",
+        "loadCurrent"
       ],
       "io": "pwmOut"
     },
@@ -391,7 +419,8 @@
       ],
       "properties": [
         "voltage",
-        "maxCurrent"
+        "maxCurrent",
+        "loadCurrent"
       ],
       "io": "sensorSupply"
     },

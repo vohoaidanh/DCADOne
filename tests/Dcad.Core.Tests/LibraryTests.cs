@@ -37,16 +37,6 @@ public sealed class LibraryTests
         Assert.Throws<ArgumentException>(() => new InMemoryPartCatalog([TestParts.Lamp, TestParts.Lamp]));
     }
 
-    [Fact]
-    public void IoChannel_SupportsMainAndAlternativeKinds()
-    {
-        var channel = PartPins.FindPinDef(TestParts.Ecu, new("X1", "2"))!.Io!;
-
-        Assert.True(channel.Supports(IoKind.LowSideOut));
-        Assert.True(channel.Supports(IoKind.DigitalIn));
-        Assert.False(channel.Supports(IoKind.HighSideOut));
-    }
-
     public static TheoryData<string, Part, Completeness> CompletenessCases => new()
     {
         { "device without ports", Device() with { ConnectionPoints = [] }, Completeness.Stub },
@@ -86,7 +76,6 @@ public sealed class LibraryTests
         { "empty port id", TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Id = "" }] }, "PART_PORT_ID_EMPTY" },
         { "duplicate pin", TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Pins = [new PinDef { Id = "1" }, new PinDef { Id = "1" }] }] }, "PART_PIN_DUPLICATE" },
         { "empty pin id", TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Pins = [new PinDef { Id = "" }] }] }, "PART_PIN_ID_EMPTY" },
-        { "io alt duplicates main", TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Pins = [new PinDef { Id = "1", Io = new IoChannel { Kind = IoKind.DigitalIn, AltKinds = [IoKind.DigitalIn] } }] }] }, "PART_IO_ALT_KIND_DUPLICATE" },
         { "link to unknown pin", TestParts.Relay with { InternalLinks = [new InternalLink(new("P", "30"), new("P", "99"), InternalLinkKind.Short)] }, "PART_LINK_PIN_MISSING" },
         { "self link", TestParts.Relay with { InternalLinks = [new InternalLink(new("P", "30"), new("P", "30"), InternalLinkKind.Short)] }, "PART_LINK_SELF" },
         { "duplicate role", TestParts.Relay with { Functions = [TestParts.Relay.Functions[0], TestParts.Relay.Functions[0]] }, "PART_FUNCTION_DUPLICATE" },

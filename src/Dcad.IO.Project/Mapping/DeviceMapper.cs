@@ -65,16 +65,6 @@ internal static class DeviceMapper
             }),
             Ext = Map.Ext(c.Value.Ext),
         }),
-        IoAssignments = Map.List(d.IoAssignments, a => new IoAssignmentDto
-        {
-            Port = a.Key.Port,
-            Pin = a.Key.Pin,
-            Signal = Map.Text(a.Value.SignalName),
-            Kind = a.Value.ConfiguredKind,
-            Load = a.Value.LoadDeviceId?.Value,
-            LoadCurrentA = a.Value.LoadCurrentA,
-            Notes = Map.Text(a.Value.Notes),
-        }),
         Ext = Map.Ext(d.Ext),
     };
 
@@ -122,18 +112,6 @@ internal static class DeviceMapper
             }),
             c => c.PortId,
             $"harness connector port of device '{d.Tag}'"),
-        IoAssignments = Map.Index(
-            (d.IoAssignments ?? []).Select(a => new IoAssignment
-            {
-                Pin = new LocalPinRef(a.Port, a.Pin),
-                SignalName = a.Signal ?? string.Empty,
-                ConfiguredKind = a.Kind,
-                LoadDeviceId = a.Load is { } load ? new DeviceId(load) : null,
-                LoadCurrentA = a.LoadCurrentA,
-                Notes = a.Notes ?? string.Empty,
-            }),
-            a => a.Pin,
-            $"I/O assignment of device '{d.Tag}'"),
         Ext = Map.Ext(d.Ext),
     };
 }

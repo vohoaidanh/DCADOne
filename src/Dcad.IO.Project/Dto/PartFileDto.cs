@@ -111,29 +111,6 @@ internal sealed class PinDefDto
     public double? MaxCurrentA { get; set; }
 
     public double? RecommendedCsaMm2 { get; set; }
-
-    public IoChannelDto? Io { get; set; }
-}
-
-internal sealed class IoChannelDto
-{
-    public required IoKind Kind { get; set; }
-
-    public List<IoKind>? AltKinds { get; set; }
-
-    public double? MaxCurrentA { get; set; }
-
-    public double? PeakCurrentA { get; set; }
-
-    public double? PwmMaxHz { get; set; }
-
-    public double? RangeMin { get; set; }
-
-    public double? RangeMax { get; set; }
-
-    public string? Unit { get; set; }
-
-    public string? Channel { get; set; }
 }
 
 internal sealed class InternalLinkDto

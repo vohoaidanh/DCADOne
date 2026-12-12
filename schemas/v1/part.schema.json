@@ -111,45 +111,6 @@
                 },
                 "recommendedCsaMm2": {
                   "type": "number"
-                },
-                "io": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "kind"
-                  ],
-                  "properties": {
-                    "kind": {
-                      "$ref": "common.schema.json#/definitions/ioKind"
-                    },
-                    "altKinds": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "common.schema.json#/definitions/ioKind"
-                      }
-                    },
-                    "maxCurrentA": {
-                      "type": "number"
-                    },
-                    "peakCurrentA": {
-                      "type": "number"
-                    },
-                    "pwmMaxHz": {
-                      "type": "number"
-                    },
-                    "rangeMin": {
-                      "type": "number"
-                    },
-                    "rangeMax": {
-                      "type": "number"
-                    },
-                    "unit": {
-                      "type": "string"
-                    },
-                    "channel": {
-                      "type": "string"
-                    }
-                  }
                 }
               }
             }

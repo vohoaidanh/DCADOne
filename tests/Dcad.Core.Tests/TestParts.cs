@@ -86,6 +86,20 @@ internal static class TestParts
         ],
     };
 
+    public static FunctionDefinition HighSide { get; } = Block("io-do-hs", IoKind.HighSideOut, "Q");
+
+    public static FunctionDefinition Pwm { get; } = Block("io-pwm", IoKind.PwmOut, "Q");
+
+    public static FunctionDefinition LowSide { get; } = Block("io-do-ls", IoKind.LowSideOut, "Q");
+
+    public static FunctionDefinition AnalogIn { get; } = Block("io-ai", IoKind.AnalogInVoltage, "I");
+
+    public static FunctionDefinition DigitalIn { get; } = Block("io-di", IoKind.DigitalIn, "I");
+
+    public static FunctionDefinition Can { get; } = Block("io-can", IoKind.Can, "H", "L");
+
+    public static IReadOnlyList<FunctionDefinition> IoBlocks { get; } = [HighSide, Pwm, LowSide, AnalogIn, DigitalIn, Can];
+
     public static Part Ecu { get; } = new()
     {
         Id = PartId.Parse("acme/bcm-48"),
@@ -101,14 +115,22 @@ internal static class TestParts
                 MatingPartIds = [PartId.Parse("te/48way")],
                 Pins =
                 [
-                    Io("1", IoKind.HighSideOut, 10),
-                    Io("2", IoKind.LowSideOut, 2, IoKind.DigitalIn),
-                    Io("3", IoKind.AnalogInVoltage, null, IoKind.DigitalIn),
-                    Io("4", IoKind.Can),
-                    Io("5", IoKind.Can),
+                    new PinDef { Id = "1", Name = "Output 1" },
+                    new PinDef { Id = "2", Name = "Output 2" },
+                    new PinDef { Id = "3", Name = "Input 3" },
+                    new PinDef { Id = "4", Name = "CAN high" },
+                    new PinDef { Id = "5", Name = "CAN low" },
                     new PinDef { Id = "6", Role = PinRole.Power },
                 ],
             },
+        ],
+        // ADR 0023 §8: an ECU's channels are its functions - kind from the block, name and limits from the function.
+        Functions =
+        [
+            Channel("out1", HighSide, "CH1", ["Q"], ["1"], ("maxCurrent", "10")) with { Alternatives = [Pwm.Id] },
+            Channel("out2", LowSide, "CH2", ["Q"], ["2"], ("maxCurrent", "2")),
+            Channel("in3", AnalogIn, "CH3", ["I"], ["3"]) with { Alternatives = [DigitalIn.Id] },
+            Channel("can", Can, "CAN1", ["H", "L"], ["4", "5"]),
         ],
     };
 
@@ -121,7 +143,7 @@ internal static class TestParts
         Cable = new CableData { Cores = [new CableCoreDef("1", "WH", 0.5), new CableCoreDef("2", "BN", 0.5)], Shielded = true, OuterDiaMm = 5.2 },
     };
 
-    public static InMemoryPartCatalog Catalog { get; } = new([Housing2, Relay, Lamp, Ecu, CanCable], [RelayCoil, RelayContact]);
+    public static InMemoryPartCatalog Catalog { get; } = new([Housing2, Relay, Lamp, Ecu, CanCable], [RelayCoil, RelayContact], functionTypes: IoBlocks);
 
     /// <summary>A role drawn by <paramref name="symbol"/>, its pins on port P under the same names.</summary>
     public static PartFunction Map(string role, LibrarySymbol symbol, params string[] pins) => new()
@@ -134,6 +156,15 @@ internal static class TestParts
 
     private static PinDef Pin(string id) => new() { Id = id };
 
-    private static PinDef Io(string id, IoKind kind, double? maxCurrent = null, params IoKind[] alternatives) =>
-        new() { Id = id, Io = new IoChannel { Kind = kind, MaxCurrentA = maxCurrent, AltKinds = [.. alternatives], ChannelName = $"CH{id}" } };
+    private static FunctionDefinition Block(string id, IoKind kind, params string[] points) =>
+        new() { Id = FunctionTypeId.Parse($"dcad/{id}"), Group = "io", Points = [.. points], Properties = ["maxCurrent", "loadCurrent"], Io = kind };
+
+    private static PartFunction Channel(string id, FunctionDefinition block, string name, string[] points, string[] pins, params (string Key, string Value)[] values) => new()
+    {
+        Id = id,
+        Type = block.Id,
+        Name = name,
+        Points = ValueDictionary.Create(points.Zip(pins, (point, pin) => new KeyValuePair<string, LocalPinRef>(point, new("X1", pin)))),
+        Values = ValueDictionary.Create(values.Select(v => new KeyValuePair<string, string>(v.Key, v.Value))),
+    };
 }

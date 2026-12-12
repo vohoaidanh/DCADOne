@@ -39,7 +39,5 @@ public sealed record Device
     /// <summary>Harness-side connectors keyed by port id (created automatically for every port).</summary>
     public ValueDictionary<string, HarnessConnector> HarnessConnectors { get; init; } = ValueDictionary<string, HarnessConnector>.Empty;
 
-    public ValueDictionary<LocalPinRef, IoAssignment> IoAssignments { get; init; } = ValueDictionary<LocalPinRef, IoAssignment>.Empty;
-
     public ValueDictionary<string, string> Ext { get; init; } = ValueDictionary<string, string>.Empty;
 }

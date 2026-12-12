@@ -83,15 +83,19 @@ public sealed class ElecRulesTests
         Assert.Empty(issues);
     }
 
+    // ADR 0023 §8: the ECU with its part's functions (as AddDevice gives them), one channel changed.
+    private static Device EcuWith(string function, Func<DeviceFunction, DeviceFunction> change)
+    {
+        var device = NewDevice(1, "A1", TestParts.Ecu.Id) with { Functions = DeviceParts.FunctionsOf(Empty(), TestParts.Catalog, TestParts.Ecu) };
+        return device with { Functions = device.Functions.SetItem(function, change(device.Functions[function])) };
+    }
+
+    private static ValueDictionary<string, string> LoadCurrent(string amps) => ValueDictionary.Create([new KeyValuePair<string, string>(DeviceIo.LoadCurrent, amps)]);
+
     [Fact]
     public void Elec003_LoadCurrentExceedsChannelRating_IsReported()
     {
-        var device = NewDevice(1, "A1", TestParts.Ecu.Id) with
-        {
-            IoAssignments = ValueDictionary.FromValues(
-                [new IoAssignment { Pin = new("X1", "1"), ConfiguredKind = IoKind.HighSideOut, LoadCurrentA = 15 }],
-                a => a.Pin),
-        };
+        var device = EcuWith("out1", f => f with { Values = LoadCurrent("15") });
         var doc = Empty() with { Devices = ValueDictionary.FromValues([device], d => d.Id) };
 
         var issues = Check(doc, "ELEC003");
@@ -102,12 +106,7 @@ public sealed class ElecRulesTests
     [Fact]
     public void Elec003_LoadCurrentWithinChannelRating_IsNotReported()
     {
-        var device = NewDevice(1, "A1", TestParts.Ecu.Id) with
-        {
-            IoAssignments = ValueDictionary.FromValues(
-                [new IoAssignment { Pin = new("X1", "1"), ConfiguredKind = IoKind.HighSideOut, LoadCurrentA = 5 }],
-                a => a.Pin),
-        };
+        var device = EcuWith("out1", f => f with { Values = LoadCurrent("5") });
         var doc = Empty() with { Devices = ValueDictionary.FromValues([device], d => d.Id) };
 
         var issues = Check(doc, "ELEC003");
@@ -118,12 +117,7 @@ public sealed class ElecRulesTests
     [Fact]
     public void Elec004_LowSideOutputWithGroundedFarEnd_IsReported()
     {
-        var ecu = NewDevice(1, "A1", TestParts.Ecu.Id) with
-        {
-            IoAssignments = ValueDictionary.FromValues(
-                [new IoAssignment { Pin = new("X1", "2"), ConfiguredKind = IoKind.LowSideOut, LoadDeviceId = D(2) }],
-                a => a.Pin),
-        };
+        var ecu = EcuWith("out2", f => f with { Load = D(2) });
         var load = NewDevice(2, "E1", TestParts.Lamp.Id);
         var other = NewDevice(3, "E2", TestParts.Lamp.Id);
         var doc = Empty() with
@@ -145,12 +139,7 @@ public sealed class ElecRulesTests
     [Fact]
     public void Elec004_LowSideOutputWithPoweredFarEnd_IsNotReported()
     {
-        var ecu = NewDevice(1, "A1", TestParts.Ecu.Id) with
-        {
-            IoAssignments = ValueDictionary.FromValues(
-                [new IoAssignment { Pin = new("X1", "2"), ConfiguredKind = IoKind.LowSideOut, LoadDeviceId = D(2) }],
-                a => a.Pin),
-        };
+        var ecu = EcuWith("out2", f => f with { Load = D(2) });
         var load = NewDevice(2, "E1", TestParts.Fuse.Id);
         var doc = Empty() with
         {
@@ -234,30 +223,26 @@ public sealed class ElecRulesTests
         Assert.Empty(issues);
     }
 
-    private static readonly FunctionDefinition HighSideBlock = new() { Id = Dcad.Core.FunctionTypeId.Parse("dcad/io-do-hs"), Points = ["Q"], Io = IoKind.HighSideOut };
+    private static readonly FunctionDefinition PwmBlock = new() { Id = Dcad.Core.FunctionTypeId.Parse("dcad/io-pwm"), Points = ["Q"], Io = IoKind.PwmOut };
 
     // ADR 0023 §8: the symbol's I/O kind is its block's.
     private static readonly LibrarySymbol OutputPoint = new()
     {
         Id = Dcad.Core.SymbolRef.Parse("test/io-out"),
-        Function = HighSideBlock.Id,
+        Function = TestParts.HighSide.Id,
         Pins = [new LibrarySymbolPin("Q", Dcad.Core.Point2.Origin, Dcad.Core.Direction.Right)],
     };
 
-    private static ProjectDocument OutputBoundTo(string pin, IoKind? configured = null)
+    // The ECU's channel "out" (on X1:1) is a function of the given block, drawn by the high-side output point; set to
+    // <paramref name="configured"/> when given (one of <paramref name="alternatives"/>).
+    private static ProjectDocument OutputDrawnOn(FunctionDefinition template, FunctionDefinition? configured = null, params FunctionDefinition[] alternatives)
     {
-        // ADR 0023 (owner, 2026-12-06): the ECU's channel is a function of its part, drawn by the output point.
-        var ecu = TestParts.Ecu with
+        var channel = TestParts.Channel("out", template, "OUT1", ["Q"], ["1"]) with { Symbol = OutputPoint.Id, Alternatives = [.. alternatives.Select(a => a.Id)] };
+        var ecu = TestParts.Ecu with { Functions = [channel] };
+        var device = NewDevice(1, "A1", ecu.Id) with { Functions = DeviceParts.FunctionsOf(Empty(), TestParts.Catalog, ecu) };
+        if (configured is not null)
         {
-            Functions = [new PartFunction { Id = "out", Type = Dcad.Core.FunctionTypeId.Parse("dcad/io-do-hs"), Symbol = OutputPoint.Id, Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("Q", new("X1", pin))]) }],
-        };
-        var device = NewDevice(1, "A1", ecu.Id) with { Functions = DeviceParts.FunctionsOf(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), InMemoryPartCatalog.Empty, ecu) };
-        if (configured is { } kind)
-        {
-            device = device with
-            {
-                IoAssignments = ValueDictionary.Create([new KeyValuePair<LocalPinRef, IoAssignment>(new("X1", pin), new IoAssignment { Pin = new("X1", pin), ConfiguredKind = kind })]),
-            };
+            device = device with { Functions = device.Functions.SetItem("out", device.Functions["out"] with { Type = configured.Id }) };
         }
 
         var symbol = new SymbolInstance
@@ -271,7 +256,7 @@ public sealed class ElecRulesTests
             Devices = ValueDictionary.FromValues([device], d => d.Id),
             Sheets = ValueDictionary.FromValues([NewSheet(1, 1) with { Symbols = ValueDictionary.FromValues([symbol], s => s.Id) }], s => s.Id),
             LocalSymbols = ValueDictionary.FromValues([OutputPoint], s => s.Id),
-            LocalFunctionTypes = ValueDictionary.FromValues([HighSideBlock], t => t.Id),
+            LocalFunctionTypes = ValueDictionary.FromValues([PwmBlock], t => t.Id),
             LocalParts = ValueDictionary.FromValues([ecu], p => p.Id),
         };
     }
@@ -279,21 +264,22 @@ public sealed class ElecRulesTests
     [Fact]
     public void Elec006_AnOutputSymbolOnALowSideChannel_IsReported_AndOnAHighSideOneIsNot()
     {
-        // ADR 0021 §4: X1:1 is a high-side output, X1:2 a low-side one; the symbol takes high-side.
-        Assert.Empty(Check(OutputBoundTo("1"), "ELEC006"));
-        var issue = Assert.Single(Check(OutputBoundTo("2"), "ELEC006"));
+        // ADR 0021 §4: the symbol draws a high-side output.
+        Assert.Empty(Check(OutputDrawnOn(TestParts.HighSide), "ELEC006"));
+        var issue = Assert.Single(Check(OutputDrawnOn(TestParts.LowSide), "ELEC006"));
         Assert.Equal(Dcad.Sdk.Drc.DrcSeverity.Warning, issue.Severity);
-        Assert.Contains("A1 · X1.2", issue.Message, StringComparison.Ordinal);
+        Assert.Contains("A1 · OUT1", issue.Message, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Elec006_TheConfiguredKind_CountsFirst()
     {
-        Assert.Single(Check(OutputBoundTo("1", IoKind.DigitalIn), "ELEC006"));
-        Assert.Empty(Check(OutputBoundTo("2", IoKind.HighSideOut), "ELEC006"));
+        // A high-side channel set to PWM is a PWM output; a low-side one set to high-side may be drawn as high-side.
+        Assert.Single(Check(OutputDrawnOn(TestParts.HighSide, PwmBlock, PwmBlock), "ELEC006"));
+        Assert.Empty(Check(OutputDrawnOn(TestParts.LowSide, TestParts.HighSide, TestParts.HighSide), "ELEC006"));
     }
 
     [Fact]
-    public void Elec006_APinWithNoChannel_IsNeverReported() =>
-        Assert.Empty(Check(OutputBoundTo("5"), "ELEC006"));
+    public void Elec006_AChannelLeftAtItsTemplate_MayBeDrawnByAnyKindItSupports() =>
+        Assert.Empty(Check(OutputDrawnOn(TestParts.LowSide, null, TestParts.HighSide), "ELEC006"));
 }

@@ -16,38 +16,49 @@ namespace Dcad.Core.Tests;
 
 public sealed class ElectricalCommandsTests
 {
-    private static IoAssignment Io(string pin, IoKind kind) => new() { Pin = new("X1", pin), ConfiguredKind = kind, SignalName = "SIG" };
+    // ADR 0023 §8: an ECU channel is a function - SetFunction gives it a signal, a load, a load current or an alternative kind.
+    private static DeviceFunction Channel(ProjectDocument doc, string id) => doc.Devices[D(Ecu)].Functions[id];
 
     [Fact]
-    public void AssignIo_AcceptsMainAndAlternativeKinds()
+    public void SetFunction_GivesAChannelItsSignalLoadAndAlternativeKind()
     {
-        var doc = Build()
-            .Run(new AssignIo(D(Ecu), Io("1", IoKind.HighSideOut) with { LoadDeviceId = D(Relay), LoadCurrentA = 0.2 }))
-            .Run(new AssignIo(D(Ecu), Io("2", IoKind.DigitalIn)));
+        var doc = Build();
+        doc = doc.Run(new Commands.Devices.SetFunction(D(Ecu), "out1", Channel(doc, "out1") with
+        {
+            Type = TestParts.Pwm.Id,
+            Signal = "SIG",
+            Load = D(Relay),
+            Values = ValueDictionary.Create([new KeyValuePair<string, string>(DeviceIo.LoadCurrent, "0.2")]),
+        }));
 
-        Assert.Equal(2, doc.Devices[D(Ecu)].IoAssignments.Count);
-        doc = doc.Run(new RemoveIoAssignment(D(Ecu), new("X1", "2")));
-        Assert.Single(doc.Devices[D(Ecu)].IoAssignments);
-        doc.Fails(new RemoveIoAssignment(D(Ecu), new("X1", "2")), "IO_NOT_FOUND");
-        doc.Fails(new RemoveIoAssignment(D(99), new("X1", "2")), "DEVICE_NOT_FOUND");
+        var channel = DeviceIo.Of(doc, TestParts.Catalog, doc.Devices[D(Ecu)])[0];
+        Assert.Equal((IoKind.PwmOut, "SIG", (DeviceId?)D(Relay), (double?)0.2), (channel.Kind, channel.Signal, channel.Load, channel.LoadCurrentA));
     }
 
-    public static TheoryData<string, IoAssignment, string> InvalidIo => new()
+    public static TheoryData<string, Func<DeviceFunction, DeviceFunction>, string> InvalidChannels => new()
     {
-        { "kind not supported", Io("1", IoKind.DigitalIn), "DEVICE_IO_KIND_UNSUPPORTED" },
-        { "pin without channel", Io("6", IoKind.DigitalIn), "DEVICE_IO_NOT_IO_PIN" },
-        { "unknown pin", Io("99", IoKind.DigitalIn), "DEVICE_IO_PIN_MISSING" },
-        { "unknown load", Io("1", IoKind.HighSideOut) with { LoadDeviceId = D(99) }, "DEVICE_IO_LOAD_MISSING" },
-        { "negative load", Io("1", IoKind.HighSideOut) with { LoadCurrentA = -1 }, "DEVICE_IO_LOAD_INVALID" },
+        { "kind not supported", f => f with { Type = TestParts.DigitalIn.Id }, "DEVICE_FUNCTION_NOT_IN_PART" },
+        { "unknown load", f => f with { Load = D(99) }, "DEVICE_FUNCTION_LOAD_MISSING" },
+        { "negative load", f => f with { Values = ValueDictionary.Create([new KeyValuePair<string, string>(DeviceIo.LoadCurrent, "-1")]) }, "DEVICE_FUNCTION_LOAD_INVALID" },
     };
 
     [Theory]
-    [MemberData(nameof(InvalidIo))]
-    public void AssignIo_RejectsInvalidRows(string name, IoAssignment assignment, string code)
+    [MemberData(nameof(InvalidChannels))]
+    public void SetFunction_RejectsAnInvalidChannel(string name, Func<DeviceFunction, DeviceFunction> change, string code)
     {
-        Assert.NotEmpty(Build().Fails(new AssignIo(D(Ecu), assignment), code));
+        var doc = Build();
+        Assert.NotEmpty(doc.Fails(new Commands.Devices.SetFunction(D(Ecu), "out1", change(Channel(doc, "out1"))), code));
         Assert.NotNull(name);
-        Build().Fails(new AssignIo(D(99), assignment), "DEVICE_NOT_FOUND");
+    }
+
+    [Fact]
+    public void DeletingALoad_ClearsItFromTheChannel()
+    {
+        var doc = Build();
+        doc = doc.Run(new Commands.Devices.SetFunction(D(Ecu), "out1", Channel(doc, "out1") with { Load = D(Relay) }))
+            .Run(new Commands.Devices.DeleteDevice(D(Relay)));
+
+        Assert.Null(Channel(doc, "out1").Load);
     }
 
     private static ProjectDocument WithCanWires() =>

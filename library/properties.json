@@ -162,6 +162,16 @@
       "required": false
     },
     {
+      "key": "loadCurrent",
+      "type": "number",
+      "quantity": "current",
+      "names": {
+        "en": "Load current",
+        "vi": "Dòng tải"
+      },
+      "required": false
+    },
+    {
       "key": "pwmMaxFrequency",
       "type": "number",
       "quantity": "frequency",

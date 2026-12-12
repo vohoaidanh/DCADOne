@@ -67,12 +67,13 @@ public sealed record UpdateLocalPart(Part Part) : DocumentCommand
         // K-06: every device of the part re-pinned by the map, as a part change to the same part does.
         foreach (var device in result.Devices.Values.Where(d => DeviceParts.Uses(d, Part.Id)).OrderBy(d => d.Id).ToList())
         {
-            // A harness cavity or an I/O assignment on a pin that goes is data, as a wire is: never dropped silently.
+            // A harness cavity or a function's own data (an ECU channel's signal) on a pin that goes is data, as a wire is:
+            // never dropped silently.
             var lost = device.HarnessConnectors.Values.SelectMany(c => c.Cavities.Keys.Select(pin => new LocalPinRef(c.PortId, pin)))
-                .Concat(device.IoAssignments.Keys).FirstOrDefault(pin => !PinMap.ContainsKey(pin));
+                .Concat(device.Functions.Values.Where(f => f.HasOwnData).SelectMany(f => f.Points.Values)).FirstOrDefault(pin => !PinMap.ContainsKey(pin));
             if (lost != default && !DropWires)
             {
-                return CommandResult.Failure("PART_PIN_IN_USE", $"Pin {lost} of {device.Tag} holds a cavity or an I/O assignment; map it to a pin of the new part.", $"device:{device.Id}");
+                return CommandResult.Failure("PART_PIN_IN_USE", $"Pin {lost} of {device.Tag} holds a cavity or a function's own data; map it to a pin of the new part.", $"device:{device.Id}");
             }
 
             var repinned = new ChangeDevicePart(device.Id, Part.Id, PinMap, RemoveWiresOnDroppedPins: DropWires).Execute(result, context);

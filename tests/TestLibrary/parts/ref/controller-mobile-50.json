@@ -18,317 +18,137 @@
           "id": "1",
           "name": "Supply +",
           "role": "power",
-          "maxCurrentA": 15,
-          "io": {
-            "kind": "powerIn",
-            "channel": "VBAT1"
-          }
+          "maxCurrentA": 15
         },
         {
           "id": "2",
           "name": "Supply +",
           "role": "power",
-          "maxCurrentA": 15,
-          "io": {
-            "kind": "powerIn",
-            "channel": "VBAT2"
-          }
+          "maxCurrentA": 15
         },
         {
           "id": "3",
           "name": "Ground",
           "role": "ground",
-          "maxCurrentA": 15,
-          "io": {
-            "kind": "groundIn",
-            "channel": "GND1"
-          }
+          "maxCurrentA": 15
         },
         {
           "id": "4",
           "name": "Ground",
           "role": "ground",
-          "maxCurrentA": 15,
-          "io": {
-            "kind": "groundIn",
-            "channel": "GND2"
-          }
+          "maxCurrentA": 15
         },
         {
           "id": "5",
-          "name": "Wake-up (KL15)",
-          "io": {
-            "kind": "digitalIn",
-            "channel": "KL15"
-          }
+          "name": "Wake-up (KL15)"
         },
         {
           "id": "6",
-          "name": "High-side output 1",
-          "io": {
-            "kind": "highSideOut",
-            "altKinds": [
-              "pwmOut"
-            ],
-            "maxCurrentA": 4,
-            "channel": "HS1"
-          }
+          "name": "High-side output 1"
         },
         {
           "id": "7",
-          "name": "High-side output 2",
-          "io": {
-            "kind": "highSideOut",
-            "altKinds": [
-              "pwmOut"
-            ],
-            "maxCurrentA": 4,
-            "channel": "HS2"
-          }
+          "name": "High-side output 2"
         },
         {
           "id": "8",
-          "name": "High-side output 3",
-          "io": {
-            "kind": "highSideOut",
-            "altKinds": [
-              "pwmOut"
-            ],
-            "maxCurrentA": 4,
-            "channel": "HS3"
-          }
+          "name": "High-side output 3"
         },
         {
           "id": "9",
-          "name": "High-side output 4",
-          "io": {
-            "kind": "highSideOut",
-            "altKinds": [
-              "pwmOut"
-            ],
-            "maxCurrentA": 4,
-            "channel": "HS4"
-          }
+          "name": "High-side output 4"
         },
         {
           "id": "10",
-          "name": "High-side output 5",
-          "io": {
-            "kind": "highSideOut",
-            "altKinds": [
-              "pwmOut"
-            ],
-            "maxCurrentA": 4,
-            "channel": "HS5"
-          }
+          "name": "High-side output 5"
         },
         {
           "id": "11",
-          "name": "High-side output 6",
-          "io": {
-            "kind": "highSideOut",
-            "altKinds": [
-              "pwmOut"
-            ],
-            "maxCurrentA": 4,
-            "channel": "HS6"
-          }
+          "name": "High-side output 6"
         },
         {
           "id": "12",
-          "name": "High-side output 7",
-          "io": {
-            "kind": "highSideOut",
-            "altKinds": [
-              "pwmOut"
-            ],
-            "maxCurrentA": 4,
-            "channel": "HS7"
-          }
+          "name": "High-side output 7"
         },
         {
           "id": "13",
-          "name": "High-side output 8",
-          "io": {
-            "kind": "highSideOut",
-            "altKinds": [
-              "pwmOut"
-            ],
-            "maxCurrentA": 4,
-            "channel": "HS8"
-          }
+          "name": "High-side output 8"
         },
         {
           "id": "14",
-          "name": "PWM output 1",
-          "io": {
-            "kind": "pwmOut",
-            "altKinds": [
-              "highSideOut"
-            ],
-            "maxCurrentA": 3,
-            "channel": "PWM1"
-          }
+          "name": "PWM output 1"
         },
         {
           "id": "15",
-          "name": "PWM output 2",
-          "io": {
-            "kind": "pwmOut",
-            "altKinds": [
-              "highSideOut"
-            ],
-            "maxCurrentA": 3,
-            "channel": "PWM2"
-          }
+          "name": "PWM output 2"
         },
         {
           "id": "16",
-          "name": "PWM output 3",
-          "io": {
-            "kind": "pwmOut",
-            "altKinds": [
-              "highSideOut"
-            ],
-            "maxCurrentA": 3,
-            "channel": "PWM3"
-          }
+          "name": "PWM output 3"
         },
         {
           "id": "17",
-          "name": "PWM output 4",
-          "io": {
-            "kind": "pwmOut",
-            "altKinds": [
-              "highSideOut"
-            ],
-            "maxCurrentA": 3,
-            "channel": "PWM4"
-          }
+          "name": "PWM output 4"
         },
         {
           "id": "18",
-          "name": "Low-side output 1",
-          "io": {
-            "kind": "lowSideOut",
-            "maxCurrentA": 1,
-            "channel": "LS1"
-          }
+          "name": "Low-side output 1"
         },
         {
           "id": "19",
-          "name": "Low-side output 2",
-          "io": {
-            "kind": "lowSideOut",
-            "maxCurrentA": 1,
-            "channel": "LS2"
-          }
+          "name": "Low-side output 2"
         },
         {
           "id": "20",
-          "name": "Low-side output 3",
-          "io": {
-            "kind": "lowSideOut",
-            "maxCurrentA": 1,
-            "channel": "LS3"
-          }
+          "name": "Low-side output 3"
         },
         {
           "id": "21",
-          "name": "Low-side output 4",
-          "io": {
-            "kind": "lowSideOut",
-            "maxCurrentA": 1,
-            "channel": "LS4"
-          }
+          "name": "Low-side output 4"
         },
         {
           "id": "22",
-          "name": "CAN 1 high",
-          "io": {
-            "kind": "can",
-            "channel": "CAN1_H"
-          }
+          "name": "CAN 1 high"
         },
         {
           "id": "23",
-          "name": "CAN 1 low",
-          "io": {
-            "kind": "can",
-            "channel": "CAN1_L"
-          }
+          "name": "CAN 1 low"
         },
         {
           "id": "24",
-          "name": "CAN 2 high",
-          "io": {
-            "kind": "can",
-            "channel": "CAN2_H"
-          }
+          "name": "CAN 2 high"
         },
         {
           "id": "25",
-          "name": "CAN 2 low",
-          "io": {
-            "kind": "can",
-            "channel": "CAN2_L"
-          }
+          "name": "CAN 2 low"
         },
         {
           "id": "26",
-          "name": "LIN",
-          "io": {
-            "kind": "lin",
-            "channel": "LIN1"
-          }
+          "name": "LIN"
         },
         {
           "id": "27",
-          "name": "Digital input 1",
-          "io": {
-            "kind": "digitalIn",
-            "channel": "DI1"
-          }
+          "name": "Digital input 1"
         },
         {
           "id": "28",
-          "name": "Digital input 2",
-          "io": {
-            "kind": "digitalIn",
-            "channel": "DI2"
-          }
+          "name": "Digital input 2"
         },
         {
           "id": "29",
-          "name": "Digital input 3",
-          "io": {
-            "kind": "digitalIn",
-            "channel": "DI3"
-          }
+          "name": "Digital input 3"
         },
         {
           "id": "30",
-          "name": "Digital input 4",
-          "io": {
-            "kind": "digitalIn",
-            "channel": "DI4"
-          }
+          "name": "Digital input 4"
         },
         {
           "id": "31",
-          "name": "Digital input 5",
-          "io": {
-            "kind": "digitalIn",
-            "channel": "DI5"
-          }
+          "name": "Digital input 5"
         },
         {
           "id": "32",
-          "name": "Digital input 6",
-          "io": {
-            "kind": "digitalIn",
-            "channel": "DI6"
-          }
+          "name": "Digital input 6"
         }
       ],
       "mating": [
@@ -341,175 +161,75 @@
       "pins": [
         {
           "id": "1",
-          "name": "Analog input 1",
-          "io": {
-            "kind": "analogInVoltage",
-            "altKinds": [
-              "analogInCurrent",
-              "digitalIn"
-            ],
-            "channel": "AI1"
-          }
+          "name": "Analog input 1"
         },
         {
           "id": "2",
-          "name": "Analog input 2",
-          "io": {
-            "kind": "analogInVoltage",
-            "altKinds": [
-              "analogInCurrent",
-              "digitalIn"
-            ],
-            "channel": "AI2"
-          }
+          "name": "Analog input 2"
         },
         {
           "id": "3",
-          "name": "Analog input 3",
-          "io": {
-            "kind": "analogInVoltage",
-            "altKinds": [
-              "analogInCurrent",
-              "digitalIn"
-            ],
-            "channel": "AI3"
-          }
+          "name": "Analog input 3"
         },
         {
           "id": "4",
-          "name": "Analog input 4",
-          "io": {
-            "kind": "analogInVoltage",
-            "altKinds": [
-              "analogInCurrent",
-              "digitalIn"
-            ],
-            "channel": "AI4"
-          }
+          "name": "Analog input 4"
         },
         {
           "id": "5",
-          "name": "Analog input 5",
-          "io": {
-            "kind": "analogInVoltage",
-            "altKinds": [
-              "analogInCurrent",
-              "digitalIn"
-            ],
-            "channel": "AI5"
-          }
+          "name": "Analog input 5"
         },
         {
           "id": "6",
-          "name": "Analog input 6",
-          "io": {
-            "kind": "analogInVoltage",
-            "altKinds": [
-              "analogInCurrent",
-              "digitalIn"
-            ],
-            "channel": "AI6"
-          }
+          "name": "Analog input 6"
         },
         {
           "id": "7",
-          "name": "Frequency input 1",
-          "io": {
-            "kind": "frequencyIn",
-            "channel": "FI1"
-          }
+          "name": "Frequency input 1"
         },
         {
           "id": "8",
-          "name": "Frequency input 2",
-          "io": {
-            "kind": "frequencyIn",
-            "channel": "FI2"
-          }
+          "name": "Frequency input 2"
         },
         {
           "id": "9",
-          "name": "Sensor supply 5 V",
-          "io": {
-            "kind": "sensorSupply",
-            "maxCurrentA": 0.2,
-            "channel": "SUP5V1"
-          }
+          "name": "Sensor supply 5 V"
         },
         {
           "id": "10",
-          "name": "Sensor supply 5 V",
-          "io": {
-            "kind": "sensorSupply",
-            "maxCurrentA": 0.2,
-            "channel": "SUP5V2"
-          }
+          "name": "Sensor supply 5 V"
         },
         {
           "id": "11",
-          "name": "Sensor ground",
-          "io": {
-            "kind": "sensorGround",
-            "channel": "SGND1"
-          }
+          "name": "Sensor ground"
         },
         {
           "id": "12",
-          "name": "Sensor ground",
-          "io": {
-            "kind": "sensorGround",
-            "channel": "SGND2"
-          }
+          "name": "Sensor ground"
         },
         {
           "id": "13",
-          "name": "Digital input 7",
-          "io": {
-            "kind": "digitalIn",
-            "channel": "DI7"
-          }
+          "name": "Digital input 7"
         },
         {
           "id": "14",
-          "name": "Digital input 8",
-          "io": {
-            "kind": "digitalIn",
-            "channel": "DI8"
-          }
+          "name": "Digital input 8"
         },
         {
           "id": "15",
-          "name": "Digital input 9",
-          "io": {
-            "kind": "digitalIn",
-            "channel": "DI9"
-          }
+          "name": "Digital input 9"
         },
         {
           "id": "16",
-          "name": "Digital input 10",
-          "io": {
-            "kind": "digitalIn",
-            "channel": "DI10"
-          }
+          "name": "Digital input 10"
         },
         {
           "id": "17",
-          "name": "Half-bridge output 1",
-          "io": {
-            "kind": "halfBridgeOut",
-            "maxCurrentA": 5,
-            "channel": "HB1"
-          }
+          "name": "Half-bridge output 1"
         },
         {
           "id": "18",
-          "name": "Half-bridge output 2",
-          "io": {
-            "kind": "halfBridgeOut",
-            "maxCurrentA": 5,
-            "channel": "HB2"
-          }
+          "name": "Half-bridge output 2"
         }
       ],
       "mating": [
@@ -521,6 +241,7 @@
     {
       "id": "power-1",
       "type": "dcad/io-power",
+      "name": "VBAT1",
       "points": [
         {
           "point": "L+",
@@ -538,6 +259,7 @@
     {
       "id": "power-2",
       "type": "dcad/io-power",
+      "name": "VBAT2",
       "points": [
         {
           "point": "L+",
@@ -555,6 +277,7 @@
     {
       "id": "supply-1",
       "type": "dcad/io-supply",
+      "name": "SUP5V1",
       "points": [
         {
           "point": "G",
@@ -567,11 +290,15 @@
           "pin": "9"
         }
       ],
+      "values": {
+        "maxCurrent": "0.2"
+      },
       "symbol": "dcad.iec/io-supply"
     },
     {
       "id": "supply-2",
       "type": "dcad/io-supply",
+      "name": "SUP5V2",
       "points": [
         {
           "point": "G",
@@ -584,11 +311,15 @@
           "pin": "10"
         }
       ],
+      "values": {
+        "maxCurrent": "0.2"
+      },
       "symbol": "dcad.iec/io-supply"
     },
     {
       "id": "can-1",
       "type": "dcad/io-can",
+      "name": "CAN1",
       "points": [
         {
           "point": "H",
@@ -606,6 +337,7 @@
     {
       "id": "can-2",
       "type": "dcad/io-can",
+      "name": "CAN2",
       "points": [
         {
           "point": "H",
@@ -623,6 +355,7 @@
     {
       "id": "kl15",
       "type": "dcad/io-di",
+      "name": "KL15",
       "points": [
         {
           "point": "I",
@@ -635,6 +368,7 @@
     {
       "id": "hs1",
       "type": "dcad/io-do-hs",
+      "name": "HS1",
       "points": [
         {
           "point": "Q",
@@ -642,11 +376,18 @@
           "pin": "6"
         }
       ],
+      "values": {
+        "maxCurrent": "4"
+      },
+      "alternatives": [
+        "dcad/io-pwm"
+      ],
       "symbol": "dcad.iec/io-out-hs"
     },
     {
       "id": "hs2",
       "type": "dcad/io-do-hs",
+      "name": "HS2",
       "points": [
         {
           "point": "Q",
@@ -654,11 +395,18 @@
           "pin": "7"
         }
       ],
+      "values": {
+        "maxCurrent": "4"
+      },
+      "alternatives": [
+        "dcad/io-pwm"
+      ],
       "symbol": "dcad.iec/io-out-hs"
     },
     {
       "id": "hs3",
       "type": "dcad/io-do-hs",
+      "name": "HS3",
       "points": [
         {
           "point": "Q",
@@ -666,11 +414,18 @@
           "pin": "8"
         }
       ],
+      "values": {
+        "maxCurrent": "4"
+      },
+      "alternatives": [
+        "dcad/io-pwm"
+      ],
       "symbol": "dcad.iec/io-out-hs"
     },
     {
       "id": "hs4",
       "type": "dcad/io-do-hs",
+      "name": "HS4",
       "points": [
         {
           "point": "Q",
@@ -678,11 +433,18 @@
           "pin": "9"
         }
       ],
+      "values": {
+        "maxCurrent": "4"
+      },
+      "alternatives": [
+        "dcad/io-pwm"
+      ],
       "symbol": "dcad.iec/io-out-hs"
     },
     {
       "id": "hs5",
       "type": "dcad/io-do-hs",
+      "name": "HS5",
       "points": [
         {
           "point": "Q",
@@ -690,11 +452,18 @@
           "pin": "10"
         }
       ],
+      "values": {
+        "maxCurrent": "4"
+      },
+      "alternatives": [
+        "dcad/io-pwm"
+      ],
       "symbol": "dcad.iec/io-out-hs"
     },
     {
       "id": "hs6",
       "type": "dcad/io-do-hs",
+      "name": "HS6",
       "points": [
         {
           "point": "Q",
@@ -702,11 +471,18 @@
           "pin": "11"
         }
       ],
+      "values": {
+        "maxCurrent": "4"
+      },
+      "alternatives": [
+        "dcad/io-pwm"
+      ],
       "symbol": "dcad.iec/io-out-hs"
     },
     {
       "id": "hs7",
       "type": "dcad/io-do-hs",
+      "name": "HS7",
       "points": [
         {
           "point": "Q",
@@ -714,11 +490,18 @@
           "pin": "12"
         }
       ],
+      "values": {
+        "maxCurrent": "4"
+      },
+      "alternatives": [
+        "dcad/io-pwm"
+      ],
       "symbol": "dcad.iec/io-out-hs"
     },
     {
       "id": "hs8",
       "type": "dcad/io-do-hs",
+      "name": "HS8",
       "points": [
         {
           "point": "Q",
@@ -726,11 +509,18 @@
           "pin": "13"
         }
       ],
+      "values": {
+        "maxCurrent": "4"
+      },
+      "alternatives": [
+        "dcad/io-pwm"
+      ],
       "symbol": "dcad.iec/io-out-hs"
     },
     {
       "id": "pwm1",
       "type": "dcad/io-pwm",
+      "name": "PWM1",
       "points": [
         {
           "point": "Q",
@@ -738,11 +528,18 @@
           "pin": "14"
         }
       ],
+      "values": {
+        "maxCurrent": "3"
+      },
+      "alternatives": [
+        "dcad/io-do-hs"
+      ],
       "symbol": "dcad.iec/io-out-pwm"
     },
     {
       "id": "pwm2",
       "type": "dcad/io-pwm",
+      "name": "PWM2",
       "points": [
         {
           "point": "Q",
@@ -750,11 +547,18 @@
           "pin": "15"
         }
       ],
+      "values": {
+        "maxCurrent": "3"
+      },
+      "alternatives": [
+        "dcad/io-do-hs"
+      ],
       "symbol": "dcad.iec/io-out-pwm"
     },
     {
       "id": "pwm3",
       "type": "dcad/io-pwm",
+      "name": "PWM3",
       "points": [
         {
           "point": "Q",
@@ -762,11 +566,18 @@
           "pin": "16"
         }
       ],
+      "values": {
+        "maxCurrent": "3"
+      },
+      "alternatives": [
+        "dcad/io-do-hs"
+      ],
       "symbol": "dcad.iec/io-out-pwm"
     },
     {
       "id": "pwm4",
       "type": "dcad/io-pwm",
+      "name": "PWM4",
       "points": [
         {
           "point": "Q",
@@ -774,11 +585,18 @@
           "pin": "17"
         }
       ],
+      "values": {
+        "maxCurrent": "3"
+      },
+      "alternatives": [
+        "dcad/io-do-hs"
+      ],
       "symbol": "dcad.iec/io-out-pwm"
     },
     {
       "id": "ls1",
       "type": "dcad/io-do-ls",
+      "name": "LS1",
       "points": [
         {
           "point": "Q",
@@ -786,11 +604,15 @@
           "pin": "18"
         }
       ],
+      "values": {
+        "maxCurrent": "1"
+      },
       "symbol": "dcad.iec/io-out-ls"
     },
     {
       "id": "ls2",
       "type": "dcad/io-do-ls",
+      "name": "LS2",
       "points": [
         {
           "point": "Q",
@@ -798,11 +620,15 @@
           "pin": "19"
         }
       ],
+      "values": {
+        "maxCurrent": "1"
+      },
       "symbol": "dcad.iec/io-out-ls"
     },
     {
       "id": "ls3",
       "type": "dcad/io-do-ls",
+      "name": "LS3",
       "points": [
         {
           "point": "Q",
@@ -810,11 +636,15 @@
           "pin": "20"
         }
       ],
+      "values": {
+        "maxCurrent": "1"
+      },
       "symbol": "dcad.iec/io-out-ls"
     },
     {
       "id": "ls4",
       "type": "dcad/io-do-ls",
+      "name": "LS4",
       "points": [
         {
           "point": "Q",
@@ -822,11 +652,15 @@
           "pin": "21"
         }
       ],
+      "values": {
+        "maxCurrent": "1"
+      },
       "symbol": "dcad.iec/io-out-ls"
     },
     {
       "id": "di1",
       "type": "dcad/io-di",
+      "name": "DI1",
       "points": [
         {
           "point": "I",
@@ -839,6 +673,7 @@
     {
       "id": "di2",
       "type": "dcad/io-di",
+      "name": "DI2",
       "points": [
         {
           "point": "I",
@@ -851,6 +686,7 @@
     {
       "id": "di3",
       "type": "dcad/io-di",
+      "name": "DI3",
       "points": [
         {
           "point": "I",
@@ -863,6 +699,7 @@
     {
       "id": "di4",
       "type": "dcad/io-di",
+      "name": "DI4",
       "points": [
         {
           "point": "I",
@@ -875,6 +712,7 @@
     {
       "id": "di5",
       "type": "dcad/io-di",
+      "name": "DI5",
       "points": [
         {
           "point": "I",
@@ -887,6 +725,7 @@
     {
       "id": "di6",
       "type": "dcad/io-di",
+      "name": "DI6",
       "points": [
         {
           "point": "I",
@@ -899,6 +738,7 @@
     {
       "id": "ai1",
       "type": "dcad/io-ai",
+      "name": "AI1",
       "points": [
         {
           "point": "I",
@@ -906,11 +746,16 @@
           "pin": "1"
         }
       ],
+      "alternatives": [
+        "dcad/io-ai-c",
+        "dcad/io-di"
+      ],
       "symbol": "dcad.iec/io-in-ai"
     },
     {
       "id": "ai2",
       "type": "dcad/io-ai",
+      "name": "AI2",
       "points": [
         {
           "point": "I",
@@ -918,11 +763,16 @@
           "pin": "2"
         }
       ],
+      "alternatives": [
+        "dcad/io-ai-c",
+        "dcad/io-di"
+      ],
       "symbol": "dcad.iec/io-in-ai"
     },
     {
       "id": "ai3",
       "type": "dcad/io-ai",
+      "name": "AI3",
       "points": [
         {
           "point": "I",
@@ -930,11 +780,16 @@
           "pin": "3"
         }
       ],
+      "alternatives": [
+        "dcad/io-ai-c",
+        "dcad/io-di"
+      ],
       "symbol": "dcad.iec/io-in-ai"
     },
     {
       "id": "ai4",
       "type": "dcad/io-ai",
+      "name": "AI4",
       "points": [
         {
           "point": "I",
@@ -942,11 +797,16 @@
           "pin": "4"
         }
       ],
+      "alternatives": [
+        "dcad/io-ai-c",
+        "dcad/io-di"
+      ],
       "symbol": "dcad.iec/io-in-ai"
     },
     {
       "id": "ai5",
       "type": "dcad/io-ai",
+      "name": "AI5",
       "points": [
         {
           "point": "I",
@@ -954,11 +814,16 @@
           "pin": "5"
         }
       ],
+      "alternatives": [
+        "dcad/io-ai-c",
+        "dcad/io-di"
+      ],
       "symbol": "dcad.iec/io-in-ai"
     },
     {
       "id": "ai6",
       "type": "dcad/io-ai",
+      "name": "AI6",
       "points": [
         {
           "point": "I",
@@ -966,11 +831,16 @@
           "pin": "6"
         }
       ],
+      "alternatives": [
+        "dcad/io-ai-c",
+        "dcad/io-di"
+      ],
       "symbol": "dcad.iec/io-in-ai"
     },
     {
       "id": "di7",
       "type": "dcad/io-di",
+      "name": "DI7",
       "points": [
         {
           "point": "I",
@@ -983,6 +853,7 @@
     {
       "id": "di8",
       "type": "dcad/io-di",
+      "name": "DI8",
       "points": [
         {
           "point": "I",
@@ -995,6 +866,7 @@
     {
       "id": "di9",
       "type": "dcad/io-di",
+      "name": "DI9",
       "points": [
         {
           "point": "I",
@@ -1007,6 +879,7 @@
     {
       "id": "di10",
       "type": "dcad/io-di",
+      "name": "DI10",
       "points": [
         {
           "point": "I",
@@ -1019,6 +892,7 @@
     {
       "id": "hb1",
       "type": "dcad/io-do-hb",
+      "name": "HB1",
       "points": [
         {
           "point": "Q",
@@ -1026,11 +900,15 @@
           "pin": "17"
         }
       ],
+      "values": {
+        "maxCurrent": "5"
+      },
       "symbol": "dcad.iec/io-out-hb"
     },
     {
       "id": "hb2",
       "type": "dcad/io-do-hb",
+      "name": "HB2",
       "points": [
         {
           "point": "Q",
@@ -1038,7 +916,46 @@
           "pin": "18"
         }
       ],
+      "values": {
+        "maxCurrent": "5"
+      },
       "symbol": "dcad.iec/io-out-hb"
+    },
+    {
+      "id": "lin1",
+      "type": "dcad/io-lin",
+      "name": "LIN1",
+      "points": [
+        {
+          "point": "LIN",
+          "port": "X1",
+          "pin": "26"
+        }
+      ]
+    },
+    {
+      "id": "fi1",
+      "type": "dcad/io-fi",
+      "name": "FI1",
+      "points": [
+        {
+          "point": "I",
+          "port": "X2",
+          "pin": "7"
+        }
+      ]
+    },
+    {
+      "id": "fi2",
+      "type": "dcad/io-fi",
+      "name": "FI2",
+      "points": [
+        {
+          "point": "I",
+          "port": "X2",
+          "pin": "8"
+        }
+      ]
     }
   ],
   "provenance": {

@@ -22,16 +22,10 @@ public static class PinCells
     public const string Function = "pinFunction";
     public const string MaxCurrent = "maxCurrent";
     public const string Csa = "csa";
-    public const string IoKind = "ioKind";
-    public const string Channel = "channel";
 
     /// <summary>The pin functions offered by a function cell, by their stored names.</summary>
     public static IReadOnlyList<FieldChoice> Functions { get; } =
         [.. Enum.GetValues<PinRole>().Select(f => new FieldChoice(f.ToString(), PinSection.PinFunctionName(f)))];
-
-    /// <summary>The I/O kinds offered by an I/O cell ("-" = no channel, CR-15).</summary>
-    public static IReadOnlyList<FieldChoice> IoKindChoices { get; } =
-        [new FieldChoice("-", "–"), .. IoKinds.All.Select(k => new FieldChoice(IoKinds.Code(k), IoKinds.Code(k)))];
 
     public static IPartEdit? Edit(Part part, LocalPinRef pin, string cell, string value)
     {
@@ -50,8 +44,6 @@ public static class PinCells
             Csa => PinSection.ParseNumber(value, out var csa)
                 ? PartEdits.PinField(pin, LibraryStrings.FieldCsa, value, x => x with { RecommendedCsaMm2 = csa })
                 : null,
-            IoKind => PartEdits.PinField(pin, LibraryStrings.FieldIoKind, value, x => PinEdits.WithChannel(x, value, null)),
-            Channel => PartEdits.PinField(pin, LibraryStrings.FieldChannel, value, x => PinEdits.WithChannel(x, null, value.Trim())),
             _ => null,
         };
     }
@@ -77,13 +69,6 @@ public sealed partial class PinRow : ObservableObject
 
     [ObservableProperty]
     private string _csa = string.Empty;
-
-    /// <summary>CR-15: the pin's I/O kind (short code) and channel name, empty for a pin that is no channel.</summary>
-    [ObservableProperty]
-    private string _io = string.Empty;
-
-    [ObservableProperty]
-    private string _channel = string.Empty;
 
     /// <summary>The drawing (role) that draws it, or "not drawn".</summary>
     [ObservableProperty]
@@ -141,12 +126,6 @@ public sealed partial class PinRow : ObservableObject
         set => Commit(PinCells.Csa, value, Csa);
     }
 
-    public string ChannelCell
-    {
-        get => Channel;
-        set => Commit(PinCells.Channel, value, Channel);
-    }
-
     public FieldChoice? FunctionChoice
     {
         get => PinCells.Functions.FirstOrDefault(c => c.Value == _functionValue.ToString());
@@ -155,18 +134,6 @@ public sealed partial class PinRow : ObservableObject
             if (value is not null)
             {
                 Commit(PinCells.Function, value.Value, _functionValue.ToString());
-            }
-        }
-    }
-
-    public FieldChoice? IoChoice
-    {
-        get => PinCells.IoKindChoices.FirstOrDefault(c => c.Value == (Io.Length == 0 ? "-" : Io));
-        set
-        {
-            if (value is not null)
-            {
-                Commit(PinCells.IoKind, value.Value, Io.Length == 0 ? "-" : Io);
             }
         }
     }
@@ -180,17 +147,13 @@ public sealed partial class PinRow : ObservableObject
         Function = PinSection.PinFunctionName(pin.Role);
         MaxCurrent = pin.MaxCurrentA?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
         Csa = pin.RecommendedCsaMm2?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
-        Io = pin.Io is { } channel ? IoKinds.Code(channel.Kind) : string.Empty;
-        Channel = pin.Io?.ChannelName ?? string.Empty;
         DrawnIn = drawnIn;
         SymbolPin = symbolPin;
         NotDrawn = notDrawn;
         OnPropertyChanged(nameof(NameCell));
         OnPropertyChanged(nameof(MaxCurrentCell));
         OnPropertyChanged(nameof(CsaCell));
-        OnPropertyChanged(nameof(ChannelCell));
         OnPropertyChanged(nameof(FunctionChoice));
-        OnPropertyChanged(nameof(IoChoice));
     }
 
     private void Commit(string cell, string? value, string current)
@@ -261,8 +224,6 @@ public static class PinGrid
 
         var text = filter.Trim();
         return row.Pin.Contains(text, StringComparison.OrdinalIgnoreCase)
-            || row.Name.Contains(text, StringComparison.OrdinalIgnoreCase)
-            || row.Channel.Contains(text, StringComparison.OrdinalIgnoreCase)
-            || row.Io.Contains(text, StringComparison.OrdinalIgnoreCase);
+            || row.Name.Contains(text, StringComparison.OrdinalIgnoreCase);
     }
 }

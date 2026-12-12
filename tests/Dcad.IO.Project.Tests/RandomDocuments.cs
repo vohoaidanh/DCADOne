@@ -149,7 +149,6 @@ internal sealed class RandomDocuments(int seed)
         VariantExpr = Maybe(Text),
         PinNotes = ValueDictionary.Create(Many(2, () => new KeyValuePair<LocalPinRef, string>(Local(), Text())).DistinctBy(p => p.Key)),
         HarnessConnectors = ValueDictionary.FromValues(Many(2, Connector).DistinctBy(c => c.PortId), c => c.PortId),
-        IoAssignments = ValueDictionary.FromValues(Many(2, Io).DistinctBy(a => a.Pin), a => a.Pin),
         Ext = Ext(),
     };
 
@@ -164,16 +163,6 @@ internal sealed class RandomDocuments(int seed)
             Key(),
             new CavityAssignment { CavityId = Key(), TerminalPartId = Maybe(PartRef), SealPartId = Maybe(PartRef) })).DistinctBy(p => p.Key)),
         Ext = Ext(),
-    };
-
-    private IoAssignment Io() => new()
-    {
-        Pin = Local(),
-        SignalName = Maybe(Text) ?? string.Empty,
-        ConfiguredKind = Pick<IoKind>(),
-        LoadDeviceId = MaybeId(g => new DeviceId(g)),
-        LoadCurrentA = MaybeNumber(),
-        Notes = Maybe(Text) ?? string.Empty,
     };
 
     private Wire Wire() => new()
@@ -376,20 +365,6 @@ internal sealed class RandomDocuments(int seed)
                 Direction = Pick<PinDirection>(),
                 MaxCurrentA = MaybeNumber(),
                 RecommendedCsaMm2 = MaybeNumber(),
-                Io = Bool()
-                    ? new IoChannel
-                    {
-                        Kind = Pick<IoKind>(),
-                        AltKinds = List(2, Pick<IoKind>),
-                        MaxCurrentA = MaybeNumber(),
-                        PeakCurrentA = MaybeNumber(),
-                        PwmMaxHz = MaybeNumber(),
-                        RangeMin = MaybeNumber(),
-                        RangeMax = MaybeNumber(),
-                        Unit = Maybe(Text),
-                        ChannelName = Maybe(Text) ?? string.Empty,
-                    }
-                    : null,
             }),
             MatingPartIds = List(2, PartRef),
         }),

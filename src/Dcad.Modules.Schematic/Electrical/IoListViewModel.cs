@@ -6,7 +6,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Dcad.Core;
-using Dcad.Core.Commands.Electrical;
+using Dcad.Core.Commands.Devices;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Engine.Electrical;
@@ -42,7 +42,7 @@ public enum IoField
 
 /// <summary>
 /// CR-31: one channel in the I/O list. Kind, Signal, Load, Load (A) and Notes are edited in place - each edit is one
-/// <see cref="AssignIo"/> (or <see cref="RemoveIoAssignment"/> when nothing is left set) through its list.
+/// <see cref="SetFunction"/> on the channel's function (ADR 0023 §8) through its list.
 /// </summary>
 public sealed partial class IoRowViewModel : ObservableObject
 {
@@ -75,11 +75,11 @@ public sealed partial class IoRowViewModel : ObservableObject
     /// <summary>The controller's tag and description (the rows are grouped by it).</summary>
     public string Controller { get; private set; } = string.Empty;
 
-    public string Pin => $"{Row.Pin.Port}.{Row.Pin.Pin}";
+    public string Pin => Row.PinText;
 
     public string PinName => Row.PinName;
 
-    public string Channel => Row.Channel.ChannelName;
+    public string Channel => Row.Channel.Name;
 
     public IReadOnlyList<IoKindOption> KindOptions { get; private set; } = [];
 
@@ -99,20 +99,17 @@ public sealed partial class IoRowViewModel : ObservableObject
 
     public bool IsOver => Row.Status == IoStatus.OverRating;
 
-    public bool IsKindWrong => Row.Status == IoStatus.KindNotSupported;
-
     public bool IsFree => Row.Status == IoStatus.Free;
 
     /// <summary>What the status means, for its tooltip.</summary>
     public string StatusTip => Row.Status switch
     {
         IoStatus.OverRating => SchematicStrings.Format(SchematicStrings.IoTipOver, Amps(Row.LoadCurrentA ?? 0), Amps(Row.RatingA ?? 0)),
-        IoStatus.KindNotSupported => SchematicStrings.IoTipKind,
         IoStatus.Free => SchematicStrings.IoTipFree,
         _ => Row.LoadCurrentA is null && Row.Load is not null ? SchematicStrings.IoTipNoCurrent : SchematicStrings.IoTipOk,
     };
 
-    public bool IsProblem => Row.Status is IoStatus.OverRating or IoStatus.KindNotSupported;
+    public bool IsProblem => Row.Status == IoStatus.OverRating;
 
     internal static string Amps(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 
@@ -124,7 +121,7 @@ public sealed partial class IoRowViewModel : ObservableObject
             Row = row;
             Controller = _owner.TitleOf(row.Device);
             var culture = CultureInfo.CurrentUICulture;
-            KindOptions = [.. new[] { row.Channel.Kind }.Concat(row.Channel.AltKinds).Append(row.Kind).Distinct()
+            KindOptions = [.. row.Channel.Choices.Select(c => c.Kind).Append(row.Kind).Distinct()
                 .Select(k => new IoKindOption(k, ReportText.KindName(k, culture)))];
             Kind = KindOptions.First(o => o.Kind == row.Kind);
             Signal = row.Signal;
@@ -261,52 +258,43 @@ public sealed partial class IoListViewModel : ProjectTableViewModel
 
     partial void OnSearchChanged(string value) => FilterChanged?.Invoke(this, EventArgs.Empty);
 
-    /// <summary>One edited cell: the row's assignment with that field changed; an assignment left with nothing set is removed.</summary>
+    /// <summary>One edited cell: the channel's function with that field changed, as one <see cref="SetFunction"/>.</summary>
     internal void Edit(IoRowViewModel row, IoField field, string value)
     {
-        if (Store?.Current is not { } document || !document.Devices.TryGetValue(row.Row.Device, out var device))
+        if (Store?.Current is not { } document || !document.Devices.TryGetValue(row.Row.Device, out var device)
+            || !device.Functions.TryGetValue(row.Row.Function, out var current))
         {
             return;
         }
 
-        device.IoAssignments.TryGetValue(row.Row.Pin, out var existing);
-        var current = existing ?? new IoAssignment { Pin = row.Row.Pin, ConfiguredKind = row.Row.Kind };
         if (Changed(document, row, current, field, value.Trim()) is not { } next)
         {
             row.Update(row.Row); // refused (said in LastError): the cell shows the document again
             return;
         }
 
-        if (next == existing || (existing is null && IsEmpty(next, row.Row)))
-        {
-            return;
-        }
-
-        var done = IsEmpty(next, row.Row)
-            ? Execute(new RemoveIoAssignment(device.Id, row.Row.Pin))
-            : Execute(new AssignIo(device.Id, next));
-        if (!done)
+        if (next != current && !Execute(new SetFunction(device.Id, row.Row.Function, next)))
         {
             row.Update(row.Row);
         }
     }
 
-    // The assignment with one field set from the typed text; null when the text is refused.
-    private IoAssignment? Changed(ProjectDocument document, IoRowViewModel row, IoAssignment current, IoField field, string text)
+    // The function with one field set from the typed text; null when the text is refused.
+    private DeviceFunction? Changed(ProjectDocument document, IoRowViewModel row, DeviceFunction current, IoField field, string text)
     {
         switch (field)
         {
             case IoField.Kind:
-                return Enum.TryParse<IoKind>(text, out var kind) ? current with { ConfiguredKind = kind } : null;
+                return Enum.TryParse<IoKind>(text, out var kind) && row.Row.Channel.TypeFor(kind) is { } type ? current with { Type = type } : null;
             case IoField.Signal:
-                // The net's own name left as it is: not a signal of the assignment's own.
-                return current with { SignalName = text == row.Row.Signal && current.SignalName.Length == 0 ? string.Empty : text };
+                // The net's own name left as it is: not a signal of the channel's own.
+                return current with { Signal = text == row.Row.Signal && current.Signal.Length == 0 ? string.Empty : text };
             case IoField.Notes:
                 return current with { Notes = text };
             case IoField.Load:
                 if (text.Length == 0 || (text == row.Row.LoadTag && row.Row.LoadFromWiring))
                 {
-                    return current with { LoadDeviceId = null };
+                    return current with { Load = null };
                 }
 
                 var load = document.Devices.Values.FirstOrDefault(d => string.Equals(d.Tag, text, StringComparison.OrdinalIgnoreCase));
@@ -316,11 +304,11 @@ public sealed partial class IoListViewModel : ProjectTableViewModel
                     return null;
                 }
 
-                return current with { LoadDeviceId = load.Id };
+                return current with { Load = load.Id };
             case IoField.LoadCurrent:
                 if (text.Length == 0)
                 {
-                    return current with { LoadCurrentA = null };
+                    return current with { Values = current.Values.Remove(DeviceIo.LoadCurrent) };
                 }
 
                 if (!QuantityValue.TryParse(Quantities.Current, text, out var canonical)
@@ -330,17 +318,14 @@ public sealed partial class IoListViewModel : ProjectTableViewModel
                     return null;
                 }
 
-                // The part's own value typed back is not a value of the row's own.
-                return !row.Row.LoadCurrentGiven && row.Row.LoadCurrentA == amps ? current : current with { LoadCurrentA = amps };
+                // The part's own value typed back is not a value of the channel's own.
+                return !row.Row.LoadCurrentGiven && row.Row.LoadCurrentA == amps
+                    ? current
+                    : current with { Values = current.Values.SetItem(DeviceIo.LoadCurrent, amps.ToString(CultureInfo.InvariantCulture)) };
             default:
                 return null;
         }
     }
-
-    // Nothing set beyond what the channel and the wiring give: no assignment is needed.
-    private static bool IsEmpty(IoAssignment assignment, IoRow row) =>
-        assignment.ConfiguredKind == row.Channel.Kind && assignment.SignalName.Length == 0 && assignment.LoadDeviceId is null
-        && assignment.LoadCurrentA is null && assignment.Notes.Length == 0;
 
     protected override void Refresh(ProjectDocument? document)
     {
@@ -362,7 +347,7 @@ public sealed partial class IoListViewModel : ProjectTableViewModel
 
         DeviceTags = [.. document.Devices.Values.Select(d => d.Tag).Order(NaturalOrder.Instance)];
         OnPropertyChanged(nameof(DeviceTags));
-        if (rows.Select(r => (r.Device, r.Pin)).SequenceEqual(Rows.Select(r => (r.Row.Device, r.Row.Pin))))
+        if (rows.Select(r => (r.Device, r.Function)).SequenceEqual(Rows.Select(r => (r.Row.Device, r.Row.Function))))
         {
             for (var i = 0; i < rows.Count; i++)
             {
@@ -380,7 +365,7 @@ public sealed partial class IoListViewModel : ProjectTableViewModel
 
         HasControllers = rows.Count > 0;
         CountText = SchematicStrings.Format(SchematicStrings.IoCount, rows.Count, rows.Count(r => r.Status != IoStatus.Free),
-            rows.Count(r => r.Status is IoStatus.OverRating or IoStatus.KindNotSupported));
+            rows.Count(r => r.Status == IoStatus.OverRating));
         FilterChanged?.Invoke(this, EventArgs.Empty);
     }
 }

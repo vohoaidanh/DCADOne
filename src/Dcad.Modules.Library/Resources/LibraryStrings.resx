@@ -423,10 +423,6 @@
   <data name="RibGroupInsert" xml:space="preserve"><value>Insert</value></data>
   <data name="RibInsertGraphics" xml:space="preserve"><value>From symbol</value></data>
   <data name="RibImportSvg" xml:space="preserve"><value>Import SVG</value></data>
-  <data name="ColIo" xml:space="preserve"><value>I/O</value></data>
-  <data name="ColChannel" xml:space="preserve"><value>Channel</value></data>
-  <data name="FieldIoKind" xml:space="preserve"><value>I/O kind</value></data>
-  <data name="FieldChannel" xml:space="preserve"><value>Channel name</value></data>
   <data name="UpdateTitle" xml:space="preserve"><value>Update from library</value></data>
   <data name="UpdateSelected" xml:space="preserve"><value>Update selected</value></data>
   <data name="UpdateChoose" xml:space="preserve"><value>Map to… or delete the wires</value></data>

@@ -110,7 +110,7 @@ Layout and print rules for these reports: [13-shop-documents.md](13-shop-documen
 | `DATA006` | Warning | A piece of a device is drawn twice: a role placed by two symbols, or a pin shown by two symbols (MD-06, `Dcad.Engine.Devices.DeviceFunctions`) |
 | `ELEC001` | Warning | Wire CSA below `RecommendedCsaMm2` of either pin |
 | `ELEC002` | Warning | Signal name conflict within one net |
-| `ELEC003` | Warning | Load current exceeds ECU output channel rating (`IoAssignment` / load part) |
+| `ELEC003` | Warning | Load current exceeds ECU output channel rating (device function `loadCurrent` / load part) |
 | `ELEC004` | Warning | Channel kind mismatch (e.g. low-side output driving a load whose other end is ground) |
 | `ELEC005` | Warning | Wire CSA below the rating of the protecting fuse (fuse found upstream in the net path) |
 | `BUS001` | Warning | CAN network without exactly two 120 Ω terminations |

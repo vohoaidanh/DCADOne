@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Library;
 
 namespace Dcad.Plugins.DrcBasic.Tests;
@@ -51,6 +52,14 @@ internal static class TestParts
         InternalLinks = [new InternalLink(new("P", "1"), new("P", "2"), InternalLinkKind.Fuse)],
     };
 
+    public static FunctionDefinition HighSide { get; } = Block("io-do-hs", IoKind.HighSideOut, "Q");
+
+    public static FunctionDefinition LowSide { get; } = Block("io-do-ls", IoKind.LowSideOut, "Q");
+
+    public static FunctionDefinition Can { get; } = Block("io-can", IoKind.Can, "H", "L");
+
+    public static FunctionDefinition CanHigh { get; } = Block("io-can-h", IoKind.Can, "H");
+
     public static Part Ecu { get; } = new()
     {
         Id = PartId.Parse("test/ecu"),
@@ -64,14 +73,21 @@ internal static class TestParts
                 Id = "X1",
                 Pins =
                 [
-                    Io("1", IoKind.HighSideOut, 10),
-                    Io("2", IoKind.LowSideOut, 2),
-                    Io("3", IoKind.Can),
-                    Io("4", IoKind.Can),
+                    Pin("1"),
+                    Pin("2"),
+                    Pin("3"),
+                    Pin("4"),
                     new PinDef { Id = "5", Role = PinRole.Power },
                     new PinDef { Id = "6", Role = PinRole.Ground },
                 ],
             },
+        ],
+        // ADR 0023 §8: the channels are functions - kind from the block, name and limit from the function.
+        Functions =
+        [
+            Channel("out1", HighSide, "CH1", ["Q"], ["1"], "10"),
+            Channel("out2", LowSide, "CH2", ["Q"], ["2"], "2"),
+            Channel("can", Can, "CAN1", ["H", "L"], ["3", "4"]),
         ],
     };
 
@@ -93,10 +109,19 @@ internal static class TestParts
         ConnectionPoints = [new PortDef { Id = "POS", Pins = [new PinDef { Id = "1", Role = PinRole.Power, Direction = PinDirection.Out }] }],
     };
 
-    public static InMemoryPartCatalog Catalog { get; } = new([Relay, Lamp, Fuse, Ecu, Battery]);
+    public static InMemoryPartCatalog Catalog { get; } = new([Relay, Lamp, Fuse, Ecu, Battery], functionTypes: [HighSide, LowSide, Can, CanHigh]);
 
     private static PinDef Pin(string id) => new() { Id = id };
 
-    private static PinDef Io(string id, IoKind kind, double? maxCurrent = null) =>
-        new() { Id = id, Io = new IoChannel { Kind = kind, MaxCurrentA = maxCurrent, ChannelName = $"CH{id}" } };
+    private static FunctionDefinition Block(string id, IoKind kind, params string[] points) =>
+        new() { Id = FunctionTypeId.Parse($"dcad/{id}"), Group = "io", Points = [.. points], Properties = ["maxCurrent", "loadCurrent"], Io = kind };
+
+    public static PartFunction Channel(string id, FunctionDefinition block, string name, string[] points, string[] pins, string? maxCurrent = null) => new()
+    {
+        Id = id,
+        Type = block.Id,
+        Name = name,
+        Points = ValueDictionary.Create(points.Zip(pins, (point, pin) => new KeyValuePair<string, LocalPinRef>(point, new("X1", pin)))),
+        Values = maxCurrent is null ? ValueDictionary<string, string>.Empty : ValueDictionary.Create([new KeyValuePair<string, string>("maxCurrent", maxCurrent)]),
+    };
 }

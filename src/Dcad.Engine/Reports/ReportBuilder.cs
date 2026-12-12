@@ -80,7 +80,7 @@ public static class ReportBuilder
     public static ReportTable IoListReport(ProjectDocument document, IPartCatalog catalog) =>
         new(ReportIds.IoList, IoColumns, [.. Electrical.IoList.Build(document, catalog).Select(r => (IReadOnlyList<object?>)
         [
-            r.DeviceTag, $"{r.Pin.Port}.{r.Pin.Pin}", r.Channel.ChannelName, r.Kind.ToString(), r.Signal, r.LoadTag,
+            r.DeviceTag, r.PinText, r.Channel.Name, r.Kind.ToString(), r.Signal, r.LoadTag,
             r.LoadCurrentA, r.RatingA, r.Status.ToString(), r.Notes,
         ])]);
 

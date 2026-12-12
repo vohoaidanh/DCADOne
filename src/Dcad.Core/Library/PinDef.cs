@@ -21,6 +21,4 @@ public sealed record PinDef
 
     /// <summary>Default cross-section for new wires on this pin.</summary>
     public double? RecommendedCsaMm2 { get; init; }
-
-    public IoChannel? Io { get; init; }
 }

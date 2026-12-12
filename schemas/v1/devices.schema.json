@@ -208,41 +208,6 @@
               }
             }
           },
-          "ioAssignments": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "port",
-                "pin",
-                "kind"
-              ],
-              "properties": {
-                "port": {
-                  "type": "string"
-                },
-                "pin": {
-                  "type": "string"
-                },
-                "signal": {
-                  "type": "string"
-                },
-                "kind": {
-                  "$ref": "common.schema.json#/definitions/ioKind"
-                },
-                "load": {
-                  "$ref": "common.schema.json#/definitions/uuid"
-                },
-                "loadCurrentA": {
-                  "type": "number"
-                },
-                "notes": {
-                  "type": "string"
-                }
-              }
-            }
-          },
           "ext": {
             "$ref": "common.schema.json#/definitions/ext"
           }

@@ -60,21 +60,9 @@ internal static class DocumentEdits
                 notes = notes.SetItem(map[pin], notes.TryGetValue(map[pin], out var own) && own.Length > 0 ? $"{own}; {note}" : note);
             }
 
-            var io = receiver.IoAssignments;
-            var movedIo = source.IoAssignments.Where(a => map.ContainsKey(a.Key) && !receiver.IoAssignments.ContainsKey(map[a.Key]))
-                .Select(a => a.Key).ToHashSet();
-            foreach (var pin in movedIo)
-            {
-                io = io.SetItem(map[pin], source.IoAssignments[pin] with { Pin = map[pin] });
-            }
-
             devices = devices
-                .SetItem(from, source with
-                {
-                    PinNotes = ValueDictionary.Create(source.PinNotes.Where(n => !map.ContainsKey(n.Key))),
-                    IoAssignments = ValueDictionary.Create(source.IoAssignments.Where(a => !movedIo.Contains(a.Key))),
-                })
-                .SetItem(to, receiver with { PinNotes = notes, IoAssignments = io });
+                .SetItem(from, source with { PinNotes = ValueDictionary.Create(source.PinNotes.Where(n => !map.ContainsKey(n.Key))) })
+                .SetItem(to, receiver with { PinNotes = notes });
         }
 
         return document with

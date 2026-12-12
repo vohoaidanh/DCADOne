@@ -59,12 +59,12 @@ public sealed class ElectricalTablesViewTests
         var (shell, store) = Machine();
         using var list = new IoListViewModel(shell.Host);
         var row = list.Rows.First(r => r.Row.RatingA is not null && r.Status != IoStatus.Free);
-        var pin = row.Row.Pin;
+        var channel = row.Row.Function;
 
         row.LoadCurrent = "500 mA";
 
-        Assert.Equal(0.5, A1(store).IoAssignments[pin].LoadCurrentA);
-        Assert.Same(row, list.Rows.First(r => r.Row.Pin == pin)); // updated in place: selection and scroll stay
+        Assert.Equal("0.5", A1(store).Functions[channel].Values[DeviceIo.LoadCurrent]);
+        Assert.Same(row, list.Rows.First(r => r.Row.Function == channel)); // updated in place: selection and scroll stay
         Assert.Equal("0.5", row.LoadCurrent);
 
         row.LoadCurrent = (row.Row.RatingA!.Value + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -74,7 +74,7 @@ public sealed class ElectricalTablesViewTests
 
         store.Undo();
         store.Undo();
-        Assert.False(A1(store).IoAssignments.ContainsKey(pin)); // nothing else was set: no assignment left
+        Assert.False(A1(store).Functions[channel].HasOwnData); // nothing else was set
     }
 
     [AvaloniaFact]

@@ -219,8 +219,14 @@ black-box function; a device with no part gets a harness connector per port of i
 product group of its connection block (generator, pin numbers, Properties); GROUND / PD place a ground point's next place,
 PD a splice's or a temporary device's next function; the samples' GP1 is one one-point place per page. Left for c4: the
 New device dialog makes no splice or inline connector (they come back with symbol-first placing; the headlamp UI scenario
-adds them through the store meanwhile); **c3** ECU channels as
-functions (`IoAssignments`, `PinDef.Io` go; readers move to `DeviceIo`); **c4** symbol-first placing makes a device with
+adds them through the store meanwhile); **c3** (built 2026-12-12) ECU channels as
+functions (`IoAssignments`, `IoChannel`, `PinDef.Io`, `AssignIo` / `RemoveIoAssignment` go): Core `DeviceIo` is the one
+reader of channels (`DeviceChannel`: kind from the device function's type, name and limits from the part function, signal /
+load / notes / `loadCurrent` from the device function); the I/O list edits through `SetFunction` (a kind = the template or
+an alternative type); `IoStatus.KindNotSupported` and the part editor's I/O kind / channel pin columns (CR-15) go - a
+part's channels are its functions (P9's editor); invariant `DEVICE_FUNCTION_LOAD_MISSING` / `_LOAD_INVALID`; ELEC004's
+subject is the function (`device:{id}:function:{fn}`); the test library's and machine-24v's controller parts moved
+their pin channels into functions (new blocks `dcad/io-fi`, `dcad/io-lin`; `loadCurrent` on the output blocks); **c4** symbol-first placing makes a device with
 no part (`Template`, `DerivedFrom`, `DefaultFor`, `PartTemplates` go) and `DeviceProperties`.
 - `DeviceFunction`: `Values`, `Signal`, `Load`, `Notes`; `Device.IoAssignments`, `PinDef.Io` and `Device.DynamicPinCount` removed;
   `SymbolInstance.PinSubset` removed; `BuiltInParts` removed.

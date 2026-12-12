@@ -790,7 +790,6 @@
   <data name="IoLoadFound" xml:space="preserve"><value>Tìm từ dây nối. Gõ tên thiết bị để đặt tải khác; xoá để quay lại tự tìm.</value></data>
   <data name="IoCurrentFound" xml:space="preserve"><value>Lấy từ dòng định mức của linh kiện tải. Gõ giá trị để đặt; xoá để quay lại.</value></data>
   <data name="IoTipOver" xml:space="preserve"><value>Tải dùng {0} A, kênh chỉ cho {1} A.</value></data>
-  <data name="IoTipKind" xml:space="preserve"><value>Kênh không đặt được loại này (linh kiện đã đổi?). Chọn một loại kênh hỗ trợ.</value></data>
   <data name="IoTipFree" xml:space="preserve"><value>Không có dây và chưa đặt gì: kênh còn trống.</value></data>
   <data name="IoTipNoCurrent" xml:space="preserve"><value>Chưa biết dòng của tải nên chưa kiểm tra định mức. Hãy gõ dòng tải.</value></data>
   <data name="IoTipOk" xml:space="preserve"><value>Trong định mức của kênh.</value></data>

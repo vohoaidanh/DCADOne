@@ -25,14 +25,10 @@ public sealed class Elec004ChannelKindMismatch : IDrcRule
         var nets = context.Derived.Nets;
         foreach (var device in doc.Devices.Values)
         {
-            if (!DeviceParts.TryMain(doc, context.Catalog, device, out _))
+            // ADR 0023 §8: a channel is an I/O function; its kind is its block's, its load the one the project gave it.
+            foreach (var channel in DeviceIo.Of(doc, context.Catalog, device).Where(c => c.Load is not null && c.Pins.Count > 0))
             {
-                continue;
-            }
-
-            foreach (var assignment in device.IoAssignments.Values)
-            {
-                var badFunction = assignment.ConfiguredKind switch
+                var badFunction = channel.Kind switch
                 {
                     IoKind.HighSideOut => PinRole.Power,
                     IoKind.LowSideOut => PinRole.Ground,
@@ -43,12 +39,12 @@ public sealed class Elec004ChannelKindMismatch : IDrcRule
                     continue;
                 }
 
-                if (FarEndHasFunction(doc, context.Catalog, nets, device.Id, assignment.Pin, assignment.LoadDeviceId, function))
+                if (FarEndHasFunction(doc, context.Catalog, nets, device.Id, channel.Pins[0], channel.Load, function))
                 {
                     yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.elec004",
-                        $"Device '{device.Tag}' pin '{assignment.Pin}' is {assignment.ConfiguredKind}, but the load far end also reaches a {function} pin.")
+                        $"Device '{device.Tag}' pin '{channel.Pins[0]}' is {channel.Kind}, but the load far end also reaches a {function} pin.")
                     {
-                        Subjects = ValueList.From([$"device:{device.Id}:io:{assignment.Pin}"]),
+                        Subjects = ValueList.From([$"device:{device.Id}:function:{channel.Function}"]),
                     };
                 }
             }

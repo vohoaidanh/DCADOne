@@ -203,16 +203,15 @@ public static class BoxDrawing
         : Output(pin) ? "outputs"
         : "other";
 
-    private static bool Power(PinDef p) => p.Role == PinRole.Power || p.Io?.Kind == IoKind.PowerIn;
+    private static bool Power(PinDef p) => p.Role == PinRole.Power;
 
-    private static bool Ground(PinDef p) => p.Role == PinRole.Ground || p.Io?.Kind is IoKind.GroundIn or IoKind.SensorGround;
+    private static bool Ground(PinDef p) => p.Role == PinRole.Ground;
 
-    private static bool Input(PinDef p) => p.Direction == PinDirection.In || (p.Io is { } io && IoKinds.IsInput(io.Kind));
+    private static bool Input(PinDef p) => p.Direction == PinDirection.In;
 
-    private static bool Output(PinDef p) => p.Direction == PinDirection.Out || (p.Io is { } io && IoKinds.IsOutput(io.Kind));
+    private static bool Output(PinDef p) => p.Direction == PinDirection.Out;
 
-    private static bool Bus(PinDef p) =>
-        p.Role is PinRole.CanH or PinRole.CanL or PinRole.LinBus || p.Io?.Kind is IoKind.Can or IoKind.CanFd or IoKind.Lin or IoKind.Ethernet;
+    private static bool Bus(PinDef p) => p.Role is PinRole.CanH or PinRole.CanL or PinRole.LinBus;
 
     private static List<(LocalPinRef Ref, PinDef Pin)> AllPins(Part part) =>
         [.. part.ConnectionPoints.SelectMany(port => port.Pins.Select(pin => (new LocalPinRef(port.Id, pin.Id), pin)))];

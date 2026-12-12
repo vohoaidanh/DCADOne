@@ -41,12 +41,6 @@ public sealed record FunctionPlacement
     /// <summary>The part pins of the piece, in drawing order.</summary>
     public required ValueList<LocalPinRef> Pins { get; init; }
 
-    /// <summary>The I/O kind of a pin piece's channel, if the part gives one.</summary>
-    public IoKind? IoKind { get; init; }
-
-    /// <summary>The maker's channel name of a pin piece (<c>HS_03</c>), else empty.</summary>
-    public string Channel { get; init; } = string.Empty;
-
     /// <summary>Every placed symbol that draws the piece, by page and zone.</summary>
     public ValueList<FunctionLocation> Placements { get; init; } = [];
 
@@ -180,13 +174,10 @@ public static class FunctionPlacements
             .ToList();
         foreach (var pin in DevicePins.Of(device, part).Where(p => !covered.Contains(p)))
         {
-            var channel = PartPins.FindPinDef(part, pin)?.Io;
             pieces.Add(new FunctionPlacement
             {
                 Pin = pin,
                 Pins = [pin],
-                IoKind = channel?.Kind,
-                Channel = channel?.ChannelName ?? string.Empty,
                 Placements = ValueList.From(shown.Where(s => s.Pins.Contains(pin)).Select(s => new FunctionLocation(s.Instance.Id, s.Sheet, s.Zone))),
             });
         }

@@ -86,7 +86,7 @@ internal static class SymbolMove
     private static bool IsEmpty(ProjectDocument document, Device device) =>
         device.Ext.Count == 0
         && device.PinNotes.Count == 0
-        && device.IoAssignments.Count == 0
+        && device.Functions.Values.All(f => !f.HasOwnData)
         && device.HarnessConnectors.Values.All(c => c.HarnessId is null && c.NodeId is null && c.Cavities.Count == 0 && c.Ext.Count == 0)
         && !document.Sheets.Values.Any(s => s.Symbols.Values.Any(x => x.DeviceId == device.Id))
         && !document.Wires.Values.Any(w => w.A.Device == device.Id || w.B.Device == device.Id)

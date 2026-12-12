@@ -237,6 +237,30 @@
           "partFunction": "di9"
         },
         {
+          "id": "fi1",
+          "type": "dcad/io-fi",
+          "points": [
+            {
+              "point": "I",
+              "port": "X2",
+              "pin": "7"
+            }
+          ],
+          "partFunction": "fi1"
+        },
+        {
+          "id": "fi2",
+          "type": "dcad/io-fi",
+          "points": [
+            {
+              "point": "I",
+              "port": "X2",
+              "pin": "8"
+            }
+          ],
+          "partFunction": "fi2"
+        },
+        {
           "id": "hb1",
           "type": "dcad/io-do-hb",
           "points": [
@@ -367,6 +391,18 @@
             }
           ],
           "partFunction": "kl15"
+        },
+        {
+          "id": "lin1",
+          "type": "dcad/io-lin",
+          "points": [
+            {
+              "point": "LIN",
+              "port": "X1",
+              "pin": "26"
+            }
+          ],
+          "partFunction": "lin1"
         },
         {
           "id": "ls1",

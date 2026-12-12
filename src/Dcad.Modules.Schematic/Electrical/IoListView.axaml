@@ -61,7 +61,7 @@
           <DataGridTemplateColumn Width="120" IsReadOnly="True">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="e:IoRowViewModel">
-                <Border Classes="pill" Classes.ok="{Binding IsOk}" Classes.err="{Binding IsOver}" Classes.warn="{Binding IsKindWrong}"
+                <Border Classes="pill" Classes.ok="{Binding IsOk}" Classes.err="{Binding IsOver}"
                         Margin="6,0" ToolTip.Tip="{Binding StatusTip}">
                   <TextBlock Text="{Binding StatusName}" />
                 </Border>

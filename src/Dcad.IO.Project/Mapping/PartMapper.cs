@@ -250,20 +250,6 @@ internal static class PartMapper
         Direction = Map.Value(pin.Direction, PinDirection.Passive),
         MaxCurrentA = pin.MaxCurrentA,
         RecommendedCsaMm2 = pin.RecommendedCsaMm2,
-        Io = pin.Io is { } io
-            ? new IoChannelDto
-            {
-                Kind = io.Kind,
-                AltKinds = Map.List(io.AltKinds, k => k),
-                MaxCurrentA = io.MaxCurrentA,
-                PeakCurrentA = io.PeakCurrentA,
-                PwmMaxHz = io.PwmMaxHz,
-                RangeMin = io.RangeMin,
-                RangeMax = io.RangeMax,
-                Unit = io.Unit,
-                Channel = Map.Text(io.ChannelName),
-            }
-            : null,
     };
 
     private static PinDef Pin(PinDefDto pin) => new()
@@ -274,19 +260,5 @@ internal static class PartMapper
         Direction = pin.Direction ?? PinDirection.Passive,
         MaxCurrentA = pin.MaxCurrentA,
         RecommendedCsaMm2 = pin.RecommendedCsaMm2,
-        Io = pin.Io is { } io
-            ? new IoChannel
-            {
-                Kind = io.Kind,
-                AltKinds = Map.List(io.AltKinds, k => k),
-                MaxCurrentA = io.MaxCurrentA,
-                PeakCurrentA = io.PeakCurrentA,
-                PwmMaxHz = io.PwmMaxHz,
-                RangeMin = io.RangeMin,
-                RangeMax = io.RangeMax,
-                Unit = io.Unit,
-                ChannelName = io.Channel ?? string.Empty,
-            }
-            : null,
     };
 }

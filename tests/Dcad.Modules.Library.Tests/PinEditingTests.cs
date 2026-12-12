@@ -198,45 +198,6 @@ public sealed class PinEditingTests
     }
 
     [Fact]
-    public void CR15_ThePastedIoKindAndChannel_MakeThePinsChannels_ShownInTheTable()
-    {
-        var editor = Valve();
-
-        editor.PastePins("1\tKL30\tPower\t\t\tPWR\n2\tOUT1\t\t\t\tHS\tHS_03\n3\tIN1\t\t\t\tDigitalIn\tDI_01");
-
-        var pins = editor.Session.Draft.ConnectionPoints.Single(p => p.Id == "P").Pins;
-        Assert.Equal((IoKind.HighSideOut, "HS_03"), (pins[1].Io!.Kind, pins[1].Io!.ChannelName));
-        Assert.Equal(IoKind.DigitalIn, pins[2].Io!.Kind);
-        Assert.Equal(("HS", "HS_03"), (editor.Pins[1].Io, editor.Pins[1].Channel));
-
-        editor.PastePins("2\t\t\t\t\t-");
-        Assert.Null(editor.Session.Draft.ConnectionPoints.Single(p => p.Id == "P").Pins[1].Io);
-        editor.PastePins("4\tx\t\t\t\tSPEAKER");
-        Assert.True(editor.IsError);
-        Assert.Equal(3, editor.Session.Draft.ConnectionPoints.Single(p => p.Id == "P").Pins.Count);
-    }
-
-    [Fact]
-    public void CR15_ThePinsProperties_SetTheIoKindAndChannel_AndTheBoxPutsOutputsRight()
-    {
-        var editor = Valve();
-        editor.PastePins("1\tA\n2\tB");
-        editor.SelectedPinRow = editor.Pins.Single(r => r.Pin == "1");
-        var section = Assert.IsType<PinSection>(editor.VisibleSections[0]);
-
-        section.Fields.Single(f => f.Key == "ioKind").Value = "HS";
-        section.Fields.Single(f => f.Key == "channel").Value = "HS_01";
-        editor.SelectedPinRow = editor.Pins.Single(r => r.Pin == "2");
-        Assert.IsType<PinSection>(editor.VisibleSections[0]).Fields.Single(f => f.Key == "ioKind").Value = "DI";
-        editor.GenerateBox();
-
-        Assert.Equal((IoKind.HighSideOut, "HS_01"), (editor.Session.Draft.ConnectionPoints[0].Pins[0].Io!.Kind, editor.Session.Draft.ConnectionPoints[0].Pins[0].Io!.ChannelName));
-        var symbol = editor.CurrentFunction!.Symbol!;
-        Assert.Equal(Direction.Right, symbol.Pins.Single(p => p.Id == "1").Outward); // the output
-        Assert.Equal(Direction.Left, symbol.Pins.Single(p => p.Id == "2").Outward);  // the input
-    }
-
-    [Fact]
     public void ThePinTool_OnADrawingThePartDoesNotOwn_PlacesThePinOnItsOwnCopy()
     {
         var library = Samples.Service();

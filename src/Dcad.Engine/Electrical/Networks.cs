@@ -58,16 +58,27 @@ public static class Networks
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(device);
-        if (!DeviceParts.TryMain(document, catalog, device, out var part))
+        if (!DeviceParts.TryBody(document, catalog, device, out var part))
         {
             return [];
+        }
+
+        // ADR 0023 §8: a pin's kind is its channel's (the I/O function that holds it), the point says high or low.
+        var channels = new Dictionary<LocalPinRef, (DeviceChannel Channel, string Point)>();
+        foreach (var channel in DeviceIo.Of(document, catalog, device))
+        {
+            foreach (var (point, held) in channel.Points)
+            {
+                channels[held] = (channel, point);
+            }
         }
 
         var pins = new List<BusPin>();
         foreach (var local in DevicePins.Of(device, part))
         {
             var pin = PartPins.FindPinDef(part, local);
-            var kind = device.IoAssignments.TryGetValue(local, out var assignment) ? assignment.ConfiguredKind : pin?.Io?.Kind;
+            var (owner, ownPoint) = channels.TryGetValue(local, out var found) ? found : default;
+            var kind = owner?.Kind;
             var bus = kind is { } k ? BusOf(k)
                 : pin?.Role is PinRole.CanH or PinRole.CanL ? BusKind.Can
                 : pin?.Role is PinRole.LinBus ? BusKind.Lin
@@ -77,8 +88,9 @@ public static class Networks
                 continue;
             }
 
-            var name = pin?.Name is { Length: > 0 } n ? n : pin?.Io?.ChannelName ?? local.Pin;
+            var name = pin?.Name is { Length: > 0 } n ? n : owner?.Name ?? local.Pin;
             var low = pin?.Role == PinRole.CanL
+                || (pin?.Role != PinRole.CanH && owner is not null && ownPoint == "L")
                 || (pin?.Role != PinRole.CanH && b is BusKind.Can or BusKind.CanFd
                     && (name.EndsWith('L') || name.EndsWith("_LO", StringComparison.OrdinalIgnoreCase) || name.EndsWith("LOW", StringComparison.OrdinalIgnoreCase)));
             pins.Add(new BusPin(local, name, b, low));

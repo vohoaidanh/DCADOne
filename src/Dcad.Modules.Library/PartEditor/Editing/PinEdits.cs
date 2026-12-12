@@ -257,7 +257,7 @@ public static class PinEdits
             return (null, LibraryStrings.PasteNothing);
         }
 
-        var pins = new List<(string Id, string? Name, PinRole? Function, double? Max, double? Csa, string? Io, string? Channel)>();
+        var pins = new List<(string Id, string? Name, PinRole? Function, double? Max, double? Csa)>();
         for (var i = 0; i < rows.Count; i++)
         {
             var cells = rows[i].Select(c => c.Trim()).ToArray();
@@ -283,29 +283,24 @@ public static class PinEdits
                 return (null, LibraryStrings.Format(LibraryStrings.PasteBadCell, i + 1, LibraryStrings.ColCsa));
             }
 
-            if (Cell(5) is { } io && io != "-" && IoKinds.Parse(io) is null)
-            {
-                return (null, LibraryStrings.Format(LibraryStrings.PasteBadCell, i + 1, LibraryStrings.ColIo));
-            }
-
-            pins.Add((id, Cell(1), pinFunction, max, csa, Cell(5), Cell(6)));
+            pins.Add((id, Cell(1), pinFunction, max, csa));
         }
 
         var edit = new PartEdit(LibraryStrings.Format(LibraryStrings.StepPastePins, pins.Count), p =>
         {
             var part = WithPort(p, port);
             var list = part.ConnectionPoints.First(x => x.Id == port).Pins.ToList();
-            foreach (var (id, name, pinFunction, max, csa, io, channel) in pins)
+            foreach (var (id, name, pinFunction, max, csa) in pins)
             {
                 var at = list.FindIndex(x => x.Id == id);
                 var pin = at >= 0 ? list[at] : new PinDef { Id = id };
-                pin = WithChannel(pin with
+                pin = pin with
                 {
                     Name = name ?? pin.Name,
                     Role = pinFunction ?? pin.Role,
                     MaxCurrentA = max ?? pin.MaxCurrentA,
                     RecommendedCsaMm2 = csa ?? pin.RecommendedCsaMm2,
-                }, io, channel);
+                };
                 if (at >= 0)
                 {
                     list[at] = pin;
@@ -336,27 +331,6 @@ public static class PinEdits
 
             return false;
         }
-    }
-
-    /// <summary>
-    /// CR-15: the pin's I/O channel from a kind cell and a channel cell. A kind sets it (the other channel data kept); <c>-</c>
-    /// clears it; a channel name alone renames the pin's channel, or is a channel of kind Other when it has none.
-    /// </summary>
-    public static PinDef WithChannel(PinDef pin, string? kind, string? channel)
-    {
-        ArgumentNullException.ThrowIfNull(pin);
-        if (kind == "-")
-        {
-            return pin with { Io = null };
-        }
-
-        if (kind is not null && IoKinds.Parse(kind) is { } k)
-        {
-            var io = pin.Io is { } held ? held with { Kind = k } : new IoChannel { Kind = k };
-            return pin with { Io = channel is null ? io : io with { ChannelName = channel } };
-        }
-
-        return channel is null ? pin : pin with { Io = (pin.Io ?? new IoChannel { Kind = IoKind.Other }) with { ChannelName = channel } };
     }
 
     /// <summary>Rename in bulk (§5): every pin whose id holds <paramref name="find"/> takes it replaced, in one step; a

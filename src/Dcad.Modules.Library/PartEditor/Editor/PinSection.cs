@@ -44,11 +44,6 @@ public sealed class PinSection : PartEditorSection
                 v => Cell(PinCells.MaxCurrent, v), Apply),
             new("csa", LibraryStrings.FieldCsa, FieldKind.Text, p => Number(PinOf(p)?.RecommendedCsaMm2),
                 v => Cell(PinCells.Csa, v), Apply),
-            new("ioKind", LibraryStrings.FieldIoKind, FieldKind.Choice, p => PinOf(p)?.Io is { } io ? IoKinds.Code(io.Kind) : "-",
-                v => Cell(PinCells.IoKind, v), Apply,
-                [new FieldChoice("-", "–"), .. IoKinds.All.Select(k => new FieldChoice(IoKinds.Code(k), $"{IoKinds.Code(k)}  {k}"))]),
-            new("channel", LibraryStrings.FieldChannel, FieldKind.Text, p => PinOf(p)?.Io?.ChannelName ?? string.Empty,
-                v => Cell(PinCells.Channel, v), Apply),
             new("symbolPin", LibraryStrings.FieldSymbolPin, FieldKind.ReadOnly, _ => _symbolPin ?? "–", null, Apply),
         ];
         Fields = _fixed;

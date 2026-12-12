@@ -19,8 +19,13 @@ public sealed class BusRulesTests
         Manufacturer = "Test",
         Mpn = "single-can",
         Group = ProductGroupId.Controller,
-        ConnectionPoints = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "1", Io = new IoChannel { Kind = IoKind.Can, ChannelName = "CAN" } }] }],
+        ConnectionPoints = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "1" }] }],
+        Functions = [TestParts.Channel("can", TestParts.CanHigh, "CAN", ["H"], ["1"])],
     };
+
+    // The device has its part's functions, as AddDevice gives it.
+    private static Device CanDevice() =>
+        NewDevice(1, "A1", SingleCanPinEcu.Id) with { Functions = DeviceParts.FunctionsOf(Empty(), new InMemoryPartCatalog([SingleCanPinEcu], functionTypes: [TestParts.CanHigh]), SingleCanPinEcu) };
 
     [Fact]
     public void Bus001_CanNetworkWithoutTwoTerminations_IsReported()
@@ -113,8 +118,8 @@ public sealed class BusRulesTests
     [Fact]
     public void Bus003_CanPinNotInAnyNetwork_IsReported()
     {
-        var doc = Empty() with { Devices = ValueDictionary.FromValues([NewDevice(1, "A1", SingleCanPinEcu.Id)], d => d.Id) };
-        var catalog = new InMemoryPartCatalog([SingleCanPinEcu]);
+        var doc = Empty() with { Devices = ValueDictionary.FromValues([CanDevice()], d => d.Id) };
+        var catalog = new InMemoryPartCatalog([SingleCanPinEcu], functionTypes: [TestParts.CanHigh]);
 
         var rule = BasicDrcRules.All.First(r => r.Id == "BUS003");
         var derived = Dcad.Engine.DerivedModel.For(doc, catalog);
@@ -129,10 +134,10 @@ public sealed class BusRulesTests
         var network = new BusNetwork { Id = Nw(1), Name = "CAN1", Kind = BusKind.Can, Members = [new BusMember(D(1), new("X1", "1"), null)] };
         var doc = Empty() with
         {
-            Devices = ValueDictionary.FromValues([NewDevice(1, "A1", SingleCanPinEcu.Id)], d => d.Id),
+            Devices = ValueDictionary.FromValues([CanDevice()], d => d.Id),
             Networks = ValueDictionary.FromValues([network], n => n.Id),
         };
-        var catalog = new InMemoryPartCatalog([SingleCanPinEcu]);
+        var catalog = new InMemoryPartCatalog([SingleCanPinEcu], functionTypes: [TestParts.CanHigh]);
 
         var rule = BasicDrcRules.All.First(r => r.Id == "BUS003");
         var derived = Dcad.Engine.DerivedModel.For(doc, catalog);

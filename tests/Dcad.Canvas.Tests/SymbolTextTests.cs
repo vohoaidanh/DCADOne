@@ -279,8 +279,8 @@ public sealed class SymbolTextTests
         {
             Id = PartId.Parse("test/ecu"),
             Group = ProductGroupId.Controller,
-            ConnectionPoints = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "12", Io = new IoChannel { Kind = IoKind.HighSideOut, ChannelName = "HS_03" } }] }],
-            Functions = [new PartFunction { Id = "hs3", Type = FunctionTypeId.Parse("dcad/io-do-hs"), Symbol = output.Id, Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("Q", new("X1", "12"))]) }],
+            ConnectionPoints = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "12" }] }],
+            Functions = [new PartFunction { Id = "hs3", Type = FunctionTypeId.Parse("dcad/io-do-hs"), Name = "HS_03", Symbol = output.Id, Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("Q", new("X1", "12"))]) }],
         };
         var highSide = new FunctionDefinition { Id = FunctionTypeId.Parse("dcad/io-do-hs"), Points = ["Q"], Io = IoKind.HighSideOut };
         var catalog = new InMemoryPartCatalog([ecu], [output], functionTypes: [highSide]);

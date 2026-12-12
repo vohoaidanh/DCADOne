@@ -44,7 +44,6 @@ public sealed class ReaderTests
     [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"parts\":[{\"part\":\"Bosch/X\"}]}]}", "not a valid part id")]
     [InlineData("{\"formatVersion\":1,\"devices\":[],\"devices\":[]}", "devices")]
     [InlineData("{\"formatVersion\":1,\"devices\":[]} // comment", "")]
-    [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"parts\":[{\"part\":\"a/b\"}],\"ioAssignments\":[{\"port\":\"X\",\"pin\":\"1\",\"kind\":\"warpDrive\"}]}]}", "$.devices[0].ioAssignments[0].kind")]
     [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"parts\":[{\"part\":\"a/b\"}],\"dynamicPins\":2.5}]}", "dynamicPins")]
     [InlineData("{\"formatVersion\":1,\"devices\":[{\"id\":\"" + Id1 + "\",\"tag\":\"K1\",\"parts\":[{\"part\":\"a/b\"}],\"dynamicPins\":\"2\"}]}", "dynamicPins")]
     public void InvalidDevicesFile_NamesThePlace(string json, string expected)

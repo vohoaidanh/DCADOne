@@ -51,7 +51,6 @@ public static class PartMatch
         var oldPieces = FunctionPlacements.Of(document, catalog, deviceId);
         var newRoles = FunctionPlacements.RolesOf(document, catalog, newPart).ToList();
         var oldLinks = DevicePins.Links(document, catalog, device, oldPart).ToList();
-        // The device keeps its dynamic pin count across a part change (ChangeDevicePart), so the new part's pins use it.
         var newLinks = DevicePins.Links(document, catalog, device, newPart).ToList();
         var oldFunctions = PartFunctions.Of(document, catalog, oldPart);
         var newFunctions = PartFunctions.Of(document, catalog, newPart);
@@ -67,7 +66,7 @@ public static class PartMatch
             var oldMap = oldFunctions.First(m => m.Id == old.Role);
             var choice = forced is not null && forced.TryGetValue(old.Role!, out var wanted)
                 ? newRoles.FirstOrDefault(n => n.Role == wanted && !taken.Contains(n.Role!))
-                : ChooseRole(old, SymbolOf(oldMap), newRoles.Where(n => !taken.Contains(n.Role!)), n => SymbolOf(newFunctions.First(m => m.Id == n.Role)));
+                : ChooseRole(old, oldMap, newRoles.Where(n => !taken.Contains(n.Role!)), n => newFunctions.First(m => m.Id == n.Role), SymbolOf);
             if (choice is null)
             {
                 if (!old.IsFree && deleted?.Contains(old.Role!) != true)
@@ -102,17 +101,38 @@ public static class PartMatch
             }
         }
 
-        IoChannel? OldIo(LocalPinRef p) => PartPins.FindPinDef(oldPart, p)?.Io;
-        IoChannel? NewIo(LocalPinRef p) => PartPins.FindPinDef(newPart, p)?.Io;
+        // ADR 0023 §8: a pin's channel is the I/O function that holds it - its name and block's kind, then its point.
+        var oldIo = Channels(document, catalog, oldPart);
+        var newIo = Channels(document, catalog, newPart);
+        (string Name, IoKind Kind, string Point)? OldIo(LocalPinRef p) => oldIo.TryGetValue(p, out var c) ? c : null;
+        (string Name, IoKind Kind, string Point)? NewIo(LocalPinRef p) => newIo.TryGetValue(p, out var c) ? c : null;
         string OldName(LocalPinRef p) => PartPins.FindPinDef(oldPart, p)?.Name ?? string.Empty;
         string NewName(LocalPinRef p) => PartPins.FindPinDef(newPart, p)?.Name ?? string.Empty;
-        Pair((a, b) => OldIo(a) is { ChannelName.Length: > 0 } x && NewIo(b) is { } y && x.Kind == y.Kind && x.ChannelName == y.ChannelName);
+        Pair((a, b) => OldIo(a) is { Name.Length: > 0 } x && NewIo(b) is { } y && x == y);
         Pair((a, b) => a == b);
         Pair((a, b) => a.Pin == b.Pin);
-        Pair((a, b) => OldIo(a) is { } x && NewIo(b) is { } y && x.Kind == y.Kind);
+        Pair((a, b) => OldIo(a) is { } x && NewIo(b) is { } y && x.Kind == y.Kind && x.Point == y.Point);
         Pair((a, b) => OldName(a).Length > 0 && string.Equals(OldName(a), NewName(b), StringComparison.OrdinalIgnoreCase));
 
         return new PartMatchResult(ValueDictionary.Create(roleMap), ValueList.From(unmatched), ValueDictionary.Create(pinMap));
+    }
+
+    // The channel of each pin of a part: the name (the part function's, else its id), the block's kind and the point.
+    private static Dictionary<LocalPinRef, (string Name, IoKind Kind, string Point)> Channels(ProjectDocument document, IPartCatalog catalog, Part part)
+    {
+        var channels = new Dictionary<LocalPinRef, (string Name, IoKind Kind, string Point)>();
+        foreach (var function in PartFunctions.Of(document, catalog, part))
+        {
+            if (FunctionTypes.TryFind(document, catalog, function.Type, out var block) && block.Io is { } kind)
+            {
+                foreach (var (point, pin) in function.Points)
+                {
+                    channels[pin] = (function.Name.Length > 0 ? function.Name : function.Id, kind, point);
+                }
+            }
+        }
+
+        return channels;
     }
 
     /// <summary>
@@ -150,7 +170,7 @@ public static class PartMatch
         }
 
         var targetFunctions = PartFunctions.Of(document, catalog, targetPart);
-        var choice = ChooseRole(old, SymbolResolver.SymbolOf(document, catalog, oldMap), free, p => SymbolResolver.SymbolOf(document, catalog, targetFunctions.First(m => m.Id == p.Role)));
+        var choice = ChooseRole(old, oldMap, free, p => targetFunctions.First(m => m.Id == p.Role), m => SymbolResolver.SymbolOf(document, catalog, m));
         if (choice is null)
         {
             return null;
@@ -198,10 +218,18 @@ public static class PartMatch
     /// MD-10, MD-03: the role of <paramref name="candidates"/> an old role goes to - one rule for a part change and a
     /// join: the same kind drawn by the same symbol first, then the same kind, then a changeover for an NO or NC (D-55).
     /// </summary>
-    private static FunctionPlacement? ChooseRole(FunctionPlacement old, SymbolRef? oldSymbol, IEnumerable<FunctionPlacement> candidates, Func<FunctionPlacement, SymbolRef?> symbolOf)
+    // Of the same kind: the same block first (an ECU's high-side output), then the same channel name (ADR 0023 §8), then the
+    // same symbol.
+    private static FunctionPlacement? ChooseRole(
+        FunctionPlacement old, PartFunction oldMap, IEnumerable<FunctionPlacement> candidates, Func<FunctionPlacement, PartFunction> functionOf, Func<PartFunction, SymbolRef?> symbolOf)
     {
         var open = candidates.ToList();
-        return open.Where(n => n.Kind == old.Kind).OrderBy(n => symbolOf(n) == oldSymbol ? 0 : 1).FirstOrDefault()
+        var oldSymbol = symbolOf(oldMap);
+        return open.Where(n => n.Kind == old.Kind)
+                .OrderBy(n => functionOf(n).Type == oldMap.Type ? 0 : 1)
+                .ThenBy(n => oldMap.Name.Length > 0 && functionOf(n).Name == oldMap.Name ? 0 : 1)
+                .ThenBy(n => symbolOf(functionOf(n)) == oldSymbol ? 0 : 1)
+                .FirstOrDefault()
             ?? (old.Kind is FunctionKind.NormallyOpen or FunctionKind.NormallyClosed ? open.FirstOrDefault(n => n.Kind == FunctionKind.Changeover) : null);
     }
 

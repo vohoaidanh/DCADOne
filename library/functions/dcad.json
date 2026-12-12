@@ -528,7 +528,8 @@
       ],
       "properties": [
         "maxCurrent",
-        "peakCurrent"
+        "peakCurrent",
+        "loadCurrent"
       ],
       "io": "halfBridgeOut"
     },
@@ -544,7 +545,8 @@
       ],
       "properties": [
         "maxCurrent",
-        "peakCurrent"
+        "peakCurrent",
+        "loadCurrent"
       ],
       "io": "highSideOut"
     },
@@ -560,7 +562,8 @@
       ],
       "properties": [
         "maxCurrent",
-        "peakCurrent"
+        "peakCurrent",
+        "loadCurrent"
       ],
       "io": "lowSideOut"
     },
@@ -644,7 +647,8 @@
       "properties": [
         "maxCurrent",
         "peakCurrent",
-        "pwmMaxFrequency"
+        "pwmMaxFrequency",
+        "loadCurrent"
       ],
       "io": "pwmOut"
     },
@@ -676,7 +680,8 @@
       ],
       "properties": [
         "voltage",
-        "maxCurrent"
+        "maxCurrent",
+        "loadCurrent"
       ],
       "io": "sensorSupply"
     },

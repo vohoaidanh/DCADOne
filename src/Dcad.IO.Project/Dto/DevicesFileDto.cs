@@ -41,8 +41,6 @@ internal sealed class DeviceDto
 
     public List<HarnessConnectorDto>? HarnessConnectors { get; set; }
 
-    public List<IoAssignmentDto>? IoAssignments { get; set; }
-
     public ExtDto? Ext { get; set; }
 }
 
@@ -110,21 +108,4 @@ internal sealed class CavityAssignmentDto
     public PartId? Terminal { get; set; }
 
     public PartId? Seal { get; set; }
-}
-
-internal sealed class IoAssignmentDto
-{
-    public required string Port { get; set; }
-
-    public required string Pin { get; set; }
-
-    public string? Signal { get; set; }
-
-    public required IoKind Kind { get; set; }
-
-    public Guid? Load { get; set; }
-
-    public double? LoadCurrentA { get; set; }
-
-    public string? Notes { get; set; }
 }

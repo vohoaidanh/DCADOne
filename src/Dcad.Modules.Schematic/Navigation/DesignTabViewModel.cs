@@ -86,8 +86,7 @@ public sealed record DesignFunctionNode(
     IReadOnlyList<LocalPinRef> Pins,
     SheetId? SheetId,
     SymbolInstanceId? Symbol,
-    Point2 Position,
-    IoKind? IoKind = null)
+    Point2 Position)
 {
     /// <summary>Where the piece is drawn (<c>1/D4</c>), or that it is free.</summary>
     public string Where => Location ?? SchematicStrings.DesignFunctionFree;
@@ -520,11 +519,12 @@ public sealed partial class DesignTabViewModel : ObservableObject
             yield return new DesignFunctionNode(device, Fill(SchematicStrings.DesignPinRange, string.Join(", ", list.Select(p => p.Pin))), string.Empty, at.Location.ToString(), false, null, list, at.Sheet, at.Symbol, At(at));
         }
 
-        foreach (var free in pins.Where(p => p.IsFree).GroupBy(p => p.IoKind))
+        // Pins in no function (an ECU's channels are functions, ADR 0023 §8): one free group.
+        var free = pins.Where(p => p.IsFree).Select(p => p.Pins[0]).ToList();
+        if (free.Count > 0)
         {
-            var list = free.Select(p => p.Pins[0]).ToList();
-            var kind = free.Key is { } io ? SchematicStrings.IoKindName(io) : Fill(SchematicStrings.DesignPinRange, string.Join(", ", list.Take(6).Select(p => p.Pin)) + (list.Count > 6 ? ", …" : string.Empty));
-            yield return new DesignFunctionNode(device, kind, Fill(SchematicStrings.DesignFreeCount, list.Count), null, true, null, list, null, null, Point2.Origin, free.Key);
+            var range = Fill(SchematicStrings.DesignPinRange, string.Join(", ", free.Take(6).Select(p => p.Pin)) + (free.Count > 6 ? ", …" : string.Empty));
+            yield return new DesignFunctionNode(device, range, Fill(SchematicStrings.DesignFreeCount, free.Count), null, true, null, free, null, null, Point2.Origin);
         }
     }
 

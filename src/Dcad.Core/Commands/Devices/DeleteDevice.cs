@@ -29,7 +29,7 @@ public sealed record DeleteDevice(DeviceId DeviceId) : DocumentCommand
             Devices = result.Devices.Remove(DeviceId).UpdateAll(d => d with
             {
                 ParentId = d.ParentId == DeviceId ? null : d.ParentId,
-                IoAssignments = d.IoAssignments.UpdateAll(a => a.LoadDeviceId == DeviceId ? a with { LoadDeviceId = null } : a),
+                Functions = d.Functions.UpdateAll(f => f.Load == DeviceId ? f with { Load = null } : f),
             }),
             Networks = result.Networks.UpdateAll(n => n with
             {

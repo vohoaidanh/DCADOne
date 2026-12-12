@@ -10,10 +10,10 @@ using Dcad.Core.Model;
 
 namespace Dcad.Engine.Electrical;
 
-/// <summary>CR-31: how a controller channel stands - what the I/O list, its tooltip and DRC (ELEC003, ELEC004) say alike.</summary>
+/// <summary>CR-31: how a controller channel stands - what the I/O list, its tooltip and DRC (ELEC003) say alike.</summary>
 public enum IoStatus
 {
-    /// <summary>No wire and no assignment.</summary>
+    /// <summary>No wire and nothing set in the project.</summary>
     Free,
 
     /// <summary>Used, and nothing found wrong (a load whose current is not known is not checked).</summary>
@@ -21,22 +21,22 @@ public enum IoStatus
 
     /// <summary>The load draws more than the channel gives.</summary>
     OverRating,
-
-    /// <summary>The configured kind is one the channel cannot be set to.</summary>
-    KindNotSupported,
 }
 
-/// <summary>One channel of a controller in the I/O list (ADR 0015).</summary>
-/// <param name="Kind">The configured kind, else the channel's own.</param>
-/// <param name="Signal">The assignment's signal, else the net's.</param>
-/// <param name="Load">The assignment's load device, else the one the wiring reaches (<paramref name="LoadFromWiring"/>).</param>
-/// <param name="LoadCurrentA">The assignment's current, else the load part's rated current; null = not known.</param>
+/// <summary>One channel of a controller in the I/O list (ADR 0015; a channel is an I/O function, ADR 0023 §8).</summary>
+/// <param name="Function">The device function that is the channel.</param>
+/// <param name="Pins">Its pins in the device's pin order; the first names the row.</param>
+/// <param name="Kind">The configured kind (the function's block).</param>
+/// <param name="Signal">The channel's signal, else the net's.</param>
+/// <param name="Load">The channel's load device, else the one the wiring reaches (<paramref name="LoadFromWiring"/>).</param>
+/// <param name="LoadCurrentA">The channel's load current, else the load part's rated current; null = not known.</param>
 public sealed record IoRow(
     DeviceId Device,
     string DeviceTag,
-    LocalPinRef Pin,
+    string Function,
+    ValueList<LocalPinRef> Pins,
     string PinName,
-    IoChannel Channel,
+    DeviceChannel Channel,
     IoKind Kind,
     bool IsAssigned,
     string Signal,
@@ -48,32 +48,32 @@ public sealed record IoRow(
     double? RatingA,
     string Notes,
     ValueList<WireId> Wires,
-    IoStatus Status);
+    IoStatus Status)
+{
+    /// <summary>The pin that names the row (the channel's first).</summary>
+    public LocalPinRef Pin => Pins.Count > 0 ? Pins[0] : default;
+
+    /// <summary>The channel's pins as PORT.PIN, joined.</summary>
+    public string PinText => string.Join(", ", Pins.Select(p => $"{p.Port}.{p.Pin}"));
+}
 
 /// <summary>
-/// CR-31: the I/O list - every channel of every controller (a device whose part has I/O channels), in tag then pin order.
-/// The one place a channel's load, current and status are found; tables, reports and DRC read them here.
+/// CR-31: the I/O list - every channel of every controller (a device with I/O functions, <see cref="DeviceIo"/>), in tag
+/// then pin order. The one place a channel's load, current and status are found; tables, reports and DRC read them here.
 /// </summary>
 public static class IoList
 {
     /// <summary>The standard attribute of a load's current (CR-19, stored in amperes).</summary>
     public const string RatedCurrentKey = "ratedCurrent";
 
-    /// <summary>The devices whose part has I/O channels, by tag.</summary>
+    /// <summary>The devices with I/O channels, by tag.</summary>
     public static IReadOnlyList<Device> Controllers(ProjectDocument document, IPartCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
         return [.. document.Devices.Values
-            .Where(d => DeviceParts.TryMain(document, catalog, d, out var part) && HasChannels(part))
+            .Where(d => DeviceIo.HasChannels(document, catalog, d))
             .OrderBy(d => d.Tag, Reports.NaturalOrder.Instance)];
-    }
-
-    /// <summary>Whether <paramref name="part"/> has an I/O channel.</summary>
-    public static bool HasChannels(Part part)
-    {
-        ArgumentNullException.ThrowIfNull(part);
-        return PartPins.Fixed(part).Any(p => p.Definition.Io is not null);
     }
 
     public static IReadOnlyList<IoRow> Build(ProjectDocument document, IPartCatalog catalog)
@@ -85,10 +85,10 @@ public static class IoList
         var rows = new List<IoRow>();
         foreach (var device in Controllers(document, catalog))
         {
-            DeviceParts.TryMain(document, catalog, device, out var part);
-            foreach (var (pin, definition) in PartPins.Fixed(part!).Where(p => p.Definition.Io is not null))
+            DeviceParts.TryBody(document, catalog, device, out var body);
+            foreach (var channel in DeviceIo.Of(document, catalog, device))
             {
-                rows.Add(Row(document, catalog, nets, wiresByPin, device, pin, definition));
+                rows.Add(Row(document, catalog, nets, wiresByPin, device, body, channel));
             }
         }
 
@@ -97,27 +97,24 @@ public static class IoList
 
     private static IoRow Row(
         ProjectDocument document, IPartCatalog catalog, Connectivity.NetSet nets, Dictionary<PinRef, List<WireId>> wiresByPin,
-        Device device, LocalPinRef local, PinDef pin)
+        Device device, Part? body, DeviceChannel channel)
     {
-        var channel = pin.Io!;
-        var reference = new PinRef(device.Id, local.Port, local.Pin);
-        device.IoAssignments.TryGetValue(local, out var assignment);
-        var wires = wiresByPin.TryGetValue(reference, out var found) ? ValueList.From(found) : ValueList<WireId>.Empty;
-        var net = nets.TryGetByPin(reference);
-        var kind = assignment?.ConfiguredKind ?? channel.Kind;
-        var signal = assignment is { SignalName.Length: > 0 } ? assignment.SignalName : wires.Count > 0 && net is not null ? net.SignalName : string.Empty;
-        var load = assignment?.LoadDeviceId is { } given && document.Devices.ContainsKey(given) ? given
-            : IsOutput(kind) ? LoadByWiring(document, net, device.Id) : null;
-        var fromWiring = assignment?.LoadDeviceId is null && load is not null;
-        var current = assignment?.LoadCurrentA ?? (load is { } l ? RatedCurrent(document, catalog, document.Devices[l]) : null);
-        var status = wires.Count == 0 && assignment is null ? IoStatus.Free
-            : !channel.Supports(kind) ? IoStatus.KindNotSupported
+        var references = channel.Pins.Select(p => new PinRef(device.Id, p.Port, p.Pin)).ToList();
+        var wires = ValueList.From(references.SelectMany(r => wiresByPin.TryGetValue(r, out var found) ? found : []).Distinct());
+        var net = references.Select(nets.TryGetByPin).FirstOrDefault(n => n is not null);
+        var signal = channel.Signal.Length > 0 ? channel.Signal : wires.Count > 0 && net is not null ? net.SignalName : string.Empty;
+        var load = channel.Load is { } given && document.Devices.ContainsKey(given) ? given
+            : IsOutput(channel.Kind) ? LoadByWiring(document, net, device.Id) : null;
+        var fromWiring = channel.Load is null && load is not null;
+        var current = channel.LoadCurrentA ?? (load is { } l ? RatedCurrent(document, catalog, document.Devices[l]) : null);
+        var status = wires.Count == 0 && !channel.IsAssigned ? IoStatus.Free
             : current is { } draw && channel.MaxCurrentA is { } max && draw > max ? IoStatus.OverRating
             : IoStatus.Ok;
+        var pinName = body is not null && channel.Pins.Count > 0 ? PartPins.FindPinDef(body, channel.Pins[0])?.Name ?? string.Empty : string.Empty;
         return new IoRow(
-            device.Id, device.Tag, local, pin.Name, channel, kind, assignment is not null, signal,
+            device.Id, device.Tag, channel.Function, channel.Pins, pinName, channel, channel.Kind, channel.IsAssigned, signal,
             load, load is { } id ? document.Devices[id].Tag : string.Empty, fromWiring,
-            current, assignment?.LoadCurrentA is not null, channel.MaxCurrentA, assignment?.Notes ?? string.Empty, wires, status);
+            current, channel.LoadCurrentA is not null, channel.MaxCurrentA, channel.Notes, wires, status);
     }
 
     /// <summary>Whether a channel of <paramref name="kind"/> drives a load (an output or a sensor supply): only those are

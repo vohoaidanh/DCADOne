@@ -177,7 +177,7 @@ public sealed class DataRulesTests
             new SymbolInstance { Id = Sym(2), DeviceId = D(1) });
         var once = Drawn(TestParts.Ecu, new SymbolInstance { Id = Sym(1), DeviceId = D(1) });
 
-        Assert.Contains(Check(twice, "DATA006"), i => i.Message.Contains("K1 · X1:2", StringComparison.Ordinal));
+        Assert.Contains(Check(twice, "DATA006"), i => i.Message.Contains("K1 · X1:5", StringComparison.Ordinal));
         Assert.Empty(Check(once, "DATA006"));
     }
 

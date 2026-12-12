@@ -44,16 +44,23 @@ public sealed class PartMatchTests
                 Pins =
                 [
                     new PinDef { Id = "20", Role = PinRole.Power },
-                    new PinDef { Id = "21", Io = new IoChannel { Kind = IoKind.LowSideOut, ChannelName = "CH2" } },
-                    new PinDef { Id = "22", Io = new IoChannel { Kind = IoKind.HighSideOut, ChannelName = "CH1" } },
+                    new PinDef { Id = "21" },
+                    new PinDef { Id = "22" },
                 ],
             },
+        ],
+        // The same channels under other ids and on other pins (ADR 0023 §8: a channel is a function).
+        Functions =
+        [
+            TestParts.Channel("lo", TestParts.LowSide, "CH2", ["Q"], ["21"]) with { Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("Q", new("A", "21"))]) },
+            TestParts.Channel("hi", TestParts.HighSide, "CH1", ["Q"], ["22"]) with { Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("Q", new("A", "22"))]) },
         ],
     };
 
     private static readonly InMemoryPartCatalog Catalog = new(
         [.. TestParts.Catalog.Parts, TwoChangeover, TwoNormallyOpen, EcuMoved],
-        [.. TestParts.Catalog.Symbols, NoContact]);
+        [.. TestParts.Catalog.Symbols, NoContact],
+        functionTypes: TestParts.Catalog.FunctionTypes);
 
     private static readonly CommandContext Parts = new(Catalog);
 

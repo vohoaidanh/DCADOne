@@ -30,19 +30,9 @@ public sealed class Bus003NetworkMemberMissing : IDrcRule
 
         foreach (var device in doc.Devices.Values)
         {
-            if (!DeviceParts.TryMain(doc, context.Catalog, device, out var part))
+            // ADR 0023 §8: a pin is a bus pin when the I/O function that holds it is a bus channel.
+            foreach (var (k, pin) in DeviceIo.Of(doc, context.Catalog, device).Where(c => BusKinds.Contains(c.Kind)).SelectMany(c => c.Pins.Select(p => (c.Kind, p))))
             {
-                continue;
-            }
-
-            foreach (var pin in DevicePins.Of(device, part))
-            {
-                var kind = EffectiveKind(device, part, pin);
-                if (kind is not { } k || !BusKinds.Contains(k))
-                {
-                    continue;
-                }
-
                 var pinRef = new PinRef(device.Id, pin);
                 if (!memberPins.Contains(pinRef))
                 {
@@ -55,7 +45,4 @@ public sealed class Bus003NetworkMemberMissing : IDrcRule
             }
         }
     }
-
-    private static IoKind? EffectiveKind(Device device, Part part, LocalPinRef pin) =>
-        device.IoAssignments.TryGetValue(pin, out var assignment) ? assignment.ConfiguredKind : PartPins.FindPinDef(part, pin)?.Io?.Kind;
 }

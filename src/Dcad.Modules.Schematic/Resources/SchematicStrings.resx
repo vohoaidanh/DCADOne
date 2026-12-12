@@ -790,7 +790,6 @@
   <data name="IoLoadFound" xml:space="preserve"><value>Found from the wiring. Type a tag to set another load; clear it to go back.</value></data>
   <data name="IoCurrentFound" xml:space="preserve"><value>From the rated current of the load part. Type a value to set it; clear it to go back.</value></data>
   <data name="IoTipOver" xml:space="preserve"><value>The load draws {0} A, the channel gives {1} A.</value></data>
-  <data name="IoTipKind" xml:space="preserve"><value>The channel cannot be set to this kind (its part changed?). Pick one of the kinds it has.</value></data>
   <data name="IoTipFree" xml:space="preserve"><value>No wire and nothing set: the channel is free.</value></data>
   <data name="IoTipNoCurrent" xml:space="preserve"><value>The current of the load is not known, so the rating is not checked. Type the load current.</value></data>
   <data name="IoTipOk" xml:space="preserve"><value>Within the channel rating.</value></data>

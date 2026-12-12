@@ -12,9 +12,9 @@ namespace Dcad.Plugins.DrcBasic;
 
 /// <summary>
 /// ELEC006 (Warning, ADR 0021 §4, MD-14): an I/O symbol bound to a channel of another kind - an output symbol on a
-/// digital input. The channel's configured kind (<see cref="IoAssignment.ConfiguredKind"/>) counts first, then what the
-/// channel supports. The symbol's kind is its block's <c>io</c> (ADR 0023 §8). A symbol whose block is no I/O channel, or a
-/// part pin without a channel, is never reported: a drawer may show a pin before configuring it.
+/// digital input. A channel set to a kind (its device function's block) must be drawn by that kind; one left at its
+/// template by any kind it supports. The symbol's kind is its block's <c>io</c> (ADR 0023 §8). A symbol whose block is no
+/// I/O channel is never reported.
 /// </summary>
 public sealed class Elec006IoSymbolKindMismatch : IDrcRule
 {
@@ -40,27 +40,20 @@ public sealed class Elec006IoSymbolKindMismatch : IDrcRule
                     continue;
                 }
 
-                foreach (var (_, pin) in function.Points.OrderBy(e => e.Key, StringComparer.Ordinal))
+                // ADR 0023 §8: the channel the symbol draws is the device's I/O function of that id; one set to a kind must be
+                // drawn by it, one left at its template by any kind it supports.
+                if (DeviceIo.Of(document, context.Catalog, device).FirstOrDefault(c => c.Function == symbol.Function) is not { } channel
+                    || (channel.IsConfigured ? channel.Kind == wanted : channel.Supports(wanted)))
                 {
-                    if (PartPins.FindPinDef(part, pin)?.Io is not { } channel)
-                    {
-                        continue;
-                    }
-
-                    var configured = device.IoAssignments.TryGetValue(pin, out var assignment) ? assignment.ConfiguredKind : (IoKind?)null;
-                    var fits = configured is { } kind ? kind == wanted : channel.Supports(wanted);
-                    if (fits)
-                    {
-                        continue;
-                    }
-
-                    var zone = template is null ? "?" : CrossReferenceBuilder.ComputeZone(template, symbol.Position);
-                    yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.elec006",
-                        $"{device.Tag} · {pin} is {configured ?? channel.Kind}, drawn by {function.Symbol} ({sheet.Number}.{zone}).")
-                    {
-                        Subjects = ValueList.From([$"symbol:{symbol.Id}", $"device:{device.Id}"]),
-                    };
+                    continue;
                 }
+
+                var zone = template is null ? "?" : CrossReferenceBuilder.ComputeZone(template, symbol.Position);
+                yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.elec006",
+                    $"{device.Tag} · {channel.Name} is {channel.Kind}, drawn by {function.Symbol} ({sheet.Number}.{zone}).")
+                {
+                    Subjects = ValueList.From([$"symbol:{symbol.Id}", $"device:{device.Id}"]),
+                };
             }
         }
     }

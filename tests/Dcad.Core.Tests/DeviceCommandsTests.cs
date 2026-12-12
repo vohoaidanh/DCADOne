@@ -113,7 +113,7 @@ public sealed class DeviceCommandsTests
     {
         var doc = Build()
             .Run(new UpdateDevice(Build().Devices[D(Lamp2)] with { ParentId = D(Relay) }))
-            .Run(new AssignIo(D(Ecu), new IoAssignment { Pin = new("X1", "1"), ConfiguredKind = Library.IoKind.HighSideOut, LoadDeviceId = D(Relay) }))
+            .Run(new SetFunction(D(Ecu), "out1", Build().Devices[D(Ecu)].Functions["out1"] with { Load = D(Relay) }))
             .Run(new AddNetwork(new BusNetwork { Id = Net(1), Name = "CAN1", Members = [new BusMember(D(Relay), new("P", "30"), null)], Terminations = [new BusTermination(D(Relay), 120)] }));
 
         doc = doc.Run(new DeleteDevice(D(Relay)));
@@ -125,7 +125,7 @@ public sealed class DeviceCommandsTests
         Assert.False(doc.Sheets[S(1)].Symbols.ContainsKey(Sym(1)));
         Assert.Empty(doc.Sheets[S(1)].WireGraphics);
         Assert.Null(doc.Devices[D(Lamp2)].ParentId);
-        Assert.Null(doc.Devices[D(Ecu)].IoAssignments[new("X1", "1")].LoadDeviceId);
+        Assert.Null(doc.Devices[D(Ecu)].Functions["out1"].Load);
         Assert.Empty(doc.Networks[Net(1)].Members);
         Assert.Empty(doc.Networks[Net(1)].Terminations);
         AssertValid(doc);

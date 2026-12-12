@@ -33,6 +33,10 @@ public sealed record DeviceFunction
     public DeviceId? Load { get; init; }
 
     public string Notes { get; init; } = string.Empty;
+
+    /// <summary>The project gave the piece something of its own (values, a signal, a load or notes): data a part change or a
+    /// pin that goes must not drop silently.</summary>
+    public bool HasOwnData => Values.Count > 0 || Signal.Length > 0 || Load is not null || Notes.Length > 0;
 }
 
 /// <summary>ADR 0023 §3: a part a device is made of, with how many of it (a relay, its socket, two diodes).</summary>

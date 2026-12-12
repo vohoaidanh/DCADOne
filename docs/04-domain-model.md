@@ -69,7 +69,6 @@ Terminal, Seal, WireType                Sheet ─┬─ SymbolInstance ──►
 | `Direction` | enum `In, Out, Bidir, Passive` | |
 | `MaxCurrentA` | double? | |
 | `RecommendedCsaMm2` | double? | Default cross-section for new wires |
-| `Io` | IoChannel? | ECU/controller channel description (§9.1) |
 
 ### InternalLink
 | Field | Type | Notes |
@@ -150,7 +149,6 @@ never replaced; updates from a library are explicit.
 | `VariantExpr` | string? | | Empty = all configurations |
 | `PinNotes` | map PinKey→string | | |
 | `HarnessConnectors` | list HarnessConnector | | Auto-created from `MatingPartIds` |
-| `IoAssignments` | list IoAssignment | | ECU/controller only (§9.2) |
 | `Ext` | map string→JSON | | Plugin extension data (ADR 0013); same field exists on every entity below |
 
 ### HarnessConnector (harness side of a device port, or one half of an inline connector)
@@ -290,18 +288,19 @@ DRC `HARN003` (missing housing) ignores ports of kind `Stud`, `Solder`, `FlyingL
 
 ## 9. ECU I/O, cables, networks, mechanics, extension data
 
-### 9.1 IoChannel (on `PinDef.Io`, ADR 0015)
-| Field | Type | Notes |
-|---|---|---|
-| `Kind` | enum | `DigitalIn, AnalogInVoltage, AnalogInCurrent, AnalogInResistive, FrequencyIn, HighSideOut, LowSideOut, HalfBridgeOut, PwmOut, SensorSupply, SensorGround, PowerIn, GroundIn, Can, CanFd, Lin, Ethernet, Other` |
-| `AltKinds` | list kind | Configurable channels (e.g. one pin usable as DI or AI) |
-| `MaxCurrentA`, `PeakCurrentA?` | double | Output rating |
-| `PwmMaxHz?`, `RangeMin?`, `RangeMax?`, `Unit?` | | Inputs/outputs ranges |
-| `ChannelName` | string | Vendor channel name, e.g. `OUT_HS_03`, `AIN5` |
+### 9.1 ECU channels (ADR 0015, ADR 0023 §8)
+A channel is a device function whose block (function type) has `io` - one of `DigitalIn, AnalogInVoltage,
+AnalogInCurrent, AnalogInResistive, FrequencyIn, HighSideOut, LowSideOut, HalfBridgeOut, PwmOut, SensorSupply,
+SensorGround, PowerIn, GroundIn, Can, CanFd, Lin, Ethernet, Other`. A pin carries no I/O data.
+- **Kind**: the device function's `Type` - the part function's block or one of its `Alternatives` (configurable channels,
+  e.g. one pin usable as DI or AI). Invariant: any other type is rejected.
+- **Name and limits**: the part function's `Name` (vendor channel name, e.g. `OUT_HS_03`) and `Values`
+  (`maxCurrent`, `peakCurrent`, `pwmMaxFrequency`, `rangeMin`, `rangeMax`, in base units).
+- **The I/O list**: the device function's `Signal`, `Load` (DeviceId), `Notes` and `Values.loadCurrent`; the load current
+  defaults from the load part when not given. Edited with `SetFunction`.
+- Read channels only through Core `DeviceIo` (`Of`, `At`, `HasChannels`; `DeviceChannel`).
 
-### 9.2 IoAssignment (on ECU/controller devices)
-`{PinId (port+pin), SignalName, ConfiguredKind (one of Kind/AltKinds), LoadDeviceId?, LoadCurrentA?, Notes}` —
-the I/O list. Load current defaults from the load part (`Attributes.RatedCurrentA`) when not given.
+### 9.2 (removed: `IoAssignment` - the I/O list is the device functions' own data, §9.1)
 
 ### 9.3 Cable (project entity)
 | Field | Notes |

@@ -140,19 +140,20 @@ public static class SymbolTextFields
 
         if (TextField.TryPinNumber(field, out var pin))
         {
-            // MD-14: an I/O symbol says which channel it is - "12 HS_03".
-            return DrawsIo(document, catalog, part, symbol) && PartPins.FindPinDef(part, pin)?.Io is { ChannelName.Length: > 0 } io && io.ChannelName != pin.Pin
-                ? $"{pin.Pin} {io.ChannelName}"
+            // MD-14: an I/O symbol says which channel it is - "12 HS_03" (the channel's name is its function's, ADR 0023 §8).
+            return IoChannelName(document, catalog, part, symbol) is { Length: > 0 } channel && channel != pin.Pin
+                ? $"{pin.Pin} {channel}"
                 : pin.Pin;
         }
 
         return TextField.TryPinName(field, out var named) ? PartPins.FindPinDef(part, named)?.Name ?? string.Empty : string.Empty;
     }
 
-    /// <summary>True for a function of the part whose type is an I/O point (ADR 0023: ECU channels are functions).</summary>
-    private static bool DrawsIo(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance symbol) =>
+    /// <summary>The maker's name of the channel an I/O symbol draws; null for any other symbol (ADR 0023: ECU channels are
+    /// functions).</summary>
+    private static string? IoChannelName(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance symbol) =>
         symbol.Function is { } role && PartFunctions.Find(document, catalog, part, role) is { } function
-        && FunctionTypes.TryFind(document, catalog, function.Type, out var type) && type.Io is not null;
+        && FunctionTypes.TryFind(document, catalog, function.Type, out var type) && type.Io is not null ? function.Name : null;
 
     /// <summary>The value of a part made from a template ("20 A"), read with its template when the template is at hand.</summary>
     private static string ValueOf(ProjectDocument document, IPartCatalog catalog, Part part)

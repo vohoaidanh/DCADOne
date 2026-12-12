@@ -843,14 +843,6 @@ public static class LibraryStrings
 
     public static string RibImportSvg => Get(nameof(RibImportSvg));
 
-    public static string ColIo => Get(nameof(ColIo));
-
-    public static string ColChannel => Get(nameof(ColChannel));
-
-    public static string FieldIoKind => Get(nameof(FieldIoKind));
-
-    public static string FieldChannel => Get(nameof(FieldChannel));
-
     public static string UpdateTitle => Get(nameof(UpdateTitle));
 
     public static string UpdateSelected => Get(nameof(UpdateSelected));

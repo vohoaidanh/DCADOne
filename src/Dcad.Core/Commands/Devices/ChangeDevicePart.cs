@@ -98,9 +98,8 @@ public sealed record ChangeDevicePart(
         {
             PinNotes = ValueDictionary.Create(device.PinNotes.Where(n => PinMap.ContainsKey(n.Key))
                 .Select(n => new KeyValuePair<LocalPinRef, string>(PinMap[n.Key], n.Value))),
-            IoAssignments = ValueDictionary.Create(device.IoAssignments.Where(a => PinMap.ContainsKey(a.Key))
-                .Select(a => new KeyValuePair<LocalPinRef, IoAssignment>(PinMap[a.Key], a.Value with { Pin = PinMap[a.Key] }))),
         };
+        changed = changed with { Functions = Carried(document, context.Parts, part, device, changed.Functions) };
         var result = DocumentEdits.RemoveWires(document, dropped.ToHashSet());
         result = result with
         {
@@ -288,4 +287,33 @@ public sealed record ChangeDevicePart(
 
         return CommandResult.Success(document);
     }
+
+    /// <summary>
+    /// ADR 0023 §8: what the project gave a function (values, signal, load, notes, an alternative type) follows its pins to the
+    /// new part's function that holds the first of them; the type only when the new template allows it.
+    /// </summary>
+    private ValueDictionary<string, DeviceFunction> Carried(ProjectDocument document, IPartCatalog catalog, Part part, Device before, ValueDictionary<string, DeviceFunction> functions)
+    {
+        foreach (var old in before.Functions.Values.Where(f => f.HasOwnData || IsAlternative(document, catalog, before, f)))
+        {
+            var pins = old.Points.Values.Where(PinMap.ContainsKey).Select(p => PinMap[p]).ToHashSet();
+            var target = functions.FirstOrDefault(f => f.Value.Points.Values.Any(pins.Contains));
+            if (target.Key is null)
+            {
+                continue;
+            }
+
+            var template = target.Value.PartFunction is { } id ? PartFunctions.Find(document, catalog, part, id) : null;
+            var type = template is not null && template.Alternatives.Contains(old.Type) ? old.Type : target.Value.Type;
+            functions = functions.SetItem(target.Key, target.Value with { Type = type, Values = old.Values, Signal = old.Signal, Load = old.Load, Notes = old.Notes });
+        }
+
+        return functions;
+    }
+
+    private static bool IsAlternative(ProjectDocument document, IPartCatalog catalog, Device device, DeviceFunction function) =>
+        DeviceParts.TryMain(document, catalog, device, out var part)
+        && function.PartFunction is { } id
+        && PartFunctions.Find(document, catalog, part, id) is { } template
+        && template.Type != function.Type;
 }

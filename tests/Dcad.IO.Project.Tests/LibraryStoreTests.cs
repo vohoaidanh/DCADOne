@@ -153,7 +153,7 @@ public sealed class LibraryStoreTests
         var rating = Assert.Single(defs, d => d.Key == "rating");
         Assert.Equal((AttributeKind.Number, "current", true), (rating.Kind, rating.Quantity, rating.Required));
         Assert.Equal("Điện áp cuộn", defs.Single(d => d.Key == "coilVoltage").NameIn("vi"));
-        Assert.Equal(20, defs.Count);
+        Assert.Equal(21, defs.Count);
         var blocks = LibraryStore.Load([Repo.Library]).FunctionTypes;
         Assert.Contains("rating", blocks.Single(b => b.Id == FunctionTypeId.Parse("dcad/fuse")).Properties);
         Assert.All(blocks.SelectMany(b => b.Properties), key => Assert.Contains(defs, d => d.Key == key));

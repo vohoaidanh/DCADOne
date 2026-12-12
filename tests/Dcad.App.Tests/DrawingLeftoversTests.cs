@@ -149,23 +149,24 @@ public sealed class DrawingLeftoversTests
         var p = NewProject();
         p.Editor.State.ReplaceSelection([EntityRef.Of(p.S1), EntityRef.Of(p.S2)]);
         var copied = p.Editor.CopySelection()!;
-        var output = new IoAssignment { Pin = new LocalPinRef("X1", "1"), ConfiguredKind = IoKind.DigitalIn, LoadDeviceId = p.E2 };
+        // ADR 0023 §8: an output's load is its function's.
+        var output = new DeviceFunction { Type = FunctionTypes.BlackBox, Points = ValueDictionary.Create([KeyValuePair.Create("1", new LocalPinRef("X1", "1"))]), Load = p.E2 };
         var clipboard = copied with
         {
             Symbols = [.. copied.Symbols.Select(s => s.Device.Id == p.E1
-                ? s with { Device = s.Device with { IoAssignments = ValueDictionary.Create([KeyValuePair.Create(output.Pin, output)]) } }
+                ? s with { Device = s.Device with { Functions = ValueDictionary.Create([KeyValuePair.Create("out", output)]) } }
                 : s)],
         };
 
         var paste = (Transaction)clipboard.Paste(p.Store.Current, TestParts.Catalog, Page, new Point2(0, 50)).Command;
 
         var added = paste.Commands.OfType<AddDevice>().Select(a => a.Device).ToList();
-        var load = added.Single(d => d.IoAssignments.Count > 0).IoAssignments.Values.Single().LoadDeviceId;
+        var load = added.Single(d => d.Functions.ContainsKey("out")).Functions["out"].Load;
         Assert.Contains(load!.Value, added.Select(d => d.Id)); // the copy of E2, not E2
 
         var alone = copied with { Symbols = [.. clipboard.Symbols.Where(s => s.Device.Id == p.E1)], Wires = [] };
         var pastedAlone = (Transaction)alone.Paste(p.Store.Current, TestParts.Catalog, Page, new Point2(0, 50)).Command;
-        Assert.Null(pastedAlone.Commands.OfType<AddDevice>().Single().Device.IoAssignments.Values.Single().LoadDeviceId); // its load was not copied
+        Assert.Null(pastedAlone.Commands.OfType<AddDevice>().Single().Device.Functions["out"].Load); // its load was not copied
     }
 
     [AvaloniaFact]

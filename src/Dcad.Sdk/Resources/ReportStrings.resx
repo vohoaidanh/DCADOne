@@ -78,7 +78,6 @@
   <data name="IoStatus_Free" xml:space="preserve"><value>Free</value></data>
   <data name="IoStatus_Ok" xml:space="preserve"><value>OK</value></data>
   <data name="IoStatus_OverRating" xml:space="preserve"><value>Over rating</value></data>
-  <data name="IoStatus_KindNotSupported" xml:space="preserve"><value>Kind not supported</value></data>
   <data name="BusKind_Can" xml:space="preserve"><value>CAN</value></data>
   <data name="BusKind_CanFd" xml:space="preserve"><value>CAN FD</value></data>
   <data name="BusKind_Lin" xml:space="preserve"><value>LIN</value></data>

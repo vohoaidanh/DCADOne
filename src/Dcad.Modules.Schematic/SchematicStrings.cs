@@ -1667,8 +1667,6 @@ public static class SchematicStrings
 
     public static string IoTipOver => Get(nameof(IoTipOver));
 
-    public static string IoTipKind => Get(nameof(IoTipKind));
-
     public static string IoTipFree => Get(nameof(IoTipFree));
 
     public static string IoTipNoCurrent => Get(nameof(IoTipNoCurrent));

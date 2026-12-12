@@ -91,23 +91,23 @@ public sealed class LibraryUpdatesTests
     }
 
     [Fact]
-    public void UpdateLocalPart_RefusesToDropAnIoAssignment_UnlessAskedTo()
+    public void UpdateLocalPart_RefusesToDropAChannelsSignal_UnlessAskedTo()
     {
-        var local = Lamp(1, "1", "2") with
+        var input = new PartFunction
         {
-            ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2", Io = new IoChannel { Kind = IoKind.DigitalIn } }] }],
+            Id = "in",
+            Type = TestParts.DigitalIn.Id,
+            Points = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("I", new("X1", "2"))]),
         };
-        var document = Empty().Run(new AddLocalPart(local)).Run(new AddDevice(NewDevice(1, "E1", local.Id) with
-        {
-            IoAssignments = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<LocalPinRef, IoAssignment>(new("X1", "2"),
-                new IoAssignment { Pin = new("X1", "2"), ConfiguredKind = IoKind.DigitalIn })]),
-        }));
+        var local = Lamp(1, "1", "2") with { Functions = [input] };
+        var document = Empty().Run(new AddLocalPart(local)).Run(new AddDevice(NewDevice(1, "E1", local.Id)));
+        document = document.Run(new SetFunction(D(1), "in", document.Devices[D(1)].Functions["in"] with { Signal = "SIG" }));
         var newer = Lamp(2, "1");
         var map = PartDiff.Compare(local, newer).PinMap;
 
         document.Fails(new UpdateLocalPart(newer) { PinMap = map }, "PART_PIN_IN_USE");
         Assert.Equal(1, LibraryUpdates.PinUses(document, local.Id, new LocalPinRef("X1", "2")));
-        Assert.Empty(document.Run(new UpdateLocalPart(newer) { PinMap = map, DropWires = true }).Devices[D(1)].IoAssignments);
+        Assert.Empty(document.Run(new UpdateLocalPart(newer) { PinMap = map, DropWires = true }).Devices[D(1)].Functions);
     }
 
     [Fact]

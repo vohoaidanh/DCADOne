@@ -52,10 +52,13 @@ public sealed class DeviceFunctionsTests
     }
 
     [Fact]
-    public void AShowAllSymbol_PlacesEveryPin_AndAnUnplacedDeviceIsAllFree()
+    public void AShowAllSymbol_PlacesEveryPinNoFunctionHolds_AndAnUnplacedDeviceIsAllFree()
     {
+        // The ECU's channels are functions (ADR 0023 §8), placed only by symbols of them; its other pins by the box.
         var shown = WithDevice(TestParts.Ecu.Id, (1, 1, null, new Point2(50, 200)));
-        Assert.All(FunctionPlacements.Of(shown, TestParts.Catalog, D(1)), p => Assert.False(p.IsFree));
+        var pieces = FunctionPlacements.Of(shown, TestParts.Catalog, D(1));
+        Assert.All(pieces.Where(p => p.Role is null), p => Assert.False(p.IsFree));
+        Assert.All(pieces.Where(p => p.Role is not null), p => Assert.True(p.IsFree));
 
         var none = Empty().Run(new AddDevice(NewDevice(1, "A1", TestParts.Ecu.Id)));
         Assert.All(FunctionPlacements.Of(none, TestParts.Catalog, D(1)), p => Assert.True(p.IsFree));

@@ -17,8 +17,9 @@ public sealed class PinGroupDrawingTests
     /// one plain signal; the bus pair on a second port.</summary>
     private static Part Controller()
     {
-        static PinDef Pin(string id, PinRole function = PinRole.Signal, IoKind? io = null) =>
-            new() { Id = id, Role = function, Io = io is { } kind ? new IoChannel { Kind = kind } : null };
+        // A pin's group is its role and direction (an ECU's channel kinds are its functions', ADR 0023 §8).
+        static PinDef Pin(string id, PinRole function = PinRole.Signal, PinDirection direction = PinDirection.Passive) =>
+            new() { Id = id, Role = function, Direction = direction };
 
         return Samples.Part("acme/ecu-12", "ECU-12", "ACME", ProductGroupId.Parse("controller"), pins: 0) with
         {
@@ -29,13 +30,13 @@ public sealed class PinGroupDrawingTests
                     Id = "A",
                     Pins =
                     [
-                        Pin("1", PinRole.Power, IoKind.PowerIn), Pin("2", PinRole.Ground, IoKind.GroundIn),
-                        Pin("3", io: IoKind.DigitalIn), Pin("4", io: IoKind.DigitalIn), Pin("5", io: IoKind.AnalogInVoltage),
-                        Pin("6", io: IoKind.HighSideOut), Pin("7", io: IoKind.HighSideOut), Pin("8", io: IoKind.LowSideOut),
+                        Pin("1", PinRole.Power), Pin("2", PinRole.Ground),
+                        Pin("3", direction: PinDirection.In), Pin("4", direction: PinDirection.In), Pin("5", direction: PinDirection.In),
+                        Pin("6", direction: PinDirection.Out), Pin("7", direction: PinDirection.Out), Pin("8", direction: PinDirection.Out),
                         Pin("9", PinRole.NotConnected), Pin("10"),
                     ],
                 },
-                new PortDef { Id = "B", Pins = [Pin("1", PinRole.CanH, IoKind.Can), Pin("2", PinRole.CanL, IoKind.Can)] },
+                new PortDef { Id = "B", Pins = [Pin("1", PinRole.CanH), Pin("2", PinRole.CanL)] },
             ],
         };
     }

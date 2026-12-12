@@ -76,11 +76,6 @@ public static class PartValidator
             {
                 errors.Add(new("PART_PIN_ID_EMPTY", $"Port '{port.Id}' has a pin with an empty id.", subject));
             }
-
-            foreach (var pin in port.Pins.Where(p => p.Io is not null && p.Io.AltKinds.Contains(p.Io.Kind)))
-            {
-                errors.Add(new("PART_IO_ALT_KIND_DUPLICATE", $"Pin '{port.Id}.{pin.Id}' lists its main I/O kind as an alternative.", subject));
-            }
         }
     }
 
