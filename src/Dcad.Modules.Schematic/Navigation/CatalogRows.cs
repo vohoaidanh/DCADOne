@@ -58,23 +58,20 @@ public static class CatalogRows
     }
 
     /// <summary>
-    /// DL-10 (LB-10's row): the parts a device can be made of - the project's, the catalog's, the built-in generic ones,
-    /// one row per id in <see cref="PartResolver"/>'s priority. Non-device categories and parts with a dynamic port (they
-    /// need a pin count, which New device asks for) are left out. <paramref name="library"/> names the source of each.
+    /// DL-10 (LB-10's row): the parts a device can be made of - the project's and the catalog's, one row per id in
+    /// <see cref="PartResolver"/>'s priority. Non-device categories are left out. <paramref name="library"/> names the
+    /// source of each.
     /// </summary>
-    /// <param name="withDynamicPins">Also the parts with a dynamic port (ground points, splices, generic devices): New
-    /// device asks for their pin count; placing on a page does not, so the ribbon's Part leaves them out.</param>
-    public static IReadOnlyList<CatalogRow> Parts(ProjectDocument document, IPartCatalog catalog, ILibraryService? library = null, bool withDynamicPins = false)
+    public static IReadOnlyList<CatalogRow> Parts(ProjectDocument document, IPartCatalog catalog, ILibraryService? library = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
         var seen = new HashSet<PartId>();
         var rows = new List<CatalogRow>();
         foreach (var part in document.LocalParts.Values.OrderBy(p => p.Id)
-                     .Concat(catalog.Parts.OrderBy(p => p.Id))
-                     .Concat(BuiltInParts.All.OrderBy(p => p.Id)))
+                     .Concat(catalog.Parts.OrderBy(p => p.Id)))
         {
-            if (!PartKinds.IsDevice(part) || (!withDynamicPins && PartKinds.HasDynamicPins(part)) || !seen.Add(part.Id))
+            if (!PartKinds.IsDevice(part) || !seen.Add(part.Id))
             {
                 continue;
             }
@@ -114,10 +111,10 @@ public static class CatalogRows
     private static IReadOnlyList<CatalogPreview> Previews(ProjectDocument document, IPartCatalog catalog, Part part, IReadOnlyList<string> roles) =>
         roles.Count > 0
             ? [.. roles.Select(role => new CatalogPreview(SymbolResolver.Find(document, catalog, part, role), role))]
-            : [new CatalogPreview(new DefaultSymbolGenerator().Generate(part, [.. PartPins.Enumerate(part, 0)]), part.Mpn)];
+            : [new CatalogPreview(new DefaultSymbolGenerator().Generate(part, [.. PartPins.Enumerate(part)]), part.Mpn)];
 
     /// <summary>LB-10's badge and the source's name: <c>P</c> for the project, a user library's first letter, nothing for
-    /// the bundled library or the built-in parts.</summary>
+    /// the bundled library.</summary>
     private static (string Badge, string Source) SourceOf(ProjectDocument document, ILibraryService? library, Part part)
     {
         if (document.LocalParts.ContainsKey(part.Id))

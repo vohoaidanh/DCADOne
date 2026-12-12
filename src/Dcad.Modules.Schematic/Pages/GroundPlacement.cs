@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core;
-using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
@@ -13,40 +12,56 @@ using Dcad.Core.Model;
 namespace Dcad.Modules.Schematic.Pages;
 
 /// <summary>
-/// Multi-instance ground symbols (docs/07-ui-ux.md section 6, docs/04-domain-model.md section 8): placing a
-/// ground-point device that already has a symbol adds a new dynamic pin and a symbol showing only that pin, so
-/// each local ground symbol is a real wire end. Existing symbols that showed all pins are pinned to the pins
-/// they showed, so the new pin appears on the new symbol only. All in one <see cref="Transaction"/>.
+/// A ground point drawn in several places (docs/07-ui-ux.md section 6, ADR 0023 §3 "làm giống Capital"): each symbol draws a
+/// place of its own - a ground-point function with its own pin - so each local ground symbol is a real wire end, and every
+/// place is one node. A place nothing draws yet is drawn first.
 /// </summary>
 public static class GroundPlacement
 {
-    /// <summary><paramref name="command"/> unchanged, unless it places another symbol of a ground point.</summary>
+    /// <summary>
+    /// A ground symbol placed for ground point <paramref name="symbol"/>'s device: a place of it (<see cref="Expand"/>), or,
+    /// for a ground point the project does not have yet, the new ground point with its first place - one step.
+    /// </summary>
+    public static IDocumentCommand Placing(ProjectDocument document, SheetId sheet, SymbolInstance symbol, string tag)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(symbol);
+        if (document.Devices.TryGetValue(symbol.DeviceId, out var device))
+        {
+            return Place(document, device, sheet, symbol);
+        }
+
+        var made = ConnectionDevices.New(symbol.DeviceId, tag, FunctionTypes.GroundPoint, 1);
+        return new Transaction(
+            SchematicStrings.Format(SchematicStrings.UndoPlace, tag),
+            [new AddDevice(made), new PlaceSymbol(sheet, symbol with { Function = made.Functions.Keys.First() })]);
+    }
+
+    /// <summary><paramref name="command"/> unchanged, unless it places a symbol of a ground point that names no place of it.</summary>
     public static IDocumentCommand Expand(ProjectDocument document, IPartCatalog catalog, IDocumentCommand command)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
-        if (command is not PlaceSymbol place
-            || !document.Devices.TryGetValue(place.Symbol.DeviceId, out var device)
-            || !DeviceParts.TryMain(document, catalog, device, out var part)
-            || part.Group != ProductGroupId.GroundPoint
-            || place.Symbol.PinSubset.Count > 0)
+        return command is PlaceSymbol { Symbol.Function: null } place
+               && document.Devices.TryGetValue(place.Symbol.DeviceId, out var device)
+               && ConnectionDevices.Is(device, FunctionTypes.GroundPoint)
+            ? Place(document, device, place.SheetId, place.Symbol)
+            : command;
+    }
+
+    private static IDocumentCommand Place(ProjectDocument document, Device device, SheetId sheet, SymbolInstance symbol)
+    {
+        var drawn = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Where(s => s.DeviceId == device.Id).Select(s => s.Function).ToHashSet();
+        if (device.Functions.Keys.FirstOrDefault(id => !drawn.Contains(id)) is { } free)
         {
-            return command;
+            return new PlaceSymbol(sheet, symbol with { Function = free });
         }
 
-        var existing = document.Sheets.Values
-            .SelectMany(s => s.Symbols.Values.Where(x => x.DeviceId == device.Id).Select(x => (Sheet: s.Id, Symbol: x)))
-            .ToList();
-        if (existing.Count == 0 && device.DynamicPinCount > 0)
-        {
-            return command; // the first symbol shows the pins the device was created with
-        }
-
-        var oldPins = ValueList.From(DevicePins.Of(device, part));
-        var newPin = PartPins.Enumerate(part, device.DynamicPinCount + 1).Except(oldPins).Single();
-        var commands = new List<IDocumentCommand> { new UpdateDevice(device with { DynamicPinCount = device.DynamicPinCount + 1 }) };
-        commands.AddRange(existing.Where(x => x.Symbol.PinSubset.Count == 0).Select(x => new SetSymbolPins(x.Sheet, x.Symbol.Id, oldPins)));
-        commands.Add(place with { Symbol = place.Symbol with { PinSubset = [newPin] } });
-        return new Transaction(SchematicStrings.Format(SchematicStrings.UndoPlace, $"{device.Tag} ({newPin.Port}.{newPin.Pin})"), commands);
+        var id = ConnectionDevices.NextId(device);
+        var place = ConnectionDevices.Place(device, FunctionTypes.GroundPoint, 1);
+        var pin = place.Points.Values.Single();
+        return new Transaction(
+            SchematicStrings.Format(SchematicStrings.UndoPlace, $"{device.Tag} ({pin.Port}.{pin.Pin})"),
+            [new PlaceFunction(sheet, symbol with { Function = id }, place)]);
     }
 }

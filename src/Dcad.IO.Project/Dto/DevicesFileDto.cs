@@ -36,7 +36,6 @@ internal sealed class DeviceDto
 
     public string? Variant { get; set; }
 
-    public int? DynamicPins { get; set; }
 
     public List<PinNoteDto>? PinNotes { get; set; }
 

@@ -139,7 +139,7 @@ public static class IoList
             .Select(m => m.Device)
             .Where(d => d != controller && document.Devices.ContainsKey(d))
             .Select(d => document.Devices[d])
-            .Where(d => !DeviceParts.Uses(d, BuiltInParts.Splice) && !DeviceParts.Uses(d, BuiltInParts.GroundPoint) && !DeviceParts.Uses(d, BuiltInParts.InlineConnector))
+            .Where(d => !ConnectionDevices.Is(d))
             .OrderBy(d => d.Tag, Reports.NaturalOrder.Instance)
             .Select(d => (DeviceId?)d.Id)
             .FirstOrDefault();

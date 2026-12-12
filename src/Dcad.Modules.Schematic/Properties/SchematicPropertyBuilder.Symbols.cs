@@ -101,7 +101,7 @@ internal sealed partial class SchematicPropertyBuilder
     {
         var document = _store.Current;
         bool IsGround(SymbolInstance s) =>
-            document.Devices.TryGetValue(s.DeviceId, out var device) && DeviceParts.TryMain(document, _store.Context.Parts, device, out var part)
+            document.Devices.TryGetValue(s.DeviceId, out var device) && DeviceParts.TryBody(document, _store.Context.Parts, device, out var part)
             && part.Group == ProductGroupId.GroundPoint;
         var symbols = find(document);
         if (symbols.Count == 0 || !symbols.TrueForAll(x => IsGround(x.Symbol)))

@@ -101,29 +101,20 @@ public sealed class PartEditorShellTests
     }
 
     [AvaloniaFact]
-    public void EditPart_OnABuiltInPart_OpensItReadOnly()
+    public void AnEditorOfAProjectPart_ClosesWithTheProject()
     {
         var shell = Shell(new NewPartAnswers("x", "y"));
-
-        shell.CommandLine.Invoke("EDITPART dcad/splice");
-
-        var editor = EditorTab(shell, "@builtin|dcad/splice");
-        Assert.True(editor.IsReadOnly);
-    }
-
-    [AvaloniaFact]
-    public void AnEditorOfAProjectPart_ClosesWithTheProject_OneOfALibraryPartStays()
-    {
-        var shell = Shell(new NewPartAnswers("x", "y"));
-        Assert.True(shell.Session.Store!.Execute(new Dcad.Core.Commands.Parts.AddLocalPart(BuiltInParts.All.First(p => p.Id == BuiltInParts.Splice) with { Id = PartId.Parse("acme/sp"), Mpn = "SP" })).Succeeded);
+        AddProjectPart(shell);
         shell.CommandLine.Invoke("EDITPART acme/sp");
-        shell.CommandLine.Invoke("EDITPART dcad/splice");
+        Assert.Contains(Tabs(shell.Layout), d => d.Id == $"View:{PartEditorKind}:@project|acme/sp");
 
         shell.Session.Store = null;
 
         Assert.DoesNotContain(Tabs(shell.Layout), d => d.Id == $"View:{PartEditorKind}:@project|acme/sp");
-        Assert.Contains(Tabs(shell.Layout), d => d.Id == $"View:{PartEditorKind}:@builtin|dcad/splice");
     }
+
+    private static void AddProjectPart(MainWindowViewModel shell) =>
+        Assert.True(shell.Session.Store!.Execute(new Dcad.Core.Commands.Parts.AddLocalPart(TestParts.Fuse with { Id = PartId.Parse("acme/sp"), Mpn = "SP" })).Succeeded);
 
     [AvaloniaFact]
     public void TheLibraryAndTheEditor_ShowOnlyTheirOwnRibbonTabs_AndAPageBringsTheWorkbenchTabsBack()
@@ -136,7 +127,8 @@ public sealed class PartEditorShellTests
         Assert.Equal(["library", "view", "help"], shell.Ribbon.VisibleTabs.Select(t => t.Id)); // D-91
         Assert.Equal("library", shell.Ribbon.SelectedTab?.Id);
 
-        shell.CommandLine.Invoke("EDITPART dcad/splice");
+        AddProjectPart(shell);
+        shell.CommandLine.Invoke("EDITPART acme/sp");
         Assert.Equal(["view", "help"], shell.Ribbon.VisibleTabs.Select(t => t.Id));
         Assert.Equal(2, shell.Ribbon.VisibleContextTabs.Count); // Component, Draw
         Assert.True(shell.Ribbon.SelectedTab?.IsContextual);

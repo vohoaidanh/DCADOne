@@ -15,8 +15,6 @@ public sealed class Conn002MultipleWiresOnPin : IDrcRule
 {
     public string Id => "CONN002";
 
-    private static readonly PartId[] ExemptParts = [BuiltInParts.Splice, BuiltInParts.GroundPoint];
-
     public IEnumerable<DrcIssue> Check(DrcContext context)
     {
         var doc = context.Document;
@@ -29,7 +27,7 @@ public sealed class Conn002MultipleWiresOnPin : IDrcRule
 
         foreach (var (pin, count) in countByPin)
         {
-            if (count < 2 || !doc.Devices.TryGetValue(pin.Device, out var device) || DeviceParts.MainId(device) is { } partId && ExemptParts.Contains(partId))
+            if (count < 2 || !doc.Devices.TryGetValue(pin.Device, out var device) || ConnectionDevices.Is(device, FunctionTypes.Splice) || ConnectionDevices.Is(device, FunctionTypes.GroundPoint))
             {
                 continue;
             }

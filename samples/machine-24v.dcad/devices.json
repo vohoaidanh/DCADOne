@@ -923,13 +923,53 @@
     {
       "id": "0192f7c5-0001-7000-8000-000000000023",
       "tag": "GP1",
-      "parts": [
+      "functions": [
         {
-          "part": "dcad/ground-point"
+          "id": "1",
+          "type": "dcad/ground-point",
+          "points": [
+            {
+              "point": "1",
+              "port": "P",
+              "pin": "1"
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "type": "dcad/ground-point",
+          "points": [
+            {
+              "point": "1",
+              "port": "P",
+              "pin": "2"
+            }
+          ]
+        },
+        {
+          "id": "3",
+          "type": "dcad/ground-point",
+          "points": [
+            {
+              "point": "1",
+              "port": "P",
+              "pin": "3"
+            }
+          ]
+        },
+        {
+          "id": "4",
+          "type": "dcad/ground-point",
+          "points": [
+            {
+              "point": "1",
+              "port": "P",
+              "pin": "4"
+            }
+          ]
         }
       ],
       "description": "Chassis ground",
-      "dynamicPins": 12,
       "harnessConnectors": [
         {
           "port": "P",

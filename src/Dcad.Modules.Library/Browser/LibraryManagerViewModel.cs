@@ -365,7 +365,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
 
     private bool CanPlace(LibraryEntry entry) =>
         _store is not null && !entry.IsShadowed
-        && (entry.Part is { } part ? PartKinds.IsDevice(part) && !PartKinds.HasDynamicPins(part) : entry.Symbol is { Palette: true });
+        && (entry.Part is { } part ? PartKinds.IsDevice(part) : entry.Symbol is { Palette: true });
 
     /// <summary>Through the Schematic module's command by name (D-70), which brings the page back and puts it in hand.
     /// Counted as used once the command ran on a project that has a page to place on (PLACEPART opens one).</summary>

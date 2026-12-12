@@ -167,18 +167,6 @@ public sealed class PartMatchTests
     }
 
     [Fact]
-    public void ANewPartWithADynamicPort_OffersTheDevicesPinCount()
-    {
-        var other = BuiltInParts.All.First(p => p.Id == BuiltInParts.GenericDevice) with { Id = PartId.Parse("test/generic-other") };
-        var document = Apply(Empty(), new AddDevice(NewDevice(1, "A1", BuiltInParts.GenericDevice, dynamicPins: 6)));
-
-        var match = PartMatch.Suggest(document, Catalog, D(1), other);
-
-        Assert.Equal(6, match.PinMap.Count);
-        Assert.Equal(P("6"), match.PinMap[P("6")]);
-    }
-
-    [Fact]
     public void JoinAndPartChange_PairAContactTheSameWay()
     {
         // K1 (one changeover) and K2 (two changeovers on other pin names): the contact goes to contact-1 either way.

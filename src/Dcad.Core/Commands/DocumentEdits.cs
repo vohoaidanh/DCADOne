@@ -162,6 +162,13 @@ internal static class DocumentEdits
         return device with { HarnessConnectors = connectors };
     }
 
+    /// <summary>
+    /// ADR 0023 §3: a device with no part has one harness connector per port of its functions (a splice's P, an inline
+    /// connector's M and F); a device with a part is left as it is.
+    /// </summary>
+    public static Device SyncOwnConnectors(ProjectDocument document, IPartCatalog catalog, Device device) =>
+        device.Parts.Count == 0 && DeviceParts.TryBody(document, catalog, device, out var body) ? SyncHarnessConnectors(device, body) : device;
+
     /// <summary>Renames connector tags that still follow the default pattern of <paramref name="oldTag"/>.</summary>
     public static Device RetagConnectors(Device device, string oldTag) =>
         device with

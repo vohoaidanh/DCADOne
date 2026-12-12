@@ -52,19 +52,17 @@ public sealed class SymbolResolverTests
 
     [Theory]
     [InlineData("hides a static pin", true)]
-    [InlineData("dynamic port", true)]
     [InlineData("every pin", false)]
-    public void Find_IsPartialWhenAStaticPinIsNotDrawnOrAPortIsDynamic(string kind, bool partial)
+    public void Find_IsPartialWhenAPinIsNotDrawn(string kind, bool partial)
     {
         var staticPort = new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] };
-        var dynamicPort = new PortDef { Id = "D", Kind = PortKind.Blade, IsDynamic = true };
+        var otherPort = new PortDef { Id = "D", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1" }] };
         var (ports, a2) = kind switch
         {
-            "hides a static pin" => (new[] { staticPort, dynamicPort }, new LocalPinRef("D", "1")),
-            "dynamic port" => (new[] { dynamicPort }, new LocalPinRef("D", "1")),
+            "hides a static pin" => (new[] { staticPort, otherPort }, new LocalPinRef("D", "1")),
             _ => (new[] { staticPort }, new LocalPinRef("P", "2")),
         };
-        var a1 = kind == "dynamic port" ? new LocalPinRef("D", "2") : new LocalPinRef("P", "1");
+        var a1 = new LocalPinRef("P", "1");
         var part = MappedRelay with { ConnectionPoints = ValueList.From(ports), InternalLinks = [], Functions = [CoilMap with { Points = Dict(("A1", a1), ("A2", a2)) }] };
 
         Assert.Equal(partial, SymbolResolver.Find(Fixture.Empty(), Catalog, part, "coil")!.IsPartial);
@@ -97,7 +95,7 @@ public sealed class SymbolResolverTests
     }
 
     [Fact]
-    public void ShownPins_AreTheRolesPins_ElseTheSubset_ElseEveryPin()
+    public void ShownPins_AreTheRolesPins_ElseEveryPin()
     {
         var device = new Device { Id = DeviceId.New(), Tag = "K1", Parts = DeviceParts.Only(MappedRelay.Id) };
         var role = new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = device.Id, Function = "coil" };
@@ -105,8 +103,6 @@ public sealed class SymbolResolverTests
         LocalPinRef p85 = new("P", "85"), p86 = new("P", "86"), p30 = new("P", "30");
 
         Assert.Equal([p86, p85], SymbolResolver.ShownPins(document, Catalog, MappedRelay, device, role));
-        Assert.Equal([p85], SymbolResolver.ShownPins(document, Catalog, MappedRelay, device, role with { PinSubset = [p85, p30] }));
-        Assert.Equal([p30], SymbolResolver.ShownPins(document, Catalog, MappedRelay, device, role with { Function = null, PinSubset = [p30] }));
         // A role that does not resolve is drawn by the generator, like no role: every pin.
         Assert.Equal(5, SymbolResolver.ShownPins(document, Catalog, MappedRelay, device, role with { Function = "nope" }).Count);
     }

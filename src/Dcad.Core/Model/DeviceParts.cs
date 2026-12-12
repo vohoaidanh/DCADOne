@@ -90,7 +90,7 @@ public static class DeviceParts
             Id = PartId.Parse($"device/{device.Id}"),
             Manufacturer = string.Empty,
             Mpn = string.Empty,
-            Group = ProductGroupId.Generic,
+            Group = ConnectionDevices.GroupOf(device),
             ConnectionPoints = [.. ports.Select(p => new PortDef { Id = p.Port, Pins = [.. p.Pins.Select(pin => new PinDef { Id = pin })] })],
             Functions = [.. functions],
         };

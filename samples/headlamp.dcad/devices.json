@@ -184,14 +184,32 @@
     {
       "id": "0192f7c4-0001-7000-8000-000000000009",
       "tag": "GP1",
-      "parts": [
+      "functions": [
         {
-          "part": "dcad/ground-point"
+          "id": "1",
+          "type": "dcad/ground-point",
+          "points": [
+            {
+              "point": "1",
+              "port": "P",
+              "pin": "1"
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "type": "dcad/ground-point",
+          "points": [
+            {
+              "point": "1",
+              "port": "P",
+              "pin": "2"
+            }
+          ]
         }
       ],
       "description": "Body ground front",
       "location": "engine_bay",
-      "dynamicPins": 4,
       "harnessConnectors": [
         {
           "port": "P",
@@ -285,14 +303,31 @@
     {
       "id": "0192f7c4-0001-7000-8000-000000000008",
       "tag": "SP1",
-      "parts": [
+      "functions": [
         {
-          "part": "dcad/splice"
+          "id": "1",
+          "type": "dcad/splice",
+          "points": [
+            {
+              "point": "1",
+              "port": "P",
+              "pin": "1"
+            },
+            {
+              "point": "2",
+              "port": "P",
+              "pin": "2"
+            },
+            {
+              "point": "3",
+              "port": "P",
+              "pin": "3"
+            }
+          ]
         }
       ],
       "description": "Headlamp splice",
       "location": "engine_bay",
-      "dynamicPins": 3,
       "harnessConnectors": [
         {
           "port": "P",
@@ -305,13 +340,41 @@
     {
       "id": "0192f7c4-0001-7000-8000-000000000010",
       "tag": "X10",
-      "parts": [
+      "functions": [
         {
-          "part": "dcad/inline-connector"
+          "id": "1",
+          "type": "dcad/inline-connector",
+          "points": [
+            {
+              "point": "1",
+              "port": "M",
+              "pin": "1"
+            },
+            {
+              "point": "2",
+              "port": "F",
+              "pin": "1"
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "type": "dcad/inline-connector",
+          "points": [
+            {
+              "point": "1",
+              "port": "M",
+              "pin": "2"
+            },
+            {
+              "point": "2",
+              "port": "F",
+              "pin": "2"
+            }
+          ]
         }
       ],
       "description": "Inline front/dash",
-      "dynamicPins": 2,
       "harnessConnectors": [
         {
           "port": "F",

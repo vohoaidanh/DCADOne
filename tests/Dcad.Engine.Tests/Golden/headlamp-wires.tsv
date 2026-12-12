@@ -11,5 +11,5 @@ number	signal	csa	color	type	from	to	pages	locked
 1010	HEADLAMP	1	YE	flry-b-1.0	SP1.P.2	E1.X1.1	2	false
 1011	HEADLAMP	1	YE	flry-b-1.0	SP1.P.3	E2.X1.1	2	false
 1012	Ground	1	BN	flry-b-1.0	E1.X1.2	GP1.P.2	2	false
-1013	Ground	1	BN	flry-b-1.0	E2.X1.2	GP1.P.3	2	false
-1014	Ground	6	BN		G1.NEG.1	GP1.P.4		false
+1013	Ground	1	BN	flry-b-1.0	E2.X1.2	GP1.P.2	2	false
+1014	Ground	6	BN		G1.NEG.1	GP1.P.1		false

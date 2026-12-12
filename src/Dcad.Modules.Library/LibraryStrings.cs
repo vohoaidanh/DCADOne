@@ -730,10 +730,6 @@ public static class LibraryStrings
 
     public static string TypeModule => Get(nameof(TypeModule));
 
-    public static string TypeSplice => Get(nameof(TypeSplice));
-
-    public static string TypeGround => Get(nameof(TypeGround));
-
     public static string TypeOptionContacts => Get(nameof(TypeOptionContacts));
 
     public static string TypeContactsChangeover => Get(nameof(TypeContactsChangeover));

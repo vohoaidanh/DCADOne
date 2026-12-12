@@ -41,10 +41,10 @@ public sealed class WireNetAndPropertiesTests
             new DeleteSheet(store.Current.Sheets.Keys.Single()), // the new project's page 1, replaced by this test's own
             new AddSheet(new Sheet { Id = Page, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId }),
             new AddDevice(new Device { Id = e1, Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
-            new AddDevice(new Device { Id = sp, Tag = "SP1", Parts = DeviceParts.Only(BuiltInParts.Splice), DynamicPinCount = 3 }),
+            new AddDevice(ConnectionDevices.New(sp, "SP1", FunctionTypes.Splice, 3)),
             new AddDevice(new Device { Id = e2, Tag = "E2", Parts = DeviceParts.Only(TestParts.Lamp.Id) }),
             new PlaceSymbol(Page, new SymbolInstance { Id = s1, DeviceId = e1, Position = new Point2(50, 100) }),
-            new PlaceSymbol(Page, new SymbolInstance { Id = s2, DeviceId = sp, Position = new Point2(150, 100) }),
+            new PlaceSymbol(Page, new SymbolInstance { Id = s2, DeviceId = sp, Function = "1", Position = new Point2(150, 100) }),
             new PlaceSymbol(Page, new SymbolInstance { Id = s3, DeviceId = e2, Position = new Point2(250, 100) }),
             new AddWire(new Wire { Id = wireIn, Number = "5", A = new PinRef(e1, "X1", "2"), B = new PinRef(sp, "P", "1"), CsaMm2 = 1.5, Color = "RD" }),
             new AddWire(new Wire { Id = wireOut, Number = "6", A = new PinRef(sp, "P", "2"), B = new PinRef(e2, "X1", "1"), CsaMm2 = 0.5, Color = "BK" }),
@@ -286,26 +286,6 @@ public sealed class WireNetAndPropertiesTests
         var lines = p.Shell.Properties.Sections.Single(s => s.Title == Dcad.Modules.Schematic.SchematicStrings.PropertiesSpliceWires).Fields;
         Assert.Equal(["5 · 1.5 RD", "6 · 0.5 BK", "7 · 1 GN"], lines.Select(f => f.Value));
         Assert.Contains("3", p.Shell.Properties.SelectionDetail, StringComparison.Ordinal);
-    }
-
-    [AvaloniaFact]
-    public async Task ASplicePartFromALibrary_IsASpliceToo()
-    {
-        var part = new Part
-        {
-            Id = PartId.Parse("acme/splice"),
-            Manufacturer = "Acme",
-            Mpn = "splice",
-            Group = ProductGroupId.Splice,
-            ConnectionPoints = [new PortDef { Id = "P", Kind = PortKind.Solder, IsDynamic = true }],
-        };
-        var p = await NewProject(new InMemoryPartCatalog([TestParts.Lamp, part]));
-        var device = DeviceId.New();
-        Assert.True(p.Store.Execute(new AddDevice(new Device { Id = device, Tag = "SP2", Parts = DeviceParts.Only(part.Id), DynamicPinCount = 2 })).Succeeded);
-
-        p.Shell.Host.Selection.SelectEntities(new SelectionTarget { Devices = ImmutableHashSet.Create(device) });
-
-        Assert.Equal("SP2", p.Shell.Properties.SelectionSummary);
     }
 
     [AvaloniaFact]

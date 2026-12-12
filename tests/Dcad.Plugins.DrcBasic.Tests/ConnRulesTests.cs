@@ -69,7 +69,7 @@ public sealed class ConnRulesTests
         {
             Devices = ValueDictionary.FromValues(
                 [
-                    NewDevice(1, "SP1", BuiltInParts.Splice, 2),
+                    NewSplice(1, "SP1", 2),
                     NewDevice(2, "E2", TestParts.Lamp.Id),
                     NewDevice(3, "E3", TestParts.Lamp.Id),
                 ],

@@ -54,8 +54,8 @@ public sealed class BusRulesTests
     public void Bus002_UntwistedCanPair_IsReported()
     {
         var ecu = NewDevice(1, "A1", TestParts.Ecu.Id);
-        var partnerA = NewDevice(2, "E1", BuiltInParts.Generic2Pin);
-        var partnerB = NewDevice(3, "E2", BuiltInParts.Generic2Pin);
+        var partnerA = NewDevice(2, "E1", TestParts.Lamp.Id);
+        var partnerB = NewDevice(3, "E2", TestParts.Lamp.Id);
         var network = new BusNetwork
         {
             Id = Nw(1),
@@ -69,8 +69,8 @@ public sealed class BusRulesTests
             Networks = ValueDictionary.FromValues([network], n => n.Id),
             Wires = ValueDictionary.FromValues(
                 [
-                    NewWire(1, "1", Pin(1, "X1", "3"), Pin(2, "P", "1")),
-                    NewWire(2, "2", Pin(1, "X1", "4"), Pin(3, "P", "1")),
+                    NewWire(1, "1", Pin(1, "X1", "3"), Pin(2, "X1", "1")),
+                    NewWire(2, "2", Pin(1, "X1", "4"), Pin(3, "X1", "1")),
                 ],
                 w => w.Id),
         };
@@ -84,8 +84,8 @@ public sealed class BusRulesTests
     public void Bus002_TwistedCanPair_IsNotReported()
     {
         var ecu = NewDevice(1, "A1", TestParts.Ecu.Id);
-        var partnerA = NewDevice(2, "E1", BuiltInParts.Generic2Pin);
-        var partnerB = NewDevice(3, "E2", BuiltInParts.Generic2Pin);
+        var partnerA = NewDevice(2, "E1", TestParts.Lamp.Id);
+        var partnerB = NewDevice(3, "E2", TestParts.Lamp.Id);
         var network = new BusNetwork
         {
             Id = Nw(1),
@@ -99,8 +99,8 @@ public sealed class BusRulesTests
             Networks = ValueDictionary.FromValues([network], n => n.Id),
             Wires = ValueDictionary.FromValues(
                 [
-                    NewWire(1, "1", Pin(1, "X1", "3"), Pin(2, "P", "1")) with { TwistGroup = "T1" },
-                    NewWire(2, "2", Pin(1, "X1", "4"), Pin(3, "P", "1")) with { TwistGroup = "T1" },
+                    NewWire(1, "1", Pin(1, "X1", "3"), Pin(2, "X1", "1")) with { TwistGroup = "T1" },
+                    NewWire(2, "2", Pin(1, "X1", "4"), Pin(3, "X1", "1")) with { TwistGroup = "T1" },
                 ],
                 w => w.Id),
         };

@@ -9,7 +9,7 @@ using Dcad.Sdk.Drc;
 namespace Dcad.Plugins.DrcBasic;
 
 /// <summary>
-/// DATA006 (Warning, MD-06): a pin of a device shown by two generated symbols (a stand-in's pin subsets, until P6). A function
+/// DATA006 (Warning, MD-06): a pin of a device shown by two generated boxes. A function
 /// drawn twice is impossible (ADR 0023 §3: the validator refuses it), as is drawing a function the part lacks.
 /// </summary>
 public sealed class Data006PieceDrawnTwice : IDrcRule

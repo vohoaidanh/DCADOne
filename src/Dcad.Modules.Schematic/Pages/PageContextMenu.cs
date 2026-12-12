@@ -66,7 +66,6 @@ public static class PageContextMenu
             {
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextAssignPart + "…", null, "CHANGEPART"));
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextJoinToDevice + "…", "JN", "JOIN"));
-                entries.Add(new PageMenuEntry(SchematicStrings.ContextPinsShown + "…", null, "PINS"));
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextShowAllLocations + "…", null, "SHOWLOCATIONS"));
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextGoToRelated, null, "GOTORELATED"));
             }

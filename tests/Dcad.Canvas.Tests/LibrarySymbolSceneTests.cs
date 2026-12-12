@@ -45,7 +45,9 @@ public sealed class LibrarySymbolSceneTests
 
     private static (ProjectDocument Document, Sheet Sheet) Document(string? role)
     {
-        var device = new Device { Id = DeviceId.New(), Tag = "E1", Parts = DeviceParts.Only(MappedPart.Id) };
+        // ADR 0023 §3: a device of a part holds the part's functions (as AddDevice gives them).
+        var body = new DeviceFunction { Type = FunctionTypes.BlackBox, Points = MappedPart.Functions[0].Points, PartFunction = "body" };
+        var device = new Device { Id = DeviceId.New(), Tag = "E1", Parts = DeviceParts.Only(MappedPart.Id), Functions = ValueDictionary.Create([new KeyValuePair<string, DeviceFunction>("body", body)]) };
         var symbol = new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = device.Id, Function = role, Position = new Point2(100, 100) };
         var sheet = new Sheet
         {
@@ -77,12 +79,12 @@ public sealed class LibrarySymbolSceneTests
     }
 
     [Fact]
-    public void Build_FallsBackToTheGeneratorWhenTheLibrarySymbolIsMissing()
+    public void Build_FallsBackToTheGeneratorWhenTheLibrarySymbolIsMissing_WithTheFunctionsPoints()
     {
         var (document, sheet) = Document("body");
         var scene = SceneBuilder.Build(sheet, document, new InMemoryPartCatalog([MappedPart]));
 
-        Assert.Equal(2, DrawnSymbol(scene).PinAnchors.Count);
+        Assert.Equal(PinOne, Assert.Single(DrawnSymbol(scene).PinAnchors).Pin);
     }
 
     [Fact]

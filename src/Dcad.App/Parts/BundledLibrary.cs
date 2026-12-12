@@ -10,8 +10,8 @@ namespace Dcad.App.Parts;
 /// <summary>
 /// The library shipped with dcad (the repository's <c>library/</c> folder, copied next to the
 /// executable by Dcad.App.csproj). The app loads it as the last source of <see cref="LibraryService"/>
-/// (LB-01); <see cref="Load"/> reads it alone, for tests and tools. Built-in parts
-/// (<see cref="BuiltInParts"/>) live in code and are always resolvable, so they are not part of it.
+/// (LB-01); <see cref="Load"/> reads it alone, for tests and tools. There are no built-in parts (ADR 0023 §3): splices,
+/// ground points and temporary devices are devices with no part.
 /// </summary>
 public static class BundledLibrary
 {

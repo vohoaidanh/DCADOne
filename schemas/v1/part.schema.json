@@ -154,9 +154,6 @@
               }
             }
           },
-          "dynamic": {
-            "type": "boolean"
-          },
           "mating": {
             "$ref": "common.schema.json#/definitions/partIds"
           }
@@ -194,14 +191,6 @@
           }
         }
       }
-    },
-    "dynamicLinks": {
-      "type": "string",
-      "enum": [
-        "none",
-        "shortWithinPort",
-        "shortAcrossPortsByIndex"
-      ]
     },
     "functions": {
       "type": "array",

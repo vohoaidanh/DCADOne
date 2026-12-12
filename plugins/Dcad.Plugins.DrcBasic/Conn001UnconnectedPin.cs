@@ -20,7 +20,7 @@ public sealed class Conn001UnconnectedPin : IDrcRule
         var doc = context.Document;
         foreach (var device in doc.Devices.Values)
         {
-            if (!DeviceParts.TryMain(doc, context.Catalog, device, out var part))
+            if (!DeviceParts.TryBody(doc, context.Catalog, device, out var part))
             {
                 continue;
             }

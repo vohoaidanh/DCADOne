@@ -47,7 +47,7 @@ public sealed class ElecRulesTests
         var doc = Empty() with
         {
             Devices = ValueDictionary.FromValues(
-                [NewDevice(1, "SP1", BuiltInParts.Splice, 2), NewDevice(2, "E2", TestParts.Lamp.Id), NewDevice(3, "E3", TestParts.Lamp.Id)],
+                [NewSplice(1, "SP1", 2), NewDevice(2, "E2", TestParts.Lamp.Id), NewDevice(3, "E3", TestParts.Lamp.Id)],
                 d => d.Id),
             Wires = ValueDictionary.FromValues(
                 [
@@ -68,7 +68,7 @@ public sealed class ElecRulesTests
         var doc = Empty() with
         {
             Devices = ValueDictionary.FromValues(
-                [NewDevice(1, "SP1", BuiltInParts.Splice, 2), NewDevice(2, "E2", TestParts.Lamp.Id), NewDevice(3, "E3", TestParts.Lamp.Id)],
+                [NewSplice(1, "SP1", 2), NewDevice(2, "E2", TestParts.Lamp.Id), NewDevice(3, "E3", TestParts.Lamp.Id)],
                 d => d.Id),
             Wires = ValueDictionary.FromValues(
                 [
@@ -151,7 +151,7 @@ public sealed class ElecRulesTests
                 [new IoAssignment { Pin = new("X1", "2"), ConfiguredKind = IoKind.LowSideOut, LoadDeviceId = D(2) }],
                 a => a.Pin),
         };
-        var load = NewDevice(2, "E1", BuiltInParts.Generic2Pin);
+        var load = NewDevice(2, "E1", TestParts.Fuse.Id);
         var doc = Empty() with
         {
             Devices = ValueDictionary.FromValues([ecu, load], d => d.Id),

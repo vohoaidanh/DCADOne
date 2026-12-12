@@ -101,14 +101,6 @@ public sealed class LibraryIndex
             }
         }
 
-        foreach (var part in BuiltInParts.All.OrderBy(p => p.Id))
-        {
-            var hidden = localParts.ContainsKey(part.Id) ? ProjectId
-                : inCatalog.Contains(part.Id) ? library.SourceOf(part.Id) ?? bundled
-                : null;
-            parts.Add(PartEntry(library.Catalog, part, BuiltInId, hidden));
-        }
-
         var localSymbols = project?.LocalSymbols ?? ValueDictionary<SymbolRef, LibrarySymbol>.Empty;
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         var symbols = new List<LibraryEntry>();

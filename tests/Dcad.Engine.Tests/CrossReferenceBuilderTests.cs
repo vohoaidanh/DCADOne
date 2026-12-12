@@ -28,7 +28,7 @@ public sealed class CrossReferenceBuilderTests
     public void Build_DeviceWithMultipleInstances_ListsOtherLocations()
     {
         var doc = Empty()
-            .Run(new AddDevice(NewDevice(1, "GP1", BuiltInParts.GroundPoint, 2)))
+            .Run(new AddDevice(NewGround(1, "GP1", 2)))
             .Run(new AddSheet(NewSheet(1, 1)))
             .Run(new AddSheet(NewSheet(2, 2)))
             .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new(10, 280) }))
@@ -97,40 +97,6 @@ public sealed class CrossReferenceBuilderTests
     }
 
     [Fact]
-    public void Build_RelayCoil_ListsItsContactsByPins_ContactsListNone()
-    {
-        var doc = Empty()
-            .Run(new AddDevice(NewDevice(1, "K1", TestParts.Relay.Id)))
-            .Run(new AddSheet(NewSheet(1, 1)))
-            .Run(new AddSheet(NewSheet(2, 2)))
-            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), PinSubset = [new("P", "85"), new("P", "86")], Position = new(10, 280) }))
-            .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(2), DeviceId = D(1), PinSubset = [new("P", "30"), new("P", "87")], Position = new(400, 10) }));
-
-        var crossRefs = CrossReferenceBuilder.Build(doc, Context.Parts);
-
-        var coil = Assert.Single(crossRefs.DeviceReferences, r => r.SymbolInstance == Sym(1));
-        var contact = Assert.Single(crossRefs.DeviceReferences, r => r.SymbolInstance == Sym(2));
-        Assert.Equal("30-87 → 2.8F", Assert.Single(coil.Contacts).ToString());
-        Assert.Empty(contact.Contacts);
-    }
-
-    [Fact]
-    public void Build_RelayCoil_ListsASymbolShowingOnlyPartOfAContact()
-    {
-        var doc = Empty()
-            .Run(new AddDevice(NewDevice(1, "K1", TestParts.Relay.Id)))
-            .Run(new AddSheet(NewSheet(1, 1)))
-            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), PinSubset = [new("P", "85"), new("P", "86")], Position = new(10, 280) }))
-            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(2), DeviceId = D(1), PinSubset = [new("P", "30"), new("P", "87")], Position = new(400, 10) }))
-            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(3), DeviceId = D(1), PinSubset = [new("P", "87a")], Position = new(10, 10) }));
-
-        var crossRefs = CrossReferenceBuilder.Build(doc, Context.Parts);
-
-        var coil = Assert.Single(crossRefs.DeviceReferences, r => r.SymbolInstance == Sym(1));
-        Assert.Equal(["30-87 → 1.8F", "87a → 1.1F"], coil.Contacts.Select(l => l.ToString()));
-    }
-
-    [Fact]
     public void Build_OffSheetBreaks_PairAcrossSheets()
     {
         var doc = Empty()
@@ -188,7 +154,7 @@ public sealed class CrossReferenceBuilderTests
     }
 
     [Fact]
-    public void Build_LoneOffSheetBreak_IgnoresAFarPinSymbolOnTheSameSheet_AndOneNotShowingThePin()
+    public void Build_LoneOffSheetBreak_IgnoresAFarPinSymbolOnTheSameSheet()
     {
         var doc = Empty()
             .Run(new AddDevice(NewDevice(1, "E1", TestParts.Lamp.Id)))
@@ -198,7 +164,6 @@ public sealed class CrossReferenceBuilderTests
             .Run(new AddSheet(NewSheet(2, 2)))
             .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new(10, 10) }))
             .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(2), DeviceId = D(2), Position = new(50, 10) }))
-            .Run(new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(3), DeviceId = D(2), Position = new(10, 10), PinSubset = [new("X1", "2")] }))
             .Run(new AddWireGraphic(S(1), new WireGraphic { Id = Gr(1), WireId = W(1), Start = new PinGraphicAnchor(Sym(1), new("X1", "1")), End = new OffSheetAnchor(new(400, 10), Direction.Right) }));
 
         var crossRefs = CrossReferenceBuilder.Build(doc, Context.Parts);

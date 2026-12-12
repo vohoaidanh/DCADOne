@@ -5,6 +5,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Library;
@@ -19,10 +20,11 @@ public sealed record LocationOption(string? Code, string Label)
 }
 
 /// <summary>
-/// The New device dialog (M5-T6, D-74: the Schematic module's): a part - chosen in the Part selection dialog (DL-10)
-/// or a temporary generic part - then the suggested tag (kept once the user types one), location, description and,
-/// for a part with dynamic pins, the pin count. <see cref="CreateCommand"/> runs one <see cref="AddDevice"/>, which
-/// creates a harness connector for every port of the part and embeds a library part (one undo step).
+/// The New device dialog (M5-T6, D-74: the Schematic module's): a part - chosen in the Part selection dialog (DL-10) -
+/// or none (a temporary device: no part and one black-box function of two or a chosen number of points, ADR 0023 §3), then
+/// the suggested tag (kept once the user types one), location and description. <see cref="CreateCommand"/> runs one
+/// <see cref="AddDevice"/>, which creates a harness connector for every port of the part and embeds a library part (one
+/// undo step).
 /// </summary>
 public sealed partial class NewDeviceViewModel : ObservableObject
 {
@@ -38,6 +40,12 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PartLabel), nameof(HasPart))]
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
     private Part? _part;
+
+    /// <summary>A device with no part, drawn as a box of <see cref="PinCount"/> points until a part is assigned.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PartLabel))]
+    [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
+    private bool _isTemporary;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
@@ -90,9 +98,10 @@ public sealed partial class NewDeviceViewModel : ObservableObject
 
     public string PartLabel => Part is { } part
         ? string.IsNullOrWhiteSpace(part.Description) ? part.Id.Value : $"{part.Id}  ·  {part.Description}"
+        : IsTemporary ? (NeedsPinCount ? SchematicStrings.NewDeviceTemporaryDevice : SchematicStrings.NewDeviceTemporaryTwoPin)
         : SchematicStrings.NewDeviceNoPart;
 
-    /// <summary>Takes the part with this id (the project's, a library's or a built-in one); false if there is none.</summary>
+    /// <summary>Takes the part with this id (the project's or a library's); false if there is none.</summary>
     public bool Select(PartId id)
     {
         if (!PartResolver.TryResolve(_store.Current, _store.Context.Parts, id, out var part))
@@ -116,12 +125,35 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void UseTemporaryTwoPinPart() => Select(BuiltInParts.Generic2Pin);
+    private void UseTemporaryTwoPinPart() => UseTemporary(countChosen: false);
 
     [RelayCommand]
-    private void UseTemporaryDevice() => Select(BuiltInParts.GenericDevice);
+    private void UseTemporaryDevice() => UseTemporary(countChosen: true);
 
-    private bool CanCreate() => Part is not null && !string.IsNullOrWhiteSpace(Tag) && InputError() is null;
+    private void UseTemporary(bool countChosen)
+    {
+        Part = null;
+        NeedsPinCount = countChosen;
+        if (!countChosen || !_pinCountEditedByUser)
+        {
+            _settingPinCount = true;
+            try
+            {
+                PinCount = 2;
+                _pinCountEditedByUser = false;
+            }
+            finally
+            {
+                _settingPinCount = false;
+            }
+        }
+
+        IsTemporary = true;
+        SuggestTag(DeviceTagSuggester.Suggest(ProductGroupId.Generic, _store.Current.Devices.Values.Select(d => d.Tag)));
+        Error = InputError();
+    }
+
+    private bool CanCreate() => (Part is not null || IsTemporary) && !string.IsNullOrWhiteSpace(Tag) && InputError() is null;
 
     /// <summary>What is wrong with the typed values (docs/ui SH-20: shown inline while typing, and Create stays disabled):
     /// a tag already used, or a pin count out of range; null when they are fine.</summary>
@@ -135,7 +167,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
             return SchematicStrings.Format(SchematicStrings.NewDeviceTagTaken, tag);
         }
 
-        return NeedsPinCount && (PinCount is not { } count || count < 0 || count > MaxPinCount || count != decimal.Truncate(count))
+        return NeedsPinCount && (PinCount is not { } count || count < 1 || count > MaxPinCount || count != decimal.Truncate(count))
             ? SchematicStrings.Format(SchematicStrings.NewDevicePinCountInvalid, MaxPinCount)
             : null;
     }
@@ -143,7 +175,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanCreate))]
     private void Create()
     {
-        if (Part is not { } part)
+        if (Part is null && !IsTemporary)
         {
             return;
         }
@@ -158,10 +190,10 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         {
             Id = DeviceId.New(),
             Tag = Tag.Trim(),
-            Parts = DeviceParts.Only(part.Id),
+            Parts = Part is { } part ? DeviceParts.Only(part.Id) : [],
+            Functions = Part is null ? Box(PinCount is { } count ? (int)count : 2) : ValueDictionary<string, DeviceFunction>.Empty,
             Description = Description.Trim(),
             Location = SelectedLocation?.Code,
-            DynamicPinCount = NeedsPinCount && PinCount is { } count ? (int)count : 0,
         };
 
         var result = _store.Execute(new AddDevice(device));
@@ -197,39 +229,47 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         Error = InputError();
     }
 
+    // A temporary device: one black-box function whose points are pins P.1 … P.n.
+    private static ValueDictionary<string, DeviceFunction> Box(int points) =>
+        ValueDictionary<string, DeviceFunction>.Empty.SetItem("box", new DeviceFunction
+        {
+            Type = FunctionTypes.BlackBox,
+            Points = ValueDictionary.Create(Enumerable.Range(1, points).Select(i =>
+            {
+                var n = i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                return new KeyValuePair<string, LocalPinRef>(n, new LocalPinRef("P", n));
+            })),
+        });
+
+    private void SuggestTag(string tag)
+    {
+        if (_tagEditedByUser)
+        {
+            return;
+        }
+
+        _suggestingTag = true;
+        try
+        {
+            Tag = tag;
+        }
+        finally
+        {
+            _suggestingTag = false;
+        }
+    }
+
     partial void OnPartChanged(Part? value)
     {
         WantsPart = false;
-        var needed = NeedsPinCount;
-        NeedsPinCount = value is not null && PartKinds.HasDynamicPins(value);
-
-        // A pin count the user typed stays while the new part takes one too, like a typed tag.
-        if (!(needed && NeedsPinCount && _pinCountEditedByUser))
+        if (value is null)
         {
-            _settingPinCount = true;
-            try
-            {
-                PinCount = value?.Group == ProductGroupId.Generic ? 2 : 0;
-                _pinCountEditedByUser = false;
-            }
-            finally
-            {
-                _settingPinCount = false;
-            }
-        }
-        if (value is not null && !_tagEditedByUser)
-        {
-            _suggestingTag = true;
-            try
-            {
-                Tag = DeviceTagSuggester.Suggest(value, _store.Current.Devices.Values.Select(d => d.Tag));
-            }
-            finally
-            {
-                _suggestingTag = false;
-            }
+            return;
         }
 
+        IsTemporary = false;
+        NeedsPinCount = false;
+        SuggestTag(DeviceTagSuggester.Suggest(value, _store.Current.Devices.Values.Select(d => d.Tag)));
         Error = InputError();
     }
 }

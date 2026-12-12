@@ -41,8 +41,6 @@ internal sealed class PartFileDto : FileDto
 
     public List<InternalLinkDto>? InternalLinks { get; set; }
 
-    public DynamicLinkRule? DynamicLinks { get; set; }
-
     public List<PartFunctionDto>? Functions { get; set; }
 
     /// <summary>ADR 0020 §3: the symbols this part is the default of.</summary>
@@ -96,7 +94,6 @@ internal sealed class PortDto
 
     public List<PinDefDto>? Pins { get; set; }
 
-    public bool? Dynamic { get; set; }
 
     public PartIdList? Mating { get; set; }
 }

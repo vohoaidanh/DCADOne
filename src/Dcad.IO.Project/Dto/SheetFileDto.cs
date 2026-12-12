@@ -48,8 +48,6 @@ internal sealed class SymbolDto
     /// <summary>ADR 0023 §3: the id of the device function drawn; absent = the generated box.</summary>
     public string? Function { get; set; }
 
-    public List<LocalPinDto>? Pins { get; set; }
-
     public required PointDto Position { get; set; }
 
     /// <summary>Degrees counter-clockwise: 90, 180 or 270 (0 is omitted).</summary>

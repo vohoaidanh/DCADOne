@@ -64,13 +64,13 @@ public sealed class ReportBuilderTests
     {
         var empty = ProjectDocument.Create("t", DateTimeOffset.UnixEpoch);
         Assert.Equal(["tag", "description", "value", "maker", "mpn", "category", "location", "parent", "pages"],
-            ReportBuilder.DeviceList(empty, BuiltInParts.Catalog).Columns.Select(c => c.Key));
+            ReportBuilder.DeviceList(empty, InMemoryPartCatalog.Empty).Columns.Select(c => c.Key));
         Assert.Equal(["number", "signal", "csa", "color", "type", "from", "to", "pages", "locked"],
-            ReportBuilder.WireList(empty, BuiltInParts.Catalog).Columns.Select(c => c.Key));
+            ReportBuilder.WireList(empty, InMemoryPartCatalog.Empty).Columns.Select(c => c.Key));
         Assert.Equal(["item", "qty", "maker", "mpn", "description", "category", "value", "tags"],
-            ReportBuilder.Bom(empty, BuiltInParts.Catalog).Columns.Select(c => c.Key));
-        Assert.Equal(ReportValueKind.Number, ReportBuilder.WireList(empty, BuiltInParts.Catalog).Columns.Single(c => c.Key == "csa").Kind);
-        Assert.Equal(ReportValueKind.Count, ReportBuilder.Bom(empty, BuiltInParts.Catalog).Columns.Single(c => c.Key == "qty").Kind);
+            ReportBuilder.Bom(empty, InMemoryPartCatalog.Empty).Columns.Select(c => c.Key));
+        Assert.Equal(ReportValueKind.Number, ReportBuilder.WireList(empty, InMemoryPartCatalog.Empty).Columns.Single(c => c.Key == "csa").Kind);
+        Assert.Equal(ReportValueKind.Count, ReportBuilder.Bom(empty, InMemoryPartCatalog.Empty).Columns.Single(c => c.Key == "qty").Kind);
     }
 
     [Fact]
@@ -91,14 +91,13 @@ public sealed class ReportBuilderTests
         var qty = bom.ColumnIndex("qty");
         var tags = bom.ColumnIndex("tags");
 
-        Assert.Equal(document.Devices.Values.Count(d => !(DeviceParts.MainId(d) is { } id && ReportBuilder.IsLeftOutOfBom(id))), bom.Rows.Sum(r => (int)r[qty]!));
+        Assert.Equal(document.Devices.Values.Count(d => DeviceParts.MainId(d) is not null), bom.Rows.Sum(r => (int)r[qty]!));
         Assert.DoesNotContain(bom.Rows, r => ((string)r[tags]!).Split(", ").Any(t => t.StartsWith("GP", StringComparison.Ordinal)));
         Assert.Equal(Enumerable.Range(1, bom.Rows.Count), bom.Rows.Select(r => (int)r[bom.ColumnIndex("item")]!));
 
         var id = DeviceId.New();
-        var generic = document with { Devices = document.Devices.SetItem(id, new Device { Id = id, Tag = "Z9", Parts = DeviceParts.Only(BuiltInParts.Generic2Pin) }) };
-        var row = ReportBuilder.Bom(generic, library).Rows.Single(r => (string)r[tags]! == "Z9");
-        Assert.Equal(ReportBuilder.NoMaker, row[bom.ColumnIndex("maker")]);
+        var partless = document with { Devices = document.Devices.SetItem(id, new Device { Id = id, Tag = "Z9" }) };
+        Assert.DoesNotContain(ReportBuilder.Bom(partless, library).Rows, r => ((string)r[tags]!).Split(", ").Contains("Z9"));
     }
 
     [Fact]

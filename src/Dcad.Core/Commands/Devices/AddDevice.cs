@@ -25,7 +25,7 @@ public sealed record AddDevice(Device Device) : DocumentCommand
         // ADR 0023 §3: a device made of a part has the part's functions.
         var device = DeviceParts.TryMain(document, context.Parts, Device, out var part)
             ? DocumentEdits.SyncHarnessConnectors(Device.Functions.Count == 0 ? Device with { Functions = DeviceParts.FunctionsOf(document, context.Parts, part) } : Device, part)
-            : Device;
+            : DocumentEdits.SyncOwnConnectors(document, context.Parts, Device);
         return CommandResult.Success(document with { Devices = document.Devices.Add(device.Id, device) });
     }
 }

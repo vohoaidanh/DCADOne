@@ -76,7 +76,7 @@ public sealed class PartEditorViewModelTests
     [Fact]
     public void ABuiltInPart_OpensReadOnly_WithEveryFieldDisabled()
     {
-        var (editor, _, _) = Editor(BuiltInParts.All.First(p => p.Id == BuiltInParts.Splice), LibraryIndex.BuiltInId);
+        var (editor, _, _) = Editor(Samples.Part("dcad/fixed", "fixed", "dcad", ProductGroupId.Generic), LibraryIndex.BuiltInId);
 
         Assert.True(editor.IsReadOnly);
         Assert.All(editor.Sections.OfType<GeneralSection>().Single().Fields, f => Assert.False(f.IsEnabled));

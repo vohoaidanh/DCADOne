@@ -56,7 +56,8 @@ public sealed class DocumentValidatorTests
         { "DEVICE_TAG_EMPTY", d => Dev(d, Lamp1, x => x with { Tag = " " }) },
         { "DEVICE_TAG_DUPLICATE", d => Dev(d, Lamp2, x => x with { Tag = "e1" }) },
         { "DEVICE_PART_MISSING", d => Dev(d, Lamp2, x => x with { Parts = DeviceParts.Only(PartId.Parse("x/y")) }) },
-        { "DEVICE_DYNAMIC_PINS_NEGATIVE", d => Dev(d, Splice, x => x with { DynamicPinCount = -1 }) },
+        { "DEVICE_FUNCTION_PIN_SHARED", d => Dev(d, Splice, x => x with { Functions = x.Functions.SetItem("2", x.Functions["1"]) }) },
+        { "DEVICE_FUNCTION_POINTS", d => Dev(d, Lamp1, x => x with { Parts = [], Functions = x.Functions.SetItem("z", new DeviceFunction { Type = FunctionTypes.InlineConnector, Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("1", new("Z", "1"))]) }) }) },
         { "DEVICE_PARENT_MISSING", d => Dev(d, Lamp2, x => x with { ParentId = D(99) }) },
         { "DEVICE_PARENT_CYCLE", d => Dev(Dev(d, Lamp1, x => x with { ParentId = D(Lamp2) }), Lamp2, x => x with { ParentId = D(Lamp1) }) },
         { "DEVICE_PIN_MISSING", d => Dev(d, Lamp1, x => x with { PinNotes = x.PinNotes.Add(new("X1", "9"), "note") }) },
@@ -78,7 +79,6 @@ public sealed class DocumentValidatorTests
         { "SHEET_NUMBER_DUPLICATE", d => d with { Sheets = d.Sheets.Add(S(2), NewSheet(2, 1)) } },
         { "ITEM_ID_DUPLICATE", d => d with { Sheets = d.Sheets.Add(S(2), NewSheet(2, 2) with { Symbols = d.Sheets[S(1)].Symbols }) } },
         { "SYMBOL_DEVICE_MISSING", d => Sheet1(d, s => s with { Symbols = s.Symbols.Update(Sym(2), x => x with { DeviceId = D(99) }) }) },
-        { "GRAPHIC_ANCHOR_PIN_HIDDEN", d => Sheet1(d, s => s with { Symbols = s.Symbols.Update(Sym(2), x => x with { PinSubset = [new("X1", "2")] }) }) },
         { "GRAPHIC_ANCHOR_PIN_HIDDEN", d => Sheet1(d, s => s with { Symbols = s.Symbols.Update(Sym(1), x => x with { Function = "coil" }) }) },
         { "GRAPHIC_ANCHOR_NOT_WIRE_END", d => Wire1(d, w => w with { B = Pin(Lamp2, "X1", "1") }) },
         { "LABEL_WIRE_MISSING", d => Sheet1(d, s => s with { Labels = s.Labels.Add(Lbl(1), new SignalLabel { Id = Lbl(1), SignalName = "X", AttachedWireId = W(99) }) }) },
@@ -176,8 +176,8 @@ public sealed class DocumentValidatorTests
         yield return new Commands.Devices.AddDevice(NewDevice(Relay, "K3", TestParts.Relay.Id) with { Location = "engine_bay" });
         yield return new Commands.Devices.AddDevice(NewDevice(Lamp1, "E1", TestParts.Lamp.Id) with { Location = "front_L" });
         yield return new Commands.Devices.AddDevice(NewDevice(Lamp2, "E2", TestParts.Lamp.Id) with { Location = "front_R", VariantExpr = "LED" });
-        yield return new Commands.Devices.AddDevice(NewDevice(Splice, "SP1", BuiltInParts.Splice, 3));
-        yield return new Commands.Devices.AddDevice(NewDevice(Ground, "GP1", BuiltInParts.GroundPoint, 2));
+        yield return new Commands.Devices.AddDevice(NewSplice(Splice, "SP1", 3));
+        yield return new Commands.Devices.AddDevice(NewGround(Ground, "GP1", 2));
         yield return new Commands.Devices.AddDevice(NewDevice(Ecu, "A1", TestParts.Ecu.Id) with { Location = "dash" });
         yield return new Commands.Wires.AddWire(NewWire(1, "1001", Pin(Relay, "P", "87"), Pin(Lamp1, "X1", "1")));
     }

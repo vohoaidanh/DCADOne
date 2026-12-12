@@ -31,11 +31,9 @@ internal static class PartMapper
             Id = port.Id,
             Kind = port.Kind,
             Pins = Map.List(port.Pins, Pin),
-            Dynamic = Map.Flag(port.IsDynamic),
             Mating = Map.Parts(port.MatingPartIds),
         }),
         InternalLinks = Map.List(p.InternalLinks, l => new InternalLinkDto { A = Map.Pin(l.A), B = Map.Pin(l.B), Kind = l.Kind }),
-        DynamicLinks = Map.Value(p.DynamicLinks, DynamicLinkRule.None),
         Functions = Map.List(p.Functions, f => new PartFunctionDto
         {
             Id = f.Id,
@@ -147,11 +145,9 @@ internal static class PartMapper
             Id = port.Id,
             Kind = port.Kind,
             Pins = Map.List(port.Pins, Pin),
-            IsDynamic = port.Dynamic ?? false,
             MatingPartIds = Map.Parts(port.Mating),
         }),
         InternalLinks = Map.List(p.InternalLinks, l => new InternalLink(Map.Pin(l.A), Map.Pin(l.B), l.Kind)),
-        DynamicLinks = p.DynamicLinks ?? DynamicLinkRule.None,
         Functions = Map.List(p.Functions, f => new PartFunction
         {
             Id = f.Id,

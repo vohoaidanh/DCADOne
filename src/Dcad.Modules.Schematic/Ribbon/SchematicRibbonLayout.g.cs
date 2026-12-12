@@ -318,7 +318,6 @@ internal static class SchematicRibbonLayout
             new("symtools.symbol", "RibbonGroup_symtools_symbol", 20,
             [
                 new("SR-SYM-05", null, "variant", RibbonItemKind.Combo, "SR_SYM_05") { Value = "coil", AvailableIn = "U3.2" },
-                new("SR-SYM-06", null, "pins-shown", RibbonItemKind.Small, "SR_SYM_06") { AvailableIn = "U2.5" },
                 new("SR-SYM-07", null, "reset-texts", RibbonItemKind.Small, "SR_SYM_07") { AvailableIn = "U3.2" },
             ]),
             new("symtools.device", "RibbonGroup_symtools_device", 30,

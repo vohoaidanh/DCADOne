@@ -304,12 +304,12 @@ public sealed class MainWindowViewModelTests
     }
 
     [AvaloniaFact]
-    public async Task NewDevice_ChoosePart_ThenCancel_ComesBackOnce_AndOffersPartsWithDynamicPins()
+    public async Task NewDevice_ChoosePart_ThenCancel_ComesBackOnce_AndOffersTheLibrarysParts()
     {
-        // Review of CR-12: a cancelled (or unchanged) part choice must not send the user round again, and DL-10 must offer
-        // the parts New device asks a pin count for (a ground point has a dynamic port).
+        // Review of CR-12: a cancelled (or unchanged) part choice must not send the user round again; DL-10 offers the
+        // library's parts (there are no built-in stand-in parts since ADR 0023 §3).
         var dialogs = new FakeProjectDialogService { NewProjectFolder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString()) };
-        var offeredGround = false;
+        var offeredRelay = false;
         var asked = 0;
         var windows = new NewDeviceDialogs(
             dialog =>
@@ -323,7 +323,7 @@ public sealed class MainWindowViewModelTests
             {
                 if (other is Dcad.Modules.Schematic.Navigation.CatalogSelectionDialog { DataContext: Dcad.Modules.Schematic.Navigation.CatalogSelectionViewModel selection })
                 {
-                    offeredGround = selection.Rows.Any(r => Equals(r.Key, Dcad.Core.Library.BuiltInParts.GroundPoint));
+                    offeredRelay = selection.Rows.Any(r => Equals(r.Key, TestParts.Relay.Id));
                     Assert.Equal(SchematicStrings.CatalogChoose, selection.AcceptLabel); // and nothing is chosen: Cancel
                 }
             });
@@ -332,7 +332,7 @@ public sealed class MainWindowViewModelTests
 
         viewModel.CommandLine.Invoke("NEWDEVICE");
 
-        Assert.True(offeredGround);
+        Assert.True(offeredRelay);
         Assert.Equal(2, windows.Shown.Count); // the dialog, the part choice cancelled, the dialog again - then it ends
         Assert.False(windows.Last!.WantsPart);
     }

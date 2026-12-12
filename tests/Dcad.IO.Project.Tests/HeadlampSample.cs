@@ -16,8 +16,8 @@ using Dcad.Core.Model;
 namespace Dcad.IO.Project.Tests;
 
 /// <summary>
-/// M2-T6: the headlamp sample (battery, fuse box with fuse and relay, switch, two lamps, splice, ground,
-/// inline connector, 14 wires, 2 sheets, 2 harnesses with topology), built only through commands.
+/// M2-T6: the headlamp sample (battery, fuse box with fuse and relay, switch, two lamps, splice, ground point drawn on
+/// both sheets, inline connector, 14 wires, 2 sheets, 2 harnesses with topology), built only through commands.
 /// Saved as <c>samples/headlamp.dcad</c>, the golden input for later milestones.
 /// </summary>
 internal static class HeadlampSample
@@ -66,9 +66,11 @@ internal static class HeadlampSample
         Run(new AddDevice(Device(Switch, "S1", "generic/switch-headlamp", "Headlamp switch", "dash")));
         Run(new AddDevice(Device(LampLeft, "E1", "generic/lamp-h7-12v-55w", "Headlamp left", "front_L")));
         Run(new AddDevice(Device(LampRight, "E2", "generic/lamp-h7-12v-55w", "Headlamp right", "front_R")));
-        Run(new AddDevice(Device(Splice, "SP1", BuiltInParts.Splice.Value, "Headlamp splice", "engine_bay") with { DynamicPinCount = 3 }));
-        Run(new AddDevice(Device(Ground, "GP1", BuiltInParts.GroundPoint.Value, "Body ground front", "engine_bay") with { DynamicPinCount = 4 }));
-        Run(new AddDevice(Device(Inline, "X10", BuiltInParts.InlineConnector.Value, "Inline front/dash") with { DynamicPinCount = 2 }));
+        // ADR 0023 §3: splice, ground point and inline connector are devices with no part, made of their functions.
+        Run(new AddDevice(ConnectionDevices.New(D(Splice), "SP1", FunctionTypes.Splice, 3) with { Description = "Headlamp splice", Location = "engine_bay" }));
+        var ground = ConnectionDevices.New(D(Ground), "GP1", FunctionTypes.GroundPoint, 1) with { Description = "Body ground front", Location = "engine_bay" };
+        Run(new AddDevice(ground with { Functions = ground.Functions.SetItem("2", ConnectionDevices.Place(ground, FunctionTypes.GroundPoint, 1)) }));
+        Run(new AddDevice(ConnectionDevices.Inline(D(Inline), "X10", 2) with { Description = "Inline front/dash" }));
 
         Run(new AddWire(Wire(1, "1001", Pin(Battery, "POS", "1"), Pin(FuseBox, "BAT", "1"), 6, "RD", null)));
         Run(new AddWire(Wire(2, "1002", Pin(FuseBox, "BAT", "1"), Pin(Fuse, "P", "1"), 2.5, "RD", Wire25)));
@@ -82,8 +84,8 @@ internal static class HeadlampSample
         Run(new AddWire(Wire(10, "1010", Pin(Splice, "P", "2"), Pin(LampLeft, "X1", "1"), 1, "YE", Wire10) with { SignalName = "HEADLAMP" }));
         Run(new AddWire(Wire(11, "1011", Pin(Splice, "P", "3"), Pin(LampRight, "X1", "1"), 1, "YE", Wire10) with { SignalName = "HEADLAMP" }));
         Run(new AddWire(Wire(12, "1012", Pin(LampLeft, "X1", "2"), Pin(Ground, "P", "2"), 1, "BN", Wire10)));
-        Run(new AddWire(Wire(13, "1013", Pin(LampRight, "X1", "2"), Pin(Ground, "P", "3"), 1, "BN", Wire10)));
-        Run(new AddWire(Wire(14, "1014", Pin(Battery, "NEG", "1"), Pin(Ground, "P", "4"), 6, "BN", null)));
+        Run(new AddWire(Wire(13, "1013", Pin(LampRight, "X1", "2"), Pin(Ground, "P", "2"), 1, "BN", Wire10)));
+        Run(new AddWire(Wire(14, "1014", Pin(Battery, "NEG", "1"), Pin(Ground, "P", "1"), 6, "BN", null)));
 
         // Harness W1 (front) and W2 (dash); segment lengths are real bundle lengths in mm.
         (int Node, string Name, NodeKind Kind, double X, double Y)[] front =
@@ -127,11 +129,11 @@ internal static class HeadlampSample
         Symbol(1, 3, Relay, "contact", 180, 140);
         Symbol(1, 4, Relay, "coil", 180, 80);
         Symbol(1, 5, Switch, null, 300, 80);
-        Symbol(1, 6, Ground, null, 180, 30);
-        Symbol(2, 7, Splice, null, 80, 150);
+        Symbol(1, 6, Ground, "1", 180, 30);
+        Symbol(2, 7, Splice, "1", 80, 150);
         Symbol(2, 8, LampLeft, null, 200, 200);
         Symbol(2, 9, LampRight, null, 200, 100);
-        Symbol(2, 10, Ground, null, 320, 150);
+        Symbol(2, 10, Ground, "2", 320, 150);
 
         Graphic(1, 1, 3, PinAnchor(2, "P", "2"), PinAnchor(3, "P", "30"));
         Graphic(1, 2, 8, PinAnchor(4, "P", "85"), PinAnchor(6, "P", "1"));
@@ -140,7 +142,7 @@ internal static class HeadlampSample
         Graphic(2, 5, 10, PinAnchor(7, "P", "2"), PinAnchor(8, "X1", "1"));
         Graphic(2, 6, 11, PinAnchor(7, "P", "3"), PinAnchor(9, "X1", "1"));
         Graphic(2, 7, 12, PinAnchor(8, "X1", "2"), PinAnchor(10, "P", "2"));
-        Graphic(2, 8, 13, PinAnchor(9, "X1", "2"), PinAnchor(10, "P", "3"));
+        Graphic(2, 8, 13, PinAnchor(9, "X1", "2"), PinAnchor(10, "P", "2"));
         Run(new AddLabel(S(2), new SignalLabel { Id = new SignalLabelId(G(11, 1)), SignalName = "HEADLAMP", Position = new(50, 155), AttachedWireId = W(9) }));
         Run(new AddText(S(1), new TextNote { Id = new TextNoteId(G(12, 1)), Text = "Relay K1 and fuse F1 sit in fuse box A1.", Position = new(20, 20) }));
         Run(new AddRevision(new Revision("A", Created, "dcad contributors", "First issue") { ReleasedHarnessIds = [H(1), H(2)] }));

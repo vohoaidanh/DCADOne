@@ -188,7 +188,15 @@ public static class FunctionTypes
     [
         Dynamic(Splice, "connection", "Splice", "Mối nối", 2, shortAll: true),
         Dynamic(GroundPoint, "connection", "Ground point", "Điểm nối mát", 1, shortAll: true),
-        Dynamic(InlineConnector, "connection", "Inline connector", "Giắc nối giữa", 1, shortAll: false),
+        new()
+        {
+            // One mated cavity of an inline connector: point 1 on one half, point 2 on the other (EPLAN's plug / socket pin).
+            Id = InlineConnector,
+            Group = "connection",
+            Names = ValueDictionary<string, string>.Empty.SetItem("en", "Inline connector").SetItem("vi", "Giắc nối giữa"),
+            Points = ["1", "2"],
+            Links = [new FunctionLink("1", "2", InternalLinkKind.Short)],
+        },
         Dynamic(BlackBox, "box", "Black box", "Hộp đen", 1, shortAll: false),
     ];
 

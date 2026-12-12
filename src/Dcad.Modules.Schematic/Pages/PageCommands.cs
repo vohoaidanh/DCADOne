@@ -142,7 +142,6 @@ public static class PageCommands
             }),
             GroundCommand(),
             RenameTagCommand(),
-            PinsShownCommand(),
             WithProjectAsking("WIRECOLOR", host => SchematicStrings.Format(SchematicStrings.PromptWireColour, SchematicPages.For(host).WireDefaults.LastColor),
                 (host, color) => WireDefaultEdits.SetColor(host, color)) with { ValuesFrom = ColourValues },
             // The prompt runs only with a project open (WithProjectAsking checks first).
@@ -994,7 +993,6 @@ public static class PageCommands
             });
     });
 
-    // PINS (SR-SYM-06): which pins the one selected symbol draws (SetSymbolPins) - "PORT.PIN, ..." or * for all.
     // MD-03: JOIN / JN - the selected symbol joins a free matching piece of the device whose tag is typed.
     private static PageCommand JoinCommand() => new("JOIN", ["JN"], host =>
     {
@@ -1035,26 +1033,6 @@ public static class PageCommands
                 return null;
             });
     });
-
-    // SR-SYM-06 (CR-28): the pins this symbol draws, chosen in a list of the device's pins (no PORT.PIN typing).
-    private static PageCommand PinsShownCommand() => new("PINS", [], host => new StepSession(
-        () =>
-        {
-            if (Page(host, "PINS") is not { } page)
-            {
-                return null;
-            }
-
-            if (page.SelectedSymbols is not [var only] || page.Sheet?.Symbols.GetValueOrDefault(only) is not { } instance)
-            {
-                host.Report(SchematicStrings.Said("PINS", SchematicStrings.MsgSelectOneSymbol), MessageSeverity.Warning);
-                return null;
-            }
-
-            _ = host.ShowDialogAsync(new PinsShownDialog { DataContext = new PinsShownViewModel(host.Store!, page.SheetId, only) });
-            return null;
-        },
-        _ => null));
 
     // WIRENUMBER (SR-WIRE-06's "Type…"): the number of the next new wire, or A for the next free one again.
     private static void SetNextNumber(IUiHost host, string input)

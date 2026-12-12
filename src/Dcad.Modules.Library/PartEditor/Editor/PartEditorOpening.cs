@@ -185,7 +185,6 @@ public static class PartEditorOpening
 
         var target = host.Store?.Current.LocalParts.ContainsKey(id) == true ? LibraryIndex.ProjectId
             : host.Library.SourceOf(id) is { } source ? source
-            : BuiltInParts.All.Any(p => p.Id == id) ? LibraryIndex.BuiltInId
             : null;
         if (target is null)
         {
@@ -241,7 +240,6 @@ public static class PartEditorOpening
         Part? part = target switch
         {
             LibraryIndex.ProjectId => host.Store?.Current.LocalParts.GetValueOrDefault(id),
-            LibraryIndex.BuiltInId => BuiltInParts.All.FirstOrDefault(p => p.Id == id),
             _ => host.Library.Catalog.TryGetPart(id, out var held) ? held : null,
         };
         return part is null

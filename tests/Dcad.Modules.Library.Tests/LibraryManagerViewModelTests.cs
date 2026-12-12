@@ -63,7 +63,7 @@ public sealed class LibraryManagerViewModelTests
         Assert.All(vm.List.RowsShown, r => Assert.Null(vm.DragTextOf(r))); // no project open: nothing to place on
         host.Store = new DocumentStore(Dcad.Core.Model.ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), CommandContext.Default);
 
-        var row = vm.List.RowsShown.First(r => r.Entry.Part is { } p && PartKinds.IsDevice(p) && !PartKinds.HasDynamicPins(p) && !r.IsShadowed);
+        var row = vm.List.RowsShown.First(r => r.Entry.Part is { } p && PartKinds.IsDevice(p) && !r.IsShadowed);
         Assert.Equal("dcad-part:" + row.Entry.Id, vm.DragTextOf(row));
         Assert.Equal(row.Entry.Id, Dcad.Sdk.Ui.PlacementText.Read(vm.DragTextOf(row)).Part?.Value);
         Assert.Null(vm.DragTextOf(null));

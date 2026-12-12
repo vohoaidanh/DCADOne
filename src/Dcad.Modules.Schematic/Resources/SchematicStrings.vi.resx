@@ -55,7 +55,6 @@
   <data name="SnapGrid" xml:space="preserve"><value>lưới</value></data>
   <data name="ContextFit" xml:space="preserve"><value>Vừa nội dung</value></data>
   <data name="ContextMove" xml:space="preserve"><value>Di chuyển</value></data>
-  <data name="ContextPinsShown" xml:space="preserve"><value>Chân hiển thị</value></data>
   <data name="PlacedDeviceGone" xml:space="preserve"><value>{0} không còn tồn tại.</value></data>
   <data name="PlacementDragFailed" xml:space="preserve"><value>Không thể bắt đầu kéo: {0}</value></data>
   <data name="DroppedItemUnknown" xml:space="preserve"><value>Mục được thả không có trong dự án hoặc thư viện của dự án.</value></data>
@@ -205,15 +204,6 @@
   <data name="HintWireRouting" xml:space="preserve"><value>Auto: đường dây tự đi theo khi di chuyển ký hiệu. Manual: giữ các điểm gấp bạn đã vẽ; chọn Auto để đi lại tự động.</value></data>
   <data name="HintDeviceLocation" xml:space="preserve"><value>Vị trí lắp thiết bị trên xe (Devices > Locations).</value></data>
   <data name="HintDeviceParent" xml:space="preserve"><value>Thiết bị chứa thiết bị này: rơ-le trong hộp cầu chì, module trong vỏ ECU.</value></data>
-  <data name="PinsShownTitle" xml:space="preserve"><value>Chân hiển thị - {0}</value></data>
-  <data name="PinsShownAbout" xml:space="preserve"><value>Ký hiệu này vẽ những chân nào của thiết bị. Thiết bị vẽ thành nhiều mảnh thì trang này hiện một số chân, các chân khác ở trang khác (ví dụ ECU: chân nguồn một trang, chân ra một trang).</value></data>
-  <data name="PinsShownAll" xml:space="preserve"><value>Tất cả</value></data>
-  <data name="PinsShownWired" xml:space="preserve"><value>Chân có dây</value></data>
-  <data name="PinsShownNotElsewhere" xml:space="preserve"><value>Chưa vẽ ở đâu</value></data>
-  <data name="PinsShownClear" xml:space="preserve"><value>Bỏ hết</value></data>
-  <data name="PinsShownColumnName" xml:space="preserve"><value>Tên</value></data>
-  <data name="PinsShownColumnElsewhere" xml:space="preserve"><value>Cũng ở trang</value></data>
-  <data name="PinsShownNone" xml:space="preserve"><value>Chọn ít nhất một chân.</value></data>
   <data name="DevicesFilterHint" xml:space="preserve"><value>Lọc: tag, mô tả, linh kiện…</value></data>
   <data name="DevicesGroupBy" xml:space="preserve"><value>Nhóm theo</value></data>
   <data name="DevicesSignals" xml:space="preserve"><value>Tín hiệu</value></data>

@@ -56,8 +56,6 @@ public sealed class SheetCommandsTests
         doc.Run(new PlaceSymbol(S(1), Symbol(10, Relay) with { Function = "coil" }));
         doc.Fails(new PlaceSymbol(S(1), Symbol(10, 99)), "SYMBOL_DEVICE_MISSING");
         doc.Fails(new PlaceSymbol(S(1), Symbol(10, Relay) with { Function = "nope" }), "SYMBOL_FUNCTION_MISSING");
-        doc.Fails(new PlaceSymbol(S(1), Symbol(10, Relay) with { Function = "coil", PinSubset = [new("P", "30")] }), "SYMBOL_PIN_MISSING");
-        doc.Fails(new PlaceSymbol(S(1), Symbol(10, Lamp1) with { PinSubset = [new("X1", "9")] }), "SYMBOL_PIN_MISSING");
         doc.Fails(new PlaceSymbol(S(1), Symbol(1, Lamp1)), "SYMBOL_ALREADY_EXISTS");
         doc.Fails(new PlaceSymbol(S(9), Symbol(10, Lamp1)), "SHEET_NOT_FOUND");
     }
@@ -147,18 +145,6 @@ public sealed class SheetCommandsTests
     }
 
     [Fact]
-    public void SetSymbolPins_ChangesWhichPinsASymbolShows_AndTheValidatorGuardsIt()
-    {
-        var doc = Build().Run(new SetSymbolPins(S(1), Sym(2), [new LocalPinRef("X1", "1")]));
-        Assert.Equal([new LocalPinRef("X1", "1")], doc.Sheets[S(1)].Symbols[Sym(2)].PinSubset);
-
-        Assert.Equal(Build(), doc.Run(new SetSymbolPins(S(1), Sym(2), [])));
-        doc.Fails(new SetSymbolPins(S(1), Sym(2), [new LocalPinRef("X1", "2")]), "GRAPHIC_ANCHOR_PIN_HIDDEN"); // wire 1 is drawn to X1.1
-        doc.Fails(new SetSymbolPins(S(1), Sym(2), [new LocalPinRef("X1", "9")]), "SYMBOL_PIN_MISSING");
-        doc.Fails(new SetSymbolPins(S(1), Sym(9), []), "SYMBOL_NOT_FOUND");
-    }
-
-    [Fact]
     public void RemoveSymbol_RemovesAnchoredDrawingsOnly()
     {
         var doc = Build().Run(new RemoveSymbol(S(1), Sym(2)));
@@ -206,10 +192,10 @@ public sealed class SheetCommandsTests
     public void AddWireGraphic_RejectsPinHiddenBySymbol()
     {
         var doc = Build()
-            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(5), DeviceId = D(Lamp1), PinSubset = [new("X1", "2")] }));
+            .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(5), DeviceId = D(Relay), Function = "coil" }));
 
-        doc.Fails(new AddWireGraphic(S(1), Graphic(2, At(5, "X1", "1"), Off())), "GRAPHIC_ANCHOR_PIN_HIDDEN");
-        doc.Fails(new AddWireGraphic(S(1), Graphic(1, At(5, "X1", "1"), Off())), "GRAPHIC_ALREADY_EXISTS");
+        doc.Fails(new AddWireGraphic(S(1), Graphic(2, At(5, "P", "87"), Off())), "GRAPHIC_ANCHOR_PIN_HIDDEN");
+        doc.Fails(new AddWireGraphic(S(1), Graphic(1, At(5, "P", "87"), Off())), "GRAPHIC_ALREADY_EXISTS");
     }
 
     [Fact]

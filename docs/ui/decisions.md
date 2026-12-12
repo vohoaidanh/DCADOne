@@ -1464,3 +1464,6 @@ Owner:             (2026-12-05) the four open points as proposed (no drawing can
                    so there is no conversion tool.
 Rework estimate:   Large - Core, IO, Engine, Canvas, both modules, 114 parts, 59 symbols, two samples and their golden
                    files; twelve slices, each leaving the app building and the suite green.
+Note (P6 c2, 2026-12-12): Pins shown (SR-SYM-06, the PINS command and its dialog, CR-28 §2) is withdrawn - a placed
+                   symbol draws a function and shows that function's pins, so there is no pin subset left to choose; a
+                   ground point drawn again is a new place (a function with a pin of its own), as in Capital.

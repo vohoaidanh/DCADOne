@@ -97,21 +97,26 @@ public static class UsedParts
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
         var local = document.LocalParts;
-        var builtIn = new List<Part>();
         foreach (var id in Referenced(document).Where(id => !document.LocalParts.ContainsKey(id)))
         {
-            if (BuiltInParts.Catalog.TryGetPart(id, out var shipped))
-            {
-                builtIn.Add(shipped);
-            }
-            else if (catalog.TryGetPart(id, out var part))
+            if (catalog.TryGetPart(id, out var part))
             {
                 local = local.Add(id, part);
             }
         }
 
         var symbols = document.LocalSymbols;
-        foreach (var part in local.Values.Concat(builtIn))
+        // A device with no part is drawn by its blocks' symbols (ADR 0023 §3).
+        var ownTypes = document.Devices.Values.Where(d => d.Parts.Count == 0).SelectMany(d => d.Functions.Values.Select(f => f.Type)).ToHashSet();
+        foreach (var id in ownTypes.Select(t => SymbolResolver.SymbolOf(document, catalog, new PartFunction { Id = string.Empty, Type = t })).OfType<SymbolRef>())
+        {
+            if (!symbols.ContainsKey(id) && catalog.TryGetSymbol(id, out var symbol))
+            {
+                symbols = symbols.Add(id, symbol);
+            }
+        }
+
+        foreach (var part in local.Values)
         {
             // This runs after every command: a part whose symbols are all here needs no maps built.
             var references = SymbolResolver.References(document, catalog, part).ToList();
@@ -141,7 +146,7 @@ public static class UsedParts
         }
 
         var groups = document.LocalProductGroups;
-        foreach (var group in local.Values.Concat(builtIn).Select(p => p.Group).Distinct().SelectMany(g => ProductGroups.Path(catalog, g)))
+        foreach (var group in local.Values.Select(p => p.Group).Distinct().SelectMany(g => ProductGroups.Path(catalog, g)))
         {
             if (!groups.ContainsKey(group.Id))
             {

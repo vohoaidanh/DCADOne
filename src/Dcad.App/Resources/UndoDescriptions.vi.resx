@@ -73,7 +73,6 @@
   <data name="ReorderSheets" xml:space="preserve"><value>Sắp xếp lại trang</value></data>
   <data name="RotateSymbols" xml:space="preserve"><value>Xoay ký hiệu</value></data>
   <data name="SetSymbolText" xml:space="preserve"><value>Đặt chữ {0}</value></data>
-  <data name="SetSymbolPins" xml:space="preserve"><value>Đặt chân ký hiệu</value></data>
   <data name="SetSymbolVariant" xml:space="preserve"><value>Đổi biến thể ký hiệu</value></data>
   <data name="UpdateLabel" xml:space="preserve"><value>Sửa nhãn tín hiệu</value></data>
   <data name="UpdateSheet" xml:space="preserve"><value>Sửa trang {0}</value></data>

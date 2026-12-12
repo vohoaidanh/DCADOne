@@ -68,13 +68,16 @@ public static class PartFunctions
     }
 
     /// <summary>
-    /// ADR 0023 §8: the links the blocks of <paramref name="functions"/> give, through their points (a coil's A1-A2, a
-    /// contact's 11-14). A link whose two points are not both given is left out; a block that is not found gives none.
+    /// ADR 0023 §3, §8: the links the blocks of <paramref name="functions"/> give, through their points (a coil's A1-A2, a
+    /// contact's 11-14). A link whose two points are not both given is left out; a block that is not found gives none. The
+    /// functions of one block that shorts all its points (the connections of a ground point drawn in several places) are
+    /// shorted to each other: one node.
     /// </summary>
     public static IEnumerable<InternalLink> Links(IEnumerable<PartFunction> functions, Func<FunctionTypeId, FunctionDefinition?> find)
     {
         ArgumentNullException.ThrowIfNull(functions);
         ArgumentNullException.ThrowIfNull(find);
+        var firstOfType = new Dictionary<FunctionTypeId, LocalPinRef>();
         foreach (var function in functions)
         {
             if (find(function.Type) is not { } block)
@@ -82,11 +85,33 @@ public static class PartFunctions
                 continue;
             }
 
-            var points = block.IsDynamic ? [.. function.Points.Keys.Order(StringComparer.Ordinal)] : block.Points.Where(function.Points.ContainsKey).ToList();
+            var points = block.IsDynamic ? [.. function.Points.Keys.Order(DynamicOrder.Instance)] : block.Points.Where(function.Points.ContainsKey).ToList();
             foreach (var link in block.LinksFor(points))
             {
                 yield return new InternalLink(function.Points[link.A], function.Points[link.B], link.Kind);
             }
+
+            if (block.ShortAll && points.Count > 0)
+            {
+                var first = function.Points[points[0]];
+                if (!firstOfType.TryAdd(block.Id, first))
+                {
+                    yield return new InternalLink(firstOfType[block.Id], first, InternalLinkKind.Short);
+                }
+            }
+        }
+    }
+
+    /// <summary>Dynamic point names in number order (2 before 10), others after them by text.</summary>
+    internal sealed class DynamicOrder : IComparer<string>
+    {
+        public static DynamicOrder Instance { get; } = new();
+
+        public int Compare(string? x, string? y)
+        {
+            var a = int.TryParse(x, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var i);
+            var b = int.TryParse(y, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var j);
+            return a && b ? i.CompareTo(j) : a ? -1 : b ? 1 : string.CompareOrdinal(x, y);
         }
     }
 
@@ -108,8 +133,7 @@ public static class PartFunctions
 
     private static PartFunction? OneBlock(Part part, Func<ProductGroupId, ProductGroup?> group, Func<FunctionTypeId, FunctionDefinition?> find)
     {
-        if (StartingBlock(part.Group, group) is not { } id || find(id) is not { IsDynamic: false } block
-            || part.ConnectionPoints.Any(p => p.IsDynamic))
+        if (StartingBlock(part.Group, group) is not { } id || find(id) is not { IsDynamic: false } block)
         {
             return null;
         }

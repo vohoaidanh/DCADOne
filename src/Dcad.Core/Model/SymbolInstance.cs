@@ -16,9 +16,6 @@ public sealed record SymbolInstance
     /// <summary>The id of the device function drawn (<see cref="Device.Functions"/>); null = the generated box of its pins.</summary>
     public string? Function { get; init; }
 
-    /// <summary>Pins shown by the generated box; empty = all. Goes with the stand-ins in P6.</summary>
-    public ValueList<LocalPinRef> PinSubset { get; init; } = [];
-
     public Point2 Position { get; init; }
 
     public Rotation Rotation { get; init; }

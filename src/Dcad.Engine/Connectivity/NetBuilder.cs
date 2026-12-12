@@ -156,12 +156,13 @@ public static class NetBuilder
         list.Add(wire);
     }
 
-    /// <summary>Caches part resolution per part id: many devices/pins typically share a handful of parts.</summary>
+    /// <summary>Caches part resolution per part id: many devices/pins typically share a handful of parts. A device with no part reads its own body.</summary>
     private static Part? ResolvePart(ProjectDocument document, IPartCatalog catalog, Device device, Dictionary<PartId, Part?> cache)
     {
         if (DeviceParts.MainId(device) is not { } partId)
         {
-            return null;
+            // A device with no part has the body of its functions (ADR 0023 §3), its own per device.
+            return DeviceParts.TryBody(document, catalog, device, out var body) ? body : null;
         }
 
         if (cache.TryGetValue(partId, out var cached))

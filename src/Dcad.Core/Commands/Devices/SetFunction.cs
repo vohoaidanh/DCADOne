@@ -36,6 +36,6 @@ public sealed record SetFunction(DeviceId DeviceId, string Id, DeviceFunction Fu
         }
 
         var changed = device with { Functions = device.Functions.SetItem(Id, Function with { PartFunction = old.PartFunction }) };
-        return CommandResult.Success(document with { Devices = document.Devices.SetItem(DeviceId, changed) });
+        return CommandResult.Success(document with { Devices = document.Devices.SetItem(DeviceId, DocumentEdits.SyncOwnConnectors(document, context.Parts, changed)) });
     }
 }

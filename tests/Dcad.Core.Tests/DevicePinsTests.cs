@@ -25,7 +25,7 @@ public sealed class DevicePinsTests
         Assert.True(DeviceParts.TryMain(document, TestParts.Catalog, Relay, out var part));
         Assert.Equal(TestParts.Relay, part);
         Assert.True(DeviceParts.Uses(Relay, TestParts.Relay.Id));
-        Assert.False(DeviceParts.Uses(Relay, BuiltInParts.Splice));
+        Assert.False(DeviceParts.Uses(Relay, TestParts.Lamp.Id));
     }
 
     [Fact]
@@ -49,17 +49,5 @@ public sealed class DevicePinsTests
         Assert.Equal(DevicePins.Of(document, TestParts.Catalog, Relay), DevicePins.Of(Relay, TestParts.Relay));
         Assert.True(DevicePins.Has(document, TestParts.Catalog, Relay, new("P", "87a")));
         Assert.False(DevicePins.Has(document, TestParts.Catalog, Relay, new("P", "99")));
-    }
-
-    [Fact]
-    public void ADynamicDevice_HasAsManyPinsAsItCounts_AndTheirLinks()
-    {
-        var splice = new Device { Id = Fixture.D(2), Tag = "SP1", Parts = DeviceParts.Only(BuiltInParts.Splice), DynamicPinCount = 3 };
-        var document = Document(splice);
-
-        Assert.Equal(["1", "2", "3"], DevicePins.Of(document, TestParts.Catalog, splice).Select(p => p.Pin));
-        Assert.True(DevicePins.Has(document, TestParts.Catalog, splice, new("P", "3")));
-        Assert.False(DevicePins.Has(document, TestParts.Catalog, splice, new("P", "4")));
-        Assert.Equal(2, DevicePins.Links(document, TestParts.Catalog, splice).Count());
     }
 }

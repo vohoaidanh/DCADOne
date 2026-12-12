@@ -547,7 +547,9 @@ public sealed partial class DesignTabViewModel : ObservableObject
         }
         else
         {
-            SchematicPages.For(_host).PlaceDevicePins(node.Device, node.Pins);
+            // The free pins of a part with no piece for them: the generated box of the device (ADR 0023: a drawing never
+            // makes a piece the part lacks).
+            SchematicPages.For(_host).PlaceDevice(node.Device);
         }
     }
 

@@ -101,7 +101,7 @@ public static class CrossReferenceBuilder
             }
 
             if (document.Devices.TryGetValue(group.Key, out var device)
-                && DeviceParts.TryMain(document, catalog, device, out var part)
+                && DeviceParts.TryBody(document, catalog, device, out var part)
                 && TryClassifyRelay(document, catalog, part, device, instances, out var coil, out var contact))
             {
                 var image = ContactImage(document, catalog, part, device, instances, contact);
@@ -273,7 +273,7 @@ public static class CrossReferenceBuilder
 
         var nearPin = new PinRef(nearSymbol.DeviceId, near.Pin.Port, near.Pin.Pin);
         var far = wire.A == nearPin ? wire.B : wire.A;
-        if (!document.Devices.TryGetValue(far.Device, out var device) || !DeviceParts.TryMain(document, catalog, device, out var part))
+        if (!document.Devices.TryGetValue(far.Device, out var device) || !DeviceParts.TryBody(document, catalog, device, out var part))
         {
             return null;
         }

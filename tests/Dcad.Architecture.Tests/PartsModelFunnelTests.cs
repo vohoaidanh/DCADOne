@@ -9,8 +9,7 @@ namespace Dcad.Architecture.Tests;
 /// <summary>
 /// ADR 0023 §4, step P1: a device's parts and pins are read only through Core's <c>DeviceParts</c> and <c>DevicePins</c>, so
 /// the model under them can change (P5) without touching their readers. The commands, the validator and the file mapping
-/// write the fields and may read them; the files that make stand-in devices (splice, ground point, pin-count devices) go in
-/// P6 and are listed until then.
+/// write the fields and may read them.
 /// </summary>
 public sealed partial class PartsModelFunnelTests
 {
@@ -20,19 +19,11 @@ public sealed partial class PartsModelFunnelTests
         "src/Dcad.Core/Model/Device.cs", "src/Dcad.Core/Model/DeviceParts.cs", "src/Dcad.Core/Model/DevicePins.cs",
     ];
 
-    /// <summary>Stand-in devices (ADR 0023 §2): removed in P6, with this list.</summary>
-    private static readonly string[] UntilP6 =
-    [
-        "src/Dcad.Modules.Schematic/Devices/NewDeviceViewModel.cs", "src/Dcad.Modules.Schematic/Pages/GroundPlacement.cs",
-        "src/Dcad.Modules.Schematic/Pages/InsertSpliceTool.cs", "src/Dcad.Modules.Schematic/Pages/SchematicPages.cs",
-        "src/Dcad.Modules.Schematic/Pages/SheetEditorViewModel.cs",
-    ];
-
     /// <summary>Other entities with a part of their own (a topology node, a protection) - not a device's.</summary>
     [GeneratedRegex(@"\b(?:node|protection)\.PartId\b")]
     private static partial Regex OtherOwner();
 
-    [GeneratedRegex(@"\.PartId\b|\bDynamicPinCount\b")]
+    [GeneratedRegex(@"\.PartId\b")]
     private static partial Regex DeviceField();
 
     /// <summary>Where a part's values may be read raw: the funnel, the record, IO, and code P6 / P9 replace.</summary>
@@ -55,7 +46,7 @@ public sealed partial class PartsModelFunnelTests
     [Fact]
     public void ADevicesPartsAndPins_AreReadThroughDevicePartsAndDevicePins()
     {
-        var found = Lines(path => Allowed.Any(a => path.StartsWith(a, StringComparison.Ordinal)) || UntilP6.Contains(path),
+        var found = Lines(path => Allowed.Any(a => path.StartsWith(a, StringComparison.Ordinal)),
             line => DeviceField().IsMatch(OtherOwner().Replace(line, string.Empty)));
 
         Assert.True(found.Count == 0, "Read a device's parts through DeviceParts and its pins through DevicePins (ADR 0023 §4):\n" + string.Join('\n', found));

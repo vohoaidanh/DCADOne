@@ -186,20 +186,7 @@ public sealed class NewDeviceViewModelTests
     }
 
     [Fact]
-    public void ATypedPinCount_IsKept_WhenAnotherPartWithDynamicPinsIsChosen()
-    {
-        var dialog = NewDialog(NewStore());
-        dialog.UseTemporaryDeviceCommand.Execute(null);
-        dialog.PinCount = 12;
-
-        Assert.True(dialog.Select(BuiltInParts.Splice));
-
-        Assert.True(dialog.NeedsPinCount);
-        Assert.Equal(12, dialog.PinCount);
-    }
-
-    [Fact]
-    public void TemporaryTwoPinPart_CreatesAGenericTwoPinDevice_WithoutAPinCount()
+    public void TemporaryTwoPinPart_CreatesADeviceWithNoPart_AndATwoPointBox_WithoutAPinCount()
     {
         var store = NewStore();
         var dialog = NewDialog(store);
@@ -209,8 +196,9 @@ public sealed class NewDeviceViewModelTests
         dialog.CreateCommand.Execute(null);
 
         var device = Assert.Single(store.Current.Devices.Values);
-        Assert.Equal(BuiltInParts.Generic2Pin, DeviceParts.MainId(device));
-        Assert.Equal(0, device.DynamicPinCount);
+        Assert.Null(DeviceParts.MainId(device)); // ADR 0023 §3: no stand-in part, a black box of its own
+        Assert.Equal(FunctionTypes.BlackBox, Assert.Single(device.Functions.Values).Type);
+        Assert.Equal(2, device.Functions.Values.Single().Points.Count);
         Assert.Equal("P", Assert.Single(device.HarnessConnectors.Values).PortId);
     }
 
@@ -227,8 +215,8 @@ public sealed class NewDeviceViewModelTests
         dialog.CreateCommand.Execute(null);
 
         var device = Assert.Single(store.Current.Devices.Values);
-        Assert.Equal(BuiltInParts.GenericDevice, DeviceParts.MainId(device));
-        Assert.Equal(6, device.DynamicPinCount);
+        Assert.Null(DeviceParts.MainId(device));
+        Assert.Equal(6, Assert.Single(device.Functions.Values).Points.Count);
     }
 
     [Theory]

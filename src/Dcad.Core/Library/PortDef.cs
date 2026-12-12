@@ -15,12 +15,6 @@ public sealed record PortDef
 
     public ValueList<PinDef> Pins { get; init; } = [];
 
-    /// <summary>
-    /// Dynamic ports have no declared pins; a device chooses the count and pins are named <c>1..N</c>
-    /// (splices, ground points, inline connectors).
-    /// </summary>
-    public bool IsDynamic { get; init; }
-
     /// <summary>Harness-side housings that mate with this port.</summary>
     public ValueList<PartId> MatingPartIds { get; init; } = [];
 }

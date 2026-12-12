@@ -24,7 +24,7 @@ public sealed class NetBuilderTests
         const int LampA = 2;
         const int LampB = 3;
         var doc = Empty()
-            .Run(new AddDevice(NewDevice(Splice, "SP1", BuiltInParts.Splice, 2)))
+            .Run(new AddDevice(NewSplice(Splice, "SP1", 2)))
             .Run(new AddDevice(NewDevice(LampA, "E1", TestParts.Lamp.Id)))
             .Run(new AddDevice(NewDevice(LampB, "E2", TestParts.Lamp.Id)))
             .Run(new AddWire(NewWire(1, "1", Pin(LampA, "X1", "1"), Pin(Splice, "P", "1"))))
@@ -46,7 +46,7 @@ public sealed class NetBuilderTests
         const int LampA = 2;
         const int LampB = 3;
         var doc = Empty()
-            .Run(new AddDevice(NewDevice(Splice, "SP1", BuiltInParts.Splice, 3)))
+            .Run(new AddDevice(NewSplice(Splice, "SP1", 3)))
             .Run(new AddDevice(NewDevice(LampA, "E1", TestParts.Lamp.Id)))
             .Run(new AddDevice(NewDevice(LampB, "E2", TestParts.Lamp.Id)))
             .Run(new AddWire(NewWire(1, "1", Pin(LampA, "X1", "1"), Pin(Splice, "P", "1"))))
@@ -64,7 +64,7 @@ public sealed class NetBuilderTests
         const int LampA = 2;
         const int LampB = 3;
         var doc = Empty()
-            .Run(new AddDevice(NewDevice(Inline, "X1", BuiltInParts.InlineConnector, 1)))
+            .Run(new AddDevice(ConnectionDevices.Inline(D(Inline), "X1", 1)))
             .Run(new AddDevice(NewDevice(LampA, "E1", TestParts.Lamp.Id)))
             .Run(new AddDevice(NewDevice(LampB, "E2", TestParts.Lamp.Id)))
             .Run(new AddWire(NewWire(1, "1", Pin(LampA, "X1", "1"), Pin(Inline, "M", "1"))))
@@ -100,7 +100,7 @@ public sealed class NetBuilderTests
         const int LampA = 2;
         const int LampB = 3;
         var doc = Empty()
-            .Run(new AddDevice(NewDevice(Splice, "SP1", BuiltInParts.Splice, 2)))
+            .Run(new AddDevice(NewSplice(Splice, "SP1", 2)))
             .Run(new AddDevice(NewDevice(LampA, "E1", TestParts.Lamp.Id)))
             .Run(new AddDevice(NewDevice(LampB, "E2", TestParts.Lamp.Id)))
             .Run(new AddWire(NewWire(1, "1", Pin(LampA, "X1", "1"), Pin(Splice, "P", "1")) with { SignalName = "HEADLAMP" }))
@@ -118,7 +118,7 @@ public sealed class NetBuilderTests
         const int Ground = 1;
         const int LampA = 2;
         var doc = Empty()
-            .Run(new AddDevice(NewDevice(Ground, "GP1", BuiltInParts.GroundPoint, 1)))
+            .Run(new AddDevice(NewGround(Ground, "GP1", 1)))
             .Run(new AddDevice(NewDevice(LampA, "E1", TestParts.Lamp.Id)))
             .Run(new AddWire(NewWire(1, "1", Pin(LampA, "X1", "2"), Pin(Ground, "P", "1"))));
 
@@ -261,7 +261,7 @@ public sealed class NetBuilderTests
     {
         const int Splice = 1;
         var doc = WithOptions("AWD")
-            .Run(new AddDevice(NewDevice(Splice, "SP1", BuiltInParts.Splice, 2) with { VariantExpr = "AWD" }))
+            .Run(new AddDevice(NewSplice(Splice, "SP1", 2) with { VariantExpr = "AWD" }))
             .Run(new AddDevice(NewDevice(2, "E1", TestParts.Lamp.Id)))
             .Run(new AddDevice(NewDevice(3, "E2", TestParts.Lamp.Id)))
             .Run(new AddWire(NewWire(1, "1", Pin(2, "X1", "1"), Pin(Splice, "P", "1"))))

@@ -7,10 +7,9 @@ using Dcad.Core.Library;
 namespace Dcad.Core.Model;
 
 /// <summary>
-/// ADR 0023 §4: which pins a device has, what each one is and how they are linked inside it. Today they come from the main
-/// part (and <see cref="Device.DynamicPinCount"/>); a device with no part has the pins of its functions
-/// (<see cref="DeviceParts.TryBody"/>). Read a
-/// device's pins only here - <see cref="PartPins"/> is for a part on its own (a library preview, the part editor).
+/// ADR 0023 §4: which pins a device has, what each one is and how they are linked inside it - those of its main part, or,
+/// for a device with no part, those of its functions (<see cref="DeviceParts.TryBody"/>). Read a device's pins only here -
+/// <see cref="PartPins"/> is for a part on its own (a library preview, the part editor).
 /// </summary>
 public static class DevicePins
 {
@@ -18,19 +17,19 @@ public static class DevicePins
     public static IReadOnlyList<LocalPinRef> Of(ProjectDocument document, IPartCatalog catalog, Device device) =>
         DeviceParts.TryBody(document, catalog, device, out var part) ? Of(device, part) : [];
 
-    /// <summary>The pins of <paramref name="device"/> when its main part, <paramref name="part"/>, is already at hand.</summary>
+    /// <summary>The pins of <paramref name="device"/> when its body (<see cref="DeviceParts.TryBody"/>), <paramref name="part"/>, is already at hand.</summary>
     public static IReadOnlyList<LocalPinRef> Of(Device device, Part part)
     {
         ArgumentNullException.ThrowIfNull(device);
-        return [.. PartPins.Enumerate(part, device.DynamicPinCount)];
+        return [.. PartPins.Enumerate(part)];
     }
 
-    /// <summary>True when the device's pins may have changed between two snapshots (another part, another pin count).</summary>
+    /// <summary>True when the device's pins may have changed between two snapshots (another part, other functions).</summary>
     public static bool MayDiffer(Device before, Device after)
     {
         ArgumentNullException.ThrowIfNull(before);
         ArgumentNullException.ThrowIfNull(after);
-        return !DeviceParts.SameParts(before, after) || before.DynamicPinCount != after.DynamicPinCount;
+        return !DeviceParts.SameParts(before, after) || (after.Parts.Count == 0 && !before.Functions.Equals(after.Functions));
     }
 
     public static bool Has(ProjectDocument document, IPartCatalog catalog, Device device, LocalPinRef pin) =>
@@ -39,12 +38,12 @@ public static class DevicePins
     public static bool Has(Device device, Part part, LocalPinRef pin)
     {
         ArgumentNullException.ThrowIfNull(device);
-        return PartPins.Contains(part, pin, device.DynamicPinCount);
+        return PartPins.Contains(part, pin);
     }
 
     /// <summary>
-    /// The links inside the device (ADR 0023 §4, §8): the links its part's blocks give through their points (a coil's A1-A2,
-    /// a contact's 11-14), the part's own bridges, and those of its dynamic pins (a splice shorts them all).
+    /// The links inside the device (ADR 0023 §4, §8): the links its blocks give through their points (a coil's A1-A2, a
+    /// contact's 11-14, every connection of a ground point shorted) and the part's own bridges.
     /// </summary>
     public static IEnumerable<InternalLink> Links(ProjectDocument document, IPartCatalog catalog, Device device) =>
         DeviceParts.TryBody(document, catalog, device, out var part) ? Links(document, catalog, device, part) : [];
@@ -53,9 +52,10 @@ public static class DevicePins
     public static IEnumerable<InternalLink> Links(ProjectDocument document, IPartCatalog catalog, Device device, Part part)
     {
         ArgumentNullException.ThrowIfNull(device);
+        ArgumentNullException.ThrowIfNull(part);
         var blocks = PartFunctions.Links(PartFunctions.Of(document, catalog, part), PartFunctions.BlockLookup(document, catalog));
         // A part written before its blocks gave the links may still list them: each link once.
-        return blocks.Concat(PartPins.EffectiveInternalLinks(part, device.DynamicPinCount)).DistinctBy(Key);
+        return blocks.Concat(part.InternalLinks).DistinctBy(Key);
     }
 
     private static (string, string, InternalLinkKind) Key(InternalLink link)

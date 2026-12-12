@@ -589,7 +589,7 @@ public sealed class SheetEditorViewModelTests
         s.Editor.PointerDown(onWire);
 
         var document = s.Store.Current;
-        var splice = Assert.Single(document.Devices.Values, d => DeviceParts.MainId(d) == Dcad.Core.Library.BuiltInParts.Splice);
+        var splice = Assert.Single(document.Devices.Values, d => ConnectionDevices.Is(d, Dcad.Core.Library.FunctionTypes.Splice));
         Assert.Equal("SP1", splice.Tag);
         Assert.Equal(2, document.Wires.Count);
         Assert.Contains(document.Wires.Values, w => w.A == original.A && w.B == new PinRef(splice.Id, "P", "1") && w.Number == original.Number);
@@ -822,8 +822,8 @@ public sealed class SheetEditorViewModelTests
         s.Editor.AnswerSecondWire("S");
 
         var document = s.Store.Current;
-        var splice = Assert.Single(document.Devices.Values, d => DeviceParts.MainId(d) == Dcad.Core.Library.BuiltInParts.Splice);
-        Assert.Equal(3, splice.DynamicPinCount);
+        var splice = Assert.Single(document.Devices.Values, d => ConnectionDevices.Is(d, Dcad.Core.Library.FunctionTypes.Splice));
+        Assert.Equal(3, splice.Functions["1"].Points.Count);
         Assert.Equal(3, document.Wires.Count);
         Assert.Single(document.Wires.Values, w => w.A == pin || w.B == pin);
         Assert.Contains(document.Wires.Values, w => w.A == new PinRef(splice.Id, "P", "3") && w.B == new PinRef(s.Lamp2, "X1", "2"));

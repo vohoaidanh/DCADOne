@@ -170,28 +170,15 @@ public sealed class DataRulesTests
     }
 
     [Fact]
-    public void Data006_APinShownByTwoSymbols_IsReported_AndDistinctPinsAreNot()
+    public void Data006_APinShownByTwoBoxes_IsReported_AndOneBoxIsNot()
     {
         var twice = Drawn(TestParts.Ecu,
-            new SymbolInstance { Id = Sym(1), DeviceId = D(1), PinSubset = [new("X1", "1"), new("X1", "2")] },
-            new SymbolInstance { Id = Sym(2), DeviceId = D(1), PinSubset = [new("X1", "2")] });
-        var apart = Drawn(TestParts.Ecu,
-            new SymbolInstance { Id = Sym(1), DeviceId = D(1), PinSubset = [new("X1", "1")] },
-            new SymbolInstance { Id = Sym(2), DeviceId = D(1), PinSubset = [new("X1", "2")] });
-
-        var issue = Assert.Single(Check(twice, "DATA006"));
-        Assert.Contains("K1 · X1:2", issue.Message, StringComparison.Ordinal);
-        Assert.Empty(Check(apart, "DATA006"));
-    }
-
-    [Fact]
-    public void Data006_AShowAllSymbolAndASubsetOfTheSamePin_AreReported()
-    {
-        var doc = Drawn(TestParts.Ecu,
             new SymbolInstance { Id = Sym(1), DeviceId = D(1) },
-            new SymbolInstance { Id = Sym(2), DeviceId = D(1), PinSubset = [new("X1", "1")] });
+            new SymbolInstance { Id = Sym(2), DeviceId = D(1) });
+        var once = Drawn(TestParts.Ecu, new SymbolInstance { Id = Sym(1), DeviceId = D(1) });
 
-        Assert.Single(Check(doc, "DATA006"));
+        Assert.Contains(Check(twice, "DATA006"), i => i.Message.Contains("K1 · X1:2", StringComparison.Ordinal));
+        Assert.Empty(Check(once, "DATA006"));
     }
 
     [Fact]

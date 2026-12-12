@@ -54,12 +54,6 @@
             "type": "string",
             "description": "ADR 0023 §3: the id of the device function drawn; absent = the generated box."
           },
-          "pins": {
-            "type": "array",
-            "items": {
-              "$ref": "common.schema.json#/definitions/localPin"
-            }
-          },
           "position": {
             "$ref": "common.schema.json#/definitions/point"
           },

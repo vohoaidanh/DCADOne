@@ -251,7 +251,6 @@ are defined in [shell.md](../shell/shell.md#shared-ribbon-tabs-and-groups-all-wo
 | SR-SYM-03 | Arrange | Align | Căn chỉnh | `AL` | small | U3.5 | As Home ▸ Align. | SE-13 |
 | SR-SYM-04 | Arrange | Lock position | Khoá vị trí |  | toggle | U3.5 | Locked items move only when unlocked. | SE-16 |
 | SR-SYM-05 | Symbol | Variant `coil ▾` | Biến thể |  | combo | U3.2 | SetSymbolVariant: coil / contact NO / NC / changeover. | SY-22 |
-| SR-SYM-06 | Symbol | Pins shown… | Chân hiển thị… |  | small | U2.5 | CR-28: a list of the pins of the device with check boxes, their wires and the pages that draw them already - tick the pins this symbol draws (a device in pieces draws the others on other pages). SetSymbolPins, one undo step. |  |
 | SR-SYM-07 | Symbol | Reset texts | Đặt lại chữ |  | small | U3.2 | Tag / description back to their default anchors. | SY-12 |
 | SR-SYM-08 | Device | Device properties | Thuộc tính thiết bị |  | large | U2.5 | As Devices ▸ Device properties. |  |
 | SR-SYM-09 | Device | Show all locations | Mọi vị trí |  | small | U3.8 | As Devices ▸ Show all locations. | XR-07 |
@@ -460,7 +459,7 @@ item are the same command; an entry appears in the step of its command.
 | ID | Target (en · vi) | Step | Entries in order |
 |---|---|---|---|
 | SC-CTX-01 | Empty canvas · Vùng trống | U2.5 | Repeat <last command> · Paste (SR-HOME-01) · Place device (SR-INS-01) · New device (SR-INS-02) · Text (SR-INS-10) · Fit page (SR-VIEW-01) · Page properties (SR-PAGE-08) |
-| SC-CTX-02 | Symbol · Ký hiệu | U2.5 | Move (SR-HOME-09) · Rotate (SR-HOME-10) · Mirror (SR-HOME-11) · Variant (SR-SYM-05) · Pins shown… (SR-SYM-06) · Reset texts (SR-SYM-07) · Lock position (SR-SYM-04) · Show all locations (SR-DEV-05) · Go to related (SR-DEV-07) · Show in Design tab (SR-DEV-06) · Copy (SR-HOME-03) · Device properties (SR-DEV-01) · Delete symbol (Del) · Delete device (Shift+Del) |
+| SC-CTX-02 | Symbol · Ký hiệu | U2.5 | Move (SR-HOME-09) · Rotate (SR-HOME-10) · Mirror (SR-HOME-11) · Variant (SR-SYM-05) · Reset texts (SR-SYM-07) · Lock position (SR-SYM-04) · Show all locations (SR-DEV-05) · Go to related (SR-DEV-07) · Show in Design tab (SR-DEV-06) · Copy (SR-HOME-03) · Device properties (SR-DEV-01) · Delete symbol (Del) · Delete device (Shift+Del) |
 | SC-CTX-03 | Wire · Dây | U2.5 | Highlight net (SR-WIRE-10) · Insert splice (SR-WT-07) · Reset routing (SR-WIRE-07) · Signal name (SR-WIRE-11) · Twisted pair (SR-WIRE-14) · Go to other end (SR-WT-09) · Apply to net (SR-WIRE-13) · Match properties (SR-HOME-15) · Wire properties… (DL-03) · Delete wire (Del) |
 | SC-CTX-04 | Wire segment · Đoạn dây | U3.4 | Edit segment (SR-WIRE-08) · Add bend (SR-WIRE-09) · Remove bend · Reset routing (SR-WIRE-07) |
 | SC-CTX-05 | Off-sheet end · Đầu sang trang | U3.8 | Go to other end (SR-WT-09) · Change target pin… · Delete |

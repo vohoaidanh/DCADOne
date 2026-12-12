@@ -209,22 +209,6 @@ internal sealed class ModuleType : IPartStart
     }
 }
 
-/// <summary>A splice or a ground point: one dynamic port whose pins are one node, as the built-in ones.</summary>
-internal sealed class NodeType(string id, string label, ProductGroupId category, PortKind kind) : IPartStart
-{
-    public string Id => id;
-
-    public string Label => label;
-
-    public ProductGroupId? Category => category;
-
-    public Part Create(PartStartInput input) => PartTypes.Base(input) with
-    {
-        ConnectionPoints = [new PortDef { Id = "P", Kind = kind, IsDynamic = true }],
-        DynamicLinks = DynamicLinkRule.ShortWithinPort,
-    };
-}
-
 /// <summary>How the connector wizard counts the cells (PE-10).</summary>
 public enum ConnectorOrder
 {

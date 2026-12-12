@@ -143,14 +143,13 @@ never replaced; updates from a library are explicit.
 |---|---|---|---|
 | `Id` | DeviceId | ✓ | |
 | `Tag` | string | ✓ | Unique. Prefix letters per IEC 81346 (A, K, F, S, E, M, B, G, X, W) — recommended, not enforced |
-| `PartId` | PartId | ✓ | Built-in parts for splice/ground/inline exist (`dcad/splice`, …) |
+| `Parts` | list `{PartId, Quantity}` | | Empty for a splice, ground point, inline connector or temporary device (ADR 0023 §3: devices with no part, made of `Functions`) |
 | `Description` | string | | |
 | `Location` | string | | Code from project `Locations`, e.g. `engine_bay`; drives harness rules. Unknown codes → DRC `DATA004` |
 | `ParentId` | DeviceId? | | E.g. relay inside a fuse box |
 | `VariantExpr` | string? | | Empty = all configurations |
 | `PinNotes` | map PinKey→string | | |
 | `HarnessConnectors` | list HarnessConnector | | Auto-created from `MatingPartIds` |
-| `DynamicPinCount` | int? | | Only for built-in splice / ground / inline parts |
 | `IoAssignments` | list IoAssignment | | ECU/controller only (§9.2) |
 | `Ext` | map string→JSON | | Plugin extension data (ADR 0013); same field exists on every entity below |
 
@@ -198,7 +197,8 @@ never replaced; updates from a library are explicit.
 | `Texts`, `Graphics` | list | Free annotation (not electrical) |
 
 ### SymbolInstance
-`{Id, DeviceId, SymbolId? (null = auto), PinSubset? (list LocalPinRef), Position, Rotation (0/90/180/270), Mirrored}`
+`{Id, DeviceId, Function? (the device function it draws; null = the device's generated box), Symbol?, Position, Rotation (0/90/180/270), Mirrored}`
+(ADR 0023 §3: a symbol shows the pins of the function it draws; there is no pin subset.)
 
 ### WireGraphic
 `{Id, WireId, StartAnchor, EndAnchor, Routing (Auto | Manual), Vertices (list Point), Ext}` where an anchor is either
@@ -255,14 +255,17 @@ The complete, tested list of codes lives in `src/Dcad.Core/Validation/DocumentVa
 **Not invariants (DRC warnings instead):** unconnected pins, two wires on one pin, missing housing,
 wire not in any harness, CSA vs fuse rating, terminal/seal compatibility.
 
-## 6. Built-in parts (shipped in the base library)
+## 6. Connection devices (no built-in parts)
 
-| PartId | Purpose |
+ADR 0023 §3 (P6 c2): there are no built-in parts. These are devices with no part, made of built-in function blocks
+(`Core.Model.ConnectionDevices` makes them):
+
+| Device | Functions |
 |---|---|
-| `dcad/splice` | N dynamic pins, all `Short` linked |
-| `dcad/ground-point` | Body ground (eyelet), 1 port `P`, dynamic pins all shorted |
-| `dcad/inline-connector` | Ports `M` and `F` with N dynamic pins; `M.i`↔`F.i` `Short` |
-| `dcad/generic-2pin`, `dcad/generic-device` | Quick placeholders ("temporary parts") |
+| Splice | `dcad/splice`, one per place drawn; points `1..n` on `P.k`; all of the device is one node |
+| Ground point | `dcad/ground-point`, one per place drawn (usually one point each); all of the device is one node |
+| Inline connector | `dcad/inline-connector`, one per mated cavity: point `1` on `M.n`, point `2` on `F.n`, linked `Short` |
+| Temporary device | one `dcad/black-box` function `box` with points `1..n` on `P.n` |
 
 ## 7. Project-level collections
 

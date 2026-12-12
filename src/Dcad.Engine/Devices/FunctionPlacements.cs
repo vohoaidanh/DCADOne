@@ -107,7 +107,7 @@ public static class FunctionPlacements
         var result = new Dictionary<DeviceId, IReadOnlyList<FunctionPlacement>>();
         foreach (var device in document.Devices.Values)
         {
-            if (!DeviceParts.TryMain(document, catalog, device, out var part))
+            if (!DeviceParts.TryBody(document, catalog, device, out var part))
             {
                 continue;
             }
@@ -168,7 +168,7 @@ public static class FunctionPlacements
                 Kind = KindOf(pins, links),
                 Pins = ValueList.From(pins),
                 Placements = ValueList.From(placed
-                    .Where(p => drawing is not null && p.Instance.Function == map.Id)
+                    .Where(p => p.Instance.Function == map.Id)
                     .Select(p => new FunctionLocation(p.Instance.Id, p.Sheet, p.Zone))),
             });
         }

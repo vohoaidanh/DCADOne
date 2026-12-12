@@ -55,7 +55,6 @@
   <data name="SnapGrid" xml:space="preserve"><value>grid</value></data>
   <data name="ContextFit" xml:space="preserve"><value>Fit content</value></data>
   <data name="ContextMove" xml:space="preserve"><value>Move</value></data>
-  <data name="ContextPinsShown" xml:space="preserve"><value>Pins shown</value></data>
   <data name="PlacedDeviceGone" xml:space="preserve"><value>{0} no longer exists.</value></data>
   <data name="PlacementDragFailed" xml:space="preserve"><value>The drag could not start: {0}</value></data>
   <data name="DroppedItemUnknown" xml:space="preserve"><value>What was dropped is not in this project or its library.</value></data>
@@ -205,15 +204,6 @@
   <data name="HintWireRouting" xml:space="preserve"><value>Auto: the route follows the symbols when they move. Manual: the bends you drew stay; choose Auto to route it again.</value></data>
   <data name="HintDeviceLocation" xml:space="preserve"><value>Where the device is mounted on the vehicle (Devices > Locations).</value></data>
   <data name="HintDeviceParent" xml:space="preserve"><value>The device this one sits in: a relay in a fuse box, a module in an ECU housing.</value></data>
-  <data name="PinsShownTitle" xml:space="preserve"><value>Pins shown - {0}</value></data>
-  <data name="PinsShownAbout" xml:space="preserve"><value>Which pins of the device this symbol draws. A device drawn in pieces shows some pins here and the others on other pages (an ECU: its supply on one page, its outputs on another).</value></data>
-  <data name="PinsShownAll" xml:space="preserve"><value>All</value></data>
-  <data name="PinsShownWired" xml:space="preserve"><value>With wires</value></data>
-  <data name="PinsShownNotElsewhere" xml:space="preserve"><value>Not drawn elsewhere</value></data>
-  <data name="PinsShownClear" xml:space="preserve"><value>None</value></data>
-  <data name="PinsShownColumnName" xml:space="preserve"><value>Name</value></data>
-  <data name="PinsShownColumnElsewhere" xml:space="preserve"><value>Also on page</value></data>
-  <data name="PinsShownNone" xml:space="preserve"><value>Choose at least one pin.</value></data>
   <data name="DevicesFilterHint" xml:space="preserve"><value>Filter: tag, description, part…</value></data>
   <data name="DevicesGroupBy" xml:space="preserve"><value>Group by</value></data>
   <data name="DevicesSignals" xml:space="preserve"><value>Signals</value></data>

@@ -43,6 +43,6 @@ public sealed class PartItem(Part part, ProjectDocument document, IPartCatalog c
         var roles = SymbolResolver.Roles(document, catalog, part);
         return roles.Count > 0
             ? SymbolResolver.Find(document, catalog, part, roles[0])
-            : new DefaultSymbolGenerator().Generate(part, [.. PartPins.Enumerate(part, 0)]);
+            : new DefaultSymbolGenerator().Generate(part, [.. PartPins.Enumerate(part)]);
     }
 }

@@ -149,7 +149,6 @@ internal sealed class RandomDocuments(int seed)
         VariantExpr = Maybe(Text),
         PinNotes = ValueDictionary.Create(Many(2, () => new KeyValuePair<LocalPinRef, string>(Local(), Text())).DistinctBy(p => p.Key)),
         HarnessConnectors = ValueDictionary.FromValues(Many(2, Connector).DistinctBy(c => c.PortId), c => c.PortId),
-        DynamicPinCount = _r.Next(0, 3),
         IoAssignments = ValueDictionary.FromValues(Many(2, Io).DistinctBy(a => a.Pin), a => a.Pin),
         Ext = Ext(),
     };
@@ -238,7 +237,6 @@ internal sealed class RandomDocuments(int seed)
             Id = new SymbolInstanceId(Id()),
             DeviceId = new DeviceId(Id()),
             Function = Maybe(Key),
-            PinSubset = List(2, Local),
             Position = Point(),
             Rotation = Pick<Rotation>(),
             Mirrored = Bool(),
@@ -393,11 +391,9 @@ internal sealed class RandomDocuments(int seed)
                     }
                     : null,
             }),
-            IsDynamic = Bool(),
             MatingPartIds = List(2, PartRef),
         }),
         InternalLinks = List(2, () => new InternalLink(Local(), Local(), Pick<InternalLinkKind>())),
-        DynamicLinks = Pick<DynamicLinkRule>(),
         Functions = List(2, () => new PartFunction
         {
             Id = Key(),

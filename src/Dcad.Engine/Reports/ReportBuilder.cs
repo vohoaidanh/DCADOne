@@ -41,10 +41,6 @@ public static class ReportBuilder
         new("value", ReportValueKind.Text), new("tags", ReportValueKind.Text),
     ];
 
-    /// <summary>Built-in parts with nothing to buy: a splice, a body ground point, the inline connector placeholder.</summary>
-    public static bool IsLeftOutOfBom(PartId part) =>
-        part == BuiltInParts.Splice || part == BuiltInParts.GroundPoint || part == BuiltInParts.InlineConnector;
-
     /// <summary>The report <paramref name="id"/> (<see cref="ReportIds"/>); null for an id dcad does not build.</summary>
     public static ReportTable? Build(string id, ProjectDocument document, IPartCatalog catalog) => id switch
     {
@@ -199,7 +195,7 @@ public static class ReportBuilder
         ArgumentNullException.ThrowIfNull(catalog);
         var parts = new Parts(document, catalog);
         var groups = document.Devices.Values
-            .Where(d => DeviceParts.MainId(d) is { } id && !IsLeftOutOfBom(id))
+            .Where(d => DeviceParts.MainId(d) is not null)
             .GroupBy(d => DeviceParts.MainId(d)!.Value)
             .Select(g => (Id: g.Key, Part: parts.Of(g.Key), Tags: g.Select(d => d.Tag).Order(NaturalOrder.Instance).ToList()))
             .Select(g => (g.Id, g.Part, g.Tags, Category: g.Part?.Group.Value ?? string.Empty, Maker: Parts.MakerOf(g.Part), Mpn: g.Part?.Mpn ?? g.Id.Value))
@@ -284,8 +280,7 @@ public static class ReportBuilder
             return read.Length > 0 ? read : PartTemplates.DisplayValue(part, document.Settings);
         }
 
-        // SF-07: a template, a part derived from one, a symbol's plain part, or a built-in generic placeholder.
-        private static bool IsStandIn(Part part) =>
-            PartTemplates.IsGeneric(part) || part.Id == BuiltInParts.Generic2Pin || part.Id == BuiltInParts.GenericDevice;
+        // SF-07: a template, a part derived from one or a symbol's plain part.
+        private static bool IsStandIn(Part part) => PartTemplates.IsGeneric(part);
     }
 }

@@ -152,7 +152,7 @@ internal sealed partial class SchematicPropertyBuilder
             return [];
         }
 
-        var temporary = DeviceParts.Uses(device, BuiltInParts.Generic2Pin) || DeviceParts.Uses(device, BuiltInParts.GenericDevice);
+        var temporary = DeviceParts.MainId(device) is null;
         return [new PropertyAction(temporary ? SchematicStrings.DeviceAssignCommercialPart : SchematicStrings.DeviceChangePart, "CHANGEPART")];
     }
 
@@ -171,7 +171,7 @@ internal sealed partial class SchematicPropertyBuilder
     {
         var (was, now) = (SymbolIn(before, id), SymbolIn(after, id));
         return was is not null && now is not null
-            && (was.Function != now.Function || !was.PinSubset.Equals(now.PinSubset)
+            && (was.Function != now.Function
                 || SymbolLock.IsLocked(was) != SymbolLock.IsLocked(now)); // DP-G3: Lock / Unlock makes the place fields read only or not
     }
 
@@ -308,7 +308,7 @@ internal sealed partial class SchematicPropertyBuilder
     }
 
     private bool IsSplice(ProjectDocument document, Device device) =>
-        DeviceParts.TryMain(document, _store.Context.Parts, device, out var part) && part.Group == ProductGroupId.Splice;
+        DeviceParts.TryBody(document, _store.Context.Parts, device, out var part) && part.Group == ProductGroupId.Splice;
 
     private static string PinText(ProjectDocument document, PinRef pin) =>
         document.Devices.TryGetValue(pin.Device, out var device) ? $"{device.Tag}.{pin.Port}.{pin.Pin}" : $"?.{pin.Port}.{pin.Pin}";

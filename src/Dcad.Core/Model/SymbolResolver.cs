@@ -92,28 +92,29 @@ public static class SymbolResolver
     internal static SymbolDef? ForInstance(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance instance, Func<Part, string, SymbolDef?> findRole)
     {
         ArgumentNullException.ThrowIfNull(instance);
-        return instance.Function is { } function ? findRole(part, function) : Ground(document, catalog, part, instance);
+        if (instance.Function is not { } function)
+        {
+            return null;
+        }
+
+        return PartFunctions.Find(document, catalog, part, function) is { Symbol: null } own && own.Type == FunctionTypes.GroundPoint
+            ? Ground(document, catalog, part, own, instance)
+            : findRole(part, function);
     }
 
     /// <summary>
-    /// DP-12: a generated symbol of a ground point that shows one pin is drawn with the library symbol of its ground
-    /// style; null (the generator) when it shows several pins or the library symbol is missing.
+    /// DP-12: a connection of a ground point with one point is drawn with the library symbol of its ground style; null (the
+    /// generator) when it has several points or the library symbol is missing.
     /// </summary>
-    private static SymbolDef? Ground(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance instance)
+    private static SymbolDef? Ground(ProjectDocument document, IPartCatalog catalog, Part part, PartFunction function, SymbolInstance instance)
     {
-        if (part.Group != ProductGroupId.GroundPoint || !document.Devices.TryGetValue(instance.DeviceId, out var device))
-        {
-            return null;
-        }
-
-        IReadOnlyList<LocalPinRef> pins = instance.PinSubset.Count > 0 ? instance.PinSubset : DevicePins.Of(device, part).ToList();
         var id = GroundStyle.SymbolOf(GroundStyle.Of(document, instance));
-        if (pins.Count != 1 || !TryResolveLibrary(document, catalog, id, out var symbol) || symbol.Pins.Count != 1)
+        if (function.Points.Count != 1 || !TryResolveLibrary(document, catalog, id, out var symbol) || symbol.Pins.Count != 1)
         {
             return null;
         }
 
-        var map = new PartFunction { Id = string.Empty, Type = FunctionTypes.ForSymbol(symbol), Symbol = id, Points = ValueDictionary<string, LocalPinRef>.Empty.SetItem(symbol.Pins[0].Id, pins[0]) };
+        var map = function with { Symbol = id, Points = ValueDictionary<string, LocalPinRef>.Empty.SetItem(symbol.Pins[0].Id, function.Points.Values.Single()) };
         return Apply(symbol, map, part);
     }
 
@@ -128,27 +129,27 @@ public static class SymbolResolver
     }
 
     /// <summary>
-    /// The roles of <paramref name="device"/> some placed symbol draws (MD-01: a piece is placed when it is drawn).
-    /// The one definition of "placed" that joining and the device pieces share.
+    /// The roles of <paramref name="device"/> some placed symbol draws, by a symbol or by the generator (MD-01: a piece is
+    /// placed when it is drawn). The one definition of "placed" that joining and the device pieces share.
     /// </summary>
     public static IReadOnlySet<string> PlacedRoles(ProjectDocument document, IPartCatalog catalog, DeviceId device)
     {
         ArgumentNullException.ThrowIfNull(document);
-        if (!document.Devices.TryGetValue(device, out var owner) || !DeviceParts.TryMain(document, catalog, owner, out var part))
+        if (!document.Devices.TryGetValue(device, out var owner) || !DeviceParts.TryBody(document, catalog, owner, out var part))
         {
             return new HashSet<string>(StringComparer.Ordinal);
         }
 
         return document.Sheets.Values.SelectMany(s => s.Symbols.Values)
             .Where(s => s.DeviceId == device)
-            .Select(s => DrawnRole(document, catalog, part, s))
+            .Select(s => s.Function is { } role && PartFunctions.Find(document, catalog, part, role) is not null ? role : null)
             .OfType<string>()
             .ToHashSet(StringComparer.Ordinal);
     }
 
     /// <summary>
-    /// The pins a placed symbol shows, in drawing order: a resolved role's pins (within the pin subset when it has one),
-    /// else the pin subset, else every pin of the part.
+    /// The pins a placed symbol shows, in drawing order: a resolved function's pins, else the points of the function it draws
+    /// (a connection of a ground point drawn by the generator), else every pin of the part.
     /// </summary>
     public static IReadOnlyList<LocalPinRef> ShownPins(ProjectDocument document, IPartCatalog catalog, Part part, Device device, SymbolInstance instance) =>
         ShownPins(ForInstance(document, catalog, part, instance), part, device, instance);
@@ -161,11 +162,13 @@ public static class SymbolResolver
         ArgumentNullException.ThrowIfNull(instance);
         if (drawing is not null)
         {
-            var pins = drawing.PinAnchors.Select(a => a.Pin).Distinct();
-            return (instance.PinSubset.Count > 0 ? pins.Where(instance.PinSubset.Contains) : pins).ToList();
+            return drawing.PinAnchors.Select(a => a.Pin).Distinct().ToList();
         }
 
-        return instance.PinSubset.Count > 0 ? instance.PinSubset : DevicePins.Of(device, part).ToList();
+        // ADR 0023 §3: the device holds its functions with their pins - the function the generator draws shows its own.
+        return instance.Function is { } id && device.Functions.TryGetValue(id, out var function)
+            ? [.. function.Points.OrderBy(p => p.Key, PartFunctions.DynamicOrder.Instance).Select(p => p.Value)]
+            : DevicePins.Of(device, part).ToList();
     }
 
     /// <summary>
@@ -199,8 +202,7 @@ public static class SymbolResolver
             PinAnchors = ValueList.From(anchors),
             Anchors = symbol.Anchors,
 
-            // A symbol's pins are fixed, while a dynamic port has as many pins as each device says.
-            IsPartial = part.ConnectionPoints.Any(p => p.IsDynamic) || PartPins.Enumerate(part, 0).Any(p => !anchors.Exists(a => a.Pin == p)),
+            IsPartial = PartPins.Enumerate(part).Any(p => !anchors.Exists(a => a.Pin == p)),
         };
     }
 }

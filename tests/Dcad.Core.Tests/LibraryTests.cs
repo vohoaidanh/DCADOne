@@ -9,48 +9,12 @@ namespace Dcad.Core.Tests;
 public sealed class LibraryTests
 {
     [Fact]
-    public void DynamicPorts_ExposePinsOneToN()
-    {
-        var splice = BuiltInParts.All.Single(p => p.Id == BuiltInParts.Splice);
-
-        Assert.Equal(["1", "2", "3"], PartPins.Enumerate(splice, 3).Select(p => p.Pin).ToArray());
-        Assert.True(PartPins.Contains(splice, new("P", "3"), 3));
-        Assert.False(PartPins.Contains(splice, new("P", "4"), 3));
-        Assert.False(PartPins.Contains(splice, new("P", "03"), 3));
-        Assert.False(PartPins.Contains(splice, new("P", "x"), 3));
-        Assert.False(PartPins.Contains(splice, new("Q", "1"), 3));
-        Assert.Null(PartPins.FindPinDef(splice, new("P", "1")));
-    }
-
-    [Fact]
-    public void Splice_IsShortedInStar()
-    {
-        var splice = BuiltInParts.All.Single(p => p.Id == BuiltInParts.Splice);
-
-        var links = PartPins.EffectiveInternalLinks(splice, 3).ToList();
-
-        Assert.Equal(2, links.Count);
-        Assert.All(links, l => Assert.Equal(InternalLinkKind.Short, l.Kind));
-        Assert.All(links, l => Assert.Equal("1", l.A.Pin));
-    }
-
-    [Fact]
-    public void InlineConnector_ShortsMaleAndFemaleByIndex()
-    {
-        var inline = BuiltInParts.All.Single(p => p.Id == BuiltInParts.InlineConnector);
-
-        var links = PartPins.EffectiveInternalLinks(inline, 2).ToList();
-
-        Assert.Equal([new InternalLink(new("M", "1"), new("F", "1"), InternalLinkKind.Short), new InternalLink(new("M", "2"), new("F", "2"), InternalLinkKind.Short)], links);
-    }
-
-    [Fact]
     public void DeclaredPins_AndLinks()
     {
-        Assert.Equal(5, PartPins.Enumerate(TestParts.Relay, 0).Count());
-        Assert.True(PartPins.Contains(TestParts.Relay, new("P", "87a"), 0));
+        Assert.Equal(5, PartPins.Enumerate(TestParts.Relay).Count());
+        Assert.True(PartPins.Contains(TestParts.Relay, new("P", "87a")));
         Assert.Equal(PinRole.Ground, PartPins.FindPinDef(TestParts.Lamp, new("X1", "2"))!.Role);
-        Assert.Equal(3, PartPins.EffectiveInternalLinks(TestParts.Relay, 0).Count());
+        Assert.Equal(3, TestParts.Relay.InternalLinks.Count);
         Assert.Equal(["coil", "contact"], TestParts.Relay.Functions.Select(m => m.Id));
     }
 
@@ -58,25 +22,9 @@ public sealed class LibraryTests
     public void PartPins_Fixed_ListsEveryDeclaredPinWithItsDefinition_AndPortCountCountsPorts()
     {
         var ecu = TestParts.Ecu;
-        var splice = BuiltInParts.All.Single(p => p.Id == BuiltInParts.Splice);
-
-        Assert.Equal(PartPins.Enumerate(ecu, 0), PartPins.Fixed(ecu).Select(p => p.Pin));
+        Assert.Equal(PartPins.Enumerate(ecu), PartPins.Fixed(ecu).Select(p => p.Pin));
         Assert.All(PartPins.Fixed(ecu), p => Assert.Same(PartPins.FindPinDef(ecu, p.Pin), p.Definition));
-        Assert.Empty(PartPins.Fixed(splice));
         Assert.Equal(ecu.ConnectionPoints.Count, PartPins.PortCount(ecu));
-    }
-
-    [Fact]
-    public void BuiltInParts_AreCompleteAndValid()
-    {
-        Assert.All(BuiltInParts.All, p =>
-        {
-            var report = PartValidator.Validate(p);
-            Assert.True(report.IsValid, string.Join("; ", report.Errors));
-            Assert.Equal(p.Completeness, report.Completeness);
-        });
-        Assert.True(BuiltInParts.Catalog.TryGetPart(BuiltInParts.Generic2Pin, out var generic));
-        Assert.Equal(Completeness.Partial, generic.Completeness);
     }
 
     [Fact]
@@ -136,7 +84,6 @@ public sealed class LibraryTests
         { "empty category", TestParts.Lamp with { Group = default }, "PART_GROUP_EMPTY" },
         { "duplicate port", TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0], TestParts.Lamp.ConnectionPoints[0]] }, "PART_PORT_DUPLICATE" },
         { "empty port id", TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Id = "" }] }, "PART_PORT_ID_EMPTY" },
-        { "pins on dynamic port", TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { IsDynamic = true }] }, "PART_PIN_ON_DYNAMIC_PORT" },
         { "duplicate pin", TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Pins = [new PinDef { Id = "1" }, new PinDef { Id = "1" }] }] }, "PART_PIN_DUPLICATE" },
         { "empty pin id", TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Pins = [new PinDef { Id = "" }] }] }, "PART_PIN_ID_EMPTY" },
         { "io alt duplicates main", TestParts.Lamp with { ConnectionPoints = [TestParts.Lamp.ConnectionPoints[0] with { Pins = [new PinDef { Id = "1", Io = new IoChannel { Kind = IoKind.DigitalIn, AltKinds = [IoKind.DigitalIn] } }] }] }, "PART_IO_ALT_KIND_DUPLICATE" },

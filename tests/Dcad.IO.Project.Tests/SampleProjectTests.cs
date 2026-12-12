@@ -60,7 +60,6 @@ public sealed class SampleProjectTests
         Assert.Equal(1, lamp.Revision);
         Assert.Contains(PartId.Parse("generic/housing-2way-f"), doc.LocalParts.Keys);
         Assert.Contains(PartId.Parse("generic/flry-b-0.5"), doc.LocalParts.Keys);
-        Assert.DoesNotContain(BuiltInParts.Splice, doc.LocalParts.Keys);
         Assert.Contains("\"sourceLibrary\": \"dcad.test\"", ProjectFormat.Serialize(doc).Text("parts/generic/lamp-h7-12v-55w.json"), StringComparison.Ordinal);
     }
 }

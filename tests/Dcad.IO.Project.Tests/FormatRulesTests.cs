@@ -82,7 +82,7 @@ public sealed class FormatRulesTests
         var doc = Files.Minimal();
         foreach (var (n, tag) in new[] { (1, "K10"), (2, "A1"), (3, "K2") })
         {
-            var device = new Device { Id = new DeviceId(Guid.Parse($"00000000-0000-7000-8000-00000000000{n}")), Tag = tag, Parts = DeviceParts.Only(BuiltInParts.Splice) };
+            var device = ConnectionDevices.New(new DeviceId(Guid.Parse($"00000000-0000-7000-8000-00000000000{n}")), tag, FunctionTypes.Splice, 2);
             doc = new AddDevice(device).Apply(doc, CommandContext.Default).Document!;
         }
 

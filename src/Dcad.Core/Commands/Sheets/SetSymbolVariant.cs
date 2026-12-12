@@ -28,7 +28,7 @@ public sealed record SetSymbolVariant(SheetId SheetId, SymbolInstanceId SymbolId
             return CommandErrors.NotFound("Symbol", SymbolId);
         }
 
-        var symbols = sheet.Symbols.Update(SymbolId, s => s.Function == Variant ? s : s with { Function = Variant, PinSubset = ValueList<LocalPinRef>.Empty });
+        var symbols = sheet.Symbols.Update(SymbolId, s => s.Function == Variant ? s : s with { Function = Variant });
         return CommandResult.Success(document with { Sheets = document.Sheets.SetItem(SheetId, sheet with { Symbols = symbols }) });
     }
 }

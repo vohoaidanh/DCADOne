@@ -74,7 +74,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     private Viewport? _pageFit;
     private Viewport? _beforePageFit;
     private (ITool Tool, string Name, bool SingleShot)? _beforeZoomWindow;
-    private (ProjectDocument Document, PartId Part, int DynamicPins, string? Role, SymbolDef? Drawing)? _ghostDrawing;
+    private (ProjectDocument Document, string Key, string? Role, SymbolDef? Drawing)? _ghostDrawing;
     private PlacementRef? _dragged;
     private DeviceId _deviceFromPart;
     private bool _isShown = true;
@@ -214,9 +214,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     {
         var document = _store.Current;
         var parts = _store.Context.Parts;
-        var roles = document.Devices.TryGetValue(deviceId, out var device) && DeviceParts.TryMain(document, parts, device, out var part)
-            ? SymbolResolver.Roles(document, parts, part)
-            : [];
+        var roles = !document.Devices.TryGetValue(deviceId, out var device) ? []
+            : DeviceParts.TryMain(document, parts, device, out var part) ? SymbolResolver.Roles(document, parts, part)
+            : OwnPlaces(device);
         var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Where(s => s.DeviceId == deviceId).Select(s => s.Function).ToHashSet();
         var role = symbolId ?? roles.FirstOrDefault(r => !placed.Contains(r)) ?? (roles.Count > 0 ? roles[0] : null);
         if (symbolId is null && roles.Count > 0 && roles.All(placed.Contains) && device is not null)
@@ -235,31 +235,11 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         ClaimPlacementKeys();
     }
 
-    /// <summary>
-    /// MD-02: puts in hand a generated symbol of <paramref name="deviceId"/> showing only <paramref name="pins"/> (a channel
-    /// piece of an ECU, a connector's pins); one click places it.
-    /// </summary>
-    public void UsePlaceDevicePins(DeviceId deviceId, IReadOnlyList<LocalPinRef> pins)
-    {
-        ArgumentNullException.ThrowIfNull(pins);
-        var document = _store.Current;
-        if (pins.Count == 0 || !document.Devices.TryGetValue(deviceId, out var device)
-            || !DeviceParts.TryMain(document, _store.Context.Parts, device, out var part))
-        {
-            return;
-        }
-
-        var subset = ValueList.From(pins);
-        var drawing = new DefaultSymbolGenerator().Generate(part, subset);
-        var tool = new PlaceSymbolTool(deviceId, SymbolInstanceId.New, null)
-        {
-            Drawing = _ => drawing,
-            Placing = (sheet, symbol) => new PlaceSymbol(sheet, symbol with { PinSubset = subset }),
-        };
-        UseTool(tool, "PLACEDEVICE", singleShot: true);
-        PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => _store.Current.Devices.TryGetValue(deviceId, out var shown) ? shown.Tag : string.Empty, repeats: false);
-        ClaimPlacementKeys();
-    }
+    // ADR 0023 §3: the places of a device with no part (a splice, a temporary box) are its own functions, each drawn by its
+    // block's symbol or the generator - in number order ("1", "2", … "10"). A ground point names none: GroundPlacement
+    // takes its first undrawn place, else adds one.
+    private static IReadOnlyList<string> OwnPlaces(Device device) =>
+        device.Parts.Count > 0 || ConnectionDevices.Is(device, FunctionTypes.GroundPoint) ? [] : [.. device.Functions.Keys.OrderBy(k => int.TryParse(k, CultureInfo.InvariantCulture, out var n) ? n : int.MaxValue).ThenBy(k => k, StringComparer.Ordinal)];
 
     /// <summary>
     /// SY-19, SY-20: each click makes a new device of the part with the next free tag and places it, one undo step per
@@ -277,15 +257,14 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         var roles = SymbolResolver.Roles(document, parts, part);
         string NextTag() => DeviceTagSuggester.Suggest(part, _store.Current.Devices.Values.Select(d => d.Tag));
-        var dynamicPins = PartKinds.HasDynamicPins(part) ? 1 : 0;
         var tool = new PlaceSymbolTool(default, SymbolInstanceId.New, roles.Count > 0 ? roles[0] : null)
         {
             Variants = roles,
-            Drawing = role => DrawingOf(partId, dynamicPins, role),
+            Drawing = role => DrawingOf(partId, role),
             Placing = (sheet, symbol) =>
             {
                 var tag = NextTag();
-                var device = new Device { Id = DeviceId.New(), Tag = tag, Parts = DeviceParts.Only(partId), DynamicPinCount = dynamicPins };
+                var device = new Device { Id = DeviceId.New(), Tag = tag, Parts = DeviceParts.Only(partId) };
                 _deviceFromPart = device.Id;
                 return new Transaction(SchematicStrings.Format(SchematicStrings.UndoPlace, tag), [new AddDevice(device), new PlaceSymbol(sheet, symbol with { DeviceId = device.Id })]);
             },
@@ -298,28 +277,18 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
     /// <summary>
     /// GROUND (SR-INS-07, CR-29): a ground symbol in hand at once, of ground point <paramref name="deviceId"/>. A ground
-    /// point not in the project yet (<paramref name="tag"/>, part <paramref name="partId"/>) is made by the first click,
-    /// in the same undo step - nothing is written when the placing is cancelled. Each further symbol of it gets a pin of
-    /// its own (<see cref="GroundPlacement"/>).
+    /// point not in the project yet (<paramref name="tag"/>) is made by the first click, in the same undo step - nothing is
+    /// written when the placing is cancelled. Each further symbol of it is a place of its own (<see cref="GroundPlacement"/>).
     /// </summary>
-    public void UsePlaceGround(DeviceId deviceId, string tag, PartId partId)
+    public void UsePlaceGround(DeviceId deviceId, string tag)
     {
-        var document = _store.Current;
-        var parts = _store.Context.Parts;
-        if (!PartResolver.TryResolve(document, parts, partId, out var part))
+        var tool = new PlaceSymbolTool(deviceId, SymbolInstanceId.New, null)
         {
-            return;
-        }
-
-        var roles = SymbolResolver.Roles(document, parts, part);
-        var tool = new PlaceSymbolTool(deviceId, SymbolInstanceId.New, roles.Count > 0 ? roles[0] : null)
-        {
-            Variants = roles,
-            Drawing = role => DrawingOf(partId, 1, role),
+            Drawing = _ => GroundDrawing(deviceId, tag),
             Placing = (sheet, symbol) =>
             {
                 _deviceFromPart = deviceId; // DevicePlaced names the ground point
-                return GroundPlacing(sheet, symbol, deviceId, tag, partId);
+                return GroundPlacement.Placing(_store.Current, sheet, symbol, tag);
             },
         };
         UseTool(tool, "PLACEDEVICE", singleShot: !RepeatPlacement, "GROUND");
@@ -327,19 +296,12 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         ClaimPlacementKeys();
     }
 
-    // A ground symbol placed for ground point deviceId: a new one (not in the project yet) is made in the same step.
-    private IDocumentCommand GroundPlacing(SheetId sheet, SymbolInstance symbol, DeviceId deviceId, string tag, PartId partId) =>
-        _store.Current.Devices.ContainsKey(deviceId)
-            ? new PlaceSymbol(sheet, symbol)
-            : new Transaction(SchematicStrings.Format(SchematicStrings.UndoPlace, tag),
-                [new AddDevice(new Device { Id = deviceId, Tag = tag, Parts = DeviceParts.Only(partId), DynamicPinCount = 1 }), new PlaceSymbol(sheet, symbol)]);
-
     /// <summary>
     /// CR-30: the ground symbol just placed (<paramref name="placedId"/>, the last undo step) belongs to another ground
     /// point: its placing is undone and done again, at the same place, for <paramref name="deviceId"/> (made when the
     /// project does not have it), with what placing does after (DP-04 / DP-05). False when it is no longer the last step.
     /// </summary>
-    public bool PlaceGroundAgain(SymbolInstanceId placedId, DeviceId deviceId, string tag, PartId partId)
+    public bool PlaceGroundAgain(SymbolInstanceId placedId, DeviceId deviceId, string tag)
     {
         if (!_store.Current.Sheets.TryGetValue(SheetId, out var sheet) || !sheet.Symbols.TryGetValue(placedId, out var placed) || !_store.Undo())
         {
@@ -352,8 +314,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return false;
         }
 
-        var symbol = placed with { Id = SymbolInstanceId.New(), DeviceId = deviceId, PinSubset = [] };
-        if (!Execute(GroundPlacement.Expand(_store.Current, _store.Context.Parts, GroundPlacing(SheetId, symbol, deviceId, tag, partId))))
+        var symbol = placed with { Id = SymbolInstanceId.New(), DeviceId = deviceId, Function = null };
+        if (!Execute(GroundPlacement.Placing(_store.Current, SheetId, symbol, tag)))
         {
             _store.Redo(); // the first placing stays
             return false;
@@ -564,29 +526,56 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>What the role draws in the document as it is now, kept while nothing changes: the tool asks on every pointer move.</summary>
-    private SymbolDef? DrawingOf(PartId partId, int dynamicPins, string? role)
+    private SymbolDef? DrawingOf(PartId partId, string? role) =>
+        Remembered($"part:{partId}", role, document => PartResolver.TryResolve(document, _store.Context.Parts, partId, out var part)
+            ? Draw(document, part, default, role)
+            : null);
+
+    private SymbolDef? DrawingOf(DeviceId deviceId, string? role) =>
+        Remembered($"device:{deviceId}", role, document => document.Devices.TryGetValue(deviceId, out var device)
+            && DeviceParts.TryBody(document, _store.Context.Parts, device, out var body)
+            ? Draw(document, body, deviceId, role)
+            : null);
+
+    // A ground place in hand: the drawing of a new place of the ground point (its style's symbol), made up when the project
+    // does not have the ground point yet.
+    private SymbolDef? GroundDrawing(DeviceId deviceId, string tag) =>
+        Remembered($"ground:{deviceId}", null, document =>
+        {
+            var preview = ConnectionDevices.New(deviceId, tag, FunctionTypes.GroundPoint, 1);
+            var shown = document with { Devices = document.Devices.SetItem(deviceId, preview) };
+            return DeviceParts.TryBody(shown, _store.Context.Parts, preview, out var body) ? Draw(shown, body, deviceId, "1") : null;
+        });
+
+    private SymbolDef? Draw(ProjectDocument document, Part part, DeviceId deviceId, string? role)
+    {
+        var parts = _store.Context.Parts;
+        var drawing = role is null ? null
+            : SymbolResolver.ForInstance(document, parts, part, new SymbolInstance { Id = default, DeviceId = deviceId, Function = role });
+        if (drawing is not null || (role is not null && PartFunctions.Find(document, parts, part, role) is null))
+        {
+            return drawing;
+        }
+
+        // The generator: the box of the function's points, else of every pin.
+        var pins = role is not null && document.Devices.TryGetValue(deviceId, out var device)
+            ? SymbolResolver.ShownPins(null, part, device, new SymbolInstance { Id = default, DeviceId = deviceId, Function = role })
+            : [.. PartPins.Enumerate(part)];
+        return new DefaultSymbolGenerator().Generate(part, [.. pins]);
+    }
+
+    private SymbolDef? Remembered(string key, string? role, Func<ProjectDocument, SymbolDef?> make)
     {
         var document = _store.Current;
-        if (_ghostDrawing is { } known && ReferenceEquals(known.Document, document) && known.Part == partId && known.DynamicPins == dynamicPins && known.Role == role)
+        if (_ghostDrawing is { } known && ReferenceEquals(known.Document, document) && known.Key == key && known.Role == role)
         {
             return known.Drawing;
         }
 
-        var parts = _store.Context.Parts;
-        SymbolDef? drawing = null;
-        if (PartResolver.TryResolve(document, parts, partId, out var part))
-        {
-            drawing = role is null
-                ? new DefaultSymbolGenerator().Generate(part, [.. PartPins.Enumerate(part, dynamicPins)])
-                : SymbolResolver.Find(document, parts, part, role);
-        }
-
-        _ghostDrawing = (document, partId, dynamicPins, role, drawing);
+        var drawing = make(document);
+        _ghostDrawing = (document, key, role, drawing);
         return drawing;
     }
-
-    private SymbolDef? DrawingOf(DeviceId deviceId, string? role) =>
-        _store.Current.Devices.TryGetValue(deviceId, out var device) && DeviceParts.MainId(device) is { } partId ? DrawingOf(partId, device.DynamicPinCount, role) : null;
 
     /// <summary>The symbol in hand goes until the pointer next moves over the page; a key meanwhile turns it unseen.</summary>
     public void HideGhost() => (_activeTool as PlaceSymbolTool)?.Cancel(SceneFreeContext());

@@ -76,10 +76,9 @@ a one-key shortcut that runs at once on a drawing: `W` wire, `R` rotate, `M` mir
 | `PROPERTIES` | Ctrl+E | Show the Properties of the selection |
 | `NEXTPAGE` / `PREVPAGE` | Ctrl+PgDn / Ctrl+PgUp | Next / previous page by number (opens its tab; continues a pending off-sheet wire); transparent: from a button or key it leaves a command waiting for input waiting |
 | `DEVICES` / `WIRES` | | Open the Devices / Wires table |
-| `GROUND` | `GND` | Place a ground point symbol (asks which ground point, default the first by tag; another symbol of one already drawn gets a new pin) |
+| `GROUND` | `GND` | Place a ground point symbol (asks which ground point, default the first by tag; another symbol of one already drawn is a new place with a pin of its own) |
 | `PICKPIN` | | Pick the far end of the wire being drawn from a searchable pin list (as `OFFSHEET` + `L`) |
 | `RENAMETAG` | | New tag for the one selected device; its connector tags follow |
-| `PINS` | | Which pins the one selected symbol draws: `PORT.PIN, ...`, or `*` for all |
 | `WIRECOLOR` | | Colour for new wires and the selected ones: a code of the project's colour table, or `BASE/STRIPE` |
 | `WIRENUMBER` | | Number of the next new wire, or `A` for the next free number (used once a wire has it) |
 

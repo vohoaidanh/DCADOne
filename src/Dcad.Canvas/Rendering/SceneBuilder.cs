@@ -331,7 +331,7 @@ public static class SceneBuilder
         Dictionary<(SymbolInstanceId, LocalPinRef), (Point2 Position, Direction Leaving)> pinWorldPositions)
     {
         if (!document.Devices.TryGetValue(symbol.DeviceId, out var device)
-            || !DeviceParts.TryMain(document, catalog, device, out var part))
+            || !DeviceParts.TryBody(document, catalog, device, out var part))
         {
             return;
         }

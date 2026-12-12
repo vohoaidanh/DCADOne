@@ -1,0 +1,89 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/ground-chassis",
+  "description": "Ground, chassis or body",
+  "names": {
+    "en": "Chassis ground",
+    "vi": "Mass thân xe"
+  },
+  "function": "dcad/ground-point",
+  "palette": false,
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -2.5,
+        "y": -2.5
+      },
+      "to": {
+        "x": 2.5,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -2.5,
+        "y": -2.5
+      },
+      "to": {
+        "x": -3.75,
+        "y": -4
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -2.5
+      },
+      "to": {
+        "x": -1.25,
+        "y": -4
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": -2.5
+      },
+      "to": {
+        "x": 1.25,
+        "y": -4
+      }
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "up"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 2.5,
+        "y": -2.5
+      }
+    }
+  ],
+  "revision": 1,
+  "sourceLibrary": "dcad.base"
+}

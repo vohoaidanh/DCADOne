@@ -210,8 +210,16 @@ Split in four commits, each green: **c1** (built 2026-12-12) - a device with no 
 functions through `DeviceParts.TryBody` (a part made of its functions, never stored; `DevicePins` reads every device
 through it), `DeviceFunction.Values` / `Signal` / `Load` / `Notes` in the file, `AddFunction` / `RemoveFunction` /
 `SetFunction` / `PlaceFunction`, invariant 1 for a device with no part (`DEVICE_FUNCTION_POINTS`, `_PIN_SHARED`,
-`_TYPE_UNKNOWN`) and invariant 2 with alternatives; **c2** splice / ground point / inline connector as devices of
-connection functions (`DynamicPinCount`, `BuiltInParts`, `DynamicLinks`, `PinSubset` go); **c3** ECU channels as
+`_TYPE_UNKNOWN`) and invariant 2 with alternatives; **c2** (built 2026-12-12) splice / ground point / inline connector
+as devices of connection functions (`DynamicPinCount`, `BuiltInParts`, `DynamicLinks`, `PinSubset`, `SetSymbolPins` and
+the PINS command / SR-SYM-06 go, CR-38): Core `ConnectionDevices` makes them (a splice or a ground point is one function
+per place drawn, pins `P.k` across the device; the functions of a `ShortAll` block on one device are one node; an inline
+connector is one fixed pair `1`-`2` per mated cavity, `M.n` - `F.n`); a temporary device is a device with no part and one
+black-box function; a device with no part gets a harness connector per port of its functions and its body takes the
+product group of its connection block (generator, pin numbers, Properties); GROUND / PD place a ground point's next place,
+PD a splice's or a temporary device's next function; the samples' GP1 is one one-point place per page. Left for c4: the
+New device dialog makes no splice or inline connector (they come back with symbol-first placing; the headlamp UI scenario
+adds them through the store meanwhile); **c3** ECU channels as
 functions (`IoAssignments`, `PinDef.Io` go; readers move to `DeviceIo`); **c4** symbol-first placing makes a device with
 no part (`Template`, `DerivedFrom`, `DefaultFor`, `PartTemplates` go) and `DeviceProperties`.
 - `DeviceFunction`: `Values`, `Signal`, `Load`, `Notes`; `Device.IoAssignments`, `PinDef.Io` and `Device.DynamicPinCount` removed;

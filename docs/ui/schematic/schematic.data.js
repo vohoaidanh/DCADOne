@@ -197,7 +197,6 @@ ctxTabs: [
    { id:'SR-SYM-04', en:'Lock position', vi:'Khoá vị trí', icon:'lock', size:'T', step:'U3.5', spec:'SE-16', does:'Locked items move only when unlocked.' } ]},
   { id:'symbol', en:'Symbol', vi:'Ký hiệu', items:[
    { id:'SR-SYM-05', en:'Variant', vi:'Biến thể', icon:'variant', size:'C', value:'coil ▾', step:'U3.2', spec:'SY-22', does:'SetSymbolVariant: coil / contact NO / NC / changeover.' },
-   { id:'SR-SYM-06', en:'Pins shown…', vi:'Chân hiển thị…', icon:'pins-shown', size:'S', step:'U2.5', does:'CR-28: a list of the pins of the device with check boxes, their wires and the pages that draw them already - tick the pins this symbol draws (a device in pieces draws the others on other pages). SetSymbolPins, one undo step.' },
    { id:'SR-SYM-07', en:'Reset texts', vi:'Đặt lại chữ', icon:'reset-texts', size:'S', step:'U3.2', spec:'SY-12', does:'Tag / description back to their default anchors.' } ]},
   { id:'device', en:'Device', vi:'Thiết bị', items:[
    { id:'SR-SYM-08', en:'Device properties', vi:'Thuộc tính thiết bị', icon:'device-properties', size:'L', step:'U2.5', does:'As Devices ▸ Device properties.' },
@@ -252,7 +251,7 @@ tools: [
 ],
 ctx: [
  { id:'SC-CTX-01', en:'Empty canvas', vi:'Vùng trống', step:'U2.5', entries:['Repeat <last command>','SR-HOME-01','SR-INS-01','SR-INS-02','SR-INS-10','SR-VIEW-01','SR-PAGE-08'] },
- { id:'SC-CTX-02', en:'Symbol', vi:'Ký hiệu', step:'U2.5', entries:['SR-HOME-09','SR-HOME-10','SR-HOME-11','SR-SYM-05','SR-SYM-06','SR-SYM-07','SR-SYM-04','SR-DEV-05','SR-DEV-07','SR-DEV-06','SR-HOME-03','SR-DEV-01','Delete symbol (Del)','Delete device (Shift+Del)'] },
+ { id:'SC-CTX-02', en:'Symbol', vi:'Ký hiệu', step:'U2.5', entries:['SR-HOME-09','SR-HOME-10','SR-HOME-11','SR-SYM-05','SR-SYM-07','SR-SYM-04','SR-DEV-05','SR-DEV-07','SR-DEV-06','SR-HOME-03','SR-DEV-01','Delete symbol (Del)','Delete device (Shift+Del)'] },
  { id:'SC-CTX-03', en:'Wire', vi:'Dây', step:'U2.5', entries:['SR-WIRE-10','SR-WT-07','SR-WIRE-07','SR-WIRE-11','SR-WIRE-14','SR-WT-09','SR-WIRE-13','SR-HOME-15','Wire properties… (DL-03)','Delete wire (Del)'] },
  { id:'SC-CTX-04', en:'Wire segment', vi:'Đoạn dây', step:'U3.4', entries:['SR-WIRE-08','SR-WIRE-09','Remove bend','SR-WIRE-07'] },
  { id:'SC-CTX-05', en:'Off-sheet end', vi:'Đầu sang trang', step:'U3.8', entries:['SR-WT-09','Change target pin…','Delete'] },

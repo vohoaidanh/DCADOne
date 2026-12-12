@@ -25,7 +25,7 @@ public sealed class LibraryCatalogTests
         Assert.Equal(["acme", "dcad.base"], fuse.Select(p => p.SourceId));
         Assert.Null(fuse[0].HiddenBy);
         Assert.Equal("acme", fuse[1].HiddenBy);
-        Assert.Contains(index.Parts, p => p.SourceId == LibraryIndex.BuiltInId && p.Id == BuiltInParts.Generic2Pin.Value);
+        Assert.DoesNotContain(index.Parts, p => p.SourceId == LibraryIndex.BuiltInId); // ADR 0023 §3: no built-in parts
         Assert.DoesNotContain(index.Sources, s => s.Id == LibraryIndex.ProjectId); // no project open
     }
 
@@ -73,7 +73,7 @@ public sealed class LibraryCatalogTests
 
         Assert.Equal(LibraryStrings.AllLibraries, tree[0].Label);
         Assert.Equal(index.Parts.Count(p => !p.IsShadowed), tree[0].Count);
-        Assert.Equal(["ACME vehicle", "My library", "dcad base", LibraryStrings.BuiltIn], tree.Skip(1).Select(n => n.Label));
+        Assert.Equal(["ACME vehicle", "My library", "dcad base"], tree.Skip(1).Select(n => n.Label)); // the built-in source holds no part
         var acme = tree[1];
         Assert.Equal(2, acme.Count);
         Assert.Equal(2, acme.Children.Count); // fuse, relay

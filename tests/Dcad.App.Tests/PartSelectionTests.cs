@@ -52,14 +52,12 @@ public sealed class PartSelectionTests
     }
 
     [AvaloniaFact]
-    public void TheDialog_ListsDeviceParts_WithoutHousingsOrDynamicParts()
+    public void TheDialog_ListsDeviceParts_WithoutHousings()
     {
         var tab = Tab(NewViewModel());
 
         Assert.Contains(tab.Rows, p => Id(p) == PartId.Parse("generic/micro-relay-5pin"));
-        Assert.Contains(tab.Rows, p => Id(p) == PartId.Parse("dcad/generic-2pin"));
         Assert.DoesNotContain(tab.Rows, p => p.Category == ProductGroupId.ConnectorHousing.Value);
-        Assert.DoesNotContain(tab.Rows, p => Id(p) == BuiltInParts.GroundPoint); // a dynamic port: New device asks its pin count
     }
 
     [AvaloniaFact]

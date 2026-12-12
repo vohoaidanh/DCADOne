@@ -15,7 +15,7 @@ public sealed class GroundStyleTests
 
     private static readonly LibrarySymbol Earth = Ground(GroundStyle.Earth, 4);
 
-    private static InMemoryPartCatalog Catalog => new(BuiltInParts.All, [Chassis, Earth]);
+    private static InMemoryPartCatalog Catalog => new([], [Chassis, Earth]);
 
     [Fact]
     public void AGroundSymbol_IsDrawnWithTheProjectsStyle_ItsPinAtTheSymbolsPin()
@@ -26,7 +26,7 @@ public sealed class GroundStyleTests
 
         Assert.NotNull(drawing);
         Assert.Equal(Chassis.Graphics, drawing.Graphics);
-        Assert.Equal(new SymbolPinAnchor(new LocalPinRef("P", "2"), Point2.Origin, Direction.Up), Assert.Single(drawing.PinAnchors));
+        Assert.Equal(new SymbolPinAnchor(new LocalPinRef("P", "3"), Point2.Origin, Direction.Up), Assert.Single(drawing.PinAnchors));
 
         var earth = document with { Settings = document.Settings with { Drawing = document.Settings.Drawing with { GroundSymbol = GroundStyle.Earth } } };
         Assert.Equal(Earth.Graphics, Draw(earth, symbol)!.Graphics);
@@ -43,11 +43,11 @@ public sealed class GroundStyleTests
     }
 
     [Fact]
-    public void TheGenerator_DrawsAGroundShowingSeveralPins_OrWhoseLibrarySymbolIsMissing()
+    public void TheGenerator_DrawsAGroundPlaceOfSeveralPoints_OrWhoseLibrarySymbolIsMissing()
     {
         var (document, symbol) = Setup();
 
-        Assert.Null(Draw(document, symbol with { PinSubset = [] })); // the device has two pins: the long bar of the generator
+        Assert.Null(Draw(document, symbol with { Function = "1" })); // the first place has two points: the long bar of the generator
         Assert.Null(Draw(document, symbol with { Ext = symbol.Ext.SetItem(GroundStyle.Key, "\"signal\"") })); // not in the catalog
     }
 
@@ -62,15 +62,17 @@ public sealed class GroundStyleTests
 
     private static SymbolDef? Draw(ProjectDocument document, SymbolInstance symbol)
     {
-        Assert.True(PartResolver.TryResolve(document, Catalog, BuiltInParts.GroundPoint, out var part));
+        Assert.True(DeviceParts.TryBody(document, Catalog, document.Devices[symbol.DeviceId], out var part));
         return SymbolResolver.ForInstance(document, Catalog, part, symbol);
     }
 
+    // GP1 drawn in two places: the first with two points (P.1, P.2), the second with one (P.3).
     private static (ProjectDocument Document, SymbolInstance Symbol) Setup()
     {
-        var device = Fixture.NewDevice(1, "GP1", BuiltInParts.GroundPoint, dynamicPins: 2);
+        var first = Fixture.NewGround(1, "GP1", 2);
+        var device = first with { Functions = first.Functions.SetItem("2", ConnectionDevices.Place(first, FunctionTypes.GroundPoint, 1)) };
         var document = Fixture.Empty() with { Devices = Fixture.Empty().Devices.Add(device.Id, device) };
-        return (document, new SymbolInstance { Id = Fixture.Sym(1), DeviceId = device.Id, PinSubset = [new LocalPinRef("P", "2")] });
+        return (document, new SymbolInstance { Id = Fixture.Sym(1), DeviceId = device.Id, Function = "2" });
     }
 
     private static LibrarySymbol Ground(string style, double bar) => new()

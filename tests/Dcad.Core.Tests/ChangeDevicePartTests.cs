@@ -233,40 +233,6 @@ public sealed class ChangeDevicePartTests
     }
 
     [Fact]
-    public void ADynamicPart_GrowsToHoldThePinsMappedOntoIt()
-    {
-        var map = ValueDictionary.Create([new KeyValuePair<LocalPinRef, LocalPinRef>(One, new LocalPinRef("P", "2"))]);
-
-        var after = Apply(Wired(One), new ChangeDevicePart(D(1), BuiltInParts.GenericDevice, map));
-
-        Assert.Equal(2, after.Devices[D(1)].DynamicPinCount);
-        Assert.Equal(new PinRef(D(1), "P", "2"), after.Wires[W(1)].A);
-    }
-
-    [Fact]
-    public void ASubsetPinTheKeptRoleDoesNotDraw_LeavesTheSubset()
-    {
-        var before = Apply(Wired(One), new SetSymbolVariant(S(1), Sym(1), "body"));
-        before = Apply(before, new SetSymbolPins(S(1), Sym(1), [One, Two]));
-
-        var symbol = Apply(before, new ChangeDevicePart(D(1), New.Id, Keep)).Sheets[S(1)].Symbols[Sym(1)];
-
-        Assert.Equal("body", symbol.Function);
-        Assert.Equal(A, Assert.Single(symbol.PinSubset));
-    }
-
-    [Fact]
-    public void SetSymbolVariant_ToTheSameRoleKeepsThePinSubset()
-    {
-        var before = Apply(Wired(One), new SetSymbolVariant(S(1), Sym(1), "body"));
-        before = Apply(before, new SetSymbolPins(S(1), Sym(1), [One]));
-
-        var after = Apply(before, new SetSymbolVariant(S(1), Sym(1), "body"));
-
-        Assert.Equal(One, Assert.Single(after.Sheets[S(1)].Symbols[Sym(1)].PinSubset));
-    }
-
-    [Fact]
     public void AConnectorWithPluginDataAndNoPlace_RejectsTheChange()
     {
         var before = Apply(Empty(), new AddDevice(NewDevice(1, "K1", Old.Id)));
@@ -309,15 +275,11 @@ public sealed class ChangeDevicePartTests
     }
 
     [Fact]
-    public void SetSymbolVariant_ChangesTheRoleAndClearsThePinSubset()
+    public void SetSymbolVariant_ChangesTheRole()
     {
-        var before = Apply(Wired(One), new SetSymbolPins(S(1), Sym(1), [One]));
+        var after = Apply(Wired(One), new SetSymbolVariant(S(1), Sym(1), "body"));
 
-        var after = Apply(before, new SetSymbolVariant(S(1), Sym(1), "body"));
-
-        var symbol = after.Sheets[S(1)].Symbols[Sym(1)];
-        Assert.Equal("body", symbol.Function);
-        Assert.Empty(symbol.PinSubset);
+        Assert.Equal("body", after.Sheets[S(1)].Symbols[Sym(1)].Function);
     }
 
     [Fact]

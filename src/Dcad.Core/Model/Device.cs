@@ -39,9 +39,6 @@ public sealed record Device
     /// <summary>Harness-side connectors keyed by port id (created automatically for every port).</summary>
     public ValueDictionary<string, HarnessConnector> HarnessConnectors { get; init; } = ValueDictionary<string, HarnessConnector>.Empty;
 
-    /// <summary>Pin count of the part's dynamic ports (splice, ground point, inline connector); goes with the stand-ins in P6.</summary>
-    public int DynamicPinCount { get; init; }
-
     public ValueDictionary<LocalPinRef, IoAssignment> IoAssignments { get; init; } = ValueDictionary<LocalPinRef, IoAssignment>.Empty;
 
     public ValueDictionary<string, string> Ext { get; init; } = ValueDictionary<string, string>.Empty;

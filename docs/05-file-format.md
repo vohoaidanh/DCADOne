@@ -135,6 +135,13 @@ device's `port` / `pin`), `partFunction` (the main part's function it is; absent
 device with no `parts` has exactly the pins its functions' points name; a pin belongs to one function, and a fixed
 block's points are all there but its optional ones (`DEVICE_FUNCTION_PIN_SHARED`, `DEVICE_FUNCTION_POINTS`). With a
 part, a function has its template's points and its type or one of the template's `alternatives`.
+Splices, ground points and inline connectors are devices with no `parts` (ADR 0023 §3, P6 c2): a splice or a ground
+point has one function per place it is drawn (type `dcad/splice` / `dcad/ground-point`, points `"1"`…`"n"` on pins `P.k`
+numbered across the device), and every function of such a device is one node; an inline connector has one function per
+mated cavity (type `dcad/inline-connector`, point `1` on `M.n`, point `2` on `F.n`). A temporary device is a device with
+no part and one `dcad/black-box` function `box`. A device with no part gets one harness connector per port of its
+functions. There is no `dynamicPins` field, no part port `dynamic`, no part `dynamicLinks` and no symbol `pins` (a
+placed symbol draws a function: `function`, or the device's generated box without it).
 
 `wires.json`
 ```json
@@ -224,9 +231,8 @@ Part files use the same `Part` format as project `parts/` ([04-domain-model.md](
 `sourceLibrary` is only written in project copies. Library roots resolve in priority order:
 **project `parts/` > user/company libraries > bundled base library** (`library/`, id `dcad.base`,
 content CC-BY-SA 4.0). The first library that has an id wins; a different copy in a lower-priority
-library is reported. Invalid parts are skipped and reported, never fatal. The built-in parts
-(`dcad/splice`, `dcad/ground-point`, `dcad/inline-connector`, `dcad/generic-*`) live in code and are
-never embedded.
+library is reported. Invalid parts are skipped and reported, never fatal. There are no built-in parts (ADR 0023 §3):
+splices, ground points, inline connectors and temporary devices are devices with no part, made of functions.
 
 A symbol file holds `id`, `description`, `graphics`, `pins` (`id`, `position`, `outward`), `anchors` (`name`, `point`,
 `hAlign`), `revision` and, in project copies, `sourceLibrary`. A part's pins carry a `role` (`signal`, `power`,

@@ -10,7 +10,7 @@ F3	Safety circuit		Generic	fuse-ato-10a	electrical/protection			4
 F4	Lights and beacon		Reference	fuse-maxi-60a	electrical/protection			4
 G1	Batteries 2 x 12 V		Reference	battery-24v-180ah	electrical/supply/battery			1
 G2	Alternator		Reference	alternator-28v-80a-dplus	electrical/other			1
-GP1	Chassis ground		dcad	ground-point	electrical/connection/ground-point			1, 2, 3, 4
+GP1	Chassis ground							1, 2, 3, 4
 H1	Horn		Reference	horn-24v-510hz	electrical/loads/solenoid			4
 K1	Start relay		Reference	relay-micro-24v-co-10a	electrical/relays			1
 K2	Beacon relay		Reference	relay-mini-24v-no-30a	electrical/relays			3, 4

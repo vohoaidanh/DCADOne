@@ -276,11 +276,11 @@ public sealed class CrossSheetWiringTests
     }
 
     [AvaloniaFact]
-    public void PlacingAGroundPointAgain_AddsANewPin_ShownOnlyByTheNewSymbol()
+    public void PlacingAGroundPointAgain_AddsANewPlace_WithAPinOfItsOwn()
     {
         var s = NewSetup();
         var gp = DeviceId.New();
-        Assert.True(s.Store.Execute(new AddDevice(new Device { Id = gp, Tag = "GP1", Parts = DeviceParts.Only(BuiltInParts.GroundPoint), DynamicPinCount = 1 })).Succeeded);
+        Assert.True(s.Store.Execute(new AddDevice(ConnectionDevices.New(gp, "GP1", FunctionTypes.GroundPoint, 1))).Succeeded);
 
         void PlaceAt(SheetEditorViewModel editor, Point2 at)
         {
@@ -289,20 +289,20 @@ public sealed class CrossSheetWiringTests
         }
 
         var sheet1 = s.Shell.ActiveSheet!;
-        PlaceAt(sheet1, new Point2(50, 50)); // first: shows the pin it was created with
+        PlaceAt(sheet1, new Point2(50, 50)); // first: draws the place it was created with
         var sheet2 = s.Shell.OpenSheet(s.Sheet2)!;
-        PlaceAt(sheet2, new Point2(50, 50)); // again: a new pin
+        PlaceAt(sheet2, new Point2(50, 50)); // again: a new place
         PlaceAt(sheet2, new Point2(90, 50)); // and again
 
-        Assert.Equal(3, s.Store.Current.Devices[gp].DynamicPinCount);
-        var subsets = s.Store.Current.Sheets.Values.OrderBy(x => x.Number)
+        Assert.Equal(3, s.Store.Current.Devices[gp].Functions.Count);
+        var places = s.Store.Current.Sheets.Values.OrderBy(x => x.Number)
             .SelectMany(x => x.Symbols.Values.Where(y => y.DeviceId == gp).OrderBy(y => y.Position.X))
-            .Select(y => string.Join(",", y.PinSubset.Select(p => p.Pin)))
+            .Select(y => string.Join(",", s.Store.Current.Devices[gp].Functions[y.Function!].Points.Values.Select(p => p.Pin)))
             .ToList();
-        Assert.Equal(["1", "2", "3"], subsets);
+        Assert.Equal(["1", "2", "3"], places);
 
-        s.Store.Undo(); // the third placement is one step: pin count and symbol together
-        Assert.Equal(2, s.Store.Current.Devices[gp].DynamicPinCount);
+        s.Store.Undo(); // the third placement is one step: the place and its symbol together
+        Assert.Equal(2, s.Store.Current.Devices[gp].Functions.Count);
     }
 
     [AvaloniaFact]

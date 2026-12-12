@@ -42,6 +42,6 @@ public sealed record RemoveFunction(DeviceId DeviceId, string Id) : DocumentComm
         }
 
         var removed = device with { Functions = device.Functions.Remove(Id) };
-        return CommandResult.Success(document with { Devices = document.Devices.SetItem(DeviceId, removed) });
+        return CommandResult.Success(document with { Devices = document.Devices.SetItem(DeviceId, DocumentEdits.SyncOwnConnectors(document, context.Parts, removed)) });
     }
 }

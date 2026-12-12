@@ -67,11 +67,6 @@ public static class PartValidator
                 errors.Add(new("PART_PORT_ID_EMPTY", "A port has an empty id.", subject));
             }
 
-            if (port.IsDynamic && port.Pins.Count > 0)
-            {
-                errors.Add(new("PART_PIN_ON_DYNAMIC_PORT", $"Dynamic port '{port.Id}' must not declare pins.", subject));
-            }
-
             foreach (var group in port.Pins.GroupBy(p => p.Id, StringComparer.Ordinal).Where(g => g.Count() > 1))
             {
                 errors.Add(new("PART_PIN_DUPLICATE", $"Pin '{port.Id}.{group.Key}' is declared more than once.", subject));
@@ -183,19 +178,19 @@ public static class PartValidator
     }
 
     private static bool IsKnownPin(Part part, LocalPinRef pin) =>
-        part.FindPort(pin.Port) is { } port && (port.IsDynamic || port.Pins.Any(p => p.Id == pin.Pin));
+        part.FindPort(pin.Port) is { } port && port.Pins.Any(p => p.Id == pin.Pin);
 
     private static Completeness ComputeCompleteness(Part part, List<string> missing)
     {
         if (PartKinds.IsDevice(part))
         {
-            if (part.ConnectionPoints.Count == 0 || part.ConnectionPoints.Any(p => !p.IsDynamic && p.Pins.Count == 0))
+            if (part.ConnectionPoints.Count == 0 || part.ConnectionPoints.Any(p => p.Pins.Count == 0))
             {
                 missing.Add("ports/pins");
                 return Completeness.Stub;
             }
 
-            foreach (var port in part.ConnectionPoints.Where(p => p.Kind == PortKind.Connector && !p.IsDynamic && p.MatingPartIds.Count == 0))
+            foreach (var port in part.ConnectionPoints.Where(p => p.Kind == PortKind.Connector && p.MatingPartIds.Count == 0))
             {
                 missing.Add($"mating part for port {port.Id}");
             }

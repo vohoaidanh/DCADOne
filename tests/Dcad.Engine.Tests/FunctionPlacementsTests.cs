@@ -15,7 +15,7 @@ namespace Dcad.Engine.Tests;
 /// <summary>MD-01: the pieces of a device, placed or free, with where they are drawn.</summary>
 public sealed class DeviceFunctionsTests
 {
-    private static ProjectDocument WithDevice(PartId part, params (int Symbol, int Sheet, string? Role, LocalPinRef[] Subset, Point2 At)[] symbols)
+    private static ProjectDocument WithDevice(PartId part, params (int Symbol, int Sheet, string? Role, Point2 At)[] symbols)
     {
         var document = Empty().Run(new AddDevice(NewDevice(1, "K1", part)));
         foreach (var sheet in symbols.Select(s => s.Sheet).Distinct())
@@ -23,9 +23,9 @@ public sealed class DeviceFunctionsTests
             document = document.Run(new AddSheet(NewSheet(sheet, sheet)));
         }
 
-        foreach (var (symbol, sheet, role, subset, at) in symbols)
+        foreach (var (symbol, sheet, role, at) in symbols)
         {
-            document = document.Run(new PlaceSymbol(S(sheet), new SymbolInstance { Id = Sym(symbol), DeviceId = D(1), Function = role, PinSubset = [.. subset], Position = at }));
+            document = document.Run(new PlaceSymbol(S(sheet), new SymbolInstance { Id = Sym(symbol), DeviceId = D(1), Function = role, Position = at }));
         }
 
         return document;
@@ -34,7 +34,7 @@ public sealed class DeviceFunctionsTests
     [Fact]
     public void ARelayWithItsCoilPlaced_HasItsContactFree_WithKindAndPins()
     {
-        var document = WithDevice(TestParts.Relay.Id, (1, 1, "coil", [], new Point2(50, 200)));
+        var document = WithDevice(TestParts.Relay.Id, (1, 1, "coil", new Point2(50, 200)));
 
         var pieces = FunctionPlacements.Of(document, TestParts.Catalog, D(1));
 
@@ -52,27 +52,9 @@ public sealed class DeviceFunctionsTests
     }
 
     [Fact]
-    public void APartWithoutRoles_HasOnePiecePerPin_PlacedBySubsetSymbols()
-    {
-        var document = WithDevice(
-            TestParts.Ecu.Id,
-            (1, 1, null, [new("X1", "1"), new("X1", "2")], new Point2(50, 200)),
-            (2, 2, null, [new("X1", "5")], new Point2(50, 200)));
-
-        var pieces = FunctionPlacements.Of(document, TestParts.Catalog, D(1));
-
-        Assert.Equal(6, pieces.Count);
-        Assert.All(pieces, p => Assert.Null(p.Role));
-        Assert.Equal(["1", "2", "5"], pieces.Where(p => !p.IsFree).Select(p => p.Pin!.Value.Pin));
-        Assert.Equal(IoKind.HighSideOut, pieces[0].IoKind);
-        Assert.Equal("CH1", pieces[0].Channel);
-        Assert.Null(pieces[4].IoKind);
-    }
-
-    [Fact]
     public void AShowAllSymbol_PlacesEveryPin_AndAnUnplacedDeviceIsAllFree()
     {
-        var shown = WithDevice(TestParts.Ecu.Id, (1, 1, null, [], new Point2(50, 200)));
+        var shown = WithDevice(TestParts.Ecu.Id, (1, 1, null, new Point2(50, 200)));
         Assert.All(FunctionPlacements.Of(shown, TestParts.Catalog, D(1)), p => Assert.False(p.IsFree));
 
         var none = Empty().Run(new AddDevice(NewDevice(1, "A1", TestParts.Ecu.Id)));

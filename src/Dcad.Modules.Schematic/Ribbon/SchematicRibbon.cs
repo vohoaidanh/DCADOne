@@ -156,7 +156,6 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-SYM-02"] = "MIRROR",
         ["SR-SYM-03"] = "ALIGN",
         ["SR-SYM-04"] = "LOCKPOSITION",
-        ["SR-SYM-06"] = "PINS",
         ["SR-SYM-07"] = "RESETTEXTS",
         ["SR-SYM-08"] = "PROPERTIES",
         ["SR-SYM-09"] = "SHOWLOCATIONS",

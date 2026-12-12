@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using System.Globalization;
 using Dcad.Core.Collections;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
@@ -79,8 +78,7 @@ public sealed record ChangeDevicePart(
             return CommandResult.Failure("CHANGE_PART_PIN_TWICE", "Two pins are mapped to the same new pin.", subject);
         }
 
-        var dynamicPins = DynamicPins(device, part);
-        foreach (var unknown in PinMap.Values.Where(p => !PartPins.Contains(part, p, dynamicPins)))
+        foreach (var unknown in PinMap.Values.Where(p => !PartPins.Contains(part, p)))
         {
             return CommandResult.Failure("CHANGE_PART_PIN_MISSING", $"The new part has no pin '{unknown}'.", subject);
         }
@@ -98,7 +96,6 @@ public sealed record ChangeDevicePart(
 
         var changed = DeviceParts.WithMain(document, context.Parts, device, part) with
         {
-            DynamicPinCount = dynamicPins,
             PinNotes = ValueDictionary.Create(device.PinNotes.Where(n => PinMap.ContainsKey(n.Key))
                 .Select(n => new KeyValuePair<LocalPinRef, string>(PinMap[n.Key], n.Value))),
             IoAssignments = ValueDictionary.Create(device.IoAssignments.Where(a => PinMap.ContainsKey(a.Key))
@@ -116,19 +113,6 @@ public sealed record ChangeDevicePart(
         {
             Sheets = result.Sheets.UpdateAll(sheet => FollowSheet(sheet, result, context.Parts, part)),
         });
-    }
-
-    /// <summary>A dynamic port of the new part has at least the pins mapped onto it; a part without one has no count.</summary>
-    private int DynamicPins(Device device, Part part)
-    {
-        if (!part.ConnectionPoints.Any(p => p.IsDynamic))
-        {
-            return 0;
-        }
-
-        var mapped = PinMap.Values.Where(p => part.FindPort(p.Port) is { IsDynamic: true })
-            .Select(p => int.TryParse(p.Pin, NumberStyles.None, CultureInfo.InvariantCulture, out var index) ? index : 0);
-        return Math.Max(device.DynamicPinCount, mapped.DefaultIfEmpty().Max());
     }
 
     /// <summary>
@@ -227,12 +211,7 @@ public sealed record ChangeDevicePart(
         var role = symbol.Function is { } old ? RoleMap.GetValueOrDefault(old, old) : null;
         var definition = role is not null ? SymbolResolver.Find(document, catalog, part, role) : null;
         var shown = definition is not null && drawnTo.All(pin => Draws(definition, pin)) ? definition : null;
-        var subset = symbol.PinSubset.Where(PinMap.ContainsKey).Select(p => PinMap[p]).Where(p => shown is null || Draws(shown, p)).ToList();
-        return symbol with
-        {
-            Function = shown is null ? null : role,
-            PinSubset = subset.Count > 0 && drawnTo.All(subset.Contains) ? ValueList.From(subset) : ValueList<LocalPinRef>.Empty,
-        };
+        return symbol with { Function = shown is null ? null : role };
     }
 
     private static bool Draws(SymbolDef definition, LocalPinRef pin) => definition.PinAnchors.Any(a => a.Pin == pin);

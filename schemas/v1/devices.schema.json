@@ -129,9 +129,6 @@
           "variant": {
             "type": "string"
           },
-          "dynamicPins": {
-            "type": "integer"
-          },
           "pinNotes": {
             "type": "array",
             "items": {

@@ -4,6 +4,7 @@
 
 using Dcad.Core;
 using Dcad.Core.Commands;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Engine;
 using Dcad.Sdk.Drc;
@@ -31,8 +32,14 @@ internal static class Fixture
 
     public static ProjectDocument Empty() => ProjectDocument.Create("Test", Now);
 
-    public static Device NewDevice(int n, string tag, PartId part, int dynamicPins = 0) =>
-        new() { Id = D(n), Tag = tag, Parts = DeviceParts.Only(part), DynamicPinCount = dynamicPins };
+    public static Device NewDevice(int n, string tag, PartId part) =>
+        new() { Id = D(n), Tag = tag, Parts = DeviceParts.Only(part) };
+
+    /// <summary>A splice drawn in one place with <paramref name="points"/> points (pins P.1 … P.n).</summary>
+    public static Device NewSplice(int n, string tag, int points) => ConnectionDevices.New(D(n), tag, FunctionTypes.Splice, points);
+
+    /// <summary>A ground point drawn in one place with <paramref name="points"/> points (pins P.1 … P.n).</summary>
+    public static Device NewGround(int n, string tag, int points) => ConnectionDevices.New(D(n), tag, FunctionTypes.GroundPoint, points);
 
     public static Wire NewWire(int n, string number, PinRef a, PinRef b) =>
         new() { Id = W(n), Number = number, A = a, B = b, CsaMm2 = 0.5, Color = "RD" };

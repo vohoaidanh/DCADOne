@@ -361,8 +361,6 @@
   <data name="TypeSwitch" xml:space="preserve"><value>Công tắc</value></data>
   <data name="TypeConnector" xml:space="preserve"><value>Đầu nối</value></data>
   <data name="TypeModule" xml:space="preserve"><value>ECU / module</value></data>
-  <data name="TypeSplice" xml:space="preserve"><value>Mối nối</value></data>
-  <data name="TypeGround" xml:space="preserve"><value>Điểm mass</value></data>
   <data name="TypeOptionContacts" xml:space="preserve"><value>Tiếp điểm</value></data>
   <data name="TypeContactsChangeover" xml:space="preserve"><value>Chuyển mạch 30 / 87 / 87a</value></data>
   <data name="TypeContactsMake" xml:space="preserve"><value>Thường mở 30 / 87</value></data>

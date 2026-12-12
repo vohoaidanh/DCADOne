@@ -78,8 +78,6 @@ public sealed class PartTypesTests
     [InlineData("switch")]
     [InlineData("connector")]
     [InlineData("module")]
-    [InlineData("splice")]
-    [InlineData("ground")]
     [InlineData("blank")]
     public void EveryType_MakesAValidPart_InItsCategory(string id)
     {

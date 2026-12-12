@@ -9,6 +9,7 @@ using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
+using Dcad.Core.Commands.Devices;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Engine.Connectivity;
@@ -84,9 +85,10 @@ public sealed class HeadlampScenarioTests
         await NewDevice("S1", "generic/switch-headlamp", "Headlamp switch");
         await NewDevice("E1", "generic/lamp-h7-12v-55w", "Headlamp left");
         await NewDevice("E2", "generic/lamp-h7-12v-55w", "Headlamp right");
-        await NewDevice("SP1", BuiltInParts.Splice.Value, "Headlamp splice", 3);
-        await NewDevice("GP1", BuiltInParts.GroundPoint.Value, "Body ground front", 1); // grows one pin per extra symbol
-        await NewDevice("X10", BuiltInParts.InlineConnector.Value, "Inline front/dash", 2);
+        // ADR 0023 §3: the splice and the inline connector are devices with no part. They are made by placing their symbols
+        // once symbol-first placing makes such devices (P6 c4); until then they go straight into the store. GP1 is made by GROUND.
+        Assert.True(shell.Session.Store!.Execute(new AddDevice(ConnectionDevices.New(DeviceId.New(), "SP1", FunctionTypes.Splice, 3) with { Description = "Headlamp splice" })).Succeeded);
+        Assert.True(shell.Session.Store!.Execute(new AddDevice(ConnectionDevices.Inline(DeviceId.New(), "X10", 2) with { Description = "Inline front/dash" })).Succeeded);
 
         // Parents, through the device grid's Parent column.
         shell.DeviceGrid().Rows.Single(r => r.Tag == "F1").Parent = "A1";
@@ -110,6 +112,14 @@ public sealed class HeadlampScenarioTests
             var device = shell.Session.Store!.Current.Devices.Values.Single(d => d.Tag == tag).Id;
             var symbols = editor.Sheet!.Symbols.Values.Where(s => s.DeviceId == device).Select(s => EntityRef.Of(s.Id)).ToHashSet();
             return editor.Scene.Items.OfType<PinMarkerRenderItem>().First(m => symbols.Contains(m.Owner) && m.Pin == new LocalPinRef(port, pin)).Position;
+        }
+
+        void Ground(string tag, double x, double y)
+        {
+            shell.CommandLine.Invoke("GROUND " + tag);
+            shell.ActiveSheet!.PointerDown(new Point2(x, y));
+            shell.ActiveSheet!.PointerUp(new Point2(x, y));
+            shell.ActiveSheet!.Cancel();
         }
 
         void Wire(string a, string b)
@@ -136,9 +146,11 @@ public sealed class HeadlampScenarioTests
         Place("F1", 110, 150);
         Place("K1 contact", 190, 150);
         Place("K1 coil", 190, 80);
-        Place("X10", 260, 150);
+        Place("X10", 260, 150); // cavity 1 (M.1 - F.1): each mated cavity is a function of its own
+        Place("X10", 260, 110); // cavity 2
         Place("S1", 320, 80);
-        Place("GP1", 190, 30);
+        Ground("GP1", 190, 30); // a new ground point, drawn in its first place
+        shell.DeviceGrid().Rows.Single(r => r.Tag == "GP1").Description = "Body ground front";
         Wire("G1.POS.1", "A1.BAT.1");
         Wire("A1.BAT.1", "F1.P.1");
         Wire("F1.P.2", "K1.P.30");
@@ -169,17 +181,15 @@ public sealed class HeadlampScenarioTests
         Place("SP1", 80, 150);
         Place("E1", 200, 200);
         Place("E2", 200, 100);
-        Place("GP1", 320, 200); // each further ground symbol is a new pin: GP1.P.2
-        Place("GP1", 320, 100); // GP1.P.3
+        Ground("GP1", 320, 150); // GP1 drawn again: a new place, GP1.P.2, where both lamps land
         Wire("SP1.P.2", "E1.X1.1");
         Wire("SP1.P.3", "E2.X1.1");
         Wire("E1.X1.2", "GP1.P.2");
-        Wire("E2.X1.2", "GP1.P.3");
+        Wire("E2.X1.2", "GP1.P.2");
 
-        // Back on sheet 1: the battery's own ground symbol, GP1.P.4.
+        // Back on sheet 1: the battery's ground lands on GP1's first place too.
         shell.OpenSheet(sheet1);
-        Place("GP1", 40, 200);
-        Wire("G1.NEG.1", "GP1.P.4");
+        Wire("G1.NEG.1", "GP1.P.1");
 
         await shell.Session.SaveProjectCommand.ExecuteAsync(null);
         var built = ProjectStorage.Load(folder).Document;
@@ -205,7 +215,7 @@ public sealed class HeadlampScenarioTests
 
     private static List<string> DevicesOf(ProjectDocument document) =>
         document.Devices.Values
-            .Select(d => $"{d.Tag}|{DeviceParts.MainId(d)}|{d.Description}|{(d.ParentId is { } p ? document.Devices[p].Tag : "")}|{d.DynamicPinCount}")
+            .Select(d => $"{d.Tag}|{DeviceParts.MainId(d)}|{d.Description}|{(d.ParentId is { } p ? document.Devices[p].Tag : "")}|{string.Join(" ", d.Functions.OrderBy(f => f.Key, StringComparer.Ordinal).Select(f => $"{f.Key}:{f.Value.Type}:{string.Join(",", f.Value.Points.Values)}"))}")
             .Order(StringComparer.Ordinal)
             .ToList();
 

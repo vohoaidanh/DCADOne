@@ -151,7 +151,7 @@ public sealed class JoinSymbolToDeviceTests
         // K1's 30 already has an assignment; K4's on 1 cannot land there and must not be lost.
         static IoAssignment Io(string pin, string signal) => new() { Pin = new("P", pin), SignalName = signal, ConfiguredKind = IoKind.DigitalIn };
         var document = Apply(LooseContact(LooseChangeover), new AddSheet(NewSheet(2, 2)));
-        document = Apply(document, new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(5), DeviceId = D(4), PinSubset = [new("P", "3")], Position = new(50, 50) }));
+        document = Apply(document, new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(5), DeviceId = D(4), Position = new(50, 50) }));
         document = document with
         {
             Devices = document.Devices
@@ -170,7 +170,7 @@ public sealed class JoinSymbolToDeviceTests
     public void AProvisionalDeviceWithAnotherSymbol_Stays()
     {
         var document = Apply(LooseContact(LooseChangeover), new AddSheet(NewSheet(2, 2)));
-        document = Apply(document, new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(5), DeviceId = D(4), PinSubset = [new("P", "3")], Position = new(50, 50) }));
+        document = Apply(document, new PlaceSymbol(S(2), new SymbolInstance { Id = Sym(5), DeviceId = D(4), Position = new(50, 50) }));
         var (role, map) = PartMatch.ForJoin(document, Catalog, S(1), Sym(4), D(1))!.Value;
 
         var after = Apply(document, new JoinSymbolToDevice(S(1), Sym(4), D(1), role, map));

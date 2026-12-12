@@ -30,7 +30,7 @@ public sealed class DeviceCommandsTests
         Assert.Equal("E1.X1", connector.Tag);
         Assert.Equal(TestParts.Housing2.Id, connector.HousingPartId);
         Assert.Null(doc.Devices[D(Relay)].HarnessConnectors["P"].HousingPartId);
-        Assert.Equal(2, doc.Devices.Count(d => DeviceParts.MainId(d.Value)?.Manufacturer == "dcad"));
+        Assert.Equal(2, doc.Devices.Values.Count(ConnectionDevices.Is));
     }
 
     [Fact]

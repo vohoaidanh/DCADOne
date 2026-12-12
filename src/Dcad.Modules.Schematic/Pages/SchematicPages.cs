@@ -1438,12 +1438,12 @@ public sealed class SchematicPages
                     SchematicStrings.NewDeviceChooseTitle,
                     SchematicStrings.PartsSearch,
                     SchematicStrings.NewDeviceChooseNote,
-                    CatalogRows.Parts(store.Current, store.Context.Parts, _host.Library, withDynamicPins: true),
+                    CatalogRows.Parts(store.Current, store.Context.Parts, _host.Library),
                     _newDeviceChoice)
                 {
                     AcceptLabel = SchematicStrings.CatalogChoose,
                 };
-                await ShowSelectionAsync(selection, s => CatalogRows.Parts(s.Current, s.Context.Parts, _host.Library, withDynamicPins: true)).ConfigureAwait(true);
+                await ShowSelectionAsync(selection, s => CatalogRows.Parts(s.Current, s.Context.Parts, _host.Library)).ConfigureAwait(true);
                 dialog.PartRequestAnswered(); // Cancel, or the same part again, must not send the user back here
                 if (selection.Chosen is PartId chosen)
                 {
@@ -1557,18 +1557,6 @@ public sealed class SchematicPages
         page.UsePlaceDevice(deviceId, role);
     }
 
-    /// <summary>MD-02: puts in hand a symbol of the device showing only these pins (a free channel piece).</summary>
-    public void PlaceDevicePins(DeviceId deviceId, IReadOnlyList<LocalPinRef> pins)
-    {
-        if (Active is not { } page)
-        {
-            _host.Report(SchematicStrings.Format(SchematicStrings.OpenPageFirst, "PLACEDEVICE"), MessageSeverity.Warning);
-            return;
-        }
-
-        page.UsePlaceDevicePins(deviceId, pins);
-    }
-
     /// <summary>A chosen (or dropped) part arms PLACEDEVICE on the active page: each click places a new device.</summary>
     /// <summary>
     /// GROUND / GND (SR-INS-07, CR-29, CR-30): a ground symbol in hand at once - as EPLAN and Capital place a ground or
@@ -1594,7 +1582,7 @@ public sealed class SchematicPages
         var id = device?.Id ?? DeviceId.New();
         _lastGround = id;
         _groundToAsk = tag.Length == 0 && device is not null ? (page, id) : null;
-        page.UsePlaceGround(id, name, (device is { } __d ? DeviceParts.MainId(__d) : null) ?? BuiltInParts.GroundPoint);
+        page.UsePlaceGround(id, name);
         _host.Report(SchematicStrings.Said("GROUND", SchematicStrings.GroundClickToPlace, name));
         _host.RepeatWith($"GROUND {name}");
     }
@@ -1629,7 +1617,7 @@ public sealed class SchematicPages
 
             var target = GroundPoints(now.Current, now.Context.Parts).FirstOrDefault(d => string.Equals(d.Tag.Trim(), tag, StringComparison.OrdinalIgnoreCase));
             var id = target?.Id ?? DeviceId.New();
-            if (editor.PlaceGroundAgain(placed, id, target?.Tag ?? tag, (target is { } __d ? DeviceParts.MainId(__d) : null) ?? BuiltInParts.GroundPoint))
+            if (editor.PlaceGroundAgain(placed, id, target?.Tag ?? tag))
             {
                 _lastGround = id;
                 _host.Report(SchematicStrings.Said("GROUND", SchematicStrings.GroundMovedTo, target?.Tag ?? tag));
@@ -1653,7 +1641,7 @@ public sealed class SchematicPages
     /// <summary>The ground point devices of the project, by tag.</summary>
     internal static List<Device> GroundPoints(ProjectDocument document, IPartCatalog parts) =>
         [.. document.Devices.Values
-            .Where(d => DeviceParts.TryMain(document, parts, d, out var part) && part.Group == ProductGroupId.GroundPoint)
+            .Where(d => ConnectionDevices.Is(d, FunctionTypes.GroundPoint))
             .OrderBy(d => d.Tag, StringComparer.OrdinalIgnoreCase)];
 
     public void PlacePart(PartId partId)

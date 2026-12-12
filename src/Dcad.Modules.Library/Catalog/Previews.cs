@@ -33,5 +33,5 @@ public static class Previews
         return roles.Count > 0 ? SymbolResolver.Find(document, catalog, part, roles[0]) : Generated(part);
     }
 
-    public static SymbolDef Generated(Part part) => new DefaultSymbolGenerator().Generate(part, [.. PartPins.Enumerate(part, 0)]);
+    public static SymbolDef Generated(Part part) => new DefaultSymbolGenerator().Generate(part, [.. PartPins.Enumerate(part)]);
 }

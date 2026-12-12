@@ -18,7 +18,7 @@ using Dcad.Sdk.Ui;
 namespace Dcad.App.Tests;
 
 /// <summary>U2.5 slice f1: the ribbon items of step U2.5 that ran no command yet - Ground point (GROUND / GND), Pick
-/// target pin (PICKPIN), Rename tag (RENAMETAG) - run the existing M5 behaviour; Pins shown (PINS) opens its dialog (CR-28).</summary>
+/// target pin (PICKPIN), Rename tag (RENAMETAG) - run the existing M5 behaviour (Pins shown, CR-28, went with ADR 0023 §3).</summary>
 public sealed class SchematicRibbonCommandsTests
 {
     private sealed record Setup(MainWindowViewModel Shell, DocumentStore Store, SheetId Sheet, DeviceId E1, SymbolInstanceId E1Symbol);
@@ -36,8 +36,8 @@ public sealed class SchematicRibbonCommandsTests
         };
         if (withGround)
         {
-            commands.Add(new AddDevice(new Device { Id = DeviceId.New(), Tag = "GP2", Parts = DeviceParts.Only(BuiltInParts.GroundPoint), DynamicPinCount = 1 }));
-            commands.Add(new AddDevice(new Device { Id = DeviceId.New(), Tag = "GP1", Parts = DeviceParts.Only(BuiltInParts.GroundPoint), DynamicPinCount = 1 }));
+            commands.Add(new AddDevice(ConnectionDevices.New(DeviceId.New(), "GP2", FunctionTypes.GroundPoint, 1)));
+            commands.Add(new AddDevice(ConnectionDevices.New(DeviceId.New(), "GP1", FunctionTypes.GroundPoint, 1)));
         }
 
         foreach (var command in commands)
@@ -228,45 +228,6 @@ public sealed class SchematicRibbonCommandsTests
 
         Assert.Equal("E1", s.Store.Current.Devices[s.E1].Tag);
         Assert.Contains(s.Shell.CommandLine.History, l => l.StartsWith("RENAMETAG: ", StringComparison.Ordinal) && !l.Contains("select", StringComparison.Ordinal));
-    }
-
-    [AvaloniaFact]
-    public void CR28_Pins_ListsTheDevicesPins_WithCheckBoxes_AndSetsThePinsTheSymbolDraws()
-    {
-        var s = NewSetup();
-        s.Shell.Host.Selection.SelectEntities(new SelectionTarget { Symbols = ImmutableHashSet.Create(s.E1Symbol) });
-        s.Shell.CommandLine.Invoke("PINS");
-        Assert.Null(s.Shell.CommandLine.ActivePrompt); // no PORT.PIN typing any more: the dialog opens
-
-        var pins = new Dcad.Modules.Schematic.Pages.PinsShownViewModel(s.Store, s.Sheet, s.E1Symbol);
-        Assert.True(pins.Rows.Count > 1);
-        Assert.All(pins.Rows, r => Assert.True(r.IsShown)); // all pins shown
-        pins.NoneCommand.Execute(null);
-        pins.Rows[0].IsShown = true;
-        pins.ApplyCommand.Execute(null);
-        Assert.Equal([pins.Rows[0].Pin], s.Store.Current.Sheets[s.Sheet].Symbols[s.E1Symbol].PinSubset);
-
-        var again = new Dcad.Modules.Schematic.Pages.PinsShownViewModel(s.Store, s.Sheet, s.E1Symbol);
-        Assert.Equal([true], again.Rows.Where(r => r.IsShown).Select(_ => true));
-        again.AllCommand.Execute(null);
-        again.ApplyCommand.Execute(null);
-        Assert.Empty(s.Store.Current.Sheets[s.Sheet].Symbols[s.E1Symbol].PinSubset); // every pin = all, also later ones
-    }
-
-    [AvaloniaFact]
-    public void CR28_Pins_WithNoPinChosen_ChangesNothing_AndSaysWhy()
-    {
-        var s = NewSetup();
-        var pins = new Dcad.Modules.Schematic.Pages.PinsShownViewModel(s.Store, s.Sheet, s.E1Symbol);
-        var closed = false;
-        pins.Closed += (_, _) => closed = true;
-
-        pins.NoneCommand.Execute(null);
-        pins.ApplyCommand.Execute(null);
-
-        Assert.False(closed);
-        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.PinsShownNone, pins.Error);
-        Assert.Empty(s.Store.Current.Sheets[s.Sheet].Symbols[s.E1Symbol].PinSubset);
     }
 
     [AvaloniaFact]

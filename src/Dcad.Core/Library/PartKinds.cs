@@ -20,13 +20,6 @@ public static class PartKinds
         return part is { Housing: null, Terminal: null, Seal: null, WireType: null, Cable: null };
     }
 
-    /// <summary>True for a part whose pin count is chosen per device (splice, ground point, inline connector); gone in P6.</summary>
-    public static bool HasDynamicPins(Part part)
-    {
-        ArgumentNullException.ThrowIfNull(part);
-        return part.ConnectionPoints.Any(p => p.IsDynamic);
-    }
-
     /// <summary>The kind the part's harness section says: housing, terminal, seal, wire or cable; a device when it has none.</summary>
     public static PartKind SectionKind(Part part)
     {

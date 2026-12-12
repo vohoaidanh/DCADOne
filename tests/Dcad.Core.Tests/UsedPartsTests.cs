@@ -32,12 +32,10 @@ public sealed class UsedPartsTests
     }
 
     [Fact]
-    public void Commands_DoNotEmbedBuiltInParts()
+    public void AConnectionDevice_EmbedsNoPart()
     {
-        var doc = Build().Run(new AddDevice(NewDevice(40, "X40", BuiltInParts.InlineConnector, 2)));
+        var doc = Build().Run(new AddDevice(ConnectionDevices.Inline(D(40), "X40", 2)));
 
-        Assert.DoesNotContain(BuiltInParts.Splice, doc.LocalParts.Keys);
-        Assert.DoesNotContain(BuiltInParts.InlineConnector, doc.LocalParts.Keys);
         Assert.Equal(Build().LocalParts, doc.LocalParts);
     }
 
@@ -102,7 +100,7 @@ public sealed class UsedPartsTests
         Assert.Equal(
             new[]
             {
-                Clip, Tape, TestParts.Ecu.Id, TestParts.Relay.Id, BuiltInParts.GroundPoint, BuiltInParts.Splice, WireType,
+                Clip, Tape, TestParts.Ecu.Id, TestParts.Relay.Id, WireType,
                 TestParts.Lamp.Id, TestParts.CanCable.Id, TestParts.Housing2.Id, PartId.Parse("te/48way"), Seal, Terminal,
             }.Order(),
             referenced);

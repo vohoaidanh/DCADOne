@@ -60,7 +60,14 @@ internal static class MachineSample
         Run(new AddDevice(Device(Horn, "H1", "ref/horn-24v-510hz", "Horn")));
         Run(new AddDevice(Device(EStop, "S4", "ref/emergency-stop-2nc", "Emergency stop")));
         Run(new AddDevice(Device(SafetyRelay, "K3", "generic/safety-relay-2ch", "Safety relay")));
-        Run(new AddDevice(Device(Ground, "GP1", BuiltInParts.GroundPoint.Value, "Chassis ground") with { DynamicPinCount = 12 }));
+        // ADR 0023 §3: one chassis ground point with no part, drawn on every page - one place (one point) per page.
+        var ground = ConnectionDevices.New(D(Ground), "GP1", FunctionTypes.GroundPoint, 1) with { Description = "Chassis ground" };
+        foreach (var place in new[] { "2", "3", "4" })
+        {
+            ground = ground with { Functions = ground.Functions.SetItem(place, ConnectionDevices.Place(ground, FunctionTypes.GroundPoint, 1)) };
+        }
+
+        Run(new AddDevice(ground));
 
         Page(1, "Power supply and starting");
         Page(2, "Controller");
@@ -77,7 +84,7 @@ internal static class MachineSample
         Role(1, 7, StartRelay, "coil", 240, 90);
         Role(1, 8, StartRelay, "contact", 250, 160);
         Role(1, 9, Breaker, "symbol", 160, 230);
-        Subset(1, 10, Ground, 30, 40, "1", "2", "3");
+        Role(1, 10, Ground, "1", 30, 40);
 
         // Page 2: the controller as I/O symbols bound to its channels, its inputs, and the safety contact K3 13-14.
         Role(2, 11, Controller, "power-1", 60, 220);
@@ -89,7 +96,7 @@ internal static class MachineSample
         Role(2, 17, Controller, "ai1", 200, 100);
         Role(2, 18, Controller, "supply-1", 330, 60);
         Role(2, 19, Pressure, "symbol", 120, 90);
-        Subset(2, 20, Ground, 80, 160, "4", "5");
+        Role(2, 20, Ground, "2", 80, 160);
 
         // Page 3: high-side outputs to the valves and work lights; K2's coil on a low-side output.
         Role(3, 21, Controller, "hs1", 60, 220);
@@ -102,7 +109,7 @@ internal static class MachineSample
         Role(3, 28, LightRear, "lamp", 120, 100);
         Role(3, 29, Controller, "ls1", 230, 260);
         Role(3, 30, BeaconRelay, "coil", 330, 260);
-        Subset(3, 31, Ground, 200, 40, "6", "7", "8", "9");
+        Role(3, 31, Ground, "3", 200, 40);
 
         // Page 4: emergency stop into the safety relay, the beacon on K2's contact, the horn on a high-side output.
         Role(4, 32, SafetyFuse, "fuse", 40, 240);
@@ -116,7 +123,7 @@ internal static class MachineSample
         Role(4, 40, Beacon, "lamp", 160, 120);
         Role(4, 41, Controller, "hs5", 260, 120);
         Role(4, 42, Horn, "symbol", 320, 120);
-        Subset(4, 43, Ground, 200, 40, "10", "11", "12");
+        Role(4, 43, Ground, "4", 200, 40);
 
         var wire = 0;
         void Connect(string number, PinRef a, PinRef b, double csa, string color, string? signal = null)
@@ -147,17 +154,17 @@ internal static class MachineSample
         Connect("6", Pin(MainFuse, "P", "2"), Pin(Breaker, "P", "1"), 6, "RD", "BAT+");
         Connect("7", Pin(MainFuse, "P", "2"), Pin(Ignition, "P", "30"), 2.5, "RD", "BAT+");
         Connect("8", Pin(Ignition, "P", "50"), Pin(StartRelay, "P", "86"), 1, "YE", "START_REQ");
-        Connect("9", Pin(StartRelay, "P", "85"), Pin(Ground, "P", "2"), 1, "BN");
+        Connect("9", Pin(StartRelay, "P", "85"), Pin(Ground, "P", "1"), 1, "BN");
         Connect("10", Pin(MainFuse, "P", "2"), Pin(StartRelay, "P", "30"), 4, "RD", "BAT+");
         Connect("11", Pin(StartRelay, "P", "87"), Pin(Starter, "S", "50"), 4, "YE", "START");
-        Connect("12", Pin(Starter, "P", "31"), Pin(Ground, "P", "3"), 70, "BN");
+        Connect("12", Pin(Starter, "P", "31"), Pin(Ground, "P", "1"), 70, "BN");
 
         // Controller supply through the safety relay; inputs (page 1 to 2).
         Connect("20", Pin(Breaker, "P", "2"), Pin(Controller, "X1", "1"), 2.5, "RD", "ECU+");
         Connect("21", Pin(Breaker, "P", "2"), Pin(SafetyRelay, "P", "13"), 2.5, "RD", "ECU+");
         Connect("22", Pin(SafetyRelay, "P", "14"), Pin(Controller, "X1", "2"), 2.5, "RD", "ACT+");
-        Connect("23", Pin(Controller, "X1", "3"), Pin(Ground, "P", "4"), 2.5, "BN");
-        Connect("24", Pin(Controller, "X1", "4"), Pin(Ground, "P", "5"), 2.5, "BN");
+        Connect("23", Pin(Controller, "X1", "3"), Pin(Ground, "P", "2"), 2.5, "BN");
+        Connect("24", Pin(Controller, "X1", "4"), Pin(Ground, "P", "2"), 2.5, "BN");
         Connect("25", Pin(Ignition, "P", "15"), Pin(Controller, "X1", "5"), 0.75, "GN", "KL15");
         Connect("26", Pin(Breaker, "P", "2"), Pin(LightSwitch, "X1", "1"), 0.75, "RD", "ECU+");
         Connect("27", Pin(LightSwitch, "X1", "2"), Pin(Controller, "X1", "27"), 0.75, "WH", "WORKLIGHT_REQ");
@@ -170,10 +177,10 @@ internal static class MachineSample
         Connect("41", Pin(Controller, "X1", "7"), Pin(ValveDown, "X1", "1"), 1, "GY", "BOOM_DOWN");
         Connect("42", Pin(Controller, "X1", "8"), Pin(LightFront, "X1", "1"), 1.5, "WH", "WORKLIGHT_F");
         Connect("43", Pin(Controller, "X1", "9"), Pin(LightRear, "X1", "1"), 1.5, "WH", "WORKLIGHT_R");
-        Connect("44", Pin(ValveUp, "X1", "2"), Pin(Ground, "P", "6"), 1, "BN");
-        Connect("45", Pin(ValveDown, "X1", "2"), Pin(Ground, "P", "7"), 1, "BN");
-        Connect("46", Pin(LightFront, "X1", "2"), Pin(Ground, "P", "8"), 1.5, "BN");
-        Connect("47", Pin(LightRear, "X1", "2"), Pin(Ground, "P", "9"), 1.5, "BN");
+        Connect("44", Pin(ValveUp, "X1", "2"), Pin(Ground, "P", "3"), 1, "BN");
+        Connect("45", Pin(ValveDown, "X1", "2"), Pin(Ground, "P", "3"), 1, "BN");
+        Connect("46", Pin(LightFront, "X1", "2"), Pin(Ground, "P", "3"), 1.5, "BN");
+        Connect("47", Pin(LightRear, "X1", "2"), Pin(Ground, "P", "3"), 1.5, "BN");
         Connect("48", Pin(LightFuse, "P", "2"), Pin(BeaconRelay, "P", "86"), 0.75, "RD", "LIGHT+");
         Connect("49", Pin(BeaconRelay, "P", "85"), Pin(Controller, "X1", "18"), 0.75, "PK", "BEACON_ON");
 
@@ -181,16 +188,16 @@ internal static class MachineSample
         Connect("60", Pin(MainFuse, "P", "2"), Pin(SafetyFuse, "P", "1"), 1.5, "RD", "BAT+");
         Connect("61", Pin(MainFuse, "P", "2"), Pin(LightFuse, "P", "1"), 6, "RD", "BAT+");
         Connect("62", Pin(SafetyFuse, "P", "2"), Pin(SafetyRelay, "P", "A1"), 1, "RD", "SAFETY+");
-        Connect("63", Pin(SafetyRelay, "P", "A2"), Pin(Ground, "P", "10"), 1, "BN");
+        Connect("63", Pin(SafetyRelay, "P", "A2"), Pin(Ground, "P", "4"), 1, "BN");
         Connect("64", Pin(SafetyRelay, "P", "S11"), Pin(EStop, "X1", "11"), 0.75, "YE", "ESTOP_CH1");
         Connect("65", Pin(EStop, "X1", "12"), Pin(SafetyRelay, "P", "S12"), 0.75, "YE", "ESTOP_CH1");
         Connect("66", Pin(SafetyRelay, "P", "S21"), Pin(EStop, "X1", "21"), 0.75, "GN", "ESTOP_CH2");
         Connect("67", Pin(EStop, "X1", "22"), Pin(SafetyRelay, "P", "S22"), 0.75, "GN", "ESTOP_CH2");
         Connect("68", Pin(LightFuse, "P", "2"), Pin(BeaconRelay, "P", "30"), 1.5, "RD", "LIGHT+");
         Connect("69", Pin(BeaconRelay, "P", "87"), Pin(Beacon, "X1", "1"), 1, "OG", "BEACON");
-        Connect("70", Pin(Beacon, "X1", "2"), Pin(Ground, "P", "11"), 1, "BN");
+        Connect("70", Pin(Beacon, "X1", "2"), Pin(Ground, "P", "4"), 1, "BN");
         Connect("71", Pin(Controller, "X1", "10"), Pin(Horn, "P", "1"), 1, "VT", "HORN");
-        Connect("72", Pin(Horn, "P", "2"), Pin(Ground, "P", "12"), 1, "BN");
+        Connect("72", Pin(Horn, "P", "2"), Pin(Ground, "P", "4"), 1, "BN");
 
         Run(new AddText(S(4), new TextNote { Id = new TextNoteId(G(12, 1)), Text = "K3: emergency stop S4 opens both channels; safe contact 13-14 cuts the actuator supply of A1 (page 2).", Position = new(20, 20) }));
         return doc;
@@ -209,7 +216,7 @@ internal static class MachineSample
         {
             var placed = doc.Sheets[S(sheet)].Symbols[Sym(symbol)];
             var device = doc.Devices[placed.DeviceId];
-            Assert.True(DeviceParts.TryMain(doc, library, device, out var part));
+            Assert.True(DeviceParts.TryBody(doc, library, device, out var part));
             foreach (var pin in SymbolResolver.ShownPins(doc, library, part, device, placed))
             {
                 drawn.TryAdd(new PinRef(device.Id, pin.Port, pin.Pin), (sheet, symbol));
@@ -219,12 +226,6 @@ internal static class MachineSample
         void Role(int sheet, int n, int device, string role, double x, double y)
         {
             Run(new PlaceSymbol(S(sheet), new SymbolInstance { Id = Sym(n), DeviceId = D(device), Function = role, Position = new(x, y) }));
-            Note(sheet, n);
-        }
-
-        void Subset(int sheet, int n, int device, double x, double y, params string[] pins)
-        {
-            Run(new PlaceSymbol(S(sheet), new SymbolInstance { Id = Sym(n), DeviceId = D(device), PinSubset = [.. pins.Select(p => new LocalPinRef("P", p))], Position = new(x, y) }));
             Note(sheet, n);
         }
 

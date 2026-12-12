@@ -11,7 +11,7 @@ namespace Dcad.Core.Tests;
 /// <summary>LB-02, CORE-F5: one catalog object whose content is swapped; caches see the swap through its revision.</summary>
 public sealed class LivePartCatalogTests
 {
-    private static readonly Part Lamp = BuiltInParts.All.First(p => p.Id == BuiltInParts.Generic2Pin) with { Id = PartId.Parse("test/lamp"), Mpn = "lamp" };
+    private static readonly Part Lamp = TestParts.Lamp with { Id = PartId.Parse("test/lamp"), Mpn = "lamp" };
 
     private static ProjectDocument WithLamp()
     {

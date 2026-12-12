@@ -67,8 +67,6 @@ public static class PartStarts
         new TwoPinType("switch", LibraryStrings.TypeSwitch, ProductGroupId.Switch, PortKind.Connector, PartTypes.Switch, InternalLinkKind.ContactNO),
         new ConnectorType(),
         new ModuleType(),
-        new NodeType("splice", LibraryStrings.TypeSplice, ProductGroupId.Splice, PortKind.Solder),
-        new NodeType("ground", LibraryStrings.TypeGround, ProductGroupId.GroundPoint, PortKind.Stud),
         new Blank(),
         new FromSymbol(),
         new CopyOf(),

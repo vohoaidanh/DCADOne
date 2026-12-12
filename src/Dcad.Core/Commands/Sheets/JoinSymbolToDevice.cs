@@ -50,7 +50,7 @@ public sealed record JoinSymbolToDevice(
             return CommandResult.Failure("JOIN_SAME_DEVICE", "The symbol already belongs to this device.", subject);
         }
 
-        if (!DeviceParts.TryMain(document, context.Parts, target, out var targetPart))
+        if (!DeviceParts.TryBody(document, context.Parts, target, out var targetPart))
         {
             return CommandErrors.NotFound("Part", DeviceParts.MainText(target));
         }
@@ -65,12 +65,13 @@ public sealed record JoinSymbolToDevice(
                 return CommandResult.Failure("JOIN_NO_FREE", $"{target.Tag} has no free '{role}'.", subject);
             }
 
-            moved = symbol with { DeviceId = Target, Function = role, PinSubset = [] };
+            moved = symbol with { DeviceId = Target, Function = role };
         }
         else
         {
-            // MD-03: a generated symbol (a connector's or an ECU's pins) joins as the target's pins the map names.
-            moved = symbol with { DeviceId = Target, Function = null, PinSubset = ValueList.From(PinMap.Values.Distinct()) };
+            // MD-03: a generated symbol joins as the generated box of the target (ADR 0023: a drawing never makes a piece the
+            // part lacks; a box of some pins is a box function of the part).
+            moved = symbol with { DeviceId = Target, Function = null };
         }
 
         return SymbolMove.Apply(document, context.Parts, SheetId, symbol, Target, PinMap, moved, "JOIN");

@@ -261,8 +261,6 @@
     'SR-SYM-03': align,
     'SR-SYM-04': H('Lock the selected symbols so they cannot be moved by accident; click again to unlock.', 'Khoá ký hiệu đang chọn để không bị dời nhầm; bấm lại để mở khoá.'),
     'SR-SYM-05': H('Which drawing the symbol uses (e.g. coil, NO or NC contact).', 'Kiểu hình vẽ của ký hiệu (ví dụ cuộn dây, tiếp điểm thường mở hay thường đóng).'),
-    'SR-SYM-06': H('Tick the pins this symbol draws. A device drawn in pieces (an ECU over several pages) draws some pins here and the rest elsewhere; the list shows the wires and the pages of each pin.',
-      'Đánh dấu các chân ký hiệu này vẽ. Thiết bị vẽ thành nhiều phần (một ECU trên nhiều trang) vẽ một số chân ở đây, phần còn lại ở chỗ khác; danh sách cho biết dây và trang của từng chân.'),
     'SR-SYM-07': H('Put the tag and description texts of the symbol back where the symbol has them.', 'Đưa chữ tên và mô tả của ký hiệu về vị trí mặc định.'),
     'SR-SYM-08': deviceProperties,
     'SR-SYM-09': showLocations,

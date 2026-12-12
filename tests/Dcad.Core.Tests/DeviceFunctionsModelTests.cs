@@ -110,18 +110,6 @@ public sealed class DeviceFunctionsModelTests
     }
 
     [Fact]
-    public void TheGroupOfABuiltInPartInUse_IsCopiedIntoTheProject()
-    {
-        var electrical = new ProductGroup { Id = ProductGroupId.Parse("electrical"), Kind = PartKind.Device };
-        var other = new ProductGroup { Id = ProductGroupId.Generic, TagPrefix = "A" };
-        var context = new CommandContext(new InMemoryPartCatalog([], [], productGroups: [electrical, other]));
-
-        var document = new AddDevice(NewDevice(1, "A1", BuiltInParts.Generic2Pin)).Apply(Empty(), context).Document!;
-
-        Assert.Equal([electrical.Id, other.Id], document.LocalProductGroups.Keys);
-    }
-
-    [Fact]
     public void TheFunctionTypesAndProductGroupsInUse_AreCopiedIntoTheProject()
     {
         var coil = new FunctionDefinition { Id = TestParts.Relay.Functions[0].Type, Points = ["85", "86"] };

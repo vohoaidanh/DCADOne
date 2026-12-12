@@ -282,11 +282,6 @@ public static class DocumentValidator
                     Add("DEVICE_TAG_EMPTY", "Device tag is empty.", subject);
                 }
 
-                if (device.DynamicPinCount < 0)
-                {
-                    Add("DEVICE_DYNAMIC_PINS_NEGATIVE", "Dynamic pin count must not be negative.", subject);
-                }
-
                 CheckParent(device, subject);
                 Variant(device.VariantExpr, subject);
 
@@ -805,22 +800,6 @@ public static class DocumentValidator
                     return;
                 }
             }
-
-            if (part is null)
-            {
-                return;
-            }
-
-            foreach (var pin in symbol.PinSubset)
-            {
-                var available = definition is null
-                    ? DevicePins.Has(device, part, pin)
-                    : definition.PinAnchors.Any(a => a.Pin == pin);
-                if (!available)
-                {
-                    Add("SYMBOL_PIN_MISSING", $"Pin '{pin}' is not available on this symbol.", subject);
-                }
-            }
         }
 
         private void CheckGraphic(Sheet sheet, WireGraphic graphic, string subject)
@@ -934,7 +913,7 @@ public static class DocumentValidator
 
         /// <summary>Whether the placed symbol shows the pin, as drawn (ADR 0021 §2).</summary>
         private bool Shows(SymbolInstance symbol, LocalPinRef pin) =>
-            doc.Devices.TryGetValue(symbol.DeviceId, out var device) && PartOf(device.Id) is { } part
+            doc.Devices.TryGetValue(symbol.DeviceId, out var device) && DeviceParts.TryBody(doc, catalog, device, out var part)
             && _symbols.ShownPins(part, device, symbol).Contains(pin);
 
         private void CheckHarnesses()

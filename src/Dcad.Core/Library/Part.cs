@@ -62,8 +62,6 @@ public sealed record Part
 
     public ValueList<InternalLink> InternalLinks { get; init; } = [];
 
-    public DynamicLinkRule DynamicLinks { get; init; }
-
     /// <summary>ADR 0023 §2: the functions the part has (EPLAN's function templates); a part with none is drawn by the generator.</summary>
     public ValueList<PartFunction> Functions { get; init; } = [];
 

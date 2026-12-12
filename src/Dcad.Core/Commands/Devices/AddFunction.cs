@@ -36,6 +36,6 @@ public sealed record AddFunction(DeviceId DeviceId, string Id, DeviceFunction Fu
         }
 
         var added = device with { Functions = device.Functions.SetItem(Id, Function with { PartFunction = null }) };
-        return CommandResult.Success(document with { Devices = document.Devices.SetItem(DeviceId, added) });
+        return CommandResult.Success(document with { Devices = document.Devices.SetItem(DeviceId, DocumentEdits.SyncOwnConnectors(document, context.Parts, added)) });
     }
 }

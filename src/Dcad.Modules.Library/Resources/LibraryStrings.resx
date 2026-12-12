@@ -361,8 +361,6 @@
   <data name="TypeSwitch" xml:space="preserve"><value>Switch</value></data>
   <data name="TypeConnector" xml:space="preserve"><value>Connector</value></data>
   <data name="TypeModule" xml:space="preserve"><value>ECU / module</value></data>
-  <data name="TypeSplice" xml:space="preserve"><value>Splice</value></data>
-  <data name="TypeGround" xml:space="preserve"><value>Ground point</value></data>
   <data name="TypeOptionContacts" xml:space="preserve"><value>Contacts</value></data>
   <data name="TypeContactsChangeover" xml:space="preserve"><value>Changeover 30 / 87 / 87a</value></data>
   <data name="TypeContactsMake" xml:space="preserve"><value>Make 30 / 87</value></data>
