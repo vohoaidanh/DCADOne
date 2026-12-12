@@ -50,9 +50,12 @@ public static class PartMatch
 
         var oldPieces = FunctionPlacements.Of(document, catalog, deviceId);
         var newRoles = FunctionPlacements.RolesOf(document, catalog, newPart).ToList();
-        var oldLinks = DevicePins.Links(device, oldPart).ToList();
+        var oldLinks = DevicePins.Links(document, catalog, device, oldPart).ToList();
         // The device keeps its dynamic pin count across a part change (ChangeDevicePart), so the new part's pins use it.
-        var newLinks = DevicePins.Links(device, newPart).ToList();
+        var newLinks = DevicePins.Links(document, catalog, device, newPart).ToList();
+        var oldFunctions = PartFunctions.Of(document, catalog, oldPart);
+        var newFunctions = PartFunctions.Of(document, catalog, newPart);
+        SymbolRef? SymbolOf(PartFunction function) => SymbolResolver.SymbolOf(document, catalog, function);
         var roleMap = new Dictionary<string, string>(StringComparer.Ordinal);
         var unmatched = new List<string>();
         var pinMap = new Dictionary<LocalPinRef, LocalPinRef>();
@@ -61,10 +64,10 @@ public static class PartMatch
         // Placed roles choose first, so a free old role never takes the room a drawn one needs.
         foreach (var old in oldPieces.Where(p => p.Role is not null).OrderBy(p => p.IsFree))
         {
-            var oldMap = oldPart.Functions.First(m => m.Id == old.Role);
+            var oldMap = oldFunctions.First(m => m.Id == old.Role);
             var choice = forced is not null && forced.TryGetValue(old.Role!, out var wanted)
                 ? newRoles.FirstOrDefault(n => n.Role == wanted && !taken.Contains(n.Role!))
-                : ChooseRole(old, oldMap.Symbol, newRoles.Where(n => !taken.Contains(n.Role!)), n => newPart.Functions.First(m => m.Id == n.Role).Symbol);
+                : ChooseRole(old, SymbolOf(oldMap), newRoles.Where(n => !taken.Contains(n.Role!)), n => SymbolOf(newFunctions.First(m => m.Id == n.Role)));
             if (choice is null)
             {
                 if (!old.IsFree && deleted?.Contains(old.Role!) != true)
@@ -77,7 +80,7 @@ public static class PartMatch
 
             taken.Add(choice.Role!);
             roleMap[old.Role!] = choice.Role!;
-            var pairs = PairRolePins(old, oldMap, oldLinks, choice, newPart.Functions.First(m => m.Id == choice.Role), newLinks);
+            var pairs = PairRolePins(old, oldMap, oldLinks, choice, newFunctions.First(m => m.Id == choice.Role), newLinks);
             foreach (var (from, to) in pairs.Where(p => !pinMap.ContainsKey(p.Item1) && !pinMap.ContainsValue(p.Item2)))
             {
                 pinMap[from] = to;
@@ -134,7 +137,7 @@ public static class PartMatch
             || !document.Devices.TryGetValue(symbol.DeviceId, out var oldDevice) || !document.Devices.TryGetValue(target, out var targetDevice)
             || !DeviceParts.TryMain(document, catalog, oldDevice, out var oldPart)
             || !DeviceParts.TryMain(document, catalog, targetDevice, out var targetPart)
-            || oldPart.Functions.FirstOrDefault(m => m.Id == role) is not { } oldMap)
+            || PartFunctions.Find(document, catalog, oldPart, role) is not { } oldMap)
         {
             return null;
         }
@@ -146,7 +149,8 @@ public static class PartMatch
             return null;
         }
 
-        var choice = ChooseRole(old, oldMap.Symbol, free, p => targetPart.Functions.First(m => m.Id == p.Role).Symbol);
+        var targetFunctions = PartFunctions.Of(document, catalog, targetPart);
+        var choice = ChooseRole(old, SymbolResolver.SymbolOf(document, catalog, oldMap), free, p => SymbolResolver.SymbolOf(document, catalog, targetFunctions.First(m => m.Id == p.Role)));
         if (choice is null)
         {
             return null;
@@ -155,10 +159,10 @@ public static class PartMatch
         var pairs = PairRolePins(
             old,
             oldMap,
-            DevicePins.Links(oldDevice, oldPart).ToList(),
+            DevicePins.Links(document, catalog, oldDevice, oldPart).ToList(),
             choice,
-            targetPart.Functions.First(m => m.Id == choice.Role),
-            DevicePins.Links(targetDevice, targetPart).ToList());
+            targetFunctions.First(m => m.Id == choice.Role),
+            DevicePins.Links(document, catalog, targetDevice, targetPart).ToList());
         return (choice.Role!, ValueDictionary.Create(pairs.DistinctBy(p => p.Item1).Select(p => new KeyValuePair<LocalPinRef, LocalPinRef>(p.Item1, p.Item2))));
     }
 
@@ -194,14 +198,17 @@ public static class PartMatch
     /// MD-10, MD-03: the role of <paramref name="candidates"/> an old role goes to - one rule for a part change and a
     /// join: the same kind drawn by the same symbol first, then the same kind, then a changeover for an NO or NC (D-55).
     /// </summary>
-    private static FunctionPlacement? ChooseRole(FunctionPlacement old, SymbolRef oldSymbol, IEnumerable<FunctionPlacement> candidates, Func<FunctionPlacement, SymbolRef> symbolOf)
+    private static FunctionPlacement? ChooseRole(FunctionPlacement old, SymbolRef? oldSymbol, IEnumerable<FunctionPlacement> candidates, Func<FunctionPlacement, SymbolRef?> symbolOf)
     {
         var open = candidates.ToList();
         return open.Where(n => n.Kind == old.Kind).OrderBy(n => symbolOf(n) == oldSymbol ? 0 : 1).FirstOrDefault()
             ?? (old.Kind is FunctionKind.NormallyOpen or FunctionKind.NormallyClosed ? open.FirstOrDefault(n => n.Kind == FunctionKind.Changeover) : null);
     }
 
-    /// <summary>How two paired roles' pins pair: through the symbol pins when both draw the same symbol, else by function.</summary>
+    /// <summary>
+    /// How two paired roles' pins pair: through the points when both are the same block drawn by the same symbol (or both
+    /// by their block's), else by function.
+    /// </summary>
     private static IEnumerable<(LocalPinRef, LocalPinRef)> PairRolePins(
         FunctionPlacement old,
         PartFunction oldMap,
@@ -209,7 +216,7 @@ public static class PartMatch
         FunctionPlacement @new,
         PartFunction newMap,
         List<InternalLink> newLinks) =>
-        newMap.Symbol == oldMap.Symbol
+        newMap.Symbol == oldMap.Symbol && newMap.Type == oldMap.Type
             ? oldMap.Points.Where(e => newMap.Points.ContainsKey(e.Key)).Select(e => (e.Value, newMap.Points[e.Key]))
             : ByFunction(old, oldLinks, @new, newLinks);
 

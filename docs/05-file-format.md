@@ -223,18 +223,33 @@ library is reported. Invalid parts are skipped and reported, never fatal. The bu
 never embedded.
 
 A symbol file holds `id`, `description`, `graphics`, `pins` (`id`, `position`, `outward`), `anchors` (`name`, `point`,
-`hAlign`), `revision` and, in project copies, `sourceLibrary`. A part draws it through `symbolMaps`:
+`hAlign`), `revision` and, in project copies, `sourceLibrary`. A part's pins carry a `role` (`signal`, `power`,
+`ground`, `canH`, `canL`, `linBus`, `shield`, `notConnected`, `other` - what the pin carries; was `function`). A part
+lists the function blocks it is made of in `functions` (ADR 0023 §2, §8):
 
 ```json
-"symbolMaps": [
-  { "role": "coil", "symbol": "dcad.iec/relay-coil",
-    "pins": [ { "symbolPin": "A1", "port": "X1", "pin": "86" }, { "symbolPin": "A2", "port": "X1", "pin": "85" } ] }
+"functions": [
+  { "id": "coil", "type": "dcad/coil",
+    "points": [ { "point": "A1", "port": "P", "pin": "86" }, { "point": "A2", "port": "P", "pin": "85" } ],
+    "values": { "coilVoltage": "12" } },
+  { "id": "ls2", "type": "dcad/io-pwm", "name": "OUT_LS_02", "points": [ { "point": "Q", "port": "X1", "pin": "24" } ],
+    "values": { "maxCurrent": "2" }, "alternatives": [ "dcad/io-do-ls" ], "symbol": "acme.ecu/ls-out" }
 ]
 ```
 
-Symbols resolve in the same priority order as parts. A map must name every pin of its symbol that is not `optional`
-and no other, with pins the part has (ADR 0020); a symbol's I/O kind and its group in a list are those of the block it
-draws (`function`, ADR 0023 §8 - symbol files have no `category` and no pin `ioKind`); a library part that breaks this, or names a symbol no library has, is skipped and reported.
+`name` (the maker's piece or channel name), `values` (the block's fields, base-unit numbers), `alternatives` (other blocks
+of the same points the piece may be configured as) and `symbol` are optional; with no `symbol` the function is drawn by the
+first symbol of its block (the project's copies first, then the libraries in priority order), and that symbol is embedded
+with the part. A part that lists no function and whose group starts with exactly one block of as many points as the part
+has pins has that one function (the one-block rule: id = the block's name, points in pin order, values = the part's
+`properties` of the block's fields) - a fuse or a lamp is written as pins and values only. `internalLinks` hold only
+the bridges no block gives; a link a block of the part gives is an error (`PART_LINK_FROM_FUNCTION`), as is an
+alternative that does not take the function's points (`PART_FUNCTION_ALTERNATIVE_POINTS`).
+
+Symbols resolve in the same priority order as parts. A function's points must be points its block accepts, and a symbol
+it names must be of its block with every pin that is not `optional`; a symbol's I/O kind and its group in a list are
+those of the block it draws (`function`, ADR 0023 §8 - symbol files have no `category` and no pin `ioKind`); a library
+part that breaks this, or names a symbol no library has, is skipped and reported.
 
 ### 7.1 Quantities and attributes (CR-19)
 

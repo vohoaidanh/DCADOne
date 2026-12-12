@@ -25,38 +25,6 @@
       ]
     }
   ],
-  "internalLinks": [
-    {
-      "a": {
-        "port": "P",
-        "pin": "1"
-      },
-      "b": {
-        "port": "P",
-        "pin": "2"
-      },
-      "kind": "fuse"
-    }
-  ],
-  "functions": [
-    {
-      "id": "symbol",
-      "type": "dcad/fuse",
-      "points": [
-        {
-          "point": "1",
-          "port": "P",
-          "pin": "1"
-        },
-        {
-          "point": "2",
-          "port": "P",
-          "pin": "2"
-        }
-      ],
-      "symbol": "dcad.iec/fuse"
-    }
-  ],
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

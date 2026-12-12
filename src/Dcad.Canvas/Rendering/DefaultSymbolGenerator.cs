@@ -169,8 +169,8 @@ public sealed class DefaultSymbolGenerator : ISymbolGenerator
     private static List<LocalPinRef> Side(PinDef? def, List<LocalPinRef> left, List<LocalPinRef> right, List<LocalPinRef> top, List<LocalPinRef> bottom) =>
         def switch
         {
-            { Function: PinFunction.Power } => top,
-            { Function: PinFunction.Ground } => bottom,
+            { Role: PinRole.Power } => top,
+            { Role: PinRole.Ground } => bottom,
             { Direction: PinDirection.In } => left,
             { Direction: PinDirection.Out } => right,
             _ => left.Count <= right.Count ? left : right,

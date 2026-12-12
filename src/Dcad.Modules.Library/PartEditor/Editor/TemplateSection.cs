@@ -48,7 +48,7 @@ public sealed class TemplateSection : PartEditorSection
     {
         ArgumentNullException.ThrowIfNull(part);
         var numbers = PartAttributes.DefinitionsOf(part, _library.Catalog, _library.AttributeDefs).Where(d => d.Kind == AttributeKind.Number).ToList();
-        var symbols = part.Functions.Select(m => m.Symbol).Distinct().ToList();
+        var symbols = part.Functions.Select(m => m.Symbol).OfType<SymbolRef>().Distinct().ToList();
         var shape = (part.Template is null ? "off" : "on") + "#" + string.Join("|", symbols) + "#" + string.Join("|", numbers.Select(d => d.Key));
         if (shape != _shape)
         {

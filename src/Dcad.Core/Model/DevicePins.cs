@@ -41,13 +41,25 @@ public static class DevicePins
         return PartPins.Contains(part, pin, device.DynamicPinCount);
     }
 
-    /// <summary>The links inside the device: its part's own, plus those of its dynamic pins (a splice shorts them all).</summary>
+    /// <summary>
+    /// The links inside the device (ADR 0023 §4, §8): the links its part's blocks give through their points (a coil's A1-A2,
+    /// a contact's 11-14), the part's own bridges, and those of its dynamic pins (a splice shorts them all).
+    /// </summary>
     public static IEnumerable<InternalLink> Links(ProjectDocument document, IPartCatalog catalog, Device device) =>
-        DeviceParts.TryMain(document, catalog, device, out var part) ? Links(device, part) : [];
+        DeviceParts.TryMain(document, catalog, device, out var part) ? Links(document, catalog, device, part) : [];
 
-    public static IEnumerable<InternalLink> Links(Device device, Part part)
+    /// <summary><see cref="Links(ProjectDocument, IPartCatalog, Device)"/> when the device's main part, <paramref name="part"/>, is at hand.</summary>
+    public static IEnumerable<InternalLink> Links(ProjectDocument document, IPartCatalog catalog, Device device, Part part)
     {
         ArgumentNullException.ThrowIfNull(device);
-        return PartPins.EffectiveInternalLinks(part, device.DynamicPinCount);
+        var blocks = PartFunctions.Links(PartFunctions.Of(document, catalog, part), PartFunctions.BlockLookup(document, catalog));
+        // A part written before its blocks gave the links may still list them: each link once.
+        return blocks.Concat(PartPins.EffectiveInternalLinks(part, device.DynamicPinCount)).DistinctBy(Key);
+    }
+
+    private static (string, string, InternalLinkKind) Key(InternalLink link)
+    {
+        var (a, b) = (link.A.ToString(), link.B.ToString());
+        return string.CompareOrdinal(a, b) <= 0 ? (a, b, link.Kind) : (b, a, link.Kind);
     }
 }

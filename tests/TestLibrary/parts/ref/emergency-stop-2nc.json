@@ -33,30 +33,6 @@
       ]
     }
   ],
-  "internalLinks": [
-    {
-      "a": {
-        "port": "X1",
-        "pin": "11"
-      },
-      "b": {
-        "port": "X1",
-        "pin": "12"
-      },
-      "kind": "contactNC"
-    },
-    {
-      "a": {
-        "port": "X1",
-        "pin": "21"
-      },
-      "b": {
-        "port": "X1",
-        "pin": "22"
-      },
-      "kind": "contactNC"
-    }
-  ],
   "functions": [
     {
       "id": "contact-1",

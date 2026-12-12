@@ -370,7 +370,7 @@ internal sealed class RandomDocuments(int seed)
             {
                 Id = Key(),
                 Name = Maybe(Text) ?? string.Empty,
-                Function = Pick<PinFunction>(),
+                Role = Pick<PinRole>(),
                 Direction = Pick<PinDirection>(),
                 MaxCurrentA = MaybeNumber(),
                 RecommendedCsaMm2 = MaybeNumber(),

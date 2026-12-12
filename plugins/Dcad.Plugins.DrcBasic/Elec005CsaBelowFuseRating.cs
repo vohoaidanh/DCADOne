@@ -64,7 +64,7 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
                 continue;
             }
 
-            foreach (var link in DevicePins.Links(device, part).Where(l => l.Kind == InternalLinkKind.Fuse))
+            foreach (var link in DevicePins.Links(doc, catalog, device, part).Where(l => l.Kind == InternalLinkKind.Fuse))
             {
                 var netA = nets.TryGetByPin(new PinRef(device.Id, link.A));
                 var netB = nets.TryGetByPin(new PinRef(device.Id, link.B));
@@ -107,7 +107,7 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
             }
 
             var pinDef = PartPins.FindPinDef(part, pinRef.Local);
-            if (pinDef is { Function: PinFunction.Power, Direction: PinDirection.Out })
+            if (pinDef is { Role: PinRole.Power, Direction: PinDirection.Out })
             {
                 return true;
             }

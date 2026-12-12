@@ -72,7 +72,8 @@ public sealed class LibraryTemplatesTests
         Assert.Equal(PartId.Parse("generic/fuse-blade_20"), fuse.Id);
         Assert.Equal("20", fuse.Properties["rating"]);
         Assert.All(fuse.ConnectionPoints.Single().Pins, p => Assert.Equal(20, p.MaxCurrentA));
-        Assert.Contains(fuse.InternalLinks, l => l.Kind == InternalLinkKind.Fuse);
+        // ADR 0023 §8: the fuse link is its block's.
+        Assert.Contains(PartFunctions.Links(PartFunctions.Of(fuse, Library), id => FunctionTypes.Find(Library, id)), l => l.Kind == InternalLinkKind.Fuse);
         Assert.Equal(ProductGroupId.Fuse, fuse.Group);
     }
 
@@ -112,7 +113,9 @@ public sealed class LibraryTemplatesTests
         Assert.True(Catalog.TryGetPart(PartId.Parse(id), out var part));
 
         Assert.Equal(roles.Split(' '), part.Functions.Select(m => m.Id));
-        Assert.Equal(contacts.Split(' '), part.InternalLinks.Where(l => l.Kind != InternalLinkKind.Coil).Select(l => l.Kind == InternalLinkKind.ContactNO ? "contactNO" : "contactNC"));
+        // ADR 0023 §8: the contacts' links are their blocks'.
+        var links = PartFunctions.Links(part.Functions, id => FunctionTypes.Find(Library, id));
+        Assert.Equal(contacts.Split(' ').Order(), links.Where(l => l.Kind != InternalLinkKind.Coil).Select(l => l.Kind == InternalLinkKind.ContactNO ? "contactNO" : "contactNC").Order());
         Assert.Empty(PartValidator.Validate(part).Errors);
         Assert.All(part.Functions, m => Assert.NotNull(SymbolResolver.Find(Empty, Catalog, part, m.Id)));
     }

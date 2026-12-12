@@ -96,7 +96,7 @@ public sealed record ChangeDevicePart(
             return CommandResult.Failure("CHANGE_PART_WIRES_ON_DROPPED_PINS", $"{dropped.Count} wire(s) are on pins the new part does not keep.", subject);
         }
 
-        var changed = DeviceParts.WithMain(device, part) with
+        var changed = DeviceParts.WithMain(document, context.Parts, device, part) with
         {
             DynamicPinCount = dynamicPins,
             PinNotes = ValueDictionary.Create(device.PinNotes.Where(n => PinMap.ContainsKey(n.Key))
@@ -251,7 +251,7 @@ public sealed record ChangeDevicePart(
         var deviceId = device.Id;
         foreach (var (role, target) in Split)
         {
-            if (oldPart.Functions.FirstOrDefault(m => m.Id == role) is not { } map)
+            if (PartFunctions.Find(document, context.Parts, oldPart, role) is not { } map)
             {
                 return CommandResult.Failure("CHANGE_PART_ROLE_UNKNOWN", $"The part has no role '{role}'.", subject);
             }
@@ -284,7 +284,7 @@ public sealed record ChangeDevicePart(
                 return CommandResult.Failure("CHANGE_PART_SPLIT_DRAWN_ELSEWHERE", $"A pin of role '{role}' has a wire drawn on another symbol of the device; delete that symbol or its wire first.", subject);
             }
 
-            document = document with { Devices = document.Devices.Add(target.Id, DocumentEdits.SyncHarnessConnectors(DeviceParts.WithMain(target, oldPart), oldPart)) };
+            document = document with { Devices = document.Devices.Add(target.Id, DocumentEdits.SyncHarnessConnectors(DeviceParts.WithMain(document, context.Parts, target, oldPart), oldPart)) };
             document = DocumentEdits.MovePins(document, deviceId, target.Id, identity);
             document = document with
             {

@@ -77,6 +77,27 @@ public sealed partial class PartsModelFunnelTests
         Assert.True(found.Count == 0, "Read a part's pins through PartPins (Fixed, Enumerate, FindPinDef) or a device's through DevicePins (ADR 0023 §4):\n" + string.Join('\n', found));
     }
 
+    /// <summary>
+    /// Where a part's stored function list may be read raw: the record and its funnel's home (Core <c>Library</c>: the
+    /// validators and <c>PartFunctions</c>), the commands that write it, IO, and the part editor P9 replaces.
+    /// </summary>
+    private static readonly string[] FunctionsAllowed =
+    [
+        "src/Dcad.Core/Library/", "src/Dcad.Core/Commands/", "src/Dcad.IO.Project/", "src/Dcad.Modules.Library/PartEditor/",
+    ];
+
+    /// <summary>A part's functions, read on something named after a part (<c>part.Functions</c>, <c>d.Part.Functions</c>).</summary>
+    [GeneratedRegex(@"\b\w*[pP]art\w*\??\.Functions\b")]
+    private static partial Regex PartFunctionList();
+
+    [Fact]
+    public void APartsFunctions_AreReadThroughPartFunctions()
+    {
+        var found = Lines(path => FunctionsAllowed.Any(a => path.StartsWith(a, StringComparison.Ordinal)), line => PartFunctionList().IsMatch(line));
+
+        Assert.True(found.Count == 0, "Read a part's functions through PartFunctions.Of (the one-block rule, ADR 0023 §2, §4):\n" + string.Join('\n', found));
+    }
+
     [Fact]
     public void APartsKind_IsAskedOfPartKinds()
     {

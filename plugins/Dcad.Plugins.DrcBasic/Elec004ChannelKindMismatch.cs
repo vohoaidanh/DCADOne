@@ -34,9 +34,9 @@ public sealed class Elec004ChannelKindMismatch : IDrcRule
             {
                 var badFunction = assignment.ConfiguredKind switch
                 {
-                    IoKind.HighSideOut => PinFunction.Power,
-                    IoKind.LowSideOut => PinFunction.Ground,
-                    _ => (PinFunction?)null,
+                    IoKind.HighSideOut => PinRole.Power,
+                    IoKind.LowSideOut => PinRole.Ground,
+                    _ => (PinRole?)null,
                 };
                 if (badFunction is not { } function)
                 {
@@ -57,7 +57,7 @@ public sealed class Elec004ChannelKindMismatch : IDrcRule
 
     private static bool FarEndHasFunction(
         ProjectDocument doc, IPartCatalog catalog, NetSet nets,
-        DeviceId ecuDevice, LocalPinRef ecuPin, DeviceId? loadDeviceId, PinFunction badFunction)
+        DeviceId ecuDevice, LocalPinRef ecuPin, DeviceId? loadDeviceId, PinRole badFunction)
     {
         if (loadDeviceId is not { } loadId
             || !doc.Devices.TryGetValue(loadId, out var loadDevice)
@@ -84,8 +84,8 @@ public sealed class Elec004ChannelKindMismatch : IDrcRule
         return false;
     }
 
-    private static bool HasFunction(ProjectDocument doc, IPartCatalog catalog, PinRef pin, PinFunction function) =>
+    private static bool HasFunction(ProjectDocument doc, IPartCatalog catalog, PinRef pin, PinRole function) =>
         doc.Devices.TryGetValue(pin.Device, out var device)
         && DeviceParts.TryMain(doc, catalog, device, out var part)
-        && PartPins.FindPinDef(part, pin.Local)?.Function == function;
+        && PartPins.FindPinDef(part, pin.Local)?.Role == function;
 }

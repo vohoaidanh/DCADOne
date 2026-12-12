@@ -16,7 +16,7 @@
         {
           "id": "1",
           "name": "KL30 supply",
-          "function": "power",
+          "role": "power",
           "direction": "in",
           "io": {
             "kind": "powerIn",
@@ -26,7 +26,7 @@
         {
           "id": "2",
           "name": "KL31 ground",
-          "function": "ground",
+          "role": "ground",
           "direction": "in",
           "io": {
             "kind": "groundIn",
@@ -45,7 +45,7 @@
         {
           "id": "4",
           "name": "CAN high",
-          "function": "canH",
+          "role": "canH",
           "direction": "bidir",
           "io": {
             "kind": "can",
@@ -55,7 +55,7 @@
         {
           "id": "5",
           "name": "CAN low",
-          "function": "canL",
+          "role": "canL",
           "direction": "bidir",
           "io": {
             "kind": "can",
@@ -65,7 +65,7 @@
         {
           "id": "6",
           "name": "LIN",
-          "function": "linBus",
+          "role": "linBus",
           "direction": "bidir",
           "io": {
             "kind": "lin",
@@ -387,7 +387,7 @@
         {
           "id": "7",
           "name": "Sensor supply 5 V 1",
-          "function": "power",
+          "role": "power",
           "direction": "out",
           "io": {
             "kind": "sensorSupply",
@@ -398,7 +398,7 @@
         {
           "id": "8",
           "name": "Sensor supply 5 V 2",
-          "function": "power",
+          "role": "power",
           "direction": "out",
           "io": {
             "kind": "sensorSupply",
@@ -409,7 +409,7 @@
         {
           "id": "9",
           "name": "Sensor ground 1",
-          "function": "ground",
+          "role": "ground",
           "io": {
             "kind": "sensorGround",
             "channel": "SG1"
@@ -418,7 +418,7 @@
         {
           "id": "10",
           "name": "Sensor ground 2",
-          "function": "ground",
+          "role": "ground",
           "io": {
             "kind": "sensorGround",
             "channel": "SG2"
@@ -538,7 +538,7 @@
         {
           "id": "9",
           "name": "KL30 supply 2",
-          "function": "power",
+          "role": "power",
           "direction": "in",
           "io": {
             "kind": "powerIn",
@@ -548,7 +548,7 @@
         {
           "id": "10",
           "name": "KL30 supply 3",
-          "function": "power",
+          "role": "power",
           "direction": "in",
           "io": {
             "kind": "powerIn",
@@ -558,7 +558,7 @@
         {
           "id": "11",
           "name": "KL31 ground 2",
-          "function": "ground",
+          "role": "ground",
           "direction": "in",
           "io": {
             "kind": "groundIn",
@@ -568,7 +568,7 @@
         {
           "id": "12",
           "name": "KL31 ground 3",
-          "function": "ground",
+          "role": "ground",
           "direction": "in",
           "io": {
             "kind": "groundIn",

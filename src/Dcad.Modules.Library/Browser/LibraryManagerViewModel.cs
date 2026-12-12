@@ -432,7 +432,8 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             return LibraryStrings.NoProject;
         }
 
-        var own = store.Current.LocalSymbols.Values.Where(s => s.SourceLibrary is null && part.Functions.Any(m => m.Symbol == s.Id)).ToList();
+        var drawnBy = SymbolResolver.References(store.Current, _host.Library.Catalog, part).ToHashSet();
+        var own = store.Current.LocalSymbols.Values.Where(s => s.SourceLibrary is null && drawnBy.Contains(s.Id)).ToList();
         using (_host.Library.DeferReload())
         {
             foreach (var symbol in own)
@@ -494,9 +495,9 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
 
         if (symbols)
         {
-            foreach (var map in part.Functions)
+            foreach (var drawn in SymbolResolver.References(_host.Library.Catalog, part).Distinct())
             {
-                if (_host.Library.SourceOf(map.Symbol) != target.Id && _host.Library.Catalog.TryGetSymbol(map.Symbol, out var symbol))
+                if (_host.Library.SourceOf(drawn) != target.Id && _host.Library.Catalog.TryGetSymbol(drawn, out var symbol))
                 {
                     var copied = _host.Library.SaveSymbol(target.Id, symbol);
                     if (!copied.Succeeded)

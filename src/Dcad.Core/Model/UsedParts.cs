@@ -74,7 +74,7 @@ public static class UsedParts
 
         var parts = document.LocalParts.Keys.Where(id => !used.Contains(id)).Order().ToList();
         var kept = document.LocalParts.Values.Where(p => !parts.Contains(p.Id));
-        var mapped = new HashSet<SymbolRef>(kept.SelectMany(p => p.Functions.Select(m => m.Symbol)));
+        var mapped = new HashSet<SymbolRef>(kept.SelectMany(p => SymbolResolver.References(document, InMemoryPartCatalog.Empty, p)));
         return (parts, [.. document.LocalSymbols.Keys.Where(id => !mapped.Contains(id)).Order()]);
     }
 
@@ -82,7 +82,7 @@ public static class UsedParts
     public static IReadOnlySet<SymbolRef> UsedSymbols(ProjectDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        return new HashSet<SymbolRef>(document.LocalParts.Values.SelectMany(p => p.Functions.Select(m => m.Symbol)));
+        return new HashSet<SymbolRef>(document.LocalParts.Values.SelectMany(p => SymbolResolver.References(document, InMemoryPartCatalog.Empty, p)));
     }
 
     /// <summary>
@@ -114,12 +114,13 @@ public static class UsedParts
         foreach (var part in local.Values.Concat(builtIn))
         {
             // This runs after every command: a part whose symbols are all here needs no maps built.
-            if (SymbolResolver.References(document, part).All(symbols.ContainsKey))
+            var references = SymbolResolver.References(document, catalog, part).ToList();
+            if (references.All(symbols.ContainsKey))
             {
                 continue;
             }
 
-            foreach (var id in SymbolResolver.Maps(document, catalog, part).Select(m => m.Symbol))
+            foreach (var id in references)
             {
                 if (!symbols.ContainsKey(id) && catalog.TryGetSymbol(id, out var symbol))
                 {
@@ -129,7 +130,7 @@ public static class UsedParts
         }
 
         var types = document.LocalFunctionTypes;
-        var typeIds = new HashSet<FunctionTypeId>(local.Values.SelectMany(p => p.Functions.Select(f => f.Type)));
+        var typeIds = new HashSet<FunctionTypeId>(local.Values.SelectMany(p => PartFunctions.Of(document, catalog, p).Select(f => f.Type)));
         typeIds.UnionWith(document.Devices.Values.SelectMany(d => d.Functions.Values.Select(f => f.Type)));
         foreach (var id in typeIds.Where(id => !types.ContainsKey(id)))
         {

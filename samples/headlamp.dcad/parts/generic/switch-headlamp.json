@@ -13,7 +13,7 @@
         {
           "id": "1",
           "name": "30 supply",
-          "function": "power",
+          "role": "power",
           "direction": "in"
         },
         {
@@ -29,7 +29,7 @@
         {
           "id": "4",
           "name": "31 illumination ground",
-          "function": "ground"
+          "role": "ground"
         }
       ],
       "mating": [

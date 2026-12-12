@@ -61,6 +61,7 @@ public static class PartAttributes
             .. FieldsOf(part, catalog)
                 .Concat(part.FreeProperties.Select(d => d.Key))
                 .Concat(part.Properties.Keys.Order(StringComparer.Ordinal))
+                .Concat(part.Functions.SelectMany(f => f.Values.Keys).Order(StringComparer.Ordinal))
                 .Distinct(StringComparer.Ordinal),
         ];
     }
@@ -76,14 +77,20 @@ public static class PartAttributes
     public static string? Stored(Part part, string key)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return part.Properties.TryGetValue(key, out var stored) && stored.Length > 0 ? stored : null;
+        if (part.Properties.TryGetValue(key, out var stored) && stored.Length > 0)
+        {
+            return stored;
+        }
+
+        // ADR 0023 §8: a piece's value (a coil's voltage) lives on its function; the part's value is its first piece's.
+        return part.Functions.Select(f => f.Values.GetValueOrDefault(key)).FirstOrDefault(v => v is { Length: > 0 });
     }
 
-    /// <summary>Every stored value of the part (a search looks in them).</summary>
+    /// <summary>Every stored value of the part, its pieces' included (a search looks in them).</summary>
     public static IEnumerable<string> StoredValues(Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return part.Properties.Values;
+        return part.Properties.Values.Concat(part.Functions.SelectMany(f => f.Values.Values));
     }
 
     /// <summary>The part's value of <paramref name="key"/> as shown (<c>20 mA</c>) - in the unit <paramref name="settings"/>
@@ -91,7 +98,7 @@ public static class PartAttributes
     public static string ValueOf(Part part, IEnumerable<AttributeDef> library, string key, ProjectSettings? settings = null)
     {
         ArgumentNullException.ThrowIfNull(part);
-        if (!part.Properties.TryGetValue(key, out var stored) || stored.Length == 0)
+        if (Stored(part, key) is not { } stored)
         {
             return string.Empty;
         }

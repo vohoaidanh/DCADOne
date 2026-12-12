@@ -251,7 +251,7 @@ public sealed class ElecRulesTests
         {
             Functions = [new PartFunction { Id = "out", Type = Dcad.Core.FunctionTypeId.Parse("dcad/io-do-hs"), Symbol = OutputPoint.Id, Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("Q", new("X1", pin))]) }],
         };
-        var device = NewDevice(1, "A1", ecu.Id) with { Functions = DeviceParts.FunctionsOf(ecu) };
+        var device = NewDevice(1, "A1", ecu.Id) with { Functions = DeviceParts.FunctionsOf(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), InMemoryPartCatalog.Empty, ecu) };
         if (configured is { } kind)
         {
             device = device with

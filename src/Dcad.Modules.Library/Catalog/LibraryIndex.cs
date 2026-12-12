@@ -141,6 +141,7 @@ public sealed class LibraryIndex
     private static LibraryEntry PartEntry(IPartCatalog catalog, Part part, string source, string? hiddenBy)
     {
         var value = PartTemplates.DisplayValue(part);
+        IReadOnlyList<string> drawnBy = [.. SymbolResolver.References(catalog, part).Select(s => s.Value).Distinct(StringComparer.Ordinal)];
         return new LibraryEntry
         {
             Kind = EntryKind.Part,
@@ -157,9 +158,10 @@ public sealed class LibraryIndex
             Status = StatusOf(part),
             HiddenBy = hiddenBy,
             Part = part,
+            DrawnBy = drawnBy,
             Text = Lower(
                 part.Id.Value, part.Mpn, part.Manufacturer, part.Description, part.Group.Value, CategoryNames.Of(catalog, part.Group), value,
-                string.Join(' ', PartAttributes.StoredValues(part)), string.Join(' ', part.Functions.Select(m => m.Symbol.Value))),
+                string.Join(' ', PartAttributes.StoredValues(part)), string.Join(' ', drawnBy)),
         };
     }
 

@@ -79,9 +79,9 @@ public sealed class FunctionToolsTests
                     Pins =
                     [
                         new PinDef { Id = "1", Name = "OUT1", Direction = PinDirection.Out },
-                        new PinDef { Id = "2", Name = "GND", Function = PinFunction.Ground },
+                        new PinDef { Id = "2", Name = "GND", Role = PinRole.Ground },
                         new PinDef { Id = "3", Name = "IN1", Direction = PinDirection.In },
-                        new PinDef { Id = "4", Name = "KL30", Function = PinFunction.Power },
+                        new PinDef { Id = "4", Name = "KL30", Role = PinRole.Power },
                     ],
                 },
             ],

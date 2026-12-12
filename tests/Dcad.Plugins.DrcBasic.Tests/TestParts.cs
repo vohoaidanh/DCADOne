@@ -36,7 +36,7 @@ internal static class TestParts
             {
                 Id = "X1",
                 Kind = PortKind.Connector,
-                Pins = [new PinDef { Id = "1", RecommendedCsaMm2 = 1.0 }, new PinDef { Id = "2", Function = PinFunction.Ground, Name = "GND" }],
+                Pins = [new PinDef { Id = "1", RecommendedCsaMm2 = 1.0 }, new PinDef { Id = "2", Role = PinRole.Ground, Name = "GND" }],
             },
         ],
     };
@@ -68,8 +68,8 @@ internal static class TestParts
                     Io("2", IoKind.LowSideOut, 2),
                     Io("3", IoKind.Can),
                     Io("4", IoKind.Can),
-                    new PinDef { Id = "5", Function = PinFunction.Power },
-                    new PinDef { Id = "6", Function = PinFunction.Ground },
+                    new PinDef { Id = "5", Role = PinRole.Power },
+                    new PinDef { Id = "6", Role = PinRole.Ground },
                 ],
             },
         ],
@@ -90,7 +90,7 @@ internal static class TestParts
         Manufacturer = "Test",
         Mpn = "battery",
         Group = ProductGroupId.Battery,
-        ConnectionPoints = [new PortDef { Id = "POS", Pins = [new PinDef { Id = "1", Function = PinFunction.Power, Direction = PinDirection.Out }] }],
+        ConnectionPoints = [new PortDef { Id = "POS", Pins = [new PinDef { Id = "1", Role = PinRole.Power, Direction = PinDirection.Out }] }],
     };
 
     public static InMemoryPartCatalog Catalog { get; } = new([Relay, Lamp, Fuse, Ecu, Battery]);

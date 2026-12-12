@@ -189,7 +189,7 @@ public sealed class SymbolResolverTests
     public void Validator_AcceptsAGoodMapAndAPlacedRole()
     {
         var part = MappedRelay;
-        var device = DeviceParts.WithMain(new Device { Id = DeviceId.New(), Tag = "K1" }, part);
+        var device = DeviceParts.WithMain(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), InMemoryPartCatalog.Empty, new Device { Id = DeviceId.New(), Tag = "K1" }, part);
         var sheetId = SheetId.New();
         var symbol = new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = device.Id, Function = "coil", Position = new Point2(0, 0) };
         var document = Fixture.Empty() with

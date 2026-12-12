@@ -5,10 +5,6 @@
   "mpn": "micro-relay-5pin",
   "description": "Micro relay ISO 280, 12 V, changeover",
   "group": "electrical/relays",
-  "properties": {
-    "coilVoltage": "12",
-    "contactRating": "20"
-  },
   "connectionPoints": [
     {
       "id": "P",
@@ -40,41 +36,6 @@
       ]
     }
   ],
-  "internalLinks": [
-    {
-      "a": {
-        "port": "P",
-        "pin": "85"
-      },
-      "b": {
-        "port": "P",
-        "pin": "86"
-      },
-      "kind": "coil"
-    },
-    {
-      "a": {
-        "port": "P",
-        "pin": "30"
-      },
-      "b": {
-        "port": "P",
-        "pin": "87"
-      },
-      "kind": "contactNO"
-    },
-    {
-      "a": {
-        "port": "P",
-        "pin": "30"
-      },
-      "b": {
-        "port": "P",
-        "pin": "87a"
-      },
-      "kind": "contactNC"
-    }
-  ],
   "functions": [
     {
       "id": "coil",
@@ -91,6 +52,9 @@
           "pin": "85"
         }
       ],
+      "values": {
+        "coilVoltage": "12"
+      },
       "symbol": "dcad.iec/relay-coil"
     },
     {
@@ -113,6 +77,9 @@
           "pin": "87"
         }
       ],
+      "values": {
+        "ratedCurrentNO": "20"
+      },
       "symbol": "dcad.iec/contact-changeover"
     }
   ],

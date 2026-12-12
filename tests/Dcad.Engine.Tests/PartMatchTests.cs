@@ -43,7 +43,7 @@ public sealed class PartMatchTests
                 Id = "A",
                 Pins =
                 [
-                    new PinDef { Id = "20", Function = PinFunction.Power },
+                    new PinDef { Id = "20", Role = PinRole.Power },
                     new PinDef { Id = "21", Io = new IoChannel { Kind = IoKind.LowSideOut, ChannelName = "CH2" } },
                     new PinDef { Id = "22", Io = new IoChannel { Kind = IoKind.HighSideOut, ChannelName = "CH1" } },
                 ],

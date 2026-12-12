@@ -17,8 +17,8 @@ public sealed class PinGroupDrawingTests
     /// one plain signal; the bus pair on a second port.</summary>
     private static Part Controller()
     {
-        static PinDef Pin(string id, PinFunction function = PinFunction.Signal, IoKind? io = null) =>
-            new() { Id = id, Function = function, Io = io is { } kind ? new IoChannel { Kind = kind } : null };
+        static PinDef Pin(string id, PinRole function = PinRole.Signal, IoKind? io = null) =>
+            new() { Id = id, Role = function, Io = io is { } kind ? new IoChannel { Kind = kind } : null };
 
         return Samples.Part("acme/ecu-12", "ECU-12", "ACME", ProductGroupId.Parse("controller"), pins: 0) with
         {
@@ -29,13 +29,13 @@ public sealed class PinGroupDrawingTests
                     Id = "A",
                     Pins =
                     [
-                        Pin("1", PinFunction.Power, IoKind.PowerIn), Pin("2", PinFunction.Ground, IoKind.GroundIn),
+                        Pin("1", PinRole.Power, IoKind.PowerIn), Pin("2", PinRole.Ground, IoKind.GroundIn),
                         Pin("3", io: IoKind.DigitalIn), Pin("4", io: IoKind.DigitalIn), Pin("5", io: IoKind.AnalogInVoltage),
                         Pin("6", io: IoKind.HighSideOut), Pin("7", io: IoKind.HighSideOut), Pin("8", io: IoKind.LowSideOut),
-                        Pin("9", PinFunction.NotConnected), Pin("10"),
+                        Pin("9", PinRole.NotConnected), Pin("10"),
                     ],
                 },
-                new PortDef { Id = "B", Pins = [Pin("1", PinFunction.CanH, IoKind.Can), Pin("2", PinFunction.CanL, IoKind.Can)] },
+                new PortDef { Id = "B", Pins = [Pin("1", PinRole.CanH, IoKind.Can), Pin("2", PinRole.CanL, IoKind.Can)] },
             ],
         };
     }
@@ -61,7 +61,7 @@ public sealed class PinGroupDrawingTests
         var maps = editor.Session.State.Part.Functions.ToDictionary(m => m.Id);
         Assert.Contains(plain, maps["inputs"].Points.Values);
         Assert.Empty(maps["other"].Points);
-        var inputs = editor.Session.State.Symbols[maps["inputs"].Symbol];
+        var inputs = editor.Session.State.Symbols[maps["inputs"].Drawn()];
         Assert.True(BoxDrawing.IsBox(editor.Session.State, maps["inputs"]));
         Assert.Equal(4, inputs.Pins.Count);
         Assert.Equal(4, inputs.Graphics.OfType<TextPrimitive>().Count());
@@ -76,14 +76,14 @@ public sealed class PinGroupDrawingTests
         var editor = Editor(Controller());
         editor.DrawPins(PinGrouping.ByIoGroup);
         var maps = editor.Session.State.Part.Functions.ToDictionary(m => m.Id);
-        var other = editor.Session.State.Symbols[maps["other"].Symbol];
+        var other = editor.Session.State.Symbols[maps["other"].Drawn()];
         var logo = new TextPrimitive(new Point2(0, 20), "LOGO", 2.5);
         Assert.True(editor.Session.Apply(new ComponentEdit("logo", d => d.WithSymbol(other with { Graphics = [.. other.Graphics, logo] }))));
         Assert.False(BoxDrawing.IsBox(editor.Session.State, maps["other"]));
 
         editor.MovePinTo(new LocalPinRef("A", "10"), "inputs");
 
-        var after = editor.Session.State.Symbols[maps["other"].Symbol];
+        var after = editor.Session.State.Symbols[maps["other"].Drawn()];
         Assert.Contains(logo, after.Graphics); // not drawn again: only the point and its stub went
         Assert.DoesNotContain(new LocalPinRef("A", "10"), editor.Session.State.Part.Functions.Single(m => m.Id == "other").Points.Values);
     }

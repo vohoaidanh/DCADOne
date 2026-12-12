@@ -18,51 +18,19 @@
         {
           "id": "1",
           "name": "Supply",
-          "function": "power",
+          "role": "power",
           "maxCurrentA": 1.5
         },
         {
           "id": "2",
           "name": "Return",
-          "function": "ground",
+          "role": "ground",
           "maxCurrentA": 1.5
         }
       ],
       "mating": [
         "generic/housing-2way-f"
       ]
-    }
-  ],
-  "internalLinks": [
-    {
-      "a": {
-        "port": "X1",
-        "pin": "1"
-      },
-      "b": {
-        "port": "X1",
-        "pin": "2"
-      },
-      "kind": "load"
-    }
-  ],
-  "functions": [
-    {
-      "id": "symbol",
-      "type": "dcad/solenoid",
-      "points": [
-        {
-          "point": "1",
-          "port": "X1",
-          "pin": "1"
-        },
-        {
-          "point": "2",
-          "port": "X1",
-          "pin": "2"
-        }
-      ],
-      "symbol": "dcad.iec/solenoid"
     }
   ],
   "provenance": {

@@ -27,7 +27,7 @@ public static class PinCells
 
     /// <summary>The pin functions offered by a function cell, by their stored names.</summary>
     public static IReadOnlyList<FieldChoice> Functions { get; } =
-        [.. Enum.GetValues<PinFunction>().Select(f => new FieldChoice(f.ToString(), PinSection.PinFunctionName(f)))];
+        [.. Enum.GetValues<PinRole>().Select(f => new FieldChoice(f.ToString(), PinSection.PinFunctionName(f)))];
 
     /// <summary>The I/O kinds offered by an I/O cell ("-" = no channel, CR-15).</summary>
     public static IReadOnlyList<FieldChoice> IoKindChoices { get; } =
@@ -41,8 +41,8 @@ public static class PinCells
         {
             PartPin => PinEdits.Rename(part, pin, value),
             Name => PartEdits.PinField(pin, LibraryStrings.FieldPinName, value, x => x with { Name = value.Trim() }),
-            Function => Enum.TryParse<PinFunction>(value, out var f)
-                ? PartEdits.PinField(pin, LibraryStrings.FieldPinFunction, PinSection.PinFunctionName(f), x => x with { Function = f })
+            Function => Enum.TryParse<PinRole>(value, out var f)
+                ? PartEdits.PinField(pin, LibraryStrings.FieldPinFunction, PinSection.PinFunctionName(f), x => x with { Role = f })
                 : null,
             MaxCurrent => PinSection.ParseNumber(value, out var max)
                 ? PartEdits.PinField(pin, LibraryStrings.FieldMaxCurrent, value, x => x with { MaxCurrentA = max })
@@ -97,7 +97,7 @@ public sealed partial class PinRow : ObservableObject
     [NotifyPropertyChangedFor(nameof(DrawnMark))]
     private bool _notDrawn;
 
-    private PinFunction _functionValue;
+    private PinRole _functionValue;
 
     public PinRow(string port, string pin, Action<PinRow, string, string>? commit = null)
     {
@@ -176,8 +176,8 @@ public sealed partial class PinRow : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(pin);
         Name = pin.Name;
-        _functionValue = pin.Function;
-        Function = PinSection.PinFunctionName(pin.Function);
+        _functionValue = pin.Role;
+        Function = PinSection.PinFunctionName(pin.Role);
         MaxCurrent = pin.MaxCurrentA?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
         Csa = pin.RecommendedCsaMm2?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
         Io = pin.Io is { } channel ? IoKinds.Code(channel.Kind) : string.Empty;

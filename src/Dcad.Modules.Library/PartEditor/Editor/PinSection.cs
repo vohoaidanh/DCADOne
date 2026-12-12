@@ -29,7 +29,7 @@ public sealed class PinSection : PartEditorSection
         var session = context.Session;
         _session = session;
         void Apply(IPartEdit edit) => session.Apply(edit);
-        IReadOnlyList<FieldChoice> functions = [.. Enum.GetValues<PinFunction>().Select(f => new FieldChoice(f.ToString(), PinFunctionName(f)))];
+        IReadOnlyList<FieldChoice> functions = [.. Enum.GetValues<PinRole>().Select(f => new FieldChoice(f.ToString(), PinFunctionName(f)))];
         _fixed =
         [
             // CE-13: a new designation renames the part pin; links and every map follow (one step).
@@ -38,7 +38,7 @@ public sealed class PinSection : PartEditorSection
             new("port", LibraryStrings.FieldPort, FieldKind.ReadOnly, _ => _pin?.Port ?? string.Empty, null, Apply),
             new("pinName", LibraryStrings.FieldPinName, FieldKind.Text, p => PinOf(p)?.Name ?? string.Empty,
                 v => Cell(PinCells.Name, v), Apply),
-            new("pinFunction", LibraryStrings.FieldPinFunction, FieldKind.Choice, p => (PinOf(p)?.Function ?? PinFunction.Signal).ToString(),
+            new("pinFunction", LibraryStrings.FieldPinFunction, FieldKind.Choice, p => (PinOf(p)?.Role ?? PinRole.Signal).ToString(),
                 v => Cell(PinCells.Function, v), Apply, functions),
             new("maxCurrent", LibraryStrings.FieldMaxCurrent, FieldKind.Text, p => Number(PinOf(p)?.MaxCurrentA),
                 v => Cell(PinCells.MaxCurrent, v), Apply),
@@ -62,16 +62,16 @@ public sealed class PinSection : PartEditorSection
 
     public LocalPinRef? Pin => _pin;
 
-    public static string PinFunctionName(PinFunction function) => function switch
+    public static string PinFunctionName(PinRole function) => function switch
     {
-        PinFunction.Signal => LibraryStrings.PinFnSignal,
-        PinFunction.Power => LibraryStrings.PinFnPower,
-        PinFunction.Ground => LibraryStrings.PinFnGround,
-        PinFunction.CanH => LibraryStrings.PinFnCanH,
-        PinFunction.CanL => LibraryStrings.PinFnCanL,
-        PinFunction.LinBus => LibraryStrings.PinFnLinBus,
-        PinFunction.Shield => LibraryStrings.PinFnShield,
-        PinFunction.NotConnected => LibraryStrings.PinFnNotConnected,
+        PinRole.Signal => LibraryStrings.PinFnSignal,
+        PinRole.Power => LibraryStrings.PinFnPower,
+        PinRole.Ground => LibraryStrings.PinFnGround,
+        PinRole.CanH => LibraryStrings.PinFnCanH,
+        PinRole.CanL => LibraryStrings.PinFnCanL,
+        PinRole.LinBus => LibraryStrings.PinFnLinBus,
+        PinRole.Shield => LibraryStrings.PinFnShield,
+        PinRole.NotConnected => LibraryStrings.PinFnNotConnected,
         _ => LibraryStrings.PinFnOther,
     };
 

@@ -35,7 +35,7 @@ public sealed record UpdateDevice(Device Device) : DocumentCommand
             {
                 // ADR 0023 §3: a device given another part takes the part's functions; a symbol of a function the new part
                 // lacks shows the generated box until it is drawn again (Change part maps them instead).
-                device = device with { Functions = DeviceParts.FunctionsOf(part) };
+                device = device with { Functions = DeviceParts.FunctionsOf(document, context.Parts, part) };
                 var kept = device.Functions;
                 document = document with
                 {

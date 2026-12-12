@@ -27,38 +27,6 @@
       ]
     }
   ],
-  "internalLinks": [
-    {
-      "a": {
-        "port": "X1",
-        "pin": "1"
-      },
-      "b": {
-        "port": "X1",
-        "pin": "2"
-      },
-      "kind": "contactNO"
-    }
-  ],
-  "functions": [
-    {
-      "id": "symbol",
-      "type": "dcad/switch-toggle",
-      "points": [
-        {
-          "point": "1",
-          "port": "X1",
-          "pin": "1"
-        },
-        {
-          "point": "2",
-          "port": "X1",
-          "pin": "2"
-        }
-      ],
-      "symbol": "dcad.iec/switch-toggle"
-    }
-  ],
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

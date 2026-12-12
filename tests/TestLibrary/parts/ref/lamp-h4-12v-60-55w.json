@@ -18,49 +18,25 @@
         {
           "id": "56a",
           "name": "High beam",
-          "function": "power",
+          "role": "power",
           "maxCurrentA": 6
         },
         {
           "id": "56b",
           "name": "Low beam",
-          "function": "power",
+          "role": "power",
           "maxCurrentA": 5
         },
         {
           "id": "31",
           "name": "Ground",
-          "function": "ground",
+          "role": "ground",
           "maxCurrentA": 10
         }
       ],
       "mating": [
         "ref/housing-3way-f"
       ]
-    }
-  ],
-  "internalLinks": [
-    {
-      "a": {
-        "port": "X1",
-        "pin": "56a"
-      },
-      "b": {
-        "port": "X1",
-        "pin": "31"
-      },
-      "kind": "load"
-    },
-    {
-      "a": {
-        "port": "X1",
-        "pin": "56b"
-      },
-      "b": {
-        "port": "X1",
-        "pin": "31"
-      },
-      "kind": "load"
     }
   ],
   "functions": [

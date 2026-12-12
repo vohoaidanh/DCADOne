@@ -83,7 +83,7 @@ for automotive electrical schematics and wiring harness design.
    drawing, devices that store their functions and may have no part, no stand-in parts; funnel first (one class per
    question, ADR 0023 §4), swap second; the bundled parts are dropped and rebuilt one by one (P11). ADR 0023 §8 (2026-12-12):
    a function type is a function block with its own links and technical-data fields; a part is pins + blocks with values
-   (`PartFunction.Values`); I/O lives only in the block (`PinDef.Io`, `Device.IoAssignments` go); plan P6 a/b/c, P7. It comes before CR-36 d…g.
+   (`PartFunction.Values`); I/O lives only in the block (`PinDef.Io`, `Device.IoAssignments` go); plan P6 a/b/c, P7. P6 b built: read a part's functions only through Core `PartFunctions.Of` (the one-block rule; architecture test), a function's symbol through `SymbolResolver.SymbolOf` (optional: the block's first symbol), a device's links through `DevicePins.Links` (blocks' links + the part's bridges); pins have a `Role`. It comes before CR-36 d…g.
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

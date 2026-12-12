@@ -12,7 +12,8 @@ public sealed record PinDef
     /// <summary>Function name, e.g. <c>INJ1</c>, <c>KL30</c>.</summary>
     public string Name { get; init; } = string.Empty;
 
-    public PinFunction Function { get; init; }
+    /// <summary>What the pin carries (ADR 0023 §2: was <c>function</c>).</summary>
+    public PinRole Role { get; init; }
 
     public PinDirection Direction { get; init; }
 

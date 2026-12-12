@@ -88,7 +88,7 @@ public sealed class SymbolPlacement
             return false;
         }
 
-        placement = new SymbolPlacement(symbol, librarySymbol, template, part, value, RolesOf(part, symbol));
+        placement = new SymbolPlacement(symbol, librarySymbol, template, part, value, RolesOf(document, catalog, part, symbol));
         return true;
     }
 
@@ -99,14 +99,14 @@ public sealed class SymbolPlacement
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(part);
         return SymbolResolver.TryResolveLibrary(document, catalog, symbol, out var librarySymbol)
-            ? new SymbolPlacement(symbol, librarySymbol, part, part, string.Empty, RolesOf(part, symbol))
+            ? new SymbolPlacement(symbol, librarySymbol, part, part, string.Empty, RolesOf(document, catalog, part, symbol))
             : null;
     }
 
-    private static List<string> RolesOf(Part part, SymbolRef symbol)
+    private static List<string> RolesOf(ProjectDocument document, IPartCatalog catalog, Part part, SymbolRef symbol)
     {
-        var maps = part.Functions;
-        var own = maps.FirstOrDefault(m => m.Symbol == symbol)?.Id ?? (maps.Count > 0 ? maps[0].Id : "symbol");
+        var maps = PartFunctions.Of(document, catalog, part);
+        var own = maps.FirstOrDefault(m => SymbolResolver.SymbolOf(document, catalog, m) == symbol)?.Id ?? (maps.Count > 0 ? maps[0].Id : "symbol");
         var roles = new List<string> { own };
         roles.AddRange(maps.Select(m => m.Id).Where(r => r != own));
         return roles;

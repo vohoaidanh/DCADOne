@@ -53,7 +53,7 @@ public static class SymbolMode
     public static LibrarySymbol? SymbolOf(ComponentDraft draft)
     {
         ArgumentNullException.ThrowIfNull(draft);
-        return draft.Part.Functions.FirstOrDefault(m => m.Id == Role) is { } map && draft.Symbols.TryGetValue(map.Symbol, out var symbol) ? symbol : null;
+        return draft.Part.Functions.FirstOrDefault(m => m.Id == Role) is { } map && draft.Symbols.TryGetValue(map.Drawn(), out var symbol) ? symbol : null;
     }
 
     /// <summary>The English name, else the last part of the id.</summary>

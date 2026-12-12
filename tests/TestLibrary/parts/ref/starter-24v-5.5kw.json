@@ -18,13 +18,13 @@
         {
           "id": "30",
           "name": "Battery",
-          "function": "power",
+          "role": "power",
           "maxCurrentA": 600
         },
         {
           "id": "31",
           "name": "Ground",
-          "function": "ground",
+          "role": "ground",
           "maxCurrentA": 600
         }
       ]

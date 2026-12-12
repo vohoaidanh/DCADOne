@@ -108,7 +108,7 @@ public sealed class ElectricalTablesTests
         Assert.Equal(("X1", "CH1", "10", "E1.X1.1", 0.5, "RD"), (first.Pin.Port, first.ChannelName, first.Wires, first.GoesTo, first.CsaMm2!.Value, first.Colour));
         Assert.True(first.IsWired);
         Assert.False(rows[4].IsWired);
-        Assert.Equal(PinFunction.Power, rows[4].Function);
+        Assert.Equal(PinRole.Power, rows[4].Function);
     }
 
     [Fact]

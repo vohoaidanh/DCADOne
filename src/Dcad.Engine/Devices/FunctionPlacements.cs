@@ -115,7 +115,7 @@ public static class FunctionPlacements
             var placements = (placedBy.GetValueOrDefault(device.Id) ?? [])
                 .OrderBy(p => p.Zone.SheetNumber).ThenBy(p => p.Zone.Zone, StringComparer.Ordinal).ThenBy(p => p.Instance.Id.Value)
                 .ToList();
-            result[device.Id] = Pieces(part, device, placements, symbols);
+            result[device.Id] = Pieces(document, catalog, part, device, placements, symbols);
         }
 
         return result;
@@ -126,7 +126,7 @@ public static class FunctionPlacements
     {
         ArgumentNullException.ThrowIfNull(part);
         var device = new Device { Id = DeviceId.New(), Tag = string.Empty, Parts = DeviceParts.Only(part.Id) };
-        return Pieces(part, device, [], new SymbolLookup(document, catalog)).Where(p => p.Role is not null).ToList();
+        return Pieces(document, catalog, part, device, [], new SymbolLookup(document, catalog)).Where(p => p.Role is not null).ToList();
     }
 
     /// <summary>
@@ -152,12 +152,12 @@ public static class FunctionPlacements
         return missing <= spareChangeovers;
     }
 
-    private static List<FunctionPlacement> Pieces(Part part, Device device, List<(SymbolInstance Instance, SheetId Sheet, SheetZone Zone)> placed, SymbolLookup symbols)
+    private static List<FunctionPlacement> Pieces(ProjectDocument document, IPartCatalog catalog, Part part, Device device, List<(SymbolInstance Instance, SheetId Sheet, SheetZone Zone)> placed, SymbolLookup symbols)
     {
-        var links = DevicePins.Links(device, part).ToList();
+        var links = DevicePins.Links(document, catalog, device, part).ToList();
         var pieces = new List<FunctionPlacement>();
         var covered = new HashSet<LocalPinRef>();
-        foreach (var map in part.Functions.DistinctBy(m => m.Id))
+        foreach (var map in PartFunctions.Of(document, catalog, part).DistinctBy(m => m.Id))
         {
             var drawing = symbols.Find(part, map.Id);
             var pins = drawing is not null ? drawing.PinAnchors.Select(a => a.Pin).Distinct().ToList() : map.Points.Values.Distinct().ToList();

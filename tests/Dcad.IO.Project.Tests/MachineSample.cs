@@ -69,7 +69,7 @@ internal static class MachineSample
 
         // Page 1: battery, main switch and fuse, alternator, starter with its start relay K1 (coil and contact).
         Role(1, 1, Battery, "symbol", 30, 200);
-        Role(1, 2, MainSwitch, "symbol", 70, 230);
+        Role(1, 2, MainSwitch, "switch-toggle", 70, 230);
         Role(1, 3, MainFuse, "symbol", 120, 230);
         Role(1, 4, Alternator, "symbol", 60, 120);
         Role(1, 5, Starter, "symbol", 300, 200);
@@ -85,7 +85,7 @@ internal static class MachineSample
         Role(2, 13, SafetyRelay, "safe-1", 110, 260);
         Role(2, 14, Controller, "kl15", 200, 200);
         Role(2, 15, Controller, "di1", 200, 160);
-        Role(2, 16, LightSwitch, "symbol", 150, 160);
+        Role(2, 16, LightSwitch, "switch-toggle", 150, 160);
         Role(2, 17, Controller, "ai1", 200, 100);
         Role(2, 18, Controller, "supply-1", 330, 60);
         Role(2, 19, Pressure, "symbol", 120, 90);
@@ -96,24 +96,24 @@ internal static class MachineSample
         Role(3, 22, Controller, "hs2", 60, 180);
         Role(3, 23, Controller, "hs3", 60, 140);
         Role(3, 24, Controller, "hs4", 60, 100);
-        Role(3, 25, ValveUp, "symbol", 120, 220);
-        Role(3, 26, ValveDown, "symbol", 120, 180);
-        Role(3, 27, LightFront, "symbol", 120, 140);
-        Role(3, 28, LightRear, "symbol", 120, 100);
+        Role(3, 25, ValveUp, "solenoid", 120, 220);
+        Role(3, 26, ValveDown, "solenoid", 120, 180);
+        Role(3, 27, LightFront, "lamp", 120, 140);
+        Role(3, 28, LightRear, "lamp", 120, 100);
         Role(3, 29, Controller, "ls1", 230, 260);
         Role(3, 30, BeaconRelay, "coil", 330, 260);
         Subset(3, 31, Ground, 200, 40, "6", "7", "8", "9");
 
         // Page 4: emergency stop into the safety relay, the beacon on K2's contact, the horn on a high-side output.
-        Role(4, 32, SafetyFuse, "symbol", 40, 240);
-        Role(4, 33, LightFuse, "symbol", 40, 120);
+        Role(4, 32, SafetyFuse, "fuse", 40, 240);
+        Role(4, 33, LightFuse, "fuse", 40, 120);
         Role(4, 34, SafetyRelay, "supply", 100, 240);
         Role(4, 35, EStop, "contact-1", 180, 240);
         Role(4, 36, EStop, "contact-2", 240, 240);
         Role(4, 37, SafetyRelay, "input-1", 180, 180);
         Role(4, 38, SafetyRelay, "input-2", 240, 180);
         Role(4, 39, BeaconRelay, "contact", 100, 120);
-        Role(4, 40, Beacon, "symbol", 160, 120);
+        Role(4, 40, Beacon, "lamp", 160, 120);
         Role(4, 41, Controller, "hs5", 260, 120);
         Role(4, 42, Horn, "symbol", 320, 120);
         Subset(4, 43, Ground, 200, 40, "10", "11", "12");

@@ -151,7 +151,7 @@ public static class SymbolTextFields
 
     /// <summary>True for a function of the part whose type is an I/O point (ADR 0023: ECU channels are functions).</summary>
     private static bool DrawsIo(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance symbol) =>
-        symbol.Function is { } role && part.Functions.FirstOrDefault(f => f.Id == role) is { } function
+        symbol.Function is { } role && PartFunctions.Find(document, catalog, part, role) is { } function
         && FunctionTypes.TryFind(document, catalog, function.Type, out var type) && type.Io is not null;
 
     /// <summary>The value of a part made from a template ("20 A"), read with its template when the template is at hand.</summary>

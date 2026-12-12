@@ -315,7 +315,7 @@ public static class DocumentValidator
                 foreach (var (id, function) in device.Functions)
                 {
                     if (function.PartFunction is not { } template
-                        || part.Functions.FirstOrDefault(f => f.Id == template) is not { } partFunction
+                        || PartFunctions.Find(doc, catalog, part, template) is not { } partFunction
                         || partFunction.Type != function.Type || !partFunction.Points.Equals(function.Points))
                     {
                         Add("DEVICE_FUNCTION_NOT_IN_PART", $"Function '{id}' is not a function of part '{part.Id}' as the part has it.", $"{subject}:function:{id}");
@@ -732,7 +732,7 @@ public static class DocumentValidator
             if (symbol.Function is { } symbolId)
             {
                 // ADR 0023 §3 invariant 3: a symbol draws a function of its device, and a function is drawn once.
-                if (!device.Functions.ContainsKey(symbolId) && (part is null || part.Functions.Count > 0))
+                if (!device.Functions.ContainsKey(symbolId) && (part is null || PartFunctions.Of(doc, catalog, part).Count > 0))
                 {
                     Add("SYMBOL_FUNCTION_MISSING", $"Device '{device.Tag}' has no function '{symbolId}'.", subject);
                     return;

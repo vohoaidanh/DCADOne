@@ -27,34 +27,58 @@ public static class SymbolResolver
     public static SymbolDef? Find(ProjectDocument document, IPartCatalog catalog, Part part, string role)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return part.Functions.FirstOrDefault(m => m.Id == role) is { } map && TryResolveLibrary(document, catalog, map.Symbol, out var symbol)
+        return PartFunctions.Find(document, catalog, part, role) is { } map
+               && SymbolOf(document, catalog, map) is { } id
+               && TryResolveLibrary(document, catalog, id, out var symbol)
             ? Apply(symbol, map, part)
             : null;
     }
+
+    /// <summary>
+    /// ADR 0023 §2: the symbol that draws a part function - its own, else the first symbol of its block (the project's copies
+    /// first, by id, then the catalog's in its order); null when there is none (the generator draws it).
+    /// </summary>
+    public static SymbolRef? SymbolOf(ProjectDocument document, IPartCatalog catalog, PartFunction function)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(function);
+        if (function.Symbol is { } own)
+        {
+            return own;
+        }
+
+        return document.LocalSymbols.Values.Where(s => s.Function == function.Type).OrderBy(s => s.Id).Select(s => (SymbolRef?)s.Id).FirstOrDefault()
+               ?? catalog.Symbols.Where(s => s.Function == function.Type).Select(s => (SymbolRef?)s.Id).FirstOrDefault();
+    }
+
+    /// <summary><see cref="SymbolOf(ProjectDocument, IPartCatalog, PartFunction)"/> for a library part (no project).</summary>
+    public static SymbolRef? SymbolOf(IPartCatalog catalog, PartFunction function) => SymbolOf(NoProject, catalog, function);
 
     /// <summary>The roles of a part that can be drawn, in part order, each once.</summary>
     public static IReadOnlyList<string> Roles(ProjectDocument document, IPartCatalog catalog, Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return part.Functions.Where(m => Find(document, catalog, part, m.Id) is not null).Select(m => m.Id)
+        return PartFunctions.Of(document, catalog, part).Where(m => Find(document, catalog, part, m.Id) is not null).Select(m => m.Id)
             .Distinct(StringComparer.Ordinal)
             .ToList();
     }
 
-    /// <summary>The maps a part draws through (ADR 0020: there is no other source; a part with none is generated).</summary>
-    public static IReadOnlyList<PartFunction> Maps(ProjectDocument document, IPartCatalog catalog, Part part)
-    {
-        ArgumentNullException.ThrowIfNull(document);
-        ArgumentNullException.ThrowIfNull(part);
-        return part.Functions;
-    }
+    /// <summary>The functions a part draws through (ADR 0020: there is no other source; a part with none is generated).</summary>
+    public static IReadOnlyList<PartFunction> Maps(ProjectDocument document, IPartCatalog catalog, Part part) =>
+        PartFunctions.Of(document, catalog, part);
+
+    /// <summary>The library symbols the drawings of a library part depend on (no project: the catalog's symbols only).</summary>
+    public static IEnumerable<SymbolRef> References(IPartCatalog catalog, Part part) => References(NoProject, catalog, part);
+
+    private static ProjectDocument NoProject { get; } = ProjectDocument.Create("library", DateTimeOffset.UnixEpoch);
 
     /// <summary>The library symbols the drawings of a part depend on, whether or not they resolve now.</summary>
-    public static IEnumerable<SymbolRef> References(ProjectDocument document, Part part)
+    public static IEnumerable<SymbolRef> References(ProjectDocument document, IPartCatalog catalog, Part part)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(part);
-        return part.Functions.Select(m => m.Symbol);
+        return PartFunctions.Of(document, catalog, part).Select(m => SymbolOf(document, catalog, m)).OfType<SymbolRef>();
     }
 
     /// <summary>

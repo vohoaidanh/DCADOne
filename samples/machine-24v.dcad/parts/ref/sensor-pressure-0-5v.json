@@ -14,7 +14,7 @@
         {
           "id": "1",
           "name": "Supply 5 V",
-          "function": "power"
+          "role": "power"
         },
         {
           "id": "2",
@@ -23,7 +23,7 @@
         {
           "id": "3",
           "name": "Ground",
-          "function": "ground"
+          "role": "ground"
         }
       ],
       "mating": [

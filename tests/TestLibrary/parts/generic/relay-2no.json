@@ -5,10 +5,6 @@
   "mpn": "relay-2no",
   "description": "Relay, 2 NO contacts, 12 V coil",
   "group": "electrical/relays",
-  "properties": {
-    "coilVoltage": "12",
-    "contactRating": "10"
-  },
   "connectionPoints": [
     {
       "id": "P",
@@ -35,41 +31,6 @@
       ]
     }
   ],
-  "internalLinks": [
-    {
-      "a": {
-        "port": "P",
-        "pin": "85"
-      },
-      "b": {
-        "port": "P",
-        "pin": "86"
-      },
-      "kind": "coil"
-    },
-    {
-      "a": {
-        "port": "P",
-        "pin": "30"
-      },
-      "b": {
-        "port": "P",
-        "pin": "87"
-      },
-      "kind": "contactNO"
-    },
-    {
-      "a": {
-        "port": "P",
-        "pin": "23"
-      },
-      "b": {
-        "port": "P",
-        "pin": "24"
-      },
-      "kind": "contactNO"
-    }
-  ],
   "functions": [
     {
       "id": "coil",
@@ -86,6 +47,9 @@
           "pin": "85"
         }
       ],
+      "values": {
+        "coilVoltage": "12"
+      },
       "symbol": "dcad.iec/relay-coil"
     },
     {
@@ -103,6 +67,9 @@
           "pin": "87"
         }
       ],
+      "values": {
+        "ratedCurrentNO": "10"
+      },
       "symbol": "dcad.iec/contact-no"
     },
     {
@@ -120,6 +87,9 @@
           "pin": "24"
         }
       ],
+      "values": {
+        "ratedCurrentNO": "10"
+      },
       "symbol": "dcad.iec/contact-no"
     }
   ],

@@ -381,12 +381,12 @@ public sealed partial class NewPartViewModel : ObservableObject
     {
         if (draft.Part.Functions.Count > 0 && draft.Part.Functions[0] is var map)
         {
-            if (draft.Symbols.TryGetValue(map.Symbol, out var own))
+            if (draft.Symbols.TryGetValue(map.Drawn(), out var own))
             {
                 return Previews.Of(own);
             }
 
-            if (_host.Library.Catalog.TryGetSymbol(map.Symbol, out var held))
+            if (_host.Library.Catalog.TryGetSymbol(map.Drawn(), out var held))
             {
                 return Previews.Of(held);
             }

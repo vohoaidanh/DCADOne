@@ -28,7 +28,7 @@ public sealed class Conn001UnconnectedPin : IDrcRule
             foreach (var pin in DevicePins.Of(device, part))
             {
                 var def = PartPins.FindPinDef(part, pin);
-                if (def is null || def.Function == PinFunction.NotConnected)
+                if (def is null || def.Role == PinRole.NotConnected)
                 {
                     continue;
                 }

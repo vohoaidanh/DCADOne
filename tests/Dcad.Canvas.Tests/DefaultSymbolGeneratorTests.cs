@@ -23,8 +23,8 @@ public sealed class DefaultSymbolGeneratorTests
         ConnectionPoints = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = ValueList.From(pins) }],
     };
 
-    private static PinDef Pin(string id, PinFunction function = PinFunction.Signal, PinDirection direction = PinDirection.Passive, string name = "") =>
-        new() { Id = id, Function = function, Direction = direction, Name = name };
+    private static PinDef Pin(string id, PinRole function = PinRole.Signal, PinDirection direction = PinDirection.Passive, string name = "") =>
+        new() { Id = id, Role = function, Direction = direction, Name = name };
 
     private static LocalPinRef[] Refs(Part part) => part.ConnectionPoints[0].Pins.Select(p => new LocalPinRef("P", p.Id)).ToArray();
 
@@ -47,8 +47,8 @@ public sealed class DefaultSymbolGeneratorTests
         var part = PartWith(
             Pin("out", direction: PinDirection.Out),
             Pin("in", direction: PinDirection.In),
-            Pin("bat", PinFunction.Power),
-            Pin("gnd", PinFunction.Ground));
+            Pin("bat", PinRole.Power),
+            Pin("gnd", PinRole.Ground));
 
         var symbol = _generator.Generate(part, Refs(part));
 
@@ -73,7 +73,7 @@ public sealed class DefaultSymbolGeneratorTests
     [InlineData(48)]
     public void EveryConnectionPoint_LiesOnTheGrid_AndIsDistinct(int count)
     {
-        var part = PartWith(Enumerable.Range(1, count).Select(i => Pin($"{i}", i % 9 == 0 ? PinFunction.Power : PinFunction.Signal)).ToArray());
+        var part = PartWith(Enumerable.Range(1, count).Select(i => Pin($"{i}", i % 9 == 0 ? PinRole.Power : PinRole.Signal)).ToArray());
 
         var symbol = _generator.Generate(part, Refs(part));
 
@@ -89,7 +89,7 @@ public sealed class DefaultSymbolGeneratorTests
     [Fact]
     public void EveryPin_HasAStubEndingOnItsConnectionPoint()
     {
-        var part = PartWith(Pin("1"), Pin("2"), Pin("3", PinFunction.Power), Pin("4", PinFunction.Ground));
+        var part = PartWith(Pin("1"), Pin("2"), Pin("3", PinRole.Power), Pin("4", PinRole.Ground));
 
         var symbol = _generator.Generate(part, Refs(part));
 

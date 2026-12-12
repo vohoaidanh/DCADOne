@@ -90,6 +90,92 @@ public sealed class PartFunctionsTests
         Assert.Empty(FunctionTypes.CheckPart(splice, Find));
     }
 
+    private static readonly FunctionDefinition LinkedCoil = CoilType with { Links = [new FunctionLink("A1", "A2", InternalLinkKind.Coil)] };
+
+    private static readonly FunctionDefinition DigitalIn = new() { Id = FunctionTypeId.Parse("dcad/io-di"), Points = ["IN"], Io = IoKind.DigitalIn };
+
+    private static readonly FunctionDefinition PwmOut = new() { Id = FunctionTypeId.Parse("dcad/io-pwm"), Points = ["OUT"], Io = IoKind.PwmOut };
+
+    private static FunctionDefinition? FindAll(FunctionTypeId id) => new[] { LinkedCoil, DigitalIn, PwmOut }.FirstOrDefault(t => t.Id == id);
+
+    [Fact]
+    public void APartLinkABlockGives_IsReported_ABridgeIsNot()
+    {
+        var coil = CoilOf(("A1", "86"), ("A2", "85"));
+        var repeated = TestParts.Relay with { Functions = [coil], InternalLinks = [new InternalLink(new("P", "85"), new("P", "86"), InternalLinkKind.Coil)] };
+        var bridge = TestParts.Relay with { Functions = [coil], InternalLinks = [new InternalLink(new("P", "30"), new("P", "87"), InternalLinkKind.Short)] };
+
+        Assert.Equal(["PART_LINK_FROM_FUNCTION"], FunctionTypes.CheckPart(repeated, FindAll).Select(e => e.Code));
+        Assert.Empty(FunctionTypes.CheckPart(bridge, FindAll));
+    }
+
+    [Fact]
+    public void AnAlternative_MustTakeTheFunctionsPoints()
+    {
+        static PartFunction Channel(params string[] alternatives) => new()
+        {
+            Id = "ch1",
+            Type = PwmOut.Id,
+            Name = "OUT_LS_01",
+            Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("OUT", new("P", "85"))]),
+            Alternatives = [.. alternatives.Select(FunctionTypeId.Parse)],
+        };
+
+        var wrong = TestParts.Relay with { Functions = [Channel("dcad/io-di")] };
+        var unknown = TestParts.Relay with { Functions = [Channel("x/nothing")] };
+        var good = TestParts.Relay with { Functions = [Channel("dcad/io-pwm")] };
+
+        Assert.Equal(["PART_FUNCTION_ALTERNATIVE_POINTS"], FunctionTypes.CheckPart(wrong, FindAll).Select(e => e.Code));
+        Assert.Equal(["PART_FUNCTION_TYPE_UNKNOWN"], FunctionTypes.CheckPart(unknown, FindAll).Select(e => e.Code));
+        Assert.Empty(FunctionTypes.CheckPart(good, FindAll));
+    }
+
+    [Fact]
+    public void APartsListedFunctions_AreItsFunctions()
+    {
+        var part = TestParts.Relay with { Functions = [CoilOf(("A1", "86"), ("A2", "85"))] };
+
+        Assert.Equal(part.Functions, PartFunctions.Of(part, _ => null, FindAll));
+    }
+
+    [Fact]
+    public void APartWithNoFunctionList_HasItsGroupsOneBlock_WhenThePinsAreAsMany()
+    {
+        var lamps = new ProductGroup { Id = ProductGroupId.Parse("electrical/loads/lamps"), Functions = [LinkedCoil.Id] };
+        var two = new Part
+        {
+            Id = PartId.Parse("t/lamp"),
+            Manufacturer = "T",
+            Mpn = "L",
+            Group = lamps.Id,
+            Properties = ValueDictionary.Create([new KeyValuePair<string, string>("coilVoltage", "12"), new("ipRating", "IP54")]),
+            ConnectionPoints = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] }],
+        };
+        ProductGroup? Group(ProductGroupId id) => id == lamps.Id ? lamps : null;
+
+        var only = Assert.Single(PartFunctions.Of(two, Group, FindAll));
+        Assert.Equal("coil", only.Id);
+        Assert.Equal(LinkedCoil.Id, only.Type);
+        Assert.Equal(new LocalPinRef("X1", "1"), only.Points["A1"]);
+        Assert.Equal(new LocalPinRef("X1", "2"), only.Points["A2"]);
+        Assert.Equal(["coilVoltage"], only.Values.Keys); // the block's fields only, not the whole item's
+        Assert.Null(only.Symbol);
+        Assert.Equal([new InternalLink(new("X1", "1"), new("X1", "2"), InternalLinkKind.Coil)], PartFunctions.Links([only], FindAll));
+
+        var three = two with { ConnectionPoints = [new PortDef { Id = "X1", Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }, new PinDef { Id = "3" }] }] };
+        Assert.Empty(PartFunctions.Of(three, Group, FindAll));
+        var twoBlocks = lamps with { Functions = [LinkedCoil.Id, DigitalIn.Id] };
+        Assert.Empty(PartFunctions.Of(two, id => id == lamps.Id ? twoBlocks : null, FindAll));
+    }
+
+    [Fact]
+    public void AGroupBelowTheStartingGroup_TakesItsParentsBlock()
+    {
+        var loads = new ProductGroup { Id = ProductGroupId.Parse("electrical/loads"), Functions = [LinkedCoil.Id] };
+
+        Assert.Equal(LinkedCoil.Id, PartFunctions.StartingBlock(ProductGroupId.Parse("electrical/loads/lamps"), id => id == loads.Id ? loads : null));
+    }
+
     [Fact]
     public void APartsKind_IsItsHarnessSection_AndMustFitItsGroup()
     {

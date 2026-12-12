@@ -152,7 +152,7 @@ public static class CrossReferenceBuilder
         coil = [];
         contact = [];
         var shownPins = instances.ToDictionary(i => i.Symbol, i => ShownPins(document, catalog, part, device, i));
-        foreach (var link in DevicePins.Links(device, part))
+        foreach (var link in DevicePins.Links(document, catalog, device, part))
         {
             if (link.Kind is not (InternalLinkKind.Coil or InternalLinkKind.ContactNO or InternalLinkKind.ContactNC))
             {
@@ -172,7 +172,7 @@ public static class CrossReferenceBuilder
     private static ValueList<ContactImageLine> ContactImage(ProjectDocument document, IPartCatalog catalog, Part part, Device device, List<Loc> instances, HashSet<SymbolInstanceId> contact)
     {
         var contacts = instances.Where(i => contact.Contains(i.Symbol)).Select(i => (Instance: i, Shown: ShownPins(document, catalog, part, device, i))).ToList();
-        var links = DevicePins.Links(device, part).Where(l => l.Kind is InternalLinkKind.ContactNO or InternalLinkKind.ContactNC).ToList();
+        var links = DevicePins.Links(document, catalog, device, part).Where(l => l.Kind is InternalLinkKind.ContactNO or InternalLinkKind.ContactNC).ToList();
         var lines = new List<ContactImageLine>();
         foreach (var link in links)
         {

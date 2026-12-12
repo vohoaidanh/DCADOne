@@ -4,6 +4,7 @@
 
 using Dcad.Core;
 using Dcad.Core.Library;
+using Dcad.Core.Model;
 
 namespace Dcad.Modules.Library.PartEditor.Editing;
 
@@ -43,7 +44,7 @@ public interface ISymbolLookup
 /// <summary>One function of the component: a role, the symbol that draws it and its pin map (D-82, D-85).</summary>
 public sealed record ComponentFunction(string Role, PartFunction Map, LibrarySymbol? Symbol, DrawingSource Source, IReadOnlyList<PartId> UsedBy)
 {
-    public SymbolRef SymbolId => Map.Symbol;
+    public SymbolRef SymbolId => Map.Drawn();
 
     /// <summary>The drawing tools may change this drawing.</summary>
     public bool CanDraw => Source == DrawingSource.Own;
@@ -58,6 +59,31 @@ public sealed record ComponentFunction(string Role, PartFunction Map, LibrarySym
 /// <summary>The functions of a draft, in map order (the first is what placing shows first).</summary>
 public static class ComponentFunctions
 {
+    /// <summary>
+    /// The drawing a function of the editor's draft names. The editor works on drawn functions only: a part opened in it has
+    /// each function's symbol resolved (<see cref="Resolved"/>), so a function with none names no drawing here.
+    /// </summary>
+    public static SymbolRef Drawn(this PartFunction map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        return map.Symbol ?? default;
+    }
+
+    /// <summary>
+    /// ADR 0023 §2 in the editor P9 replaces: <paramref name="part"/> with its functions listed (the one-block rule's too) and
+    /// each one's symbol named (its block's first symbol where it names none), so the drawing tools see every function.
+    /// </summary>
+    public static Part Resolved(Part part, IPartCatalog catalog, ProjectDocument? project = null)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(catalog);
+        var functions = project is null ? PartFunctions.Of(part, catalog) : PartFunctions.Of(project, catalog, part);
+        var resolved = functions
+            .Select(f => f.Symbol is not null ? f : f with { Symbol = project is null ? SymbolResolver.SymbolOf(catalog, f) : SymbolResolver.SymbolOf(project, catalog, f) })
+            .ToList();
+        return resolved.SequenceEqual(part.Functions) ? part : part with { Functions = [.. resolved] };
+    }
+
     public static IReadOnlyList<ComponentFunction> Of(ComponentDraft draft, ISymbolLookup lookup)
     {
         ArgumentNullException.ThrowIfNull(draft);
@@ -75,18 +101,18 @@ public static class ComponentFunctions
 
     private static ComponentFunction Function(ComponentDraft draft, ISymbolLookup lookup, PartFunction map)
     {
-        if (draft.Symbols.TryGetValue(map.Symbol, out var own))
+        if (draft.Symbols.TryGetValue(map.Drawn(), out var own))
         {
             return new ComponentFunction(map.Id, map, own, DrawingSource.Own, []);
         }
 
-        if (lookup.Find(map.Symbol) is not { } symbol)
+        if (lookup.Find(map.Drawn()) is not { } symbol)
         {
             return new ComponentFunction(map.Id, map, null, DrawingSource.Missing, []);
         }
 
-        var usedBy = lookup.UsedBy(map.Symbol, draft.Part.Id);
-        var source = !lookup.IsWritable(map.Symbol) ? DrawingSource.ReadOnly : usedBy.Count > 0 ? DrawingSource.Shared : DrawingSource.Own;
+        var usedBy = lookup.UsedBy(map.Drawn(), draft.Part.Id);
+        var source = !lookup.IsWritable(map.Drawn()) ? DrawingSource.ReadOnly : usedBy.Count > 0 ? DrawingSource.Shared : DrawingSource.Own;
         return new ComponentFunction(map.Id, map, symbol, source, usedBy);
     }
 }

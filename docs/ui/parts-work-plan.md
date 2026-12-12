@@ -185,7 +185,18 @@ symbol pin `IoKind` and `LibrarySymbol.Category` gone; symbol lists (Library Man
 - Every I/O kind of ADR 0015 gets its block (`dcad/io-digital-in`, `io-analog-in-v`, … `io-can`); the symbol pin
   `IoKind` and `LibrarySymbol.Category` go (the symbol's block says both).
 
-**P6 b — parts**
+**P6 b — parts**. *Built 2026-12-12:* `PinDef.Role` (`PinRole`, file key `role`); `PartFunction.Name` / `Alternatives`,
+`Symbol` optional (drawn by the block's first symbol, `SymbolResolver.SymbolOf`, embedded with the part); Core
+`PartFunctions` (`Of` with the one-block rule, `Links`) read by everything outside Core `Library` / `Commands`, IO and
+the part editor (architecture test); `DevicePins.Links` = the blocks' links through the points + the part's bridges (a part
+link repeated by a block counted once); `CheckPart` reports `PART_LINK_FROM_FUNCTION` and
+`PART_FUNCTION_ALTERNATIVE_POINTS`; `PartAttributes.Stored` reads a piece's value after the part's own; the test library
+rewritten (links the blocks give dropped, block-field values in their functions - `contactRating` = the contacts'
+`ratedCurrentNO` -, one-block parts with no function list). **Moved to P6 c**, because they go with what replaces them:
+removing `Template` / `DerivedFrom` / `DefaultFor` / `PartTemplates` (symbol-first placing makes a part-less device only
+once such a device has the pins of its functions) and `DynamicLinks` (with `BuiltInParts`); ECU channels from pins to
+functions (with `PinDef.Io` and the readers of channels). The part editor (P9 replaces it) lists a part's functions with
+their symbols resolved when it opens one (`ComponentFunctions.Resolved`).
 - `PartFunction`: `name`, `values`, `alternatives`; `symbol` optional. `PinDef.Function` renamed `Role`. `Part.Template`, `DerivedFrom`, `DefaultFor`, `DynamicLinks` removed with `PartTemplates`, `GenericPartFactory`
   leftovers and the `generic/` template parts.
 - `PartFunctions.Of` (the one-block rule) - every reader of a part's functions goes through it (architecture test).

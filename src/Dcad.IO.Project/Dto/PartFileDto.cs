@@ -107,7 +107,7 @@ internal sealed class PinDefDto
 
     public string? Name { get; set; }
 
-    public PinFunction? Function { get; set; }
+    public PinRole? Role { get; set; }
 
     public PinDirection? Direction { get; set; }
 
@@ -163,13 +163,17 @@ internal sealed class PartFunctionDto
 
     public required FunctionTypeId Type { get; set; }
 
+    public string? Name { get; set; }
+
     /// <summary>Sorted by point name.</summary>
     public List<FunctionPointDto>? Points { get; set; }
 
     /// <summary>The piece's values by its block's fields (ADR 0023 §8).</summary>
     public SortedDictionary<string, string>? Values { get; set; }
 
-    public required SymbolRef Symbol { get; set; }
+    public List<FunctionTypeId>? Alternatives { get; set; }
+
+    public SymbolRef? Symbol { get; set; }
 }
 
 internal sealed class FunctionPointDto

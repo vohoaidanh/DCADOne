@@ -19,19 +19,6 @@
       ]
     }
   ],
-  "internalLinks": [
-    {
-      "a": {
-        "port": "P",
-        "pin": "1"
-      },
-      "b": {
-        "port": "P",
-        "pin": "2"
-      },
-      "kind": "load"
-    }
-  ],
   "functions": [
     {
       "id": "symbol",

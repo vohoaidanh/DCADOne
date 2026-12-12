@@ -246,7 +246,7 @@ public static class PartEditorOpening
         };
         return part is null
             ? throw new InvalidOperationException(LibraryStrings.Format(LibraryStrings.EditPartUnknown, id.Value))
-            : new PartEditSession(part, TargetOf(host, target), isNew: false, CheckSources(host));
+            : new PartEditSession(ComponentFunctions.Resolved(part, host.Library.Catalog, host.Store?.Current), TargetOf(host, target), isNew: false, CheckSources(host));
     }
 
     /// <summary>Whether the target already holds a part with this id (a new part must not replace it).</summary>

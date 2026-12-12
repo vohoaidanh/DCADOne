@@ -73,6 +73,9 @@ public sealed record LibraryEntry
 
     public Part? Part { get; init; }
 
+    /// <summary>The ids of the symbols that draw a part's functions (its own choice, else its block's first symbol).</summary>
+    public IReadOnlyList<string> DrawnBy { get; init; } = [];
+
     public LibrarySymbol? Symbol { get; init; }
 
     public bool IsShadowed => HiddenBy is not null;

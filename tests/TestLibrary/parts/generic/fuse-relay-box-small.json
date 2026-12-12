@@ -13,7 +13,7 @@
         {
           "id": "1",
           "name": "Battery feed",
-          "function": "power",
+          "role": "power",
           "direction": "in",
           "maxCurrentA": 60
         }

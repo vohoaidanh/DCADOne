@@ -77,7 +77,7 @@ public static class NetBuilder
                 continue;
             }
 
-            foreach (var link in DevicePins.Links(device, part))
+            foreach (var link in DevicePins.Links(document, catalog, device, part))
             {
                 if (link.Kind == InternalLinkKind.Short)
                 {
@@ -284,7 +284,7 @@ public static class NetBuilder
             }
 
             var def = FindPinDef(part, pin.Local, pinDefCache);
-            if (def is not { Function: PinFunction.Power or PinFunction.Ground } || string.IsNullOrWhiteSpace(def.Name))
+            if (def is not { Role: PinRole.Power or PinRole.Ground } || string.IsNullOrWhiteSpace(def.Name))
             {
                 continue;
             }

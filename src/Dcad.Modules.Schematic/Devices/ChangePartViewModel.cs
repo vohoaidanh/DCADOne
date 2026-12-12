@@ -192,7 +192,7 @@ public sealed partial class ChangePartViewModel : ObservableObject
 
         _newPins = [.. DevicePins.Of(_device, value)];
         var suggestion = PartMatch.Suggest(_store.Current, _store.Context.Parts, _device.Id, value);
-        var newRoles = value.Functions.Select(m => m.Id).Distinct(StringComparer.Ordinal).ToList();
+        var newRoles = PartFunctions.Of(_store.Current, _store.Context.Parts, value).Select(m => m.Id).Distinct(StringComparer.Ordinal).ToList();
         var roleChoices = newRoles.Append(SplitChoice).Append(DeleteChoice).ToList();
         _matching = true;
         RoleRows.Clear();

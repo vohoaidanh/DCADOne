@@ -125,8 +125,8 @@ public static class BoxDrawing
                 return d;
             }
 
-            var source = d.Symbols[fromMap.Symbol];
-            var target = d.Symbols[toMap.Symbol];
+            var source = d.Symbols[fromMap.Drawn()];
+            var target = d.Symbols[toMap.Drawn()];
             var sourceIsBox = IsBox(d, fromMap);
             var targetIsBox = IsBox(d, toMap);
             var names = SymbolPinNames(d.Part);
@@ -174,7 +174,7 @@ public static class BoxDrawing
     {
         ArgumentNullException.ThrowIfNull(draft);
         ArgumentNullException.ThrowIfNull(map);
-        return draft.Symbols.ContainsKey(map.Symbol) && draft.Part.Functions.Count(m => m.Symbol == map.Symbol) == 1;
+        return draft.Symbols.ContainsKey(map.Drawn()) && draft.Part.Functions.Count(m => m.Symbol == map.Symbol) == 1;
     }
 
     /// <summary>A drawing <see cref="Box"/> made and left as made: drawn again from the pins its map holds, it is the same
@@ -184,7 +184,7 @@ public static class BoxDrawing
     {
         ArgumentNullException.ThrowIfNull(draft);
         ArgumentNullException.ThrowIfNull(map);
-        if (!draft.Symbols.TryGetValue(map.Symbol, out var symbol))
+        if (!draft.Symbols.TryGetValue(map.Drawn(), out var symbol))
         {
             return false;
         }
@@ -196,23 +196,23 @@ public static class BoxDrawing
 
     /// <summary>The I/O group of a pin (CR-15 column first, its function else); "nc" for a pin not connected.</summary>
     private static string GroupOf(PinDef pin) =>
-        pin.Function == PinFunction.NotConnected ? "nc"
+        pin.Role == PinRole.NotConnected ? "nc"
         : Power(pin) || Ground(pin) ? "power"
         : Bus(pin) ? "bus"
         : Input(pin) ? "inputs"
         : Output(pin) ? "outputs"
         : "other";
 
-    private static bool Power(PinDef p) => p.Function == PinFunction.Power || p.Io?.Kind == IoKind.PowerIn;
+    private static bool Power(PinDef p) => p.Role == PinRole.Power || p.Io?.Kind == IoKind.PowerIn;
 
-    private static bool Ground(PinDef p) => p.Function == PinFunction.Ground || p.Io?.Kind is IoKind.GroundIn or IoKind.SensorGround;
+    private static bool Ground(PinDef p) => p.Role == PinRole.Ground || p.Io?.Kind is IoKind.GroundIn or IoKind.SensorGround;
 
     private static bool Input(PinDef p) => p.Direction == PinDirection.In || (p.Io is { } io && IoKinds.IsInput(io.Kind));
 
     private static bool Output(PinDef p) => p.Direction == PinDirection.Out || (p.Io is { } io && IoKinds.IsOutput(io.Kind));
 
     private static bool Bus(PinDef p) =>
-        p.Function is PinFunction.CanH or PinFunction.CanL or PinFunction.LinBus || p.Io?.Kind is IoKind.Can or IoKind.CanFd or IoKind.Lin or IoKind.Ethernet;
+        p.Role is PinRole.CanH or PinRole.CanL or PinRole.LinBus || p.Io?.Kind is IoKind.Can or IoKind.CanFd or IoKind.Lin or IoKind.Ethernet;
 
     private static List<(LocalPinRef Ref, PinDef Pin)> AllPins(Part part) =>
         [.. part.ConnectionPoints.SelectMany(port => port.Pins.Select(pin => (new LocalPinRef(port.Id, pin.Id), pin)))];

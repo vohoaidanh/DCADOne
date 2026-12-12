@@ -598,7 +598,7 @@
       ],
       "functions": [
         {
-          "id": "symbol",
+          "id": "lamp",
           "type": "dcad/lamp",
           "points": [
             {
@@ -612,7 +612,7 @@
               "pin": "2"
             }
           ],
-          "partFunction": "symbol"
+          "partFunction": "lamp"
         }
       ],
       "description": "Work light front",
@@ -634,7 +634,7 @@
       ],
       "functions": [
         {
-          "id": "symbol",
+          "id": "lamp",
           "type": "dcad/lamp",
           "points": [
             {
@@ -648,7 +648,7 @@
               "pin": "2"
             }
           ],
-          "partFunction": "symbol"
+          "partFunction": "lamp"
         }
       ],
       "description": "Work light rear",
@@ -670,7 +670,7 @@
       ],
       "functions": [
         {
-          "id": "symbol",
+          "id": "lamp",
           "type": "dcad/lamp",
           "points": [
             {
@@ -684,7 +684,7 @@
               "pin": "2"
             }
           ],
-          "partFunction": "symbol"
+          "partFunction": "lamp"
         }
       ],
       "description": "Beacon",
@@ -776,7 +776,7 @@
       ],
       "functions": [
         {
-          "id": "symbol",
+          "id": "fuse",
           "type": "dcad/fuse",
           "points": [
             {
@@ -790,7 +790,7 @@
               "pin": "2"
             }
           ],
-          "partFunction": "symbol"
+          "partFunction": "fuse"
         }
       ],
       "description": "Safety circuit",
@@ -811,7 +811,7 @@
       ],
       "functions": [
         {
-          "id": "symbol",
+          "id": "fuse",
           "type": "dcad/fuse",
           "points": [
             {
@@ -825,7 +825,7 @@
               "pin": "2"
             }
           ],
-          "partFunction": "symbol"
+          "partFunction": "fuse"
         }
       ],
       "description": "Lights and beacon",
@@ -1277,7 +1277,7 @@
       ],
       "functions": [
         {
-          "id": "symbol",
+          "id": "switch-toggle",
           "type": "dcad/switch-toggle",
           "points": [
             {
@@ -1291,7 +1291,7 @@
               "pin": "2"
             }
           ],
-          "partFunction": "symbol"
+          "partFunction": "switch-toggle"
         }
       ],
       "description": "Battery main switch",
@@ -1357,7 +1357,7 @@
       ],
       "functions": [
         {
-          "id": "symbol",
+          "id": "switch-toggle",
           "type": "dcad/switch-toggle",
           "points": [
             {
@@ -1371,7 +1371,7 @@
               "pin": "2"
             }
           ],
-          "partFunction": "symbol"
+          "partFunction": "switch-toggle"
         }
       ],
       "description": "Work light switch",
@@ -1446,7 +1446,7 @@
       ],
       "functions": [
         {
-          "id": "symbol",
+          "id": "solenoid",
           "type": "dcad/solenoid",
           "points": [
             {
@@ -1460,7 +1460,7 @@
               "pin": "2"
             }
           ],
-          "partFunction": "symbol"
+          "partFunction": "solenoid"
         }
       ],
       "description": "Boom up",
@@ -1482,7 +1482,7 @@
       ],
       "functions": [
         {
-          "id": "symbol",
+          "id": "solenoid",
           "type": "dcad/solenoid",
           "points": [
             {
@@ -1496,7 +1496,7 @@
               "pin": "2"
             }
           ],
-          "partFunction": "symbol"
+          "partFunction": "solenoid"
         }
       ],
       "description": "Boom down",

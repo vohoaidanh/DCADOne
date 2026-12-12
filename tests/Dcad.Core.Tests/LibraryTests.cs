@@ -49,7 +49,7 @@ public sealed class LibraryTests
     {
         Assert.Equal(5, PartPins.Enumerate(TestParts.Relay, 0).Count());
         Assert.True(PartPins.Contains(TestParts.Relay, new("P", "87a"), 0));
-        Assert.Equal(PinFunction.Ground, PartPins.FindPinDef(TestParts.Lamp, new("X1", "2"))!.Function);
+        Assert.Equal(PinRole.Ground, PartPins.FindPinDef(TestParts.Lamp, new("X1", "2"))!.Role);
         Assert.Equal(3, PartPins.EffectiveInternalLinks(TestParts.Relay, 0).Count());
         Assert.Equal(["coil", "contact"], TestParts.Relay.Functions.Select(m => m.Id));
     }

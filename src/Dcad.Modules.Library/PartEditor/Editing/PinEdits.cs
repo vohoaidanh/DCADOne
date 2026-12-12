@@ -188,7 +188,7 @@ public static class PinEdits
             foreach (var map in d.Part.Functions)
             {
                 var pinMap = map.Points.UpdateAll(Follow);
-                if (d.Symbols.TryGetValue(map.Symbol, out var own) && pinMap.TryGetValue(pin.Pin, out var drawn) && drawn == renamed
+                if (d.Symbols.TryGetValue(map.Drawn(), out var own) && pinMap.TryGetValue(pin.Pin, out var drawn) && drawn == renamed
                     && own.Pins.All(p => p.Id != name))
                 {
                     if (renamedIn.Add(own.Id))
@@ -247,7 +247,7 @@ public static class PinEdits
     /// kind, Channel name (CR-15) - only the first column is needed; an I/O cell of <c>-</c> clears the channel. A pin the port has is updated, a new one is added last. Every cell is checked first:
     /// one bad cell applies nothing and is named (as the Devices table does).
     /// </summary>
-    public static (IPartEdit? Edit, string? Error) Paste(string port, string text, Func<string, PinFunction?> function)
+    public static (IPartEdit? Edit, string? Error) Paste(string port, string text, Func<string, PinRole?> function)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(function);
@@ -257,7 +257,7 @@ public static class PinEdits
             return (null, LibraryStrings.PasteNothing);
         }
 
-        var pins = new List<(string Id, string? Name, PinFunction? Function, double? Max, double? Csa, string? Io, string? Channel)>();
+        var pins = new List<(string Id, string? Name, PinRole? Function, double? Max, double? Csa, string? Io, string? Channel)>();
         for (var i = 0; i < rows.Count; i++)
         {
             var cells = rows[i].Select(c => c.Trim()).ToArray();
@@ -267,7 +267,7 @@ public static class PinEdits
                 return (null, LibraryStrings.Format(LibraryStrings.PasteBadCell, i + 1, LibraryStrings.PinColumn));
             }
 
-            PinFunction? pinFunction = null;
+            PinRole? pinFunction = null;
             if (Cell(2) is { } f && (pinFunction = function(f)) is null)
             {
                 return (null, LibraryStrings.Format(LibraryStrings.PasteBadCell, i + 1, LibraryStrings.ColFunction));
@@ -302,7 +302,7 @@ public static class PinEdits
                 pin = WithChannel(pin with
                 {
                     Name = name ?? pin.Name,
-                    Function = pinFunction ?? pin.Function,
+                    Role = pinFunction ?? pin.Role,
                     MaxCurrentA = max ?? pin.MaxCurrentA,
                     RecommendedCsaMm2 = csa ?? pin.RecommendedCsaMm2,
                 }, io, channel);

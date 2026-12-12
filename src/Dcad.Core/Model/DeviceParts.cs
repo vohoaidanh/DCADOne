@@ -46,13 +46,13 @@ public static class DeviceParts
     public static ValueList<DevicePart> Only(PartId part) => [new DevicePart(part)];
 
     /// <summary>
-    /// ADR 0023 §3: the functions a device made of <paramref name="part"/> has - one per function template, under the template's
-    /// id and with its type and pins.
+    /// ADR 0023 §3: the functions a device made of <paramref name="part"/> has - one per function template
+    /// (<see cref="PartFunctions.Of(ProjectDocument, IPartCatalog, Part)"/>), under the template's id and with its type and pins.
     /// </summary>
-    public static ValueDictionary<string, DeviceFunction> FunctionsOf(Part part)
+    public static ValueDictionary<string, DeviceFunction> FunctionsOf(ProjectDocument document, IPartCatalog catalog, Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return ValueDictionary.Create(part.Functions.Select(f => new KeyValuePair<string, DeviceFunction>(
+        return ValueDictionary.Create(PartFunctions.Of(document, catalog, part).Select(f => new KeyValuePair<string, DeviceFunction>(
             f.Id, new DeviceFunction { Type = f.Type, Points = f.Points, PartFunction = f.Id })));
     }
 
@@ -60,12 +60,12 @@ public static class DeviceParts
     /// <paramref name="device"/> made of <paramref name="part"/> alone, with the part's functions (its own values and the
     /// rest kept): what adding the device or giving it a part writes.
     /// </summary>
-    public static Device WithMain(Device device, Part part)
+    public static Device WithMain(ProjectDocument document, IPartCatalog catalog, Device device, Part part)
     {
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(part);
         var main = MainId(device) == part.Id ? device.Parts[0] : new DevicePart(part.Id);
-        return device with { Parts = [main, .. device.Parts.Skip(1).Where(p => p.PartId != part.Id)], Functions = FunctionsOf(part) };
+        return device with { Parts = [main, .. device.Parts.Skip(1).Where(p => p.PartId != part.Id)], Functions = FunctionsOf(document, catalog, part) };
     }
 
     /// <summary>

@@ -275,7 +275,7 @@ public static class SceneBuilder
         {
             foreach (var partId in after.Devices.Values.SelectMany(DeviceParts.All).Distinct())
             {
-                if (PartResolver.TryResolve(after, catalog, partId, out var part) && SymbolResolver.References(after, part).Any(changedSymbols.Contains))
+                if (PartResolver.TryResolve(after, catalog, partId, out var part) && SymbolResolver.References(after, catalog, part).Any(changedSymbols.Contains))
                 {
                     changedParts.Add(partId);
                 }

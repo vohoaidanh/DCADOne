@@ -69,8 +69,8 @@ public static class Networks
             var pin = PartPins.FindPinDef(part, local);
             var kind = device.IoAssignments.TryGetValue(local, out var assignment) ? assignment.ConfiguredKind : pin?.Io?.Kind;
             var bus = kind is { } k ? BusOf(k)
-                : pin?.Function is PinFunction.CanH or PinFunction.CanL ? BusKind.Can
-                : pin?.Function is PinFunction.LinBus ? BusKind.Lin
+                : pin?.Role is PinRole.CanH or PinRole.CanL ? BusKind.Can
+                : pin?.Role is PinRole.LinBus ? BusKind.Lin
                 : null;
             if (bus is not { } b)
             {
@@ -78,8 +78,8 @@ public static class Networks
             }
 
             var name = pin?.Name is { Length: > 0 } n ? n : pin?.Io?.ChannelName ?? local.Pin;
-            var low = pin?.Function == PinFunction.CanL
-                || (pin?.Function != PinFunction.CanH && b is BusKind.Can or BusKind.CanFd
+            var low = pin?.Role == PinRole.CanL
+                || (pin?.Role != PinRole.CanH && b is BusKind.Can or BusKind.CanFd
                     && (name.EndsWith('L') || name.EndsWith("_LO", StringComparison.OrdinalIgnoreCase) || name.EndsWith("LOW", StringComparison.OrdinalIgnoreCase)));
             pins.Add(new BusPin(local, name, b, low));
         }

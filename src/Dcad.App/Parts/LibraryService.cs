@@ -292,10 +292,12 @@ public sealed class LibraryService : ILibraryService, IDisposable
             var holders = _loaded.Store?.SymbolHolders;
             // A symbol saved to this source a moment ago is on disk before the catalog reloads (the editor saves the part's
             // own symbols first, then the part).
-            if (part.Functions.FirstOrDefault(m => !_catalog.TryGetSymbol(m.Symbol, out _) && holders?.GetValueOrDefault(m.Symbol)?.Contains(source.Id) != true
-                    && !File.Exists(FileOf(source, ProjectLayout.SymbolPath(m.Symbol)))) is { } unknown)
+            // A function naming no symbol is drawn by its block's first symbol (ADR 0023 §2): only a named one must exist.
+            if (PartFunctions.Of(part, _catalog).Select(m => m.Symbol).OfType<SymbolRef>()
+                    .FirstOrDefault(s => !_catalog.TryGetSymbol(s, out _) && holders?.GetValueOrDefault(s)?.Contains(source.Id) != true
+                    && !File.Exists(FileOf(source, ProjectLayout.SymbolPath(s)))) is { Value.Length: > 0 } unknown)
             {
-                return LibraryResult.Fail(Fill(Strings.LibrarySymbolMissing, unknown.Symbol.ToString()));
+                return LibraryResult.Fail(Fill(Strings.LibrarySymbolMissing, unknown.ToString()));
             }
 
             var relative = ProjectLayout.PartPath(part.Id);
@@ -825,7 +827,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
             var relative = ProjectLayout.PartPath(id);
             var path = FileOf(source, relative);
             if (holders.Contains(source.Id) && File.Exists(path)
-                && TryRead(() => PartFile.Read(File.ReadAllBytes(path), relative)) is { } part && part.Functions.Any(m => m.Symbol == symbol))
+                && TryRead(() => PartFile.Read(File.ReadAllBytes(path), relative)) is { } part && SymbolResolver.References(_catalog, part).Contains(symbol))
             {
                 users.Add(id.ToString());
             }

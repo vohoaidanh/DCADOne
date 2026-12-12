@@ -25,30 +25,6 @@
       ]
     }
   ],
-  "internalLinks": [
-    {
-      "a": {
-        "port": "P",
-        "pin": "85"
-      },
-      "b": {
-        "port": "P",
-        "pin": "86"
-      },
-      "kind": "coil"
-    },
-    {
-      "a": {
-        "port": "P",
-        "pin": "30"
-      },
-      "b": {
-        "port": "P",
-        "pin": "87"
-      },
-      "kind": "contactNO"
-    }
-  ],
   "functions": [
     {
       "id": "coil",

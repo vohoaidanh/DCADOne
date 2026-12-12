@@ -151,8 +151,8 @@ public sealed partial class PartEditorViewModel
         SelectedPinRow?.Port ?? (Session.Draft.ConnectionPoints.Count > 0 ? Session.Draft.ConnectionPoints[0].Id : PinEdits.DefaultPort);
 
     /// <summary>A pasted function cell: the name in either language or the stored one (Signal, Power, Ground…).</summary>
-    private static PinFunction? ParseFunction(string text) =>
-        Enum.GetValues<PinFunction>().Cast<PinFunction?>().FirstOrDefault(f =>
+    private static PinRole? ParseFunction(string text) =>
+        Enum.GetValues<PinRole>().Cast<PinRole?>().FirstOrDefault(f =>
             string.Equals(f.ToString(), text, StringComparison.OrdinalIgnoreCase)
             || string.Equals(PinSection.PinFunctionName(f!.Value), text, StringComparison.OrdinalIgnoreCase));
 }

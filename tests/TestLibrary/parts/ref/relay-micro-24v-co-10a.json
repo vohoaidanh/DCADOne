@@ -6,10 +6,6 @@
   "description": "Micro relay ISO 7588-1, 24 V, changeover 10/5 A",
   "group": "electrical/relays",
   "tagPrefix": "K",
-  "properties": {
-    "coilVoltage": "24",
-    "contactRating": "10/5"
-  },
   "connectionPoints": [
     {
       "id": "P",
@@ -41,41 +37,6 @@
       ]
     }
   ],
-  "internalLinks": [
-    {
-      "a": {
-        "port": "P",
-        "pin": "85"
-      },
-      "b": {
-        "port": "P",
-        "pin": "86"
-      },
-      "kind": "coil"
-    },
-    {
-      "a": {
-        "port": "P",
-        "pin": "30"
-      },
-      "b": {
-        "port": "P",
-        "pin": "87"
-      },
-      "kind": "contactNO"
-    },
-    {
-      "a": {
-        "port": "P",
-        "pin": "30"
-      },
-      "b": {
-        "port": "P",
-        "pin": "87a"
-      },
-      "kind": "contactNC"
-    }
-  ],
   "functions": [
     {
       "id": "coil",
@@ -92,6 +53,9 @@
           "pin": "85"
         }
       ],
+      "values": {
+        "coilVoltage": "24"
+      },
       "symbol": "dcad.iec/relay-coil"
     },
     {
@@ -114,6 +78,10 @@
           "pin": "87"
         }
       ],
+      "values": {
+        "ratedCurrentNC": "5",
+        "ratedCurrentNO": "10"
+      },
       "symbol": "dcad.iec/contact-changeover"
     }
   ],

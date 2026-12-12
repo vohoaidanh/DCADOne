@@ -55,17 +55,18 @@ public static class SymbolValidator
     private static bool IsLanguageCode(string text) => text.Length == 2 && text.All(c => c is >= 'a' and <= 'z');
 
     /// <summary>
-    /// Every function of <paramref name="part"/> must name a symbol <paramref name="find"/> knows, of the function's type, and
-    /// every point the symbol requires and no other (ADR 0023 §2: a symbol's pins are its type's points).
+    /// Every function of <paramref name="part"/> that names a symbol must name one <paramref name="find"/> knows, of the
+    /// function's type, and every point the symbol requires and no other (ADR 0023 §2: a symbol's pins are its type's points).
+    /// A function with no symbol is drawn by its block's first symbol and is checked against the block instead.
     /// </summary>
     public static IEnumerable<ValidationError> CheckFunctions(Part part, Func<SymbolRef, LibrarySymbol?> find)
     {
         ArgumentNullException.ThrowIfNull(part);
         ArgumentNullException.ThrowIfNull(find);
         var subject = $"part:{part.Id}";
-        foreach (var function in part.Functions)
+        foreach (var function in part.Functions.Where(f => f.Symbol is not null))
         {
-            if (find(function.Symbol) is not { } symbol)
+            if (find(function.Symbol!.Value) is not { } symbol)
             {
                 yield return new("PART_FUNCTION_SYMBOL_MISSING", $"Function '{function.Id}' names unknown symbol '{function.Symbol}'.", subject);
                 continue;

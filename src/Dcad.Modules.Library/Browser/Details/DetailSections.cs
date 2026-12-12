@@ -106,16 +106,16 @@ public sealed class GeneralSection(IReadOnlyList<EditField> fields) : DetailSect
     public IReadOnlyList<EditField> Fields { get; } = fields;
 }
 
-public sealed record PinRow(string Pin, string Name, string MaxCurrent, PinFunction Function = PinFunction.Signal)
+public sealed record PinRow(string Pin, string Name, string MaxCurrent, PinRole Role = PinRole.Signal)
 {
     /// <summary>CR-17: the pin's kind as a tag - power, ground, bus or signal.</summary>
-    public string FunctionText => Dcad.Modules.Library.PartEditor.Editor.PinSection.PinFunctionName(Function);
+    public string FunctionText => Dcad.Modules.Library.PartEditor.Editor.PinSection.PinFunctionName(Role);
 
-    public bool IsPower => Function == PinFunction.Power;
+    public bool IsPower => Role == PinRole.Power;
 
-    public bool IsGround => Function is PinFunction.Ground or PinFunction.Shield;
+    public bool IsGround => Role is PinRole.Ground or PinRole.Shield;
 
-    public bool IsBus => Function is PinFunction.CanH or PinFunction.CanL or PinFunction.LinBus;
+    public bool IsBus => Role is PinRole.CanH or PinRole.CanL or PinRole.LinBus;
 }
 
 public sealed class PinsSection(IReadOnlyList<PinRow> rows) : DetailSection
@@ -306,7 +306,7 @@ public static class DetailSections
                 p.Pin.ToString(),
                 p.Definition.Name,
                 p.Definition.MaxCurrentA is { } amps ? amps.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty,
-                p.Definition.Function)),
+                p.Definition.Role)),
         ]);
 
     private static FunctionsSection? Functions(LibraryEntry entry, DetailContext context)
@@ -320,7 +320,7 @@ public static class DetailSections
         var maps = SymbolResolver.Maps(document, context.Catalog, part);
         return new FunctionsSection(maps.Count == 0
             ? [new FunctionRow(LibraryStrings.GeneratedBox, string.Empty, Previews.Generated(part))]
-            : [.. maps.Select(m => new FunctionRow(m.Id, m.Symbol.Value, SymbolResolver.Find(document, context.Catalog, part, m.Id)))]);
+            : [.. maps.Select(m => new FunctionRow(m.Id, SymbolResolver.SymbolOf(document, context.Catalog, m)?.Value ?? string.Empty, SymbolResolver.Find(document, context.Catalog, part, m.Id)))]);
     }
 
     private static AttributesSection? Attributes(LibraryEntry entry, DetailContext context)
@@ -378,7 +378,7 @@ public static class DetailSections
     private static UsedBySection? UsedBy(LibraryEntry entry, DetailContext context) =>
         entry.Symbol is null ? null : new UsedBySection(
         [
-            .. context.Index.Parts.Where(p => !p.IsShadowed && p.Part!.Functions.Any(m => m.Symbol.Value == entry.Id))
+            .. context.Index.Parts.Where(p => !p.IsShadowed && p.DrawnBy.Contains(entry.Id))
                 .Select(p => new EntryLink(p.Title, p)),
         ], context.Select);
 

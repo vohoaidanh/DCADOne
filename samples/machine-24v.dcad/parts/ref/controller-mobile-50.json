@@ -17,7 +17,7 @@
         {
           "id": "1",
           "name": "Supply +",
-          "function": "power",
+          "role": "power",
           "maxCurrentA": 15,
           "io": {
             "kind": "powerIn",
@@ -27,7 +27,7 @@
         {
           "id": "2",
           "name": "Supply +",
-          "function": "power",
+          "role": "power",
           "maxCurrentA": 15,
           "io": {
             "kind": "powerIn",
@@ -37,7 +37,7 @@
         {
           "id": "3",
           "name": "Ground",
-          "function": "ground",
+          "role": "ground",
           "maxCurrentA": 15,
           "io": {
             "kind": "groundIn",
@@ -47,7 +47,7 @@
         {
           "id": "4",
           "name": "Ground",
-          "function": "ground",
+          "role": "ground",
           "maxCurrentA": 15,
           "io": {
             "kind": "groundIn",

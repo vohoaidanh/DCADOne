@@ -28,30 +28,6 @@
       ]
     }
   ],
-  "internalLinks": [
-    {
-      "a": {
-        "port": "P",
-        "pin": "11"
-      },
-      "b": {
-        "port": "P",
-        "pin": "12"
-      },
-      "kind": "contactNO"
-    },
-    {
-      "a": {
-        "port": "P",
-        "pin": "21"
-      },
-      "b": {
-        "port": "P",
-        "pin": "22"
-      },
-      "kind": "contactNO"
-    }
-  ],
   "functions": [
     {
       "id": "pole-1",

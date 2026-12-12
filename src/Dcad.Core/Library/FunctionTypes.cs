@@ -109,8 +109,9 @@ public static class FunctionTypes
 
     /// <summary>
     /// ADR 0023 §2, §8: every function of <paramref name="part"/> has a type <paramref name="find"/> or the built-ins know,
-    /// names only points that type accepts, and has values only for the block's fields - a number one in its base unit when
-    /// <paramref name="definitions"/> say the field is a number (CR-19).
+    /// names only points that type accepts, has values only for the block's fields - a number one in its base unit when
+    /// <paramref name="definitions"/> say the field is a number (CR-19) - and alternatives that take the same points; the
+    /// part's own links repeat no link a block gives.
     /// </summary>
     public static IReadOnlyList<ValidationError> CheckPart(Part part, Func<FunctionTypeId, FunctionDefinition?> find, IEnumerable<AttributeDef>? definitions = null)
     {
@@ -131,9 +132,33 @@ public static class FunctionTypes
             }
 
             CheckValues(part, function, type, definitions ?? [], errors);
+            foreach (var alternative in function.Alternatives)
+            {
+                if ((find(alternative) ?? BuiltIn.FirstOrDefault(t => t.Id == alternative)) is not { } other)
+                {
+                    errors.Add(new("PART_FUNCTION_TYPE_UNKNOWN", $"Function '{function.Id}' has unknown alternative '{alternative}'.", $"part:{part.Id}"));
+                }
+                else if (!other.Accepts(function.Points.Keys))
+                {
+                    errors.Add(new("PART_FUNCTION_ALTERNATIVE_POINTS", $"Function '{function.Id}' may be a '{alternative}', which does not take its points ({string.Join(", ", function.Points.Keys)}).", $"part:{part.Id}"));
+                }
+            }
+        }
+
+        // ADR 0023 §8: the part's own links are only the bridges no block gives.
+        var given = PartFunctions.Links(part.Functions, id => find(id) ?? BuiltIn.FirstOrDefault(t => t.Id == id)).Select(LinkKey).ToHashSet();
+        foreach (var link in part.InternalLinks.Where(l => given.Contains(LinkKey(l))))
+        {
+            errors.Add(new("PART_LINK_FROM_FUNCTION", $"The link {link.A}-{link.B} ({link.Kind}) is given by a function block of the part; remove it.", $"part:{part.Id}"));
         }
 
         return errors;
+    }
+
+    private static (string, string, InternalLinkKind) LinkKey(InternalLink link)
+    {
+        var (a, b) = (link.A.ToString(), link.B.ToString());
+        return string.CompareOrdinal(a, b) <= 0 ? (a, b, link.Kind) : (b, a, link.Kind);
     }
 
     private static void CheckValues(Part part, PartFunction function, FunctionDefinition type, IEnumerable<AttributeDef> definitions, List<ValidationError> errors)

@@ -31,8 +31,9 @@ public sealed class Elec006IoSymbolKindMismatch : IDrcRule
             {
                 if (!document.Devices.TryGetValue(symbol.DeviceId, out var device)
                     || !DeviceParts.TryMain(document, context.Catalog, device, out var part)
-                    || part.Functions.FirstOrDefault(f => f.Id == symbol.Function) is not { } function
-                    || !SymbolResolver.TryResolveLibrary(document, context.Catalog, function.Symbol, out var drawing)
+                    || PartFunctions.Find(document, context.Catalog, part, symbol.Function!) is not { } function
+                    || SymbolResolver.SymbolOf(document, context.Catalog, function) is not { } drawn
+                    || !SymbolResolver.TryResolveLibrary(document, context.Catalog, drawn, out var drawing)
                     || !FunctionTypes.TryFind(document, context.Catalog, FunctionTypes.ForSymbol(drawing), out var block)
                     || block.Io is not { } wanted)
                 {

@@ -17,29 +17,16 @@
         {
           "id": "1",
           "name": "Supply",
-          "function": "power",
+          "role": "power",
           "maxCurrentA": 3
         },
         {
           "id": "2",
           "name": "Ground",
-          "function": "ground",
+          "role": "ground",
           "maxCurrentA": 3
         }
       ]
-    }
-  ],
-  "internalLinks": [
-    {
-      "a": {
-        "port": "P",
-        "pin": "1"
-      },
-      "b": {
-        "port": "P",
-        "pin": "2"
-      },
-      "kind": "load"
     }
   ],
   "functions": [

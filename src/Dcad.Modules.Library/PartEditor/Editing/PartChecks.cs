@@ -67,7 +67,7 @@ public static class PartChecks
             checks.AddRange(SymbolValidator.Validate(symbol).Select(e => new PartCheck(PartCheckSeverity.Error, e.Code, e.Message, "symbols")));
         }
 
-        var owned = draft.Part with { Functions = [.. draft.Part.Functions.Where(m => draft.Symbols.ContainsKey(m.Symbol))] };
+        var owned = draft.Part with { Functions = [.. draft.Part.Functions.Where(m => draft.Symbols.ContainsKey(m.Drawn()))] };
         checks.AddRange(SymbolValidator.CheckFunctions(owned, id => draft.Symbols.GetValueOrDefault(id))
             .Select(e => new PartCheck(PartCheckSeverity.Error, e.Code, e.Message, "symbols")));
         return [.. checks.OrderByDescending(c => c.Severity)];

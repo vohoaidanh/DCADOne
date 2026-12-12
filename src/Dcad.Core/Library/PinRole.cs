@@ -4,8 +4,8 @@
 
 namespace Dcad.Core.Library;
 
-/// <summary>Electrical function of a pin.</summary>
-public enum PinFunction
+/// <summary>ADR 0023 §2: what a pin carries (power, ground, signal, CAN-H …) - not a piece of the part, which is a function.</summary>
+public enum PinRole
 {
     Signal,
     Power,

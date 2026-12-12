@@ -113,8 +113,8 @@ public sealed class PinEditingTests
 
         var pins = editor.Session.Draft.ConnectionPoints.Single(p => p.Id == "P").Pins;
         Assert.Equal(["1", "2", "3"], pins.Select(p => p.Id));
-        Assert.Equal((PinFunction.Power, 10.0, 1.5), (pins[0].Function, pins[0].MaxCurrentA!.Value, pins[0].RecommendedCsaMm2!.Value));
-        Assert.Equal(PinFunction.CanH, pins[2].Function);
+        Assert.Equal((PinRole.Power, 10.0, 1.5), (pins[0].Role, pins[0].MaxCurrentA!.Value, pins[0].RecommendedCsaMm2!.Value));
+        Assert.Equal(PinRole.CanH, pins[2].Role);
         Assert.Equal(LibraryStrings.Format(LibraryStrings.StepPastePins, 3), editor.UndoDescription);
 
         editor.PastePins("4\tx\tNoSuchFunction");

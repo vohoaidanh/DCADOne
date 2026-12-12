@@ -67,7 +67,7 @@ public static class FunctionEdits
             }
         }
 
-        return draft.WithPart(copy with { Functions = [.. copy.Functions.Select(m => ids.TryGetValue(m.Symbol, out var id) ? m with { Symbol = id } : m)] });
+        return draft.WithPart(copy with { Functions = [.. copy.Functions.Select(m => ids.TryGetValue(m.Drawn(), out var id) ? m with { Symbol = id } : m)] });
     }
 
     /// <summary>Draw a new one (K-02): an empty own symbol and a role that uses it, no pins mapped yet.</summary>
@@ -152,7 +152,7 @@ public static class FunctionEdits
 
             var part = d.Part with { Functions = [.. d.Part.Functions.Where(m => m.Id != role)] };
             var next = d.WithPart(part);
-            return part.Functions.Any(m => m.Symbol == map.Symbol) ? next : next.WithoutSymbol(map.Symbol);
+            return part.Functions.Any(m => m.Symbol == map.Symbol) ? next : next.WithoutSymbol(map.Drawn());
         });
 
     public static IPartEdit Rename(string role, string newRole) =>

@@ -69,7 +69,7 @@ internal static class TestParts
             {
                 Id = "X1",
                 Kind = PortKind.Connector,
-                Pins = [Pin("1"), new PinDef { Id = "2", Function = PinFunction.Ground, Name = "GND" }],
+                Pins = [Pin("1"), new PinDef { Id = "2", Role = PinRole.Ground, Name = "GND" }],
             },
         ],
     };
@@ -109,8 +109,8 @@ internal static class TestParts
                     Io("2", IoKind.LowSideOut, 2),
                     Io("3", IoKind.Can),
                     Io("4", IoKind.Can),
-                    new PinDef { Id = "5", Function = PinFunction.Power },
-                    new PinDef { Id = "6", Function = PinFunction.Ground },
+                    new PinDef { Id = "5", Role = PinRole.Power },
+                    new PinDef { Id = "6", Role = PinRole.Ground },
                 ],
             },
         ],

@@ -40,10 +40,12 @@ internal static class PartMapper
         {
             Id = f.Id,
             Type = f.Type,
+            Name = Map.Text(f.Name),
             Points = Map.List(
                 f.Points.OrderBy(e => e.Key, StringComparer.Ordinal),
                 e => new FunctionPointDto { Point = e.Key, Port = e.Value.Port, Pin = e.Value.Pin }),
             Values = Map.Strings(f.Values),
+            Alternatives = Map.List(f.Alternatives, a => a),
             Symbol = f.Symbol,
         }),
         DefaultFor = Map.List(p.DefaultFor, s => s),
@@ -154,10 +156,12 @@ internal static class PartMapper
         {
             Id = f.Id,
             Type = f.Type,
+            Name = f.Name ?? string.Empty,
             Points = Map.Dictionary(
                 (f.Points ?? []).Select(e => new KeyValuePair<string, LocalPinRef>(e.Point, new LocalPinRef(e.Port, e.Pin))),
                 "function point"),
             Values = Map.Strings(f.Values),
+            Alternatives = Map.List(f.Alternatives, a => a),
             Symbol = f.Symbol,
         }),
         DefaultFor = Map.List(p.DefaultFor, s => s),
@@ -246,7 +250,7 @@ internal static class PartMapper
     {
         Id = pin.Id,
         Name = Map.Text(pin.Name),
-        Function = Map.Value(pin.Function, PinFunction.Signal),
+        Role = Map.Value(pin.Role, PinRole.Signal),
         Direction = Map.Value(pin.Direction, PinDirection.Passive),
         MaxCurrentA = pin.MaxCurrentA,
         RecommendedCsaMm2 = pin.RecommendedCsaMm2,
@@ -270,7 +274,7 @@ internal static class PartMapper
     {
         Id = pin.Id,
         Name = pin.Name ?? string.Empty,
-        Function = pin.Function ?? PinFunction.Signal,
+        Role = pin.Role ?? PinRole.Signal,
         Direction = pin.Direction ?? PinDirection.Passive,
         MaxCurrentA = pin.MaxCurrentA,
         RecommendedCsaMm2 = pin.RecommendedCsaMm2,

@@ -83,7 +83,7 @@
                 "name": {
                   "type": "string"
                 },
-                "function": {
+                "role": {
                   "type": "string",
                   "enum": [
                     "signal",
@@ -211,8 +211,7 @@
         "additionalProperties": false,
         "required": [
           "id",
-          "type",
-          "symbol"
+          "type"
         ],
         "properties": {
           "id": {
@@ -220,6 +219,10 @@
           },
           "type": {
             "$ref": "common.schema.json#/definitions/functionTypeId"
+          },
+          "name": {
+            "type": "string",
+            "description": "ADR 0023 §2: the maker's name of the piece or channel."
           },
           "points": {
             "type": "array",
@@ -251,8 +254,16 @@
               "type": "string"
             }
           },
+          "alternatives": {
+            "type": "array",
+            "description": "ADR 0023 §2: other blocks the piece may be configured as (same points).",
+            "items": {
+              "$ref": "common.schema.json#/definitions/functionTypeId"
+            }
+          },
           "symbol": {
-            "$ref": "common.schema.json#/definitions/symbolRef"
+            "$ref": "common.schema.json#/definitions/symbolRef",
+            "description": "Optional: the symbol that draws the function; absent = the first symbol of its block."
           }
         }
       }

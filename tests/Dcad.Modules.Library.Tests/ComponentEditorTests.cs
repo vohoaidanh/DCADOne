@@ -210,7 +210,7 @@ public sealed class ComponentEditorTests
         var (_, host, part) = LampSetup();
         var editor = Editor(host, part with { Functions = [] });
         editor.Run("drawnew");
-        var own = editor.Session.Draft.Functions.Single().Symbol;
+        var own = editor.Session.Draft.Functions.Single().Drawn();
         editor.Session.Apply(SymbolEdits.Add(editor.Session.Symbols[own], new LinePrimitive(new Point2(0, 0), new Point2(5, 0)), "line"));
         var copy = editor.Session.Draft with { Id = PartId.Parse("user/h4-copy"), Mpn = "H4-copy" };
 
@@ -218,8 +218,8 @@ public sealed class ComponentEditorTests
 
         var map = Assert.Single(draft.Part.Functions);
         Assert.Equal(SymbolRef.Parse("user.sym/h4-copy"), map.Symbol);
-        Assert.Equal(editor.Session.Symbols[own].Graphics, draft.Symbols[map.Symbol].Graphics);
-        Assert.Null(draft.Symbols[map.Symbol].SourceLibrary);
+        Assert.Equal(editor.Session.Symbols[own].Graphics, draft.Symbols[map.Drawn()].Graphics);
+        Assert.Null(draft.Symbols[map.Drawn()].SourceLibrary);
     }
 
     private sealed class ReadWriteTarget : IPartSaveTarget

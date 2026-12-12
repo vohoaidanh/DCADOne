@@ -25,7 +25,7 @@ public sealed class PartTypesTests
         Assert.Equal(PartId.Parse("hella/4ra-933-332"), relay.Id);
         Assert.Equal(["30", "85", "86", "87", "87a"], relay.ConnectionPoints.Single().Pins.Select(p => p.Id));
         Assert.Equal([InternalLinkKind.Coil, InternalLinkKind.ContactNO, InternalLinkKind.ContactNC], relay.InternalLinks.Select(l => l.Kind));
-        Assert.Equal([("coil", "dcad.iec/relay-coil"), ("contact", "dcad.iec/contact-changeover")], relay.Functions.Select(m => (m.Id, m.Symbol.Value)));
+        Assert.Equal([("coil", "dcad.iec/relay-coil"), ("contact", "dcad.iec/contact-changeover")], relay.Functions.Select(m => (m.Id, m.Drawn().Value)));
         Assert.Equal(new LocalPinRef("P", "87a"), relay.Functions[1].Points["12"]);
         Assert.Empty(PartValidator.Validate(relay).Errors);
     }
@@ -66,7 +66,7 @@ public sealed class PartTypesTests
         var relay = Type("relay").Create(Input(ProductGroupId.Relay, (RelayType.ContactsKey, "make")));
 
         Assert.Equal(["30", "85", "86", "87"], relay.ConnectionPoints.Single().Pins.Select(p => p.Id));
-        Assert.Equal("dcad.iec/contact-no", relay.Functions[1].Symbol.Value);
+        Assert.Equal("dcad.iec/contact-no", relay.Functions[1].Drawn().Value);
         Assert.Equal(2, relay.InternalLinks.Count);
     }
 

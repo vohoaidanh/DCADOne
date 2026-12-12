@@ -105,8 +105,8 @@ public sealed class DeviceFunctionsModelTests
     {
         var device = new Device { Id = D(1), Tag = "K1", Parts = [new DevicePart(TestParts.Relay.Id, 2)] };
 
-        Assert.Equal([new DevicePart(TestParts.Relay.Id, 2)], DeviceParts.WithMain(device, TestParts.Relay).Parts);
-        Assert.Equal([new DevicePart(TestParts.Lamp.Id)], DeviceParts.WithMain(device, TestParts.Lamp).Parts);
+        Assert.Equal([new DevicePart(TestParts.Relay.Id, 2)], DeviceParts.WithMain(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), InMemoryPartCatalog.Empty, device, TestParts.Relay).Parts);
+        Assert.Equal([new DevicePart(TestParts.Lamp.Id)], DeviceParts.WithMain(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), InMemoryPartCatalog.Empty, device, TestParts.Lamp).Parts);
     }
 
     [Fact]

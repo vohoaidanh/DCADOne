@@ -18,7 +18,7 @@
         {
           "id": "B+",
           "name": "Charging output",
-          "function": "power",
+          "role": "power",
           "maxCurrentA": 80
         }
       ]

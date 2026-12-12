@@ -7,8 +7,7 @@
   "group": "electrical/relays",
   "tagPrefix": "K",
   "properties": {
-    "coilVoltage": "24",
-    "contactRating": "6"
+    "coilVoltage": "24"
   },
   "connectionPoints": [
     {
@@ -71,39 +70,6 @@
         "pin": "A2"
       },
       "kind": "coil"
-    },
-    {
-      "a": {
-        "port": "P",
-        "pin": "13"
-      },
-      "b": {
-        "port": "P",
-        "pin": "14"
-      },
-      "kind": "contactNO"
-    },
-    {
-      "a": {
-        "port": "P",
-        "pin": "23"
-      },
-      "b": {
-        "port": "P",
-        "pin": "24"
-      },
-      "kind": "contactNO"
-    },
-    {
-      "a": {
-        "port": "P",
-        "pin": "41"
-      },
-      "b": {
-        "port": "P",
-        "pin": "42"
-      },
-      "kind": "contactNC"
     }
   ],
   "functions": [
@@ -190,6 +156,9 @@
           "pin": "14"
         }
       ],
+      "values": {
+        "ratedCurrentNO": "6"
+      },
       "symbol": "dcad.iec/contact-no"
     },
     {
@@ -207,6 +176,9 @@
           "pin": "24"
         }
       ],
+      "values": {
+        "ratedCurrentNO": "6"
+      },
       "symbol": "dcad.iec/contact-no"
     },
     {
