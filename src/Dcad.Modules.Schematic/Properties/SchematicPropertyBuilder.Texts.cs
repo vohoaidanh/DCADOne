@@ -29,7 +29,7 @@ internal sealed partial class SchematicPropertyBuilder
             .. ids.Select(id => (Id: id, Symbol: SymbolIn(d, id)))
                 .Where(x => x.Symbol is not null && d.Devices.ContainsKey(x.Symbol.DeviceId))
                 .Select(x => (Sheet: _symbolPages[x.Id], Symbol: x.Symbol!, Device: d.Devices[x.Symbol!.DeviceId]))
-                .Select(x => (x.Sheet, x.Symbol, x.Device, Part: DeviceParts.TryMain(d, catalog, x.Device, out var part) ? part : null))
+                .Select(x => (x.Sheet, x.Symbol, x.Device, Part: DeviceParts.TryBody(d, catalog, x.Device, out var part) ? part : null))
                 .Where(x => x.Part is not null)
                 .Select(x => (x.Sheet, x.Symbol, x.Device, x.Part!)),
         ];

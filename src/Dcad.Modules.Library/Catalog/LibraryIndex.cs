@@ -121,18 +121,17 @@ public sealed class LibraryIndex
     public static EntryStatus StatusOf(Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return part.Template is not null ? EntryStatus.Template
-            : part.Completeness switch
-            {
-                Completeness.Complete or Completeness.Verified => EntryStatus.Complete,
-                Completeness.Partial => EntryStatus.Partial,
-                _ => EntryStatus.Draft,
-            };
+        return part.Completeness switch
+        {
+            Completeness.Complete or Completeness.Verified => EntryStatus.Complete,
+            Completeness.Partial => EntryStatus.Partial,
+            _ => EntryStatus.Draft,
+        };
     }
 
     private static LibraryEntry PartEntry(IPartCatalog catalog, Part part, string source, string? hiddenBy)
     {
-        var value = PartTemplates.DisplayValue(part);
+        var value = DeviceProperties.Display(catalog, part);
         IReadOnlyList<string> drawnBy = [.. SymbolResolver.References(catalog, part).Select(s => s.Value).Distinct(StringComparer.Ordinal)];
         return new LibraryEntry
         {

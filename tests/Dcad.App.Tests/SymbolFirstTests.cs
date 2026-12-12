@@ -65,15 +65,15 @@ public sealed class SymbolFirstTests
     }
 
     [AvaloniaFact]
-    public void ARow_NamesTheDefaultPart_ThePlacingWillMake()
+    public void ARow_SaysWhatTheSymbolIs_AndNamesNoPart()
     {
-        // MD-11: the relay coil places the generic micro relay, a template part (◇).
+        // ADR 0023 §3: placing a symbol alone makes a device with no part, so a row names none.
         var tab = Tab(NewViewModel());
 
         var coil = tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/relay-coil"));
 
-        Assert.Equal("micro-relay-5pin · Generic ◇", coil.Subtitle);
-        Assert.Contains(coil.Facts, f => f.Value == "micro-relay-5pin · Generic ◇");
+        Assert.Equal("Relay coil", coil.Subtitle);
+        Assert.DoesNotContain(coil.Facts, f => f.Value.Contains("micro-relay", StringComparison.Ordinal));
     }
 
     [AvaloniaFact]
@@ -173,7 +173,7 @@ public sealed class SymbolFirstTests
     }
 
     [AvaloniaFact]
-    public void PlacingSymbol_WithoutAValue_PlacesTheTemplate()
+    public void PlacingSymbol_WithoutAValue_PlacesADeviceWithNoPart_AndOneFunctionOfItsBlock()
     {
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
@@ -184,14 +184,16 @@ public sealed class SymbolFirstTests
 
         var placed = Assert.Single(store.Current.Devices.Values);
         Assert.Equal("F1", placed.Tag);
-        Assert.Equal(PartId.Parse("generic/fuse-blade"), DeviceParts.MainId(placed));
-        Assert.Equal("Blade fuse", placed.Description);
+        Assert.Empty(placed.Parts);
+        var function = Assert.Single(placed.Functions);
+        Assert.Equal(("fuse", FunctionTypeId.Parse("dcad/fuse")), (function.Key, function.Value.Type));
         var symbol = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values);
-        Assert.Equal(placed.Id, symbol.DeviceId);
+        Assert.Equal((placed.Id, "fuse", SymbolRef.Parse("dcad.iec/fuse")), (symbol.DeviceId, symbol.Function, symbol.Symbol));
+        Assert.True(store.Current.LocalSymbols.ContainsKey(SymbolRef.Parse("dcad.iec/fuse")));
     }
 
     [AvaloniaFact]
-    public void PlacingSymbol_WithAValue_PlacesTheDerivedPart_OnEveryClick()
+    public void PlacingSymbol_WithAValue_GivesItToTheFunction_OnEveryClick()
     {
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
@@ -202,11 +204,8 @@ public sealed class SymbolFirstTests
         Click(editor, 100, 50);
 
         Assert.Equal(["F1", "F2"], store.Current.Devices.Values.Select(d => d.Tag).Order());
-        Assert.All(store.Current.Devices.Values, d => Assert.Equal(PartId.Parse("generic/fuse-blade_20"), DeviceParts.MainId(d)));
-        var part = store.Current.LocalParts[PartId.Parse("generic/fuse-blade_20")];
-        Assert.Equal("20", part.Properties["rating"]);
-        Assert.All(part.ConnectionPoints.Single().Pins, p => Assert.Equal(20, p.MaxCurrentA));
-        Assert.Equal(PartId.Parse("generic/fuse-blade"), part.DerivedFrom);
+        Assert.All(store.Current.Devices.Values, d => Assert.Equal("20", d.Functions["fuse"].Values["rating"]));
+        Assert.Empty(store.Current.LocalParts);
         Assert.IsType<Dcad.Canvas.Tools.PlaceSymbolTool>(editor.ActiveTool);
 
         Assert.True(store.Undo());
@@ -228,7 +227,7 @@ public sealed class SymbolFirstTests
         options.CommitValue();
         Assert.Null(options.ValueError);
         Click(editor, 50, 50);
-        Assert.Equal(PartId.Parse("generic/fuse-blade_15"), DeviceParts.MainId(Assert.Single(store.Current.Devices.Values)));
+        Assert.Equal("15", Assert.Single(store.Current.Devices.Values).Functions["fuse"].Values["rating"]);
 
         options = editor.PlacementOptions!.Symbol!;
         options.ValueText = "4k7";
@@ -236,7 +235,7 @@ public sealed class SymbolFirstTests
         Assert.Contains("'4k7'", options.ValueError, StringComparison.Ordinal);
         Click(editor, 100, 50);
         Assert.Equal(2, store.Current.Devices.Count);
-        Assert.All(store.Current.Devices.Values, d => Assert.Equal(PartId.Parse("generic/fuse-blade_15"), DeviceParts.MainId(d)));
+        Assert.All(store.Current.Devices.Values, d => Assert.Equal("15", d.Functions["fuse"].Values["rating"]));
     }
 
     [AvaloniaFact]
@@ -254,7 +253,7 @@ public sealed class SymbolFirstTests
     }
 
     [AvaloniaFact]
-    public void ASymbolNoTemplateClaims_PlacesItsPlainPart()
+    public void AGroundSymbol_PlacesAGroundPoint_WithNoPart()
     {
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
@@ -264,8 +263,17 @@ public sealed class SymbolFirstTests
         Click(editor, 50, 50);
 
         var device = Assert.Single(store.Current.Devices.Values);
-        Assert.Equal(PartId.Parse("local/dcad.iec.ground-chassis"), DeviceParts.MainId(device));
-        Assert.Single(store.Current.LocalParts[DeviceParts.MainId(device)!.Value].ConnectionPoints.Single().Pins);
+        Assert.Empty(device.Parts);
+        Assert.True(ConnectionDevices.Is(device, FunctionTypes.GroundPoint));
+        Assert.Single(DevicePins.Of(store.Current, store.Context.Parts, device));
+    }
+
+    /// <summary>The symbol in hand with a real part chosen in the Tool tab's Part combo (SF-07).</summary>
+    private static void UseWithPart(SheetEditorViewModel editor, string symbol, string part)
+    {
+        Assert.True(editor.UsePlaceSymbol(SymbolRef.Parse(symbol)));
+        var options = editor.PlacementOptions!.Symbol!;
+        options.SelectedPart = options.PartChoices.Single(c => c.Part?.Value == part);
     }
 
     [AvaloniaFact]
@@ -275,7 +283,7 @@ public sealed class SymbolFirstTests
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
 
-        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/relay-coil"));
+        UseWithPart(editor, "dcad.iec/relay-coil", "generic/micro-relay-5pin");
         Click(editor, 50, 50);
 
         var relay = Assert.Single(store.Current.Devices.Values);
@@ -304,7 +312,7 @@ public sealed class SymbolFirstTests
     {
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
-        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/relay-coil"));
+        UseWithPart(editor, "dcad.iec/relay-coil", "generic/micro-relay-5pin");
         Click(editor, 50, 50);
 
         editor.Cancel();
@@ -325,7 +333,7 @@ public sealed class SymbolFirstTests
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
         editor.SymbolDefaults.PlaceRemaining = false;
-        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/relay-coil"));
+        UseWithPart(editor, "dcad.iec/relay-coil", "generic/micro-relay-5pin");
         Click(editor, 50, 50);
         Assert.Equal(default, Assert.IsType<Dcad.Canvas.Tools.PlaceSymbolTool>(editor.ActiveTool).DeviceId);
 
@@ -346,7 +354,7 @@ public sealed class SymbolFirstTests
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
         editor.SymbolDefaults.PlaceRemaining = false;
-        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/relay-coil"));
+        UseWithPart(editor, "dcad.iec/relay-coil", "generic/micro-relay-5pin");
         Click(editor, 50, 50);
         editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/contact-changeover"));
 
@@ -357,7 +365,7 @@ public sealed class SymbolFirstTests
     }
 
     [AvaloniaFact]
-    public void ThePartCombo_OffersTheGenericPart_ThenEveryPartThatMapsTheSymbol_AndPlacesTheChosenOne()
+    public void ThePartCombo_OffersNoPart_ThenEveryPartThatMapsTheSymbol_AndPlacesTheChosenOne()
     {
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
@@ -366,7 +374,7 @@ public sealed class SymbolFirstTests
         var options = editor.PlacementOptions!.Symbol!;
 
         Assert.True(options.HasPartChoices);
-        Assert.EndsWith("(default)", options.PartChoices[0].Label, StringComparison.Ordinal); // MD-11: the default part by its name
+        Assert.Equal((null, Dcad.Modules.Schematic.SchematicStrings.ToolOptionNoPart), (options.PartChoices[0].Part, options.PartChoices[0].Label));
         var real = Assert.Single(options.PartChoices, c => c.Part?.Value == "generic/battery-12v-60ah");
         Assert.Equal("battery-12v-60ah · Generic", real.Label);
 
@@ -379,7 +387,7 @@ public sealed class SymbolFirstTests
     }
 
     [AvaloniaFact]
-    public void ThePartCombo_CanReturnToTheGenericPart()
+    public void ThePartCombo_CanReturnToNoPart()
     {
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
@@ -392,7 +400,9 @@ public sealed class SymbolFirstTests
         options.SelectedPart = options.PartChoices[0];
         Click(editor, 50, 50);
 
-        Assert.Equal(PartId.Parse("generic/battery_12"), DeviceParts.MainId(Assert.Single(store.Current.Devices.Values)));
+        var device = Assert.Single(store.Current.Devices.Values);
+        Assert.Empty(device.Parts);
+        Assert.Equal("12", device.Functions["battery"].Values["voltage"]);
     }
 
     [AvaloniaFact]
@@ -583,6 +593,35 @@ public sealed class SymbolFirstTests
         Assert.True(store.Current.Devices.ContainsKey(provisional));
     }
 
+    [AvaloniaFact]
+    public void AContact_AddedToACoilWithNoPart_IsAFunctionOfThatDevice_ButTheNextCoilIsANewDevice()
+    {
+        // ADR 0023 §3 (EPLAN): same tag, same device - a device with no part takes another function of the symbol's block.
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/relay-coil"));
+        Click(editor, 50, 100);
+        var k1 = Assert.Single(store.Current.Devices.Values).Id;
+        Click(editor, 100, 100); // the coil in hand again: a new device, never the last one's second coil
+        Assert.Equal(2, store.Current.Devices.Count);
+        editor.Cancel();
+
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/contact-no"));
+        var options = editor.PlacementOptions!.Symbol!;
+        Assert.True(options.SelectedDevice.IsNew);
+        options.SelectedDevice = options.DeviceChoices.Single(c => c.Adds && c.Device == k1);
+        Click(editor, 150, 100);
+
+        var device = store.Current.Devices[k1];
+        Assert.Empty(device.Parts);
+        Assert.Equal(2, device.Functions.Count);
+        Assert.Equal(2, store.Current.Sheets[editor.SheetId].Symbols.Values.Count(s => s.DeviceId == k1));
+        Assert.Equal(2, store.Current.Devices.Count);
+        Assert.True(store.Undo());
+        Assert.Single(store.Current.Devices[k1].Functions);
+    }
+
     private static (MainWindowViewModel Vm, SheetEditorViewModel Editor, Dcad.Core.Commands.DocumentStore Store, DeviceId A1) WithBcm()
     {
         var vm = NewViewModel();
@@ -627,6 +666,10 @@ public sealed class SymbolFirstTests
         Assert.False(store.Current.Devices.ContainsKey(provisional));
     }
 
+    /// <summary>The device's value as shown (ADR 0023 §3: read through DeviceProperties).</summary>
+    private static string ValueOf(Dcad.Core.Commands.DocumentStore store, DeviceId device) =>
+        DeviceProperties.Display(store.Current, store.Context.Parts, store.Current.Devices[device]);
+
     [AvaloniaFact]
     public void TheTexts_OfAValuedDevice_ShowTheValue_AndHidingItOrShowingAnotherIsRemembered()
     {
@@ -636,21 +679,24 @@ public sealed class SymbolFirstTests
         editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20");
         Click(editor, 50, 50);
         var symbol = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values);
+        Assert.True(store.Execute(new UpdateDevice(store.Current.Devices[symbol.DeviceId] with { Description = "Main fuse" })).Succeeded);
         vm.Selection.Select(Dcad.App.Selection.SelectionSet.Of(symbols: [symbol.Id]), origin: null);
-        PropertyFieldViewModel Row(string label) =>
-            vm.Properties.Sections.Single(s => s.Title == Dcad.Modules.Schematic.SchematicStrings.PropertiesTexts).Fields.Single(f => f.Label == label);
+        IReadOnlyList<PropertyFieldViewModel> Rows() =>
+            vm.Properties.Sections.Single(s => s.Title == Dcad.Modules.Schematic.SchematicStrings.PropertiesTexts).Fields;
+        PropertyFieldViewModel Row(string label) => Rows().Single(f => f.Label == label);
 
         Assert.Equal(Dcad.Sdk.Ui.PropertyField.True, Row(Dcad.Modules.Schematic.SchematicStrings.TextValue).Value);
-        Assert.Equal(Dcad.Sdk.Ui.PropertyField.False, Row(Dcad.Modules.Schematic.SchematicStrings.TextPart).Value);
+        Assert.Equal(Dcad.Sdk.Ui.PropertyField.False, Row(Dcad.Modules.Schematic.SchematicStrings.TextDescription).Value);
+        Assert.DoesNotContain(Rows(), f => f.Label == Dcad.Modules.Schematic.SchematicStrings.TextPart); // no part, no part number
         Assert.NotNull(Row(Dcad.Modules.Schematic.SchematicStrings.TextPinNumbers));
 
         Row(Dcad.Modules.Schematic.SchematicStrings.TextValue).Value = Dcad.Sdk.Ui.PropertyField.False;
-        Row(Dcad.Modules.Schematic.SchematicStrings.TextPart).Value = Dcad.Sdk.Ui.PropertyField.True;
+        Row(Dcad.Modules.Schematic.SchematicStrings.TextDescription).Value = Dcad.Sdk.Ui.PropertyField.True;
 
         var after = store.Current.Sheets[editor.SheetId].Symbols[symbol.Id].Texts;
         Assert.False(after[TextField.Value].Shown);
-        Assert.True(after[TextField.Part].Shown);
-        Assert.Contains(editor.Scene.Items.OfType<Dcad.Canvas.Rendering.SymbolTextRenderItem>(), t => t.Field == TextField.Part);
+        Assert.True(after[TextField.Description].Shown);
+        Assert.Contains(editor.Scene.Items.OfType<Dcad.Canvas.Rendering.SymbolTextRenderItem>(), t => t.Field == TextField.Description);
 
         Row(Dcad.Modules.Schematic.SchematicStrings.TextValue).Value = Dcad.Sdk.Ui.PropertyField.True; // back to its default
         Assert.False(store.Current.Sheets[editor.SheetId].Symbols[symbol.Id].Texts.ContainsKey(TextField.Value));
@@ -665,7 +711,6 @@ public sealed class SymbolFirstTests
         editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20");
         Click(editor, 50, 50);
         var symbol = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values);
-        var before = DeviceParts.MainId(store.Current.Devices[symbol.DeviceId]);
         editor.State.ReplaceSelection([EntityRef.Of(symbol.Id)]);
 
         vm.CommandLine.Invoke("EDITTEXT"); // F2
@@ -680,9 +725,8 @@ public sealed class SymbolFirstTests
 
         box.Fields[2].Text = "15";
         Assert.True(box.Apply());
-        var after = DeviceParts.MainId(store.Current.Devices[symbol.DeviceId]);
-        Assert.NotEqual(before, after);
-        Assert.Contains("15", after!.Value.Value, StringComparison.Ordinal);
+        Assert.Equal("15 A", ValueOf(store, symbol.DeviceId));
+        Assert.Empty(store.Current.Devices[symbol.DeviceId].Parts); // the value is the device's own (ADR 0023 §3), no part is made
     }
 
     [AvaloniaFact]
@@ -719,11 +763,12 @@ public sealed class SymbolFirstTests
 
         var lamp = Assert.Single(store.Current.Devices.Values);
         Assert.Equal("E1", lamp.Tag);
-        Assert.Equal(PartId.Parse("generic/lamp"), DeviceParts.MainId(lamp));
+        Assert.Empty(lamp.Parts); // ADR 0023 §3: a symbol drawn first makes a device with no part, of the symbol's block
+        Assert.Equal(FunctionTypeId.Parse("dcad/lamp"), Assert.Single(lamp.Functions.Values).Type);
     }
 
     [AvaloniaFact]
-    public void ChangePart_AssignCommercialPart_PreservesDeviceAndUpdatesPart()
+    public void ChangePart_GivesADeviceWithNoPart_ACommercialPart_AndItKeepsItsSymbolAndValue()
     {
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
@@ -732,19 +777,19 @@ public sealed class SymbolFirstTests
         editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20");
         Click(editor, 50, 50);
         var device = Assert.Single(store.Current.Devices.Values);
-        Assert.Equal(PartId.Parse("generic/fuse-blade_20"), DeviceParts.MainId(device));
+        Assert.Empty(device.Parts);
+        Assert.True(PartResolver.TryResolve(store.Current, store.Context.Parts, PartId.Parse("generic/fuse-ato-10a"), out var target));
+        Assert.True(Dcad.Modules.Schematic.Devices.PartAssignment.Fits(store.Current, store.Context.Parts, device, target));
+        var match = Dcad.Engine.Devices.PartMatch.Suggest(store.Current, store.Context.Parts, device.Id, target);
+        Assert.Empty(match.Unmatched);
 
-        var targetPart = PartId.Parse("generic/fuse-ato-10a");
-        var pinMap = Dcad.Core.Collections.ValueDictionary.Create([
-            new KeyValuePair<LocalPinRef, LocalPinRef>(new LocalPinRef("P", "1"), new LocalPinRef("P", "1")),
-            new KeyValuePair<LocalPinRef, LocalPinRef>(new LocalPinRef("P", "2"), new LocalPinRef("P", "2")),
-        ]);
+        Assert.True(store.Execute(new ChangeDevicePart(device.Id, target.Id, match.PinMap) { RoleMap = match.RoleMap }).Succeeded);
 
-        Assert.True(store.Execute(new ChangeDevicePart(device.Id, targetPart, pinMap)).Succeeded);
-        Assert.Equal(targetPart, DeviceParts.MainId(store.Current.Devices[device.Id]));
-
+        Assert.Equal(target.Id, DeviceParts.MainId(store.Current.Devices[device.Id]));
+        Assert.NotNull(Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values).Function); // still drawn as the fuse
+        Assert.Equal("20 A", ValueOf(store, device.Id)); // what the project gave the function follows it (ADR 0023 §8)
         Assert.True(store.Undo());
-        Assert.Equal(PartId.Parse("generic/fuse-blade_20"), DeviceParts.MainId(store.Current.Devices[device.Id]));
+        Assert.Empty(store.Current.Devices[device.Id].Parts);
     }
 
     [AvaloniaFact]
@@ -766,25 +811,26 @@ public sealed class SymbolFirstTests
 
         field.Value = "25";
 
-        Assert.Equal(PartId.Parse("generic/fuse-blade_25"), DeviceParts.MainId(store.Current.Devices[f1.Id]));
-        Assert.Equal(PartId.Parse("generic/fuse-blade_15"), DeviceParts.MainId(store.Current.Devices.Values.Single(d => d.Tag == "F2")));
-        Assert.Equal("25", store.Current.LocalParts[PartId.Parse("generic/fuse-blade_25")].Properties["rating"]);
+        Assert.Equal("25 A", ValueOf(store, f1.Id));
+        Assert.Equal("15 A", ValueOf(store, store.Current.Devices.Values.Single(d => d.Tag == "F2").Id));
+        Assert.Equal("25", Assert.Single(store.Current.Devices[f1.Id].Functions.Values).Values["rating"]);
+        Assert.Empty(store.Current.LocalParts); // no part is made for a value
 
         Assert.True(store.Undo());
-        Assert.Equal(PartId.Parse("generic/fuse-blade_15"), DeviceParts.MainId(store.Current.Devices[f1.Id]));
+        Assert.Equal("15 A", ValueOf(store, f1.Id));
 
         field = vm.Properties.Sections.Single().Fields.First(f => f.Label == Dcad.Modules.Schematic.SchematicStrings.DeviceColumnValue);
         field.Value = string.Empty;
-        Assert.Equal(PartId.Parse("generic/fuse-blade"), DeviceParts.MainId(store.Current.Devices[f1.Id]));
+        Assert.Equal(string.Empty, ValueOf(store, f1.Id));
     }
 
     [AvaloniaFact]
-    public void PropertiesViewModel_HasNoValueField_ForAPartThatTakesNone()
+    public void PropertiesViewModel_HasNoValueField_ForABlockWithNoNumberField()
     {
         var vm = NewViewModel();
         var editor = SchematicPages.For(vm.Host).Active!;
         var store = vm.Session.Store!;
-        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/motor"));
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/diode")); // dcad/diode has no fields
         Click(editor, 50, 50);
         vm.Selection.Select(Dcad.App.Selection.SelectionSet.Of(devices: [Assert.Single(store.Current.Devices.Values).Id]), origin: null);
 

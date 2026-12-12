@@ -129,6 +129,8 @@ public static class SchematicStrings
 
     public static string ToolOptionNewDevice => Get(nameof(ToolOptionNewDevice));
 
+    public static string ToolOptionAddFunction => Get(nameof(ToolOptionAddFunction));
+
     public static string ToolOptionVariant => Get(nameof(ToolOptionVariant));
 
     public static string SignalNamePrompt => Get(nameof(SignalNamePrompt));
@@ -340,7 +342,7 @@ public static class SchematicStrings
 
     public static string ToolOptionPart => Get(nameof(ToolOptionPart));
 
-    public static string ToolOptionGenericPart => Get(nameof(ToolOptionGenericPart));
+    public static string ToolOptionNoPart => Get(nameof(ToolOptionNoPart));
 
     public static string PartsSearch => Get(nameof(PartsSearch));
 
@@ -450,7 +452,6 @@ public static class SchematicStrings
 
     public static string FactCategory => Get(nameof(FactCategory));
 
-    public static string FactDefaultPart => Get(nameof(FactDefaultPart));
 
     public static string FactPartNo => Get(nameof(FactPartNo));
 

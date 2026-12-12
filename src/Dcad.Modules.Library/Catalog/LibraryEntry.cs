@@ -12,13 +12,12 @@ public enum EntryKind
     Symbol,
 }
 
-/// <summary>LB-05's status icon: ● complete or verified, ◐ partial, ○ draft, ◇ template.</summary>
+/// <summary>LB-05's status icon: ● complete or verified, ◐ partial, ○ draft.</summary>
 public enum EntryStatus
 {
     Complete,
     Partial,
     Draft,
-    Template,
 }
 
 public enum SourceRole

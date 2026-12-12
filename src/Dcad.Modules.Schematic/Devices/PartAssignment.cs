@@ -59,11 +59,15 @@ public static class PartAssignment
         return new PartAssignmentPlan(changes, left);
     }
 
-    /// <summary>Change part's rule (MD-07): the same category, at least as many pins, and room for every piece the device has placed.</summary>
+    /// <summary>
+    /// Change part's rule (MD-07): the same category, at least as many pins, and room for every piece the device has placed. A
+    /// device with no part (ADR 0023 §3) takes any part with a function of the same block (or one that allows it) for each piece -
+    /// its functions are what it is.
+    /// </summary>
     public static bool Fits(ProjectDocument document, IPartCatalog catalog, Device device, Part part)
     {
         ArgumentNullException.ThrowIfNull(device);
-        return DeviceParts.TryMain(document, catalog, device, out var old)
+        return DeviceParts.TryBody(document, catalog, device, out var old)
             && Fits(document, catalog, device, old, FunctionPlacements.Of(document, catalog, device.Id), part);
     }
 
@@ -73,9 +77,15 @@ public static class PartAssignment
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(oldPart);
         ArgumentNullException.ThrowIfNull(part);
+        var roles = FunctionPlacements.RolesOf(document, catalog, part);
+        if (DeviceParts.IsBody(oldPart))
+        {
+            return PartMatch.Suggest(document, catalog, device.Id, part).Unmatched.Count == 0;
+        }
+
         return part.Group == oldPart.Group
             && DevicePins.Of(device, part).Count >= DevicePins.Of(device, oldPart).Count
-            && FunctionPlacements.CanHold(pieces, FunctionPlacements.RolesOf(document, catalog, part));
+            && FunctionPlacements.CanHold(pieces, roles);
     }
 
     /// <summary>Makes the plan as one step named <paramref name="description"/>; null when done (or nothing to do), else why not.</summary>

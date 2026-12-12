@@ -2,6 +2,12 @@
 
 # 15 — Symbol-first drawing: Symbols tab, template parts, values, assigning a part
 
+> **Withdrawn in part (ADR 0023 §3, CR-38 note P6 c4, 2026-12-12).** Template parts, `DerivedFrom`, `DefaultFor` and
+> `PartTemplates` (SF-03 step 1-2, SF-04's derived parts, SF-05, the template rows of §D) are gone: a symbol drawn first
+> makes a **device with no part** and one function of the symbol's block; its value is a value of that function (the
+> block's first number field), read through Core `DeviceProperties`; a part is assigned later by Change part / Assign part.
+> The Symbols tab, the Tool tab and joining stay as written here, read with that model.
+
 **Goal.** A user draws a circuit from symbols alone (fuse, relay, lamp, switch), gives a value where one matters
 ("20 A"), and names the real part later, or never. Every device made this way is as correct as one made from a
 catalog part: it has internal links, pin ratings, a category and a tag prefix.

@@ -44,7 +44,7 @@ public sealed partial class DeviceLinksViewModel : ObservableObject, IPropertyPa
         ArgumentNullException.ThrowIfNull(catalog);
         _host = host;
         var device = document.Devices[deviceId];
-        if (DeviceParts.TryMain(document, catalog, device, out var part))
+        if (DeviceParts.TryBody(document, catalog, device, out var part))
         {
             Connections = [.. DevicePins.Of(device, part).Select(pin => Row(document, new PinRef(device.Id, pin.Port, pin.Pin), pin.ToString()))];
         }

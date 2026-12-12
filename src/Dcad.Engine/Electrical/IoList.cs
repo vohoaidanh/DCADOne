@@ -142,13 +142,12 @@ public static class IoList
             .FirstOrDefault();
     }
 
-    /// <summary>A load's current from its part (<see cref="RatedCurrentKey"/>, the first of "12/24" values); null when it
+    /// <summary>A load's current as DeviceProperties reads it - its own, else its part's (<see cref="RatedCurrentKey"/>, the first of "12/24" values); null when it
     /// says none.</summary>
     public static double? RatedCurrent(ProjectDocument document, IPartCatalog catalog, Device load)
     {
         ArgumentNullException.ThrowIfNull(load);
-        if (!DeviceParts.TryMain(document, catalog, load, out var part)
-            || (PartAttributes.Stored(part, RatedCurrentKey) ?? PartAttributes.Stored(part, "RatedCurrentA")) is not { } text)
+        if ((DeviceProperties.StoredOf(document, catalog, load, RatedCurrentKey) ?? DeviceProperties.StoredOf(document, catalog, load, "RatedCurrentA")) is not { } text)
         {
             return null;
         }

@@ -73,6 +73,14 @@ internal static class Fixture
         return result.Document;
     }
 
+    /// <summary>Applies a command that must succeed, against <paramref name="catalog"/>.</summary>
+    public static ProjectDocument Run(this ProjectDocument document, IDocumentCommand command, IPartCatalog catalog)
+    {
+        var result = command.Apply(document, new CommandContext(catalog));
+        Assert.True(result.Succeeded, result.ToString());
+        return result.Document;
+    }
+
     /// <summary>Applies a command that must fail with <paramref name="code"/>.</summary>
     public static IReadOnlyList<ValidationError> Fails(this ProjectDocument document, IDocumentCommand command, string code)
     {

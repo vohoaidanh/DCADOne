@@ -199,11 +199,6 @@
       "symbol": "dcad.iec/contact-nc"
     }
   ],
-  "defaultFor": [
-    "dcad.iec/safety-input",
-    "dcad.iec/safety-supply"
-  ],
-  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

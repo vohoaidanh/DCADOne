@@ -28,9 +28,7 @@ public static class CatalogRows
         {
             if (seen.Add(symbol.Id) && symbol.Palette)
             {
-                var part = PartTemplates.DefaultFor(symbol.Id, document, catalog);
-                var label = part is null ? null : $"{part.Mpn} · {part.Manufacturer}{(PartTemplates.IsGeneric(part) ? " ◇" : string.Empty)}";
-                items.Add(new SymbolItem(symbol, FunctionTypes.GroupOf(catalog, symbol), label));
+                items.Add(new SymbolItem(symbol, FunctionTypes.GroupOf(catalog, symbol)));
             }
         }
 
@@ -49,7 +47,6 @@ public static class CatalogRows
                     new CatalogFact(SchematicStrings.FactId, i.Id.Value),
                     new CatalogFact(SchematicStrings.FactPins, i.PinCount.ToString(CultureInfo.InvariantCulture)),
                     new CatalogFact(SchematicStrings.FactCategory, i.CategoryName),
-                    new CatalogFact(SchematicStrings.FactDefaultPart, i.DefaultPart.Length > 0 ? i.DefaultPart : "—"),
                 ])
             {
                 Note = i.PinSummary,

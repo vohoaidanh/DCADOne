@@ -1,7 +1,7 @@
 item	qty	maker	mpn	description	category	value	tags
 1	1	Generic	fuse-relay-box-small	Small fuse and relay box (fuses and relays are child devices)	electrical/distribution/fuse-relay-box		A1
-2	2	Generic	lamp-h7-12v-55w	Headlamp bulb H7 with 2-way socket, 12 V 55 W	electrical/loads/lamp		E1, E2
-3	1	Generic	fuse-ato-10a	Blade fuse ATO 10 A	electrical/protection		F1
-4	1	—	micro-relay-5pin	Micro relay ISO 280, 12 V, changeover	electrical/relays		K1
-5	1	Generic	battery-12v-60ah	Starter battery 12 V 60 Ah	electrical/supply/battery		G1
+2	2	Generic	lamp-h7-12v-55w	Headlamp bulb H7 with 2-way socket, 12 V 55 W	electrical/loads/lamp	55 W	E1, E2
+3	1	Generic	fuse-ato-10a	Blade fuse ATO 10 A	electrical/protection	10 A	F1
+4	1	Generic	micro-relay-5pin	Micro relay ISO 280, 12 V, changeover	electrical/relays	12 V	K1
+5	1	Generic	battery-12v-60ah	Starter battery 12 V 60 Ah	electrical/supply/battery	12 V	G1
 6	1	Generic	switch-headlamp	Headlamp switch (off / parking / headlamp)	electrical/switches		S1

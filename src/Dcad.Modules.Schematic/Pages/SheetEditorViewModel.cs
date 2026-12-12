@@ -215,7 +215,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var document = _store.Current;
         var parts = _store.Context.Parts;
         var roles = !document.Devices.TryGetValue(deviceId, out var device) ? []
-            : DeviceParts.TryMain(document, parts, device, out var part) ? SymbolResolver.Roles(document, parts, part)
+            : DeviceParts.TryBody(document, parts, device, out var part) ? SymbolResolver.Roles(document, parts, part)
             : OwnPlaces(device);
         var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Where(s => s.DeviceId == deviceId).Select(s => s.Function).ToHashSet();
         var role = symbolId ?? roles.FirstOrDefault(r => !placed.Contains(r)) ?? (roles.Count > 0 ? roles[0] : null);

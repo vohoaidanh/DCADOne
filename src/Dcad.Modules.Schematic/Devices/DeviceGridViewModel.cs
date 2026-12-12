@@ -425,9 +425,7 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
                 row.StatusDetail = status.Detail;
             }
 
-            var generic = store.Current.Devices.TryGetValue(row.Id, out var device)
-                          && DeviceParts.TryMain(store.Current, store.Context.Parts, device, out var part)
-                          && PartTemplates.IsGeneric(part);
+            var generic = store.Current.Devices.TryGetValue(row.Id, out var device) && DeviceParts.LacksPart(device);
             row.GenericMark = generic ? "◇" : string.Empty;
             row.GenericTip = generic ? SchematicStrings.DeviceNoRealPart : null;
         }

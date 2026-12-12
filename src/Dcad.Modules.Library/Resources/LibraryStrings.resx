@@ -87,7 +87,6 @@
   <data name="StatusComplete" xml:space="preserve"><value>Complete</value></data>
   <data name="StatusPartial" xml:space="preserve"><value>Partial: some data missing</value></data>
   <data name="StatusDraft" xml:space="preserve"><value>Draft</value></data>
-  <data name="StatusTemplate" xml:space="preserve"><value>Template (value set on the device)</value></data>
   <data name="PinColumn" xml:space="preserve"><value>Pin</value></data>
   <data name="PinNameColumn" xml:space="preserve"><value>Name</value></data>
   <data name="PinMaxColumn" xml:space="preserve"><value>Max A</value></data>
@@ -406,14 +405,6 @@
   <data name="FieldAddAttribute" xml:space="preserve"><value>Add: name = value (Coil resistance = 7.2 Ω)</value></data>
   <data name="CheckAttributeEmpty" xml:space="preserve"><value>{0} is empty</value></data>
   <data name="CheckAttributeInvalid" xml:space="preserve"><value>{0}: '{1}' is not a valid value</value></data>
-  <data name="StepTemplate" xml:space="preserve"><value>Change template</value></data>
-  <data name="StepDefaultFor" xml:space="preserve"><value>Default for {0}</value></data>
-  <data name="SectionTemplate" xml:space="preserve"><value>Template</value></data>
-  <data name="FieldTemplate" xml:space="preserve"><value>Use for symbol-first placing</value></data>
-  <data name="FieldDefaultFor" xml:space="preserve"><value>Default for {0}</value></data>
-  <data name="FieldValueAttribute" xml:space="preserve"><value>Value attribute</value></data>
-  <data name="FieldPresets" xml:space="preserve"><value>Presets</value></data>
-  <data name="FieldPinRating" xml:space="preserve"><value>Rate the pins from the value</value></data>
   <data name="SvgTooLarge" xml:space="preserve"><value>The SVG file is larger than 1 MB.</value></data>
   <data name="SvgInvalid" xml:space="preserve"><value>Not an SVG file that can be read (no DTD or entities are allowed).</value></data>
   <data name="SvgImported" xml:space="preserve"><value>Imported {0} shapes, {1} skipped.</value></data>

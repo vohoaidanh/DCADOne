@@ -201,7 +201,7 @@ internal sealed partial class SchematicPropertyBuilder
         if (symbols.Count == 1
             && document.Sheets.Values.SelectMany(s => s.Symbols.Values.Where(sym => sym.Id == symbols[0])).FirstOrDefault() is { } symMatch
             && document.Devices.TryGetValue(symMatch.DeviceId, out var symDevice)
-            && DeviceParts.TryMain(document, parts, symDevice, out var symPart))
+            && DeviceParts.TryBody(document, parts, symDevice, out var symPart))
         {
             // The selected symbol as drawn (ADR 0021 §2), not the part's first role.
             return SymbolResolver.ForInstance(document, parts, symPart, symMatch)
@@ -209,7 +209,7 @@ internal sealed partial class SchematicPropertyBuilder
         }
 
         if (devices.Count == 1 && symbols.Count == 0 && document.Devices.TryGetValue(devices[0], out var dev)
-            && DeviceParts.TryMain(document, parts, dev, out var devPart))
+            && DeviceParts.TryBody(document, parts, dev, out var devPart))
         {
             var roles = SymbolResolver.Roles(document, parts, devPart);
             var role = roles.Count > 0 ? roles[0] : string.Empty;

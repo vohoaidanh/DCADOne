@@ -220,6 +220,7 @@ map keeps today's rule), App/Schematic (`ChangePartViewModel`). **Tests (first).
 onto a part with only NO → warning row; 3 contacts onto a 2CO → third split to a new device with its wires; undo.
 
 ### MD-11 Default part of a symbol (ADR 0020 §3)
+> **Withdrawn (ADR 0023 §3, P6 c4).** A symbol has no default part: drawn first, it makes a device with no part.
 - Taking a symbol from the Symbols tab places its **default part**: the first part in catalog priority whose
   `defaultFor` names the symbol (bundled templates name theirs; a user or company library may name a real part).
 - The Symbols tab row shows the default part on its second line: `Relay coil` / `micro-relay-5pin · Generic ◇`; the Tool

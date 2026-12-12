@@ -1,20 +1,20 @@
 tag	description	value	maker	mpn	category	location	parent	pages
 A1	Machine controller		Reference	controller-mobile-50	electrical/control/controller			2, 3, 4
 B1	Hydraulic pressure		Reference	sensor-pressure-0-5v	electrical/sensing			2
-E1	Work light front		Reference	worklight-led-24v-30w	electrical/loads/lamp			3
-E2	Work light rear		Reference	worklight-led-24v-30w	electrical/loads/lamp			3
-E3	Beacon		Reference	beacon-led-24v	electrical/loads/lamp			4
-F1	Main fuse		Reference	fusible-link-mega-200a	electrical/protection			1
-F2	Controller supply		Reference	circuit-breaker-30a	electrical/protection			1
-F3	Safety circuit		Generic	fuse-ato-10a	electrical/protection			4
-F4	Lights and beacon		Reference	fuse-maxi-60a	electrical/protection			4
-G1	Batteries 2 x 12 V		Reference	battery-24v-180ah	electrical/supply/battery			1
+E1	Work light front	30 W	Reference	worklight-led-24v-30w	electrical/loads/lamp			3
+E2	Work light rear	30 W	Reference	worklight-led-24v-30w	electrical/loads/lamp			3
+E3	Beacon	12 W	Reference	beacon-led-24v	electrical/loads/lamp			4
+F1	Main fuse	200 A	Reference	fusible-link-mega-200a	electrical/protection			1
+F2	Controller supply	30 A	Reference	circuit-breaker-30a	electrical/protection			1
+F3	Safety circuit	10 A	Generic	fuse-ato-10a	electrical/protection			4
+F4	Lights and beacon	60 A	Reference	fuse-maxi-60a	electrical/protection			4
+G1	Batteries 2 x 12 V	24 V	Reference	battery-24v-180ah	electrical/supply/battery			1
 G2	Alternator		Reference	alternator-28v-80a-dplus	electrical/other			1
-GP1	Chassis ground							1, 2, 3, 4
+GP1	Chassis ground		—					1, 2, 3, 4
 H1	Horn		Reference	horn-24v-510hz	electrical/loads/solenoid			4
-K1	Start relay		Reference	relay-micro-24v-co-10a	electrical/relays			1
-K2	Beacon relay		Reference	relay-mini-24v-no-30a	electrical/relays			3, 4
-K3	Safety relay		—	safety-relay-2ch	electrical/relays			2, 4
+K1	Start relay	24 V	Reference	relay-micro-24v-co-10a	electrical/relays			1
+K2	Beacon relay	24 V	Reference	relay-mini-24v-no-30a	electrical/relays			3, 4
+K3	Safety relay		Generic	safety-relay-2ch	electrical/relays			2, 4
 M1	Starter		Reference	starter-24v-5.5kw	electrical/loads/motor			1
 S1	Battery main switch		Reference	battery-switch-300a	electrical/switches			1
 S2	Ignition switch		Reference	switch-ignition-4pos	electrical/switches			1

@@ -89,6 +89,30 @@ public sealed partial class PartsModelFunnelTests
         Assert.True(found.Count == 0, "Read a part's functions through PartFunctions.Of (the one-block rule, ADR 0023 §2, §4):\n" + string.Join('\n', found));
     }
 
+    /// <summary>
+    /// Where the values of a device, a device function or a part function may be read raw (ADR 0023 §3, step P6 c4): the
+    /// readers <c>DeviceProperties</c> and <c>DeviceIo</c>, the body <c>DeviceParts</c> makes, the function a symbol drawn first
+    /// makes, Core's library and commands, the validator, IO, and the part editor P9 replaces.
+    /// </summary>
+    private static readonly string[] FunctionValuesAllowed =
+    [
+        "src/Dcad.Core/Library/", "src/Dcad.Core/Commands/", "src/Dcad.Core/Validation/", "src/Dcad.IO.Project/",
+        "src/Dcad.Core/Model/DeviceProperties.cs", "src/Dcad.Core/Model/DeviceIo.cs", "src/Dcad.Core/Model/DeviceParts.cs",
+        "src/Dcad.Core/Model/SymbolFirst.cs", "src/Dcad.Modules.Library/PartEditor/",
+    ];
+
+    /// <summary>Values read on something named after a device, a function or a template (<c>device.Values</c>, <c>partFunction.Values</c>).</summary>
+    [GeneratedRegex(@"\b\w*(?:[fF]unction|[dD]evice|[tT]emplate)\??\.Values\b")]
+    private static partial Regex FunctionValues();
+
+    [Fact]
+    public void TheValuesOfDevicesAndFunctions_AreReadThroughDevicePropertiesAndDeviceIo()
+    {
+        var found = Lines(path => FunctionValuesAllowed.Any(a => path.StartsWith(a, StringComparison.Ordinal)), line => FunctionValues().IsMatch(line));
+
+        Assert.True(found.Count == 0, "Read a device's or a function's values through DeviceProperties, a channel's through DeviceIo (ADR 0023 §3):\n" + string.Join('\n', found));
+    }
+
     [Fact]
     public void APartsKind_IsAskedOfPartKinds()
     {

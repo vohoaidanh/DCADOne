@@ -11,7 +11,7 @@ namespace Dcad.Modules.Library.Catalog;
 /// LB-05's search: every term must match. A plain term is looked for in MPN, maker, id, description, category, value,
 /// attribute values, keywords and names; <c>key:value</c> matches one field - <c>cat:</c>, <c>maker:</c>, <c>pins:</c>
 /// (with <c>&gt;=</c>, <c>&lt;=</c>, <c>&gt;</c>, <c>&lt;</c>), <c>source:</c>, <c>value:</c>, <c>symbol:</c> (a part mapping that
-/// symbol), <c>id:</c>, <c>status:</c> (complete, partial, draft, template) and <c>is:attention</c> (partial or draft,
+/// symbol), <c>id:</c>, <c>status:</c> (complete, partial, draft) and <c>is:attention</c> (partial or draft,
 /// D-100). An unknown key is searched as plain text. Plain C#.
 /// </summary>
 public sealed class LibraryQuery

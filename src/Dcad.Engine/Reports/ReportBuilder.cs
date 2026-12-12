@@ -131,9 +131,9 @@ public static class ReportBuilder
             rows.Add(
             [
                 device.Tag,
-                device.Description.Length > 0 ? device.Description : parts.DescriptionOf(part),
-                parts.ValueOf(part),
-                Parts.MakerOf(part),
+                device.Description.Length > 0 ? device.Description : part?.Description ?? string.Empty,
+                DeviceProperties.Display(document, catalog, device),
+                device.Parts.Count == 0 ? NoMaker : part?.Manufacturer ?? string.Empty,
                 part?.Mpn ?? DeviceParts.MainText(device),
                 part?.Group.Value ?? string.Empty,
                 device.Location ?? string.Empty,
@@ -186,9 +186,8 @@ public static class ReportBuilder
         return new ReportTable(ReportIds.Wires, WireColumns, rows);
     }
 
-    /// <summary>One row per part the devices use (built-in splices and grounds left out), by category, maker and part
-    /// number, with the quantity and the tags ("F1, F2, F5"); a part that stands in for a real one has no maker and its
-    /// template's description.</summary>
+    /// <summary>One row per part the devices use (a device with no part has no row), by category, maker and part number,
+    /// with the quantity, the value (the first device's) and the tags ("F1, F2, F5").</summary>
     public static ReportTable Bom(ProjectDocument document, IPartCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -197,8 +196,8 @@ public static class ReportBuilder
         var groups = document.Devices.Values
             .Where(d => DeviceParts.MainId(d) is not null)
             .GroupBy(d => DeviceParts.MainId(d)!.Value)
-            .Select(g => (Id: g.Key, Part: parts.Of(g.Key), Tags: g.Select(d => d.Tag).Order(NaturalOrder.Instance).ToList()))
-            .Select(g => (g.Id, g.Part, g.Tags, Category: g.Part?.Group.Value ?? string.Empty, Maker: Parts.MakerOf(g.Part), Mpn: g.Part?.Mpn ?? g.Id.Value))
+            .Select(g => (Id: g.Key, Part: parts.Of(g.Key), Tags: g.Select(d => d.Tag).Order(NaturalOrder.Instance).ToList(), First: g.OrderBy(d => d.Tag, NaturalOrder.Instance).First()))
+            .Select(g => (g.Id, g.Part, g.Tags, g.First, Category: g.Part?.Group.Value ?? string.Empty, Maker: g.Part?.Manufacturer ?? string.Empty, Mpn: g.Part?.Mpn ?? g.Id.Value))
             .OrderBy(g => g.Category, StringComparer.OrdinalIgnoreCase)
             .ThenBy(g => g.Maker, StringComparer.OrdinalIgnoreCase)
             .ThenBy(g => g.Mpn, NaturalOrder.Instance)
@@ -208,8 +207,8 @@ public static class ReportBuilder
         var rows = new List<IReadOnlyList<object?>>(groups.Count);
         for (var i = 0; i < groups.Count; i++)
         {
-            var (_, part, tags, category, maker, mpn) = groups[i];
-            rows.Add([i + 1, tags.Count, maker, mpn, parts.DescriptionOf(part), category, parts.ValueOf(part), string.Join(", ", tags)]);
+            var (_, part, tags, first, category, maker, mpn) = groups[i];
+            rows.Add([i + 1, tags.Count, maker, mpn, part?.Description ?? string.Empty, category, DeviceProperties.Display(document, catalog, first), string.Join(", ", tags)]);
         }
 
         return new ReportTable(ReportIds.Bom, BomColumns, rows);
@@ -260,27 +259,5 @@ public static class ReportBuilder
 
             return part;
         }
-
-        public static string MakerOf(Part? part) => part is null ? string.Empty : IsStandIn(part) ? NoMaker : part.Manufacturer;
-
-        /// <summary>A part derived from a template (SF-05) reads as its template; a plain part of a symbol as itself.</summary>
-        public string DescriptionOf(Part? part) =>
-            part is null ? string.Empty
-            : part.DerivedFrom is { } template && Of(template) is { Description.Length: > 0 } source ? source.Description
-            : part.Description;
-
-        public string ValueOf(Part? part)
-        {
-            if (part is null)
-            {
-                return string.Empty;
-            }
-
-            var read = part.DerivedFrom is { } template && Of(template) is { } source ? PartTemplates.DisplayValue(part, source, document.Settings) : string.Empty;
-            return read.Length > 0 ? read : PartTemplates.DisplayValue(part, document.Settings);
-        }
-
-        // SF-07: a template, a part derived from one or a symbol's plain part.
-        private static bool IsStandIn(Part part) => PartTemplates.IsGeneric(part);
     }
 }

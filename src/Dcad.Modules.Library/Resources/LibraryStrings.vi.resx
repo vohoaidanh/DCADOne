@@ -87,7 +87,6 @@
   <data name="StatusComplete" xml:space="preserve"><value>Đầy đủ</value></data>
   <data name="StatusPartial" xml:space="preserve"><value>Thiếu một phần dữ liệu</value></data>
   <data name="StatusDraft" xml:space="preserve"><value>Nháp</value></data>
-  <data name="StatusTemplate" xml:space="preserve"><value>Mẫu (giá trị đặt trên thiết bị)</value></data>
   <data name="PinColumn" xml:space="preserve"><value>Chân</value></data>
   <data name="PinNameColumn" xml:space="preserve"><value>Tên</value></data>
   <data name="PinMaxColumn" xml:space="preserve"><value>Tối đa A</value></data>
@@ -406,14 +405,6 @@
   <data name="FieldAddAttribute" xml:space="preserve"><value>Thêm: tên = giá trị (Điện trở cuộn = 7,2 Ω)</value></data>
   <data name="CheckAttributeEmpty" xml:space="preserve"><value>{0} chưa có giá trị</value></data>
   <data name="CheckAttributeInvalid" xml:space="preserve"><value>{0}: '{1}' không phải giá trị hợp lệ</value></data>
-  <data name="StepTemplate" xml:space="preserve"><value>Đổi mẫu</value></data>
-  <data name="StepDefaultFor" xml:space="preserve"><value>Mặc định cho {0}</value></data>
-  <data name="SectionTemplate" xml:space="preserve"><value>Mẫu</value></data>
-  <data name="FieldTemplate" xml:space="preserve"><value>Dùng khi vẽ từ ký hiệu</value></data>
-  <data name="FieldDefaultFor" xml:space="preserve"><value>Mặc định cho {0}</value></data>
-  <data name="FieldValueAttribute" xml:space="preserve"><value>Thuộc tính giá trị</value></data>
-  <data name="FieldPresets" xml:space="preserve"><value>Giá trị gợi ý</value></data>
-  <data name="FieldPinRating" xml:space="preserve"><value>Lấy dòng định mức chân theo giá trị</value></data>
   <data name="SvgTooLarge" xml:space="preserve"><value>Tệp SVG lớn hơn 1 MB.</value></data>
   <data name="SvgInvalid" xml:space="preserve"><value>Không đọc được tệp SVG (không cho phép DTD hay entity).</value></data>
   <data name="SvgImported" xml:space="preserve"><value>Đã nhập {0} hình, bỏ qua {1}.</value></data>

@@ -48,7 +48,7 @@ public static class DeviceParts
         if (!Bodies.TryGetValue(device, out var cached) || !ReferenceEquals(cached.Types, document.LocalFunctionTypes)
             || !ReferenceEquals(cached.Revision, catalog.Revision))
         {
-            cached = new BodyEntry(document.LocalFunctionTypes, catalog.Revision, MakeBody(device, PartFunctions.BlockLookup(document, catalog)));
+            cached = new BodyEntry(document.LocalFunctionTypes, catalog.Revision, MakeBody(device, PartFunctions.BlockLookup(document, catalog), catalog));
             Bodies.AddOrUpdate(device, cached);
         }
 
@@ -56,11 +56,30 @@ public static class DeviceParts
         return true;
     }
 
+    /// <summary>
+    /// True for a device that has no part yet (ADR 0023 §3: drawn symbol first, or a temporary device) - what SF-07 marks
+    /// "no real part". A splice, a ground point and an inline connector have no part by nature and are not counted.
+    /// </summary>
+    public static bool LacksPart(Device device)
+    {
+        ArgumentNullException.ThrowIfNull(device);
+        return device.Parts.Count == 0 && !ConnectionDevices.Is(device);
+    }
+
+    /// <summary>True for the part <see cref="TryBody"/> makes of a device with no part (never a real part).</summary>
+    public static bool IsBody(Part part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        return part.Id.Manufacturer == BodyNamespace && part.Manufacturer.Length == 0;
+    }
+
+    private const string BodyNamespace = "device";
+
     private static readonly ConditionalWeakTable<Device, BodyEntry> Bodies = new();
 
     private sealed record BodyEntry(object Types, object Revision, Part Body);
 
-    private static Part MakeBody(Device device, Func<FunctionTypeId, FunctionDefinition?> find)
+    private static Part MakeBody(Device device, Func<FunctionTypeId, FunctionDefinition?> find, IPartCatalog catalog)
     {
         var ports = new List<(string Port, List<string> Pins)>();
         var functions = new List<PartFunction>();
@@ -87,10 +106,12 @@ public static class DeviceParts
 
         return new Part
         {
-            Id = PartId.Parse($"device/{device.Id}"),
+            Id = PartId.Parse($"{BodyNamespace}/{device.Id}"),
             Manufacturer = string.Empty,
             Mpn = string.Empty,
-            Group = ConnectionDevices.GroupOf(device),
+            Group = ConnectionDevices.Is(device) || device.Functions.Count == 0
+                ? ConnectionDevices.GroupOf(device)
+                : ProductGroups.StartingWith(catalog, device.Functions.Values.First().Type) ?? ProductGroupId.Generic,
             ConnectionPoints = [.. ports.Select(p => new PortDef { Id = p.Port, Pins = [.. p.Pins.Select(pin => new PinDef { Id = pin })] })],
             Functions = [.. functions],
         };

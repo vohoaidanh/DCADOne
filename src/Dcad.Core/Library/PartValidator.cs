@@ -35,7 +35,7 @@ public static class PartValidator
         CheckPorts(part, subject, errors);
         CheckLinks(part, subject, errors);
         CheckFunctions(part, subject, errors);
-        CheckTemplate(part, subject, errors);
+        CheckTagPrefix(part, subject, errors);
         foreach (var (key, style) in part.TextStyles)
         {
             if (!style.IsValid)
@@ -128,47 +128,11 @@ public static class PartValidator
         }
     }
 
-    private static void CheckTemplate(Part part, string subject, List<ValidationError> errors)
+    private static void CheckTagPrefix(Part part, string subject, List<ValidationError> errors)
     {
         if (part.TagPrefix is { } prefix && !(prefix.Length is >= 1 and <= 3 && prefix.All(c => c is >= 'A' and <= 'Z')))
         {
             errors.Add(new("PART_TAG_PREFIX_INVALID", $"Tag prefix '{prefix}' must be one to three capital letters.", subject));
-        }
-
-        foreach (var symbol in part.DefaultFor.Where(s => part.Functions.All(m => m.Symbol != s)))
-        {
-            errors.Add(new("PART_DEFAULT_SYMBOL_UNMAPPED", $"Default for '{symbol}', which no function of the part draws with.", subject));
-        }
-
-        if (part.Template is not { } template)
-        {
-            return;
-        }
-
-        if (part.DerivedFrom is not null)
-        {
-            errors.Add(new("PART_DERIVED_IS_TEMPLATE", "A part cannot be both a template and derived from one.", subject));
-        }
-
-        var quantity = Quantities.TryGet(template.Quantity, out var known) ? known : Quantities.Number;
-        foreach (var preset in template.Presets.Where(p => !QuantityValue.TryParse(quantity, p, out var read) || read.Length == 0))
-        {
-            errors.Add(new("PART_TEMPLATE_PRESET_INVALID", $"Preset '{preset}' is not a value of {quantity.Id}.", subject));
-        }
-
-        if (template.Quantity is { } named && !Quantities.TryGet(named, out _))
-        {
-            errors.Add(new("PART_TEMPLATE_QUANTITY_UNKNOWN", $"The template's quantity '{named}' is not known.", subject));
-        }
-
-        if (!string.IsNullOrEmpty(template.Quantity) && string.IsNullOrEmpty(template.ValueAttribute))
-        {
-            errors.Add(new("PART_TEMPLATE_UNIT_WITHOUT_ATTRIBUTE", "The template has a quantity but no value attribute.", subject));
-        }
-
-        if (template.PinRating && template.Quantity != Quantities.Current.Id)
-        {
-            errors.Add(new("PART_TEMPLATE_PINRATING_UNIT", "Rating the pins needs a value that is a current.", subject));
         }
     }
 

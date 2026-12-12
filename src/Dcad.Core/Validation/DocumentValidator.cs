@@ -773,12 +773,20 @@ public static class DocumentValidator
                     Add("SYMBOL_FUNCTION_TWICE", $"Function '{symbolId}' of '{device.Tag}' is drawn more than once.", subject);
                 }
 
+                // ADR 0023 §3 invariant 4: a symbol's type equals its function's type.
+                if (symbol.Symbol is { } chosen && device.Functions.TryGetValue(symbolId, out var drawn)
+                    && SymbolResolver.TryResolveLibrary(doc, catalog, chosen, out var library) && FunctionTypes.ForSymbol(library) != drawn.Type)
+                {
+                    Add("SYMBOL_TYPE_MISMATCH", $"Symbol '{chosen}' draws {FunctionTypes.ForSymbol(library)}, not {drawn.Type} as function '{symbolId}' of '{device.Tag}' is.", subject);
+                    return;
+                }
+
                 if (part is null)
                 {
                     return;
                 }
 
-                definition = _symbols.Find(part, symbolId);
+                definition = symbol.Symbol is null ? _symbols.Find(part, symbolId) : _symbols.ForInstance(part, symbol);
                 if (definition is null)
                 {
                     Add("SYMBOL_DEF_MISSING", $"Part has no symbol '{symbolId}'.", subject);

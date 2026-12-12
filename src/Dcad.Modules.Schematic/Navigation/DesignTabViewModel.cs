@@ -417,7 +417,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
         }
         else if (Filter == DesignFilter.NoRealPart)
         {
-            query = query.Where(d => DeviceParts.TryMain(doc, catalog, d, out var generic) && PartTemplates.IsGeneric(generic));
+            query = query.Where(DeviceParts.LacksPart);
         }
 
         var filteredDevices = query.OrderBy(d => d.Tag, StringComparer.Ordinal).ToList();
@@ -438,7 +438,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
                 FreePins = pieces.Count(f => f.Role is null && f.IsFree),
                 Status = status.Kind,
                 StatusDetail = status.Detail,
-                IsGeneric = known && PartTemplates.IsGeneric(part!),
+                IsGeneric = DeviceParts.LacksPart(dev),
             };
         }
 
@@ -446,7 +446,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
         {
             var groups = filteredDevices.GroupBy(d =>
             {
-                if (DeviceParts.TryMain(doc, catalog, d, out var p))
+                if (DeviceParts.TryBody(doc, catalog, d, out var p))
                 {
                     return CategoryNames.Of(catalog, p.Group);
                 }
@@ -676,7 +676,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
 
         var catalog = store.Context.Parts;
         var existingTags = doc.Devices.Values.Select(d => d.Tag);
-        var nextTag = DeviceParts.TryMain(doc, catalog, source, out var part)
+        var nextTag = DeviceParts.TryBody(doc, catalog, source, out var part)
             ? DeviceTagSuggester.Suggest(part, existingTags)
             : DeviceTagSuggester.Suggest(ProductGroupId.Generic, existingTags);
         var newDevice = DeviceParts.NewLike(source, new DeviceId(Guid.NewGuid()), nextTag);

@@ -1,20 +1,20 @@
 item	qty	maker	mpn	description	category	value	tags
 1	1	Reference	controller-mobile-50	Mobile machine controller, 50 pins (32 + 18): 8 HS/PWM, 4 PWM, 4 LS, 2 HB, 6 AI, 2 FI, 16 DI, 2 CAN, LIN, 12/24 V	electrical/control/controller		A1
-2	1	Reference	beacon-led-24v	LED beacon, amber, 10-30 V, 12 W	electrical/loads/lamp		E3
-3	2	Reference	worklight-led-24v-30w	LED work light, 10-30 V, 30 W, DT-style 2-pin plug	electrical/loads/lamp		E1, E2
+2	1	Reference	beacon-led-24v	LED beacon, amber, 10-30 V, 12 W	electrical/loads/lamp	12 W	E3
+3	2	Reference	worklight-led-24v-30w	LED work light, 10-30 V, 30 W, DT-style 2-pin plug	electrical/loads/lamp	30 W	E1, E2
 4	1	Reference	starter-24v-5.5kw	Starter motor 24 V 5.5 kW with terminal 45 (start feedback), heavy duty	electrical/loads/motor		M1
 5	1	Reference	horn-24v-510hz	Electric horn 24 V, 510 Hz, 115 dB	electrical/loads/solenoid		H1
 6	2	Reference	solenoid-valve-24v-1.5a	Hydraulic solenoid valve coil 24 V, 1.5 A (36 W), DT-style plug	electrical/loads/solenoid		Y1, Y2
 7	1	Reference	alternator-28v-80a-dplus	Alternator 28 V 80 A for 24 V machines, D+ and W terminals	electrical/other		G2
-8	1	Generic	fuse-ato-10a	Blade fuse ATO 10 A	electrical/protection		F3
-9	1	Reference	circuit-breaker-30a	Thermal circuit breaker SAE J553 type I (auto reset), 30 A, 24 V	electrical/protection		F2
-10	1	Reference	fuse-maxi-60a	Maxi blade fuse ISO 8820-3, 60 A, 32 V	electrical/protection		F4
-11	1	Reference	fusible-link-mega-200a	Mega fusible link, 200 A, 32 V (M8 studs), main feed	electrical/protection		F1
-12	1	Reference	relay-micro-24v-co-10a	Micro relay ISO 7588-1, 24 V, changeover 10/5 A	electrical/relays		K1
-13	1	Reference	relay-mini-24v-no-30a	Mini relay ISO 7588-1, 24 V, make contact 30 A	electrical/relays		K2
-14	1	—	safety-relay-2ch	Safety relay, 2 channels, 2 safety NO, 1 auxiliary NC, 24 V	electrical/relays		K3
+8	1	Generic	fuse-ato-10a	Blade fuse ATO 10 A	electrical/protection	10 A	F3
+9	1	Reference	circuit-breaker-30a	Thermal circuit breaker SAE J553 type I (auto reset), 30 A, 24 V	electrical/protection	30 A	F2
+10	1	Reference	fuse-maxi-60a	Maxi blade fuse ISO 8820-3, 60 A, 32 V	electrical/protection	60 A	F4
+11	1	Reference	fusible-link-mega-200a	Mega fusible link, 200 A, 32 V (M8 studs), main feed	electrical/protection	200 A	F1
+12	1	Generic	safety-relay-2ch	Safety relay, 2 channels, 2 safety NO, 1 auxiliary NC, 24 V	electrical/relays		K3
+13	1	Reference	relay-micro-24v-co-10a	Micro relay ISO 7588-1, 24 V, changeover 10/5 A	electrical/relays	24 V	K1
+14	1	Reference	relay-mini-24v-no-30a	Mini relay ISO 7588-1, 24 V, make contact 30 A	electrical/relays	24 V	K2
 15	1	Reference	sensor-pressure-0-5v	Pressure sensor 0-10 bar, ratiometric 0.5-4.5 V, 5 V supply	electrical/sensing		B1
-16	1	Reference	battery-24v-180ah	Machine battery pack, 24 V (2 x 12 V in series), 180 Ah	electrical/supply/battery		G1
+16	1	Reference	battery-24v-180ah	Machine battery pack, 24 V (2 x 12 V in series), 180 Ah	electrical/supply/battery	24 V	G1
 17	1	Reference	battery-switch-300a	Battery main disconnect switch, 300 A continuous, 12/24 V	electrical/switches		S1
 18	1	Reference	emergency-stop-2nc	Emergency stop push-button, latching, 2 NC contacts (safety channels 1 and 2)	electrical/switches		S4
 19	1	Reference	switch-ignition-4pos	Ignition switch, 4 positions (0, ACC/75, ON/15, START/50), 30 A	electrical/switches		S2

@@ -11,7 +11,8 @@ using Dcad.Modules.Schematic.Pages;
 
 namespace Dcad.App.Tests;
 
-/// <summary>SF-03, SF-04: what placing a symbol creates - the template, the plain part, the part of a value.</summary>
+/// <summary>SF-03, SF-04, ADR 0023 §3: what placing a symbol creates - a device with no part and one function of its block,
+/// with the value of the block's value field, or a device of the part chosen.</summary>
 public sealed class SymbolPlacementTests
 {
     private static readonly InMemoryPartCatalog Catalog = BundledLibrary.Load(Path.Combine(FindRepoRoot(), "tests", "TestLibrary"), Path.Combine(FindRepoRoot(), "library"));
@@ -37,41 +38,35 @@ public sealed class SymbolPlacementTests
     }
 
     [Fact]
-    public void ASymbolWithATemplate_PlacesTheTemplate()
+    public void ASymbol_PlacesADeviceWithNoPart_AndOneFunctionOfItsBlock()
     {
         var placement = Create("dcad.iec/fuse");
+        var (device, function, made) = placement.NewDevice(Empty, Catalog, new DeviceId(Guid.NewGuid()), "F1");
 
-        Assert.Equal(PartId.Parse("generic/fuse-blade"), placement.Part.Id);
-        Assert.Equal(placement.Template, placement.Part);
-        Assert.Equal(string.Empty, placement.Value);
+        Assert.Null(placement.Part);
+        Assert.Empty(device.Parts);
+        Assert.Equal("fuse", function);
+        Assert.Equal("fuse", placement.Role);
+        Assert.Equal(FunctionTypeId.Parse("dcad/fuse"), made!.Type);
+        Assert.Equal(["1", "2"], made.Points.Keys.Order());
         Assert.True(placement.TakesValue);
         Assert.Equal("A", placement.Unit);
-        Assert.Contains("20", placement.Presets);
-        Assert.Equal("symbol", placement.Role);
-        Assert.Empty(placement.SetupCommands(Empty, Catalog));
+        Assert.Equal("F1", placement.SuggestTag(Catalog, []));
+        Assert.NotNull(placement.Drawing(Empty, Catalog, null));
     }
 
     [Theory]
     [InlineData("20", "20")]
     [InlineData("20 A", "20")]
     [InlineData("7.5a", "7.5")]
-    public void AValue_MakesTheDerivedPart_ThatIsAddedToTheProject(string text, string value)
+    public void AValue_IsTheNewFunctionsValue(string text, string value)
     {
         var placement = Create("dcad.iec/fuse", text);
+        var (_, _, made) = placement.NewDevice(Empty, Catalog, new DeviceId(Guid.NewGuid()), "F1");
 
         Assert.Equal(value, placement.Value);
-        Assert.Equal(PartId.Parse($"generic/fuse-blade_{value}"), placement.Part.Id);
-        Assert.Equal(PartId.Parse("generic/fuse-blade"), placement.Part.DerivedFrom);
-        Assert.Equal(placement.Part, Assert.IsType<Dcad.Core.Commands.Parts.AddLocalPart>(Assert.Single(placement.SetupCommands(Empty, Catalog))).Part);
-    }
-
-    [Fact]
-    public void ThePartAlreadyInTheProject_IsNotAddedAgain()
-    {
-        var first = Create("dcad.iec/fuse", "20");
-        var document = Empty with { LocalParts = ValueDictionary.Create([new KeyValuePair<PartId, Part>(first.Part.Id, first.Part)]) };
-
-        Assert.Empty(Create("dcad.iec/fuse", "20", document).SetupCommands(document, Catalog));
+        Assert.Equal(value, made!.Values["rating"]);
+        Assert.Equal($"{value} A", placement.DisplayValue);
     }
 
     [Fact]
@@ -83,26 +78,15 @@ public sealed class SymbolPlacementTests
     }
 
     [Fact]
-    public void ASymbolThatTakesNoValue_RefusesOne()
+    public void ASymbolWhoseBlockHasNoValueField_RefusesOne()
     {
-        Assert.False(Create("dcad.iec/motor").TakesValue);
-        Assert.False(SymbolPlacement.TryCreate(Empty, Catalog, SymbolRef.Parse("dcad.iec/motor"), "12", out _, out var error));
+        Assert.False(Create("dcad.iec/diode").TakesValue);
+        Assert.False(SymbolPlacement.TryCreate(Empty, Catalog, SymbolRef.Parse("dcad.iec/diode"), "12", out _, out var error));
         Assert.NotEqual(string.Empty, error);
     }
 
     [Fact]
-    public void ADerivedIdTakenByAnotherPart_BlocksThePlacement()
-    {
-        var clash = PartTemplates.Derive(Create("dcad.iec/fuse").Part, "20") with { DerivedFrom = null, Description = "Mine" };
-        var document = Empty with { LocalParts = ValueDictionary.Create([new KeyValuePair<PartId, Part>(clash.Id, clash)]) };
-
-        Assert.False(SymbolPlacement.TryCreate(document, Catalog, SymbolRef.Parse("dcad.iec/fuse"), "20", out _, out var error));
-        Assert.Contains("generic/fuse-blade_20", error, StringComparison.Ordinal);
-        Assert.Contains("generic/fuse-blade", error, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void ASymbolNoTemplateClaims_PlacesItsPlainPart()
+    public void ASymbolOfNoBlock_PlacesABlackBoxFunction()
     {
         var valve = new LibrarySymbol
         {
@@ -114,22 +98,24 @@ public sealed class SymbolPlacementTests
 
         var placement = Create("acme.sym/valve", null, document);
 
-        Assert.Equal(PartId.Parse("local/acme.sym.valve"), placement.Part.Id);
+        Assert.Equal(FunctionTypes.BlackBox, placement.NewDevice(document, Catalog, new DeviceId(Guid.NewGuid()), "A1").NewFunction!.Type);
         Assert.False(placement.TakesValue);
-        Assert.IsType<Dcad.Core.Commands.Parts.AddLocalPart>(Assert.Single(placement.SetupCommands(document, Catalog)));
     }
 
     [Fact]
-    public void ARelayCoil_PlacesTheRelay_CoilFirst_ThenItsContact()
+    public void ARealPart_PlacesItsFunctions_TheSymbolsFirst_AndTakesNoValue()
     {
-        var coil = Create("dcad.iec/relay-coil");
-        var contact = Create("dcad.iec/contact-changeover");
+        var relay = Catalog.Parts.Single(p => p.Id == PartId.Parse("generic/micro-relay-5pin"));
+        var coil = SymbolPlacement.ForPart(Empty, Catalog, SymbolRef.Parse("dcad.iec/relay-coil"), relay)!;
+        var contact = SymbolPlacement.ForPart(Empty, Catalog, SymbolRef.Parse("dcad.iec/contact-changeover"), relay)!;
 
-        Assert.Equal(PartId.Parse("generic/micro-relay-5pin"), coil.Part.Id);
         Assert.Equal(["coil", "contact"], coil.Roles);
-        Assert.Equal("coil", coil.Role);
         Assert.Equal(["contact", "coil"], contact.Roles);
-        Assert.Equal("contact", contact.Role);
+        Assert.False(coil.TakesValue);
+        var (device, function, made) = coil.NewDevice(Empty, Catalog, new DeviceId(Guid.NewGuid()), "K1");
+        Assert.Equal(relay.Id, DeviceParts.MainId(device));
+        Assert.Equal("coil", function);
+        Assert.Null(made);
     }
 
     [Fact]

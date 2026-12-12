@@ -134,8 +134,11 @@ public sealed class S9ScenarioTests : IDisposable
         Click(page, 60, 60);
         Click(page, 60, 140);
         page.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/relay-coil"));
-        Click(page, 120, 60);
-        Click(page, 120, 140); // the contact comes in hand after the coil
+        Click(page, 120, 60); // K1, a device with no part yet (ADR 0023 §3)
+        page.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/contact-no"));
+        var contactOptions = page.PlacementOptions!.Symbol!;
+        contactOptions.SelectedDevice = contactOptions.DeviceChoices.Single(c => c.Adds && c.Label.StartsWith("K1", StringComparison.Ordinal)); // same tag, same device
+        Click(page, 120, 140);
         page.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/lamp"));
         Click(page, 200, 60);
         shell.CommandLine.Invoke("PLACEPART acme/sv-12");
@@ -179,7 +182,7 @@ public sealed class S9ScenarioTests : IDisposable
         box.Fields[0].Text = "F10";
         box.Fields[2].Text = "15";
         Assert.True(box.Apply(), box.Error);
-        Assert.Contains("15", DeviceParts.MainText(store.Current.Devices[fuse.Id]), StringComparison.Ordinal);
+        Assert.Equal("15 A", DeviceProperties.Display(store.Current, library.Catalog, store.Current.Devices[fuse.Id])); // its function's value
 
         // 7. GENERICPARTS lists the devices still generic.
         shell.CommandLine.Invoke("GENERICPARTS");

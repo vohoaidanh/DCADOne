@@ -38,17 +38,6 @@
       "symbol": "dcad.iec/battery"
     }
   ],
-  "defaultFor": [
-    "dcad.iec/battery"
-  ],
-  "template": {
-    "valueAttribute": "voltage",
-    "quantity": "voltage",
-    "presets": [
-      "12",
-      "24"
-    ]
-  },
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

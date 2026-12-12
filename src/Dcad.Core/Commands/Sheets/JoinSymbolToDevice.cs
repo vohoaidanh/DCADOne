@@ -74,6 +74,7 @@ public sealed record JoinSymbolToDevice(
             moved = symbol with { DeviceId = Target, Function = null };
         }
 
+        moved = SymbolResolver.KeepChoice(document, context.Parts, target, moved);
         return SymbolMove.Apply(document, context.Parts, SheetId, symbol, Target, PinMap, moved, "JOIN");
     }
 }

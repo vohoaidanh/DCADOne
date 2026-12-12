@@ -226,8 +226,16 @@ load / notes / `loadCurrent` from the device function); the I/O list edits throu
 an alternative type); `IoStatus.KindNotSupported` and the part editor's I/O kind / channel pin columns (CR-15) go - a
 part's channels are its functions (P9's editor); invariant `DEVICE_FUNCTION_LOAD_MISSING` / `_LOAD_INVALID`; ELEC004's
 subject is the function (`device:{id}:function:{fn}`); the test library's and machine-24v's controller parts moved
-their pin channels into functions (new blocks `dcad/io-fi`, `dcad/io-lin`; `loadCurrent` on the output blocks); **c4** symbol-first placing makes a device with
-no part (`Template`, `DerivedFrom`, `DefaultFor`, `PartTemplates` go) and `DeviceProperties`.
+their pin channels into functions (new blocks `dcad/io-fi`, `dcad/io-lin`; `loadCurrent` on the output blocks); **c4** (built 2026-12-12) symbol-first placing makes a device with
+no part (`Template`, `DerivedFrom`, `DefaultFor`, `PartTemplates` go) and `DeviceProperties`: Core `SymbolFirst` makes the
+function a symbol drawn first gives a device (pins on port `P` named after the symbol's); a device's value is the first
+number field of its blocks, the main block first, stored in the function's values (no presets); `DeviceProperties` is the
+one reader of device and function values (architecture test); `SymbolInstance.Symbol` keeps the library symbol a placed
+function was drawn with (embedded with the project, `SYMBOL_TYPE_MISMATCH`, dropped by `SymbolResolver.KeepChoice` when the
+symbol joins or follows a part change to a function of another block); the Device combo adds a function to a device with no
+part (*K1 · add …*, same tag = same device); Change part, Assign part and join read a device through `TryBody`, and a
+device with no part matches by block (`PartMatch`: same block, an alternative, or a changeover for an NO / NC). Still left:
+splices and inline connectors from the New device dialog (the headlamp UI scenario adds them through the store).
 - `DeviceFunction`: `Values`, `Signal`, `Load`, `Notes`; `Device.IoAssignments`, `PinDef.Io` and `Device.DynamicPinCount` removed;
   `SymbolInstance.PinSubset` removed; `BuiltInParts` removed.
 - Commands: `SetFunction` (replaces `AssignIo` / `RemoveIoAssignment`), `PlaceFunction` (drawing a symbol first makes a

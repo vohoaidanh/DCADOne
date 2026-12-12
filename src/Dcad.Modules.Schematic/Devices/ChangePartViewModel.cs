@@ -96,7 +96,7 @@ public sealed partial class ChangePartViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(offered);
         _store = store;
         _device = store.Current.Devices[deviceId];
-        if (!DeviceParts.TryMain(store.Current, store.Context.Parts, _device, out var oldPart))
+        if (!DeviceParts.TryBody(store.Current, store.Context.Parts, _device, out var oldPart))
         {
             throw new ArgumentException($"Device '{_device.Tag}' has an unknown part.", nameof(deviceId));
         }

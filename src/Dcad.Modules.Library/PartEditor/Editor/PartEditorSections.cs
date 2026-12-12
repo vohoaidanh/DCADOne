@@ -20,6 +20,5 @@ public static class PartEditorSections
         context => new ShownTextsSection(context),
         context => new TextStylesSection(context),
         context => new AdvancedSection(context),
-        context => new TemplateSection(context),
     ];
 }

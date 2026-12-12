@@ -18,7 +18,7 @@ public static class PageTooltip
     public static string OfPin(ProjectDocument document, CommandContext context, DeviceId deviceId, LocalPinRef pin)
     {
         var device = document.Devices.GetValueOrDefault(deviceId);
-        var definition = device is not null && DeviceParts.TryMain(document, context.Parts, device, out var part)
+        var definition = device is not null && DeviceParts.TryBody(document, context.Parts, device, out var part)
             ? part.FindPort(pin.Port)?.Pins.FirstOrDefault(p => p.Id == pin.Pin)
             : null;
         var name = string.IsNullOrEmpty(definition?.Name) ? pin.Pin : definition.Name;

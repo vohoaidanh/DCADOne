@@ -76,7 +76,7 @@ internal sealed partial class SchematicPropertyBuilder
     {
         string Label(string? role) => role ?? SchematicStrings.PropertiesVariantGenerated;
         IReadOnlyList<string> Roles(ProjectDocument d, SymbolInstance s) =>
-            d.Devices.TryGetValue(s.DeviceId, out var device) && DeviceParts.TryMain(d, _store.Context.Parts, device, out var part)
+            d.Devices.TryGetValue(s.DeviceId, out var device) && DeviceParts.TryBody(d, _store.Context.Parts, device, out var part)
                 ? SymbolResolver.Roles(d, _store.Context.Parts, part)
                 : [];
 

@@ -72,16 +72,6 @@ public static class PartEdits
         new PartEdit(Describe(LibraryStrings.FieldVerified, on ? "✓" : "–"), p => p with { Completeness = on ? Completeness.Verified : PartValidator.Validate(p with { Completeness = Completeness.Stub }).Completeness });
 
     /// <summary>A field of one pin (name, function, current, CSA): one step "Set Name of pin 30 to COM".</summary>
-    /// <summary>PE-04 Template: the part becomes a template (SF-05) with these settings, or stops being one (null).</summary>
-    public static IPartEdit Template(PartTemplate? template) =>
-        new PartEdit(LibraryStrings.StepTemplate, p => p with { Template = template });
-
-    /// <summary>PE-04 *Default for*: placing <paramref name="symbol"/> alone creates this part (ADR 0020 §3), or no more.</summary>
-    public static IPartEdit DefaultFor(SymbolRef symbol, bool on) =>
-        new PartEdit(LibraryStrings.Format(LibraryStrings.StepDefaultFor, symbol.Value), p => on
-            ? p.DefaultFor.Contains(symbol) ? p : p with { DefaultFor = [.. p.DefaultFor, symbol] }
-            : p with { DefaultFor = [.. p.DefaultFor.Where(s => s != symbol)] });
-
     /// <summary>PE-09: an attribute set to <paramref name="value"/> as kept (empty removes it).</summary>
     public static IPartEdit Attribute(string key, string value)
     {

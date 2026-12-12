@@ -937,7 +937,7 @@ public sealed class SchematicPages
         var doc = store.Current;
         var catalog = store.Context.Parts;
         var existingTags = doc.Devices.Values.Select(d => d.Tag);
-        var nextTag = DeviceParts.TryMain(doc, catalog, source, out var part)
+        var nextTag = DeviceParts.TryBody(doc, catalog, source, out var part)
             ? DeviceTagSuggester.Suggest(part, existingTags)
             : DeviceTagSuggester.Suggest(ProductGroupId.Generic, existingTags);
         var newDev = DeviceParts.NewLike(source, DeviceId.New(), nextTag);
@@ -974,7 +974,7 @@ public sealed class SchematicPages
         DesignFilterRequested?.Invoke(DesignFilter.NotPlaced);
     }
 
-    /// <summary>SR-CHECK-11 (SF-07): selects every device whose part stands in for a real one - a template, a derived part or a symbol's plain part.</summary>
+    /// <summary>SR-CHECK-11 (SF-07): selects every device that has no part yet (drawn symbol first, or temporary).</summary>
     public void SelectGenericParts()
     {
         if (_host.Store is not { } store)
@@ -984,7 +984,7 @@ public sealed class SchematicPages
 
         var document = store.Current;
         var generic = document.Devices.Values
-            .Where(d => DeviceParts.TryMain(document, store.Context.Parts, d, out var part) && PartTemplates.IsGeneric(part))
+            .Where(DeviceParts.LacksPart)
             .Select(d => d.Id)
             .ToImmutableHashSet();
         if (generic.IsEmpty)
@@ -1280,7 +1280,7 @@ public sealed class SchematicPages
 
         // The command discards this task, so what goes wrong here must be said here.
         var deviceId = _host.Selection.Devices.First();
-        if (!store.Current.Devices.TryGetValue(deviceId, out var device) || !DeviceParts.TryMain(store.Current, store.Context.Parts, device, out _))
+        if (!store.Current.Devices.TryGetValue(deviceId, out var device) || !DeviceParts.TryBody(store.Current, store.Context.Parts, device, out _))
         {
             _host.Report(SchematicStrings.Said("CHANGEPART", SchematicStrings.MsgPartUnknown), MessageSeverity.Warning);
             return;
@@ -1341,7 +1341,7 @@ public sealed class SchematicPages
         }
 
         var first = store.Current.Devices.TryGetValue(devices[0], out var device)
-            && DeviceParts.TryMain(store.Current, store.Context.Parts, device, out var part) ? part.Group : (ProductGroupId?)null;
+            && DeviceParts.TryBody(store.Current, store.Context.Parts, device, out var part) ? part.Group : (ProductGroupId?)null;
         var selection = new CatalogSelectionViewModel(
             SchematicStrings.Format(SchematicStrings.AssignPartTitle, devices.Count),
             SchematicStrings.PartsSearch,

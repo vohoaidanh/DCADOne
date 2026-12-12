@@ -71,9 +71,6 @@
     <Style Selector="Ellipse.status.partial">
       <Setter Property="Fill" Value="{DynamicResource ShWarnDotBrush}" />
     </Style>
-    <Style Selector="Ellipse.status.template">
-      <Setter Property="Fill" Value="{DynamicResource ShPrimaryBrush}" />
-    </Style>
     <Style Selector="TextBlock.shadow">
       <Setter Property="FontStyle" Value="Italic" />
       <Setter Property="Opacity" Value="0.55" />
@@ -448,7 +445,7 @@
                                   ToolTip.Tip="{x:Static loc:LibraryStrings.ToggleFavourite}"
                                   Command="{Binding $parent[ListBox].((b:LibraryManagerViewModel)DataContext).List.ToggleFavouriteCommand}" CommandParameter="{Binding}" />
                           <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" Classes="dim mono" VerticalAlignment="Center" Margin="0,0,6,0" TextTrimming="CharacterEllipsis" MaxWidth="80" />
-                          <Border Classes="pill" Classes.ok="{Binding IsComplete}" Classes.warn="{Binding IsPartial}" Classes.primary="{Binding IsTemplate}"
+                          <Border Classes="pill" Classes.ok="{Binding IsComplete}" Classes.warn="{Binding IsPartial}"
                                   HorizontalAlignment="Left" ToolTip.Tip="{Binding StatusText}">
                             <StackPanel Orientation="Horizontal">
                               <Ellipse />
@@ -483,8 +480,7 @@
                         <Border Classes="board" Width="34" Height="26">
                           <cav:SymbolPreview Symbol="{Binding Thumbnail}" Inset="2" TextElement.Foreground="{DynamicResource ShInkBrush}" />
                         </Border>
-                        <Ellipse Grid.Column="1" Classes="status" Classes.ok="{Binding IsComplete}" Classes.partial="{Binding IsPartial}"
-                                 Classes.template="{Binding IsTemplate}" ToolTip.Tip="{Binding StatusText}" HorizontalAlignment="Center" />
+                        <Ellipse Grid.Column="1" Classes="status" Classes.ok="{Binding IsComplete}" Classes.partial="{Binding IsPartial}" ToolTip.Tip="{Binding StatusText}" HorizontalAlignment="Center" />
                         <Button Grid.Column="2" Classes="star" Content="{Binding IsFavourite, Converter={x:Static b:LibraryManagerView.Star}}"
                                 ToolTip.Tip="{x:Static loc:LibraryStrings.ToggleFavourite}"
                                 Command="{Binding $parent[ListBox].((b:LibraryManagerViewModel)DataContext).List.ToggleFavouriteCommand}" CommandParameter="{Binding}" />

@@ -151,7 +151,7 @@ public sealed class ComponentEditorTests
 
         Assert.Equal(EditorSelection.OfPin(new LocalPinRef("P", "2"), "lamp"), editor.Selection);
         var section = Assert.IsType<PinSection>(editor.VisibleSections[0]);
-        Assert.Equal([typeof(PinSection), typeof(GeneralSection), typeof(AttributesSection), typeof(ShownTextsSection), typeof(TextStylesSection), typeof(AdvancedSection), typeof(TemplateSection)],
+        Assert.Equal([typeof(PinSection), typeof(GeneralSection), typeof(AttributesSection), typeof(ShownTextsSection), typeof(TextStylesSection), typeof(AdvancedSection)],
             editor.VisibleSections.Select(v => v.GetType())); // D-99: the selection's card, then the component's
         Assert.False(editor.VisibleSections.OfType<AdvancedSection>().Single().IsExpanded);
         Assert.Contains(ComponentItems.Pin("2"), editor.Interaction.Selected);

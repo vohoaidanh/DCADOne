@@ -57,7 +57,6 @@ public sealed class LibraryServiceTests : IDisposable
             Id = PartId.Parse(id),
             Mpn = id.Split('/')[1],
             Description = description,
-            DefaultFor = [], // a copy places no symbol by default; its maps may name another symbol
             SourceLibrary = null,
         };
 

@@ -17,7 +17,8 @@ using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Schematic.Pages;
 
-/// <summary>Symbol-first placing (S2b, SF-03, SF-04, SF-06): a library symbol in hand makes a device of its template part.</summary>
+/// <summary>Symbol-first placing (SF-03, SF-04, SF-06, ADR 0023 §3): a library symbol in hand makes a device with no part and one
+/// function of the symbol's block, or a device of the part chosen in the Tool tab.</summary>
 public sealed partial class SheetEditorViewModel
 {
     private SymbolSession? _symbolSession;
@@ -27,9 +28,9 @@ public sealed partial class SheetEditorViewModel
     public SymbolDefaults SymbolDefaults { get; init; } = new();
 
     /// <summary>
-    /// PLACESYM: takes <paramref name="symbolRef"/> in hand; each click makes a device of the symbol's template part (with
-    /// <paramref name="value"/> or the last one placed, its derived part) until Esc. False when the project and the library
-    /// have no such symbol; a value that is not one is reported and the template is placed.
+    /// PLACESYM: takes <paramref name="symbolRef"/> in hand; each click makes a device with no part and one function of the
+    /// symbol's block (with <paramref name="value"/> or the last one placed for the block) until Esc. False when the project and
+    /// the library have no such symbol; a value that is not one is reported and the device is placed without it.
     /// </summary>
     public bool UsePlaceSymbol(SymbolRef symbolRef, string? value = null)
     {
@@ -40,7 +41,7 @@ public sealed partial class SheetEditorViewModel
             return false;
         }
 
-        var text = value ?? (SymbolDefaults.LastValues.TryGetValue(bare.Template.Id, out var last) ? last : string.Empty);
+        var text = value ?? (SymbolDefaults.LastValues.TryGetValue(bare.Block, out var last) ? last : string.Empty);
         var placement = bare;
         if (text.Length > 0)
         {
@@ -50,13 +51,13 @@ public sealed partial class SheetEditorViewModel
             }
             else
             {
-                Message?.Invoke(this, new EditorMessage(ValueProblem(bare.Template, text, error), MessageSeverity.Warning));
+                Message?.Invoke(this, new EditorMessage(error, MessageSeverity.Warning));
                 text = string.Empty;
             }
         }
 
         var session = new SymbolSession { Symbol = symbolRef, Placement = placement, ValueText = text };
-        var initial = Choices(session).FirstOrDefault(c => !c.IsNew && c.Device == _lastSymbolDevice);
+        var initial = Choices(session).FirstOrDefault(c => !c.IsNew && !c.Adds && c.Device == _lastSymbolDevice);
         if (initial is not null)
         {
             session.Target = initial.Device;
@@ -96,7 +97,23 @@ public sealed partial class SheetEditorViewModel
     {
         PlaceSymbolTool tool;
         Func<string> deviceText;
-        if (session.Target is { } target)
+        if (session.Target is { } adding && session.TargetAdds)
+        {
+            tool = new PlaceSymbolTool(adding, SymbolInstanceId.New, session.Placement.Role)
+            {
+                Drawing = role => SymbolDrawing(session, role),
+                Placing = (sheet, symbol) =>
+                {
+                    var device = _store.Current.Devices[adding];
+                    var (function, made) = session.Placement.FunctionFor(_store.Current, _store.Context.Parts, device);
+                    _deviceFromPart = adding;
+                    session.NoteClick(adding, function);
+                    return new PlaceFunction(sheet, symbol with { Function = function, Symbol = session.Placement.Symbol }, made);
+                },
+            };
+            deviceText = () => _store.Current.Devices.TryGetValue(adding, out var shown) ? shown.Tag : string.Empty;
+        }
+        else if (session.Target is { } target)
         {
             var roles = session.Following ? [.. session.Remaining] : new List<string> { session.TargetRole ?? session.Placement.Role };
             tool = new PlaceSymbolTool(target, SymbolInstanceId.New, roles[0])
@@ -107,7 +124,8 @@ public sealed partial class SheetEditorViewModel
                 {
                     _deviceFromPart = target;
                     session.NoteClick(target, symbol.Function);
-                    return new PlaceSymbol(sheet, symbol);
+                    var partless = _store.Current.Devices.TryGetValue(target, out var device) && device.Parts.Count == 0;
+                    return new PlaceSymbol(sheet, partless ? symbol with { Symbol = session.Symbol } : symbol);
                 },
             };
             deviceText = () => _store.Current.Devices.TryGetValue(target, out var shown) ? shown.Tag : string.Empty;
@@ -142,7 +160,7 @@ public sealed partial class SheetEditorViewModel
         else
         {
             choices = Choices(session);
-            selected = choices.FirstOrDefault(c => c.Device == session.Target && (c.IsNew || c.Role == session.TargetRole)) ?? choices[0];
+            selected = choices.FirstOrDefault(c => c.Device == session.Target && c.Adds == session.TargetAdds && (c.IsNew || c.Role == session.TargetRole)) ?? choices[0];
         }
 
         var placement = session.Placement;
@@ -151,7 +169,7 @@ public sealed partial class SheetEditorViewModel
             SymbolDefaults,
             placement.TakesValue,
             placement.Unit,
-            placement.Presets,
+            [],
             session.ValueText,
             choices,
             selected,
@@ -163,6 +181,7 @@ public sealed partial class SheetEditorViewModel
             {
                 session.Target = choice.Device;
                 session.TargetRole = choice.IsNew ? null : choice.Role;
+                session.TargetAdds = choice.Adds;
                 session.Following = false;
                 session.Remaining.Clear();
                 ArmSymbolTool(session);
@@ -171,22 +190,21 @@ public sealed partial class SheetEditorViewModel
             ClaimPlacementKeys);
     }
 
-    /// <summary>The Part combo (SF-07): the generic part, then each part of the project or the library that draws the symbol, by MPN.</summary>
+    /// <summary>The Part combo (SF-07): no part yet, then each part of the project or the library that draws the symbol, by MPN.</summary>
     private List<PartChoice> PartChoicesOf(SymbolSession session)
     {
         var document = _store.Current;
         var catalog = _store.Context.Parts;
-        var generic = SymbolPlacement.TryCreate(document, catalog, session.Symbol, null, out var bare, out _) ? bare.Template : session.Placement.Template;
-        var choices = new List<PartChoice> { new(null, SchematicStrings.Format(SchematicStrings.ToolOptionGenericPart, generic.Description)) };
+        var choices = new List<PartChoice> { new(null, SchematicStrings.ToolOptionNoPart) };
         choices.AddRange(document.LocalParts.Values.Concat(catalog.Parts)
             .DistinctBy(p => p.Id)
-            .Where(p => p.Id != generic.Id && p.DerivedFrom is null && !PartTemplates.IsGeneric(p with { Template = null }) && PartFunctions.Of(document, catalog, p).Any(m => SymbolResolver.SymbolOf(document, catalog, m) == session.Symbol))
+            .Where(p => PartFunctions.Of(document, catalog, p).Any(m => SymbolResolver.SymbolOf(document, catalog, m) == session.Symbol))
             .OrderBy(p => p.Mpn, StringComparer.OrdinalIgnoreCase)
             .Select(p => new PartChoice(p.Id, $"{p.Mpn} · {p.Manufacturer}")));
         return choices;
     }
 
-    /// <summary>A real part (or the generic one again) is put in hand in place of the template; the Tool tab is rebuilt for it.</summary>
+    /// <summary>A real part (or no part again) is put in hand; the Tool tab is rebuilt for it.</summary>
     private void ChooseSymbolPart(SymbolSession session, PartChoice choice)
     {
         var document = _store.Current;
@@ -213,7 +231,10 @@ public sealed partial class SheetEditorViewModel
         ArmSymbolTool(session);
     }
 
-    /// <summary>The Device combo (SF-06): a new device, then each device that lacks a role this symbol draws.</summary>
+    /// <summary>
+    /// The Device combo (SF-06): a new device, then each device that lacks a role this symbol draws; with no part in hand, each
+    /// device with no part can take one more function of the symbol's block (ADR 0023 §3: same tag, same device).
+    /// </summary>
     private List<DeviceChoice> Choices(SymbolSession session)
     {
         var document = _store.Current;
@@ -222,15 +243,24 @@ public sealed partial class SheetEditorViewModel
         var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).GroupBy(s => s.DeviceId).ToDictionary(g => g.Key, g => g.Select(s => s.Function).ToHashSet());
         foreach (var device in document.Devices.Values.OrderBy(d => d.Tag, StringComparer.OrdinalIgnoreCase))
         {
-            if (!DeviceParts.TryMain(document, catalog, device, out var part))
+            if (!DeviceParts.TryBody(document, catalog, device, out var part))
             {
                 continue;
             }
 
+            // A device with no part takes the symbol for a function of its block; a part's function names its own symbol.
+            var partless = device.Parts.Count == 0;
             var done = placed.GetValueOrDefault(device.Id) ?? [];
-            foreach (var map in SymbolResolver.Maps(document, catalog, part).Where(m => SymbolResolver.SymbolOf(document, catalog, m) == session.Symbol && !done.Contains(m.Id)))
+            foreach (var map in SymbolResolver.Maps(document, catalog, part).Where(m => !done.Contains(m.Id)
+                         && (partless ? m.Type == session.Placement.Block : SymbolResolver.SymbolOf(document, catalog, m) == session.Symbol)))
             {
                 choices.Add(new DeviceChoice(device.Id, map.Id, $"{device.Tag} · {map.Id}"));
+            }
+
+            if (partless && session.Placement.Part is null && DeviceParts.LacksPart(device))
+            {
+                var name = session.Placement.LibrarySymbol.DisplayName(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+                choices.Add(new DeviceChoice(device.Id, SymbolFirst.NextId(device, session.Placement.Block), SchematicStrings.Format(SchematicStrings.ToolOptionAddFunction, device.Tag, name)) { Adds = true });
             }
         }
 
@@ -238,17 +268,18 @@ public sealed partial class SheetEditorViewModel
     }
 
     private string NextSymbolTag(SymbolSession session) =>
-        DeviceTagSuggester.Suggest(session.Placement.Part, _store.Current.Devices.Values.Select(d => d.Tag));
+        session.Placement.SuggestTag(_store.Context.Parts, _store.Current.Devices.Values.Select(d => d.Tag));
 
     private Transaction PlaceNewDevice(SymbolSession session, SheetId sheet, SymbolInstance symbol)
     {
         var placement = session.Placement;
         var tag = NextSymbolTag(session);
-        var device = new Device { Id = DeviceId.New(), Tag = tag, Parts = DeviceParts.Only(placement.Part.Id), Description = placement.Part.Description };
+        var (device, function, made) = placement.NewDevice(_store.Current, _store.Context.Parts, DeviceId.New(), tag);
         _deviceFromPart = device.Id;
-        session.NoteClick(device.Id, symbol.Function);
-        List<IDocumentCommand> commands = [.. placement.SetupCommands(_store.Current, _store.Context.Parts), new AddDevice(device), new PlaceSymbol(sheet, symbol with { DeviceId = device.Id })];
-        return new Transaction(SchematicStrings.Format(SchematicStrings.UndoPlace, tag), commands);
+        session.NoteClick(device.Id, function);
+        var placed = symbol with { DeviceId = device.Id, Function = function, Symbol = made is null ? null : placement.Symbol };
+        IDocumentCommand drawing = made is null ? new PlaceSymbol(sheet, placed) : new PlaceFunction(sheet, placed, made);
+        return new Transaction(SchematicStrings.Format(SchematicStrings.UndoPlace, tag), [new AddDevice(device), drawing]);
     }
 
     /// <summary>A click placed a symbol: what is in hand next (the rest of a kit, or back to a new device) is decided here.</summary>
@@ -283,7 +314,7 @@ public sealed partial class SheetEditorViewModel
 
         if (placement.TakesValue)
         {
-            SymbolDefaults.LastValues[placement.Template.Id] = session.ValueText;
+            SymbolDefaults.LastValues[placement.Block] = session.ValueText;
         }
 
         if (SymbolDefaults.PlaceRemaining && placement.Roles.Count > 1)
@@ -305,26 +336,21 @@ public sealed partial class SheetEditorViewModel
             return null;
         }
 
-        return ValueProblem(session.Placement.Template, text, error);
+        return error;
     }
-
-    private static string ValueProblem(Part template, string text, string error) =>
-        PartTemplates.TryNormalizeValue(template, text, out _, out _)
-            ? error
-            : SchematicStrings.Format(SchematicStrings.ValueInvalid, text.Trim());
 
     /// <summary>What a role draws, kept while the document and the part stay: the tool asks on every pointer move.</summary>
     private SymbolDef? SymbolDrawing(SymbolSession session, string? role)
     {
         var document = _store.Current;
-        var part = session.Placement.Part.Id;
-        if (session.Cached is { } known && ReferenceEquals(known.Document, document) && known.Part == part && known.Role == role)
+        var placement = session.Placement;
+        if (session.Cached is { } known && ReferenceEquals(known.Document, document) && ReferenceEquals(known.Placement, placement) && known.Role == role)
         {
             return known.Drawing;
         }
 
-        var drawing = session.Placement.Drawing(document, _store.Context.Parts, role);
-        session.Cached = (document, part, role, drawing);
+        var drawing = placement.Drawing(document, _store.Context.Parts, role);
+        session.Cached = (document, placement, role, drawing);
         return drawing;
     }
 
@@ -334,7 +360,7 @@ public sealed partial class SheetEditorViewModel
 
         public required SymbolPlacement Placement { get; set; }
 
-        /// <summary>A real part chosen in the Tool tab's Part combo; null = the generic part of the symbol (SF-07).</summary>
+        /// <summary>A real part chosen in the Tool tab's Part combo; null = no part yet (SF-07).</summary>
         public PartId? ChosenPart { get; set; }
 
         /// <summary>The value as typed and applied; empty = none.</summary>
@@ -344,6 +370,9 @@ public sealed partial class SheetEditorViewModel
         public DeviceId? Target { get; set; }
 
         public string? TargetRole { get; set; }
+
+        /// <summary>The click adds a function to <see cref="Target"/> (a device with no part) instead of drawing one it has.</summary>
+        public bool TargetAdds { get; set; }
 
         /// <summary>A kit under way: <see cref="Target"/> is the device just made and <see cref="Remaining"/> its roles still to place.</summary>
         public bool Following { get; set; }
@@ -356,7 +385,7 @@ public sealed partial class SheetEditorViewModel
 
         public string? LastRole { get; private set; }
 
-        public (ProjectDocument Document, PartId Part, string? Role, SymbolDef? Drawing)? Cached { get; set; }
+        public (ProjectDocument Document, SymbolPlacement Placement, string? Role, SymbolDef? Drawing)? Cached { get; set; }
 
         public void NoteClick(DeviceId device, string? role)
         {
@@ -369,6 +398,7 @@ public sealed partial class SheetEditorViewModel
         {
             Target = null;
             TargetRole = null;
+            TargetAdds = false;
             Following = false;
             Remaining.Clear();
         }

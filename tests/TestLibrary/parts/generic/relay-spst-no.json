@@ -61,10 +61,6 @@
       "symbol": "dcad.iec/contact-no"
     }
   ],
-  "defaultFor": [
-    "dcad.iec/contact-no"
-  ],
-  "template": {},
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

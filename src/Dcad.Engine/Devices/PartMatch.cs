@@ -43,7 +43,7 @@ public static class PartMatch
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(newPart);
         var device = document.Devices[deviceId];
-        if (!DeviceParts.TryMain(document, catalog, device, out var oldPart))
+        if (!DeviceParts.TryBody(document, catalog, device, out var oldPart))
         {
             return new PartMatchResult(ValueDictionary<string, string>.Empty, [], ValueDictionary<LocalPinRef, LocalPinRef>.Empty);
         }
@@ -60,13 +60,16 @@ public static class PartMatch
         var pinMap = new Dictionary<LocalPinRef, LocalPinRef>();
         var taken = new HashSet<string>(StringComparer.Ordinal);
 
+        // ADR 0023 §3: a device with no part is its functions - a role takes only a function of its block (or one that allows it).
+        var byBlock = DeviceParts.IsBody(oldPart);
+
         // Placed roles choose first, so a free old role never takes the room a drawn one needs.
         foreach (var old in oldPieces.Where(p => p.Role is not null).OrderBy(p => p.IsFree))
         {
             var oldMap = oldFunctions.First(m => m.Id == old.Role);
             var choice = forced is not null && forced.TryGetValue(old.Role!, out var wanted)
                 ? newRoles.FirstOrDefault(n => n.Role == wanted && !taken.Contains(n.Role!))
-                : ChooseRole(old, oldMap, newRoles.Where(n => !taken.Contains(n.Role!)), n => newFunctions.First(m => m.Id == n.Role), SymbolOf);
+                : ChooseRole(old, oldMap, newRoles.Where(n => !taken.Contains(n.Role!)), n => newFunctions.First(m => m.Id == n.Role), SymbolOf, byBlock);
             if (choice is null)
             {
                 if (!old.IsFree && deleted?.Contains(old.Role!) != true)
@@ -155,8 +158,8 @@ public static class PartMatch
 
         if (symbol.Function is not { } role
             || !document.Devices.TryGetValue(symbol.DeviceId, out var oldDevice) || !document.Devices.TryGetValue(target, out var targetDevice)
-            || !DeviceParts.TryMain(document, catalog, oldDevice, out var oldPart)
-            || !DeviceParts.TryMain(document, catalog, targetDevice, out var targetPart)
+            || !DeviceParts.TryBody(document, catalog, oldDevice, out var oldPart)
+            || !DeviceParts.TryBody(document, catalog, targetDevice, out var targetPart)
             || PartFunctions.Find(document, catalog, oldPart, role) is not { } oldMap)
         {
             return null;
@@ -192,7 +195,7 @@ public static class PartMatch
     /// </summary>
     private static (string? Role, ValueDictionary<LocalPinRef, LocalPinRef> PinMap)? ForGeneratedJoin(ProjectDocument document, IPartCatalog catalog, SymbolInstance symbol, DeviceId target)
     {
-        if (!document.Devices.TryGetValue(symbol.DeviceId, out var old) || !DeviceParts.TryMain(document, catalog, old, out var oldPart))
+        if (!document.Devices.TryGetValue(symbol.DeviceId, out var old) || !DeviceParts.TryBody(document, catalog, old, out var oldPart))
         {
             return null;
         }
@@ -220,10 +223,25 @@ public static class PartMatch
     /// </summary>
     // Of the same kind: the same block first (an ECU's high-side output), then the same channel name (ADR 0023 §8), then the
     // same symbol.
+    // With byBlock (a device with no part), only a function of the same block or one that allows it, else a changeover for an NO
+    // or NC contact.
     private static FunctionPlacement? ChooseRole(
-        FunctionPlacement old, PartFunction oldMap, IEnumerable<FunctionPlacement> candidates, Func<FunctionPlacement, PartFunction> functionOf, Func<PartFunction, SymbolRef?> symbolOf)
+        FunctionPlacement old,
+        PartFunction oldMap,
+        IEnumerable<FunctionPlacement> candidates,
+        Func<FunctionPlacement, PartFunction> functionOf,
+        Func<PartFunction, SymbolRef?> symbolOf,
+        bool byBlock = false)
     {
         var open = candidates.ToList();
+        if (byBlock)
+        {
+            var sameBlock = open.Where(n => functionOf(n).Type == oldMap.Type || functionOf(n).Alternatives.Contains(oldMap.Type)).ToList();
+            open = sameBlock.Count > 0 || old.Kind is not (FunctionKind.NormallyOpen or FunctionKind.NormallyClosed)
+                ? sameBlock
+                : [.. open.Where(n => n.Kind == FunctionKind.Changeover)];
+        }
+
         var oldSymbol = symbolOf(oldMap);
         return open.Where(n => n.Kind == old.Kind)
                 .OrderBy(n => functionOf(n).Type == oldMap.Type ? 0 : 1)

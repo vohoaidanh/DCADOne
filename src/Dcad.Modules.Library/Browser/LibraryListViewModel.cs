@@ -84,7 +84,6 @@ public sealed partial class EntryRowViewModel : ObservableObject
 
     public bool IsDraft => Entry.Status == EntryStatus.Draft;
 
-    public bool IsTemplate => Entry.Status == EntryStatus.Template;
 
     public string StatusText => StatusTexts.Of(Entry.Status);
 
@@ -111,7 +110,7 @@ internal static class StatusTexts
         EntryStatus.Complete => LibraryStrings.StatusComplete,
         EntryStatus.Partial => LibraryStrings.StatusPartial,
         EntryStatus.Draft => LibraryStrings.StatusDraft,
-        _ => LibraryStrings.StatusTemplate,
+        _ => LibraryStrings.StatusDraft,
     };
 }
 

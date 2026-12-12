@@ -218,39 +218,6 @@
         }
       }
     },
-    "defaultFor": {
-      "type": "array",
-      "items": {
-        "$ref": "common.schema.json#/definitions/symbolRef"
-      }
-    },
-    "template": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Makes the part the starting point of symbol-first drawing (ADR 0019).",
-      "properties": {
-        "valueAttribute": {
-          "type": "string"
-        },
-        "presets": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "pinRating": {
-          "type": "boolean"
-        },
-        "quantity": {
-          "type": "string",
-          "description": "CR-19: the quantity of the value (current, voltage, resistance...)."
-        }
-      }
-    },
-    "derivedFrom": {
-      "$ref": "common.schema.json#/definitions/partId",
-      "description": "The template this part was made from."
-    },
     "provenance": {
       "type": "object",
       "additionalProperties": false,

@@ -72,7 +72,7 @@ public sealed record DeviceStatus(DeviceStatusKind Kind, string? Detail)
             return new DeviceStatus(DeviceStatusKind.NotPlaced, SchematicStrings.DeviceNotPlaced);
         }
 
-        if (!DeviceParts.TryMain(document, catalog, device, out var part))
+        if (!DeviceParts.TryBody(document, catalog, device, out var part))
         {
             return new DeviceStatus(DeviceStatusKind.OpenPins, SchematicStrings.DevicePartUnknown);
         }

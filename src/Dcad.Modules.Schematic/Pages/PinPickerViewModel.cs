@@ -41,7 +41,7 @@ public sealed partial class PinPickerViewModel : ObservableObject
         _all = [];
         foreach (var device in document.Devices.Values.OrderBy(d => d.Tag, StringComparer.Ordinal))
         {
-            if (!DeviceParts.TryMain(document, catalog, device, out var part))
+            if (!DeviceParts.TryBody(document, catalog, device, out var part))
             {
                 continue;
             }

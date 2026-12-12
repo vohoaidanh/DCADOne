@@ -29,8 +29,8 @@ public sealed class LibraryStoreTests
             var report = PartValidator.Validate(p);
             Assert.Equal(report.Completeness, p.Completeness);
 
-            // A template with a connector port names no housing: it is partial for that reason alone (SF-08).
-            var onlyMatingMissing = p.Template is not null && report.Missing.All(m => m.StartsWith("mating part for port", StringComparison.Ordinal));
+            // A generic part with a connector port names no housing: it is partial for that reason alone (SF-08).
+            var onlyMatingMissing = p.Manufacturer == "Generic" && report.Missing.All(m => m.StartsWith("mating part for port", StringComparison.Ordinal));
             Assert.True(report.Completeness == Completeness.Complete || onlyMatingMissing, $"{p.Id} is {report.Completeness}: {string.Join(", ", report.Missing)}");
         });
     }

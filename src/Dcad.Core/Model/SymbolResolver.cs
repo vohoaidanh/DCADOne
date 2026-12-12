@@ -97,8 +97,15 @@ public static class SymbolResolver
             return null;
         }
 
-        return PartFunctions.Find(document, catalog, part, function) is { Symbol: null } own && own.Type == FunctionTypes.GroundPoint
-            ? Ground(document, catalog, part, own, instance)
+        var own = PartFunctions.Find(document, catalog, part, function);
+        if (own is { Symbol: null } && own.Type == FunctionTypes.GroundPoint)
+        {
+            return Ground(document, catalog, part, own, instance);
+        }
+
+        // ADR 0023 §2: the placed symbol's own choice first.
+        return instance.Symbol is { } chosen && own is not null
+            ? TryResolveLibrary(document, catalog, chosen, out var symbol) ? Apply(symbol, own with { Symbol = chosen }, part) : null
             : findRole(part, function);
     }
 
@@ -125,7 +132,29 @@ public static class SymbolResolver
     public static string? DrawnRole(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance instance)
     {
         ArgumentNullException.ThrowIfNull(instance);
-        return instance.Function is { } role && Find(document, catalog, part, role) is not null ? role : null;
+        return instance.Function is { } role
+               && (instance.Symbol is null ? Find(document, catalog, part, role) : ForInstance(document, catalog, part, instance)) is not null
+            ? role
+            : null;
+    }
+
+    /// <summary>
+    /// ADR 0023 §3 invariant 4: <paramref name="instance"/> with its chosen symbol kept only while that symbol draws the block of
+    /// the function it draws on <paramref name="device"/> - a symbol that joins another device or follows a part change to a
+    /// function of another block (an NO contact onto a changeover) draws as that function's own.
+    /// </summary>
+    public static SymbolInstance KeepChoice(ProjectDocument document, IPartCatalog catalog, Device device, SymbolInstance instance)
+    {
+        ArgumentNullException.ThrowIfNull(device);
+        ArgumentNullException.ThrowIfNull(instance);
+        if (instance.Symbol is not { } chosen || !TryResolveLibrary(document, catalog, chosen, out var library))
+        {
+            return instance;
+        }
+
+        return instance.Function is { } id && device.Functions.TryGetValue(id, out var function) && FunctionTypes.ForSymbol(library) == function.Type
+            ? instance
+            : instance with { Symbol = null };
     }
 
     /// <summary>

@@ -103,6 +103,36 @@ public sealed class PartMatchTests
 
     private static LocalPinRef P(string pin) => new("P", pin);
 
+    /// <summary>A device with no part (ADR 0023 §3) drawn as one PWM output on pin P.Q.</summary>
+    private static ProjectDocument PartlessPwm()
+    {
+        var document = Apply(Apply(Empty(), new AddDevice(new Device { Id = D(1), Tag = "B1" })), new AddSheet(NewSheet(1, 1)));
+        var output = new DeviceFunction
+        {
+            Type = TestParts.Pwm.Id,
+            Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("Q", new("P", "Q"))]),
+        };
+        return Apply(document, new PlaceFunction(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Function = "pwm", Position = new Point2(50, 100) }, output));
+    }
+
+    [Fact]
+    public void ADeviceWithNoPart_TakesAFunctionOfItsBlock_OrOneThatAllowsIt()
+    {
+        var match = PartMatch.Suggest(PartlessPwm(), Catalog, D(1), TestParts.Ecu);
+
+        Assert.Empty(match.Unmatched);
+        Assert.Equal("out1", match.RoleMap["pwm"]); // a high-side output that allows PWM
+        Assert.Equal(new LocalPinRef("X1", "1"), match.PinMap[new LocalPinRef("P", "Q")]);
+    }
+
+    [Fact]
+    public void ADeviceWithNoPart_FindsNoRoom_InFunctionsOfAnotherBlock()
+    {
+        var match = PartMatch.Suggest(PartlessPwm(), Catalog, D(1), EcuMoved); // plain high- and low-side outputs, no PWM
+
+        Assert.Equal(["pwm"], match.Unmatched);
+    }
+
     [Fact]
     public void AChangeoverOntoATwoChangeoverRelay_PairsThroughTheSymbolPins()
     {

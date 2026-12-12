@@ -193,12 +193,6 @@
       </Expander>
     </DataTemplate>
 
-    <DataTemplate DataType="e:TemplateSection">
-      <Expander Classes="card" Header="{Binding Title}" IsExpanded="{Binding IsExpanded}">
-        <ItemsControl ItemsSource="{Binding Fields}" />
-      </Expander>
-    </DataTemplate>
-
     <DataTemplate DataType="e:SymbolSection">
       <Expander Classes="card" Header="{Binding Title}" IsExpanded="{Binding IsExpanded}">
         <ItemsControl ItemsSource="{Binding Fields}" />

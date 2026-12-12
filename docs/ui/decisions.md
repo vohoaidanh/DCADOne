@@ -1471,3 +1471,15 @@ Note (P6 c3, 2026-12-12): the pin table's *I/O* and *Channel* columns and the pi
                    name* (CR-15) are withdrawn with `PinDef.Io` (ADR 0023 §8): a channel is a function of the part (its
                    block gives the kind, its name and values the channel name and limits), edited with the part's
                    functions (P9). *Generate box drawing* groups by pin role and direction only.
+Note (P6 c4, 2026-12-12): symbol-first placing makes a device with no part and one function of the symbol's block, as
+                   EPLAN does; template parts (`Part.Template`, `DerivedFrom`, `DefaultFor`, `PartTemplates`, the part
+                   editor's Template section) are withdrawn, a Symbol row names no default part and the Tool tab's Part combo
+                   starts with *No part yet*. A device's *value* is the first number field of its blocks (the main block
+                   first), stored in that function's values - no presets, no part made per value; values are read only
+                   through Core `DeviceProperties` (architecture test). No relay kit without a chosen part: the coil makes a
+                   device of one coil, and a contact becomes its function through the Device combo's *K1 · add <symbol>*
+                   (same tag, same device); coil then contact in hand only with a real part chosen. A placed symbol keeps
+                   the library symbol it was drawn with (`SymbolInstance.Symbol`, ADR 0023 §3 invariant 4) until it joins or
+                   follows a part change to a function of another block. Change part / Assign part for a device with no
+                   part take any part with a function of the same block (or one that allows it; a changeover for an NO /
+                   NC contact) for each drawn function; what the project gave a function follows it.

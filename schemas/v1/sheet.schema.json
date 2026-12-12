@@ -54,6 +54,10 @@
             "type": "string",
             "description": "ADR 0023 §3: the id of the device function drawn; absent = the generated box."
           },
+          "symbol": {
+            "$ref": "common.schema.json#/definitions/symbolRef",
+            "description": "ADR 0023 §2: the library symbol it draws the function with (one of the function's block); absent = the function's own, else its block's first."
+          },
           "position": {
             "$ref": "common.schema.json#/definitions/point"
           },

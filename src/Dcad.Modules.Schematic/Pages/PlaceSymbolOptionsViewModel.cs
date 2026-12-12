@@ -13,6 +13,9 @@ public sealed record DeviceChoice(DeviceId? Device, string Role, string Label)
 {
     public bool IsNew => Device is null;
 
+    /// <summary>ADR 0023 §3 (same tag, same device): the click adds a function of the symbol's block to this device with no part.</summary>
+    public bool Adds { get; init; }
+
     public override string ToString() => Label;
 }
 

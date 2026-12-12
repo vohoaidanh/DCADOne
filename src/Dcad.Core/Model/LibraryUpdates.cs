@@ -31,7 +31,7 @@ public static class LibraryUpdates
 {
     /// <summary>
     /// The project's parts and symbols whose library - the source named by their <c>SourceLibrary</c> - has a higher
-    /// revision, then the parts derived (SF-05) from an outdated template, re-derived from the new one with their value.
+    /// revision.
     /// </summary>
     public static IReadOnlyList<LibraryUpdate> Find(ProjectDocument document, IPartCatalog catalog)
     {
@@ -43,17 +43,6 @@ public static class LibraryUpdates
             if (catalog.TryGetPart(part.Id, out var latest) && latest.SourceLibrary == part.SourceLibrary && latest.Revision > part.Revision)
             {
                 updates.Add(new LibraryUpdate(part, latest));
-            }
-        }
-
-        var templates = updates.Where(u => u.New?.Template is not null).ToDictionary(u => u.Old!.Id, u => u.New!);
-        foreach (var derived in document.LocalParts.Values.Where(p => p.DerivedFrom is { } t && templates.ContainsKey(t)).OrderBy(p => p.Id))
-        {
-            var template = templates[derived.DerivedFrom!.Value];
-            if (template.Template?.ValueAttribute is { } attribute && derived.Properties.TryGetValue(attribute, out var value) && PartTemplates.IsValue(value))
-            {
-                var next = PartTemplates.Derive(template, value) with { Revision = derived.Revision + 1 };
-                updates.Add(new LibraryUpdate(derived, next));
             }
         }
 

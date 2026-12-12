@@ -287,7 +287,7 @@ navigator rebuilds. *Reload* (SR-LIB-06) is the command `LIBRELOAD` (global) and
 ### LB-30 Update from library
 `UPDATEPARTS` (SR-LIB-09, SR-DEV-16): compares every part and symbol of the project library with the catalog.
 A project item is **outdated** when the catalog has the same id from the source named by its `SourceLibrary` with a
-higher `Revision`; a derived part is outdated when its template (`DerivedFrom`) is. No item outdated:
+higher `Revision` (derived parts and `DerivedFrom` are gone, ADR 0023 §3). No item outdated:
 toast `Everything is up to date.` / `Mọi thứ đều mới nhất.`
 
 ```

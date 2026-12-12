@@ -14,7 +14,7 @@ public static class SymbolTextFields
 {
     /// <summary>
     /// Every field the symbol can show, in order: the device's texts that have something to say (the tag always), the
-    /// part's attributes with a value (but the template's value, which is <see cref="TextField.Value"/>), then the number and
+    /// part's attributes with a value, then the number and
     /// the name of each pin the symbol shows.
     /// </summary>
     public static IReadOnlyList<string> Of(ProjectDocument document, IPartCatalog catalog, Part part, Device device, SymbolInstance symbol)
@@ -25,9 +25,8 @@ public static class SymbolTextFields
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(symbol);
         var fields = TextField.DeviceFields.Where(f => f == TextField.Tag || Text(document, catalog, part, device, symbol, f).Length > 0).ToList();
-        var valueAttribute = ValueAttributeOf(document, catalog, part);
         fields.AddRange(PartAttributes.Keys(part, catalog)
-            .Where(k => k != valueAttribute && PartAttributes.Stored(part, k) is not null)
+            .Where(k => PartAttributes.Stored(part, k) is not null)
             .Select(TextField.Attribute));
         foreach (var pin in SymbolResolver.ShownPins(document, catalog, part, device, symbol))
         {
@@ -81,7 +80,7 @@ public static class SymbolTextFields
     }
 
     /// <summary>
-    /// The tag; the value of a part made from a template (SF-04); the pin numbers when the project shows them (not on a
+    /// The tag; the value of a device with no part (ADR 0023 §3); the pin numbers when the project shows them (not on a
     /// ground point or a splice, whose pins are counters); the pin names of a generated box; and what the part lists in
     /// <see cref="Part.ShownTexts"/>.
     /// </summary>
@@ -97,7 +96,7 @@ public static class SymbolTextFields
 
         if (field == TextField.Value)
         {
-            return part.DerivedFrom is not null;
+            return DeviceParts.IsBody(part);
         }
 
         if (TextField.TryPinNumber(field, out _))
@@ -122,7 +121,7 @@ public static class SymbolTextFields
             case TextField.Tag:
                 return document.Settings.Drawing.FormatTag(device.Tag, device.Location);
             case TextField.Value:
-                return ValueOf(document, catalog, part);
+                return DeviceProperties.Display(document, catalog, device, symbol.Function);
             case TextField.Description:
                 return device.Description;
             case TextField.Part:
@@ -154,23 +153,4 @@ public static class SymbolTextFields
     private static string? IoChannelName(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance symbol) =>
         symbol.Function is { } role && PartFunctions.Find(document, catalog, part, role) is { } function
         && FunctionTypes.TryFind(document, catalog, function.Type, out var type) && type.Io is not null ? function.Name : null;
-
-    /// <summary>The value of a part made from a template ("20 A"), read with its template when the template is at hand.</summary>
-    private static string ValueOf(ProjectDocument document, IPartCatalog catalog, Part part)
-    {
-        if (part.DerivedFrom is { } from && PartResolver.TryResolve(document, catalog, from, out var template))
-        {
-            var read = PartTemplates.DisplayValue(part, template, document.Settings);
-            if (read.Length > 0)
-            {
-                return read;
-            }
-        }
-
-        return PartTemplates.DisplayValue(part, document.Settings);
-    }
-
-    private static string? ValueAttributeOf(ProjectDocument document, IPartCatalog catalog, Part part) =>
-        part.Template?.ValueAttribute
-        ?? (part.DerivedFrom is { } from && PartResolver.TryResolve(document, catalog, from, out var template) ? template.Template?.ValueAttribute : null);
 }

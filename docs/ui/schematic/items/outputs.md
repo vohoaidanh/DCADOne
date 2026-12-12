@@ -76,8 +76,8 @@ Wire length, harness and terminals of 06 §7 are added to `wires` by U4.4 / U4.5
 Built (S8 a): `Dcad.Engine.Reports` - `ReportBuilder`, `ReportTable` (cells are `string`, `double`, `int` or `bool`;
 `ColumnIndex(key)`), `ReportIds`, `NaturalOrder` (digit runs as numbers; use it for every tag or number order).
 Nothing in a row is localized: headers, category names and yes / no are the renderer's. *Value* is
-`PartTemplates.DisplayValue`; a part that stands in for a real one (SF-07, the built-in generic placeholders too)
-has the maker `ReportBuilder.NoMaker` in both the device list and the BOM; `ReportBuilder.IsLeftOutOfBom` = the
+Core `DeviceProperties.Display` (P6 c4: the device's own value, else its part's); a device with no part has the maker
+`ReportBuilder.NoMaker` in the device list; `ReportBuilder.IsLeftOutOfBom` = the
 built-in splice, ground point and inline connector. *Signal* is the net's name (`DerivedModel.Nets`), so an unnamed
 net reads `N1`…
 **Tests.** Golden tables for `samples/headlamp.dcad` and the acceptance project (`ReportBuilderTests`).

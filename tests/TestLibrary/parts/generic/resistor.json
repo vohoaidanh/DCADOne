@@ -39,21 +39,6 @@
       "symbol": "dcad.iec/resistor"
     }
   ],
-  "defaultFor": [
-    "dcad.iec/resistor"
-  ],
-  "template": {
-    "valueAttribute": "resistance",
-    "quantity": "resistance",
-    "presets": [
-      "120",
-      "330",
-      "1k",
-      "2.2k",
-      "4.7k",
-      "10k"
-    ]
-  },
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

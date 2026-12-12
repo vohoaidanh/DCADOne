@@ -56,4 +56,19 @@ public sealed class PartFieldsTests
     [Fact]
     public void ADefinition_IsFoundByItsKey_WhateverTheGroup() =>
         Assert.NotNull(PartAttributes.DefinitionOf(TestParts.Lamp, Catalog.AttributeDefs, "coilVoltage"));
+
+    [Theory]
+    [InlineData("f")]
+    [InlineData("ABCD")]
+    [InlineData("A1")]
+    [InlineData("")]
+    public void PartValidator_ChecksTheTagPrefix(string prefix) =>
+        Assert.Contains(PartValidator.Validate(TestParts.Lamp with { TagPrefix = prefix }).Errors, e => e.Code == "PART_TAG_PREFIX_INVALID");
+
+    [Theory]
+    [InlineData("F")]
+    [InlineData("GP")]
+    [InlineData("ABC")]
+    public void PartValidator_AcceptsOneToThreeCapitals(string prefix) =>
+        Assert.DoesNotContain(PartValidator.Validate(TestParts.Lamp with { TagPrefix = prefix }).Errors, e => e.Code == "PART_TAG_PREFIX_INVALID");
 }

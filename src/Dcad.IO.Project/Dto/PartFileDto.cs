@@ -43,13 +43,6 @@ internal sealed class PartFileDto : FileDto
 
     public List<PartFunctionDto>? Functions { get; set; }
 
-    /// <summary>ADR 0020 §3: the symbols this part is the default of.</summary>
-    public List<SymbolRef>? DefaultFor { get; set; }
-
-    public PartTemplateDto? Template { get; set; }
-
-    public PartId? DerivedFrom { get; set; }
-
     public ProvenanceDto? Provenance { get; set; }
 
     public required Completeness Completeness { get; set; }
@@ -71,19 +64,6 @@ internal sealed class PartFileDto : FileDto
     public MechanicalDto? Mechanical { get; set; }
 
     public ExtDto? Ext { get; set; }
-}
-
-internal sealed class PartTemplateDto
-{
-    public string? ValueAttribute { get; set; }
-
-    /// <summary>CR-19: the quantity of the value (<c>current</c>).</summary>
-    public string? Quantity { get; set; }
-
-    public List<string>? Presets { get; set; }
-
-    /// <summary>Written only when true.</summary>
-    public bool? PinRating { get; set; }
 }
 
 internal sealed class PortDto

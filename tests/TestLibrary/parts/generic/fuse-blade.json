@@ -38,25 +38,6 @@
       "symbol": "dcad.iec/fuse"
     }
   ],
-  "defaultFor": [
-    "dcad.iec/fuse"
-  ],
-  "template": {
-    "valueAttribute": "rating",
-    "quantity": "current",
-    "presets": [
-      "3",
-      "5",
-      "7.5",
-      "10",
-      "15",
-      "20",
-      "25",
-      "30",
-      "40"
-    ],
-    "pinRating": true
-  },
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

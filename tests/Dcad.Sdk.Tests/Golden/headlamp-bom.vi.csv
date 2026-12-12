@@ -1,7 +1,7 @@
 ﻿STT;SL;Hãng;Mã hàng;Mô tả;Loại;Giá trị;Ký hiệu
 1;1;Generic;fuse-relay-box-small;Small fuse and relay box (fuses and relays are child devices);Hộp cầu chì rơ-le;;A1
-2;2;Generic;lamp-h7-12v-55w;Headlamp bulb H7 with 2-way socket, 12 V 55 W;Đèn;;E1, E2
-3;1;Generic;fuse-ato-10a;Blade fuse ATO 10 A;Bảo vệ;;F1
-4;1;—;micro-relay-5pin;Micro relay ISO 280, 12 V, changeover;Rơ-le & contactor;;K1
-5;1;Generic;battery-12v-60ah;Starter battery 12 V 60 Ah;Ắc quy;;G1
+2;2;Generic;lamp-h7-12v-55w;Headlamp bulb H7 with 2-way socket, 12 V 55 W;Đèn;55 W;E1, E2
+3;1;Generic;fuse-ato-10a;Blade fuse ATO 10 A;Bảo vệ;10 A;F1
+4;1;Generic;micro-relay-5pin;Micro relay ISO 280, 12 V, changeover;Rơ-le & contactor;12 V;K1
+5;1;Generic;battery-12v-60ah;Starter battery 12 V 60 Ah;Ắc quy;12 V;G1
 6;1;Generic;switch-headlamp;Headlamp switch (off / parking / headlamp);Công tắc & nút nhấn;;S1

@@ -13,7 +13,7 @@ namespace Dcad.Modules.Schematic.Navigation;
 
 /// <summary>One row of the Symbols tab, with its symbol preview (CR-07, Step S2).</summary>
 /// <param name="category">The symbol's block group (ADR 0023 §8, <see cref="FunctionTypes.GroupOf"/>).</param>
-public sealed class SymbolItem(LibrarySymbol symbol, string category, string? defaultPart = null)
+public sealed class SymbolItem(LibrarySymbol symbol, string category)
 {
     private readonly Lazy<SymbolDef> _preview = new(() => new SymbolDef
     {
@@ -32,11 +32,8 @@ public sealed class SymbolItem(LibrarySymbol symbol, string category, string? de
 
     public string Description => Symbol.Description;
 
-    /// <summary>MD-11: what placing the symbol alone makes - <c>micro-relay-5pin · Generic ◇</c>; empty when no part claims it.</summary>
-    public string DefaultPart { get; } = defaultPart ?? string.Empty;
-
-    /// <summary>The second line of the row: the default part, else the description.</summary>
-    public string SecondLine => DefaultPart.Length > 0 ? DefaultPart : Description;
+    /// <summary>The second line of the row: the description (ADR 0023 §3: placing a symbol alone makes a device with no part).</summary>
+    public string SecondLine => Description;
 
     /// <summary>The group of the block the symbol draws (<c>coil</c>, <c>protection</c>); a black box's for one that names none.</summary>
     public string Category { get; } = category;

@@ -16,6 +16,12 @@ public sealed record SymbolInstance
     /// <summary>The id of the device function drawn (<see cref="Device.Functions"/>); null = the generated box of its pins.</summary>
     public string? Function { get; init; }
 
+    /// <summary>
+    /// ADR 0023 §2, §3: the library symbol this placement draws its function with - one of the function's block (a hall
+    /// sensor of the 3-wire sensors); null = the function's own symbol, else the first of its block.
+    /// </summary>
+    public SymbolRef? Symbol { get; init; }
+
     public Point2 Position { get; init; }
 
     public Rotation Rotation { get; init; }

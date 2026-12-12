@@ -38,20 +38,6 @@
       "symbol": "dcad.iec/lamp"
     }
   ],
-  "defaultFor": [
-    "dcad.iec/lamp"
-  ],
-  "template": {
-    "valueAttribute": "power",
-    "quantity": "power",
-    "presets": [
-      "5",
-      "10",
-      "21",
-      "55",
-      "60"
-    ]
-  },
   "provenance": {
     "source": "dcad",
     "license": "CC-BY-SA-4.0"

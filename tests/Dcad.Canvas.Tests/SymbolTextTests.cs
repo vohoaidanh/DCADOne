@@ -115,36 +115,52 @@ public sealed class SymbolTextTests
     [Fact]
     public void AnAttribute_ShowsWithItsUnit_WhenThePartOrTheSymbolSaysSo()
     {
-        var shownByPart = OneDerivedLamp([TextField.Attribute("coilVoltage")]);
+        var shownByPart = OneLampWith([TextField.Attribute("coilVoltage")]);
         Assert.Contains(Texts(shownByPart, SymbolTextKind.Property), t => t.Text == "12 V" && t.Field == "attr:coilVoltage");
 
         var hidden = Showing(shownByPart, TextField.Attribute("coilVoltage"), shown: false);
         Assert.DoesNotContain(Texts(hidden, SymbolTextKind.Property), t => t.Field == "attr:coilVoltage");
     }
 
-    private static ProjectDocument OneDerivedLamp(string[]? shownTexts = null)
+    private static ProjectDocument OneLampWith(string[] shownTexts)
     {
-        var derived = TestParts.Lamp with
+        var part = TestParts.Lamp with
         {
             Id = PartId.Parse("test/lamp_55"),
             Mpn = "lamp_55",
-            DerivedFrom = TestParts.Lamp.Id,
             Properties = ValueDictionary.Create([new KeyValuePair<string, string>("power", "55"), new KeyValuePair<string, string>("coilVoltage", "12")]),
-            ShownTexts = [.. shownTexts ?? []],
+            ShownTexts = [.. shownTexts],
         };
         return Empty()
-            .Run(new Dcad.Core.Commands.Parts.AddLocalPart(derived))
-            .Run(new AddDevice(NewDevice(1, "E1", derived.Id)))
+            .Run(new Dcad.Core.Commands.Parts.AddLocalPart(part))
+            .Run(new AddDevice(NewDevice(1, "E1", part.Id)))
             .Run(new AddSheet(NewSheet(1, 1)))
             .Run(new PlaceSymbol(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Position = new Point2(50, 50) }));
     }
 
-    [Fact]
-    public void TheValue_OfADeviceWithOne_ShowsUnlessTheSymbolHidesIt()
+    private static readonly FunctionDefinition LampBlock = new() { Id = FunctionTypeId.Parse("dcad/lamp"), Points = ["1", "2"], Properties = ["power"] };
+
+    /// <summary>A lamp drawn symbol first (ADR 0023 §3): a device with no part whose function holds 55 W.</summary>
+    private static ProjectDocument OnePartlessLamp()
     {
-        Assert.Equal("55 W", Texts(OneDerivedLamp(), SymbolTextKind.Property).Single().Text);
-        Assert.Empty(Texts(Showing(OneDerivedLamp(), TextField.Value, shown: false), SymbolTextKind.Property));
-        Assert.Equal(["55 W", "lamp_55"], Texts(Showing(OneDerivedLamp(), TextField.Part), SymbolTextKind.Property).Select(t => t.Text));
+        var function = new DeviceFunction
+        {
+            Type = LampBlock.Id,
+            Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("1", new("P", "1")), new("2", new("P", "2"))]),
+            Values = ValueDictionary.Create([new KeyValuePair<string, string>("power", "55")]),
+        };
+        return (Empty() with { LocalFunctionTypes = ValueDictionary.FromValues([LampBlock], t => t.Id) })
+            .Run(new AddDevice(new Device { Id = D(1), Tag = "E1" }))
+            .Run(new AddSheet(NewSheet(1, 1)))
+            .Run(new PlaceFunction(S(1), new SymbolInstance { Id = Sym(1), DeviceId = D(1), Function = "lamp", Position = new Point2(50, 50) }, function));
+    }
+
+    [Fact]
+    public void TheValue_OfADeviceWithNoPart_ShowsUnlessTheSymbolHidesIt()
+    {
+        Assert.Equal("55 W", Texts(OnePartlessLamp(), SymbolTextKind.Property).Single().Text);
+        Assert.Empty(Texts(Showing(OnePartlessLamp(), TextField.Value, shown: false), SymbolTextKind.Property));
+        Assert.Equal(["55 W"], Texts(Showing(OnePartlessLamp(), TextField.Part), SymbolTextKind.Property).Select(t => t.Text));
     }
 
     [Fact]

@@ -30,16 +30,6 @@ public sealed class PurgeTests
     }
 
     [Fact]
-    public void ATemplate_CountsAsUsed_WhenAPartDerivedFromItIs()
-    {
-        var template = TestParts.Lamp with { Id = PartId.Parse("hella/lamp-t"), Mpn = "lamp-t", Template = new PartTemplate() };
-        var derived = TestParts.Lamp with { Id = PartId.Parse("hella/lamp-t_5"), Mpn = "lamp-t_5", DerivedFrom = template.Id };
-        var document = Empty().Run(new AddLocalPart(template)).Run(new AddLocalPart(derived)).Run(new AddDevice(NewDevice(1, "E1", derived.Id)));
-
-        Assert.Empty(UsedParts.Unused(document).Parts);
-    }
-
-    [Fact]
     public void RemoveLocalSymbol_RemovesAnUnusedOne_AndRefusesOneAPartMaps()
     {
         var orphan = TestParts.RelayContact with { Id = SymbolRef.Parse("acme/orphan") };

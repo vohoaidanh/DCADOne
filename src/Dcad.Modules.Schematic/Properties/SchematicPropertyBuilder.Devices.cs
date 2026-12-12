@@ -58,14 +58,13 @@ internal sealed partial class SchematicPropertyBuilder
         ]);
     }
 
-    /// <summary>SF-04: the device's part and the template its value belongs to (<see cref="DeviceValue.Of"/>).</summary>
-    private (Part Part, Part Template)? ValueOf(ProjectDocument document, Device device) => DeviceValue.Of(document, _store.Context.Parts, device);
-
-    /// <summary>The Value field (SF-04): shown when some selected device's part takes a value; devices whose part takes none are skipped.</summary>
+    /// <summary>The Value field (SF-04): shown when some selected device has a value (its function's value field); devices with
+    /// none are skipped.</summary>
     private IEnumerable<PropertyField> ValueFields(List<DeviceId> ids)
     {
         var current = _store.Current;
-        if (!ids.Any(id => current.Devices.TryGetValue(id, out var device) && ValueOf(current, device) is not null))
+        var catalog = _store.Context.Parts;
+        if (!ids.Any(id => current.Devices.TryGetValue(id, out var device) && DeviceValue.Of(current, catalog, device) is not null))
         {
             yield break;
         }
@@ -73,9 +72,8 @@ internal sealed partial class SchematicPropertyBuilder
         yield return Field(
             SchematicStrings.DeviceColumnValue,
             d => ids.Where(d.Devices.ContainsKey)
-                .Select(id => ValueOf(d, d.Devices[id]))
-                .OfType<(Part Part, Part Template)>()
-                .Select(v => PartTemplates.DisplayValue(v.Part, v.Template, d.Settings))
+                .Select(id => DeviceValue.Display(d, catalog, d.Devices[id]))
+                .OfType<string>()
                 .ToList(),
             (d, text) => UpdateValue(d, ids, text));
     }

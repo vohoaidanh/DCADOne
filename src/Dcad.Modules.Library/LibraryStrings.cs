@@ -182,8 +182,6 @@ public static class LibraryStrings
 
     public static string StatusDraft => Get(nameof(StatusDraft));
 
-    public static string StatusTemplate => Get(nameof(StatusTemplate));
-
     public static string PinColumn => Get(nameof(PinColumn));
 
     public static string PinNameColumn => Get(nameof(PinNameColumn));
@@ -807,23 +805,7 @@ public static class LibraryStrings
 
     public static string CheckAttributeInvalid => Get(nameof(CheckAttributeInvalid));
 
-    public static string StepTemplate => Get(nameof(StepTemplate));
-
-    public static string StepDefaultFor => Get(nameof(StepDefaultFor));
-
-    public static string SectionTemplate => Get(nameof(SectionTemplate));
-
     public static string SectionAdvanced => Get(nameof(SectionAdvanced));
-
-    public static string FieldTemplate => Get(nameof(FieldTemplate));
-
-    public static string FieldDefaultFor => Get(nameof(FieldDefaultFor));
-
-    public static string FieldValueAttribute => Get(nameof(FieldValueAttribute));
-
-    public static string FieldPresets => Get(nameof(FieldPresets));
-
-    public static string FieldPinRating => Get(nameof(FieldPinRating));
 
     public static string SvgTooLarge => Get(nameof(SvgTooLarge));
 

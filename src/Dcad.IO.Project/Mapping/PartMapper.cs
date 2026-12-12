@@ -46,17 +46,6 @@ internal static class PartMapper
             Alternatives = Map.List(f.Alternatives, a => a),
             Symbol = f.Symbol,
         }),
-        DefaultFor = Map.List(p.DefaultFor, s => s),
-        Template = p.Template is { } template
-            ? new PartTemplateDto
-            {
-                ValueAttribute = template.ValueAttribute,
-                Quantity = template.Quantity,
-                Presets = Map.List(template.Presets, s => s),
-                PinRating = Map.Flag(template.PinRating),
-            }
-            : null,
-        DerivedFrom = p.DerivedFrom,
         Provenance = p.Provenance is { } v ? new ProvenanceDto { Source = v.Source, File = v.File, ImportedAt = v.ImportedAt, License = v.License } : null,
         Completeness = p.Completeness,
         Revision = p.Revision,
@@ -160,17 +149,6 @@ internal static class PartMapper
             Alternatives = Map.List(f.Alternatives, a => a),
             Symbol = f.Symbol,
         }),
-        DefaultFor = Map.List(p.DefaultFor, s => s),
-        Template = p.Template is { } template
-            ? new PartTemplate
-            {
-                ValueAttribute = template.ValueAttribute,
-                Quantity = template.Quantity,
-                Presets = Map.List(template.Presets, s => s),
-                PinRating = template.PinRating ?? false,
-            }
-            : null,
-        DerivedFrom = p.DerivedFrom,
         Provenance = p.Provenance is { } v ? new Provenance(v.Source) { File = v.File, ImportedAt = v.ImportedAt, License = v.License } : null,
         Completeness = p.Completeness,
         Revision = p.Revision,

@@ -210,7 +210,7 @@ public sealed record ChangeDevicePart(
         var role = symbol.Function is { } old ? RoleMap.GetValueOrDefault(old, old) : null;
         var definition = role is not null ? SymbolResolver.Find(document, catalog, part, role) : null;
         var shown = definition is not null && drawnTo.All(pin => Draws(definition, pin)) ? definition : null;
-        return symbol with { Function = shown is null ? null : role };
+        return SymbolResolver.KeepChoice(document, catalog, document.Devices[DeviceId], symbol with { Function = shown is null ? null : role });
     }
 
     private static bool Draws(SymbolDef definition, LocalPinRef pin) => definition.PinAnchors.Any(a => a.Pin == pin);
@@ -221,7 +221,7 @@ public sealed record ChangeDevicePart(
     /// </summary>
     private CommandResult SeparateRoles(ProjectDocument document, CommandContext context, Device device, string subject)
     {
-        if (!DeviceParts.TryMain(document, context.Parts, device, out var oldPart))
+        if (!DeviceParts.TryBody(document, context.Parts, device, out var oldPart))
         {
             return CommandErrors.NotFound("Part", DeviceParts.MainText(device));
         }
@@ -312,7 +312,7 @@ public sealed record ChangeDevicePart(
     }
 
     private static bool IsAlternative(ProjectDocument document, IPartCatalog catalog, Device device, DeviceFunction function) =>
-        DeviceParts.TryMain(document, catalog, device, out var part)
+        DeviceParts.TryBody(document, catalog, device, out var part)
         && function.PartFunction is { } id
         && PartFunctions.Find(document, catalog, part, id) is { } template
         && template.Type != function.Type;

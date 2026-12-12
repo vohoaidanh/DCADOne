@@ -55,23 +55,12 @@ public static class UsedParts
     }
 
     /// <summary>
-    /// LB-35: the project's own parts nothing references (a template counts as used while a part derived from it is, and
-    /// a derived part while its template is), and its own symbols that no project part maps and no placed symbol names.
+    /// LB-35: the project's own parts nothing references, and its own symbols that no project part maps and no placed symbol names.
     /// </summary>
     public static (IReadOnlyList<PartId> Parts, IReadOnlyList<SymbolRef> Symbols) Unused(ProjectDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
         var used = new HashSet<PartId>(Referenced(document));
-        foreach (var part in document.LocalParts.Values.Where(p => used.Contains(p.Id) && p.DerivedFrom is not null).ToList())
-        {
-            used.Add(part.DerivedFrom!.Value);
-        }
-
-        foreach (var part in document.LocalParts.Values.Where(p => p.DerivedFrom is { } t && used.Contains(t)))
-        {
-            used.Add(part.Id);
-        }
-
         var parts = document.LocalParts.Keys.Where(id => !used.Contains(id)).Order().ToList();
         var kept = document.LocalParts.Values.Where(p => !parts.Contains(p.Id));
         var mapped = new HashSet<SymbolRef>(kept.SelectMany(p => SymbolResolver.References(document, InMemoryPartCatalog.Empty, p)));
@@ -108,7 +97,10 @@ public static class UsedParts
         var symbols = document.LocalSymbols;
         // A device with no part is drawn by its blocks' symbols (ADR 0023 §3).
         var ownTypes = document.Devices.Values.Where(d => d.Parts.Count == 0).SelectMany(d => d.Functions.Values.Select(f => f.Type)).ToHashSet();
-        foreach (var id in ownTypes.Select(t => SymbolResolver.SymbolOf(document, catalog, new PartFunction { Id = string.Empty, Type = t })).OfType<SymbolRef>())
+        var drawn = ownTypes.Select(t => SymbolResolver.SymbolOf(document, catalog, new PartFunction { Id = string.Empty, Type = t })).OfType<SymbolRef>();
+        // ... and a placed symbol by the symbol it chose (ADR 0023 §2).
+        var chosen = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Select(s => s.Symbol).OfType<SymbolRef>();
+        foreach (var id in drawn.Concat(chosen).Distinct())
         {
             if (!symbols.ContainsKey(id) && catalog.TryGetSymbol(id, out var symbol))
             {

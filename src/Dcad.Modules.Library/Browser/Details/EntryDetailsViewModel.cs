@@ -83,7 +83,7 @@ public sealed partial class EntryDetailsViewModel : ObservableObject
 
     public bool IsPartial => Entry?.Status == EntryStatus.Partial;
 
-    public bool IsDraft => Entry?.Status is EntryStatus.Draft or EntryStatus.Template;
+    public bool IsDraft => Entry?.Status == EntryStatus.Draft;
 
     public string StatusText => Entry is null ? string.Empty : StatusTexts.Of(Entry.Status);
 

@@ -3,18 +3,19 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core;
+using Dcad.Core.Library;
 
 namespace Dcad.Modules.Schematic.Pages;
 
 /// <summary>
 /// What symbol-first placing remembers between symbols, shared by the pages of one host (like <see cref="WireDefaults"/>):
-/// the last value placed for each template and whether the other symbols of a device follow its first (SF-04, SF-06).
+/// the last value placed for each block and whether the other symbols of a device follow its first (SF-04, SF-06).
 /// The values are kept for the session; *Then place remaining symbols* is a setting (ST-07).
 /// </summary>
 public sealed class SymbolDefaults
 {
-    /// <summary>The last value placed for a template in this session, by template id.</summary>
-    public Dictionary<PartId, string> LastValues { get; } = [];
+    /// <summary>The last value placed for a block in this session (a device with no part, ADR 0023 §3), by block id.</summary>
+    public Dictionary<FunctionTypeId, string> LastValues { get; } = [];
 
     private bool _placeRemaining = true;
 
