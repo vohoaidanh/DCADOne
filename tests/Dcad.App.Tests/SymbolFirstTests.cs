@@ -622,6 +622,44 @@ public sealed class SymbolFirstTests
         Assert.Single(store.Current.Devices[k1].Functions);
     }
 
+    [AvaloniaFact]
+    public void AContact_GivenTheTagOfACoilWithNoPart_BecomesThatRelaysContact_InPlaceOrInProperties()
+    {
+        // ADR 0023 (EPLAN): same tag, same device - typing K1 on K2's contact joins it to K1 at once, with its function.
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/relay-coil"));
+        Click(editor, 50, 100);
+        editor.Cancel();
+        var k1 = Assert.Single(store.Current.Devices.Values).Id;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/contact-no"));
+        Click(editor, 150, 100);
+        Click(editor, 250, 100);
+        editor.Cancel();
+        var contacts = store.Current.Sheets[editor.SheetId].Symbols.Values.Where(s => s.DeviceId != k1).ToList();
+        Assert.Equal(2, contacts.Count);
+
+        editor.State.ReplaceSelection([EntityRef.Of(contacts[0].Id)]);
+        vm.CommandLine.Invoke("EDITTEXT");
+        editor.InPlaceEdit!.Fields[0].Text = "K1";
+        Assert.True(editor.InPlaceEdit.Apply());
+
+        Assert.Equal(k1, store.Current.Sheets[editor.SheetId].Symbols[contacts[0].Id].DeviceId);
+        Assert.Equal(2, store.Current.Devices[k1].Functions.Count);
+        Assert.False(store.Current.Devices.ContainsKey(contacts[0].DeviceId));
+
+        editor.State.ReplaceSelection([EntityRef.Of(contacts[1].Id)]);
+        var tag = vm.Properties.Sections.SelectMany(s => s.Fields).First(f => f.Label == Dcad.Modules.Schematic.SchematicStrings.DeviceColumnTag);
+        tag.Value = "K1";
+
+        Assert.Equal(k1, store.Current.Sheets[editor.SheetId].Symbols[contacts[1].Id].DeviceId);
+        Assert.Equal(3, store.Current.Devices[k1].Functions.Count);
+        Assert.Single(store.Current.Devices);
+        Assert.True(store.Undo());
+        Assert.Equal(2, store.Current.Devices.Count);
+    }
+
     private static (MainWindowViewModel Vm, SheetEditorViewModel Editor, Dcad.Core.Commands.DocumentStore Store, DeviceId A1) WithBcm()
     {
         var vm = NewViewModel();

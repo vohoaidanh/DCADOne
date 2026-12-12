@@ -56,6 +56,7 @@
   <data name="DeleteSheet" xml:space="preserve"><value>Delete sheet</value></data>
   <data name="DuplicateSheet" xml:space="preserve"><value>Duplicate sheet {0} to sheet {1}</value></data>
   <data name="JoinSymbolToDevice" xml:space="preserve"><value>Join symbol to device</value></data>
+  <data name="JoinFunctionToDevice" xml:space="preserve"><value>Join symbol to device</value></data>
   <data name="MirrorSymbols" xml:space="preserve"><value>Mirror symbols</value></data>
   <data name="MoveSymbols" xml:space="preserve"><value>Move symbols</value></data>
   <data name="AddFunction" xml:space="preserve"><value>Add function {0}</value></data>

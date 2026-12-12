@@ -1207,12 +1207,7 @@ public sealed class SchematicPages
             return false;
         }
 
-        IDocumentCommand command;
-        if (Engine.Devices.PartMatch.ForJoin(store.Current, store.Context.Parts, sheet, symbol, target) is { } match)
-        {
-            command = new JoinSymbolToDevice(sheet, symbol, target, match.Role, match.PinMap);
-        }
-        else
+        if (JoinCommand(store.Current, store.Context.Parts, sheet, symbol, device) is not { } command)
         {
             _host.Report(SchematicStrings.Format(SchematicStrings.JoinNoFree, device.Tag), MessageSeverity.Warning);
             return false;
@@ -1240,9 +1235,38 @@ public sealed class SchematicPages
             return false;
         }
 
-        AskJoin(sheet.Id, symbol, target.Id);
+        // ADR 0023 (same tag = same device): a symbol drawn first takes the tag of another device with no part at once - a
+        // contact given a coil's tag is that relay's contact (EPLAN); one undo takes it back. A part asks first (MD-03).
+        if (BothLackParts(document, sheet.Id, symbol, target))
+        {
+            JoinSymbol(sheet.Id, symbol, target.Id);
+        }
+        else
+        {
+            AskJoin(sheet.Id, symbol, target.Id);
+        }
+
         return true;
     }
+
+    /// <summary>
+    /// MD-03: the step that joins a placed symbol to <paramref name="target"/>: into a free matching piece, else - with no
+    /// part on either side - with its function (same tag = same device, ADR 0023); null when it cannot join.
+    /// </summary>
+    internal static IDocumentCommand? JoinCommand(ProjectDocument document, IPartCatalog catalog, SheetId sheet, SymbolInstanceId symbol, Device target)
+    {
+        if (Engine.Devices.PartMatch.ForJoin(document, catalog, sheet, symbol, target.Id) is { } match)
+        {
+            return new JoinSymbolToDevice(sheet, symbol, target.Id, match.Role, match.PinMap);
+        }
+
+        return BothLackParts(document, sheet, symbol, target) ? new JoinFunctionToDevice(sheet, symbol, target.Id) : null;
+    }
+
+    private static bool BothLackParts(ProjectDocument document, SheetId sheet, SymbolInstanceId symbol, Device target) =>
+        DeviceParts.LacksPart(target)
+        && document.Sheets.TryGetValue(sheet, out var page) && page.Symbols.TryGetValue(symbol, out var placed)
+        && document.Devices.TryGetValue(placed.DeviceId, out var source) && DeviceParts.LacksPart(source);
 
     /// <summary>MD-03: the question asked when a symbol's device is renamed to the tag of another device.</summary>
     public void AskJoin(SheetId sheet, SymbolInstanceId symbol, DeviceId target)

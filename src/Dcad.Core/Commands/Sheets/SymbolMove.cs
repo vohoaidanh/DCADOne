@@ -83,7 +83,7 @@ internal static class SymbolMove
     }
 
     /// <summary>The device holds nothing any more: no symbol, wire, bus member, shield, child, harness data or plugin data.</summary>
-    private static bool IsEmpty(ProjectDocument document, Device device) =>
+    internal static bool IsEmpty(ProjectDocument document, Device device) =>
         device.Ext.Count == 0
         && device.PinNotes.Count == 0
         && device.Functions.Values.All(f => !f.HasOwnData)

@@ -56,6 +56,7 @@
   <data name="DeleteSheet" xml:space="preserve"><value>Xoá trang</value></data>
   <data name="DuplicateSheet" xml:space="preserve"><value>Nhân bản trang {0} thành trang {1}</value></data>
   <data name="JoinSymbolToDevice" xml:space="preserve"><value>Gộp ký hiệu vào thiết bị</value></data>
+  <data name="JoinFunctionToDevice" xml:space="preserve"><value>Gộp ký hiệu vào thiết bị</value></data>
   <data name="MirrorSymbols" xml:space="preserve"><value>Lật ký hiệu</value></data>
   <data name="MoveSymbols" xml:space="preserve"><value>Di chuyển ký hiệu</value></data>
   <data name="AddFunction" xml:space="preserve"><value>Thêm chức năng {0}</value></data>
