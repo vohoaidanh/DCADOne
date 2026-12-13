@@ -709,7 +709,6 @@
   <data name="PromptOffSheetOtherEnd" xml:space="preserve"><value>Other end: Enter = continue on another page, [L]ist, or TAG.PORT.PIN &lt;Enter&gt;:</value></data>
   <data name="MsgOffSheetStart" xml:space="preserve"><value>click the pin the wire starts from (pin A).</value></data>
   <data name="MsgSelectOneDevice" xml:space="preserve"><value>select one device first.</value></data>
-  <data name="MsgSelectOneSymbol" xml:space="preserve"><value>select one symbol first.</value></data>
   <data name="MsgWireExists" xml:space="preserve"><value>wire {0} already exists.</value></data>
   <data name="PromptWireColour" xml:space="preserve"><value>Wire colour (CODE or BASE/STRIPE) &lt;{0}&gt;:</value></data>
   <data name="PromptNextWireNumber" xml:space="preserve"><value>Next wire number (A = auto) &lt;{0}&gt;:</value></data>

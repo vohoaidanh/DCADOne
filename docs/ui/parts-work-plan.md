@@ -325,6 +325,17 @@ generator and drawing cards - the editor still has them until then.
   part-first.
 - Full suite, `dotnet format`, architecture tests; the owner's run and gate in `acceptance.md`.
 
+**Built 2026-12-13.** Deleted (one list per commit): the part editor's drawing - its canvas is a preview of the symbols
+its functions are drawn by and *Edit the symbol* opens the symbol editor (`EDITSYMBOL`); copy on write, own drawings,
+*Draw new function*, *Edit a copy for this part*, *Generate box drawing* (`BoxDrawing`), the pins-to-box actions, moving
+a pin between drawings (`PinEdits.PlaceExistingPin`, `PinDrag`), drawing cards' copy / shared actions, the Draw tab in
+part mode (CE-DRAWNEW, CE-BOX), 26 + 1 unused strings. Docs: `04-domain-model.md` §2, glossary, CLAUDE.md, the component
+editor spec (a superseded note), ADR 0018…0021 headers, the README's ADR table. Scenario: `MachineScenarioTests`.
+Left on purpose: symbol mode still edits through the shared `ComponentDraft` (a symbol and a stand-in part) - a
+symbol-only draft would be a rewrite, not a deletion; the New component gallery (`PartStarts`, component types) beside
+*New part* from a product group on the Parts page - which one stays is the owner's call at the gate; the class names
+`AttributeDef` / `PartAttributes` / `AttributeDefsFile` (renamed with a part editor rewrite).
+
 ### P11 — rebuild the library, one part at a time
 - Through the new Parts page: first the groups the samples need (relay mini / micro, blade fuse, lamp, battery, switch,
   ECU, connector housing, wire FLRY), then the rest of the old list as the owner asks. Each part: its group's fields

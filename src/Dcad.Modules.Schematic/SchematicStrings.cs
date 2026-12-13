@@ -1416,8 +1416,6 @@ public static class SchematicStrings
 
     public static string MsgSelectOneDevice => Get(nameof(MsgSelectOneDevice));
 
-    public static string MsgSelectOneSymbol => Get(nameof(MsgSelectOneSymbol));
-
     public static string MsgWireExists => Get(nameof(MsgWireExists));
 
     public static string PromptWireColour => Get(nameof(PromptWireColour));

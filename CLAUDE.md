@@ -90,7 +90,9 @@ for automotive electrical schematics and wiring harness design.
    when it moves); a device with no part takes more functions (*K1 · add …*) and a part by block (`PartMatch`). It comes
    before CR-36 d…g. P7, P8 and P9 built 2026-12-13: Library ▸ Parts (`library.parts`, `PARTS`; part table `Parts/Table`,
    detail tabs are Sdk `IPartSectionContribution`s - add a part tab there, never in the page), product groups and function
-   types of a user library as table pages (`PRODUCTGROUPS`, `FUNCTIONTYPES`); next: P10 (clean-up, gate), then P11.
+   types of a user library as table pages (`PRODUCTGROUPS`, `FUNCTIONTYPES`). P10 built 2026-12-13: the part editor has no drawing (its
+   canvas previews the symbols its functions are drawn by; drawings are made only in the symbol editor, `EDITSYMBOL`); docs
+   follow ADR 0023; `MachineScenarioTests` rebuild `machine-24v` part-first and symbol-first. **Waits for the owner's gate; next: P11.**
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)
@@ -201,11 +203,10 @@ task and remain open.
 New device (M5-T6): `Parts.BundledLibrary` loads the repo's `library/` (copied next to the executable
 by Dcad.App.csproj) into an `InMemoryPartCatalog`, which `ProjectSessionViewModel.Library` passes to
 every `CommandContext` - so `AddDevice`/`UpdateDevice` embed library parts into the project
-(`PartResolver` still checks `LocalParts` first and `BuiltInParts` last). User/company library
+(`PartResolver` checks `LocalParts` first; there are no built-in parts, ADR 0023 §3). User/company library
 sources are M9-T5, not here. (Since CR-12 the New device dialog is the Schematic module's and its part is chosen in the Part selection dialog,
-DL-10; the old `PartPickerViewModel` is gone.) "Temporary part" means the built-in
-`dcad/generic-2pin` / `dcad/generic-device` (+ pin count = `Device.DynamicPinCount`), per
-docs/04-domain-model.md section 6 - no new part type. `Dcad.Modules.Schematic.Devices.NewDeviceViewModel` pre-fills the tag
+DL-10; the old `PartPickerViewModel` is gone.) A temporary device is a device with no part, made
+of its functions (ADR 0023 §3, docs/04-domain-model.md section 6). `Dcad.Modules.Schematic.Devices.NewDeviceViewModel` pre-fills the tag
 from `Dcad.Modules.Schematic.Devices.DeviceTagSuggester` (IEC 81346 prefix by category + next free number; a user-typed tag
 is never overwritten), offers the project's `Locations`, and runs one `AddDevice` (harness connectors
 per port). Opened by Insert ▸ New device (SR-INS-02) and the module's `NEWDEVICE`/`ND` command (`SchematicPages.NewDeviceAsync`,
@@ -263,8 +264,8 @@ drawn: `SceneBuilder.Build(..., crossReferences:)` adds `CrossReferenceRenderIte
 off-sheet arrow and under each symbol of a multi-symbol device; the page editor passes
 `Pages.CrossReferenceCache` (per snapshot, no nets). A lone off-sheet break targets where the far pin
 is drawn on another sheet (Engine `CrossReferenceBuilder`). Ground points (`Pages.GroundPlacement`):
-placing one that already has a symbol adds a dynamic pin shown only by the new symbol (existing
-show-all symbols are pinned via the new Core command `SetSymbolPins`), one Transaction.
+placing one that already has a symbol adds one more place (a function of its own, one point) drawn by
+the new symbol, one Transaction.
 Autosave & recovery (M5-T12): `Dcad.IO.Project.AutosaveStore` writes the full project file set to
 `.autosave/<UTC timestamp>/` + an `autosave.json` marker written LAST (a snapshot without it is never
 offered), keeps only the newest, never touches the project's own files. `ProjectSessionViewModel`:
@@ -312,8 +313,8 @@ reports, never throws; `ICommandContribution.IsTransparent` commands (NEXTPAGE /
 Canvas view (U3.1): `Rendering.DrawingStyle` is the one style table (light, dark; print always light); `RenderOptions` carries it with the
 grid step and level-of-detail thresholds (`Print` has none); `DrawingFonts` is the embedded Inter (OFL, the one font exception, docs/08). The ZOOM
 options P/E/S/W/1/I/O run beside a waiting command; a page's view reaches the settings through `IDocumentKind.ViewStateOf` / `RestoreViewState`.
-Symbols (U3.2, ADR 0018): `PartCategory` is an open value over a string. A `LibrarySymbol` (`symbols/<namespace>/<id>.json`) knows nothing about parts; `Part.SymbolMaps` map its
-pins to part pins, and `SymbolResolver.Find` turns a role into a `SymbolDef`, so draw a role through it, not `Part.FindSymbol`. Used symbols are embedded with their parts (`ProjectDocument.LocalSymbols`).
+Symbols (U3.2, ADR 0018, ADR 0023): a part's kind is its product group (`Part.Group`). A `LibrarySymbol` (`symbols/<namespace>/<id>.json`) draws one function type and knows nothing about parts;
+a part function's `Points` map the block's points to part pins, and `SymbolResolver.Find` turns a function into a `SymbolDef`, so draw a function through it. Used symbols are embedded with their parts (`ProjectDocument.LocalSymbols`).
 Before the first release the format changes in place at version 1, with no migrator (CR-04).
 Placing: `PlaceSymbolTool` holds a ghost (`InteractionState.Ghost`), with Space/R, M and Tab through `CadCanvasControl.ToolKey`; `SheetEditorViewModel.UsePlaceDevice` / `UsePlacePart` arm it (a part makes a new device per click).
 The Parts tab is `Navigation.PartsTab`; the Tool tab comes from `IUiHost.ShowToolOptions`. A symbol's texts are `SymbolTextRenderItem`s; their offsets and second line live in its Ext (`SymbolTexts`).
@@ -322,5 +323,5 @@ Wires (U3.4, ADR 0017): a `WireGraphic` is Auto, with its path computed by `Dcad
 Shortcuts (U3.4b, CR-05): a letter on a canvas runs its command at once - `ICommandContribution.Hotkey` (one letter per scope, resolved by `CommandRegistry.TryResolveHotkey` like an alias, run by `CommandLineViewModel.RunHotkey` from `MainWindow.OnWindowKeyDown`); `/` opens the command input; a command that waits for typed text owns the letters; `IUiHost.Ask(..., choiceKeys, ...)` + `CommandLineViewModel.AnswerChoice` answer a one-letter question with no Enter; `AppSettings.CadCommandTyping` (off) restores letters-open-the-input.
 Deleting (CR-06): DELETE / Del deletes for real - `SheetEditorViewModel.DeleteSelection` removes symbols with the wires drawn to them and runs `DeleteDevice` for a device whose last symbol goes; the Devices and Wires tables delete selected rows with Del (`DeviceGridViewModel.DeleteSelected`, `WireListViewModel.Delete`).
 Editing (U3.5): `TurnSymbols` (R, Space, M: a group about its bounding-box centre) and `AlignSymbols` (ALIGN) go through `SymbolWireFollow` for the Manual wires; `SheetClipboard` + `PasteTool` copy and paste (new devices, tags and wire numbers in one `Transaction`); `SymbolLock` (`dcad.ui.locked` in the symbol's Ext) keeps a symbol from moving; `ProjectSearch` is FIND / REPLACE; `PageContextMenu` lists the commands the selection allows.
-Plan (2026-11-10, CR-08, ADR 0019): S1 (45 IEC symbols) and S2 (Symbols tab, `GenericPartFactory`, PLACESYM = Y) are built; S2b's template parts are withdrawn by ADR 0023 §3 (P6 c4): a symbol drawn first makes a device with no part. Known open ends of built steps (unbound ribbon items, settings pages ST-02…ST-07) are listed in docs/ui/schematic/items/productivity.md (step S7).
-Devices in pieces (S2c, CR-09): a placed symbol is a role of its part, a bound library symbol (`SymbolInstance.Library` + `Binding`, ADR 0021) or the generated box - always decided by `SymbolResolver.ForInstance` / `ShownPins` (what it is: `SymbolInstance.Kind` / `Role`; what is placed: `SymbolResolver.PlacedRoles`), never by reading `SymbolId` / `Library` / `PinSubset` directly. `DeviceFunctions.All` is cached per snapshot; an I/O symbol is one whose block has `io` (ADR 0023 §8; a symbol's list group is `FunctionTypes.GroupOf`); module messages are filled with `SchematicStrings.Format`; bound-symbol channel rows come from `Pages.SymbolChannels`. A part draws only through `SymbolMaps` (no inline symbols, no category defaults, ADR 0020); Engine `Devices.DeviceFunctions` (pieces placed / free), `PartMatch` (part change by function or I/O channel, join, free channels); Core `ChangeDevicePart.RoleMap/Split/RemoveRoles`, `JoinSymbolToDevice`, `BindSymbolPins` (shared `SymbolMove`); DRC DATA006, ELEC006.
+Plan (2026-11-10, CR-08, ADR 0019): S1 (45 IEC symbols) and S2 (Symbols tab, PLACESYM = Y) are built; S2b's template parts are withdrawn by ADR 0023 §3 (P6 c4): a symbol drawn first makes a device with no part. Known open ends of built steps (unbound ribbon items, settings pages ST-02…ST-07) are listed in docs/ui/schematic/items/productivity.md (step S7).
+Devices in pieces (S2c, CR-09): a placed symbol is a role of its part, a bound library symbol (`SymbolInstance.Library` + `Binding`, ADR 0021) or the generated box - always decided by `SymbolResolver.ForInstance` / `ShownPins` (what it is: `SymbolInstance.Kind` / `Role`; what is placed: `SymbolResolver.PlacedRoles`), never by reading `SymbolInstance.Function` / `Symbol` directly. `DeviceFunctions.All` is cached per snapshot; an I/O symbol is one whose block has `io` (ADR 0023 §8; a symbol's list group is `FunctionTypes.GroupOf`); module messages are filled with `SchematicStrings.Format`; bound-symbol channel rows come from `Pages.SymbolChannels`. A part draws only through its functions' symbols (no inline symbols, no category defaults, ADR 0020 / 0023); Engine `Devices.DeviceFunctions` (pieces placed / free), `PartMatch` (part change by function or I/O channel, join, free channels); Core `ChangeDevicePart.RoleMap/Split/RemoveRoles`, `JoinSymbolToDevice`, `BindSymbolPins` (shared `SymbolMove`); DRC DATA006, ELEC006.

@@ -709,7 +709,6 @@
   <data name="PromptOffSheetOtherEnd" xml:space="preserve"><value>Đầu kia: Enter = tiếp trên trang khác, [L] danh sách, hoặc TAG.PORT.PIN &lt;Enter&gt;:</value></data>
   <data name="MsgOffSheetStart" xml:space="preserve"><value>nhấp vào chân dây bắt đầu (chân A).</value></data>
   <data name="MsgSelectOneDevice" xml:space="preserve"><value>hãy chọn một thiết bị trước.</value></data>
-  <data name="MsgSelectOneSymbol" xml:space="preserve"><value>hãy chọn một ký hiệu trước.</value></data>
   <data name="MsgWireExists" xml:space="preserve"><value>dây {0} đã có.</value></data>
   <data name="PromptWireColour" xml:space="preserve"><value>Màu dây (MÃ hoặc NỀN/SỌC) &lt;{0}&gt;:</value></data>
   <data name="PromptNextWireNumber" xml:space="preserve"><value>Số dây tiếp theo (A = tự động) &lt;{0}&gt;:</value></data>
