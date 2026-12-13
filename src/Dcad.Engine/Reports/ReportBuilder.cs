@@ -205,10 +205,11 @@ public static class ReportBuilder
             }))
             .GroupBy(u => u.Id)
             .Select(g => (Id: g.Key, Part: parts.Of(g.Key), Qty: g.Sum(u => u.Quantity), Devices: g.Select(u => u.Device).DistinctBy(d => d.Id).OrderBy(d => d.Tag, NaturalOrder.Instance).ToList()))
+            .OrderBy(g => g.Part?.Group.Value ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(g => g.Part?.Manufacturer ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(g => g.Part?.Mpn ?? g.Id.Value, NaturalOrder.Instance)
+            .ThenBy(g => g.Id)
             .Select(g => (g.Part, g.Qty, g.Devices, Category: g.Part?.Group.Value ?? string.Empty, Maker: g.Part?.Manufacturer ?? string.Empty, Mpn: g.Part?.Mpn ?? g.Id.Value, Description: g.Part?.Description ?? string.Empty))
-            .OrderBy(g => g.Category, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(g => g.Maker, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(g => g.Mpn, NaturalOrder.Instance)
             .ToList();
 
         var partless = document.Devices.Values

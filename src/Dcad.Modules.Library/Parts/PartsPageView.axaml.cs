@@ -147,7 +147,7 @@ public sealed partial class PartsPageView : UserControl, IDisposable
             using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
             viewModel.PreviewImport(await reader.ReadToEndAsync().ConfigureAwait(true));
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {
             viewModel.Show(ex.Message, error: true);
         }
@@ -179,7 +179,7 @@ public sealed partial class PartsPageView : UserControl, IDisposable
             await using var stream = await file.OpenWriteAsync().ConfigureAwait(true);
             viewModel.Export(stream, renderer, file.Name);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {
             viewModel.Show(ex.Message, error: true);
         }

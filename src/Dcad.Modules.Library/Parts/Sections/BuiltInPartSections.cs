@@ -107,7 +107,7 @@ internal sealed class FunctionsSection : IPartSectionContribution
         var catalog = context.Catalog;
         var fields = new List<PartSectionField>
         {
-            new(LibraryStrings.FieldPins, p => string.Join(", ", PartShape.Pins(p)), (p, text) => Shape(PartShape.WithPins(p, Split(text))))
+            new(LibraryStrings.FieldPins, p => string.Join(", ", PartShape.Pins(p)), (p, text) => Shape(PartShape.WithPins(p, catalog, Split(text))))
             {
                 Hint = LibraryStrings.PartsPinsHint,
             },

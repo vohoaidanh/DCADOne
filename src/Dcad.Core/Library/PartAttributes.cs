@@ -97,10 +97,16 @@ public static class PartAttributes
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(key);
         ArgumentNullException.ThrowIfNull(value);
-        var functions = PartFunctions.Of(part, catalog);
         var groupField = ProductGroups.PropertiesOf(catalog, part.Group).Contains(key);
+        var functions = PartFunctions.Of(part, catalog);
         var at = groupField ? -1 : functions.ToList().FindIndex(f => f.Values.ContainsKey(key) || (FunctionTypes.Find(catalog, f.Type)?.Properties.Contains(key) ?? false));
         if (at < 0)
+        {
+            return part with { Properties = value.Length == 0 ? part.Properties.Remove(key) : part.Properties.SetItem(key, value) };
+        }
+
+        // A one-block part keeps its values on the part (its function is not stored); its value changes there.
+        if (part.Functions.Count == 0)
         {
             return part with { Properties = value.Length == 0 ? part.Properties.Remove(key) : part.Properties.SetItem(key, value) };
         }

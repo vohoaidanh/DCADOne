@@ -129,6 +129,25 @@ public sealed class LibraryServiceTests : IDisposable
     }
 
     [Fact]
+    public void AVocabularyFileThatCannotBeRead_IsNeverWrittenOverOrDeleted()
+    {
+        var personal = NewLibrary("personal", "user.me");
+        Directory.CreateDirectory(Path.Combine(personal, "functions"));
+        File.WriteAllText(Path.Combine(personal, "functions", "other.json"), "{ not json");
+        File.WriteAllText(Path.Combine(personal, "product-groups.json"), "{ not json");
+        var service = Service(Settings([new(personal)]));
+        var latch = new FunctionDefinition { Id = FunctionTypeId.Parse("user/latch"), Points = ["S", "R"] };
+
+        var types = service.SaveFunctionTypes("user.me", [latch]);
+        var groups = service.SaveProductGroups("user.me", [new ProductGroup { Id = ProductGroupId.Parse("electrical/x") }]);
+
+        Assert.False(types.Succeeded);
+        Assert.False(groups.Succeeded);
+        Assert.Equal("{ not json", File.ReadAllText(Path.Combine(personal, "functions", "other.json")));
+        Assert.Equal("{ not json", File.ReadAllText(Path.Combine(personal, "product-groups.json")));
+    }
+
+    [Fact]
     public void TheFirstSource_WinsAndShadowsTheOthers()
     {
         var company = NewLibrary("company", "acme.parts");

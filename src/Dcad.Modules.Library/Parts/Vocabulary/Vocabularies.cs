@@ -70,7 +70,9 @@ internal static class VocabularyText
     public static string YesNo(bool value) => value ? LibraryStrings.PartsYes : LibraryStrings.PartsNo;
 
     public static bool? ReadYesNo(string text) =>
-        text.Trim() == LibraryStrings.PartsYes ? true : text.Trim() == LibraryStrings.PartsNo || text.Trim().Length == 0 ? false : null;
+        string.Equals(text.Trim(), LibraryStrings.PartsYes, StringComparison.OrdinalIgnoreCase) ? true
+        : string.Equals(text.Trim(), LibraryStrings.PartsNo, StringComparison.OrdinalIgnoreCase) || text.Trim().Length == 0 ? false
+        : null;
 }
 
 /// <summary>P9: the product groups of a library - id (its path), names, kind, tag prefix, fields and starting functions.</summary>

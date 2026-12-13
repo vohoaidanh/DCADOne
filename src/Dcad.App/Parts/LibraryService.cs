@@ -343,6 +343,13 @@ public sealed class LibraryService : ILibraryService, IDisposable
                 return LibraryResult.Fail(Fill(Strings.LibraryVocabularyTwice, twice.Key.Value));
             }
 
+            // What the page could not read it showed as empty: saving would lose the file.
+            var path = FileOf(source, ProjectLayout.ProductGroupsFile);
+            if (File.Exists(path) && TryRead(() => ProductGroupsFile.Read(File.ReadAllBytes(path), ProjectLayout.ProductGroupsFile)) is null)
+            {
+                return LibraryResult.Fail(Fill(Strings.LibraryFileUnreadable, ProjectLayout.ProductGroupsFile));
+            }
+
             return Write(FileOf(source, ProjectLayout.ProductGroupsFile), ProductGroupsFile.Write(groups.OrderBy(g => g.Id)));
         });
     }
@@ -383,6 +390,15 @@ public sealed class LibraryService : ILibraryService, IDisposable
             }
 
             var folder = FileOf(source, ProjectLayout.FunctionsFolder);
+            foreach (var existing in Directory.Exists(folder) ? Directory.EnumerateFiles(folder, "*.json") : [])
+            {
+                var name = ProjectLayout.FunctionsFolder + "/" + Path.GetFileName(existing);
+                if (TryRead(() => FunctionTypesFile.Read(File.ReadAllBytes(existing), name)) is null)
+                {
+                    return LibraryResult.Fail(Fill(Strings.LibraryFileUnreadable, name));
+                }
+            }
+
             var kept = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var group in types.GroupBy(t => t.Id.Namespace).OrderBy(g => g.Key, StringComparer.Ordinal))
             {

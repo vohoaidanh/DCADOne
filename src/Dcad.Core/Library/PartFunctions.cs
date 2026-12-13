@@ -45,6 +45,23 @@ public static class PartFunctions
         return OneBlock(part, group, find) is { } only ? [only] : [];
     }
 
+    /// <summary>
+    /// The part with its functions stored on it, for an edit of its shape or values: a one-block part's function (which holds
+    /// only while the pins match the block) is written out, and the values it took move off the part's own values - each
+    /// value is stored once. A part that lists its functions is returned as it is.
+    /// </summary>
+    public static Part WrittenOut(Part part, IPartCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(catalog);
+        if (part.Functions.Count > 0 || Of(part, catalog) is not [var only])
+        {
+            return part;
+        }
+
+        return part with { Functions = [only], Properties = part.Properties.RemoveRange(only.Values.Keys) };
+    }
+
     /// <summary>The function <paramref name="id"/> of a part used in <paramref name="document"/>; null when it has none.</summary>
     public static PartFunction? Find(ProjectDocument document, IPartCatalog catalog, Part part, string id) =>
         Of(document, catalog, part).FirstOrDefault(f => f.Id == id);

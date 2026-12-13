@@ -33,12 +33,15 @@ public static class PartShape
     /// <summary>
     /// The part with <paramref name="pins"/> as its pins: a pin kept by name keeps its data, a new name is a new pin. A part with
     /// one port (or none: it gets <c>P</c>) takes plain names; a part with several takes <c>port.pin</c>. A pin a function uses
-    /// cannot go (<c>PART_PIN_IN_USE</c>); a name twice is <c>PART_PIN_DUPLICATE</c>.
+    /// cannot go (<c>PART_PIN_IN_USE</c>); a name twice is <c>PART_PIN_DUPLICATE</c>. A one-block part's function is written out
+    /// first, so a pin added or taken away does not lose it.
     /// </summary>
-    public static PartShapeEdit WithPins(Part part, IReadOnlyList<string> pins)
+    public static PartShapeEdit WithPins(Part part, IPartCatalog catalog, IReadOnlyList<string> pins)
     {
         ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(pins);
+        part = PartFunctions.WrittenOut(part, catalog);
         var names = pins.Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
         if (names.GroupBy(n => n, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is { } twice)
         {
@@ -82,7 +85,8 @@ public static class PartShape
         ArgumentNullException.ThrowIfNull(part);
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(points);
-        var functions = PartFunctions.Of(part, catalog).ToList();
+        part = PartFunctions.WrittenOut(part, catalog);
+        var functions = part.Functions.ToList();
         var at = functions.FindIndex(f => f.Id == functionId);
         if (at < 0)
         {
@@ -116,9 +120,10 @@ public static class PartShape
     {
         ArgumentNullException.ThrowIfNull(part);
         ArgumentNullException.ThrowIfNull(catalog);
+        part = PartFunctions.WrittenOut(part, catalog);
         var block = FunctionTypes.Find(catalog, type);
         var points = block?.PointNames(block.MinPoints ?? 0) ?? [];
-        var functions = PartFunctions.Of(part, catalog).ToList();
+        var functions = part.Functions.ToList();
         var port = part.ConnectionPoints.Count > 0 ? part.ConnectionPoints[0] : new PortDef { Id = "P", Kind = PortKind.Connector };
         var next = PartPins.Enumerate(part).Select(p => int.TryParse(p.Pin, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 0).DefaultIfEmpty(0).Max();
         var pins = new List<PinDef>();
@@ -150,7 +155,8 @@ public static class PartShape
     {
         ArgumentNullException.ThrowIfNull(part);
         ArgumentNullException.ThrowIfNull(catalog);
-        return part with { Functions = [.. PartFunctions.Of(part, catalog).Where(f => f.Id != functionId)] };
+        part = PartFunctions.WrittenOut(part, catalog);
+        return part with { Functions = [.. part.Functions.Where(f => f.Id != functionId)] };
     }
 
     private static bool TryRef(Part part, string name, bool several, out LocalPinRef pin)
