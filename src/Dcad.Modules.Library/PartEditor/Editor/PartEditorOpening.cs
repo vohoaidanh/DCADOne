@@ -266,7 +266,8 @@ public static class PartEditorOpening
     internal static IEnumerable<IPartCheckSource> CheckSources(IUiHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
-        return [new AttributeChecks(() => host.Library.AttributeDefs, () => host.Library.Catalog, System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)];
+        var language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        return [new AttributeChecks(() => host.Library.AttributeDefs, () => host.Library.Catalog, language), new FunctionTypeChecks(() => host.Library.Catalog, language)];
     }
 }
 

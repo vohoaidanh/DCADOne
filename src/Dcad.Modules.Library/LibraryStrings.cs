@@ -1267,6 +1267,14 @@ public static class LibraryStrings
 
     public static string VocabularyHint => Get(nameof(VocabularyHint));
 
+    public static string FieldFunctionType => Get(nameof(FieldFunctionType));
+
+    public static string SymbolUsedByCount => Get(nameof(SymbolUsedByCount));
+
+    public static string CheckFunctionTypeUnknown => Get(nameof(CheckFunctionTypeUnknown));
+
+    public static string CheckSymbolPointsType => Get(nameof(CheckSymbolPointsType));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

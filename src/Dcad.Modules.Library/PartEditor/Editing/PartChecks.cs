@@ -52,6 +52,33 @@ public sealed class AttributeChecks(Func<IReadOnlyList<AttributeDef>> definition
     public static string AttributeField(string key) => "attr:" + key;
 }
 
+/// <summary>
+/// P9, ADR 0023 §2: each function against its type in the library - an unknown type, points the type does not take. In
+/// symbol mode (the draft's one function is the symbol's) this says the symbol's pins are not its type's points. Warnings:
+/// a symbol drawn before its type was written still saves.
+/// </summary>
+public sealed class FunctionTypeChecks(Func<IPartCatalog> catalog, string language = "en") : IPartCheckSource
+{
+    public IEnumerable<PartCheck> Check(Part part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        var known = catalog();
+        foreach (var function in PartFunctions.Of(part, known))
+        {
+            if (FunctionTypes.Find(known, function.Type) is not { } type)
+            {
+                yield return new PartCheck(PartCheckSeverity.Warning, "PART_FUNCTION_TYPE_UNKNOWN", LibraryStrings.Format(LibraryStrings.CheckFunctionTypeUnknown, function.Type.Value), "functions");
+            }
+            else if (!type.Accepts(function.Points.Keys))
+            {
+                var points = type.Points.Count > 0 ? string.Join(", ", type.Points) : "≥ " + (type.MinPoints ?? 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                yield return new PartCheck(PartCheckSeverity.Warning, "PART_FUNCTION_POINTS_TYPE",
+                    LibraryStrings.Format(LibraryStrings.CheckSymbolPointsType, string.Join(", ", function.Points.Keys), type.NameIn(language), points), "pins");
+            }
+        }
+    }
+}
+
 /// <summary>The checks of a draft: the validator's errors (messages localized by code, else its English text), what is
 /// missing for Complete as warnings, then every extra source's.</summary>
 public static class PartChecks

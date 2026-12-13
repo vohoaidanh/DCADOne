@@ -80,10 +80,32 @@ public sealed class SymbolModeTests
         Assert.True(editor.IsSymbolMode);
         var section = Assert.IsType<SymbolSection>(Assert.Single(editor.VisibleSections));
         Assert.Equal("Horn", section.Fields.Single(f => f.Key == "nameEn").Value);
-        Assert.Equal("bosch/horn-twin", section.Fields.Single(f => f.Key == "usedBy").Value);
+        Assert.Equal(LibraryStrings.Format(LibraryStrings.SymbolUsedByCount, "1", "bosch/horn-twin"), section.Fields.Single(f => f.Key == "usedBy").Value);
+        Assert.EndsWith("(dcad/black-box)", section.Fields.Single(f => f.Key == "functionType").Value, StringComparison.Ordinal);
         Assert.Equal(["1", "2"], editor.Pins.Select(p => p.Pin));
         Assert.True(editor.CurrentFunction!.CanDraw);
         Assert.Equal("Horn", editor.Title);
+    }
+
+    [Fact]
+    public void P9_PinsThatAreNotTheFunctionTypesPoints_OrATypeNotInTheLibrary_AreWarnings()
+    {
+        var checks = new FunctionTypeChecks(() => Samples.Service().Catalog);
+        var points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("1", new("P", "1")), new KeyValuePair<string, LocalPinRef>("3", new("P", "2"))]);
+        var part = HornPart(null) with
+        {
+            Functions =
+            [
+                new PartFunction { Id = "x", Type = FunctionTypes.InlineConnector, Symbol = Horn, Points = points },
+                new PartFunction { Id = "y", Type = FunctionTypeId.Parse("user/nothing"), Points = points },
+            ],
+        };
+
+        var found = checks.Check(part).ToList();
+
+        Assert.All(found, c => Assert.Equal(PartCheckSeverity.Warning, c.Severity));
+        Assert.Equal(["PART_FUNCTION_POINTS_TYPE", "PART_FUNCTION_TYPE_UNKNOWN"], found.Select(c => c.Code));
+        Assert.Empty(checks.Check(HornPart(null)));
     }
 
     [Fact]

@@ -303,8 +303,23 @@ is more than one. No new ribbon items, so no new help texts.
 - Function types and product groups: two simple table editors (company libraries add their own).
 - Sdk `IPartSectionContribution`: the editor's sections are a contribution list, so a plugin adds a section for its kind.
 
+**Built 2026-12-13.** Library ▸ Parts (`PARTS`, SR-LIB-14, document kind `library.parts`): the product-group tree, the
+group's parts as a table (`Parts/Table`: `PartColumns` from the group's fields, `PartTable` - one cell, a pasted block,
+fill down, replace in a column, each all or nothing), detail tabs as Sdk `IPartSectionContribution`s (`Dcad.Sdk.Library`,
+`IPluginRegistry.PartSections`; built-in General, Technical data, Functions and pins, Harness, Mechanical, Free); *New
+part* from the group (Core `ProductGroups.NewPart`), *Copy*, *Delete*, CSV *Import* with a preview (new / changed / same /
+error rows, `PartCsv`) and *Export* through every `IReportRenderer` (so xlsx with `Dcad.Plugins.Excel`). Edits go to the
+part's own user library, else the first writable one. Product groups and function types of a user library are two table
+pages (`PRODUCTGROUPS` / `FUNCTIONTYPES`, SR-LIB-15/16, `Parts/Vocabulary`; `ILibraryService.ProductGroupsOf` /
+`SaveProductGroups` / `FunctionTypesOf` / `SaveFunctionTypes`). The symbol mode shows its function type and "N parts:
+…"; the editor checks every function against its type (`FunctionTypeChecks`, warnings). Not done here: xlsx *import*
+(CSV only; export reaches xlsx); the `parts-management.html` mockup was not drawn (the page follows the EPLAN layout this
+section names). Moved to P10's deletion list: the part editor's drawing canvas, copy-on-write drawings, the box
+generator and drawing cards - the editor still has them until then.
+
 ### P10 — clean-up and gate
-- Delete everything P superseded (one list in the slice's commit); `docs/04-domain-model.md`, `docs/05-file-format.md`,
+- Delete everything P superseded (one list in the slice's commit) - with P9's leftovers: the part editor's drawing
+  canvas, copy-on-write drawings, the box generator inside the editor and the drawing cards; `docs/04-domain-model.md`, `docs/05-file-format.md`,
   glossary, CLAUDE.md; ADR 0018…0021 marked superseded where they are.
 - Scenario test: `machine-24v` rebuilt through the view models only (as `HeadlampScenarioTests`), symbol-first and
   part-first.

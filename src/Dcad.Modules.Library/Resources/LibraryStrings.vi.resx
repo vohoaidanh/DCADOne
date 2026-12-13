@@ -637,4 +637,8 @@
   <data name="VocabularySave" xml:space="preserve"><value>Lưu</value></data>
   <data name="VocabularyRevert" xml:space="preserve"><value>Hoàn tác</value></data>
   <data name="VocabularyHint" xml:space="preserve"><value>Thư viện của bạn bổ sung cho thư viện dcad: nhóm hoặc loại chức năng cùng id sẽ thay thế cái của dcad. Danh sách cách nhau bằng dấu phẩy; liên kết viết 'A1-A2 Coil; 11-14 ContactNO'.</value></data>
+  <data name="FieldFunctionType" xml:space="preserve"><value>Loại chức năng</value></data>
+  <data name="SymbolUsedByCount" xml:space="preserve"><value>{0} linh kiện: {1}</value></data>
+  <data name="CheckFunctionTypeUnknown" xml:space="preserve"><value>Loại chức năng {0} không có trong thư viện.</value></data>
+  <data name="CheckSymbolPointsType" xml:space="preserve"><value>Các chân ({0}) không phải là các điểm nối của loại chức năng {1} ({2}).</value></data>
 </root>

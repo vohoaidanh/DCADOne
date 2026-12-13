@@ -637,4 +637,8 @@
   <data name="VocabularySave" xml:space="preserve"><value>Save</value></data>
   <data name="VocabularyRevert" xml:space="preserve"><value>Revert</value></data>
   <data name="VocabularyHint" xml:space="preserve"><value>A library of your own adds to dcad's: a group or a function type with the same id replaces dcad's. Lists are separated by commas; links are 'A1-A2 Coil; 11-14 ContactNO'.</value></data>
+  <data name="FieldFunctionType" xml:space="preserve"><value>Function type</value></data>
+  <data name="SymbolUsedByCount" xml:space="preserve"><value>{0} parts: {1}</value></data>
+  <data name="CheckFunctionTypeUnknown" xml:space="preserve"><value>Function type {0} is not in the library.</value></data>
+  <data name="CheckSymbolPointsType" xml:space="preserve"><value>The pins ({0}) are not the points of function type {1} ({2}).</value></data>
 </root>

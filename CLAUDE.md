@@ -88,7 +88,9 @@ for automotive electrical schematics and wiring harness design.
    read device and function values only through Core `DeviceProperties` (a device's value = the first number field of its
    blocks; architecture test); `SymbolInstance.Symbol` is the library symbol a function was drawn with (`SymbolResolver.KeepChoice`
    when it moves); a device with no part takes more functions (*K1 · add …*) and a part by block (`PartMatch`). It comes
-   before CR-36 d…g.
+   before CR-36 d…g. P7, P8 and P9 built 2026-12-13: Library ▸ Parts (`library.parts`, `PARTS`; part table `Parts/Table`,
+   detail tabs are Sdk `IPartSectionContribution`s - add a part tab there, never in the page), product groups and function
+   types of a user library as table pages (`PRODUCTGROUPS`, `FUNCTIONTYPES`); next: P10 (clean-up, gate), then P11.
    Harness (U4) starts only after S9 is signed off.
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)

@@ -30,11 +30,26 @@ public sealed class SymbolSection : PartEditorSection
             new("nameVi", LibraryStrings.FieldNameVi, FieldKind.Text, _ => NameIn("vi"), v => SymbolEdits.Name("vi", v), Apply),
             new("description", LibraryStrings.FieldDescription, FieldKind.Text, _ => Symbol()?.Description ?? string.Empty, SymbolEdits.Description, Apply),
             new("keywords", LibraryStrings.FieldKeywords, FieldKind.Text, _ => string.Join(", ", Symbol()?.Keywords ?? []), SymbolEdits.Keywords, Apply),
+            new("functionType", LibraryStrings.FieldFunctionType, FieldKind.ReadOnly, _ => TypeOf(context, Symbol()), null, Apply),
             new("usedBy", LibraryStrings.FieldUsedBy, FieldKind.ReadOnly,
                 _ => context.Lookup is { } lookup && Symbol() is { } s && lookup.UsedBy(s.Id, _session.Draft.Id) is { Count: > 0 } users
-                    ? string.Join(", ", users.Select(u => u.Value))
+                    ? LibraryStrings.Format(LibraryStrings.SymbolUsedByCount, users.Count.ToString(System.Globalization.CultureInfo.CurrentCulture), string.Join(", ", users.Select(u => u.Value)))
                     : "–", null, Apply),
         ];
+    }
+
+    // P9: the type the symbol draws - its name in the UI language and its id; a symbol that names none draws a black box.
+    private static string TypeOf(PartEditorContext context, LibrarySymbol? symbol)
+    {
+        if (symbol is null)
+        {
+            return string.Empty;
+        }
+
+        var id = FunctionTypes.ForSymbol(symbol);
+        return FunctionTypes.Find(context.Library.Catalog, id) is { } type
+            ? $"{type.NameIn(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)} ({id.Value})"
+            : id.Value;
     }
 
     public override string Id => SectionId;
