@@ -61,7 +61,6 @@ public static class PartMatch
         var taken = new HashSet<string>(StringComparer.Ordinal);
 
         // ADR 0023 §3: a device with no part is its functions - a role takes only a function of its block (or one that allows it).
-        var byBlock = DeviceParts.IsBody(oldPart);
 
         // Placed roles choose first, so a free old role never takes the room a drawn one needs.
         foreach (var old in oldPieces.Where(p => p.Role is not null).OrderBy(p => p.IsFree))
@@ -69,7 +68,7 @@ public static class PartMatch
             var oldMap = oldFunctions.First(m => m.Id == old.Role);
             var choice = forced is not null && forced.TryGetValue(old.Role!, out var wanted)
                 ? newRoles.FirstOrDefault(n => n.Role == wanted && !taken.Contains(n.Role!))
-                : ChooseRole(old, oldMap, newRoles.Where(n => !taken.Contains(n.Role!)), n => newFunctions.First(m => m.Id == n.Role), SymbolOf, byBlock);
+                : ChooseRole(old, oldMap, newRoles.Where(n => !taken.Contains(n.Role!)), n => newFunctions.First(m => m.Id == n.Role), SymbolOf);
             if (choice is null)
             {
                 if (!old.IsFree && deleted?.Contains(old.Role!) != true)
@@ -219,28 +218,25 @@ public static class PartMatch
 
     /// <summary>
     /// MD-10, MD-03: the role of <paramref name="candidates"/> an old role goes to - one rule for a part change and a
-    /// join: the same kind drawn by the same symbol first, then the same kind, then a changeover for an NO or NC (D-55).
+    /// join: the same block (or one that allows it) drawn by the same symbol first, then the same block, then a changeover for
+    /// an NO or NC (D-55).
     /// </summary>
     // Of the same kind: the same block first (an ECU's high-side output), then the same channel name (ADR 0023 §8), then the
     // same symbol.
-    // With byBlock (a device with no part), only a function of the same block or one that allows it, else a changeover for an NO
-    // or NC contact.
+    // P7: only a function of the same block or one that allows it, else a changeover for an NO or NC contact - a block of the
+    // same kind (a horn for a lamp) is never taken.
     private static FunctionPlacement? ChooseRole(
         FunctionPlacement old,
         PartFunction oldMap,
         IEnumerable<FunctionPlacement> candidates,
         Func<FunctionPlacement, PartFunction> functionOf,
-        Func<PartFunction, SymbolRef?> symbolOf,
-        bool byBlock = false)
+        Func<PartFunction, SymbolRef?> symbolOf)
     {
         var open = candidates.ToList();
-        if (byBlock)
-        {
-            var sameBlock = open.Where(n => functionOf(n).Type == oldMap.Type || functionOf(n).Alternatives.Contains(oldMap.Type)).ToList();
-            open = sameBlock.Count > 0 || old.Kind is not (FunctionKind.NormallyOpen or FunctionKind.NormallyClosed)
-                ? sameBlock
-                : [.. open.Where(n => n.Kind == FunctionKind.Changeover)];
-        }
+        var sameBlock = open.Where(n => functionOf(n).Type == oldMap.Type || functionOf(n).Alternatives.Contains(oldMap.Type)).ToList();
+        open = sameBlock.Count > 0 || old.Kind is not (FunctionKind.NormallyOpen or FunctionKind.NormallyClosed)
+            ? sameBlock
+            : [.. open.Where(n => n.Kind == FunctionKind.Changeover)];
 
         var oldSymbol = symbolOf(oldMap);
         return open.Where(n => n.Kind == old.Kind)

@@ -20,6 +20,7 @@ public sealed class PartMatchTests
     private static readonly LibrarySymbol NoContact = new()
     {
         Id = SymbolRef.Parse("test/no-contact"),
+        Function = TestParts.NormallyOpen.Id,
         Pins = [new LibrarySymbolPin("13", Point2.Origin, Direction.Up), new LibrarySymbolPin("14", new Point2(0, -10), Direction.Down)],
     };
 
@@ -78,7 +79,7 @@ public sealed class PartMatchTests
     private static PartFunction Map(string role, LibrarySymbol symbol, params (string SymbolPin, string Pin)[] pins) => new()
     {
         Id = role,
-        Type = FunctionTypes.BlackBox,
+        Type = symbol.Function ?? FunctionTypes.BlackBox,
         Symbol = symbol.Id,
         Points = ValueDictionary.Create(pins.Select(p => new KeyValuePair<string, LocalPinRef>(p.SymbolPin, new("P", p.Pin)))),
     };

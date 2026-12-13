@@ -135,7 +135,8 @@ public static class CrossReferenceBuilder
         out HashSet<SymbolInstanceId> contacts,
         out ValueList<ContactImageLine> lines)
     {
-        var coilPieces = pieces.Where(p => p.Role is not null && p.Kind == Devices.FunctionKind.Coil).ToList();
+        // P7: the main piece is the one the block calls main (a coil); the contacts are the blocks whose links make them one.
+        var coilPieces = pieces.Where(p => p.Role is not null && p.IsMain).ToList();
         var contactPieces = pieces.Where(p => p.Role is not null && p.Kind is Devices.FunctionKind.NormallyOpen or Devices.FunctionKind.NormallyClosed or Devices.FunctionKind.Changeover).ToList();
         coils = [.. coilPieces.SelectMany(p => p.Placements).Select(p => p.Symbol)];
         contacts = [.. contactPieces.SelectMany(p => p.Placements).Select(p => p.Symbol)];

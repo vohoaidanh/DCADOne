@@ -11,16 +11,44 @@ namespace Dcad.Engine.Tests;
 /// <summary>Small, fictional library used by the Engine tests.</summary>
 internal static class TestParts
 {
+    /// <summary>ADR 0023 §8: the relay's blocks - a main coil and a changeover - named after the relay's pins.</summary>
+    public static FunctionDefinition Coil { get; } = new()
+    {
+        Id = FunctionTypeId.Parse("test/coil"),
+        Group = "coil",
+        Points = ["85", "86"],
+        Links = [new FunctionLink("85", "86", InternalLinkKind.Coil)],
+        Main = true,
+    };
+
+    public static FunctionDefinition Changeover { get; } = new()
+    {
+        Id = FunctionTypeId.Parse("test/changeover"),
+        Group = "contact",
+        Points = ["30", "87", "87a"],
+        Links = [new FunctionLink("30", "87", InternalLinkKind.ContactNO), new FunctionLink("30", "87a", InternalLinkKind.ContactNC)],
+    };
+
+    public static FunctionDefinition NormallyOpen { get; } = new()
+    {
+        Id = FunctionTypeId.Parse("test/no"),
+        Group = "contact",
+        Points = ["13", "14"],
+        Links = [new FunctionLink("13", "14", InternalLinkKind.ContactNO)],
+    };
+
     /// <summary>The relay's drawings, library symbols since ADR 0020; symbol pins are named after the relay's pins.</summary>
     public static LibrarySymbol RelayCoil { get; } = new()
     {
         Id = SymbolRef.Parse("test/relay-coil"),
+        Function = Coil.Id,
         Pins = [new LibrarySymbolPin("85", new(0, 0), Direction.Left), new LibrarySymbolPin("86", new(10, 0), Direction.Right)],
     };
 
     public static LibrarySymbol RelayContact { get; } = new()
     {
         Id = SymbolRef.Parse("test/relay-contact"),
+        Function = Changeover.Id,
         Pins =
         [
             new LibrarySymbolPin("30", new(0, 0), Direction.Left),
@@ -44,16 +72,10 @@ internal static class TestParts
                 Pins = [Pin("30"), Pin("85"), Pin("86"), Pin("87"), Pin("87a")],
             },
         ],
-        InternalLinks =
-        [
-            new InternalLink(new("P", "85"), new("P", "86"), InternalLinkKind.Coil),
-            new InternalLink(new("P", "30"), new("P", "87"), InternalLinkKind.ContactNO),
-            new InternalLink(new("P", "30"), new("P", "87a"), InternalLinkKind.ContactNC),
-        ],
         Functions =
         [
-            Map("coil", RelayCoil, "85", "86"),
-            Map("contact", RelayContact, "30", "87", "87a"),
+            Map("coil", Coil, RelayCoil, "85", "86"),
+            Map("contact", Changeover, RelayContact, "30", "87", "87a"),
         ],
     };
 
@@ -131,12 +153,12 @@ internal static class TestParts
         ],
     };
 
-    public static InMemoryPartCatalog Catalog { get; } = new([Relay, Lamp, Fuse, Ecu], [RelayCoil, RelayContact], functionTypes: [HighSide, Pwm, LowSide, Can]);
+    public static InMemoryPartCatalog Catalog { get; } = new([Relay, Lamp, Fuse, Ecu], [RelayCoil, RelayContact], functionTypes: [Coil, Changeover, NormallyOpen, HighSide, Pwm, LowSide, Can]);
 
-    private static PartFunction Map(string role, LibrarySymbol symbol, params string[] pins) => new()
+    private static PartFunction Map(string role, FunctionDefinition block, LibrarySymbol symbol, params string[] pins) => new()
     {
         Id = role,
-        Type = FunctionTypes.BlackBox,
+        Type = block.Id,
         Symbol = symbol.Id,
         Points = ValueDictionary.Create(pins.Select(p => new KeyValuePair<string, LocalPinRef>(p, new("P", p)))),
     };

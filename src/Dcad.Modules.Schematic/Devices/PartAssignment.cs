@@ -60,7 +60,7 @@ public static class PartAssignment
     }
 
     /// <summary>
-    /// Change part's rule (MD-07): the same category, at least as many pins, and room for every piece the device has placed. A
+    /// Change part's rule (MD-07, P7): at least as many pins, and a function of the same block for every piece the device has placed. A
     /// device with no part (ADR 0023 §3) takes any part with a function of the same block (or one that allows it) for each piece -
     /// its functions are what it is.
     /// </summary>
@@ -83,8 +83,9 @@ public static class PartAssignment
             return PartMatch.Suggest(document, catalog, device.Id, part).Unmatched.Count == 0;
         }
 
-        return part.Group == oldPart.Group
-            && DevicePins.Of(device, part).Count >= DevicePins.Of(device, oldPart).Count
+        // P7: every placed function finds one of its block in the part (or one that allows it), with pins to spare; the product
+        // group does not decide (EPLAN: a part is what its functions are).
+        return DevicePins.Of(device, part).Count >= DevicePins.Of(device, oldPart).Count
             && FunctionPlacements.CanHold(pieces, roles);
     }
 

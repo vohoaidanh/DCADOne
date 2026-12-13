@@ -11,7 +11,7 @@ using Dcad.Engine.CrossReferences;
 
 namespace Dcad.Engine.Devices;
 
-/// <summary>What a piece of a device does, from the part's internal links between its pins (MD-01).</summary>
+/// <summary>What a piece of a device does, as its block's links say (MD-01, ADR 0023 §8; <see cref="FunctionKinds.Of"/>).</summary>
 public enum FunctionKind
 {
     Other,
@@ -36,7 +36,17 @@ public sealed record FunctionPlacement
     /// <summary>The pin, for a pin piece; null for a function piece.</summary>
     public LocalPinRef? Pin { get; init; }
 
+    /// <summary>The piece's block, for a function piece; null for a pin piece.</summary>
+    public FunctionTypeId? Type { get; init; }
+
+    /// <summary>What the block's links make it: a coil, a contact or other.</summary>
     public FunctionKind Kind { get; init; }
+
+    /// <summary>Other blocks the part function may be (ADR 0023 invariant 2), for a function piece.</summary>
+    public ValueList<FunctionTypeId> Alternatives { get; init; } = [];
+
+    /// <summary>The block is the main piece of its device (a coil), whose place the auxiliary pieces refer to.</summary>
+    public bool IsMain { get; init; }
 
     /// <summary>The part pins of the piece, in drawing order.</summary>
     public required ValueList<LocalPinRef> Pins { get; init; }
@@ -124,31 +134,39 @@ public static class FunctionPlacements
     }
 
     /// <summary>
-    /// Whether a part with <paramref name="roles"/> can hold the role pieces of <paramref name="pieces"/> that are
-    /// placed, kind by kind (MD-07): a changeover can stand in for a missing NO or NC (D-55), nothing else swaps.
+    /// P7, MD-07: whether a part with <paramref name="roles"/> can hold the role pieces of <paramref name="pieces"/> that are
+    /// placed, each in a role of its own: of the same block, else one that allows the block (ADR 0023 invariant 2), else a
+    /// changeover for an NO or NC contact (D-55). The kind alone is not enough - a horn does not hold a lamp.
     /// </summary>
     public static bool CanHold(IEnumerable<FunctionPlacement> pieces, IEnumerable<FunctionPlacement> roles)
     {
         ArgumentNullException.ThrowIfNull(pieces);
         ArgumentNullException.ThrowIfNull(roles);
-        var need = pieces.Where(p => p.Role is not null && !p.IsFree).GroupBy(p => p.Kind).ToDictionary(g => g.Key, g => g.Count());
-        var have = roles.Where(p => p.Role is not null).GroupBy(p => p.Kind).ToDictionary(g => g.Key, g => g.Count());
-        int Need(FunctionKind kind) => need.GetValueOrDefault(kind);
-        int Have(FunctionKind kind) => have.GetValueOrDefault(kind);
-        if (Have(FunctionKind.Coil) < Need(FunctionKind.Coil) || Have(FunctionKind.Other) < Need(FunctionKind.Other) || Have(FunctionKind.Changeover) < Need(FunctionKind.Changeover))
+        var need = pieces.Where(p => p.Role is not null && !p.IsFree).ToList();
+        var open = roles.Where(p => p.Role is not null).ToList();
+        Func<FunctionPlacement, FunctionPlacement, bool>[] passes =
+        [
+            (piece, role) => role.Type == piece.Type,
+            (piece, role) => piece.Type is { } type && role.Alternatives.Contains(type),
+            (piece, role) => piece.Kind is FunctionKind.NormallyOpen or FunctionKind.NormallyClosed && role.Kind == FunctionKind.Changeover,
+        ];
+        foreach (var pass in passes)
         {
-            return false;
+            foreach (var piece in need.ToList())
+            {
+                if (open.FirstOrDefault(role => pass(piece, role)) is { } taken)
+                {
+                    open.Remove(taken);
+                    need.Remove(piece);
+                }
+            }
         }
 
-        var spareChangeovers = Have(FunctionKind.Changeover) - Need(FunctionKind.Changeover);
-        var missing = Math.Max(0, Need(FunctionKind.NormallyOpen) - Have(FunctionKind.NormallyOpen))
-            + Math.Max(0, Need(FunctionKind.NormallyClosed) - Have(FunctionKind.NormallyClosed));
-        return missing <= spareChangeovers;
+        return need.Count == 0;
     }
 
     private static List<FunctionPlacement> Pieces(ProjectDocument document, IPartCatalog catalog, Part part, Device device, List<(SymbolInstance Instance, SheetId Sheet, SheetZone Zone)> placed, SymbolLookup symbols)
     {
-        var links = DevicePins.Links(document, catalog, device, part).ToList();
         var pieces = new List<FunctionPlacement>();
         var covered = new HashSet<LocalPinRef>();
         foreach (var map in PartFunctions.Of(document, catalog, part).DistinctBy(m => m.Id))
@@ -156,10 +174,14 @@ public static class FunctionPlacements
             var drawing = symbols.Find(part, map.Id);
             var pins = drawing is not null ? drawing.PinAnchors.Select(a => a.Pin).Distinct().ToList() : map.Points.Values.Distinct().ToList();
             covered.UnionWith(pins);
+            FunctionTypes.TryFind(document, catalog, map.Type, out var block);
             pieces.Add(new FunctionPlacement
             {
                 Role = map.Id,
-                Kind = KindOf(pins, links),
+                Type = map.Type,
+                Alternatives = map.Alternatives,
+                Kind = FunctionKinds.Of(block),
+                IsMain = block?.Main == true,
                 Pins = ValueList.From(pins),
                 Placements = ValueList.From(placed
                     .Where(p => p.Instance.Function == map.Id)
@@ -185,20 +207,24 @@ public static class FunctionPlacements
         return pieces;
     }
 
-    private static FunctionKind KindOf(List<LocalPinRef> pins, List<InternalLink> links)
-    {
-        var inside = links.Where(l => pins.Contains(l.A) && pins.Contains(l.B)).Select(l => l.Kind).ToHashSet();
-        return inside.Contains(InternalLinkKind.Coil) ? FunctionKind.Coil
-            : inside.Contains(InternalLinkKind.ContactNO) && inside.Contains(InternalLinkKind.ContactNC) ? FunctionKind.Changeover
-            : inside.Contains(InternalLinkKind.ContactNO) ? FunctionKind.NormallyOpen
-            : inside.Contains(InternalLinkKind.ContactNC) ? FunctionKind.NormallyClosed
-            : FunctionKind.Other;
-    }
-
     private sealed class Entry
     {
         public Built? Result;
     }
 
     private sealed record Built(object Catalog, IReadOnlyDictionary<DeviceId, IReadOnlyList<FunctionPlacement>> Pieces);
+}
+
+/// <summary>P7 (ADR 0023 §8): what a block is by its links - one rule for every reader of coils and contacts.</summary>
+public static class FunctionKinds
+{
+    public static FunctionKind Of(FunctionDefinition? block)
+    {
+        var kinds = block?.Links.Select(l => l.Kind).ToHashSet() ?? [];
+        return kinds.Contains(InternalLinkKind.Coil) ? FunctionKind.Coil
+            : kinds.Contains(InternalLinkKind.ContactNO) && kinds.Contains(InternalLinkKind.ContactNC) ? FunctionKind.Changeover
+            : kinds.Contains(InternalLinkKind.ContactNO) ? FunctionKind.NormallyOpen
+            : kinds.Contains(InternalLinkKind.ContactNC) ? FunctionKind.NormallyClosed
+            : FunctionKind.Other;
+    }
 }

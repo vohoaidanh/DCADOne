@@ -21,6 +21,7 @@ public sealed class JoinSymbolToDeviceTests
     private static readonly LibrarySymbol NoContact = new()
     {
         Id = SymbolRef.Parse("test/no-contact"),
+        Function = TestParts.NormallyOpen.Id,
         Pins = [new LibrarySymbolPin("13", Point2.Origin, Direction.Up), new LibrarySymbolPin("14", new Point2(0, -10), Direction.Down)],
     };
 
@@ -41,14 +42,14 @@ public sealed class JoinSymbolToDeviceTests
         Functions = [Map("contact", NoContact, ("13", "1"), ("14", "2"))],
     };
 
-    private static readonly InMemoryPartCatalog Catalog = new([.. TestParts.Catalog.Parts, LooseChangeover, LooseNo], [.. TestParts.Catalog.Symbols, NoContact]);
+    private static readonly InMemoryPartCatalog Catalog = new([.. TestParts.Catalog.Parts, LooseChangeover, LooseNo], [.. TestParts.Catalog.Symbols, NoContact], functionTypes: TestParts.Catalog.FunctionTypes);
 
     private static readonly CommandContext Parts = new(Catalog);
 
     private static PartFunction Map(string role, LibrarySymbol symbol, params (string SymbolPin, string Pin)[] pins) => new()
     {
         Id = role,
-        Type = FunctionTypes.BlackBox,
+        Type = symbol.Function ?? FunctionTypes.BlackBox,
         Symbol = symbol.Id,
         Points = ValueDictionary.Create(pins.Select(p => new KeyValuePair<string, LocalPinRef>(p.SymbolPin, new("P", p.Pin)))),
     };
