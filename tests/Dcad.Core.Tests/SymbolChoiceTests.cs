@@ -96,6 +96,21 @@ public sealed class SymbolChoiceTests
     }
 
     [Fact]
+    public void AChosenSymbolThatIsGone_FallsBackToTheBlocksSymbol_NotTheBox()
+    {
+        // P7: a function draws with the placed symbol's choice, else its part function's symbol, else its block's first.
+        var (document, instance) = Drawn(Hall);
+        document = document with { LocalSymbols = document.LocalSymbols.Remove(Hall.Id) };
+        var catalog = new InMemoryPartCatalog([Relay], [Plain, LampSymbol, NoSymbol, CoSymbol], functionTypes: [Sensor, Lamp, NoContact, Changeover]);
+        DeviceParts.TryBody(document, catalog, document.Devices[D(1)], out var body);
+
+        var drawing = SymbolResolver.ForInstance(document, catalog, body!, instance);
+
+        Assert.NotNull(drawing);
+        Assert.Equal(new Point2(20, 0), drawing.PinAnchors[2].Position);
+    }
+
+    [Fact]
     public void TheChosenSymbol_IsEmbeddedIntoTheProject()
     {
         var (document, _) = Drawn(Hall);

@@ -103,9 +103,10 @@ public static class SymbolResolver
             return Ground(document, catalog, part, own, instance);
         }
 
-        // ADR 0023 §2: the placed symbol's own choice first.
-        return instance.Symbol is { } chosen && own is not null
-            ? TryResolveLibrary(document, catalog, chosen, out var symbol) ? Apply(symbol, own with { Symbol = chosen }, part) : null
+        // ADR 0023 §2, P7: the placed symbol's own choice first, then the part function's symbol, then the block's first (findRole);
+        // a choice that no longer resolves falls back rather than leaving the function to the generator.
+        return instance.Symbol is { } chosen && own is not null && TryResolveLibrary(document, catalog, chosen, out var symbol)
+            ? Apply(symbol, own with { Symbol = chosen }, part)
             : findRole(part, function);
     }
 

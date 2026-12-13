@@ -263,6 +263,16 @@ splices and inline connectors from the New device dialog (the headlamp UI scenar
   symbol in the active set, else the box of its points); texts through `DeviceProperties`.
 - **Done when** the Engine and Canvas suites pass with the same outputs on the samples.
 
+**Built 2026-12-13.** `FunctionPlacement` carries `Type`, `Alternatives` and `IsMain`; `FunctionKinds.Of` reads the block's
+links (KindOf over the part's pin links is gone); `CanHold` gives each placed piece a role of its block, an alternative, or a
+changeover for an NO / NC, and the product group no longer decides `Fits`; `PartMatch` chooses roles by block for every
+device; the contact image's coils are the main pieces. DRC: DATA008 (Info, device with no part, connection devices
+excepted), DATA009 (Warning, a part function the device lacks); ELEC005 reads every device through `TryBody` and rates a fuse
+by its block's value. BOM: every `Device.Parts` entry with its quantity; devices with no part after the parts, one row per
+block and value. `SymbolResolver`: a chosen symbol that no longer resolves falls back to the part function's / block's
+symbol. dcad has no symbol sets yet, so "the active set" is the project's copies, then the catalog's order. DATA006 already
+reads pieces by function.
+
 ### P8 — Schematic module
 - Devices navigator: device ▸ functions (placed / unplaced, by type), *Add function…*, *Assign part…* for one or many
   devices (one dialog; the Change part dialog becomes its one-device case with the pin table).
