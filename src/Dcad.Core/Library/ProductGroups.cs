@@ -117,6 +117,54 @@ public static class ProductGroups
     public static IReadOnlyList<string> PropertiesOf(IPartCatalog catalog, ProductGroupId id) =>
         [.. Path(catalog, id).SelectMany(g => g.Properties).Distinct(StringComparer.Ordinal)];
 
+    /// <summary>The functions a new part of <paramref name="id"/> starts with: the nearest group on its path that names some.</summary>
+    public static IReadOnlyList<FunctionTypeId> StartingFunctionsOf(IPartCatalog catalog, ProductGroupId id) =>
+        Path(catalog, id).LastOrDefault(g => g.Functions.Count > 0)?.Functions ?? [];
+
+    /// <summary>
+    /// P9 (EPLAN's "new part in a product group"): a part of <paramref name="group"/> with its starting functions, each point of
+    /// each block a pin of one port <c>P</c> numbered 1…n in order (a dynamic block its least points); no values yet.
+    /// </summary>
+    public static Part NewPart(IPartCatalog catalog, ProductGroupId group, PartId id, string maker, string mpn)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(maker);
+        ArgumentNullException.ThrowIfNull(mpn);
+        var pins = new List<PinDef>();
+        var functions = new List<PartFunction>();
+        foreach (var type in StartingFunctionsOf(catalog, group))
+        {
+            var block = FunctionTypes.Find(catalog, type);
+            var points = block?.PointNames(block.MinPoints ?? 0) ?? [];
+            var map = new List<KeyValuePair<string, LocalPinRef>>();
+            foreach (var point in points)
+            {
+                var pin = (pins.Count + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                pins.Add(new PinDef { Id = pin });
+                map.Add(new(point, new LocalPinRef("P", pin)));
+            }
+
+            functions.Add(new PartFunction
+            {
+                Id = $"f{functions.Count + 1}",
+                Type = type,
+                Name = block?.NameIn("en") ?? type.Id,
+                Points = ValueDictionary.Create(map),
+            });
+        }
+
+        return new Part
+        {
+            Id = id,
+            Manufacturer = maker.Trim(),
+            Mpn = mpn.Trim(),
+            Group = group,
+            Provenance = new Provenance("manual"),
+            ConnectionPoints = pins.Count == 0 ? [] : [new PortDef { Id = "P", Kind = PortKind.Connector, Pins = [.. pins] }],
+            Functions = [.. functions],
+        };
+    }
+
     /// <summary>
     /// ADR 0023 §8: the group a new part made of <paramref name="block"/> starts in - the shallowest group whose starting
     /// functions list it (catalog order breaks a tie); null when none does.

@@ -1063,6 +1063,24 @@ public static class LibraryStrings
 
     public static string ChangeUndone => Get(nameof(ChangeUndone));
 
+    public static string PartsColumnGroup => Get(nameof(PartsColumnGroup));
+
+    public static string PartsColumnReadOnly => Get(nameof(PartsColumnReadOnly));
+
+    public static string PartsValueInvalid => Get(nameof(PartsValueInvalid));
+
+    public static string PartsValueRequired => Get(nameof(PartsValueRequired));
+
+    public static string PartsGroupUnknown => Get(nameof(PartsGroupUnknown));
+
+    public static string PartsImportNoHeader => Get(nameof(PartsImportNoHeader));
+
+    public static string PartsImportNoId => Get(nameof(PartsImportNoId));
+
+    public static string PartsImportTwice => Get(nameof(PartsImportTwice));
+
+    public static string PartsImportNoGroup => Get(nameof(PartsImportNoGroup));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

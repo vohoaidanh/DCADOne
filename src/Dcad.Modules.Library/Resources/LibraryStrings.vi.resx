@@ -535,4 +535,13 @@
   <data name="ChangesPinsRenamed" xml:space="preserve"><value>Chân đổi tên: {0}</value></data>
   <data name="ChangeUndone" xml:space="preserve"><value>Đã hoàn tác: {0}</value></data>
   <data name="AskPartId" xml:space="preserve"><value>Mã linh kiện (namespace/id):</value></data>
+  <data name="PartsColumnGroup" xml:space="preserve"><value>Nhóm sản phẩm</value></data>
+  <data name="PartsColumnReadOnly" xml:space="preserve"><value>Không sửa được {0} trong bảng.</value></data>
+  <data name="PartsValueInvalid" xml:space="preserve"><value>'{0}' không phải là giá trị của {1}.</value></data>
+  <data name="PartsValueRequired" xml:space="preserve"><value>{0} không được để trống.</value></data>
+  <data name="PartsGroupUnknown" xml:space="preserve"><value>'{0}' không phải là nhóm sản phẩm.</value></data>
+  <data name="PartsImportNoHeader" xml:space="preserve"><value>Tệp không có dòng tiêu đề (id, group, maker, partNumber, …).</value></data>
+  <data name="PartsImportNoId" xml:space="preserve"><value>Không có id, cũng không có hãng và mã linh kiện để tạo id.</value></data>
+  <data name="PartsImportTwice" xml:space="preserve"><value>Linh kiện này có hai lần trong tệp; giữ dòng đầu.</value></data>
+  <data name="PartsImportNoGroup" xml:space="preserve"><value>Linh kiện mới cần nhóm sản phẩm (cột group).</value></data>
 </root>

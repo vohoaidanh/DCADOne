@@ -535,4 +535,13 @@
   <data name="ChangesPinsRenamed" xml:space="preserve"><value>Pins renamed: {0}</value></data>
   <data name="ChangeUndone" xml:space="preserve"><value>Undone: {0}</value></data>
   <data name="AskPartId" xml:space="preserve"><value>Part id (namespace/id):</value></data>
+  <data name="PartsColumnGroup" xml:space="preserve"><value>Product group</value></data>
+  <data name="PartsColumnReadOnly" xml:space="preserve"><value>{0} cannot be changed in the table.</value></data>
+  <data name="PartsValueInvalid" xml:space="preserve"><value>'{0}' is not a value of {1}.</value></data>
+  <data name="PartsValueRequired" xml:space="preserve"><value>{0} cannot be empty.</value></data>
+  <data name="PartsGroupUnknown" xml:space="preserve"><value>'{0}' is not a product group.</value></data>
+  <data name="PartsImportNoHeader" xml:space="preserve"><value>The file has no header row (id, group, maker, partNumber, …).</value></data>
+  <data name="PartsImportNoId" xml:space="preserve"><value>No id, and no maker and part number to make one.</value></data>
+  <data name="PartsImportTwice" xml:space="preserve"><value>This part is in the file twice; the first line is kept.</value></data>
+  <data name="PartsImportNoGroup" xml:space="preserve"><value>A new part needs its product group (column group).</value></data>
 </root>

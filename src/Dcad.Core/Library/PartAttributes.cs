@@ -86,6 +86,34 @@ public static class PartAttributes
         return part.Functions.Select(f => f.Values.GetValueOrDefault(key)).FirstOrDefault(v => v is { Length: > 0 });
     }
 
+    /// <summary>
+    /// P9: the part with <paramref name="key"/> stored as <paramref name="value"/> (as kept, base units; empty removes it) where
+    /// <see cref="Stored"/> reads it - on the first function whose block has the field (a coil's voltage), else on the part
+    /// (its group's fields and any other key).
+    /// </summary>
+    public static Part WithValue(Part part, IPartCatalog catalog, string key, string value)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentNullException.ThrowIfNull(value);
+        var functions = PartFunctions.Of(part, catalog);
+        var groupField = ProductGroups.PropertiesOf(catalog, part.Group).Contains(key);
+        var at = groupField ? -1 : functions.ToList().FindIndex(f => f.Values.ContainsKey(key) || (FunctionTypes.Find(catalog, f.Type)?.Properties.Contains(key) ?? false));
+        if (at < 0)
+        {
+            return part with { Properties = value.Length == 0 ? part.Properties.Remove(key) : part.Properties.SetItem(key, value) };
+        }
+
+        var function = functions[at];
+        var changed = function with { Values = value.Length == 0 ? function.Values.Remove(key) : function.Values.SetItem(key, value) };
+        return part with
+        {
+            Properties = part.Properties.Remove(key),
+            Functions = [.. functions.Select((f, i) => i == at ? changed : f)],
+        };
+    }
+
     /// <summary>Every stored value of the part, its pieces' included (a search looks in them).</summary>
     public static IEnumerable<string> StoredValues(Part part)
     {
