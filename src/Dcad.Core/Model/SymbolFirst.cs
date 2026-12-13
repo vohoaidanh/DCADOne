@@ -23,17 +23,31 @@ public static class SymbolFirst
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
-        ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(symbol);
-        var type = FunctionTypes.ForSymbol(symbol);
+        return Make(device, FunctionTypes.ForSymbol(symbol), [.. symbol.Pins.Select(p => p.Id)]);
+    }
+
+    /// <summary>
+    /// P8: the id and the function of <paramref name="block"/> added to <paramref name="device"/> with no symbol (*Add function…*):
+    /// its required points, or <paramref name="count"/> for a dynamic block (nothing is written).
+    /// </summary>
+    public static (string Id, DeviceFunction Function) Function(Device device, FunctionDefinition block, int count = 2)
+    {
+        ArgumentNullException.ThrowIfNull(block);
+        return Make(device, block.Id, block.IsDynamic ? block.PointNames(count) : [.. block.Points.Where(p => !block.Optional.Contains(p))]);
+    }
+
+    private static (string Id, DeviceFunction Function) Make(Device device, FunctionTypeId type, IReadOnlyList<string> pins)
+    {
+        ArgumentNullException.ThrowIfNull(device);
         var used = device.Functions.Values.SelectMany(f => f.Points.Values).Where(p => p.Port == Port).Select(p => p.Pin).ToHashSet(StringComparer.Ordinal);
         var suffix = string.Empty;
-        for (var n = 2; symbol.Pins.Any(p => used.Contains(p.Id + suffix)); n++)
+        for (var n = 2; pins.Any(p => used.Contains(p + suffix)); n++)
         {
             suffix = "." + n.ToString(CultureInfo.InvariantCulture);
         }
 
-        var points = ValueDictionary.Create(symbol.Pins.Select(p => new KeyValuePair<string, LocalPinRef>(p.Id, new LocalPinRef(Port, p.Id + suffix))));
+        var points = ValueDictionary.Create(pins.Select(p => new KeyValuePair<string, LocalPinRef>(p, new LocalPinRef(Port, p + suffix))));
         return (NextId(device, type), new DeviceFunction { Type = type, Points = points });
     }
 

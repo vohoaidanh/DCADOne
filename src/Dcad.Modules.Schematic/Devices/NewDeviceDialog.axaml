@@ -6,7 +6,7 @@
         x:Class="Dcad.Modules.Schematic.Devices.NewDeviceDialog"
         x:DataType="vm:NewDeviceViewModel"
         Title="{x:Static loc:SchematicStrings.NewDeviceTitle}"
-        Width="640" Height="340"
+        Width="640" Height="380"
         MinWidth="480" MinHeight="300"
         WindowStartupLocation="CenterOwner">
   <!-- D-74: the part comes from the Part selection dialog (DL-10) or is a temporary generic one. CR-26: the dialog frame. -->
@@ -17,7 +17,7 @@
         <Button Content="{x:Static loc:SchematicStrings.NewDeviceCancel}" Click="OnCancel" IsCancel="True" />
       </StackPanel>
     </cav:DialogFrame.Footer>
-    <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+    <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="10">
       <TextBlock Grid.Row="0" Grid.Column="0" Classes="fieldLabel" Text="{x:Static loc:SchematicStrings.NewDevicePart}" />
       <DockPanel Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3">
         <Button x:Name="ChooseButton" DockPanel.Dock="Right" Margin="8,0,0,0" Classes="primary"
@@ -25,8 +25,10 @@
         <TextBlock Text="{Binding PartLabel}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
                    Opacity="{Binding HasPart, Converter={x:Static vm:NewDeviceDialog.PartOpacity}}" />
       </DockPanel>
+      <!-- P8 (ADR 0023 §3): or a device with no part, made of one function of a block (a fuse, a splice, a box). -->
       <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="8">
         <TextBlock Classes="hint" Text="{x:Static loc:SchematicStrings.NewDeviceOrTemporary}" VerticalAlignment="Center" />
+        <ComboBox MinWidth="200" ItemsSource="{Binding FunctionChoices}" SelectedItem="{Binding SelectedFunction}" />
         <Button Classes="small" Content="{x:Static loc:SchematicStrings.NewDeviceTemporaryTwoPin}" Command="{Binding UseTemporaryTwoPinPartCommand}" />
         <Button Classes="small" Content="{x:Static loc:SchematicStrings.NewDeviceTemporaryDevice}" Command="{Binding UseTemporaryDeviceCommand}" />
       </StackPanel>
@@ -41,6 +43,8 @@
                  IsVisible="{Binding NeedsPinCount}" />
       <NumericUpDown Grid.Row="3" Grid.Column="3" Value="{Binding PinCount}" Minimum="0" Maximum="999" Increment="1"
                      FormatString="0" IsVisible="{Binding NeedsPinCount}" />
+      <TextBlock Grid.Row="4" Grid.Column="0" Classes="fieldLabel" Text="{Binding ValueLabel}" IsVisible="{Binding HasValueField}" />
+      <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding ValueText}" IsVisible="{Binding HasValueField}" />
     </Grid>
   </cav:DialogFrame>
 </Window>

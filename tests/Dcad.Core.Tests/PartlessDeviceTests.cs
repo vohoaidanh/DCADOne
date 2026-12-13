@@ -45,6 +45,21 @@ public sealed class PartlessDeviceTests
         WithBlocks().Run(new AddDevice(new Device { Id = D(1), Tag = "F1" })).Run(new AddFunction(D(1), "fuse", FuseFunction()));
 
     [Fact]
+    public void SymbolFirst_OfABlock_GivesItsRequiredPointsOnPortP_WithACounterOnAClash()
+    {
+        // P8: *Add function…* gives a device with no part one more function of a block - as a symbol of it would.
+        var device = WithFuse().Devices[D(1)];
+        var optional = Fuse with { Points = ["1", "2", "3"], Optional = ["3"] };
+
+        var (id, function) = SymbolFirst.Function(device, optional);
+
+        Assert.Equal("fuse2", id);
+        Assert.Equal(["1", "2"], function.Points.Keys);
+        Assert.Equal([new LocalPinRef("P", "1.2"), new LocalPinRef("P", "2.2")], function.Points.Values);
+        Assert.Equal(Fuse.Id, function.Type);
+    }
+
+    [Fact]
     public void ADeviceWithNoPart_HasThePinsOfItsFunctions()
     {
         var document = WithFuse();

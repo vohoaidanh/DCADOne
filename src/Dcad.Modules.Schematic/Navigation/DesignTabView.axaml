@@ -144,6 +144,7 @@
                               <MenuItem Header="{x:Static loc:SchematicStrings.DevicesShowLocations}" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).ShowLocationsCommand}" CommandParameter="{Binding}" />
                               <MenuItem Header="{x:Static loc:SchematicStrings.DevicesDuplicate}" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).DuplicateDeviceCommand}" CommandParameter="{Binding}" />
                               <MenuItem Header="{x:Static loc:SchematicStrings.DevicesAssignPart}" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).AssignPartCommand}" CommandParameter="{Binding}" />
+                              <MenuItem Header="{x:Static loc:SchematicStrings.DevicesAddFunction}" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).AddFunctionCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsGeneric}" />
                               <Separator />
                               <MenuItem Header="{x:Static loc:SchematicStrings.DevicesDelete}" Command="{Binding $parent[nav:DesignTabView].((nav:DesignTabViewModel)DataContext).DeleteDeviceCommand}" CommandParameter="{Binding}" />
                             </ContextMenu>
@@ -179,6 +180,8 @@
                                 <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" VerticalAlignment="Center">
                                   <TextBlock Classes="name caption" Text="{Binding Name}" VerticalAlignment="Center" />
                                   <TextBlock Grid.Column="1" Classes="mono faint caption" Text="{Binding PinText}"
+                                             Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                  <TextBlock Grid.Column="2" Classes="faint caption" Text="{Binding TypeName}"
                                              Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                   <TextBlock Grid.Column="3" Classes="mono caption" Text="{Binding Where}" Margin="6,0,0,0" VerticalAlignment="Center"
                                              Foreground="{DynamicResource ShAccentBrush}" IsVisible="{Binding !IsFree}" />

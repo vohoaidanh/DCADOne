@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.Core;
@@ -15,6 +16,12 @@ namespace Dcad.Modules.Schematic.Devices;
 
 /// <summary>An entry of the project's location pick-list; <see cref="Code"/> null means "no location".</summary>
 public sealed record LocationOption(string? Code, string Label)
+{
+    public override string ToString() => Label;
+}
+
+/// <summary>P8: a function block a device with no part may be made of, by its name in the UI language.</summary>
+public sealed record FunctionChoice(FunctionDefinition Block, string Label)
 {
     public override string ToString() => Label;
 }
@@ -67,10 +74,25 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     [ObservableProperty]
     private string? _error;
 
+    /// <summary>P8 (ADR 0023 §3): the function a device with no part is made of; null while a part is chosen.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasValueField), nameof(ValueLabel), nameof(HasNoPart), nameof(PartLabel))]
+    [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
+    private FunctionChoice? _selectedFunction;
+
+    /// <summary>The value of the function's first number field (a fuse's "20"), read through its quantity.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
+    private string _valueText = string.Empty;
+
     /// <param name="store">The open project.</param>
     /// <param name="location">CR-23: the location the last new device took, offered again (the project still has it).</param>
     public NewDeviceViewModel(DocumentStore store, string? location = null)
     {
+        FunctionChoices = [.. store.Context.Parts.FunctionTypes.Concat(FunctionTypes.BuiltIn).DistinctBy(b => b.Id)
+            .Where(b => b.Io is null)
+            .Select(b => new FunctionChoice(b, b.NameIn(Language)))
+            .OrderBy(c => c.Label, StringComparer.CurrentCultureIgnoreCase)];
         ArgumentNullException.ThrowIfNull(store);
         _store = store;
         Locations =
@@ -96,9 +118,27 @@ public sealed partial class NewDeviceViewModel : ObservableObject
 
     public bool HasPart => Part is not null;
 
+    /// <summary>P8: the blocks a device with no part may be made of - every block but an ECU channel's, by name.</summary>
+    public IReadOnlyList<FunctionChoice> FunctionChoices { get; }
+
+    public bool HasNoPart => SelectedFunction is not null;
+
+    public bool HasValueField => ValueField is not null;
+
+    /// <summary>The value field's name and unit ("Rating (A)").</summary>
+    public string ValueLabel => ValueField is { } valueField
+        ? valueField.UnitLabel() is { } unit ? $"{valueField.NameIn(Language)} ({unit})" : valueField.NameIn(Language)
+        : string.Empty;
+
+    private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    private AttributeDef? ValueField => SelectedFunction is { } choice
+        ? DeviceProperties.ValueField(_store.Current, _store.Context.Parts, choice.Block.Id)
+        : null;
+
     public string PartLabel => Part is { } part
         ? string.IsNullOrWhiteSpace(part.Description) ? part.Id.Value : $"{part.Id}  ·  {part.Description}"
-        : IsTemporary ? (NeedsPinCount ? SchematicStrings.NewDeviceTemporaryDevice : SchematicStrings.NewDeviceTemporaryTwoPin)
+        : IsTemporary ? SchematicStrings.Format(SchematicStrings.NewDeviceMadeOf, SelectedFunction?.Label ?? string.Empty)
         : SchematicStrings.NewDeviceNoPart;
 
     /// <summary>Takes the part with this id (the project's or a library's); false if there is none.</summary>
@@ -133,6 +173,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
     private void UseTemporary(bool countChosen)
     {
         Part = null;
+        SelectedFunction = FunctionChoices.FirstOrDefault(c => c.Block.Id == FunctionTypes.BlackBox);
         NeedsPinCount = countChosen;
         if (!countChosen || !_pinCountEditedByUser)
         {
@@ -167,6 +208,11 @@ public sealed partial class NewDeviceViewModel : ObservableObject
             return SchematicStrings.Format(SchematicStrings.NewDeviceTagTaken, tag);
         }
 
+        if (ValueField is { } valueField && ValueText.Trim().Length > 0 && !DeviceProperties.TryRead(valueField, ValueText, out _, out var valueError))
+        {
+            return valueError;
+        }
+
         return NeedsPinCount && (PinCount is not { } count || count < 1 || count > MaxPinCount || count != decimal.Truncate(count))
             ? SchematicStrings.Format(SchematicStrings.NewDevicePinCountInvalid, MaxPinCount)
             : null;
@@ -191,10 +237,13 @@ public sealed partial class NewDeviceViewModel : ObservableObject
             Id = DeviceId.New(),
             Tag = Tag.Trim(),
             Parts = Part is { } part ? DeviceParts.Only(part.Id) : [],
-            Functions = Part is null ? Box(PinCount is { } count ? (int)count : 2) : ValueDictionary<string, DeviceFunction>.Empty,
             Description = Description.Trim(),
             Location = SelectedLocation?.Code,
         };
+        if (Part is null)
+        {
+            device = NoPart(device, SelectedFunction?.Block, PinCount is { } count ? (int)count : 2);
+        }
 
         var result = _store.Execute(new AddDevice(device));
         if (!result.Succeeded)
@@ -217,6 +266,55 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         }
 
         Error = InputError();
+    }
+
+    partial void OnValueTextChanged(string value) => Error = InputError();
+
+    partial void OnSelectedFunctionChanged(FunctionChoice? value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        var block = value.Block;
+        Part = null;
+        IsTemporary = true;
+        NeedsPinCount = block.IsDynamic || block.Id == FunctionTypes.InlineConnector;
+        var group = ConnectionDevices.IsConnection(block.Id)
+            ? ConnectionDevices.GroupOf(ConnectionDevices.New(DeviceId.New(), string.Empty, block.Id, 1))
+            : ProductGroups.StartingWith(_store.Context.Parts, block.Id) ?? ProductGroupId.Generic;
+        SuggestTag(DeviceTagSuggester.Suggest(group, _store.Current.Devices.Values.Select(d => d.Tag)));
+        Error = InputError();
+    }
+
+    // P8 (ADR 0023 §3): a device with no part, made of one function of the chosen block - a connection device as Core makes it
+    // (a splice of n points, an inline connector of n cavities), a black box of n points, else the block's points on port P
+    // with its value.
+    private Device NoPart(Device device, FunctionDefinition? block, int count)
+    {
+        if (block is null || block.Id == FunctionTypes.BlackBox)
+        {
+            return device with { Functions = Box(count) };
+        }
+
+        if (block.Id == FunctionTypes.InlineConnector)
+        {
+            return ConnectionDevices.Inline(device.Id, device.Tag, count) with { Description = device.Description, Location = device.Location };
+        }
+
+        if (ConnectionDevices.IsConnection(block.Id))
+        {
+            return ConnectionDevices.New(device.Id, device.Tag, block.Id, count) with { Description = device.Description, Location = device.Location };
+        }
+
+        var (id, function) = SymbolFirst.Function(device, block, count);
+        if (ValueField is { } valueField && ValueText.Trim().Length > 0 && DeviceProperties.TryRead(valueField, ValueText, out var read, out _))
+        {
+            function = DeviceProperties.WithValue(function, valueField.Key, read);
+        }
+
+        return device with { Functions = device.Functions.SetItem(id, function) };
     }
 
     partial void OnPinCountChanged(decimal? value)
@@ -269,6 +367,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
 
         IsTemporary = false;
         NeedsPinCount = false;
+        SelectedFunction = null;
         SuggestTag(DeviceTagSuggester.Suggest(value, _store.Current.Devices.Values.Select(d => d.Tag)));
         Error = InputError();
     }

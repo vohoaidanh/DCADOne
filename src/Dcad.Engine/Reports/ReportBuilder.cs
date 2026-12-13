@@ -198,8 +198,12 @@ public static class ReportBuilder
         ArgumentNullException.ThrowIfNull(catalog);
         var parts = new Parts(document, catalog);
         var groups = document.Devices.Values
-            .SelectMany(d => d.Parts.Select(p => (Device: d, p.PartId, p.Quantity)))
-            .GroupBy(u => u.PartId)
+            .SelectMany(d => DeviceParts.Quantities(d).Select(p =>
+            {
+                var (id, quantity) = p;
+                return (Device: d, Id: id, Quantity: quantity);
+            }))
+            .GroupBy(u => u.Id)
             .Select(g => (Id: g.Key, Part: parts.Of(g.Key), Qty: g.Sum(u => u.Quantity), Devices: g.Select(u => u.Device).DistinctBy(d => d.Id).OrderBy(d => d.Tag, NaturalOrder.Instance).ToList()))
             .Select(g => (g.Part, g.Qty, g.Devices, Category: g.Part?.Group.Value ?? string.Empty, Maker: g.Part?.Manufacturer ?? string.Empty, Mpn: g.Part?.Mpn ?? g.Id.Value, Description: g.Part?.Description ?? string.Empty))
             .OrderBy(g => g.Category, StringComparer.OrdinalIgnoreCase)

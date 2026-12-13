@@ -417,8 +417,8 @@
   <data name="NewDevicePinCount" xml:space="preserve"><value>Pin count</value></data>
   <data name="NewDeviceCreate" xml:space="preserve"><value>Create</value></data>
   <data name="NewDeviceCancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="NewDeviceTemporaryTwoPin" xml:space="preserve"><value>Temporary 2-pin part</value></data>
-  <data name="NewDeviceTemporaryDevice" xml:space="preserve"><value>Temporary part (choose pin count)</value></data>
+  <data name="NewDeviceTemporaryTwoPin" xml:space="preserve"><value>Box, 2 pins</value></data>
+  <data name="NewDeviceTemporaryDevice" xml:space="preserve"><value>Box (choose pin count)</value></data>
   <data name="NewDeviceTagTaken" xml:space="preserve"><value>Tag '{0}' is already used by another device.</value></data>
   <data name="NewDevicePinCountInvalid" xml:space="preserve"><value>Pin count must be a whole number from 0 to {0}.</value></data>
   <data name="NewDeviceLocationNone" xml:space="preserve"><value>(none)</value></data>
@@ -610,7 +610,8 @@
   <data name="SettingsUnitsTitle" xml:space="preserve"><value>Units</value></data>
   <data name="SettingWireSize" xml:space="preserve"><value>Wire cross-section</value></data>
   <data name="UnitAuto" xml:space="preserve"><value>Automatic (reads best)</value></data>
-  <data name="NewDeviceOrTemporary" xml:space="preserve"><value>or a temporary part:</value></data>
+  <data name="NewDeviceMadeOf" xml:space="preserve"><value>No part · {0}</value></data>
+  <data name="NewDeviceOrTemporary" xml:space="preserve"><value>or no part, made of:</value></data>
   <data name="LocationsAbout" xml:space="preserve"><value>Where devices are mounted on the vehicle (engine bay, cabin, chassis...). Each device takes one, in Properties or New device; harness work groups wires by them.</value></data>
   <data name="LocationsColumnCode" xml:space="preserve"><value>Code</value></data>
   <data name="LocationsColumnName" xml:space="preserve"><value>Name</value></data>
@@ -872,6 +873,9 @@
   <data name="AssignPartDone" xml:space="preserve"><value>{0} device(s) now use {1}.</value></data>
   <data name="AssignPartLeft" xml:space="preserve"><value>{0} kept their part: a drawn piece or a wired pin would not fit - use Change part on each.</value></data>
   <data name="UndoAssignPart" xml:space="preserve"><value>Assign part {0}</value></data>
+  <data name="DevicesAddFunction" xml:space="preserve"><value>Add function…</value></data>
+  <data name="DevicesAddFunctionPrompt" xml:space="preserve"><value>Function to add to {0}:</value></data>
+  <data name="DevicesAddFunctionUnknown" xml:space="preserve"><value>'{0}' is not a function type.</value></data>
   <data name="DevicesAssignPart" xml:space="preserve"><value>Assign part…</value></data>
   <data name="DeviceNoPartPill" xml:space="preserve"><value>No part</value></data>
   <data name="AssignPartNothing" xml:space="preserve"><value>The selected devices already use {0} - nothing changed.</value></data>

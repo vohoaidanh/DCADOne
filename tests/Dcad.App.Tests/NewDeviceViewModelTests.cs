@@ -259,4 +259,74 @@ public sealed class NewDeviceViewModelTests
         Assert.Null(dialog.SelectedLocation?.Code);
         Assert.Equal(store.Current.Locations.Count + 1, dialog.Locations.Count);
     }
+
+    // P8: the bundled library's blocks and fields (a fuse block with its rating, a splice).
+    private static DocumentStore LibraryStore()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "dcad.slnx")))
+        {
+            root = root.Parent;
+        }
+
+        var library = Dcad.IO.Project.Library.LibraryStore.Load([Path.Combine(root!.FullName, "tests", "TestLibrary"), Path.Combine(root.FullName, "library")]);
+        return new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(library));
+    }
+
+    private static FunctionChoice Choice(NewDeviceViewModel dialog, string type) =>
+        dialog.FunctionChoices.Single(c => c.Block.Id == FunctionTypeId.Parse(type));
+
+    [Fact]
+    public void NoPart_AFunctionWithAValue_MakesADeviceOfThatFunction_WithTheValue()
+    {
+        // P8 (ADR 0023 §3, EPLAN): a device needs no part - New device makes one of a chosen function with its value.
+        var store = LibraryStore();
+        var dialog = NewDialog(store);
+        Assert.DoesNotContain(dialog.FunctionChoices, c => c.Block.Io is not null); // ECU channels belong to an ECU
+
+        dialog.SelectedFunction = Choice(dialog, "dcad/fuse");
+        Assert.True(dialog.HasValueField);
+        Assert.Equal("F1", dialog.Tag);
+        dialog.ValueText = "20";
+        dialog.CreateCommand.Execute(null);
+
+        var device = Assert.Single(store.Current.Devices.Values);
+        Assert.Empty(device.Parts);
+        Assert.Equal(FunctionTypeId.Parse("dcad/fuse"), Assert.Single(device.Functions.Values).Type);
+        Assert.Equal("20 A", DeviceProperties.Display(store.Current, store.Context.Parts, device));
+    }
+
+    [Fact]
+    public void NoPart_ABadValue_IsShownWhileTyping_AndDisablesCreate()
+    {
+        var store = LibraryStore();
+        var dialog = NewDialog(store);
+        dialog.SelectedFunction = Choice(dialog, "dcad/fuse");
+
+        dialog.ValueText = "twenty";
+
+        Assert.NotNull(dialog.Error);
+        Assert.False(dialog.CreateCommand.CanExecute(null));
+    }
+
+    [Theory]
+    [InlineData("dcad/splice")]
+    [InlineData("dcad/inline-connector")]
+    public void NoPart_AConnectionFunction_IsAConnectionDevice_OfTheChosenPoints(string type)
+    {
+        // P6 c2's open end: splices and inline connectors come from New device too, as connection devices.
+        var store = LibraryStore();
+        var dialog = NewDialog(store);
+        dialog.SelectedFunction = Choice(dialog, type);
+        Assert.True(dialog.NeedsPinCount);
+        Assert.False(dialog.HasValueField);
+
+        dialog.PinCount = 3;
+        dialog.CreateCommand.Execute(null);
+
+        var device = Assert.Single(store.Current.Devices.Values);
+        Assert.True(ConnectionDevices.Is(device));
+        Assert.Equal(type == "dcad/splice" ? 3 : 6, DevicePins.Of(device, DeviceParts.TryBody(store.Current, store.Context.Parts, device, out var body) ? body : null!).Count);
+    }
 }
+

@@ -115,6 +115,14 @@ public static class DeviceProperties
         return string.Empty;
     }
 
+    /// <summary>P8: <paramref name="function"/> with its own <paramref name="key"/> set to a stored value, or cleared when empty.</summary>
+    public static DeviceFunction WithValue(DeviceFunction function, string key, string value)
+    {
+        ArgumentNullException.ThrowIfNull(function);
+        ArgumentNullException.ThrowIfNull(value);
+        return function with { Values = value.Length == 0 ? function.Values.Remove(key) : function.Values.SetItem(key, value) };
+    }
+
     /// <summary>Reads what the user typed for <paramref name="field"/> into the stored form; empty text is "no value".</summary>
     public static bool TryRead(AttributeDef field, string text, out string value, out string error)
     {

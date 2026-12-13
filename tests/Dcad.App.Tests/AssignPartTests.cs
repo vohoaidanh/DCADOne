@@ -81,6 +81,30 @@ public sealed class AssignPartTests
     }
 
     [AvaloniaFact]
+    public void AddFunction_GivesADeviceWithNoPart_AFunctionOfTheBlockAnswered_ShownUnplacedWithItsBlockName()
+    {
+        // P8 (ADR 0023 §3, EPLAN): a device with no part takes more functions from the Devices tab; the answers are the blocks.
+        var (vm, store, fuses) = TwoFusesFromSymbols();
+        var tab = new DesignTabViewModel(vm.Host) { Filter = DesignFilter.NoRealPart };
+        var f1 = tab.Groups.SelectMany(g => g.Devices).Single(d => d.Id == fuses[0]);
+
+        tab.AddFunctionCommand.Execute(f1);
+        Assert.Equal("ADDFUNCTION", vm.CommandLine.ActiveCommandName);
+        Assert.Contains(vm.CommandLine.ActiveValues, v => v.Value == "dcad/lamp");
+        vm.CommandLine.Answer("dcad/lamp");
+
+        var device = store.Current.Devices[fuses[0]];
+        Assert.Equal(2, device.Functions.Count);
+        Assert.Contains(device.Functions.Values, f => f.Type == FunctionTypeId.Parse("dcad/lamp"));
+        var row = new DesignTabViewModel(vm.Host) { Filter = DesignFilter.NoRealPart }.Groups.SelectMany(g => g.Devices).Single(d => d.Id == fuses[0]);
+        var lamp = Assert.Single(row.Functions, f => f.IsFree);
+        Assert.True(lamp.CanDrag);
+        Assert.False(string.IsNullOrEmpty(lamp.TypeName));
+        Assert.True(store.Undo());
+        Assert.Single(store.Current.Devices[fuses[0]].Functions);
+    }
+
+    [AvaloniaFact]
     public void OnePart_ForSeveralDevices_IsOneStep_AndKeepsTheirSymbols()
     {
         var (_, store, fuses) = TwoFusesFromSymbols();

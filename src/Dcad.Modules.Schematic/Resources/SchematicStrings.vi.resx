@@ -417,8 +417,8 @@
   <data name="NewDevicePinCount" xml:space="preserve"><value>Số chân</value></data>
   <data name="NewDeviceCreate" xml:space="preserve"><value>Tạo</value></data>
   <data name="NewDeviceCancel" xml:space="preserve"><value>Hủy</value></data>
-  <data name="NewDeviceTemporaryTwoPin" xml:space="preserve"><value>Part tạm 2 chân</value></data>
-  <data name="NewDeviceTemporaryDevice" xml:space="preserve"><value>Part tạm (chọn số chân)</value></data>
+  <data name="NewDeviceTemporaryTwoPin" xml:space="preserve"><value>Hộp đen 2 chân</value></data>
+  <data name="NewDeviceTemporaryDevice" xml:space="preserve"><value>Hộp đen (chọn số chân)</value></data>
   <data name="NewDeviceTagTaken" xml:space="preserve"><value>Tag '{0}' đã được thiết bị khác sử dụng.</value></data>
   <data name="NewDevicePinCountInvalid" xml:space="preserve"><value>Số chân phải là số nguyên từ 0 đến {0}.</value></data>
   <data name="NewDeviceLocationNone" xml:space="preserve"><value>(không)</value></data>
@@ -610,7 +610,8 @@
   <data name="SettingsUnitsTitle" xml:space="preserve"><value>Đơn vị</value></data>
   <data name="SettingWireSize" xml:space="preserve"><value>Tiết diện dây</value></data>
   <data name="UnitAuto" xml:space="preserve"><value>Tự động (dễ đọc nhất)</value></data>
-  <data name="NewDeviceOrTemporary" xml:space="preserve"><value>hoặc dùng linh kiện tạm:</value></data>
+  <data name="NewDeviceMadeOf" xml:space="preserve"><value>Không linh kiện · {0}</value></data>
+  <data name="NewDeviceOrTemporary" xml:space="preserve"><value>hoặc không linh kiện, gồm:</value></data>
   <data name="LocationsAbout" xml:space="preserve"><value>Nơi lắp thiết bị trên xe (khoang máy, cabin, khung gầm...). Mỗi thiết bị chọn một vị trí trong Properties hoặc New device; phần bó dây sẽ chia nhánh theo vị trí.</value></data>
   <data name="LocationsColumnCode" xml:space="preserve"><value>Mã</value></data>
   <data name="LocationsColumnName" xml:space="preserve"><value>Tên</value></data>
@@ -872,6 +873,9 @@
   <data name="AssignPartDone" xml:space="preserve"><value>{0} thiết bị đã dùng {1}.</value></data>
   <data name="AssignPartLeft" xml:space="preserve"><value>{0} giữ nguyên linh kiện: một phần đã vẽ hoặc một chân có dây sẽ không khớp - dùng Đổi linh kiện cho từng cái.</value></data>
   <data name="UndoAssignPart" xml:space="preserve"><value>Gán linh kiện {0}</value></data>
+  <data name="DevicesAddFunction" xml:space="preserve"><value>Thêm chức năng…</value></data>
+  <data name="DevicesAddFunctionPrompt" xml:space="preserve"><value>Chức năng thêm vào {0}:</value></data>
+  <data name="DevicesAddFunctionUnknown" xml:space="preserve"><value>'{0}' không phải loại chức năng.</value></data>
   <data name="DevicesAssignPart" xml:space="preserve"><value>Gán linh kiện…</value></data>
   <data name="DeviceNoPartPill" xml:space="preserve"><value>Chưa có linh kiện</value></data>
   <data name="AssignPartNothing" xml:space="preserve"><value>Các thiết bị đã chọn đều đang dùng {0} - không có gì thay đổi.</value></data>

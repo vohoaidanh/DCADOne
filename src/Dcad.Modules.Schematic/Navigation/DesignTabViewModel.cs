@@ -93,6 +93,9 @@ public sealed record DesignFunctionNode(
 
     /// <summary>A free role piece (a contact not drawn yet) is dragged onto a page (CR-10).</summary>
     public bool CanDrag => IsFree && Role is not null;
+
+    /// <summary>P8: the name of the piece's block ("Changeover contact"); empty for a group of pins.</summary>
+    public string TypeName { get; init; } = string.Empty;
 }
 
 /// <summary>How much of a device is drawn: every piece, some, or none (the dot of its row, CR-10).</summary>
@@ -433,7 +436,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
                 Tag = dev.Tag,
                 Description = dev.Description ?? string.Empty,
                 PartText = known ? string.Join(" ", new[] { part!.Manufacturer, part.Mpn }.Where(t => !string.IsNullOrWhiteSpace(t))) : DeviceParts.MainText(dev),
-                Functions = new ObservableCollection<DesignFunctionNode>(FunctionNodes(doc, dev.Id, pieces)),
+                Functions = new ObservableCollection<DesignFunctionNode>(FunctionNodes(doc, catalog, dev.Id, pieces)),
                 FreeCount = pieces.Count(f => f.Role is not null && f.IsFree),
                 FreePins = pieces.Count(f => f.Role is null && f.IsFree),
                 Status = status.Kind,
@@ -493,21 +496,24 @@ public sealed partial class DesignTabViewModel : ObservableObject
         SchematicStrings.Format(format, value);
 
     /// <summary>MD-02: the tree rows of a device's pieces.</summary>
-    private static IEnumerable<DesignFunctionNode> FunctionNodes(ProjectDocument doc, DeviceId device, IReadOnlyList<FunctionPlacement> pieces)
+    private static IEnumerable<DesignFunctionNode> FunctionNodes(ProjectDocument doc, IPartCatalog catalog, DeviceId device, IReadOnlyList<FunctionPlacement> pieces)
     {
+        var language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        string TypeOf(FunctionPlacement piece) =>
+            piece.Type is { } type && FunctionTypes.TryFind(doc, catalog, type, out var block) ? block.NameIn(language) : string.Empty;
         Point2 At(FunctionLocation p) =>
             doc.Sheets.TryGetValue(p.Sheet, out var sheet) && sheet.Symbols.TryGetValue(p.Symbol, out var symbol) ? symbol.Position : Point2.Origin;
         foreach (var piece in pieces.Where(p => p.Role is not null))
         {
             if (piece.IsFree)
             {
-                yield return new DesignFunctionNode(device, piece.Role!, piece.PinText, null, true, piece.Role, piece.Pins, null, null, Point2.Origin);
+                yield return new DesignFunctionNode(device, piece.Role!, piece.PinText, null, true, piece.Role, piece.Pins, null, null, Point2.Origin) { TypeName = TypeOf(piece) };
                 continue;
             }
 
             foreach (var placement in piece.Placements)
             {
-                yield return new DesignFunctionNode(device, piece.Role!, piece.PinText, placement.Location.ToString(), false, piece.Role, piece.Pins, placement.Sheet, placement.Symbol, At(placement));
+                yield return new DesignFunctionNode(device, piece.Role!, piece.PinText, placement.Location.ToString(), false, piece.Role, piece.Pins, placement.Sheet, placement.Symbol, At(placement)) { TypeName = TypeOf(piece) };
             }
         }
 
@@ -630,6 +636,50 @@ public sealed partial class DesignTabViewModel : ObservableObject
         var selected = _host.Selection.Devices;
         IReadOnlyList<DeviceId> devices = selected.Contains(target.Id) && selected.Count > 1 ? [.. selected] : [target.Id];
         await SchematicPages.For(_host).AssignPartAsync(devices).ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// P8 (ADR 0023 §3, EPLAN): *Add function…* - a device with no part takes one more function of a block, asked for with the
+    /// blocks as answers (CR-30); it shows unplaced under the device, to be dragged onto a page.
+    /// </summary>
+    [RelayCommand]
+    public void AddFunction(DesignDeviceNode? node)
+    {
+        var target = node ?? SelectedDevice;
+        if (target is null || _attachedStore is not { } store || !store.Current.Devices.TryGetValue(target.Id, out var device) || !DeviceParts.LacksPart(device))
+        {
+            return;
+        }
+
+        var language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        var blocks = store.Context.Parts.FunctionTypes.Concat(store.Current.LocalFunctionTypes.Values).DistinctBy(b => b.Id)
+            .Where(b => b.Io is null && !ConnectionDevices.IsConnection(b.Id))
+            .OrderBy(b => b.NameIn(language), StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+        _host.Ask("ADDFUNCTION", Fill(SchematicStrings.DevicesAddFunctionPrompt, device.Tag), [.. blocks.Select(b => new CommandValue(b.Id.Value, b.NameIn(language)))], answer =>
+        {
+            var typed = answer.Trim();
+            var block = blocks.FirstOrDefault(b => string.Equals(b.Id.Value, typed, StringComparison.OrdinalIgnoreCase))
+                ?? blocks.FirstOrDefault(b => string.Equals(b.NameIn(language), typed, StringComparison.OrdinalIgnoreCase));
+            if (block is null || !store.Current.Devices.TryGetValue(device.Id, out var now))
+            {
+                if (typed.Length > 0)
+                {
+                    _host.Report(Fill(SchematicStrings.DevicesAddFunctionUnknown, typed), MessageSeverity.Warning);
+                }
+
+                return null;
+            }
+
+            var (id, function) = SymbolFirst.Function(now, block);
+            var result = store.Execute(new AddFunction(device.Id, id, function));
+            if (!result.Succeeded)
+            {
+                _host.Report(string.Join("; ", result.Errors.Select(e => e.Message)), MessageSeverity.Warning);
+            }
+
+            return null;
+        });
     }
 
     [RelayCommand]

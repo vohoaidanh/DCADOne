@@ -1168,6 +1168,8 @@ public static class SchematicStrings
 
     public static string NewDeviceOrTemporary => Get(nameof(NewDeviceOrTemporary));
 
+    public static string NewDeviceMadeOf => Get(nameof(NewDeviceMadeOf));
+
     public static string LocationsAbout => Get(nameof(LocationsAbout));
 
     public static string LocationsColumnCode => Get(nameof(LocationsColumnCode));
@@ -1639,6 +1641,12 @@ public static class SchematicStrings
     public static string AssignPartLeft => Get(nameof(AssignPartLeft));
 
     public static string UndoAssignPart => Get(nameof(UndoAssignPart));
+
+    public static string DevicesAddFunction => Get(nameof(DevicesAddFunction));
+
+    public static string DevicesAddFunctionPrompt => Get(nameof(DevicesAddFunctionPrompt));
+
+    public static string DevicesAddFunctionUnknown => Get(nameof(DevicesAddFunctionUnknown));
 
     public static string DevicesAssignPart => Get(nameof(DevicesAssignPart));
 

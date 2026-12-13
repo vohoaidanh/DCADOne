@@ -192,4 +192,26 @@ public sealed class DevicePropertiesTests
         Assert.Equal(string.Empty, DeviceProperties.Display(Catalog, FusePart with { Functions = [FusePart.Functions[0] with { Values = ValueDictionary<string, string>.Empty }] }));
         Assert.Equal(string.Empty, DeviceProperties.Display(InMemoryPartCatalog.Empty, FusePart));
     }
+
+    [Fact]
+    public void WithValue_SetsOrClearsAFunctionsOwnValue()
+    {
+        // P8: New device writes the value it was given through DeviceProperties, as it reads it.
+        var function = new DeviceFunction { Type = Fuse.Id };
+
+        var rated = DeviceProperties.WithValue(function, "rating", "20");
+
+        Assert.Equal("20", rated.Values["rating"]);
+        Assert.False(DeviceProperties.WithValue(rated, "rating", string.Empty).Values.ContainsKey("rating"));
+    }
+
+    [Fact]
+    public void Quantities_GivesEveryPartOfADevice_WithItsQuantity()
+    {
+        // P7: the BOM counts every part a device is made of (a relay and two fuses on it).
+        var device = new Device { Id = D(1), Tag = "K1", Parts = [new DevicePart(FusePart.Id), new DevicePart(PartId.Parse("test/socket"), 2)] };
+
+        Assert.Equal([(FusePart.Id, 1), (PartId.Parse("test/socket"), 2)], DeviceParts.Quantities(device).Select(p => (p.PartId, p.Quantity)));
+    }
 }
+

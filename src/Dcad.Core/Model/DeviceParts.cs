@@ -124,6 +124,13 @@ public static class DeviceParts
         return [.. device.Parts.Select(p => p.PartId)];
     }
 
+    /// <summary>P7: every part the device is made of with how many of it (a BOM's lines), the main one first.</summary>
+    public static IReadOnlyList<DevicePart> Quantities(Device device)
+    {
+        ArgumentNullException.ThrowIfNull(device);
+        return device.Parts;
+    }
+
     /// <summary>The main part's id as text for a list or a search; empty when the device has no part.</summary>
     public static string MainText(Device device) => MainId(device)?.Value ?? string.Empty;
 
