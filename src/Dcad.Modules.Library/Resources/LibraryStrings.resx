@@ -617,4 +617,24 @@
   <data name="PartsNoSelection" xml:space="preserve"><value>Select a part to see its detail.</value></data>
   <data name="PartsImportTitle" xml:space="preserve"><value>Import parts</value></data>
   <data name="PartsImportLine" xml:space="preserve"><value>Line</value></data>
+  <data name="VocabularyGroups" xml:space="preserve"><value>Product groups</value></data>
+  <data name="VocabularyTypes" xml:space="preserve"><value>Function types</value></data>
+  <data name="VocabularyKind" xml:space="preserve"><value>Kind</value></data>
+  <data name="VocabularyFields" xml:space="preserve"><value>Fields</value></data>
+  <data name="VocabularyFunctions" xml:space="preserve"><value>Starting functions</value></data>
+  <data name="VocabularyListGroup" xml:space="preserve"><value>List group</value></data>
+  <data name="VocabularyPoints" xml:space="preserve"><value>Points</value></data>
+  <data name="VocabularyOptional" xml:space="preserve"><value>Optional points</value></data>
+  <data name="VocabularyMinPoints" xml:space="preserve"><value>Least points (dynamic)</value></data>
+  <data name="VocabularyLinks" xml:space="preserve"><value>Links</value></data>
+  <data name="VocabularyMain" xml:space="preserve"><value>Main</value></data>
+  <data name="VocabularyIo" xml:space="preserve"><value>I/O kind</value></data>
+  <data name="VocabularyShortAll" xml:space="preserve"><value>All points shorted</value></data>
+  <data name="VocabularyTwice" xml:space="preserve"><value>'{0}' is in the table twice.</value></data>
+  <data name="VocabularySaved" xml:space="preserve"><value>Saved {0} rows to {1}.</value></data>
+  <data name="VocabularyLibrary" xml:space="preserve"><value>Library:</value></data>
+  <data name="VocabularyAdd" xml:space="preserve"><value>Add row</value></data>
+  <data name="VocabularySave" xml:space="preserve"><value>Save</value></data>
+  <data name="VocabularyRevert" xml:space="preserve"><value>Revert</value></data>
+  <data name="VocabularyHint" xml:space="preserve"><value>A library of your own adds to dcad's: a group or a function type with the same id replaces dcad's. Lists are separated by commas; links are 'A1-A2 Coil; 11-14 ContactNO'.</value></data>
 </root>

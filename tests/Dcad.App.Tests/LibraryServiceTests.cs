@@ -108,6 +108,27 @@ public sealed class LibraryServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ALibrarysOwnProductGroupsAndFunctionTypes_AreWrittenAndReadBack_AndTheCatalogHasThem()
+    {
+        var personal = NewLibrary("personal", "user.me");
+        var service = Service(Settings([new(personal)]));
+        var group = new ProductGroup { Id = ProductGroupId.Parse("electrical/relays/latching"), Functions = [FunctionTypeId.Parse("user/latch")] };
+        var latch = new FunctionDefinition { Id = FunctionTypeId.Parse("user/latch"), Points = ["S", "R", "C"], Main = true };
+
+        Assert.True(service.SaveProductGroups("user.me", [group]).Succeeded);
+        Assert.True(service.SaveFunctionTypes("user.me", [latch]).Succeeded);
+        Assert.False(service.SaveFunctionTypes("user.me", [latch, latch]).Succeeded);
+        await service.ReloadAsync();
+
+        Assert.Equal([group], service.ProductGroupsOf("user.me"));
+        Assert.Equal([latch], service.FunctionTypesOf("user.me"));
+        Assert.True(File.Exists(Path.Combine(personal, "functions", "user.json")));
+        Assert.NotNull(ProductGroups.Find(service.Catalog, group.Id));
+        Assert.NotNull(FunctionTypes.Find(service.Catalog, latch.Id));
+        Assert.False(service.SaveProductGroups(service.Sources[^1].Id, [group]).Succeeded); // dcad's own is read-only
+    }
+
+    [Fact]
     public void TheFirstSource_WinsAndShadowsTheOthers()
     {
         var company = NewLibrary("company", "acme.parts");

@@ -617,4 +617,24 @@
   <data name="PartsNoSelection" xml:space="preserve"><value>Chọn một linh kiện để xem chi tiết.</value></data>
   <data name="PartsImportTitle" xml:space="preserve"><value>Nhập linh kiện</value></data>
   <data name="PartsImportLine" xml:space="preserve"><value>Dòng</value></data>
+  <data name="VocabularyGroups" xml:space="preserve"><value>Nhóm sản phẩm</value></data>
+  <data name="VocabularyTypes" xml:space="preserve"><value>Loại chức năng</value></data>
+  <data name="VocabularyKind" xml:space="preserve"><value>Loại</value></data>
+  <data name="VocabularyFields" xml:space="preserve"><value>Các trường</value></data>
+  <data name="VocabularyFunctions" xml:space="preserve"><value>Chức năng khởi đầu</value></data>
+  <data name="VocabularyListGroup" xml:space="preserve"><value>Nhóm hiển thị</value></data>
+  <data name="VocabularyPoints" xml:space="preserve"><value>Điểm đấu nối</value></data>
+  <data name="VocabularyOptional" xml:space="preserve"><value>Điểm tuỳ chọn</value></data>
+  <data name="VocabularyMinPoints" xml:space="preserve"><value>Số điểm tối thiểu (động)</value></data>
+  <data name="VocabularyLinks" xml:space="preserve"><value>Liên kết</value></data>
+  <data name="VocabularyMain" xml:space="preserve"><value>Chính</value></data>
+  <data name="VocabularyIo" xml:space="preserve"><value>Loại I/O</value></data>
+  <data name="VocabularyShortAll" xml:space="preserve"><value>Nối tắt mọi điểm</value></data>
+  <data name="VocabularyTwice" xml:space="preserve"><value>'{0}' có hai lần trong bảng.</value></data>
+  <data name="VocabularySaved" xml:space="preserve"><value>Đã lưu {0} dòng vào {1}.</value></data>
+  <data name="VocabularyLibrary" xml:space="preserve"><value>Thư viện:</value></data>
+  <data name="VocabularyAdd" xml:space="preserve"><value>Thêm dòng</value></data>
+  <data name="VocabularySave" xml:space="preserve"><value>Lưu</value></data>
+  <data name="VocabularyRevert" xml:space="preserve"><value>Hoàn tác</value></data>
+  <data name="VocabularyHint" xml:space="preserve"><value>Thư viện của bạn bổ sung cho thư viện dcad: nhóm hoặc loại chức năng cùng id sẽ thay thế cái của dcad. Danh sách cách nhau bằng dấu phẩy; liên kết viết 'A1-A2 Coil; 11-14 ContactNO'.</value></data>
 </root>

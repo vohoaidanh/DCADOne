@@ -141,6 +141,19 @@ public interface ILibraryService
 
     LibraryResult SaveSymbol(string sourceId, LibrarySymbol symbol);
 
+    /// <summary>P9: the product groups one source defines (its <c>product-groups.json</c>); none for a host without files.</summary>
+    IReadOnlyList<ProductGroup> ProductGroupsOf(string sourceId) => [];
+
+    /// <summary>P9: writes the product groups of a source of the user's own (the whole file).</summary>
+    LibraryResult SaveProductGroups(string sourceId, IReadOnlyList<ProductGroup> groups) => LibraryResult.Fail("Product groups are not supported here.");
+
+    /// <summary>P9: the function types one source defines (its <c>functions/*.json</c>); none for a host without files.</summary>
+    IReadOnlyList<FunctionDefinition> FunctionTypesOf(string sourceId) => [];
+
+    /// <summary>P9: writes the function types of a source of the user's own, one file per namespace (a namespace with no type
+    /// left loses its file).</summary>
+    LibraryResult SaveFunctionTypes(string sourceId, IReadOnlyList<FunctionDefinition> types) => LibraryResult.Fail("Function types are not supported here.");
+
     LibraryResult DeleteSymbol(string sourceId, SymbolRef id);
 
     /// <summary>CR-34: a plot frame saved to a writable source (its id must be a library id, <c>namespace/name</c>).</summary>

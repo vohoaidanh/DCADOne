@@ -180,6 +180,8 @@ before its step; items for later milestones are shown disabled with a tooltip na
 |---|---|---|---|---|---|---|---|---|
 | SR-LIB-01 | Library | Library Manager | Quản lý thư viện | `Ctrl+Shift+L` | large | S3 | Open the Library Manager: every part and symbol of the project and of all sources, with search, filters and details. | LB-04 |
 | SR-LIB-14 | Library | Parts | Linh kiện |  | small | P9 | Open the Parts page: product groups, the group's parts as a table edited in place, each part's tabs, New part, Copy from, Import and Export. | ADR 0023 |
+| SR-LIB-15 | Library | Product groups | Nhóm sản phẩm |  | small | P9 | Open the product groups of a library of your own as a table: id, names, kind, tag prefix, the fields and functions the group's parts start with. | ADR 0023 |
+| SR-LIB-16 | Library | Function types | Loại chức năng |  | small | P9 | Open the function types of a library of your own as a table: id, names, points, links, fields, main or not, I/O. | ADR 0023 |
 | SR-LIB-13 | Library | Plot frames | Khung bản vẽ (Plot frame) |  | small | S9 | Open the page of plot frames: every plot frame of the project, the libraries and dcad, with New, Edit, Duplicate, Delete, Set as default, Import and Export. | TB-11 |
 | SR-LIB-05 | Library | Sources | Nguồn thư viện |  | small | S3 | Settings ▸ Libraries: add a folder, create a library, order, enable, lock. | LB-03 |
 | SR-LIB-06 | Library | Reload | Nạp lại |  | small | S3 | Read all library sources again. | LB-02 |

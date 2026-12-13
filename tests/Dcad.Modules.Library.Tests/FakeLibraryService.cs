@@ -96,6 +96,26 @@ internal sealed class FakeLibraryService : ILibraryService
         return new LibraryResult(true, null);
     }
 
+    public Dictionary<string, List<ProductGroup>> Groups { get; } = [];
+
+    public Dictionary<string, List<FunctionDefinition>> Types { get; } = [];
+
+    public IReadOnlyList<ProductGroup> ProductGroupsOf(string sourceId) => Groups.GetValueOrDefault(sourceId) ?? [];
+
+    public LibraryResult SaveProductGroups(string sourceId, IReadOnlyList<ProductGroup> groups)
+    {
+        Groups[sourceId] = [.. groups];
+        return LibraryResult.Ok;
+    }
+
+    public IReadOnlyList<FunctionDefinition> FunctionTypesOf(string sourceId) => Types.GetValueOrDefault(sourceId) ?? [];
+
+    public LibraryResult SaveFunctionTypes(string sourceId, IReadOnlyList<FunctionDefinition> types)
+    {
+        Types[sourceId] = [.. types];
+        return LibraryResult.Ok;
+    }
+
     public LibraryResult DeletePart(string sourceId, PartId id)
     {
         DeletedParts.Add((sourceId, id));

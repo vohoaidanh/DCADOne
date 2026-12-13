@@ -407,6 +407,8 @@ public static class Strings
 
     public static string LibraryReadOnly => Get(nameof(LibraryReadOnly));
 
+    public static string LibraryVocabularyTwice => Get(nameof(LibraryVocabularyTwice));
+
     public static string LibraryFolderMissing => Get(nameof(LibraryFolderMissing));
 
     public static string LibraryNoManifest => Get(nameof(LibraryNoManifest));

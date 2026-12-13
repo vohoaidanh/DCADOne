@@ -229,6 +229,10 @@
   <data name="SR_LIB_01_Help" xml:space="preserve"><value>Open the Library Manager: every part and symbol of the project and the libraries, with search, filters and details.</value></data>
   <data name="SR_LIB_14" xml:space="preserve"><value>Parts</value></data>
   <data name="SR_LIB_14_Help" xml:space="preserve"><value>Open the Parts page (as in EPLAN parts management): pick a product group on the left, edit its parts in the table - one cell, a pasted block (Ctrl+V), fill down (Ctrl+D) or replace in a column - and each part's functions, pins and data in the tabs on the right. New part starts with the group's functions.</value></data>
+  <data name="SR_LIB_15" xml:space="preserve"><value>Product groups</value></data>
+  <data name="SR_LIB_15_Help" xml:space="preserve"><value>Open the product groups of one of your libraries as a table (as EPLAN's product groups): add a group, name it, give the fields and the functions its new parts start with, then Save. A path like electrical/relays/latching places it in the tree.</value></data>
+  <data name="SR_LIB_16" xml:space="preserve"><value>Function types</value></data>
+  <data name="SR_LIB_16_Help" xml:space="preserve"><value>Open the function types of one of your libraries as a table: points (A1, A2), links written as A1-A2 Coil; 11-14 ContactNO, technical-data fields, main function or not, I/O kind. A type is checked before it is saved.</value></data>
   <data name="SR_LIB_13" xml:space="preserve"><value>Plot frames</value></data>
   <data name="SR_LIB_13_Help" xml:space="preserve"><value>Open the page of plot frames: the paper, margins, reference grid and title block of every plot frame, with the ones in your libraries. Make a company plot frame with its own revision history rows.</value></data>
   <data name="SR_LIB_05" xml:space="preserve"><value>Sources</value></data>

@@ -44,6 +44,10 @@ public sealed class LibraryModule : IDcadPlugin
         // P9 (ADR 0023, EPLAN parts management): the Parts page and the tabs of a part's detail.
         registry.DocumentKinds.Add(new Parts.PartsDocumentKind());
         registry.Commands.Add(new LibraryCommand("PARTS", [], host => host.OpenView(Parts.PartsDocumentKind.KindId)));
+        registry.DocumentKinds.Add(Parts.Vocabulary.VocabularyDocumentKind.Groups);
+        registry.DocumentKinds.Add(Parts.Vocabulary.VocabularyDocumentKind.Types);
+        registry.Commands.Add(new LibraryCommand("PRODUCTGROUPS", [], host => host.OpenView(Parts.Vocabulary.VocabularyDocumentKind.GroupsId)));
+        registry.Commands.Add(new LibraryCommand("FUNCTIONTYPES", [], host => host.OpenView(Parts.Vocabulary.VocabularyDocumentKind.TypesId)));
         foreach (var section in Parts.Sections.BuiltInPartSections.All)
         {
             registry.PartSections.Add(section);

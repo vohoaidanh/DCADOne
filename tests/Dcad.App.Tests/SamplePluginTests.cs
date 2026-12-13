@@ -706,7 +706,7 @@ public sealed class SamplePluginTests
         var (shell, _) = NewShell();
 
         // One contract for every document tab (SH-26): the plugin's own view is a document kind of every workspace.
-        Assert.Equal(["library.manager", "library.plotframes", "library.plotframe", "library.titleblock", "library.parts", "library.part", "library.symbol", "test.hello-view"], shell.Plugins.DocumentKinds.Where(k => k.Workspace == UiScopes.AllWorkspaces).Select(k => k.Id));
+        Assert.Equal(["library.manager", "library.plotframes", "library.plotframe", "library.titleblock", "library.parts", "library.productgroups", "library.functiontypes", "library.part", "library.symbol", "test.hello-view"], shell.Plugins.DocumentKinds.Where(k => k.Workspace == UiScopes.AllWorkspaces).Select(k => k.Id));
         Assert.Equal(BasicDrcRules.All.Count, shell.Plugins.DrcRules.Count);
         Assert.IsType<DeviceGridView>(Content(Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + DevicesDocumentKind.KindId))); // open on start
         Assert.Equal(

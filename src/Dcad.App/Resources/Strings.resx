@@ -255,4 +255,5 @@
   <data name="SettingsShowGrid" xml:space="preserve"><value>Show grid</value></data>
   <data name="SettingsPromptNearCursor" xml:space="preserve"><value>Prompt near the cursor</value></data>
   <data name="SettingsLanguage" xml:space="preserve"><value>Language (applies at restart)</value></data>
+  <data name="LibraryVocabularyTwice" xml:space="preserve"><value>'{0}' is defined twice.</value></data>
 </root>

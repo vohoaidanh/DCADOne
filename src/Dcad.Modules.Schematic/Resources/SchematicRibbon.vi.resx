@@ -229,6 +229,10 @@
   <data name="SR_LIB_01_Help" xml:space="preserve"><value>Mở Quản lý thư viện: mọi linh kiện và ký hiệu của dự án và các thư viện, có tìm kiếm, bộ lọc và chi tiết.</value></data>
   <data name="SR_LIB_14" xml:space="preserve"><value>Linh kiện</value></data>
   <data name="SR_LIB_14_Help" xml:space="preserve"><value>Mở trang Linh kiện (như quản lý linh kiện của EPLAN): chọn nhóm sản phẩm bên trái, sửa linh kiện ngay trong bảng - từng ô, dán một khối (Ctrl+V), điền xuống (Ctrl+D) hoặc thay trong cột - và chức năng, chân, thông số của từng linh kiện ở các thẻ bên phải. Linh kiện mới có sẵn các chức năng của nhóm.</value></data>
+  <data name="SR_LIB_15" xml:space="preserve"><value>Nhóm sản phẩm</value></data>
+  <data name="SR_LIB_15_Help" xml:space="preserve"><value>Mở các nhóm sản phẩm của một thư viện của bạn dưới dạng bảng (như nhóm sản phẩm của EPLAN): thêm nhóm, đặt tên, khai báo các trường và chức năng mà linh kiện mới của nhóm có sẵn, rồi Lưu. Đường dẫn như electrical/relays/latching đặt nhóm vào cây.</value></data>
+  <data name="SR_LIB_16" xml:space="preserve"><value>Loại chức năng</value></data>
+  <data name="SR_LIB_16_Help" xml:space="preserve"><value>Mở các loại chức năng của một thư viện của bạn dưới dạng bảng: điểm nối (A1, A2), liên kết viết dạng A1-A2 Coil; 11-14 ContactNO, các trường thông số, có là chức năng chính không, loại I/O. Mỗi loại được kiểm tra trước khi lưu.</value></data>
   <data name="SR_LIB_13" xml:space="preserve"><value>Khung bản vẽ (Plot frame)</value></data>
   <data name="SR_LIB_13_Help" xml:space="preserve"><value>Mở trang khung bản vẽ (Plot frame): khổ giấy, lề, lưới tham chiếu và khung tên của mọi plot frame, kể cả của thư viện. Tạo plot frame riêng của công ty, có các dòng lịch sử sửa đổi.</value></data>
   <data name="SR_LIB_05" xml:space="preserve"><value>Nguồn thư viện</value></data>

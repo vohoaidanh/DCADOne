@@ -255,4 +255,5 @@
   <data name="SettingsShowGrid" xml:space="preserve"><value>Hiện lưới</value></data>
   <data name="SettingsPromptNearCursor" xml:space="preserve"><value>Lời nhắc cạnh con trỏ</value></data>
   <data name="SettingsLanguage" xml:space="preserve"><value>Ngôn ngữ (áp dụng khi mở lại)</value></data>
+  <data name="LibraryVocabularyTwice" xml:space="preserve"><value>'{0}' được định nghĩa hai lần.</value></data>
 </root>

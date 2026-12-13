@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="using:Dcad.Modules.Library.Parts.Vocabulary"
+             xmlns:loc="using:Dcad.Modules.Library"
+             x:Class="Dcad.Modules.Library.Parts.Vocabulary.VocabularyPageView"
+             x:DataType="v:VocabularyPageViewModel">
+  <!-- P9: the product groups or the function types of a library of the user's own, as a table; Save writes the file. -->
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Dcad.Modules.Library/Styles/StudioStyles.axaml" />
+    <Style Selector="TextBlock.error">
+      <Setter Property="Foreground" Value="{DynamicResource ShErrBrush}" />
+    </Style>
+    <Style Selector="DataGrid#Grid">
+      <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel Margin="8">
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,6">
+      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+      <TextBlock Text="{x:Static loc:LibraryStrings.VocabularyLibrary}" VerticalAlignment="Center" />
+      <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" MinWidth="180" />
+      <Button Content="{x:Static loc:LibraryStrings.VocabularyAdd}" Command="{Binding AddCommand}" IsEnabled="{Binding HasSource}" />
+      <Button Content="{x:Static loc:LibraryStrings.PartsDelete}" Command="{Binding DeleteCommand}" IsEnabled="{Binding HasSource}" />
+      <Button Classes="primary" Content="{x:Static loc:LibraryStrings.VocabularySave}" Command="{Binding SaveCommand}" IsEnabled="{Binding IsDirty}" />
+      <Button Content="{x:Static loc:LibraryStrings.VocabularyRevert}" Command="{Binding RevertCommand}" IsEnabled="{Binding IsDirty}" />
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static loc:LibraryStrings.VocabularyHint}" TextWrapping="Wrap" Margin="0,0,0,6" Opacity="0.75" />
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Message}" IsVisible="{Binding HasMessage}" Classes.error="{Binding MessageIsError}" TextWrapping="Wrap" Margin="0,0,0,6" />
+    <DataGrid x:Name="Grid" AutoGenerateColumns="False" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+              CanUserResizeColumns="True" CanUserSortColumns="False" GridLinesVisibility="Horizontal" />
+  </DockPanel>
+</UserControl>

@@ -219,6 +219,8 @@ internal static class SchematicRibbonLayout
             [
                 new("SR-LIB-01", null, "library", RibbonItemKind.Large, "SR_LIB_01") { Shortcut = "Ctrl+Shift+L", AvailableIn = "S3" },
                 new("SR-LIB-14", null, "bom", RibbonItemKind.Small, "SR_LIB_14") { AvailableIn = "P9" },
+                new("SR-LIB-15", null, "filter", RibbonItemKind.Small, "SR_LIB_15") { AvailableIn = "P9" },
+                new("SR-LIB-16", null, "symbol", RibbonItemKind.Small, "SR_LIB_16") { AvailableIn = "P9" },
                 new("SR-LIB-13", null, "page", RibbonItemKind.Small, "SR_LIB_13") { AvailableIn = "S9" },
                 new("SR-LIB-05", null, "sources", RibbonItemKind.Small, "SR_LIB_05") { AvailableIn = "S3" },
                 new("SR-LIB-06", null, "reload", RibbonItemKind.Small, "SR_LIB_06") { AvailableIn = "S3" },

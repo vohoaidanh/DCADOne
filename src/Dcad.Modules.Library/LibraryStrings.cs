@@ -1227,6 +1227,46 @@ public static class LibraryStrings
 
     public static string PartsImportLine => Get(nameof(PartsImportLine));
 
+    public static string VocabularyGroups => Get(nameof(VocabularyGroups));
+
+    public static string VocabularyTypes => Get(nameof(VocabularyTypes));
+
+    public static string VocabularyKind => Get(nameof(VocabularyKind));
+
+    public static string VocabularyFields => Get(nameof(VocabularyFields));
+
+    public static string VocabularyFunctions => Get(nameof(VocabularyFunctions));
+
+    public static string VocabularyListGroup => Get(nameof(VocabularyListGroup));
+
+    public static string VocabularyPoints => Get(nameof(VocabularyPoints));
+
+    public static string VocabularyOptional => Get(nameof(VocabularyOptional));
+
+    public static string VocabularyMinPoints => Get(nameof(VocabularyMinPoints));
+
+    public static string VocabularyLinks => Get(nameof(VocabularyLinks));
+
+    public static string VocabularyMain => Get(nameof(VocabularyMain));
+
+    public static string VocabularyIo => Get(nameof(VocabularyIo));
+
+    public static string VocabularyShortAll => Get(nameof(VocabularyShortAll));
+
+    public static string VocabularyTwice => Get(nameof(VocabularyTwice));
+
+    public static string VocabularySaved => Get(nameof(VocabularySaved));
+
+    public static string VocabularyLibrary => Get(nameof(VocabularyLibrary));
+
+    public static string VocabularyAdd => Get(nameof(VocabularyAdd));
+
+    public static string VocabularySave => Get(nameof(VocabularySave));
+
+    public static string VocabularyRevert => Get(nameof(VocabularyRevert));
+
+    public static string VocabularyHint => Get(nameof(VocabularyHint));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

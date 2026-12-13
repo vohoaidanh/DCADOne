@@ -322,6 +322,92 @@ public sealed class LibraryService : ILibraryService, IDisposable
         });
     }
 
+    public IReadOnlyList<ProductGroup> ProductGroupsOf(string sourceId)
+    {
+        if (Sources.FirstOrDefault(s => s.Id == sourceId) is not { Missing: false } source)
+        {
+            return [];
+        }
+
+        var path = FileOf(source, ProjectLayout.ProductGroupsFile);
+        return File.Exists(path) ? TryRead(() => ProductGroupsFile.Read(File.ReadAllBytes(path), ProjectLayout.ProductGroupsFile)) ?? [] : [];
+    }
+
+    public LibraryResult SaveProductGroups(string sourceId, IReadOnlyList<ProductGroup> groups)
+    {
+        ArgumentNullException.ThrowIfNull(groups);
+        return WithWritableSource(sourceId, source =>
+        {
+            if (groups.GroupBy(g => g.Id).FirstOrDefault(g => g.Count() > 1) is { } twice)
+            {
+                return LibraryResult.Fail(Fill(Strings.LibraryVocabularyTwice, twice.Key.Value));
+            }
+
+            return Write(FileOf(source, ProjectLayout.ProductGroupsFile), ProductGroupsFile.Write(groups.OrderBy(g => g.Id)));
+        });
+    }
+
+    public IReadOnlyList<FunctionDefinition> FunctionTypesOf(string sourceId)
+    {
+        if (Sources.FirstOrDefault(s => s.Id == sourceId) is not { Missing: false } source)
+        {
+            return [];
+        }
+
+        var folder = FileOf(source, ProjectLayout.FunctionsFolder);
+        if (!Directory.Exists(folder))
+        {
+            return [];
+        }
+
+        return
+        [
+            .. Directory.EnumerateFiles(folder, "*.json").Order(StringComparer.Ordinal)
+                .SelectMany(file => TryRead(() => FunctionTypesFile.Read(File.ReadAllBytes(file), ProjectLayout.FunctionsFolder + "/" + Path.GetFileName(file))) ?? []),
+        ];
+    }
+
+    public LibraryResult SaveFunctionTypes(string sourceId, IReadOnlyList<FunctionDefinition> types)
+    {
+        ArgumentNullException.ThrowIfNull(types);
+        return WithWritableSource(sourceId, source =>
+        {
+            if (types.GroupBy(t => t.Id).FirstOrDefault(g => g.Count() > 1) is { } twice)
+            {
+                return LibraryResult.Fail(Fill(Strings.LibraryVocabularyTwice, twice.Key.ToString()));
+            }
+
+            if (types.SelectMany(FunctionTypes.Validate).FirstOrDefault() is { } invalid)
+            {
+                return LibraryResult.Fail(invalid.Message);
+            }
+
+            var folder = FileOf(source, ProjectLayout.FunctionsFolder);
+            var kept = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var group in types.GroupBy(t => t.Id.Namespace).OrderBy(g => g.Key, StringComparer.Ordinal))
+            {
+                var path = Path.Combine(folder, group.Key + ".json");
+                kept.Add(path);
+                var written = Write(path, FunctionTypesFile.Write(group.OrderBy(t => t.Id.ToString(), StringComparer.Ordinal)));
+                if (!written.Succeeded)
+                {
+                    return written;
+                }
+            }
+
+            foreach (var stale in Directory.Exists(folder) ? Directory.EnumerateFiles(folder, "*.json").Where(f => !kept.Contains(f)).ToList() : [])
+            {
+                var deleted = Delete(stale, Path.GetFileName(stale));
+                if (!deleted.Succeeded)
+                {
+                    return deleted;
+                }
+            }
+
+            return LibraryResult.Ok;
+        });
+    }
+
     public LibraryResult SaveSymbol(string sourceId, LibrarySymbol symbol)
     {
         ArgumentNullException.ThrowIfNull(symbol);
