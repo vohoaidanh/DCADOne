@@ -213,5 +213,14 @@ public sealed class DevicePropertiesTests
 
         Assert.Equal([(FusePart.Id, 1), (PartId.Parse("test/socket"), 2)], DeviceParts.Quantities(device).Select(p => (p.PartId, p.Quantity)));
     }
+
+    [Fact]
+    public void ListText_NamesEveryPart_WithAQuantityAboveOne()
+    {
+        var device = new Device { Id = D(1), Tag = "K1", Parts = [new DevicePart(FusePart.Id), new DevicePart(PartId.Parse("test/socket"), 2)] };
+
+        Assert.Equal($"{FusePart.Id}, test/socket × 2", DeviceParts.ListText(device));
+        Assert.Equal(string.Empty, DeviceParts.ListText(new Device { Id = D(2), Tag = "F1" }));
+    }
 }
 

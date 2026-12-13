@@ -32,25 +32,32 @@ public static class CatalogRows
             }
         }
 
+        // P8 (ADR 0023 §2): by function type, then symbol - a block's symbols stand together (every NO contact, then the lamps).
         var order = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: false);
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        string TypeName(SymbolItem i) =>
+            FunctionTypes.TryFind(document, catalog, FunctionTypes.ForSymbol(i.Symbol), out var block) ? block.NameIn(language) : string.Empty;
         return [.. items
-            .OrderBy(i => i.Name, order).ThenBy(i => i.Id.Value, StringComparer.Ordinal)
-            .Select(i => new CatalogRow(
-                i.Id,
-                i.Name,
-                i.SecondLine,
-                i.Category,
-                i.Matches,
-                () => [new CatalogPreview(i.Preview, i.Name)],
+            .Select(i => (Item: i, Type: TypeName(i)))
+            .OrderBy(x => x.Type, order).ThenBy(x => x.Item.Name, order).ThenBy(x => x.Item.Id.Value, StringComparer.Ordinal)
+            .Select(x => (i: x.Item, x.Type))
+            .Select(x => new CatalogRow(
+                x.i.Id,
+                x.i.Name,
+                x.i.SecondLine,
+                x.i.Category,
+                x.i.Matches,
+                () => [new CatalogPreview(x.i.Preview, x.i.Name)],
                 () =>
                 [
-                    new CatalogFact(SchematicStrings.FactId, i.Id.Value),
-                    new CatalogFact(SchematicStrings.FactPins, i.PinCount.ToString(CultureInfo.InvariantCulture)),
-                    new CatalogFact(SchematicStrings.FactCategory, i.CategoryName),
+                    new CatalogFact(SchematicStrings.FactId, x.i.Id.Value),
+                    new CatalogFact(SchematicStrings.FactFunction, x.Type),
+                    new CatalogFact(SchematicStrings.FactPins, x.i.PinCount.ToString(CultureInfo.InvariantCulture)),
+                    new CatalogFact(SchematicStrings.FactCategory, x.i.CategoryName),
                 ])
             {
-                Note = i.PinSummary,
-                CategoryName = i.CategoryName,
+                Note = x.i.PinSummary,
+                CategoryName = x.i.CategoryName,
             })];
     }
 

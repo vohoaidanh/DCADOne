@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using Dcad.Core.Collections;
 using Dcad.Core.Library;
@@ -129,6 +130,13 @@ public static class DeviceParts
     {
         ArgumentNullException.ThrowIfNull(device);
         return device.Parts;
+    }
+
+    /// <summary>P8: every part as text for Properties ("relay, socket × 2"); empty when the device has none.</summary>
+    public static string ListText(Device device)
+    {
+        ArgumentNullException.ThrowIfNull(device);
+        return string.Join(", ", device.Parts.Select(p => p.Quantity > 1 ? $"{p.PartId} × {p.Quantity.ToString(CultureInfo.InvariantCulture)}" : p.PartId.Value));
     }
 
     /// <summary>The main part's id as text for a list or a search; empty when the device has no part.</summary>

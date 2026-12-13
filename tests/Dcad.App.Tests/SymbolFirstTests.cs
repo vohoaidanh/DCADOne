@@ -121,7 +121,7 @@ public sealed class SymbolFirstTests
     }
 
     [AvaloniaFact]
-    public void TheRows_AreNamedInTheUiLanguage_AndSortedByThatName()
+    public void TheRows_AreNamedInTheUiLanguage_AndSortedByFunctionTypeThenName()
     {
         var previous = System.Globalization.CultureInfo.CurrentUICulture;
         try
@@ -130,8 +130,13 @@ public sealed class SymbolFirstTests
             var tab = Tab(NewViewModel());
 
             Assert.Equal("Cầu chì", tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/fuse")).Title);
-            var names = tab.Rows.Select(s => s.Title).ToList();
-            Assert.Equal(names.Order(StringComparer.Create(new System.Globalization.CultureInfo("vi"), ignoreCase: false)), names);
+
+            // P8: a block's symbols stand together, by the block's name, then the symbol's.
+            var order = StringComparer.Create(new System.Globalization.CultureInfo("vi"), ignoreCase: false);
+            var keys = tab.Rows
+                .Select(s => (Type: s.Facts.Single(f => f.Label == Dcad.Modules.Schematic.SchematicStrings.FactFunction).Value, Name: s.Title))
+                .ToList();
+            Assert.Equal(keys.OrderBy(k => k.Type, order).ThenBy(k => k.Name, order), keys);
 
             System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("en");
             Assert.Equal("Fuse", Tab(NewViewModel()).Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/fuse")).Title);
@@ -842,7 +847,7 @@ public sealed class SymbolFirstTests
         var f1 = store.Current.Devices.Values.Single(d => d.Tag == "F1");
         vm.Selection.Select(Dcad.App.Selection.SelectionSet.Of(devices: [f1.Id]), origin: null);
 
-        var section = Assert.Single(vm.Properties.Sections);
+        var section = vm.Properties.Sections[0];
         var field = section.Fields.FirstOrDefault(f => f.Label == Dcad.Modules.Schematic.SchematicStrings.DeviceColumnValue);
         Assert.NotNull(field);
         Assert.Equal("15 A", field.Value);
@@ -857,9 +862,31 @@ public sealed class SymbolFirstTests
         Assert.True(store.Undo());
         Assert.Equal("15 A", ValueOf(store, f1.Id));
 
-        field = vm.Properties.Sections.Single().Fields.First(f => f.Label == Dcad.Modules.Schematic.SchematicStrings.DeviceColumnValue);
+        field = vm.Properties.Sections[0].Fields.First(f => f.Label == Dcad.Modules.Schematic.SchematicStrings.DeviceColumnValue);
         field.Value = string.Empty;
         Assert.Equal(string.Empty, ValueOf(store, f1.Id));
+    }
+
+    [AvaloniaFact]
+    public void PropertiesViewModel_ShowsEveryTechnicalField_OfEachFunction_AndEditsItOnTheFunction()
+    {
+        // P8 (ADR 0023 §8): a device's technical data are its blocks' fields, by function - its own value, else its part's.
+        var vm = NewViewModel();
+        var editor = SchematicPages.For(vm.Host).Active!;
+        var store = vm.Session.Store!;
+        editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "15");
+        Click(editor, 50, 50);
+        var f1 = Assert.Single(store.Current.Devices.Values);
+        vm.Selection.Select(Dcad.App.Selection.SelectionSet.Of(devices: [f1.Id]), origin: null);
+
+        var section = vm.Properties.Sections.Single(s => s.Title == Dcad.Modules.Schematic.SchematicStrings.PropertiesTechnical);
+        var rating = section.Fields.Single(f => f.Label.Contains("fuse", StringComparison.Ordinal) && (f.Value ?? string.Empty).Contains("15", StringComparison.Ordinal));
+
+        rating.Value = "25";
+
+        Assert.Equal("25", Assert.Single(store.Current.Devices[f1.Id].Functions.Values).Values["rating"]);
+        Assert.True(store.Undo());
+        Assert.Equal("15", Assert.Single(store.Current.Devices[f1.Id].Functions.Values).Values["rating"]);
     }
 
     [AvaloniaFact]
@@ -872,6 +899,6 @@ public sealed class SymbolFirstTests
         Click(editor, 50, 50);
         vm.Selection.Select(Dcad.App.Selection.SelectionSet.Of(devices: [Assert.Single(store.Current.Devices.Values).Id]), origin: null);
 
-        Assert.DoesNotContain(vm.Properties.Sections.Single().Fields, f => f.Label == Dcad.Modules.Schematic.SchematicStrings.DeviceColumnValue);
+        Assert.DoesNotContain(vm.Properties.Sections[0].Fields, f => f.Label == Dcad.Modules.Schematic.SchematicStrings.DeviceColumnValue);
     }
 }

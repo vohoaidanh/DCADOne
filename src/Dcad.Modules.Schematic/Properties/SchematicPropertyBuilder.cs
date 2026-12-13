@@ -56,6 +56,10 @@ internal sealed partial class SchematicPropertyBuilder
         if (devices.Count > 0)
         {
             sections.Add(DeviceSection(devices));
+            if (devices.Count == 1 && TechnicalSection(devices[0]) is { } technical)
+            {
+                sections.Add(technical);
+            }
         }
 
         if (symbols.Count > 0)

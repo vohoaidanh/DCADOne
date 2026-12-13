@@ -446,6 +446,8 @@ public static class SchematicStrings
 
     public static string SelectionEmpty => Get(nameof(SelectionEmpty));
 
+    public static string FactFunction => Get(nameof(FactFunction));
+
     public static string FactId => Get(nameof(FactId));
 
     public static string FactPins => Get(nameof(FactPins));
@@ -1647,6 +1649,12 @@ public static class SchematicStrings
     public static string DevicesAddFunctionPrompt => Get(nameof(DevicesAddFunctionPrompt));
 
     public static string DevicesAddFunctionUnknown => Get(nameof(DevicesAddFunctionUnknown));
+
+    public static string PropertiesTechnical => Get(nameof(PropertiesTechnical));
+
+    public static string PropertiesFromPart => Get(nameof(PropertiesFromPart));
+
+    public static string DeviceColumnParts => Get(nameof(DeviceColumnParts));
 
     public static string DevicesAssignPart => Get(nameof(DevicesAssignPart));
 

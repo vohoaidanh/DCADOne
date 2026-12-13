@@ -282,6 +282,14 @@ reads pieces by function.
   (one part on screen in P; the list is ready for accessories).
 - Help texts, ribbon items and strings for every new item (CR-28); vi strings.
 
+**Built 2026-12-13.** Devices navigator: a device with no part lists its functions with their type and takes *Add function…*
+(asks the block, one `AddFunction`); *Assign part…* (CR-37) is the one dialog for one or many devices. Insert: the Symbol tab
+orders by function type, then symbol, and shows the function as a fact; the Part tab groups by product group. New device:
+*or no part, made of:* a block (a box with a pin count, an inline connector, a splice / ground point, or any library block)
+with its value. Properties: a *Technical data* section, one field per function and block field, the part's value shown
+as inherited ("from part") until the device sets its own; a *Parts* line lists every part with its quantity when there
+is more than one. No new ribbon items, so no new help texts.
+
 ### P9 — Library module: parts management
 - Parts page (EPLAN parts management): product-group tree on the left; a part table in the middle with the group's
   fields as columns, edited in place, many rows at once (paste, fill down, find / replace in a column); the selected

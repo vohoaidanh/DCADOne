@@ -49,6 +49,7 @@ internal sealed partial class SchematicPropertyBuilder
                 (d, v) => PartId.TryParse(v.Trim(), out var part)
                     ? Update(d, x => x with { Parts = DeviceParts.Only(part) })
                     : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidPartId, v))),
+            .. PartsFields(ids),
             .. ValueFields(ids),
             Field(SchematicStrings.DeviceColumnDescription, d => Read(d, x => x.Description), (d, v) => Update(d, x => x with { Description = v })),
             Field(SchematicStrings.DeviceColumnLocation, d => Read(d, x => x.Location ?? string.Empty),
@@ -56,6 +57,78 @@ internal sealed partial class SchematicPropertyBuilder
             Field(SchematicStrings.DeviceColumnParent, d => Read(d, x => x.ParentId is { } p && d.Devices.TryGetValue(p, out var parent) ? parent.Tag : string.Empty),
                 (d, v) => SetParent(d, ids, v), hint: SchematicStrings.HintDeviceParent, suggestions: d => [.. d.Devices.Values.Select(x => x.Tag).Order(StringComparer.OrdinalIgnoreCase)]),
         ]);
+    }
+
+    /// <summary>
+    /// P8 (ADR 0023 §8): the technical data of one device - every field of each function's block, by function, its own value
+    /// else its part function's (said by the unit as "from part"); an edit sets the function's own value, an empty one gives
+    /// the part's back. Null when the device's blocks have no fields.
+    /// </summary>
+    internal PropertySection? TechnicalSection(DeviceId id)
+    {
+        var current = _store.Current;
+        var catalog = _store.Context.Parts;
+        if (!current.Devices.TryGetValue(id, out var device))
+        {
+            return null;
+        }
+
+        var language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        var fields = new List<PropertyField>();
+        foreach (var (function, own) in device.Functions.OrderBy(f => f.Key, StringComparer.Ordinal))
+        {
+            if (!FunctionTypes.TryFind(current, catalog, own.Type, out var block))
+            {
+                continue;
+            }
+
+            foreach (var definition in block.Properties.Select(key => DeviceProperties.Definition(catalog, key)).OfType<AttributeDef>())
+            {
+                var key = definition.Key;
+                fields.Add(new PropertyField(
+                    $"{function} · {definition.NameIn(language)}",
+                    d => d.Devices.TryGetValue(id, out var now) && DeviceProperties.Stored(d, catalog, now, function, key) is { } stored
+                        ? [definition.FormatValue(stored)]
+                        : [string.Empty],
+                    (d, text) => SetTechnical(d, id, function, definition, text))
+                {
+                    Unit = d => d.Devices.TryGetValue(id, out var now) && now.Functions.TryGetValue(function, out var held)
+                        && !held.Values.ContainsKey(key) && DeviceProperties.Stored(d, catalog, now, function, key) is not null
+                        ? SchematicStrings.PropertiesFromPart
+                        : null,
+                });
+            }
+        }
+
+        return fields.Count == 0 ? null : new PropertySection(SchematicStrings.PropertiesTechnical, fields);
+    }
+
+    private static PropertyEdit SetTechnical(ProjectDocument document, DeviceId id, string function, AttributeDef definition, string text)
+    {
+        if (!document.Devices.TryGetValue(id, out var device) || !device.Functions.TryGetValue(function, out var own))
+        {
+            return PropertyEdit.None;
+        }
+
+        if (!DeviceProperties.TryRead(definition, text, out var value, out _))
+        {
+            return PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.ValueInvalid, text.Trim()));
+        }
+
+        var changed = DeviceProperties.WithValue(own, definition.Key, value);
+        return changed == own ? PropertyEdit.None : PropertyEdit.Of([new SetFunction(id, function, changed)]);
+    }
+
+    /// <summary>P8 (ADR 0023 §3): every part with its quantity, read only - shown when a selected device has more than its main part.</summary>
+    private IEnumerable<PropertyField> PartsFields(List<DeviceId> ids)
+    {
+        var current = _store.Current;
+        if (!ids.Any(id => current.Devices.TryGetValue(id, out var device) && DeviceParts.Quantities(device).Sum(p => p.Quantity) > 1))
+        {
+            yield break;
+        }
+
+        yield return Field(SchematicStrings.DeviceColumnParts, d => [.. ids.Where(d.Devices.ContainsKey).Select(id => DeviceParts.ListText(d.Devices[id]))]);
     }
 
     /// <summary>The Value field (SF-04): shown when some selected device has a value (its function's value field); devices with

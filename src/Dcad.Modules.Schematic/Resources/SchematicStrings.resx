@@ -231,6 +231,7 @@
   <data name="SymbolDialogNote" xml:space="preserve"><value>Enter or double-click places a new device of the symbol's default part; assign the real part later.</value></data>
   <data name="PartDialogNote" xml:space="preserve"><value>Enter or double-click places the first piece; the other pieces wait in Devices.</value></data>
   <data name="SelectionEmpty" xml:space="preserve"><value>Nothing matches.</value></data>
+  <data name="FactFunction" xml:space="preserve"><value>Function</value></data>
   <data name="FactId" xml:space="preserve"><value>Id</value></data>
   <data name="FactPins" xml:space="preserve"><value>Pins</value></data>
   <data name="FactCategory" xml:space="preserve"><value>Category</value></data>
@@ -876,6 +877,9 @@
   <data name="DevicesAddFunction" xml:space="preserve"><value>Add function…</value></data>
   <data name="DevicesAddFunctionPrompt" xml:space="preserve"><value>Function to add to {0}:</value></data>
   <data name="DevicesAddFunctionUnknown" xml:space="preserve"><value>'{0}' is not a function type.</value></data>
+  <data name="PropertiesTechnical" xml:space="preserve"><value>Technical data</value></data>
+  <data name="PropertiesFromPart" xml:space="preserve"><value>from part</value></data>
+  <data name="DeviceColumnParts" xml:space="preserve"><value>Parts</value></data>
   <data name="DevicesAssignPart" xml:space="preserve"><value>Assign part…</value></data>
   <data name="DeviceNoPartPill" xml:space="preserve"><value>No part</value></data>
   <data name="AssignPartNothing" xml:space="preserve"><value>The selected devices already use {0} - nothing changed.</value></data>

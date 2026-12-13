@@ -231,6 +231,7 @@
   <data name="SymbolDialogNote" xml:space="preserve"><value>Enter hoặc nhấp đúp để đặt một thiết bị mới theo linh kiện mặc định của ký hiệu; gán linh kiện thật sau.</value></data>
   <data name="PartDialogNote" xml:space="preserve"><value>Enter hoặc nhấp đúp để đặt phần đầu tiên; các phần còn lại chờ trong Thiết bị.</value></data>
   <data name="SelectionEmpty" xml:space="preserve"><value>Không có mục phù hợp.</value></data>
+  <data name="FactFunction" xml:space="preserve"><value>Chức năng</value></data>
   <data name="FactId" xml:space="preserve"><value>Mã</value></data>
   <data name="FactPins" xml:space="preserve"><value>Số chân</value></data>
   <data name="FactCategory" xml:space="preserve"><value>Loại</value></data>
@@ -876,6 +877,9 @@
   <data name="DevicesAddFunction" xml:space="preserve"><value>Thêm chức năng…</value></data>
   <data name="DevicesAddFunctionPrompt" xml:space="preserve"><value>Chức năng thêm vào {0}:</value></data>
   <data name="DevicesAddFunctionUnknown" xml:space="preserve"><value>'{0}' không phải loại chức năng.</value></data>
+  <data name="PropertiesTechnical" xml:space="preserve"><value>Thông số kỹ thuật</value></data>
+  <data name="PropertiesFromPart" xml:space="preserve"><value>theo linh kiện</value></data>
+  <data name="DeviceColumnParts" xml:space="preserve"><value>Các linh kiện</value></data>
   <data name="DevicesAssignPart" xml:space="preserve"><value>Gán linh kiện…</value></data>
   <data name="DeviceNoPartPill" xml:space="preserve"><value>Chưa có linh kiện</value></data>
   <data name="AssignPartNothing" xml:space="preserve"><value>Các thiết bị đã chọn đều đang dùng {0} - không có gì thay đổi.</value></data>
