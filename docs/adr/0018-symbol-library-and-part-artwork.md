@@ -2,6 +2,8 @@
 
 - Status: Accepted (2026-11-03; the owner left the content to the agent: "ARD 0018 sửa theo ý bạn"); amended by
   [ADR 0020](0020-part-driven-drawing-one-symbol-path.md): no `Part.Symbols`, no category defaults, `defaultFor` on the part
+- Superseded in part (2026-12-13) by [ADR 0023](0023-functions-parts-and-devices-the-eplan-way.md): §Pin maps (`Part.SymbolMaps`) -
+  a part maps its pins to its functions' points, and a function is drawn by its block's symbol. The symbol library stays.
 
 ## Context
 Each `Part` draws its own `Symbols`, so ten relays repeat the same coil and contact drawing, and a part with no

@@ -2,6 +2,8 @@
 
 - Status: Accepted (2026-11-13, with [CR-09](../ui/decisions.md#4-change-requests)); amends ADR 0018 (resolution,
   category defaults, D-30) and ADR 0019 (where `defaultFor` lives)
+- Superseded in part (2026-12-13) by [ADR 0023](0023-functions-parts-and-devices-the-eplan-way.md): §1 (a part draws through its role
+  map) and the part-own drawings - a part has no drawing; its functions are drawn by their blocks' symbols.
 
 ## Context
 ADR 0018 draws a role of a part from the first of four sources: the part's own `Part.Symbols`, `Part.SymbolMaps` with a

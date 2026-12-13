@@ -2,6 +2,8 @@
 
 - Status: Accepted (2026-11-10, with [CR-08](../ui/decisions.md#4-change-requests); the owner left the choices to the
   agent: "làm theo hướng bạn cho là tốt nhất")
+- Superseded in part (2026-12-13) by [ADR 0023](0023-functions-parts-and-devices-the-eplan-way.md): §Templates (template and derived
+  parts) - a symbol drawn first makes a device with no part. Library sources and in-app editing stay.
 
 ## Context
 A user can draw only with what the bundled library (`library/`, 23 parts, 45 symbols) holds. There is no way to add a

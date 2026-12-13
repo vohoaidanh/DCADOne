@@ -2,6 +2,12 @@
 
 # 17b — Component editor: draw a part and give it its data in one place
 
+> **Superseded in part (2026-12-13) by ADR 0023 (step P10).** A part has no drawing: the part editor shows its functions
+> as a preview of the symbols that draw them, and every drawing is made in the symbol editor (`library.symbol`). Gone from
+> this spec: drawing in part mode, own drawings and copy on write (D-93…D-98), *Draw new function*, *Edit a copy for this
+> part*, *Generate box drawing*, the pins-to-box actions and moving a pin between drawings. The rest (pin table, data,
+> checks, save preview, symbol mode) stands.
+
 **Goal.** A user makes a correct component in a few minutes, on a drawing: a 5-pin relay from library symbols, a
 solenoid valve with a symbol they draw themselves, a 12-way connector, a 48-pin ECU from a datasheet. They draw with
 real tools (line, rectangle, circle, arc, text, pin), click a connection point to say which pin it is, fill the data in

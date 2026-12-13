@@ -33,24 +33,49 @@ Terminal, Seal, WireType                Sheet ─┬─ SymbolInstance ──►
 
 ## 2. Library
 
-### Part
+### Part (ADR 0023 §2)
+A part is a product: its pins and the function blocks it is made of, with their values. It has **no drawing** - each of
+its functions is drawn by its block's symbol.
+
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | `Id` | PartId | ✓ | |
 | `Manufacturer` | string | ✓ | Display name |
 | `Mpn` | string | ✓ | Manufacturer part number |
 | `Description` | string | | |
-| `Category` | value `PartCategory` (string) | ✓ | Constants `Ecu, Controller, Relay, Fuse, Switch, Lamp, Motor, Sensor, Battery, Actuator, ConnectorHousing, Terminal, Seal, WireType, Cable, Splice, GroundPoint, InlineConnector, FuseRelayBox, Generic` (written in camelCase); a plugin adds a namespaced value (`dcad.panel/din-rail`) |
-| `Attributes` | map string→string | | Category-specific (rated current, voltage, power…) |
-| `Ports` | list PortDef | | Physical interfaces of the device |
-| `InternalLinks` | list InternalLink | | Electrical paths inside the part |
-| `SymbolMaps` | list {Role, Symbol, PinMap} | | Roles drawn by shared library symbols, with symbol pin → part pin (ADR 0018). The only source of a schematic drawing: a part with no map is drawn by the generator (ADR 0020) |
+| `Group` | ProductGroupId | ✓ | The product group (library data): the part's kind, tag prefix and technical-data fields |
+| `TagPrefix` | string? | | Overrides the group's prefix |
+| `Properties` | map string→string | | Technical data by property id, numbers in their quantity's base unit (CR-19) |
+| `FreeProperties` | list AttributeDef | | The part's own field definitions |
+| `ShownTexts`, `TextStyles` | | | Texts a placed symbol shows and how they look (CR-19, CR-21) |
+| `ConnectionPoints` | list PortDef | | Ports and their pins, the maker's names |
+| `InternalLinks` | list InternalLink | | Bridges the blocks do not give (a block's own links come from its type) |
+| `Functions` | list PartFunction | | The part's function templates. Read them only through `PartFunctions.Of`: a part with none whose group has one block and whose pin count equals the block's points has that one function (the one-block rule) |
+| `Housing`, `Terminal`, `Seal`, `WireType`, `Cable` | | | Kind-specific data (below) |
 | `Provenance` | {source, file?, importedAt?, license?} | | |
 | `Completeness` | enum `Stub, Partial, Complete, Verified` | | Computed by a validator, stored as hint |
 | `Revision` | int | ✓ | +1 on every saved change (used for update detection, ADR 0012) |
 | `SourceLibrary` | string? | | Library id the part was copied from (project copies only) |
 | `Mechanical` | MechanicalData? | | Optional dimensions/mounting (§9.5); used by future panel/PDU layout |
 | `Ext` | map string→JSON | | Plugin extension data (ADR 0013) |
+
+### PartFunction
+| Field | Type | Notes |
+|---|---|---|
+| `Id` | string | `coil`, `contact`, `ch3` - unique in the part |
+| `Type` | FunctionTypeId | The function block |
+| `Name` | string | The maker's name of the piece or channel (`OUT_LS_02`) |
+| `Points` | map point name → LocalPinRef | The block's points to the part's pins |
+| `Values` | map string→string | The block's technical-data fields (`coilVoltage`) |
+| `Alternatives` | list FunctionTypeId | Other blocks with the same points the piece may be configured as (an ECU channel) |
+| `Symbol` | SymbolRef? | The symbol that draws it; null = the block's first symbol (`SymbolResolver.SymbolOf`) |
+
+### FunctionDefinition (function type, ADR 0023 §8) and ProductGroup
+Library data (`library/functions/<ns>.json`, `library/product-groups.json`); a project keeps copies of the ones it uses
+(`LocalFunctionTypes`). A **function type** is a block: `Points` (named, some `Optional`; or dynamic with `MinPoints`),
+`Links` between points, technical-data `Properties`, `Main` (a coil), `Io` (the I/O channel kind, ADR 0015), `ShortAll`
+(a splice). Read types only through `FunctionTypes`. A **product group** gives a part its `Kind`, `TagPrefix`, fields and
+the `Functions` a new part starts with; groups nest, read through `ProductGroups`.
 
 ### PortDef
 | Field | Type | Notes |
@@ -64,8 +89,8 @@ Terminal, Seal, WireType                Sheet ─┬─ SymbolInstance ──►
 | Field | Type | Notes |
 |---|---|---|
 | `Id` | string | `1`, `23`, `87a`, `A1` — unique in port |
-| `Name` | string | Function name, e.g. `INJ1`, `KL30` |
-| `Function` | enum `Power, Ground, Signal, CanH, CanL, LinBus, Shield, NotConnected, Other` | |
+| `Name` | string | Pin name, e.g. `INJ1`, `KL30` |
+| `Role` | enum `Power, Ground, Signal, CanH, CanL, LinBus, Shield, NotConnected, Other` | What the pin carries |
 | `Direction` | enum `In, Out, Bidir, Passive` | |
 | `MaxCurrentA` | double? | |
 | `RecommendedCsaMm2` | double? | Default cross-section for new wires |
@@ -102,13 +127,13 @@ Wire size is always stored as `CsaMm2`; AWG is a display option via a conversion
 | `IsPartial` | bool | Shows only some pins (multi-symbol devices) |
 
 **Auto-generated symbol** (`ISymbolGenerator`): rectangle titled with tag/description, pins
-listed on left/right in port order, 5 mm pin pitch (configurable). Used whenever a part has
-no SymbolDef or the user asks for a pin subset.
+listed on left/right in port order, 5 mm pin pitch (configurable). Used for a part with no functions.
 
-### LibrarySymbol (ADR 0018)
-A drawing shared by many parts; it knows nothing about them. `Id` (`SymbolRef`, `namespace/id`), `Description`,
-`Graphics`, `Pins` ({Id, Position, Outward}), `Anchors`, `Revision`, `SourceLibrary`. `SymbolResolver` turns a part's
-`SymbolMaps` entry and its library symbol into a `SymbolDef`.
+### LibrarySymbol (ADR 0018, ADR 0023)
+A drawing of one function block, shared by every part; it knows nothing about parts. `Id` (`SymbolRef`, `namespace/id`),
+`Description`, `Names`, `Function` (the block it draws; its pin ids are the block's point names), `Keywords`, `Palette`,
+`Graphics`, `Pins` ({Id, Position, Outward}), `Anchors`, `Revision`, `SourceLibrary`. `SymbolResolver` turns a placed
+function and its library symbol into a `SymbolDef`. Symbols are edited in the symbol editor (`library.symbol`) only.
 
 ## 3. Project
 

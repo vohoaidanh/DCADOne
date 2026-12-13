@@ -2,8 +2,12 @@
 
 | English | Tiếng Việt | Meaning in dcad |
 |---|---|---|
-| Part | Linh kiện (loại) | Library type identified by manufacturer + MPN |
-| Device | Thiết bị | Instance of a part in a project, with a tag (K3, A10) |
+| Part | Linh kiện (loại) | Library product identified by manufacturer + MPN: pins and the function blocks it is made of, with values; no drawing (ADR 0023) |
+| Device | Thiết bị | A thing in a project with a tag (K3, A10); stores its functions and may have no part (a splice, a ground point, a device not chosen yet) |
+| Function | Chức năng | One piece of a device (a coil, a contact, an ECU channel), drawn by its block's symbol |
+| Function type (function block) | Loại chức năng | Library definition of a function: named points, links, technical-data fields, I/O kind |
+| Product group | Nhóm sản phẩm | Library classification of parts: kind, tag prefix, fields, the functions a new part starts with |
+| Symbol | Ký hiệu | Library drawing of one function type; shared by every part, edited in the symbol editor |
 | Tag | Ký hiệu thiết bị | Human identifier of a device/harness |
 | Port | Cổng / connector của thiết bị | Physical interface of a device (X1) |
 | Pin | Chân | Connection point on a port |

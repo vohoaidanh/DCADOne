@@ -2,6 +2,8 @@
 
 - Status: Accepted (2026-11-13, with [CR-09](../ui/decisions.md#4-change-requests)); extends ADR 0018 and ADR 0020;
   builds on ADR 0015 (I/O channels)
+- Superseded (2026-12-13) by [ADR 0023](0023-functions-parts-and-devices-the-eplan-way.md): a placed symbol is no longer one of three
+  kinds (role, bound, generated with `PinSubset`); it draws a device function, and ECU channels are device functions.
 
 ## Context
 A device is drawn in pieces (CR-09, [device-functions.md](../ui/schematic/items/device-functions.md)). Two kinds of
