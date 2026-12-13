@@ -142,34 +142,4 @@ public sealed class SaveFlowTests
         return (library, editor, asked);
     }
 
-    [Fact]
-    public async Task EditTheSymbol_DrawsOnTheSharedDrawing_AndThePreviewNamesTheOtherParts()
-    {
-        var (library, editor, asked) = SharedCoil();
-        var function = editor.CurrentFunction!;
-        Assert.Equal(DrawingSource.Shared, function.Source);
-
-        Assert.True(editor.DrawingCards.Single().CanEditShared);
-        editor.EditSharedDrawingCommand.Execute(editor.DrawingCards.Single()); // the card's menu (D-96)
-        Assert.True(editor.CurrentFunction!.CanDraw);
-        editor.Session.Apply(SymbolEdits.Add(editor.CurrentFunction.Symbol!, new LinePrimitive(new Point2(-5, 5), new Point2(5, -5)), "line"));
-
-        Assert.True(await editor.SaveAsync());
-
-        Assert.Equal([LibraryStrings.Format(LibraryStrings.PreviewSharedSymbol, "user.sym/coil", 1, "relay-b")], Assert.Single(asked).Lines);
-        Assert.Contains(("user.local", function.SymbolId), library.SavedSymbols);
-    }
-
-    [Fact]
-    public async Task EditTheSymbol_RefusesToRemoveAPin_AnotherPartMaps()
-    {
-        var (_, editor, asked) = SharedCoil();
-        editor.Session.Apply(FunctionEdits.EditShared(editor.CurrentFunction!));
-        editor.Session.Apply(SymbolEdits.Delete(editor.CurrentFunction!.Symbol!, SymbolItems.Of(pins: ["A2"]), "coil"));
-
-        Assert.False(await editor.SaveAsync());
-
-        Assert.Empty(asked);
-        Assert.Equal(LibraryStrings.Format(LibraryStrings.SymbolPinMapped, "A2", "relay-b"), editor.Message);
-    }
 }

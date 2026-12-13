@@ -293,20 +293,13 @@
                Classes.error="{Binding IsError}" TextWrapping="Wrap" />
 
     <Grid ColumnDefinitions="220,4,*,4,320" RowDefinitions="*,4,190">
-      <!-- D-93: the part's drawings as cards, then the part's data, pins, links and checks. -->
+      <!-- P9: the part's functions as cards (each drawn by its symbol, a preview), then its data, pins, links and checks. -->
       <Border Grid.Row="0" Grid.Column="0" Background="{DynamicResource ShPageBrush}">
         <DockPanel>
           <DockPanel DockPanel.Dock="Top" Margin="14,10,10,8">
             <Button DockPanel.Dock="Right" Classes="ghost" Padding="6,2" FontSize="11.5" Foreground="{DynamicResource ShPrimaryBrush}" IsVisible="{Binding !IsSymbolMode}"
-                    IsEnabled="{Binding !IsReadOnly}" ToolTip.Tip="{x:Static loc:LibraryStrings.ActionAddDrawing}">
+                    IsEnabled="{Binding !IsReadOnly}" ToolTip.Tip="{x:Static loc:LibraryStrings.ActionAddDrawingFromSymbol}" Command="{Binding AddDrawingFromSymbolCommand}">
               <TextBlock><Run Text="+ " /><Run Text="{x:Static loc:LibraryStrings.ActionAddDrawing}" /></TextBlock>
-              <Button.Flyout>
-                <MenuFlyout Placement="BottomEdgeAlignedRight">
-                  <MenuItem Header="{x:Static loc:LibraryStrings.ActionAddDrawingBlank}" Command="{Binding AddDrawingBlankCommand}" />
-                  <MenuItem Header="{x:Static loc:LibraryStrings.ActionAddDrawingFromSymbol}" Command="{Binding AddDrawingFromSymbolCommand}" />
-                  <MenuItem Header="{x:Static loc:LibraryStrings.ActionAddDrawingBox}" Command="{Binding AddDrawingBoxCommand}" />
-                </MenuFlyout>
-              </Button.Flyout>
             </Button>
             <TextBlock Text="{x:Static loc:LibraryStrings.PaneDrawings}" Classes="caption" VerticalAlignment="Center" />
           </DockPanel>
@@ -342,10 +335,8 @@
                           Command="{Binding $parent[UserControl].((e:PartEditorViewModel)DataContext).SelectDrawingCommand}" CommandParameter="{Binding}">
                     <Button.ContextMenu>
                       <ContextMenu>
-                        <MenuItem Header="{x:Static loc:LibraryStrings.ActionCopyNow}" IsVisible="{Binding CanCopy}"
-                                  Command="{Binding $parent[UserControl].((e:PartEditorViewModel)DataContext).CopyDrawingCommand}" CommandParameter="{Binding}" />
-                        <MenuItem Header="{Binding EditSharedLabel}" IsVisible="{Binding CanEditShared}"
-                                  Command="{Binding $parent[UserControl].((e:PartEditorViewModel)DataContext).EditSharedDrawingCommand}" CommandParameter="{Binding}" />
+                        <MenuItem Header="{x:Static loc:LibraryStrings.ActionEditTheSymbol}" IsVisible="{Binding HasThumbnail}"
+                                  Command="{Binding $parent[UserControl].((e:PartEditorViewModel)DataContext).OpenDrawingCommand}" CommandParameter="{Binding}" />
                         <MenuItem Header="{x:Static loc:LibraryStrings.ActionRemoveFunction}" IsVisible="{Binding CanRemove}"
                                   Command="{Binding $parent[UserControl].((e:PartEditorViewModel)DataContext).RemoveDrawingCommand}" CommandParameter="{Binding}" />
                       </ContextMenu>
@@ -416,17 +407,6 @@
               <TextBlock Text="⧉" Classes="dim" VerticalAlignment="Center" />
               <TextBlock Text="{Binding DrawingChip}" FontSize="11.5" Classes="dim" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </StackPanel>
-          </Border>
-          <!-- D-96: the copy on write said once, with Undo. -->
-          <Border IsVisible="{Binding HasNotice}" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="12,10" Padding="12,6"
-                  CornerRadius="6" Background="{DynamicResource ShInkBrush}" MaxWidth="460">
-            <DockPanel>
-              <Button DockPanel.Dock="Right" Classes="flat" Content="✕" Padding="6,0" Foreground="{DynamicResource ShSurfaceBrush}"
-                      Command="{Binding DismissNoticeCommand}" />
-              <Button DockPanel.Dock="Right" Classes="flat" Content="{x:Static loc:LibraryStrings.ActionUndo}" Padding="8,2" Margin="8,0,0,0"
-                      Foreground="{DynamicResource ShSurfaceBrush}" FontWeight="SemiBold" Command="{Binding UndoNoticeCommand}" />
-              <TextBlock Text="{Binding Notice}" Foreground="{DynamicResource ShSurfaceBrush}" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Center" />
-            </DockPanel>
           </Border>
           <!-- D-86: what the canvas says over nothing (no drawing, a missing symbol, an empty drawing). -->
           <Border IsVisible="{Binding HasBar}" VerticalAlignment="Top" Margin="12,10" Padding="12,8" CornerRadius="8"
@@ -500,27 +480,12 @@
             </Border>
             <ListBox x:Name="PinsList" ItemsSource="{Binding PinGridItems}" SelectedItem="{Binding SelectedGridItem, Mode=TwoWay}"
                      Classes="grid" Background="Transparent" Margin="12,0,12,0">
-              <!-- D-97: a pin moves to another of the part's own drawings. -->
-              <ListBox.ContextMenu>
-                <ContextMenu>
-                  <MenuItem Header="{x:Static loc:LibraryStrings.ActionMovePinTo}" ItemsSource="{Binding MoveTargets}" IsEnabled="{Binding CanMovePin}">
-                    <MenuItem.Styles>
-                      <Style Selector="MenuItem MenuItem" x:DataType="e:SectionAction">
-                        <Setter Property="Header" Value="{Binding Label}" />
-                        <Setter Property="Command" Value="{Binding Command}" />
-                      </Style>
-                    </MenuItem.Styles>
-                  </MenuItem>
-                </ContextMenu>
-              </ListBox.ContextMenu>
               <ListBox.DataTemplates>
                 <DataTemplate DataType="e:PinGroupHeader">
                   <TextBlock Text="{Binding Text}" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource ShPrimaryBrush}" Margin="0,8,0,2" />
                 </DataTemplate>
                 <DataTemplate DataType="e:PinRow">
                   <Grid ColumnDefinitions="22,52,70,1.6*,1.1*,64,70,1*,Auto">
-                    <TextBlock Grid.Column="0" Text="⠿" Classes="dim grip" ToolTip.Tip="{x:Static loc:LibraryStrings.DragPinTip}"
-                               PointerPressed="OnPinGripPressed" PointerMoved="OnPinGripMoved" PointerReleased="OnPinGripReleased" />
                     <TextBlock Grid.Column="1" Text="{Binding Port}" Classes="dim" VerticalAlignment="Center" />
                     <TextBox Grid.Column="2" Classes="cell" FontWeight="SemiBold" Text="{Binding PinCell, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
                     <TextBox Grid.Column="3" Classes="cell" Text="{Binding NameCell, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />

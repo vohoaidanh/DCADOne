@@ -51,9 +51,9 @@ public sealed class ComponentEditorTests
     {
         var (_, host, part) = LampSetup();
         var session = new PartEditSession(part with { Functions = [] }, PartEditorOpening.TargetOf(host, "user.local"));
-        var id = FunctionEdits.OwnSymbolId(session.Draft, "symbol");
+        var id = OwnDrawings.Id(session.Draft, "symbol");
 
-        Assert.True(session.Apply(FunctionEdits.DrawNew("symbol", id, "Lamp")));
+        Assert.True(session.Apply(OwnDrawings.New("symbol", id, "Lamp")));
 
         Assert.Equal(SymbolRef.Parse("user.sym/h4"), id);
         Assert.Equal(id, session.Draft.Functions.Single().Symbol);
@@ -68,8 +68,8 @@ public sealed class ComponentEditorTests
     {
         var (library, host, part) = LampSetup();
         var session = new PartEditSession(part with { Functions = [] }, PartEditorOpening.TargetOf(host, "user.local"));
-        var id = FunctionEdits.OwnSymbolId(session.Draft, "symbol");
-        session.Apply(FunctionEdits.DrawNew("symbol", id, "Lamp"));
+        var id = OwnDrawings.Id(session.Draft, "symbol");
+        session.Apply(OwnDrawings.New("symbol", id, "Lamp"));
 
         var first = await session.SaveAsync();
         session.Apply(PartEdits.Description("Headlamp"));
@@ -88,8 +88,8 @@ public sealed class ComponentEditorTests
         var (_, host, part) = LampSetup();
         host.Store = new DocumentStore(ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), CommandContext.Default);
         var session = new PartEditSession(part with { Functions = [] }, PartEditorOpening.TargetOf(host, LibraryIndex.ProjectId), isNew: true);
-        var id = FunctionEdits.OwnSymbolId(session.Draft, "symbol");
-        session.Apply(FunctionEdits.DrawNew("symbol", id, "Lamp"));
+        var id = OwnDrawings.Id(session.Draft, "symbol");
+        session.Apply(OwnDrawings.New("symbol", id, "Lamp"));
 
         Assert.True((await session.SaveAsync()).Succeeded);
 
@@ -101,44 +101,32 @@ public sealed class ComponentEditorTests
     }
 
     [Fact]
-    public void AReadOnlySymbol_ShowsACalmChip_AndMakeAnOwnCopy_GivesThePartItsOwnDrawing_WithTheMapKept()
+    public void P9_APartsFunction_IsAPreviewOfItsSymbol_NotDrawnOn_AndItsCardOpensTheSymbolEditor()
     {
         var (_, host, part) = LampSetup();
         var editor = Editor(host, part);
         var function = Assert.Single(editor.Functions);
-        Assert.Equal(DrawingSource.ReadOnly, function.Source);
-        Assert.False(editor.HasBar); // D-96: the normal case is no warning
-        Assert.True(editor.HasDrawingChip);
-        Assert.True(editor.CanDraw); // the first edit copies it
-        Assert.True(Assert.Single(editor.DrawingCards).CanCopy);
 
-        editor.CopyDrawingCommand.Execute(editor.DrawingCards.Single());
+        Assert.False(editor.HasBar);
+        Assert.Equal(LibraryStrings.Format(LibraryStrings.ChipPreview, Lamp.Value), editor.DrawingChip);
+        Assert.False(editor.CanDraw);
+        editor.SetTool(Dcad.Drawing.DrawTools.Line);
+        Assert.Equal(PartEditorViewModel.SelectTool, editor.ActiveTool);
 
-        var own = Assert.Single(editor.Functions);
-        Assert.Equal(DrawingSource.Own, own.Source);
-        Assert.Equal(SymbolRef.Parse("user.sym/h4.lamp"), own.SymbolId);
-        Assert.Equal(function.Map.Points, own.Map.Points);
-        Assert.False(editor.HasDrawingChip);
-        editor.Undo();
-        Assert.Equal(Lamp, Assert.Single(editor.Functions).SymbolId);
+        editor.OpenDrawingCommand.Execute(Assert.Single(editor.DrawingCards));
+
+        Assert.Contains($"run EDITSYMBOL {function.SymbolId}", host.Reports);
+        Assert.Equal(Lamp, Assert.Single(editor.Functions).SymbolId); // the part did not take a copy
     }
 
     [Fact]
-    public void APartWithNoFunction_SaysSo_AndTheBarDrawsAFirstOne()
+    public void APartWithNoFunction_SaysSo_AndTheBarAddsOneFromASymbol()
     {
         var (_, host, part) = LampSetup();
-        var withPins = Editor(host, part with { Functions = [] });
-        Assert.Equal(LibraryStrings.Format(LibraryStrings.BarPinsNoDrawing, 2), withPins.BarText); // D-97: its pins are offered first
-        Assert.Equal(LibraryStrings.ActionDrawPinsOneBox, withPins.BarActions[0].Label);
+        var editor = Editor(host, part with { Functions = [] });
 
-        var editor = Editor(host, part with { Functions = [], ConnectionPoints = [] });
         Assert.Equal(LibraryStrings.BarNoFunction, editor.BarText);
-
-        Assert.Equal([LibraryStrings.ActionDrawNewFunction, LibraryStrings.ActionAddFromSymbol], editor.BarActions.Select(a => a.Label));
-        editor.BarActions[0].Command.Execute(null);
-
-        Assert.Equal("symbol", Assert.Single(editor.Functions).Role);
-        Assert.Equal(LibraryStrings.BarNoDrawing, editor.BarText);
+        Assert.Equal([LibraryStrings.ActionAddFromSymbol], editor.BarActions.Select(a => a.Label));
     }
 
     [Fact]
@@ -189,37 +177,6 @@ public sealed class ComponentEditorTests
         var map = session.Draft.Functions.Single().Points;
         Assert.Equal(new LocalPinRef("P", "86"), map["86"]);
         Assert.Equal(new LocalPinRef("P", "85"), map["A1"]);
-    }
-
-    [Fact]
-    public void ANewOwnSymbol_NeverTakesAnIdAnotherSymbolHolds()
-    {
-        var (library, host, part) = LampSetup();
-        var other = Symbol(SymbolRef.Parse("user.sym/h4"), "user.local", "1"); // another maker's H4 drew it first
-        library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [.. library.Catalog.Symbols, other]);
-        var editor = Editor(host, part with { Functions = [] });
-
-        editor.Run("drawnew");
-
-        Assert.Equal(SymbolRef.Parse("user.sym/h4-2"), editor.Session.Draft.Functions.Single().Symbol);
-    }
-
-    [Fact]
-    public void SaveAs_GivesTheCopy_ItsOwnCopiesOfTheOwnDrawings_UnderItsIds()
-    {
-        var (_, host, part) = LampSetup();
-        var editor = Editor(host, part with { Functions = [] });
-        editor.Run("drawnew");
-        var own = editor.Session.Draft.Functions.Single().Drawn();
-        editor.Session.Apply(SymbolEdits.Add(editor.Session.Symbols[own], new LinePrimitive(new Point2(0, 0), new Point2(5, 0)), "line"));
-        var copy = editor.Session.Draft with { Id = PartId.Parse("user/h4-copy"), Mpn = "H4-copy" };
-
-        var draft = FunctionEdits.OwnCopies(copy, editor.Functions, new HostSymbolLookup(host, editor.Session.Target));
-
-        var map = Assert.Single(draft.Part.Functions);
-        Assert.Equal(SymbolRef.Parse("user.sym/h4-copy"), map.Symbol);
-        Assert.Equal(editor.Session.Symbols[own].Graphics, draft.Symbols[map.Drawn()].Graphics);
-        Assert.Null(draft.Symbols[map.Drawn()].SourceLibrary);
     }
 
     private sealed class ReadWriteTarget : IPartSaveTarget

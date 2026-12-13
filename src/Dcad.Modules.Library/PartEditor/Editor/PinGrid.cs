@@ -165,25 +165,6 @@ public sealed partial class PinRow : ObservableObject
     }
 }
 
-/// <summary>D-98: the text a dragged pin row carries (a part pin, so a drop elsewhere reads it as plain text).</summary>
-public static class PinDrag
-{
-    private const string Prefix = "dcad-part-pin\t";
-
-    public static string Text(LocalPinRef pin) => Prefix + pin.Port + "\t" + pin.Pin;
-
-    public static LocalPinRef? Read(string? text)
-    {
-        if (text is null || !text.StartsWith(Prefix, StringComparison.Ordinal))
-        {
-            return null;
-        }
-
-        var parts = text[Prefix.Length..].Split('\t');
-        return parts.Length == 2 && parts[0].Length > 0 && parts[1].Length > 0 ? new LocalPinRef(parts[0], parts[1]) : null;
-    }
-}
-
 /// <summary>D-98: a group of the pin grid - the drawing that draws its pins, or none.</summary>
 public sealed record PinGroupHeader(string Title, int Count)
 {

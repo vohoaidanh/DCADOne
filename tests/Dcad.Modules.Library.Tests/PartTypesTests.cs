@@ -113,19 +113,17 @@ public sealed class PartTypesTests
     }
 
     [Fact]
-    public void K04_TheModuleType_StartsWithAnOwnEmptyDrawing_ThatTheBoxFills()
+    public void K04_TheModuleType_StartsWithOneConnectorPort_AndNoDrawing()
     {
         var host = new TestHost(Samples.Service());
         var draft = Type("module").CreateDraft(new PartStartInput("Bosch", "ME7-48", ProductGroupId.Ecu));
         var editor = new PartEditorViewModel(host, new PartEditSession(draft, PartEditorOpening.TargetOf(host, "user.local"), isNew: true));
 
-        Assert.Equal("module", editor.CurrentFunction!.Role);
-        Assert.True(editor.CurrentFunction.CanDraw);
+        Assert.Equal("X1", Assert.Single(draft.Part.ConnectionPoints).Id);
+        Assert.Empty(draft.Symbols);
+        Assert.Null(editor.CurrentFunction);
         editor.PastePins("1\tKL30\tPower\n2\tGND\tGround\n3\tOUT1");
-        editor.GenerateBox();
-
-        Assert.Equal(3, editor.CurrentFunction!.Symbol!.Pins.Count);
-        Assert.DoesNotContain(editor.Session.Checks, c => c.Severity == PartCheckSeverity.Error);
+        Assert.Equal(3, editor.Pins.Count);
     }
 
     [Fact]

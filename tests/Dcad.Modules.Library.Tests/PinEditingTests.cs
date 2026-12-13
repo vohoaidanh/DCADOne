@@ -17,17 +17,9 @@ public sealed class PinEditingTests
 {
     private const ToolModifiers None = ToolModifiers.None;
 
-    /// <summary>K-02: a valve with no pins yet and an own drawing with a 10 × 5 body.</summary>
-    private static PartEditorViewModel Valve()
-    {
-        var host = new TestHost(Samples.Service());
-        var part = Samples.Part("acme/sv-12", "SV-12", "ACME", ProductGroupId.Actuator, pins: 0, source: "user.local") with { ConnectionPoints = [] };
-        var session = new PartEditSession(part, PartEditorOpening.TargetOf(host, "user.local"), isNew: true);
-        var id = FunctionEdits.OwnSymbolId(part, "symbol");
-        session.Apply(FunctionEdits.DrawNew("symbol", id, "Valve"));
-        session.Apply(SymbolEdits.Add(session.Symbols[id], new RectanglePrimitive(new Point2(-5, -2.5), new Point2(5, 2.5)), "rectangle"));
-        return new PartEditorViewModel(host, session);
-    }
+    /// <summary>K-02: a valve symbol with no pins yet and a 10 × 5 body, in the symbol editor (P9: a part has no drawing).</summary>
+    private static PartEditorViewModel Valve() => OwnDrawings.SymbolEditor(new TestHost(Samples.Service()),
+        build: s => s with { Graphics = [new RectanglePrimitive(new Point2(-5, -2.5), new Point2(5, 2.5))] });
 
     private static void Click(PartEditorViewModel editor, double x, double y)
     {
@@ -148,7 +140,7 @@ public sealed class PinEditingTests
 
         var anchors = editor.CurrentFunction!.Symbol!.Anchors;
         Assert.Equal([(SymbolAnchorNames.Tag, new Point2(-5, 5)), (SymbolAnchorNames.Description, new Point2(5, -5))], anchors.Select(a => (a.Name, a.Point)));
-        Assert.Contains(editor.Scene.Items, i => i is Dcad.Canvas.Rendering.TextRenderItem { Text: "-M1" }); // the tag's sample value
+        Assert.Contains(editor.Scene.Items, i => i is Dcad.Canvas.Rendering.TextRenderItem { Text: "-A1" }); // the tag's sample value (a symbol has no product group)
     }
 
     [Fact]
@@ -197,24 +189,4 @@ public sealed class PinEditingTests
         Assert.Equal(["A"], editor.Session.Symbols[own].Pins.Select(p => p.Id));
     }
 
-    [Fact]
-    public void ThePinTool_OnADrawingThePartDoesNotOwn_PlacesThePinOnItsOwnCopy()
-    {
-        var library = Samples.Service();
-        var lamp = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/lamp"), SourceLibrary = "dcad.base", Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left)] };
-        library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [lamp]);
-        var host = new TestHost(library);
-        var session = new PartEditSession(Samples.Part("user/lamp", "L1", "ACME", ProductGroupId.Lamp, source: "user.local"), PartEditorOpening.TargetOf(host, "user.local"));
-        session.Apply(FunctionEdits.UseSymbol("lamp", lamp));
-        var editor = new PartEditorViewModel(host, session);
-
-        editor.KeyPressed("N", None);
-        Assert.Equal(PartEditorViewModel.PinMode, editor.ActiveTool); // D-96: not refused
-        editor.PointerPressed(new Point2(10, 0), None, 1, 0.5);
-        editor.PointerReleased(new Point2(10, 0), None);
-
-        Assert.Equal(DrawingSource.Own, editor.CurrentFunction!.Source);
-        Assert.Equal(2, editor.CurrentFunction.Symbol!.Pins.Count);
-        Assert.Single(lamp.Pins);
-    }
 }

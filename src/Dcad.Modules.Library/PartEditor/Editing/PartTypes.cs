@@ -183,12 +183,10 @@ internal sealed class ConnectorType : IPartStart
     }
 }
 
-/// <summary>K-04: an ECU / module - one connector port to paste the pins into and an own empty drawing, function
-/// <c>module</c>, for *Generate box drawing*.</summary>
+/// <summary>K-04: an ECU / module - one connector port to paste the pins into. P9 (ADR 0023 §2): no drawing of its own;
+/// its functions (a black box, I/O channels) are blocks, drawn by their symbols.</summary>
 internal sealed class ModuleType : IPartStart
 {
-    public const string Role = "module";
-
     public string Id => "module";
 
     public string Label => LibraryStrings.TypeModule;
@@ -199,14 +197,6 @@ internal sealed class ModuleType : IPartStart
     {
         ConnectionPoints = [new PortDef { Id = "X1", Kind = PortKind.Connector }],
     };
-
-    public ComponentDraft CreateDraft(PartStartInput input)
-    {
-        ArgumentNullException.ThrowIfNull(input);
-        var draft = new ComponentDraft(Create(input));
-        var id = input.Lookup is { } lookup ? FunctionEdits.FreeSymbolId(draft, Role, lookup) : FunctionEdits.OwnSymbolId(draft.Part, Role);
-        return FunctionEdits.DrawNew(Role, id, string.IsNullOrWhiteSpace(input.PartNumber) ? Role : input.PartNumber.Trim()).Apply(draft);
-    }
 }
 
 /// <summary>How the connector wizard counts the cells (PE-10).</summary>

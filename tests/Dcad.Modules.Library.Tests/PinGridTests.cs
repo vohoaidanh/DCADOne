@@ -71,31 +71,4 @@ public sealed class PinGridTests
         Assert.Equal(["85", "86"], PinGrid.Items(rows, "COIL", grouped: false).Cast<PinRow>().Select(r => r.Pin));
     }
 
-    [Fact]
-    public void APinDraggedOntoTheDrawing_IsDrawnThereAsThatPin_OnceOnly()
-    {
-        var editor = Editor(Horn());
-        editor.Run("drawnew");
-        Assert.True(editor.Pins.All(r => r.NotDrawn));
-
-        Assert.True(editor.PlacePartPinAt(new LocalPinRef("P", "2"), new Point2(10.4, 0.2)));
-
-        var symbol = editor.CurrentFunction!.Symbol!;
-        var placed = Assert.Single(symbol.Pins);
-        Assert.Equal(("2", new Point2(10, 0)), (placed.Id, placed.Position)); // snapped to the pin grid
-        Assert.Equal(new LocalPinRef("P", "2"), editor.CurrentFunction.PartPinOf("2"));
-        Assert.Contains(symbol.Graphics, g => g is LinePrimitive { Pin: "2" }); // its stub
-        Assert.False(editor.Pins.Single(r => r.Pin == "2").NotDrawn);
-        Assert.False(editor.PlacePartPinAt(new LocalPinRef("P", "2"), new Point2(-10, 0))); // drawn already
-    }
-
-    [Fact]
-    public void ADraggedRow_CarriesItsPin_AndOtherTextIsNoPin()
-    {
-        var pin = new LocalPinRef("X1", "A.3");
-
-        Assert.Equal(pin, PinDrag.Read(PinDrag.Text(pin)));
-        Assert.Null(PinDrag.Read("K1.coil"));
-        Assert.Null(PinDrag.Read(null));
-    }
 }

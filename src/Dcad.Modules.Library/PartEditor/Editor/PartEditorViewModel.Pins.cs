@@ -11,53 +11,10 @@ using Dcad.Modules.Library.PartEditor.Editing;
 namespace Dcad.Modules.Library.PartEditor.Editor;
 
 /// <summary>
-/// The pin table of the component editor (D-97, D-98, K-04): the grid and its cells, moving a pin between drawings,
-/// paste from a datasheet, add / rename / delete pins and the internal links. Each change is one named edit of the session.
+/// The pin table of the component editor (D-98, K-04): the grid and its cells, paste from a datasheet, add / rename / delete pins and the internal links. Each change is one named edit of the session.
 /// </summary>
 public sealed partial class PartEditorViewModel
 {
-    /// <summary>D-97: the drawings the selected pin can move to - drawings only this part and one role draw, other than the
-    /// one that draws it, when that one can give it up (<see cref="BoxDrawing.CanTakeMovedPins"/>). Read again when the
-    /// selection or the draft changes, not on each get.</summary>
-    public IReadOnlyList<SectionAction> MoveTargets { get; private set; } = [];
-
-    public bool CanMovePin => MoveTargets.Count > 0;
-
-    private void RefreshMoveTargets()
-    {
-        var state = Session.State;
-        IReadOnlyList<SectionAction> targets = [];
-        if (!IsReadOnly && !IsSymbolMode && SelectedGridItem is PinRow row
-            && state.Part.Functions.FirstOrDefault(m => m.Points.Values.Contains(row.Ref)) is { } from
-            && BoxDrawing.CanTakeMovedPins(state, from))
-        {
-            var pin = row.Ref;
-            targets = [.. state.Part.Functions
-                .Where(m => m.Id != from.Id && m.Symbol != from.Symbol && BoxDrawing.CanTakeMovedPins(state, m))
-                .Select(m => new SectionAction(m.Id, new RelayCommand(() => MovePinTo(pin, m.Id))))];
-        }
-
-        if (targets.Count == 0 && MoveTargets.Count == 0)
-        {
-            return;
-        }
-
-        MoveTargets = targets;
-        OnPropertyChanged(nameof(MoveTargets));
-        OnPropertyChanged(nameof(CanMovePin));
-    }
-
-    /// <summary>D-97: the pin moved to another drawing (one step); that drawing is shown. Not through
-    /// <see cref="ApplyDrawing"/>: that edits the drawing on the canvas and copies a drawing the part does not own, while
-    /// this edits two drawings the part owns and only one role each draws (<see cref="BoxDrawing.CanTakeMovedPins"/>).</summary>
-    public void MovePinTo(LocalPinRef pin, string role)
-    {
-        if (Session.Apply(BoxDrawing.MovePin(pin, role)))
-        {
-            Select(EditorSelection.Function(role));
-        }
-    }
-
     /// <summary>D-98: grouped only when the part has more than one drawing (one group says nothing).</summary>
     private void RefreshGrid()
     {

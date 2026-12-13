@@ -45,8 +45,8 @@ public sealed record EditorSelection(SelectionKind Kind, string? Role = null, Lo
 }
 
 /// <summary>
-/// D-93: one drawing of the part as a card - its picture, its role, where the drawing comes from (*own*, *shared · N
-/// parts*, *library*, *missing*) and its pin count; its menu copies it, edits the shared symbol or removes it.
+/// P9 (ADR 0023 §2): one function of the part as a card - the symbol it is drawn by as a picture, its role, where that
+/// symbol comes from and its pin count; its menu opens the symbol in the symbol editor or removes the function.
 /// </summary>
 public sealed partial class DrawingCard(string role, SymbolDef? thumbnail, DrawingSource source, int pins, int sharedBy, bool editable) : ObservableObject
 {
@@ -56,6 +56,8 @@ public sealed partial class DrawingCard(string role, SymbolDef? thumbnail, Drawi
     public string Role { get; } = role;
 
     public SymbolDef? Thumbnail { get; } = thumbnail;
+
+    public bool HasThumbnail => Thumbnail is not null;
 
     public DrawingSource Source { get; } = source;
 
@@ -67,17 +69,9 @@ public sealed partial class DrawingCard(string role, SymbolDef? thumbnail, Drawi
         _ => LibraryStrings.CardMissing,
     };
 
-    public bool IsOwn => Source == DrawingSource.Own;
-
     public string PinsText => LibraryStrings.Format(LibraryStrings.CardPins, pins);
 
-    public bool CanCopy => editable && Source is DrawingSource.Shared or DrawingSource.ReadOnly;
-
-    public bool CanEditShared => editable && Source == DrawingSource.Shared;
-
     public bool CanRemove => editable;
-
-    public string EditSharedLabel => LibraryStrings.Format(LibraryStrings.ActionEditSharedMenu, sharedBy);
 
     /// <summary>What makes two cards the same card (the list is rebuilt only when it changes).</summary>
     public (string, DrawingSource, int, int, SymbolDef?) Key => (Role, Source, pins, sharedBy, Thumbnail);

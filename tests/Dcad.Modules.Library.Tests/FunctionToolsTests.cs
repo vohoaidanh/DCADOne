@@ -67,39 +67,6 @@ public sealed class FunctionToolsTests
     }
 
     [Fact]
-    public void K04_GenerateBox_PutsPowerGroundAndInputsLeft_OutputsRight_LabelledByName_AllMapped()
-    {
-        var ecu = Samples.Part("bosch/me7-48", "ME7-48", "Bosch", ProductGroupId.Ecu, 0, source: "user.local") with
-        {
-            ConnectionPoints =
-            [
-                new PortDef
-                {
-                    Id = "X1",
-                    Pins =
-                    [
-                        new PinDef { Id = "1", Name = "OUT1", Direction = PinDirection.Out },
-                        new PinDef { Id = "2", Name = "GND", Role = PinRole.Ground },
-                        new PinDef { Id = "3", Name = "IN1", Direction = PinDirection.In },
-                        new PinDef { Id = "4", Name = "KL30", Role = PinRole.Power },
-                    ],
-                },
-            ],
-        };
-        var editor = Editor(ecu);
-
-        editor.GenerateBox();
-
-        var symbol = editor.CurrentFunction!.Symbol!;
-        Assert.Equal([("4", new Point2(-12.5, -5), Direction.Left), ("2", new Point2(-12.5, -10), Direction.Left), ("3", new Point2(-12.5, -15), Direction.Left),
-            ("1", new Point2(12.5, -5), Direction.Right)], symbol.Pins.Select(p => (p.Id, p.Position, p.Outward)));
-        Assert.Equal(["KL30", "GND", "IN1", "OUT1"], symbol.Graphics.OfType<TextPrimitive>().Select(t => t.Text));
-        Assert.Equal(4, symbol.Graphics.Count(g => g.Pin is not null)); // a stub per pin
-        Assert.Equal(new LocalPinRef("X1", "4"), editor.Session.Draft.Functions.Single().Points["4"]);
-        Assert.DoesNotContain(editor.Session.Checks, c => c.Severity == PartCheckSeverity.Error);
-    }
-
-    [Fact]
     public void RoleFor_MakesARoleName_FromTheSymbolId()
     {
         var part = Samples.Part("user/x", "X", "ACME", ProductGroupId.Relay);

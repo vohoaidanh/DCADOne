@@ -37,10 +37,8 @@ public sealed class FunctionSection : PartEditorSection
         ];
         Actions =
         [
-            Action(LibraryStrings.ActionCopyForPart, CopyForPart, () => _function is { CanDraw: false, Symbol: not null }),
-            Action(LibraryStrings.ActionEditTheSymbol, () => Apply(FunctionEdits.EditShared(_function!)), () => _function is { Source: DrawingSource.Shared }),
+            Action(LibraryStrings.ActionEditTheSymbol, () => context.OpenSymbol?.Invoke(_function!.SymbolId), () => context.OpenSymbol is not null && _function?.Symbol is not null),
             Action(LibraryStrings.ActionAutoMap, AutoMap, () => _function?.Symbol is not null),
-            Action(LibraryStrings.ActionGenerateBox, () => Apply(BoxDrawing.Generate(_function!.Role, _function.Symbol!)), () => _function is { CanDraw: true, Symbol: not null }),
             Action(LibraryStrings.ActionRemoveFunction, Remove, () => _function is not null),
         ];
     }
@@ -104,15 +102,6 @@ public sealed class FunctionSection : PartEditorSection
 
     private IPartEdit? RenameTo(string value) =>
         _function is { } f && IsRoleName(value.Trim()) && value.Trim() != f.Role ? FunctionEdits.Rename(f.Role, value.Trim()) : null;
-
-    private void CopyForPart()
-    {
-        if (_function is { } f)
-        {
-            var id = _lookup is null ? FunctionEdits.OwnSymbolId(_session.Draft, f.Role) : FunctionEdits.FreeSymbolId(_session.State, f.Role, _lookup);
-            Apply(FunctionEdits.CopyForThisPart(f, id));
-        }
-    }
 
     private void AutoMap()
     {

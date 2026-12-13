@@ -87,7 +87,7 @@ public sealed class PartEditorShellTests
         Assert.Equal(1, dialogs.Asked);
         var editor = EditorTab(shell, "@project|acme/f-20");
         Assert.Equal("● F-20", editor.Title);
-        Assert.Contains(shell.Ribbon.VisibleContextTabs, t => t.Id == Dcad.Modules.Library.PartEditor.Editor.PartEditorRibbon.DrawTabId); // D-84
+        Assert.DoesNotContain(shell.Ribbon.VisibleContextTabs, t => t.Id == Dcad.Modules.Library.PartEditor.Editor.PartEditorRibbon.DrawTabId); // P9: a part has no drawing
         editor.Sections.OfType<GeneralSection>().Single().Fields.Single(f => f.Key == "description").Value = "Blade fuse 20 A";
 
         Assert.True(shell.UndoCommand.CanExecute(null)); // the editor's step, not the project's
@@ -130,7 +130,7 @@ public sealed class PartEditorShellTests
         AddProjectPart(shell);
         shell.CommandLine.Invoke("EDITPART acme/sp");
         Assert.Equal(["view", "help"], shell.Ribbon.VisibleTabs.Select(t => t.Id));
-        Assert.Equal(2, shell.Ribbon.VisibleContextTabs.Count); // Component, Draw
+        Assert.Single(shell.Ribbon.VisibleContextTabs); // Component (P9: Draw is the symbol editor's only)
         Assert.True(shell.Ribbon.SelectedTab?.IsContextual);
         Assert.DoesNotContain("·", shell.Ribbon.ContextCaption, StringComparison.Ordinal); // one caption, not two
 

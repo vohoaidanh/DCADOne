@@ -50,13 +50,9 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     [ObservableProperty]
     private string? _barText;
 
-    /// <summary>D-96: the calm chip over a drawing the part does not own (null over its own drawing).</summary>
+    /// <summary>P9 (ADR 0023 §2): the calm chip over a part's function - the symbol it is drawn by, shown as a preview.</summary>
     [ObservableProperty]
     private string? _drawingChip;
-
-    /// <summary>D-96: the notice after a copy on write, with Undo; it goes with the next change.</summary>
-    [ObservableProperty]
-    private string? _notice;
 
     [ObservableProperty]
     private PinRow? _selectedPinRow;
@@ -81,7 +77,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         _lookup = lookup ?? new HostSymbolLookup(host, session.Target);
         ConfirmSave = ShowSavePreviewAsync;
         PickSymbol = ShowSymbolPickerAsync;
-        var context = new PartEditorContext(session, host.Library) { Lookup = _lookup };
+        var context = new PartEditorContext(session, host.Library) { Lookup = _lookup, OpenSymbol = id => host.RunCommand($"EDITSYMBOL {id}") };
         Sections = [.. PartEditorSections.All.Select(make => make(context))];
         Actions = PartEditorActions.All(this);
         Interaction = new InteractionState(new Viewport(Point2.Origin, Viewport.FullSizeZoom * 4, 800, 600));
@@ -90,7 +86,6 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         _drawing.Changed += OnDrawingChanged;
         _drawing.TextRequested += OnTextRequested;
         Session.Changed += OnSessionChanged;
-        CopiedOnWrite += (_, text) => Notice = text;
         Refresh();
     }
 
@@ -120,7 +115,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
 
     public ObservableCollection<CheckRow> Checks { get; } = [];
 
-    /// <summary>D-93: the part's drawings as cards, in map order.</summary>
+    /// <summary>P9: the part's functions as cards, in order, each with its block's symbol as a preview.</summary>
     public ObservableCollection<DrawingCard> DrawingCards { get; } = [];
 
     public ObservableCollection<PinRow> Pins { get; } = [];
@@ -149,13 +144,11 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
             SelectedPinRow = row;
         }
 
-        RefreshMoveTargets();
     }
-
 
     public ObservableCollection<LinkRow> Links { get; } = [];
 
-    /// <summary>The bar's buttons (CE-02): draw a first function, edit a copy of a shared drawing.</summary>
+    /// <summary>The bar's buttons (CE-02): add a first function.</summary>
     public ObservableCollection<SectionAction> BarActions { get; } = [];
 
     /// <summary>The canvas's selection, hover and tool previews (the page canvas's own interaction layer).</summary>
@@ -173,8 +166,6 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     public bool HasBar => !string.IsNullOrEmpty(BarText);
 
     public bool HasDrawingChip => !string.IsNullOrEmpty(DrawingChip);
-
-    public bool HasNotice => !string.IsNullOrEmpty(Notice);
 
     public bool IsReadOnly => Session.IsReadOnly;
 
@@ -309,10 +300,11 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         }
     }
 
-    /// <summary>Save as / Duplicate to edit (PE-01, PE-03): the New part dialog as a copy of the draft.</summary>
+    /// <summary>Save as / Duplicate to edit (PE-01, PE-03): the New part dialog as a copy of the draft (its functions are
+    /// drawn by the same symbols, ADR 0023 §2).</summary>
     public Task SaveAsAsync() => IsSymbolMode
         ? Task.CompletedTask
-        : PartEditorOpening.NewPartAsync(_host, copyOf: Session.Draft, copy => FunctionEdits.OwnCopies(copy, Functions, _lookup));
+        : PartEditorOpening.NewPartAsync(_host, copyOf: Session.Draft);
 
     /// <summary>Selects the component, a function or a pin (the tree, the tables and the canvas all come here).</summary>
     public void Select(EditorSelection selection)
@@ -392,8 +384,6 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
 
     partial void OnDrawingChipChanged(string? value) => OnPropertyChanged(nameof(HasDrawingChip));
 
-    partial void OnNoticeChanged(string? value) => OnPropertyChanged(nameof(HasNotice));
-
     [RelayCommand]
     private void SelectDrawing(DrawingCard? card)
     {
@@ -411,51 +401,16 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     private void ShowTable(string? index) =>
         TableRequested?.Invoke(this, int.TryParse(index, NumberStyles.None, CultureInfo.InvariantCulture, out var i) ? i : 0);
 
-    /// <summary>D-96: the notice's Undo takes back the edit and the copy it made (one step).</summary>
-    [RelayCommand]
-    private void UndoNotice()
-    {
-        Notice = null;
-        Undo();
-    }
-
-    [RelayCommand]
-    private void DismissNotice() => Notice = null;
-
-    [RelayCommand]
-    private void AddDrawingBlank() => Run("drawnew");
-
     [RelayCommand]
     private void AddDrawingFromSymbol() => Run("addsymbol");
 
-    /// <summary>D-93 *Add drawing ▸ Generate a box*: a new drawing of its own, then the box of every pin on it.</summary>
+    /// <summary>The card's menu (P9): the symbol that draws the function, in the symbol editor - a part has no drawing.</summary>
     [RelayCommand]
-    private void AddDrawingBox()
+    private void OpenDrawing(DrawingCard? card)
     {
-        Run("drawnew");
-        if (CurrentFunction is { CanDraw: true, Symbol: { Graphics.Count: 0, Pins.Count: 0 } })
+        if (card is not null && Functions.FirstOrDefault(f => f.Role == card.Role) is { Symbol: not null } function)
         {
-            GenerateBox();
-        }
-    }
-
-    /// <summary>The card's menu (D-96): the part's own copy now, without an edit.</summary>
-    [RelayCommand]
-    private void CopyDrawing(DrawingCard? card)
-    {
-        if (card is not null && Functions.FirstOrDefault(f => f.Role == card.Role) is { CanDraw: false, Symbol: not null } function)
-        {
-            Session.Apply(FunctionEdits.CopyForThisPart(function, FunctionEdits.FreeSymbolId(Session.State, function.Role, _lookup)));
-        }
-    }
-
-    /// <summary>The card's menu: *Edit the shared symbol* - on purpose, for every part that maps it (K-03).</summary>
-    [RelayCommand]
-    private void EditSharedDrawing(DrawingCard? card)
-    {
-        if (card is not null && Functions.FirstOrDefault(f => f.Role == card.Role) is { Source: DrawingSource.Shared } function)
-        {
-            Session.Apply(FunctionEdits.EditShared(function));
+            _host.RunCommand($"EDITSYMBOL {function.SymbolId}");
         }
     }
 
@@ -491,7 +446,6 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
 
     private void OnSessionChanged(object? sender, EventArgs e)
     {
-        Notice = null;
         Refresh();
         HistoryChanged?.Invoke(this, EventArgs.Empty);
         DirtyChanged?.Invoke(this, EventArgs.Empty);
@@ -543,7 +497,6 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         OnPropertyChanged(nameof(IsDirty));
         OnPropertyChanged(nameof(CanPlace));
         OnPropertyChanged(nameof(PlaceText));
-        RefreshMoveTargets();
         if (hadFunction != CurrentFunction?.Role)
         {
             FitRequested?.Invoke(this, EventArgs.Empty);
@@ -565,7 +518,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         UpdateBar();
     }
 
-    /// <summary>CE-02 / D-86: what the canvas says over a drawing it cannot draw on, or over nothing.</summary>
+    /// <summary>CE-02 / D-86: what the canvas says over a function (P9: a preview of the symbol that draws it), or over nothing.</summary>
     private void UpdateBar()
     {
         BarActions.Clear();
@@ -573,27 +526,10 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         var editable = !Session.IsReadOnly;
         switch (CurrentFunction)
         {
-            case null when editable && !IsSymbolMode && Session.Draft.ConnectionPoints.Sum(p => p.Pins.Count) is var count and > 0:
-                // D-97: pins and no drawing - the pins are offered their drawings first.
-                BarText = LibraryStrings.Format(LibraryStrings.BarPinsNoDrawing, count);
-                BarActions.Add(new SectionAction(LibraryStrings.ActionDrawPinsOneBox, new RelayCommand(() => DrawPins(PinGrouping.OneBox))));
-                if (BoxDrawing.Groups(Session.Draft, PinGrouping.ByIoGroup).Count is var groups and > 1)
-                {
-                    BarActions.Add(new SectionAction(LibraryStrings.Format(LibraryStrings.ActionDrawPinsByGroup, groups), new RelayCommand(() => DrawPins(PinGrouping.ByIoGroup))));
-                }
-
-                if (Session.Draft.ConnectionPoints.Count(p => p.Pins.Count > 0) is var ports and > 1)
-                {
-                    BarActions.Add(new SectionAction(LibraryStrings.Format(LibraryStrings.ActionDrawPinsByPort, ports), new RelayCommand(() => DrawPins(PinGrouping.ByPort))));
-                }
-
-                BarActions.Add(new SectionAction(LibraryStrings.ActionAddFromSymbol, new RelayCommand(() => _ = AddFunctionFromSymbolAsync())));
-                break;
             case null:
                 BarText = LibraryStrings.BarNoFunction;
-                if (editable)
+                if (editable && !IsSymbolMode)
                 {
-                    BarActions.Add(new SectionAction(LibraryStrings.ActionDrawNewFunction, new RelayCommand(DrawFirstFunction)));
                     BarActions.Add(new SectionAction(LibraryStrings.ActionAddFromSymbol, new RelayCommand(() => _ = AddFunctionFromSymbolAsync())));
                 }
 
@@ -601,16 +537,10 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
             case { Source: DrawingSource.Missing } f:
                 BarText = LibraryStrings.Format(LibraryStrings.BarMissingSymbol, f.SymbolId.Value);
                 break;
-            case { CanDraw: false } f:
-                // D-96: the normal case of a library drawing - a calm chip, the first edit copies it (no warning bar).
+            case { } f when !IsSymbolMode:
+                // P9 (ADR 0023 §2): a part has no drawing; its function is shown drawn by its symbol, edited in the symbol editor.
                 BarText = null;
-                if (editable)
-                {
-                    DrawingChip = f.Source == DrawingSource.Shared
-                        ? LibraryStrings.Format(LibraryStrings.ChipShared, f.SymbolId.Value, f.UsedBy.Count + 1)
-                        : LibraryStrings.Format(LibraryStrings.ChipLibrary, f.SymbolId.Value);
-                }
-
+                DrawingChip = LibraryStrings.Format(LibraryStrings.ChipPreview, f.SymbolId.Value);
                 break;
             case { Symbol: { Graphics.Count: 0, Pins.Count: 0 } }:
                 BarText = LibraryStrings.BarNoDrawing;
@@ -619,23 +549,6 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
                 BarText = null;
                 break;
         }
-    }
-
-    /// <summary>D-97 *Draw N pins*: new own drawings of the part's pins - one box, one per I/O group or one per port -
-    /// in one step; the first is shown.</summary>
-    public void DrawPins(PinGrouping grouping)
-    {
-        if (Session.Apply(BoxDrawing.DrawGroups(grouping, (draft, role) => FunctionEdits.FreeSymbolId(draft, role, _lookup))) && Functions.Count > 0)
-        {
-            Select(EditorSelection.Function(Functions[0].Role));
-            FitRequested?.Invoke(this, EventArgs.Empty);
-        }
-    }
-
-    private void DrawFirstFunction()
-    {
-        var part = Session.Draft;
-        Session.Apply(FunctionEdits.DrawNew("symbol", FunctionEdits.FreeSymbolId(Session.State, "symbol", _lookup), string.IsNullOrWhiteSpace(part.Description) ? part.Mpn : part.Description));
     }
 
     private void RefreshTables(Part part)

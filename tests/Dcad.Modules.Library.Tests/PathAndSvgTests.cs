@@ -98,12 +98,7 @@ public sealed class PathAndSvgTests
     private static PartEditorViewModel OwnDrawing(out FakeLibraryService library)
     {
         library = Samples.Service();
-        var host = new TestHost(library);
-        var part = Samples.Part("acme/x", "X", "ACME", ProductGroupId.Actuator, source: "user.local");
-        var session = new PartEditSession(part, PartEditorOpening.TargetOf(host, "user.local"), isNew: true);
-        var editor = new PartEditorViewModel(host, session);
-        editor.Run("drawnew");
-        return editor;
+        return OwnDrawings.SymbolEditor(new TestHost(library));
     }
 
     [Fact]

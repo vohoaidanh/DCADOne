@@ -342,11 +342,7 @@ public static class LibraryStrings
 
     public static string SavePartStep => Get(nameof(SavePartStep));
 
-    public static string StepAddFunction => Get(nameof(StepAddFunction));
-
     public static string StepUseSymbol => Get(nameof(StepUseSymbol));
-
-    public static string StepCopySymbol => Get(nameof(StepCopySymbol));
 
     public static string StepRemoveFunction => Get(nameof(StepRemoveFunction));
 
@@ -400,13 +396,9 @@ public static class LibraryStrings
 
     public static string SourceMissing => Get(nameof(SourceMissing));
 
-    public static string ActionCopyForPart => Get(nameof(ActionCopyForPart));
-
     public static string ActionAutoMap => Get(nameof(ActionAutoMap));
 
     public static string ActionRemoveFunction => Get(nameof(ActionRemoveFunction));
-
-    public static string ActionDrawNewFunction => Get(nameof(ActionDrawNewFunction));
 
     public static string BarNoDrawing => Get(nameof(BarNoDrawing));
 
@@ -536,8 +528,6 @@ public static class LibraryStrings
 
     public static string RibPlace => Get(nameof(RibPlace));
 
-    public static string RibDrawNew => Get(nameof(RibDrawNew));
-
     public static string RibSelect => Get(nameof(RibSelect));
 
     public static string RibLine => Get(nameof(RibLine));
@@ -650,8 +640,6 @@ public static class LibraryStrings
 
     public static string RibLink => Get(nameof(RibLink));
 
-    public static string StepEditShared => Get(nameof(StepEditShared));
-
     public static string ActionEditTheSymbol => Get(nameof(ActionEditTheSymbol));
 
     public static string PreviewTitle => Get(nameof(PreviewTitle));
@@ -674,15 +662,9 @@ public static class LibraryStrings
 
     public static string SymbolPinMapped => Get(nameof(SymbolPinMapped));
 
-    public static string StepGenerateBox => Get(nameof(StepGenerateBox));
-
-    public static string ActionGenerateBox => Get(nameof(ActionGenerateBox));
-
     public static string ActionAddFromSymbol => Get(nameof(ActionAddFromSymbol));
 
     public static string RibAddSymbol => Get(nameof(RibAddSymbol));
-
-    public static string RibGenerateBox => Get(nameof(RibGenerateBox));
 
     public static string PickSymbolTitle => Get(nameof(PickSymbolTitle));
 
@@ -923,19 +905,11 @@ public static class LibraryStrings
 
     public static string ShowSymbolPins => Get(nameof(ShowSymbolPins));
 
-    public static string NoticeCopiedOnWrite => Get(nameof(NoticeCopiedOnWrite));
-
-    public static string ActionUndo => Get(nameof(ActionUndo));
-
     public static string PaneDrawings => Get(nameof(PaneDrawings));
 
     public static string ActionAddDrawing => Get(nameof(ActionAddDrawing));
 
-    public static string ActionAddDrawingBlank => Get(nameof(ActionAddDrawingBlank));
-
     public static string ActionAddDrawingFromSymbol => Get(nameof(ActionAddDrawingFromSymbol));
-
-    public static string ActionAddDrawingBox => Get(nameof(ActionAddDrawingBox));
 
     public static string CardOwn => Get(nameof(CardOwn));
 
@@ -955,13 +929,7 @@ public static class LibraryStrings
 
     public static string NavChecks => Get(nameof(NavChecks));
 
-    public static string ChipShared => Get(nameof(ChipShared));
-
     public static string ChipLibrary => Get(nameof(ChipLibrary));
-
-    public static string ActionEditSharedMenu => Get(nameof(ActionEditSharedMenu));
-
-    public static string ActionCopyNow => Get(nameof(ActionCopyNow));
 
     public static string PinGroupHeader => Get(nameof(PinGroupHeader));
 
@@ -969,23 +937,9 @@ public static class LibraryStrings
 
     public static string GroupByDrawing => Get(nameof(GroupByDrawing));
 
-    public static string DragPinTip => Get(nameof(DragPinTip));
-
-    public static string StepPlacePartPin => Get(nameof(StepPlacePartPin));
-
     public static string CellInvalid => Get(nameof(CellInvalid));
 
     public static string PinsHintGrid => Get(nameof(PinsHintGrid));
-
-    public static string StepDrawPins => Get(nameof(StepDrawPins));
-
-    public static string ActionDrawPinsOneBox => Get(nameof(ActionDrawPinsOneBox));
-
-    public static string ActionDrawPinsByGroup => Get(nameof(ActionDrawPinsByGroup));
-
-    public static string ActionDrawPinsByPort => Get(nameof(ActionDrawPinsByPort));
-
-    public static string BarPinsNoDrawing => Get(nameof(BarPinsNoDrawing));
 
     public static string GroupSwitching => Get(nameof(GroupSwitching));
 
@@ -1044,10 +998,6 @@ public static class LibraryStrings
     public static string PlaceDragFailed => Get(nameof(PlaceDragFailed));
 
     public static string RecentOnly => Get(nameof(RecentOnly));
-
-    public static string StepMovePin => Get(nameof(StepMovePin));
-
-    public static string ActionMovePinTo => Get(nameof(ActionMovePinTo));
 
     public static string NavChanges => Get(nameof(NavChanges));
 
@@ -1225,8 +1175,6 @@ public static class LibraryStrings
 
     public static string PartsImportTitle => Get(nameof(PartsImportTitle));
 
-    public static string PartsImportLine => Get(nameof(PartsImportLine));
-
     public static string VocabularyGroups => Get(nameof(VocabularyGroups));
 
     public static string VocabularyTypes => Get(nameof(VocabularyTypes));
@@ -1274,6 +1222,8 @@ public static class LibraryStrings
     public static string CheckFunctionTypeUnknown => Get(nameof(CheckFunctionTypeUnknown));
 
     public static string CheckSymbolPointsType => Get(nameof(CheckSymbolPointsType));
+
+    public static string ChipPreview => Get(nameof(ChipPreview));
 
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)

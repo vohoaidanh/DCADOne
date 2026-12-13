@@ -109,40 +109,6 @@ public static class PinEdits
         static string Describe(int count) => count == 1 ? LibraryStrings.StepAddPin : LibraryStrings.Format(LibraryStrings.StepAddPins, count);
     }
 
-    /// <summary>
-    /// D-98: a part pin dragged from the pin grid onto a drawing - a connection point at <paramref name="at"/> drawn as
-    /// that pin (named like it when the name is free in the symbol), with its stub, in one step. Nothing when the drawing
-    /// already draws it or a point is already there.
-    /// </summary>
-    public static IPartEdit PlaceExistingPin(string role, LibrarySymbol basis, LocalPinRef partPin, Point2 at, Direction outward)
-    {
-        ArgumentNullException.ThrowIfNull(basis);
-        return new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepPlacePartPin, partPin.Pin), d =>
-        {
-            var symbol = d.Symbols.TryGetValue(basis.Id, out var own) ? own : basis;
-            if (d.Part.Functions.FirstOrDefault(m => m.Id == role) is not { } map
-                || map.Points.Values.Contains(partPin) || symbol.Pins.Any(p => p.Position == at)
-                || !d.Part.ConnectionPoints.Any(p => p.Id == partPin.Port && p.Pins.Any(x => x.Id == partPin.Pin)))
-            {
-                return d;
-            }
-
-            var id = partPin.Pin;
-            for (var n = 2; symbol.Pins.Any(p => p.Id == id); n++)
-            {
-                id = $"{partPin.Pin}_{n}";
-            }
-
-            var inward = Inward(outward);
-            var drawn = symbol with
-            {
-                Pins = [.. symbol.Pins, new LibrarySymbolPin(id, at, outward)],
-                Graphics = [.. symbol.Graphics, new LinePrimitive(at, at + new Point2(inward.X * StubLength, inward.Y * StubLength)) { Pin = id }],
-            };
-            return FunctionEdits.WithMap(d.WithSymbol(drawn), map with { Points = map.Points.SetItem(id, partPin) });
-        });
-    }
-
     /// <summary>Mapping by clicking (CE-13): the symbol pin of <paramref name="role"/> is drawn as
     /// <paramref name="partPin"/> (null = left out); a pin that does not exist yet is made in its port.</summary>
     public static IPartEdit MapPin(string role, string symbolPin, LocalPinRef? partPin) =>

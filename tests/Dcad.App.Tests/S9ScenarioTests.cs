@@ -82,26 +82,35 @@ public sealed class S9ScenarioTests : IDisposable
         var acmeFolder = Path.Combine(_folder, "acme");
         Assert.True(library.CreateSource(acmeFolder, "acme", "ACME").Succeeded);
 
-        // 2, 3. The valve: a part with its symbol drawn here, two pins, saved to ACME.
+        // 2, 3. The valve (P9, ADR 0023 §2 - a part has no drawing): its symbol drawn in the symbol editor, two pins and the
+        // tag; then the part made from that symbol, saved to ACME.
+        shell.CommandLine.Invoke("NEWSYMBOL user.sym/valve");
+        Dispatcher.UIThread.RunJobs();
+        var drawing = EditorOf(shell, "user.sym/valve", "View:library.symbol:");
+        drawing.SetTool(Dcad.Drawing.DrawTools.Rectangle);
+        Press(drawing, -5, -2.5);
+        Press(drawing, 5, 2.5);
+        drawing.KeyPressed("N", None);
+        Press(drawing, -10, 0);
+        Press(drawing, 10, 0);
+        drawing.KeyPressed("K", None);
+        Press(drawing, -5, 5);
+        drawing.ConfirmSave = _ => Task.FromResult(true);
+        Assert.True(await drawing.SaveAsync(), Said(drawing));
+        await library.ReloadAsync();
+
         answers.Next.Enqueue(d =>
         {
             d.Maker = "ACME";
             d.PartNumber = "SV-12";
-            d.Starts.Single(s => s.Start.Id == "blank").IsSelected = true;
+            d.Starts.Single(s => s.Start.Id == "symbol").IsSelected = true;
+            d.SelectedSymbol = d.Symbols.Single(s => s.Value == "user.sym/valve");
             d.SelectedTarget = d.Targets.Single(t => t.Value == "acme");
         });
         shell.CommandLine.Invoke("NEWPART");
         Dispatcher.UIThread.RunJobs();
         var valve = EditorOf(shell, "acme/sv-12");
-        valve.Run("drawnew");
-        valve.SetTool(Dcad.Drawing.DrawTools.Rectangle);
-        Press(valve, -5, -2.5);
-        Press(valve, 5, 2.5);
-        valve.KeyPressed("N", None);
-        Press(valve, -10, 0);
-        Press(valve, 10, 0);
-        valve.KeyPressed("K", None);
-        Press(valve, -5, 5);
+        Assert.Equal(["1", "2"], valve.Pins.Select(p => p.Pin));
         valve.ConfirmSave = _ => Task.FromResult(true);
         Assert.True(await valve.SaveAsync(), Said(valve));
 
@@ -268,9 +277,9 @@ public sealed class S9ScenarioTests : IDisposable
         editor.PointerReleased(new Point2(x, y), None);
     }
 
-    private static PartEditorViewModel EditorOf(MainWindowViewModel shell, string partId)
+    private static PartEditorViewModel EditorOf(MainWindowViewModel shell, string itemId, string kind = "View:library.part:")
     {
-        var tab = Tabs(shell.Layout).Single(d => d.Id is { } id && id.StartsWith("View:library.part:", StringComparison.Ordinal) && id.EndsWith(partId, StringComparison.Ordinal));
+        var tab = Tabs(shell.Layout).Single(d => d.Id is { } id && id.StartsWith(kind, StringComparison.Ordinal) && id.EndsWith(itemId, StringComparison.Ordinal));
         var content = Assert.IsType<Func<IServiceProvider, object>>(((Dock.Model.Avalonia.Controls.Document)tab).Content)(null!);
         return Assert.IsType<PartEditorViewModel>(((PartEditorView)content).DataContext);
     }

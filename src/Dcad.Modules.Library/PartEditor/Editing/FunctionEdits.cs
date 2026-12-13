@@ -15,73 +15,6 @@ namespace Dcad.Modules.Library.PartEditor.Editing;
 /// </summary>
 public static class FunctionEdits
 {
-    /// <summary>The id of a symbol a part draws itself (CE §9): <c>&lt;namespace&gt;/&lt;part slug&gt;[.&lt;role&gt;]</c>.</summary>
-    public static SymbolRef OwnSymbolId(Part part, string role, string ns = "user.sym")
-    {
-        ArgumentNullException.ThrowIfNull(part);
-        var slug = PartStarts.Slug(part.Mpn).Replace('+', '-');
-        var name = slug.Length == 0 ? "symbol" : slug;
-        return SymbolRef.Parse($"{ns}/{name}{(role is "symbol" ? string.Empty : "." + role)}");
-    }
-
-    /// <summary>
-    /// The id a new own symbol of <paramref name="role"/> takes: <see cref="OwnSymbolId"/>, with <c>-2</c>, <c>-3</c>…
-    /// when the draft, the project or a library already holds that id - two parts with the same number never write one
-    /// file, so saving one never redraws the other.
-    /// </summary>
-    public static SymbolRef FreeSymbolId(ComponentDraft draft, string role, ISymbolLookup lookup, string ns = "user.sym")
-    {
-        ArgumentNullException.ThrowIfNull(draft);
-        ArgumentNullException.ThrowIfNull(lookup);
-        var first = OwnSymbolId(draft.Part, role, ns);
-        for (var i = 1; ; i++)
-        {
-            var id = i == 1 ? first : SymbolRef.Parse(first.Value + "-" + i.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            if (!draft.Symbols.ContainsKey(id) && lookup.Find(id) is null)
-            {
-                return id;
-            }
-        }
-    }
-
-    /// <summary>
-    /// Save as / Duplicate (PE-03): the copy <paramref name="copy"/> draws with its own copies of the drawings the
-    /// original drew itself (<paramref name="functions"/> that may be drawn on, saved or not), under ids of the copy; a
-    /// shared or read-only drawing stays shared (D-86). Without this the copy would draw with the original's own symbols
-    /// and an edit of one would redraw the other.
-    /// </summary>
-    public static ComponentDraft OwnCopies(Part copy, IEnumerable<ComponentFunction> functions, ISymbolLookup lookup)
-    {
-        ArgumentNullException.ThrowIfNull(copy);
-        ArgumentNullException.ThrowIfNull(functions);
-        ArgumentNullException.ThrowIfNull(lookup);
-        var draft = new ComponentDraft(copy);
-        var ids = new Dictionary<SymbolRef, SymbolRef>();
-        foreach (var function in functions.Where(f => f.CanDraw))
-        {
-            if (function.Symbol is { } symbol && !ids.ContainsKey(function.SymbolId))
-            {
-                var id = FreeSymbolId(draft, function.Role, lookup);
-                ids[function.SymbolId] = id;
-                draft = draft.WithSymbol(symbol with { Id = id, Revision = 1, SourceLibrary = null, Palette = false });
-            }
-        }
-
-        return draft.WithPart(copy with { Functions = [.. copy.Functions.Select(m => ids.TryGetValue(m.Drawn(), out var id) ? m with { Symbol = id } : m)] });
-    }
-
-    /// <summary>Draw a new one (K-02): an empty own symbol and a role that uses it, no pins mapped yet.</summary>
-    public static IPartEdit DrawNew(string role, SymbolRef id, string name) =>
-        new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepAddFunction, role), d =>
-        {
-            var symbol = new LibrarySymbol
-            {
-                Id = id,
-                Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", name)]),
-            };
-            return WithMap(d.WithSymbol(symbol), new PartFunction { Id = role, Type = FunctionTypes.BlackBox, Symbol = id });
-        });
-
     /// <summary>The role a function drawn by <paramref name="symbol"/> takes: the last part of its id as a role name
     /// (<c>dcad.iec/relay-coil</c> → <c>relay-coil</c>), with <c>-2</c>, <c>-3</c>… when the part has that role.</summary>
     public static string RoleFor(Part part, SymbolRef symbol)
@@ -112,33 +45,6 @@ public static class FunctionEdits
         ArgumentNullException.ThrowIfNull(symbol);
         return new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepUseSymbol, role, symbol.Id.Value), d =>
             WithMap(d, new PartFunction { Id = role, Type = FunctionTypes.ForSymbol(symbol), Symbol = symbol.Id, Points = AutoMapped(d.Part, symbol, existing: null) }));
-    }
-
-    /// <summary>*Edit a copy for this part* (D-86, K-03): the shared or read-only drawing copied under the part's own id,
-    /// the map kept, in one step.</summary>
-    public static IPartEdit CopyForThisPart(ComponentFunction function, SymbolRef copyId)
-    {
-        ArgumentNullException.ThrowIfNull(function);
-        return new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepCopySymbol, function.SymbolId.Value), d =>
-        {
-            if (function.Symbol is not { } shared)
-            {
-                return d;
-            }
-
-            var copy = shared with { Id = copyId, Revision = 1, SourceLibrary = null, Palette = false };
-            var map = function.Map with { Symbol = copyId };
-            return WithMap(d.WithSymbol(copy), map);
-        });
-    }
-
-    /// <summary>*Edit the symbol* (D-86, K-03): a writable shared drawing is taken into the draft as it is, so the tools
-    /// draw on it and the save writes it for every part that maps it (the save preview names them).</summary>
-    public static IPartEdit EditShared(ComponentFunction function)
-    {
-        ArgumentNullException.ThrowIfNull(function);
-        return new ComponentEdit(LibraryStrings.Format(LibraryStrings.StepEditShared, function.SymbolId.Value), d =>
-            function is { Source: DrawingSource.Shared, Symbol: { } shared } ? d.WithSymbol(shared) : d);
     }
 
     /// <summary>The role goes; an own symbol no other role uses goes with it.</summary>

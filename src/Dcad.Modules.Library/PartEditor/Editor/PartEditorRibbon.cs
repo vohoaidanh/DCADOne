@@ -36,9 +36,7 @@ public sealed class PartEditorRibbon : IRibbonContribution
             ]),
             new RibbonGroupSpec("library.part.component.functions", "RibGroupFunctions", 2,
             [
-                Item("CE-DRAWNEW", "drawnew", "new-symbol", RibbonItemKind.Large, "RibDrawNew"),
                 Item("CE-ADDSYM", "addsymbol", "symbol", RibbonItemKind.Large, "RibAddSymbol"),
-                Item("CE-BOX", "box", "part", RibbonItemKind.Small, "RibGenerateBox"),
             ]),
         ], [RibbonContexts.Document(PartEditorDocumentKind.KindId), RibbonContexts.Document(SymbolEditorDocumentKind.KindId)]) { CaptionKey = "RibCaption" },
         new RibbonTabSpec(DrawTabId, "RibDrawTab", 901, UiScopes.AllWorkspaces,
@@ -79,7 +77,7 @@ public sealed class PartEditorRibbon : IRibbonContribution
             [
                 Item("CE-FIT", "fit", "fit-page", RibbonItemKind.Small, "RibFit", "Ctrl+9"),
             ]),
-        ], [RibbonContexts.Document(PartEditorDocumentKind.KindId), RibbonContexts.Document(SymbolEditorDocumentKind.KindId)]) { CaptionKey = "RibCaption" },
+        ], [RibbonContexts.Document(SymbolEditorDocumentKind.KindId)]) { CaptionKey = "RibCaption" },
     ];
 
     public IReadOnlyList<RibbonGroupAddition> GroupAdditions { get; } = [];
@@ -89,7 +87,7 @@ public sealed class PartEditorRibbon : IRibbonContribution
 
 /// <summary>PARTEDIT &lt;action&gt;: a tool (<see cref="DrawTools"/>, <c>select</c>), a change of the selection
 /// (<c>rotate</c>, <c>mirror</c>, <c>delete</c>) or an action of the editor (<c>save</c>, <c>saveas</c>, <c>place</c>,
-/// <c>drawnew</c>, <c>fit</c>), on the active part editor tab.</summary>
+/// <c>addsymbol</c>, <c>fit</c>), on the active part editor tab.</summary>
 internal static class PartEditCommand
 {
     public const string Name = "PARTEDIT";

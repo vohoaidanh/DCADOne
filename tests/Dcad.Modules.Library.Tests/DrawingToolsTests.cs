@@ -16,16 +16,8 @@ public sealed class DrawingToolsTests
 {
     private const ToolModifiers None = ToolModifiers.None;
 
-    /// <summary>A part with one own, empty drawing (as after *Draw it*).</summary>
-    private static PartEditorViewModel DrawingEditor()
-    {
-        var library = Samples.Service();
-        var host = new TestHost(library);
-        var part = Samples.Part("user/valve", "SV-12", "ACME", ProductGroupId.Actuator, source: "user.local");
-        var session = new PartEditSession(part, PartEditorOpening.TargetOf(host, "user.local"), isNew: true);
-        session.Apply(FunctionEdits.DrawNew("symbol", FunctionEdits.OwnSymbolId(part, "symbol"), "Valve"));
-        return new PartEditorViewModel(host, session);
-    }
+    /// <summary>The symbol editor on an empty symbol (P9: drawing happens there, a part has no drawing).</summary>
+    private static PartEditorViewModel DrawingEditor() => OwnDrawings.SymbolEditor(new TestHost(Samples.Service()));
 
     private static LibrarySymbol Drawing(PartEditorViewModel editor) => editor.CurrentFunction!.Symbol!;
 
@@ -113,40 +105,6 @@ public sealed class DrawingToolsTests
         Assert.True(editor.KeyPressed("W", None)); // a page's letter is swallowed, not run
         editor.KeyPressed("Enter", None);
         Assert.Equal(DrawTools.Circle, editor.ActiveTool);
-    }
-
-    [Fact]
-    public void ADrawingThePartDoesNotOwn_IsCopiedByTheFirstEdit_InOneUndoStep()
-    {
-        var library = Samples.Service();
-        var lamp = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/lamp"), SourceLibrary = "dcad.base", Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left)] };
-        library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [lamp]);
-        var host = new TestHost(library);
-        var part = Samples.Part("user/lamp", "L1", "ACME", ProductGroupId.Lamp, source: "user.local");
-        var session = new PartEditSession(part, PartEditorOpening.TargetOf(host, "user.local"));
-        session.Apply(FunctionEdits.UseSymbol("lamp", lamp));
-        var editor = new PartEditorViewModel(host, session);
-
-        var notices = new List<string>();
-        editor.CopiedOnWrite += (_, text) => notices.Add(text);
-
-        editor.SetTool(DrawTools.Line); // D-96: the tools are not refused
-        Assert.Equal(DrawTools.Line, editor.ActiveTool);
-        Click(editor, -5, 5);
-        Click(editor, 5, 5);
-
-        var own = editor.CurrentFunction!;
-        Assert.Equal(DrawingSource.Own, own.Source);
-        Assert.NotEqual(lamp.Id, own.SymbolId);
-        Assert.Contains(own.Symbol!.Graphics, g => g is LinePrimitive);
-        Assert.Equal(["1"], own.Symbol.Pins.Select(p => p.Id)); // the copy keeps the drawing's pins
-        Assert.Single(notices);
-        Assert.True(editor.HasNotice);
-        Assert.Empty(library.Catalog.Symbols.Single(s => s.Id == lamp.Id).Graphics); // the library's is untouched
-
-        editor.UndoNoticeCommand.Execute(null); // one step takes back the line and the copy
-        Assert.Equal(lamp.Id, editor.CurrentFunction!.SymbolId);
-        Assert.False(editor.HasNotice);
     }
 
     [Fact]
@@ -275,27 +233,6 @@ public sealed class DrawingToolsTests
         var pins = Drawing(editor).Pins;
         Assert.Equal((new Point2(0, -10), Direction.Down), (pins[0].Position, pins[0].Outward));
         Assert.Equal((new Point2(0, 10), Direction.Up), (pins[1].Position, pins[1].Outward));
-    }
-
-    [Fact]
-    public void DeletingAConnectionPoint_TakesItsMapEntry_ThePartPinStays()
-    {
-        var editor = DrawingEditor();
-        var symbol = Drawing(editor);
-        editor.Session.Apply(new ComponentEdit("pin", d =>
-        {
-            var withPin = FunctionEdits.ChangeSymbol("pin", symbol, s => s with { Pins = [new LibrarySymbolPin("1", new Point2(-10, 0), Direction.Left)] }).Apply(d);
-            return FunctionEdits.AutoMap("symbol", withPin.Symbols[symbol.Id]).Apply(withPin);
-        }));
-        Assert.Single(editor.Session.Draft.Functions[0].Points);
-
-        editor.CanvasClicked(new Point2(-10, 0), 0.5);
-        Assert.Equal(new LocalPinRef("P", "1"), editor.Selection.Pin);
-        editor.KeyPressed("Delete", None);
-
-        Assert.Empty(Drawing(editor).Pins);
-        Assert.Empty(editor.Session.Draft.Functions[0].Points);
-        Assert.Equal(2, editor.Session.Draft.ConnectionPoints[0].Pins.Count);
     }
 
     [Fact]

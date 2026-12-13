@@ -46,6 +46,9 @@ public sealed record PartEditorContext(PartEditSession Session, ILibraryService 
     /// <summary>Where a function's symbol comes from and who else uses it (D-86).</summary>
     public ISymbolLookup? Lookup { get; init; }
 
+    /// <summary>P9: opens a symbol in the symbol editor (a part's function is drawn by a symbol, never edited in the part).</summary>
+    public Action<Dcad.Core.SymbolRef>? OpenSymbol { get; init; }
+
     /// <summary>K-07: the editor holds one symbol on its own (the part's data is not shown).</summary>
     public bool IsSymbolMode => Session.Target is ISymbolSaveTarget;
 }

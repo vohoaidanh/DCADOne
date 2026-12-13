@@ -79,61 +79,14 @@ public sealed partial class PartEditorViewModel
         }
     }
 
-    /// <summary>The drawing on the canvas may be drawn on: an editable session and a drawing - the part's own, or a shared
-    /// or read-only one that the first edit copies into the part (D-96).</summary>
-    public bool CanDraw => !Session.IsReadOnly && CurrentFunction is { Symbol: not null };
+    /// <summary>The drawing on the canvas may be drawn on: the symbol editor's own symbol in an editable session. A part has
+    /// no drawing (P9, ADR 0023 §2): its canvas is a preview of the symbols its functions are drawn by.</summary>
+    public bool CanDraw => IsSymbolMode && !Session.IsReadOnly && CurrentFunction is { Symbol: not null };
 
-    /// <summary>D-98: a pin row dropped on the drawing - its connection point there, on the pin grid and pointing away
-    /// from the body; one step (a drawing the part does not own is copied first, D-96).</summary>
-    public bool PlacePartPinAt(LocalPinRef pin, Point2 at)
-    {
-        if (!CanDraw)
-        {
-            return false;
-        }
-
-        var onGrid = DrawSnap.Snap(at, DrawSnap.PinStep);
-        return ApplyDrawing((f, s) => PinEdits.PlaceExistingPin(f.Role, s, pin, onGrid, PinEdits.OutwardAt(s, onGrid)));
-    }
-
-    /// <summary>D-96: the first edit of a drawing the part did not own made the part's own copy (the notice's text).</summary>
-    public event EventHandler<string>? CopiedOnWrite;
-
-    /// <summary>
-    /// D-96: applies an edit of the drawing on the canvas, built by <paramref name="make"/> for the function and its
-    /// symbol. On a drawing the part does not own, the part's own copy is made first and the edit is made on the copy, in
-    /// one undo step; <see cref="CopiedOnWrite"/> says so. A shared symbol itself is never changed from a part this way
-    /// (*Edit the shared symbol* does that, on purpose).
-    /// </summary>
-    private bool ApplyDrawing(Func<ComponentFunction, LibrarySymbol, IPartEdit> make)
-    {
-        if (Session.IsReadOnly || CurrentFunction is not { Symbol: { } symbol } function)
-        {
-            return false;
-        }
-
-        if (function.CanDraw)
-        {
-            return Session.Apply(make(function, symbol));
-        }
-
-        var copyId = FunctionEdits.FreeSymbolId(Session.State, function.Role, _lookup);
-        var copy = FunctionEdits.CopyForThisPart(function, copyId);
-        if (!copy.Apply(Session.State).Symbols.TryGetValue(copyId, out var own))
-        {
-            return false;
-        }
-
-        var ownFunction = function with { Map = function.Map with { Symbol = copyId }, Symbol = own, Source = DrawingSource.Own, UsedBy = [] };
-        var edit = make(ownFunction, own);
-        if (!Session.Apply(new ComponentEdit(edit.Description, d => edit.Apply(copy.Apply(d)))))
-        {
-            return false;
-        }
-
-        CopiedOnWrite?.Invoke(this, LibraryStrings.Format(LibraryStrings.NoticeCopiedOnWrite, function.SymbolId.Value, copyId.Value));
-        return true;
-    }
+    /// <summary>Applies an edit of the drawing on the canvas, built by <paramref name="make"/> for the function and its
+    /// symbol; refused where <see cref="CanDraw"/> is not.</summary>
+    private bool ApplyDrawing(Func<ComponentFunction, LibrarySymbol, IPartEdit> make) =>
+        CanDraw && CurrentFunction is { Symbol: { } symbol } function && Session.Apply(make(function, symbol));
 
     /// <summary>The drawing items the selection holds, a pin picked in the table included.</summary>
     public SymbolItems SelectedItems =>
@@ -210,23 +163,8 @@ public sealed partial class PartEditorViewModel
             case "fit":
                 FitRequested?.Invoke(this, EventArgs.Empty);
                 break;
-            case "drawnew":
-                DrawNewFunction();
-                break;
             case "addsymbol":
                 _ = AddFunctionFromSymbolAsync();
-                break;
-            case "box":
-                GenerateBox();
-                break;
-            case "pinsbox":
-                DrawPins(PinGrouping.OneBox);
-                break;
-            case "pinsgroup":
-                DrawPins(PinGrouping.ByIoGroup);
-                break;
-            case "pinsport":
-                DrawPins(PinGrouping.ByPort);
                 break;
             case "svg":
                 if (CanDraw)
@@ -354,44 +292,4 @@ public sealed partial class PartEditorViewModel
         }
     }
 
-    /// <summary>*Generate box drawing* (K-04): the current own drawing redrawn as a box of every part pin; with no function
-    /// yet, a new own drawing first. A drawing the part does not own is refused (D-86).</summary>
-    public void GenerateBox()
-    {
-        if (Session.IsReadOnly)
-        {
-            return;
-        }
-
-        if (CurrentFunction is null)
-        {
-            DrawNewFunction();
-        }
-
-        if (CanDraw)
-        {
-            ApplyDrawing((function, symbol) => BoxDrawing.Generate(function.Role, symbol));
-            FitRequested?.Invoke(this, EventArgs.Empty);
-        }
-        else
-        {
-            Prompt = LibraryStrings.PromptReadOnlyDrawing;
-        }
-    }
-
-    /// <summary>*Draw a new function* (Component tab): an own empty drawing under the next free role name.</summary>
-    private void DrawNewFunction()
-    {
-        if (Session.IsReadOnly || IsSymbolMode)
-        {
-            return;
-        }
-
-        var part = Session.Draft;
-        var role = Enumerable.Range(1, 99).Select(i => i == 1 ? "symbol" : $"symbol-{i}").First(r => part.Functions.All(m => m.Id != r));
-        if (Session.Apply(FunctionEdits.DrawNew(role, FunctionEdits.FreeSymbolId(Session.State, role, _lookup), string.IsNullOrWhiteSpace(part.Description) ? part.Mpn : part.Description)))
-        {
-            Select(EditorSelection.Function(role));
-        }
-    }
 }

@@ -124,11 +124,11 @@ public sealed class ComponentEditorScenarioTests
     }
 
     [Fact]
-    public async Task K02_AValve_WithASymbolDrawnHere_PinsAndTag_SavedTogether()
+    public async Task K02_AValveSymbol_DrawnInTheSymbolEditor_PinsAndTag_Saved()
     {
         var (library, host) = Setup();
-        var editor = NewComponent(host, "blank", "ACME", "SV-12");
-        editor.Run("drawnew");
+        var editor = OwnDrawings.SymbolEditor(host, "user.sym/sv-12");
+        editor.ConfirmSave = _ => Task.FromResult(true);
 
         editor.SetTool(DrawTools.Rectangle);
         Click(editor, -5, -2.5);
@@ -143,46 +143,24 @@ public sealed class ComponentEditorScenarioTests
         Assert.Contains(symbol.Graphics, g => g is RectanglePrimitive);
         Assert.Equal(["1", "2"], symbol.Pins.Select(p => p.Id));
         Assert.Equal(SymbolAnchorNames.Tag, Assert.Single(symbol.Anchors).Name);
-        Assert.DoesNotContain(editor.Session.Checks, c => c.Severity == PartCheckSeverity.Error);
 
         Assert.True(await editor.SaveAsync());
         Assert.Equal([("user.local", SymbolRef.Parse("user.sym/sv-12"))], library.SavedSymbols);
-        Assert.Equal(["1", "2"], Assert.Single(library.SavedParts).Part.ConnectionPoints.Single().Pins.Select(p => p.Id));
+        Assert.Empty(library.SavedParts); // the symbol editor saves the symbol, never a part
     }
 
     [Fact]
-    public async Task K03_ABundledLampSymbol_EditedAsACopyForThisPartOnly()
-    {
-        var (library, host) = Setup();
-        var editor = NewComponent(host, "lamp", "Osram", "H4");
-        Assert.Equal(DrawingSource.ReadOnly, editor.CurrentFunction!.Source);
-
-        Assert.True(editor.HasDrawingChip); // D-96: no bar to press; the first stroke copies it
-        editor.SetTool(DrawTools.Line);
-        Click(editor, -2.5, -2.5);
-        Click(editor, 2.5, 2.5);
-        editor.Cancel();
-        Assert.True(editor.CurrentFunction!.CanDraw);
-
-        Assert.True(await editor.SaveAsync());
-        Assert.Equal([("user.local", SymbolRef.Parse("user.sym/h4"))], library.SavedSymbols);
-        Assert.Equal(2, library.Catalog.Symbols.Single(s => s.Id == Lamp.Id).Pins.Count); // the bundled one untouched
-        Assert.Equal(SymbolRef.Parse("user.sym/h4"), Assert.Single(library.SavedParts).Part.Functions.Single().Symbol);
-    }
-
-    [Fact]
-    public void K04_A48PinEcu_PastedFromADatasheet_DrawnAsABox()
+    public void K04_A48PinEcu_PastedFromADatasheet_InOneStep_WithNoDrawingOfItsOwn()
     {
         var (_, host) = Setup();
         var editor = NewComponent(host, "module", "Bosch", "ME7-48");
         var rows = string.Join("\n", Enumerable.Range(1, 48).Select(i => $"{i}\tPIN{i}\t{(i == 1 ? "Power" : i == 2 ? "Ground" : "Signal")}"));
 
         editor.PastePins(rows);
-        Assert.Equal(LibraryStrings.Format(LibraryStrings.StepPastePins, 48), editor.UndoDescription);
-        editor.GenerateBox();
 
-        Assert.Equal(48, editor.CurrentFunction!.Symbol!.Pins.Count);
-        Assert.Equal(48, editor.CurrentFunction.Map.Points.Count);
+        Assert.Equal(LibraryStrings.Format(LibraryStrings.StepPastePins, 48), editor.UndoDescription);
+        Assert.Equal(48, editor.Pins.Count);
+        Assert.Empty(editor.Session.Symbols); // P9: a part has no drawing
         Assert.DoesNotContain(editor.Session.Checks, c => c.Severity == PartCheckSeverity.Error);
     }
 
