@@ -108,11 +108,13 @@ Layout and print rules for these reports: [13-shop-documents.md](13-shop-documen
 | `DATA005` | Info | Embedded part has a newer revision in its source library |
 | `DATA007` | Info | A device has no location; harness work splits wires by location (CR-23) |
 | `DATA006` | Warning | A piece of a device is drawn twice: a role placed by two symbols, or a pin shown by two symbols (MD-06, `Dcad.Engine.Devices.DeviceFunctions`) |
+| `DATA008` | Info | A device has no part yet (drawn from symbols, ADR 0023 §3); splices, ground points and inline connectors never have one (P7) |
+| `DATA009` | Warning | The device's part has a function the device lacks (the part changed after the device took it); Change part or Update parts repairs it (P7) |
 | `ELEC001` | Warning | Wire CSA below `RecommendedCsaMm2` of either pin |
 | `ELEC002` | Warning | Signal name conflict within one net |
 | `ELEC003` | Warning | Load current exceeds ECU output channel rating (device function `loadCurrent` / load part) |
 | `ELEC004` | Warning | Channel kind mismatch (e.g. low-side output driving a load whose other end is ground) |
-| `ELEC005` | Warning | Wire CSA below the rating of the protecting fuse (fuse found upstream in the net path) |
+| `ELEC005` | Warning | Wire CSA below the rating of the protecting fuse (fuse found upstream in the net path); the rating is the fuse block's value on the device's function, else the part's pins (P7) |
 | `BUS001` | Warning | CAN network without exactly two 120 Ω terminations |
 | `BUS002` | Warning | CAN_H / CAN_L not routed as twisted pair or cable pair |
 | `BUS003` | Info | Network member pin not in any defined network |

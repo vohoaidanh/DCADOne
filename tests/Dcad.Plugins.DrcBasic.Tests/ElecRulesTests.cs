@@ -178,6 +178,30 @@ public sealed class ElecRulesTests
         Assert.Contains(issues, i => i.RuleId == "ELEC005" && i.Subjects.Contains($"wire:{W(2)}"));
     }
 
+    [Theory]
+    [InlineData(0.5, true)]   // ~11 A behind a 20 A fuse
+    [InlineData(2.5, false)]  // ~30 A
+    public void Elec005_AFuseWithNoPart_IsRatedByItsFunctionsValue(double csa, bool reported)
+    {
+        // P7 (ADR 0023 §3, §8): a fuse drawn first has no part; its rating is the fuse block's value on the device's function.
+        var doc = Empty() with
+        {
+            Devices = ValueDictionary.FromValues(
+                [TestParts.PartlessFuse(D(1), "F1", "20"), NewDevice(2, "E1", TestParts.Lamp.Id), NewDevice(3, "E2", TestParts.Lamp.Id)],
+                d => d.Id),
+            Wires = ValueDictionary.FromValues(
+                [
+                    NewWire(1, "1", Pin(1, "P", "1"), Pin(2, "X1", "1")),
+                    NewWire(2, "2", Pin(1, "P", "2"), Pin(3, "X1", "1")) with { CsaMm2 = csa },
+                ],
+                w => w.Id),
+        };
+
+        var issues = Check(doc, "ELEC005");
+
+        Assert.Equal(reported, issues.Any(i => i.Subjects.Contains($"wire:{W(2)}") && i.Message.Contains("20 A", StringComparison.Ordinal)));
+    }
+
     [Fact]
     public void Elec005_ThickWireBehindFuse_IsNotReported()
     {

@@ -5,6 +5,7 @@
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Library;
+using Dcad.Core.Model;
 
 namespace Dcad.Plugins.DrcBasic.Tests;
 
@@ -50,6 +51,29 @@ internal static class TestParts
         Group = ProductGroupId.Fuse,
         ConnectionPoints = [new PortDef { Id = "P", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1", MaxCurrentA = 10 }, new PinDef { Id = "2", MaxCurrentA = 10 }] }],
         InternalLinks = [new InternalLink(new("P", "1"), new("P", "2"), InternalLinkKind.Fuse)],
+    };
+
+    /// <summary>P7: the fuse block, whose rating is a value of the device's function when the device has no part.</summary>
+    public static FunctionDefinition FuseBlock { get; } = new()
+    {
+        Id = FunctionTypeId.Parse("dcad/fuse"),
+        Group = "protection",
+        Points = ["1", "2"],
+        Links = [new FunctionLink("1", "2", InternalLinkKind.Fuse)],
+        Properties = ["rating"],
+    };
+
+    /// <summary>A fuse drawn first (ADR 0023 §3): a device with no part and one fuse function on port P, rated <paramref name="rating"/> A.</summary>
+    public static Device PartlessFuse(DeviceId id, string tag, string rating) => new()
+    {
+        Id = id,
+        Tag = tag,
+        Functions = ValueDictionary.Create([new KeyValuePair<string, DeviceFunction>("fuse", new DeviceFunction
+        {
+            Type = FuseBlock.Id,
+            Points = ValueDictionary.Create([new KeyValuePair<string, LocalPinRef>("1", new("P", "1")), new KeyValuePair<string, LocalPinRef>("2", new("P", "2"))]),
+            Values = ValueDictionary.Create([new KeyValuePair<string, string>("rating", rating)]),
+        })]),
     };
 
     public static FunctionDefinition HighSide { get; } = Block("io-do-hs", IoKind.HighSideOut, "Q");
@@ -109,7 +133,7 @@ internal static class TestParts
         ConnectionPoints = [new PortDef { Id = "POS", Pins = [new PinDef { Id = "1", Role = PinRole.Power, Direction = PinDirection.Out }] }],
     };
 
-    public static InMemoryPartCatalog Catalog { get; } = new([Relay, Lamp, Fuse, Ecu, Battery], functionTypes: [HighSide, LowSide, Can, CanHigh]);
+    public static InMemoryPartCatalog Catalog { get; } = new([Relay, Lamp, Fuse, Ecu, Battery], functionTypes: [FuseBlock, HighSide, LowSide, Can, CanHigh]);
 
     private static PinDef Pin(string id) => new() { Id = id };
 

@@ -22,6 +22,8 @@ public static class BasicDrcRules
         new Data005PartNewerRevision(),
         new Data006PieceDrawnTwice(),
         new Data007DeviceWithoutLocation(),
+        new Data008DeviceWithoutPart(),
+        new Data009PartFunctionMissing(),
         new Elec001CsaBelowRecommended(),
         new Elec002SignalConflict(),
         new Elec003LoadExceedsRating(),

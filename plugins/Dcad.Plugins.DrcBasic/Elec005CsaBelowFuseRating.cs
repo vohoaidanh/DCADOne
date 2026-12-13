@@ -14,7 +14,7 @@ namespace Dcad.Plugins.DrcBasic;
 
 /// <summary>
 /// ELEC005 (Warning): wire CSA below the rating of a fuse found one hop upstream in the net path
-/// (docs/06 section 8). Ampacity is approximated by a small built-in table (open-questions.md);
+/// (docs/06 section 8); the rating is the fuse block's value on the device's function, else the part's pins (P7). Ampacity is approximated by a small built-in table (open-questions.md);
 /// dcad does not yet model wire ampacity as a part attribute.
 /// </summary>
 public sealed class Elec005CsaBelowFuseRating : IDrcRule
@@ -59,7 +59,7 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
         var result = new List<FuseLink>();
         foreach (var device in doc.Devices.Values)
         {
-            if (!DeviceParts.TryMain(doc, catalog, device, out var part))
+            if (!DeviceParts.TryBody(doc, catalog, device, out var part))
             {
                 continue;
             }
@@ -73,7 +73,7 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
                     continue;
                 }
 
-                var rating = FuseRating(part, link);
+                var rating = BlockRating(doc, catalog, device, link) ?? FuseRating(part, link);
                 if (rating is { } ratingA)
                 {
                     var aIsSource = IsPowerSourceNet(doc, catalog, netA);
@@ -96,12 +96,15 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
                 continue;
             }
 
-            if (!DeviceParts.TryMain(doc, catalog, dev, out var part))
+            if (!DeviceParts.TryBody(doc, catalog, dev, out var part))
             {
                 continue;
             }
 
-            if (part.Group == ProductGroupId.Battery)
+            // P7: a battery part, or a function of a source block (a battery, an alternator) holding the pin.
+            if (part.Group == ProductGroupId.Battery
+                || dev.Functions.Values.Any(f => f.Points.Values.Contains(pinRef.Local)
+                    && FunctionTypes.TryFind(doc, catalog, f.Type, out var block) && block.Group == "source"))
             {
                 return true;
             }
@@ -115,6 +118,28 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
 
         return false;
     }
+
+    /// <summary>
+    /// P7 (ADR 0023 §8): the rating of the device's function whose fuse block links the two pins - its own value, else its part
+    /// function's (<see cref="DeviceProperties.Stored"/>), in amperes; null when no such function has one.
+    /// </summary>
+    private static double? BlockRating(ProjectDocument doc, IPartCatalog catalog, Device device, InternalLink link)
+    {
+        foreach (var (id, function) in device.Functions)
+        {
+            if (function.Points.Values.Contains(link.A) && function.Points.Values.Contains(link.B)
+                && FunctionTypes.TryFind(doc, catalog, function.Type, out var block) && block.Links.Any(l => l.Kind == InternalLinkKind.Fuse)
+                && DeviceProperties.Stored(doc, catalog, device, id, RatingKey) is { } text
+                && double.TryParse(text, CultureInfo.InvariantCulture, out var rating))
+            {
+                return rating;
+            }
+        }
+
+        return null;
+    }
+
+    private const string RatingKey = "rating";
 
     private static double? FuseRating(Part part, InternalLink link)
     {

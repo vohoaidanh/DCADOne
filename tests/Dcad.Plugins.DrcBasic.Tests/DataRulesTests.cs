@@ -194,4 +194,35 @@ public sealed class DataRulesTests
         Assert.Equal(DrcSeverity.Info, issue.Severity);
         Assert.Equal([$"device:{D(1)}"], issue.Subjects);
     }
+
+    [Fact]
+    public void Data008_ADeviceWithNoPart_IsANote_ButAConnectionDeviceIsNot()
+    {
+        // P7 (ADR 0023 §3): a device may have no part (EPLAN); the BOM lists it apart, DRC says so once. Splices and ground
+        // points never have one.
+        var doc = Empty() with
+        {
+            Devices = ValueDictionary.FromValues([TestParts.PartlessFuse(D(1), "F1", "20"), NewSplice(2, "SP1", 3), NewDevice(3, "E1", TestParts.Lamp.Id)], d => d.Id),
+        };
+
+        var issue = Assert.Single(Check(doc, "DATA008"));
+
+        Assert.Equal(DrcSeverity.Info, issue.Severity);
+        Assert.Equal([$"device:{D(1)}"], issue.Subjects);
+    }
+
+    [Fact]
+    public void Data009_AFunctionOfThePart_TheDeviceLacks_IsReported()
+    {
+        // P7: a part that gained a function after the device took it (a library update) - Change part or Update parts repairs it.
+        var full = DeviceParts.WithMain(Empty(), Context.Parts, NewDevice(1, "A1", TestParts.Ecu.Id), TestParts.Ecu);
+        var lacking = full with { Id = D(2), Tag = "A2", Functions = full.Functions.Remove(full.Functions.Keys.First()) };
+        var doc = Empty() with { Devices = ValueDictionary.FromValues([full, lacking], d => d.Id) };
+
+        var issue = Assert.Single(Check(doc, "DATA009"));
+
+        Assert.Equal(DrcSeverity.Warning, issue.Severity);
+        Assert.Equal([$"device:{D(2)}"], issue.Subjects);
+        Assert.Contains(full.Functions.Keys.First(), issue.Message, StringComparison.Ordinal);
+    }
 }
