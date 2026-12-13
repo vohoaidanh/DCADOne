@@ -5,11 +5,13 @@
 using System.Globalization;
 using System.Text;
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Engine.Reports;
 using Dcad.IO.Project;
 using Dcad.IO.Project.Library;
+using static Dcad.Engine.Tests.Fixture;
 
 namespace Dcad.Engine.Tests;
 
@@ -91,13 +93,55 @@ public sealed class ReportBuilderTests
         var qty = bom.ColumnIndex("qty");
         var tags = bom.ColumnIndex("tags");
 
-        Assert.Equal(document.Devices.Values.Count(d => DeviceParts.MainId(d) is not null), bom.Rows.Sum(r => (int)r[qty]!));
+        var mpn = bom.ColumnIndex("mpn");
+        Assert.Equal(document.Devices.Values.Sum(d => d.Parts.Sum(p => p.Quantity)), bom.Rows.Where(r => ((string)r[mpn]!).Length > 0).Sum(r => (int)r[qty]!));
         Assert.DoesNotContain(bom.Rows, r => ((string)r[tags]!).Split(", ").Any(t => t.StartsWith("GP", StringComparison.Ordinal)));
         Assert.Equal(Enumerable.Range(1, bom.Rows.Count), bom.Rows.Select(r => (int)r[bom.ColumnIndex("item")]!));
+    }
 
-        var id = DeviceId.New();
-        var partless = document with { Devices = document.Devices.SetItem(id, new Device { Id = id, Tag = "Z9" }) };
-        Assert.DoesNotContain(ReportBuilder.Bom(partless, library).Rows, r => ((string)r[tags]!).Split(", ").Contains("Z9"));
+    [Fact]
+    public void Bom_CountsEveryPartADeviceUses_WithItsQuantity()
+    {
+        // P7 (ADR 0023 §3): a device is made of parts with quantities (a relay and two fuses on it), each a BOM row of its own.
+        var k1 = new Device { Id = D(1), Tag = "K1", Parts = [new DevicePart(TestParts.Relay.Id), new DevicePart(TestParts.Fuse.Id, 2)] };
+        var k2 = new Device { Id = D(2), Tag = "K2", Parts = DeviceParts.Only(TestParts.Relay.Id) };
+        var document = Empty() with { Devices = ValueDictionary.FromValues([k1, k2], d => d.Id) };
+
+        var bom = ReportBuilder.Bom(document, TestParts.Catalog);
+
+        var rows = bom.Rows.ToDictionary(r => (string)r[bom.ColumnIndex("mpn")]!);
+        Assert.Equal(2, rows["relay"][bom.ColumnIndex("qty")]);
+        Assert.Equal("K1, K2", rows["relay"][bom.ColumnIndex("tags")]);
+        Assert.Equal(2, rows["fuse"][bom.ColumnIndex("qty")]);
+        Assert.Equal("K1", rows["fuse"][bom.ColumnIndex("tags")]);
+    }
+
+    [Fact]
+    public void Bom_ListsDevicesWithNoPart_Apart_AfterTheParts_ByBlockAndValue_ButNoSplice()
+    {
+        // P7: a device drawn from symbols has no part yet - the BOM still shows it (EPLAN lists it without a part number), after
+        // the parts, one row per block and value; splices and ground points are never ordered.
+        Device Fuse(int n, string tag, string rating) => new()
+        {
+            Id = D(n),
+            Tag = tag,
+            Functions = ValueDictionary.Create([new KeyValuePair<string, DeviceFunction>("fuse", new DeviceFunction { Type = TestParts.Coil.Id, Values = ValueDictionary.Create([new KeyValuePair<string, string>("rating", rating)]) })]),
+        };
+        var document = Empty() with
+        {
+            Devices = ValueDictionary.FromValues(
+                [Fuse(1, "F2", "20"), Fuse(2, "F1", "20"), Fuse(3, "F3", "15"), NewDevice(4, "K1", TestParts.Relay.Id), NewSplice(5, "SP1", 3)],
+                d => d.Id),
+        };
+
+        var bom = ReportBuilder.Bom(document, TestParts.Catalog);
+
+        var tags = bom.Rows.Select(r => (string)r[bom.ColumnIndex("tags")]!).ToList();
+        Assert.Equal("K1", tags[0]);
+        Assert.Equal(["F1, F2", "F3"], tags.Skip(1).Order(StringComparer.Ordinal));
+        Assert.All(bom.Rows.Skip(1), r => Assert.Equal(string.Empty, r[bom.ColumnIndex("mpn")]));
+        Assert.All(bom.Rows.Skip(1), r => Assert.Equal(TestParts.Coil.NameIn("en"), r[bom.ColumnIndex("description")]));
+        Assert.DoesNotContain(tags, t => t.Contains("SP1", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -186,32 +186,75 @@ public static class ReportBuilder
         return new ReportTable(ReportIds.Wires, WireColumns, rows);
     }
 
-    /// <summary>One row per part the devices use (a device with no part has no row), by category, maker and part number,
-    /// with the quantity, the value (the first device's) and the tags ("F1, F2, F5").</summary>
+    /// <summary>
+    /// One row per part the devices use (P7, ADR 0023 §3: every part of <see cref="Device.Parts"/>, its quantities summed), by
+    /// category, maker and part number, with the value (the first device's) and the tags ("F1, F2, F5"); then, apart, one row
+    /// per block and value of the devices with no part yet (no maker, no part number). Splices, ground points and inline
+    /// connectors are never ordered.
+    /// </summary>
     public static ReportTable Bom(ProjectDocument document, IPartCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
         var parts = new Parts(document, catalog);
         var groups = document.Devices.Values
-            .Where(d => DeviceParts.MainId(d) is not null)
-            .GroupBy(d => DeviceParts.MainId(d)!.Value)
-            .Select(g => (Id: g.Key, Part: parts.Of(g.Key), Tags: g.Select(d => d.Tag).Order(NaturalOrder.Instance).ToList(), First: g.OrderBy(d => d.Tag, NaturalOrder.Instance).First()))
-            .Select(g => (g.Id, g.Part, g.Tags, g.First, Category: g.Part?.Group.Value ?? string.Empty, Maker: g.Part?.Manufacturer ?? string.Empty, Mpn: g.Part?.Mpn ?? g.Id.Value))
+            .SelectMany(d => d.Parts.Select(p => (Device: d, p.PartId, p.Quantity)))
+            .GroupBy(u => u.PartId)
+            .Select(g => (Id: g.Key, Part: parts.Of(g.Key), Qty: g.Sum(u => u.Quantity), Devices: g.Select(u => u.Device).DistinctBy(d => d.Id).OrderBy(d => d.Tag, NaturalOrder.Instance).ToList()))
+            .Select(g => (g.Part, g.Qty, g.Devices, Category: g.Part?.Group.Value ?? string.Empty, Maker: g.Part?.Manufacturer ?? string.Empty, Mpn: g.Part?.Mpn ?? g.Id.Value, Description: g.Part?.Description ?? string.Empty))
             .OrderBy(g => g.Category, StringComparer.OrdinalIgnoreCase)
             .ThenBy(g => g.Maker, StringComparer.OrdinalIgnoreCase)
             .ThenBy(g => g.Mpn, NaturalOrder.Instance)
-            .ThenBy(g => g.Id)
             .ToList();
 
-        var rows = new List<IReadOnlyList<object?>>(groups.Count);
-        for (var i = 0; i < groups.Count; i++)
+        var partless = document.Devices.Values
+            .Where(d => DeviceParts.LacksPart(d) && !ConnectionDevices.Is(d))
+            .Select(d => (Device: d, Block: BlockOf(document, catalog, d), Value: ValueKey(document, catalog, d)))
+            .GroupBy(u => (Type: u.Block?.Id.Value ?? string.Empty, u.Value))
+            .Select(g => (
+                Part: (Part?)null,
+                Qty: g.Count(),
+                Devices: g.Select(u => u.Device).OrderBy(d => d.Tag, NaturalOrder.Instance).ToList(),
+                Category: g.First().Block?.Group ?? string.Empty,
+                Maker: string.Empty,
+                Mpn: string.Empty,
+                Description: g.First().Block?.NameIn("en") ?? string.Empty))
+            .OrderBy(g => g.Category, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(g => g.Description, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(g => g.Devices[0].Tag, NaturalOrder.Instance);
+
+        var rows = new List<IReadOnlyList<object?>>();
+        foreach (var (_, qty, devices, category, maker, mpn, description) in groups.Concat(partless))
         {
-            var (_, part, tags, first, category, maker, mpn) = groups[i];
-            rows.Add([i + 1, tags.Count, maker, mpn, part?.Description ?? string.Empty, category, DeviceProperties.Display(document, catalog, first), string.Join(", ", tags)]);
+            rows.Add([rows.Count + 1, qty, maker, mpn, description, category, DeviceProperties.Display(document, catalog, devices[0]), string.Join(", ", devices.Select(d => d.Tag))]);
         }
 
         return new ReportTable(ReportIds.Bom, BomColumns, rows);
+    }
+
+    // What makes two devices with no part the same order line: the value shown, else every value the device holds.
+    private static string ValueKey(ProjectDocument document, IPartCatalog catalog, Device device) =>
+        DeviceProperties.Display(document, catalog, device) is { Length: > 0 } shown ? shown
+        : string.Join(";", device.Functions.Values.SelectMany(f => f.Values).Select(v => $"{v.Key}={v.Value}").Order(StringComparer.Ordinal));
+
+    // The block a device with no part is listed by: its main block, else its first.
+    private static FunctionDefinition? BlockOf(ProjectDocument document, IPartCatalog catalog, Device device)
+    {
+        FunctionDefinition? first = null;
+        foreach (var function in device.Functions.Values)
+        {
+            if (FunctionTypes.TryFind(document, catalog, function.Type, out var block))
+            {
+                if (block.Main)
+                {
+                    return block;
+                }
+
+                first ??= block;
+            }
+        }
+
+        return first;
     }
 
     private static Dictionary<DeviceId, SortedSet<int>> DevicePages(ProjectDocument document)
