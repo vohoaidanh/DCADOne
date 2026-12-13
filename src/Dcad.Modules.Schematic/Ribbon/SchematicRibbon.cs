@@ -137,6 +137,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-LIB-12"] = "LIBIMPORT",
         ["SR-LIB-05"] = "LIBSOURCES",
         ["SR-LIB-13"] = "PLOTFRAMES",
+        ["SR-LIB-14"] = "PARTS",
         ["SR-LIB-06"] = "LIBRELOAD",
 
         // View

@@ -86,4 +86,20 @@ public sealed class PartsByGroupTests
         Assert.Null(PartAttributes.Stored(PartAttributes.WithValue(free, Catalog, "coilVoltage", string.Empty), "coilVoltage"));
         Assert.Null(PartAttributes.Stored(PartAttributes.WithValue(free, Catalog, "colour", string.Empty), "colour"));
     }
+
+    [Fact]
+    public void AFieldOfThePartsOwn_IsAddedWithItsValue_AndGoesWithItsTextOnThePage()
+    {
+        var part = ProductGroups.NewPart(Catalog, MiniRelays.Id, PartId.Parse("acme/r1"), "Acme", "R1");
+        var colour = new AttributeDef("colour", AttributeKind.Text);
+
+        var own = PartAttributes.WithOwnField(part, colour, "black") with { ShownTexts = [Model.TextField.Attribute("colour")] };
+        var gone = PartAttributes.WithoutField(own, "colour");
+
+        Assert.Equal([colour], PartAttributes.OwnDefinitions(own));
+        Assert.Equal("black", PartAttributes.Stored(own, "colour"));
+        Assert.Empty(PartAttributes.OwnDefinitions(gone));
+        Assert.Null(PartAttributes.Stored(gone, "colour"));
+        Assert.Empty(gone.ShownTexts);
+    }
 }

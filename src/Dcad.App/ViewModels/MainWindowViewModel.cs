@@ -274,6 +274,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         CommandLine.Log.EntityClicked += (_, entity) => ShowEntity(entity);
         Plugins = PluginRegistry.Build([.. BundledModules.Create(_settingsStore, this), .. plugins ?? []]);
         Selection.PluginKinds = kind => Plugins.EntityKinds.FirstOrDefault(e => e.Kind == kind);
+        _host.PartSections = [.. Plugins.PartSections.OrderBy(s => s.Order)];
+        _host.ReportRenderers = [new Dcad.Sdk.Reports.CsvReportRenderer(), .. Plugins.ReportRenderers];
         CommandLine.RegisterContributions(Plugins.Commands, _host);
         AttachContributions();
         Properties = new PropertiesViewModel(Session, Selection, _host, Plugins.PropertySections, Plugins.PropertyEditors);

@@ -114,6 +114,40 @@ public static class PartAttributes
         };
     }
 
+    /// <summary>The fields the part defines itself (CR-19), in their order.</summary>
+    public static IReadOnlyList<AttributeDef> OwnDefinitions(Part part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        return part.FreeProperties;
+    }
+
+    /// <summary>CR-19, P9: the part with a field of its own (<paramref name="definition"/>, replacing one of the same key) set
+    /// to <paramref name="value"/> as kept.</summary>
+    public static Part WithOwnField(Part part, AttributeDef definition, string value)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(value);
+        return part with
+        {
+            FreeProperties = [.. part.FreeProperties.Where(d => d.Key != definition.Key), definition],
+            Properties = part.Properties.SetItem(definition.Key, value),
+        };
+    }
+
+    /// <summary>CR-19, P9: the part without <paramref name="key"/> - its value, its own definition and its text on the page.</summary>
+    public static Part WithoutField(Part part, string key)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(key);
+        return part with
+        {
+            Properties = part.Properties.Remove(key),
+            FreeProperties = [.. part.FreeProperties.Where(d => d.Key != key)],
+            ShownTexts = [.. part.ShownTexts.Where(f => f != Model.TextField.Attribute(key))],
+        };
+    }
+
     /// <summary>Every stored value of the part, its pieces' included (a search looks in them).</summary>
     public static IEnumerable<string> StoredValues(Part part)
     {

@@ -41,6 +41,14 @@ public sealed class LibraryModule : IDcadPlugin
         registry.Ribbons.Add(new Frames.FrameEditorRibbon()); // CR-36 c: the editors’ contextual tab
         registry.Commands.Add(new LibraryCommand(Frames.FrameEditCommand.Name, [], Frames.FrameEditCommand.Run));
 
+        // P9 (ADR 0023, EPLAN parts management): the Parts page and the tabs of a part's detail.
+        registry.DocumentKinds.Add(new Parts.PartsDocumentKind());
+        registry.Commands.Add(new LibraryCommand("PARTS", [], host => host.OpenView(Parts.PartsDocumentKind.KindId)));
+        foreach (var section in Parts.Sections.BuiltInPartSections.All)
+        {
+            registry.PartSections.Add(section);
+        }
+
         // S4 (PE-01): the part editor, opened by name from any module (D-70).
         registry.DocumentKinds.Add(new PartEditorDocumentKind());
         registry.Commands.Add(new LibraryCommand("EDITPART", [], (host, id) => PartEditorOpening.EditPart(host, id)));

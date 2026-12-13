@@ -1081,6 +1081,152 @@ public static class LibraryStrings
 
     public static string PartsImportNoGroup => Get(nameof(PartsImportNoGroup));
 
+    public static string PartsTabTechnical => Get(nameof(PartsTabTechnical));
+
+    public static string PartsTabFunctions => Get(nameof(PartsTabFunctions));
+
+    public static string PartsTabHarness => Get(nameof(PartsTabHarness));
+
+    public static string PartsTabMechanical => Get(nameof(PartsTabMechanical));
+
+    public static string PartsTabFree => Get(nameof(PartsTabFree));
+
+    public static string PartsAddFunction => Get(nameof(PartsAddFunction));
+
+    public static string PartsPinsHint => Get(nameof(PartsPinsHint));
+
+    public static string PartsFunctionHint => Get(nameof(PartsFunctionHint));
+
+    public static string PartsPinInUse => Get(nameof(PartsPinInUse));
+
+    public static string PartsPinDuplicate => Get(nameof(PartsPinDuplicate));
+
+    public static string PartsPinUnknown => Get(nameof(PartsPinUnknown));
+
+    public static string PartsPointsWrong => Get(nameof(PartsPointsWrong));
+
+    public static string PartsFunctionUnknownType => Get(nameof(PartsFunctionUnknownType));
+
+    public static string PartsNumberInvalid => Get(nameof(PartsNumberInvalid));
+
+    public static string PartsYes => Get(nameof(PartsYes));
+
+    public static string PartsNo => Get(nameof(PartsNo));
+
+    public static string PartsGender => Get(nameof(PartsGender));
+
+    public static string PartsSealed => Get(nameof(PartsSealed));
+
+    public static string PartsCavities => Get(nameof(PartsCavities));
+
+    public static string PartsMating => Get(nameof(PartsMating));
+
+    public static string PartsTerminalKind => Get(nameof(PartsTerminalKind));
+
+    public static string PartsCsaMin => Get(nameof(PartsCsaMin));
+
+    public static string PartsCsaMax => Get(nameof(PartsCsaMax));
+
+    public static string PartsStripLength => Get(nameof(PartsStripLength));
+
+    public static string PartsWireCsa => Get(nameof(PartsWireCsa));
+
+    public static string PartsOuterDia => Get(nameof(PartsOuterDia));
+
+    public static string PartsStandard => Get(nameof(PartsStandard));
+
+    public static string PartsDesignation => Get(nameof(PartsDesignation));
+
+    public static string PartsTempClass => Get(nameof(PartsTempClass));
+
+    public static string PartsShielded => Get(nameof(PartsShielded));
+
+    public static string PartsCores => Get(nameof(PartsCores));
+
+    public static string PartsWidth => Get(nameof(PartsWidth));
+
+    public static string PartsHeight => Get(nameof(PartsHeight));
+
+    public static string PartsDepth => Get(nameof(PartsDepth));
+
+    public static string PartsMounting => Get(nameof(PartsMounting));
+
+    public static string PartsAddFieldHint => Get(nameof(PartsAddFieldHint));
+
+    public static string PartsTitle => Get(nameof(PartsTitle));
+
+    public static string PartsAllGroups => Get(nameof(PartsAllGroups));
+
+    public static string PartsCount => Get(nameof(PartsCount));
+
+    public static string PartsNewInGroup => Get(nameof(PartsNewInGroup));
+
+    public static string PartsCopyInGroup => Get(nameof(PartsCopyInGroup));
+
+    public static string PartsDeleteQuestion => Get(nameof(PartsDeleteQuestion));
+
+    public static string PartsImportSummary => Get(nameof(PartsImportSummary));
+
+    public static string PartsImportAccept => Get(nameof(PartsImportAccept));
+
+    public static string PartsExported => Get(nameof(PartsExported));
+
+    public static string PartsNoId => Get(nameof(PartsNoId));
+
+    public static string PartsExists => Get(nameof(PartsExists));
+
+    public static string PartsSavedOne => Get(nameof(PartsSavedOne));
+
+    public static string PartsSaved => Get(nameof(PartsSaved));
+
+    public static string PartsDeleted => Get(nameof(PartsDeleted));
+
+    public static string PartsReadOnlySource => Get(nameof(PartsReadOnlySource));
+
+    public static string PartsNoWritable => Get(nameof(PartsNoWritable));
+
+    public static string PartsSearch => Get(nameof(PartsSearch));
+
+    public static string PartsNew => Get(nameof(PartsNew));
+
+    public static string PartsNewTip => Get(nameof(PartsNewTip));
+
+    public static string PartsCopy => Get(nameof(PartsCopy));
+
+    public static string PartsCopyTip => Get(nameof(PartsCopyTip));
+
+    public static string PartsDelete => Get(nameof(PartsDelete));
+
+    public static string PartsImport => Get(nameof(PartsImport));
+
+    public static string PartsImportTip => Get(nameof(PartsImportTip));
+
+    public static string PartsExport => Get(nameof(PartsExport));
+
+    public static string PartsExportTip => Get(nameof(PartsExportTip));
+
+    public static string PartsFillDown => Get(nameof(PartsFillDown));
+
+    public static string PartsFillDownTip => Get(nameof(PartsFillDownTip));
+
+    public static string PartsFind => Get(nameof(PartsFind));
+
+    public static string PartsReplaceWith => Get(nameof(PartsReplaceWith));
+
+    public static string PartsReplace => Get(nameof(PartsReplace));
+
+    public static string PartsCreate => Get(nameof(PartsCreate));
+
+    public static string PartsCancel => Get(nameof(PartsCancel));
+
+    public static string PartsEmpty => Get(nameof(PartsEmpty));
+
+    public static string PartsNoSelection => Get(nameof(PartsNoSelection));
+
+    public static string PartsImportTitle => Get(nameof(PartsImportTitle));
+
+    public static string PartsImportLine => Get(nameof(PartsImportLine));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

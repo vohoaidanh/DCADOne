@@ -6,22 +6,15 @@ using System.Globalization;
 using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Modules.Library.PartEditor.Editing;
+using Dcad.Sdk.Library;
 
 namespace Dcad.Modules.Library.Parts.Table;
-
-/// <summary>What writing a cell gives: the changed part, or why the text is not a value of the column.</summary>
-public sealed record PartWrite(Part? Part, string? Error)
-{
-    public static PartWrite Ok(Part part) => new(part, null);
-
-    public static PartWrite Fail(string error) => new(null, error);
-}
 
 /// <summary>
 /// P9: one column of the Parts table - a stable key (the CSV header), the header in the UI language, how a part shows in it
 /// and how typed text changes a part. No writer = read only (the id: a saved part never changes id in place).
 /// </summary>
-public sealed class PartColumn(string key, string header, Func<Part, string> read, Func<Part, string, PartWrite>? write = null)
+public sealed class PartColumn(string key, string header, Func<Part, string> read, Func<Part, string, PartFieldWrite>? write = null)
 {
     public string Key { get; } = key;
 
@@ -41,11 +34,11 @@ public sealed class PartColumn(string key, string header, Func<Part, string> rea
         return read(part);
     }
 
-    public PartWrite Write(Part part, string text)
+    public PartFieldWrite Write(Part part, string text)
     {
         ArgumentNullException.ThrowIfNull(part);
         ArgumentNullException.ThrowIfNull(text);
-        return write is null ? PartWrite.Fail(LibraryStrings.Format(LibraryStrings.PartsColumnReadOnly, Header)) : write(part, text);
+        return write is null ? PartFieldWrite.Fail(LibraryStrings.Format(LibraryStrings.PartsColumnReadOnly, Header)) : write(part, text);
     }
 }
 
@@ -72,9 +65,9 @@ public static class PartColumns
             new(Group, LibraryStrings.PartsColumnGroup, p => p.Group.Value, (p, text) => WriteGroup(catalog, p, text)),
             new(Maker, LibraryStrings.FieldMaker, p => p.Manufacturer, (p, text) => Required(text, LibraryStrings.FieldMaker, v => p with { Manufacturer = v })),
             new(PartNumber, LibraryStrings.FieldPartNumber, p => p.Mpn, (p, text) => Required(text, LibraryStrings.FieldPartNumber, v => p with { Mpn = v })),
-            new(Description, LibraryStrings.FieldDescription, p => p.Description, (p, text) => PartWrite.Ok(p with { Description = text.Trim() })),
+            new(Description, LibraryStrings.FieldDescription, p => p.Description, (p, text) => PartFieldWrite.Ok(p with { Description = text.Trim() })),
             new(TagPrefix, LibraryStrings.FieldTagPrefix, p => p.TagPrefix ?? string.Empty,
-                (p, text) => PartWrite.Ok(p with { TagPrefix = text.Trim().Length == 0 ? null : text.Trim().ToUpperInvariant() })),
+                (p, text) => PartFieldWrite.Ok(p with { TagPrefix = text.Trim().Length == 0 ? null : text.Trim().ToUpperInvariant() })),
         ];
     }
 
@@ -116,13 +109,13 @@ public static class PartColumns
                 var typed = text.Trim();
                 if (typed.Length == 0)
                 {
-                    return PartWrite.Ok(PartAttributes.WithValue(p, catalog, key, string.Empty));
+                    return PartFieldWrite.Ok(PartAttributes.WithValue(p, catalog, key, string.Empty));
                 }
 
                 var kept = definition is null ? typed : definition.ParseValue(typed);
                 return kept is null
-                    ? PartWrite.Fail(LibraryStrings.Format(LibraryStrings.PartsValueInvalid, typed, header))
-                    : PartWrite.Ok(PartAttributes.WithValue(p, catalog, key, kept));
+                    ? PartFieldWrite.Fail(LibraryStrings.Format(LibraryStrings.PartsValueInvalid, typed, header))
+                    : PartFieldWrite.Ok(PartAttributes.WithValue(p, catalog, key, kept));
             })
         {
             IsField = true,
@@ -130,11 +123,11 @@ public static class PartColumns
         };
     }
 
-    private static PartWrite Required(string text, string name, Func<string, Part> apply) =>
-        text.Trim() is { Length: > 0 } value ? PartWrite.Ok(apply(value)) : PartWrite.Fail(LibraryStrings.Format(LibraryStrings.PartsValueRequired, name));
+    private static PartFieldWrite Required(string text, string name, Func<string, Part> apply) =>
+        text.Trim() is { Length: > 0 } value ? PartFieldWrite.Ok(apply(value)) : PartFieldWrite.Fail(LibraryStrings.Format(LibraryStrings.PartsValueRequired, name));
 
-    private static PartWrite WriteGroup(IPartCatalog catalog, Part part, string text) =>
+    private static PartFieldWrite WriteGroup(IPartCatalog catalog, Part part, string text) =>
         ProductGroupId.TryParse(text.Trim(), out var group) && PartCategories.Of(catalog).Contains(group)
-            ? PartWrite.Ok(part with { Group = group })
-            : PartWrite.Fail(LibraryStrings.Format(LibraryStrings.PartsGroupUnknown, text.Trim()));
+            ? PartFieldWrite.Ok(part with { Group = group })
+            : PartFieldWrite.Fail(LibraryStrings.Format(LibraryStrings.PartsGroupUnknown, text.Trim()));
 }

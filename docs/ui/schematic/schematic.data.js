@@ -134,6 +134,7 @@ ribbon: [
  { id:'library', en:'Library', vi:'Thư viện', groups:[
   { id:'libmain', en:'Library', vi:'Thư viện', items:[
    { id:'SR-LIB-01', en:'Library Manager', vi:'Quản lý thư viện', icon:'library', size:'L', key:'Ctrl+Shift+L', step:'S3', spec:'LB-04', does:'Open the Library Manager: every part and symbol of the project and of all sources, with search, filters and details.' },
+   { id:'SR-LIB-14', en:'Parts', vi:'Linh kiện', icon:'bom', size:'S', step:'P9', spec:'ADR 0023', does:'Open the Parts page: product groups, the group\'s parts as a table edited in place, each part\'s tabs, New part, Copy from, Import and Export.' },
    { id:'SR-LIB-13', en:'Plot frames', vi:'Khung bản vẽ (Plot frame)', icon:'page', size:'S', step:'S9', spec:'TB-11', does:'Open the page of plot frames: every plot frame of the project, the libraries and dcad, with New, Edit, Duplicate, Delete, Set as default, Import and Export.' },
    { id:'SR-LIB-05', en:'Sources', vi:'Nguồn thư viện', icon:'sources', size:'S', step:'S3', spec:'LB-03', does:'Settings ▸ Libraries: add a folder, create a library, order, enable, lock.' },
    { id:'SR-LIB-06', en:'Reload', vi:'Nạp lại', icon:'reload', size:'S', step:'S3', spec:'LB-02', does:'Read all library sources again.' } ]},

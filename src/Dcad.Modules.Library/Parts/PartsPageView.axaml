@@ -1,0 +1,149 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Dcad.Modules.Library.Parts"
+             xmlns:t="using:Dcad.Modules.Library.Parts.Table"
+             xmlns:loc="using:Dcad.Modules.Library"
+             x:Class="Dcad.Modules.Library.Parts.PartsPageView"
+             x:DataType="p:PartsPageViewModel">
+  <!-- P9 (EPLAN parts management): product groups | the group's parts as a table (fields as columns, edited in place,
+       paste / fill down / replace) | the selected part's tabs. Thin: every decision is in the view model; the grid's
+       columns are built here from the view model's columns. -->
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Dcad.Modules.Library/Styles/StudioStyles.axaml" />
+    <Style Selector="TextBlock.dim">
+      <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
+    </Style>
+    <Style Selector="TextBlock.error">
+      <Setter Property="Foreground" Value="{DynamicResource ShErrBrush}" />
+    </Style>
+    <Style Selector="TreeViewItem" x:DataType="p:PartGroupNode">
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+    </Style>
+    <Style Selector="DataGrid#Grid">
+      <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+    </Style>
+    <Style Selector="DataGrid#Grid DataGridColumnHeader">
+      <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="240,*,340" RowDefinitions="Auto,Auto,*">
+    <!-- toolbar -->
+    <Border Grid.ColumnSpan="3" Padding="8,6" BorderBrush="{DynamicResource ShCardLineBrush}" BorderThickness="0,0,0,1">
+      <WrapPanel Orientation="Horizontal">
+        <TextBox Width="260" Text="{Binding Search}" PlaceholderText="{x:Static loc:LibraryStrings.PartsSearch}" Margin="0,0,8,0" />
+        <Button Classes="primary" Content="{x:Static loc:LibraryStrings.PartsNew}" ToolTip.Tip="{x:Static loc:LibraryStrings.PartsNewTip}" Command="{Binding StartNewCommand}" Margin="0,0,4,0" />
+        <Button Content="{x:Static loc:LibraryStrings.PartsCopy}" ToolTip.Tip="{x:Static loc:LibraryStrings.PartsCopyTip}" Command="{Binding StartCopyCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,4,0" />
+        <Button Content="{x:Static loc:LibraryStrings.PartsDelete}" Command="{Binding DeleteCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,12,0" />
+        <Button Content="{x:Static loc:LibraryStrings.PartsImport}" ToolTip.Tip="{x:Static loc:LibraryStrings.PartsImportTip}" Click="OnImport" Margin="0,0,4,0" />
+        <Button Content="{x:Static loc:LibraryStrings.PartsExport}" ToolTip.Tip="{x:Static loc:LibraryStrings.PartsExportTip}" Click="OnExport" Margin="0,0,12,0" />
+        <Button Content="{x:Static loc:LibraryStrings.PartsFillDown}" ToolTip.Tip="{x:Static loc:LibraryStrings.PartsFillDownTip}" Click="OnFillDown" Margin="0,0,12,0" />
+        <TextBox Width="110" Text="{Binding FindText}" PlaceholderText="{x:Static loc:LibraryStrings.PartsFind}" Margin="0,0,4,0" />
+        <TextBox Width="110" Text="{Binding ReplaceText}" PlaceholderText="{x:Static loc:LibraryStrings.PartsReplaceWith}" Margin="0,0,4,0" />
+        <ComboBox x:Name="ReplaceColumns" Width="150" SelectedIndex="{Binding ReplaceColumn}" Margin="0,0,4,0" />
+        <Button Content="{x:Static loc:LibraryStrings.PartsReplace}" Command="{Binding ReplaceAllCommand}" />
+      </WrapPanel>
+    </Border>
+
+    <!-- messages, new part, delete question, import preview -->
+    <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="8,4" Spacing="4">
+      <TextBlock Text="{Binding Message}" IsVisible="{Binding HasMessage}" Classes.error="{Binding MessageIsError}" TextWrapping="Wrap" />
+      <Border Classes="card" Padding="10,8" IsVisible="{Binding IsCreating}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="{Binding NewTitle}" VerticalAlignment="Center" FontWeight="SemiBold" />
+          <TextBox Width="160" Text="{Binding NewMaker}" PlaceholderText="{x:Static loc:LibraryStrings.FieldMaker}" />
+          <TextBox Width="160" Text="{Binding NewNumber}" PlaceholderText="{x:Static loc:LibraryStrings.FieldPartNumber}" />
+          <Button Classes="primary" Content="{x:Static loc:LibraryStrings.PartsCreate}" Command="{Binding CreateCommand}" IsDefault="True" />
+          <Button Content="{x:Static loc:LibraryStrings.PartsCancel}" Command="{Binding CancelNewCommand}" />
+        </StackPanel>
+      </Border>
+      <Border Classes="card" Padding="10,8" IsVisible="{Binding HasPendingDelete}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="{Binding DeleteQuestion}" VerticalAlignment="Center" />
+          <Button Classes="primary" Content="{x:Static loc:LibraryStrings.PartsDelete}" Command="{Binding ConfirmDeleteCommand}" />
+          <Button Content="{x:Static loc:LibraryStrings.PartsCancel}" Command="{Binding CancelDeleteCommand}" />
+        </StackPanel>
+      </Border>
+      <Border Classes="card" Padding="10,8" IsVisible="{Binding HasImport}">
+        <StackPanel Spacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="{x:Static loc:LibraryStrings.PartsImportTitle}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding ImportSummary}" VerticalAlignment="Center" />
+            <Button Classes="primary" Content="{Binding ImportAcceptText}" Command="{Binding AcceptImportCommand}" />
+            <Button Content="{x:Static loc:LibraryStrings.PartsCancel}" Command="{Binding CancelImportCommand}" />
+          </StackPanel>
+          <ListBox ItemsSource="{Binding ImportRows}" MaxHeight="160">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="t:PartImportRow">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Classes="dim" Text="{Binding Line}" MinWidth="30" />
+                  <TextBlock Text="{Binding Kind}" MinWidth="60" />
+                  <TextBlock Text="{Binding Label}" MinWidth="180" />
+                  <TextBlock Classes="error" Text="{Binding Error}" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <!-- product groups -->
+    <TreeView Grid.Row="2" ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup}" Margin="4">
+      <TreeView.ItemTemplate>
+        <TreeDataTemplate x:DataType="p:PartGroupNode" ItemsSource="{Binding Children}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="1" Classes="dim" Text="{Binding CountText}" />
+          </Grid>
+        </TreeDataTemplate>
+      </TreeView.ItemTemplate>
+    </TreeView>
+
+    <!-- the group's parts -->
+    <DockPanel Grid.Row="2" Grid.Column="1" Margin="4">
+      <TextBlock DockPanel.Dock="Top" Classes="dim" Text="{Binding CountText}" Margin="2,0,0,4" />
+      <TextBlock DockPanel.Dock="Top" Classes="dim" Text="{x:Static loc:LibraryStrings.PartsEmpty}" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" Margin="2,8" />
+      <DataGrid x:Name="Grid" AutoGenerateColumns="False" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                SelectionMode="Extended" CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="False"
+                GridLinesVisibility="Horizontal" />
+    </DockPanel>
+
+    <!-- the part's detail -->
+    <Border Grid.Row="2" Grid.Column="2" BorderBrush="{DynamicResource ShCardLineBrush}" BorderThickness="1,0,0,0" Padding="8,4">
+      <Panel>
+        <TextBlock Classes="dim" Text="{x:Static loc:LibraryStrings.PartsNoSelection}" IsVisible="{Binding !HasSelection}" TextWrapping="Wrap" />
+        <TabControl ItemsSource="{Binding Tabs}" IsVisible="{Binding HasSelection}">
+          <TabControl.ItemContainerTheme>
+            <ControlTheme TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}" x:DataType="p:PartDetailTab">
+              <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+            </ControlTheme>
+          </TabControl.ItemContainerTheme>
+          <TabControl.ItemTemplate>
+            <DataTemplate x:DataType="p:PartDetailTab">
+              <TextBlock Text="{Binding Title}" />
+            </DataTemplate>
+          </TabControl.ItemTemplate>
+          <TabControl.ContentTemplate>
+            <DataTemplate x:DataType="p:PartDetailTab">
+              <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Fields}" Margin="0,6,0,0">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="p:PartFieldViewModel">
+                      <Grid ColumnDefinitions="130,*" Margin="0,3">
+                        <TextBlock Classes="dim" Text="{Binding Label}" TextWrapping="Wrap" VerticalAlignment="Center" ToolTip.Tip="{Binding Hint}" />
+                        <TextBox Grid.Column="1" Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" IsVisible="{Binding IsText}" TextWrapping="Wrap" ToolTip.Tip="{Binding Hint}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Choices}" SelectedItem="{Binding Text, Mode=TwoWay}" IsVisible="{Binding IsChoice}" HorizontalAlignment="Stretch" />
+                        <TextBlock Grid.Column="1" Text="{Binding Text}" IsVisible="{Binding IsReadOnly}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </DataTemplate>
+          </TabControl.ContentTemplate>
+        </TabControl>
+      </Panel>
+    </Border>
+  </Grid>
+</UserControl>

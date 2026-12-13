@@ -60,6 +60,9 @@ internal sealed class TestHost(ILibraryService library) : IUiHost, IUiSelection
 
     public IModuleSettings Settings { get; } = new InMemoryModuleSettings();
 
+    /// <summary>P9: the part tabs the Library module registers.</summary>
+    public IReadOnlyList<IPartSectionContribution> PartSections { get; set; } = Parts.Sections.BuiltInPartSections.All;
+
     public List<string> Reports { get; } = [];
 
     public List<string> Opened { get; } = [];

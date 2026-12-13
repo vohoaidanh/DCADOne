@@ -130,6 +130,12 @@ public sealed class UiHost : IUiHost, IUiSelection
 
     public IModuleSettings Settings { get; }
 
+    /// <summary>Set by the shell once the plugins are registered (P9).</summary>
+    public IReadOnlyList<Dcad.Sdk.Library.IPartSectionContribution> PartSections { get; set; } = [];
+
+    /// <summary>Set by the shell once the plugins are registered: the built-in CSV, then the plugins' formats (P9).</summary>
+    public IReadOnlyList<Dcad.Sdk.Reports.IReportRenderer> ReportRenderers { get; set; } = [new Dcad.Sdk.Reports.CsvReportRenderer()];
+
     public NewProjectDefaults NewProjectDefaults
     {
         get => _session.NewProjectDefaults;

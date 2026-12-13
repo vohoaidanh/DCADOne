@@ -123,6 +123,13 @@ public interface IUiHost
     /// and the task completes as if it was cancelled - it never throws into the caller.</summary>
     Task ShowDialogAsync(object dialog);
 
+    /// <summary>P9: the tabs of a part's detail every module and plugin gives, in their order. None by default.</summary>
+    IReadOnlyList<Library.IPartSectionContribution> PartSections => [];
+
+    /// <summary>P9: the file formats a table of library data is written in - the built-in CSV first, then the plugins' (the
+    /// Excel plugin's xlsx).</summary>
+    IReadOnlyList<Reports.IReportRenderer> ReportRenderers => [new Reports.CsvReportRenderer()];
+
     /// <summary>Opens File ▸ Settings on the page with this id (<see cref="ISettingsPage.Id"/>), or on its first page
     /// when the id is null or unknown (D-71). Completes when the dialog closes; a host without one does nothing.</summary>
     Task ShowSettingsAsync(string? pageId = null) => Task.CompletedTask;

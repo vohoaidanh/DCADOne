@@ -227,6 +227,8 @@
   <data name="RibbonGroup_library_libmain" xml:space="preserve"><value>Library</value></data>
   <data name="SR_LIB_01" xml:space="preserve"><value>Library Manager</value></data>
   <data name="SR_LIB_01_Help" xml:space="preserve"><value>Open the Library Manager: every part and symbol of the project and the libraries, with search, filters and details.</value></data>
+  <data name="SR_LIB_14" xml:space="preserve"><value>Parts</value></data>
+  <data name="SR_LIB_14_Help" xml:space="preserve"><value>Open the Parts page (as in EPLAN parts management): pick a product group on the left, edit its parts in the table - one cell, a pasted block (Ctrl+V), fill down (Ctrl+D) or replace in a column - and each part's functions, pins and data in the tabs on the right. New part starts with the group's functions.</value></data>
   <data name="SR_LIB_13" xml:space="preserve"><value>Plot frames</value></data>
   <data name="SR_LIB_13_Help" xml:space="preserve"><value>Open the page of plot frames: the paper, margins, reference grid and title block of every plot frame, with the ones in your libraries. Make a company plot frame with its own revision history rows.</value></data>
   <data name="SR_LIB_05" xml:space="preserve"><value>Sources</value></data>

@@ -544,4 +544,77 @@
   <data name="PartsImportNoId" xml:space="preserve"><value>Không có id, cũng không có hãng và mã linh kiện để tạo id.</value></data>
   <data name="PartsImportTwice" xml:space="preserve"><value>Linh kiện này có hai lần trong tệp; giữ dòng đầu.</value></data>
   <data name="PartsImportNoGroup" xml:space="preserve"><value>Linh kiện mới cần nhóm sản phẩm (cột group).</value></data>
+  <data name="PartsTabTechnical" xml:space="preserve"><value>Thông số kỹ thuật</value></data>
+  <data name="PartsTabFunctions" xml:space="preserve"><value>Chức năng và điểm đấu nối</value></data>
+  <data name="PartsTabHarness" xml:space="preserve"><value>Bó dây</value></data>
+  <data name="PartsTabMechanical" xml:space="preserve"><value>Cơ khí</value></data>
+  <data name="PartsTabFree" xml:space="preserve"><value>Thuộc tính tự do</value></data>
+  <data name="PartsAddFunction" xml:space="preserve"><value>Thêm chức năng</value></data>
+  <data name="PartsPinsHint" xml:space="preserve"><value>Các chân của linh kiện, cách nhau bằng dấu phẩy (cổng.chân khi có nhiều cổng). Đổi tên hoặc thêm ở đây; không xoá được chân mà một chức năng đang dùng.</value></data>
+  <data name="PartsFunctionHint" xml:space="preserve"><value>điểm = chân, cách nhau bằng dấu phẩy (A1=86, A2=85); để trống thì xoá chức năng.</value></data>
+  <data name="PartsPinInUse" xml:space="preserve"><value>Chân {0} đang được một chức năng dùng; hãy chuyển chức năng sang chân khác trước.</value></data>
+  <data name="PartsPinDuplicate" xml:space="preserve"><value>Chân {0} bị đặt tên hai lần.</value></data>
+  <data name="PartsPinUnknown" xml:space="preserve"><value>{0} không phải là chân của linh kiện.</value></data>
+  <data name="PartsPointsWrong" xml:space="preserve"><value>Các điểm này không khớp với khối chức năng.</value></data>
+  <data name="PartsFunctionUnknownType" xml:space="preserve"><value>'{0}' không phải là loại chức năng.</value></data>
+  <data name="PartsNumberInvalid" xml:space="preserve"><value>'{0}' không phải là số.</value></data>
+  <data name="PartsYes" xml:space="preserve"><value>có</value></data>
+  <data name="PartsNo" xml:space="preserve"><value>không</value></data>
+  <data name="PartsGender" xml:space="preserve"><value>Giống (đực / cái)</value></data>
+  <data name="PartsSealed" xml:space="preserve"><value>Kín nước</value></data>
+  <data name="PartsCavities" xml:space="preserve"><value>Số lỗ</value></data>
+  <data name="PartsMating" xml:space="preserve"><value>Vỏ ghép cặp</value></data>
+  <data name="PartsTerminalKind" xml:space="preserve"><value>Loại đầu cốt</value></data>
+  <data name="PartsCsaMin" xml:space="preserve"><value>Tiết diện dây nhỏ nhất (mm²)</value></data>
+  <data name="PartsCsaMax" xml:space="preserve"><value>Tiết diện dây lớn nhất (mm²)</value></data>
+  <data name="PartsStripLength" xml:space="preserve"><value>Chiều dài tuốt (mm)</value></data>
+  <data name="PartsWireCsa" xml:space="preserve"><value>Tiết diện (mm²)</value></data>
+  <data name="PartsOuterDia" xml:space="preserve"><value>Đường kính ngoài (mm)</value></data>
+  <data name="PartsStandard" xml:space="preserve"><value>Tiêu chuẩn</value></data>
+  <data name="PartsDesignation" xml:space="preserve"><value>Ký hiệu</value></data>
+  <data name="PartsTempClass" xml:space="preserve"><value>Cấp nhiệt độ</value></data>
+  <data name="PartsShielded" xml:space="preserve"><value>Có chống nhiễu</value></data>
+  <data name="PartsCores" xml:space="preserve"><value>Số lõi</value></data>
+  <data name="PartsWidth" xml:space="preserve"><value>Rộng (mm)</value></data>
+  <data name="PartsHeight" xml:space="preserve"><value>Cao (mm)</value></data>
+  <data name="PartsDepth" xml:space="preserve"><value>Sâu (mm)</value></data>
+  <data name="PartsMounting" xml:space="preserve"><value>Kiểu lắp</value></data>
+  <data name="PartsAddFieldHint" xml:space="preserve"><value>tên = giá trị; đơn vị (nếu có) cho biết đại lượng (Điện trở cuộn dây = 7.2 Ω).</value></data>
+  <data name="PartsTitle" xml:space="preserve"><value>Linh kiện</value></data>
+  <data name="PartsAllGroups" xml:space="preserve"><value>Tất cả linh kiện</value></data>
+  <data name="PartsCount" xml:space="preserve"><value>{0} linh kiện</value></data>
+  <data name="PartsNewInGroup" xml:space="preserve"><value>Linh kiện mới trong {0}</value></data>
+  <data name="PartsCopyInGroup" xml:space="preserve"><value>Bản sao của {0}</value></data>
+  <data name="PartsDeleteQuestion" xml:space="preserve"><value>Xoá {0} khỏi thư viện {1}? Các dự án vẫn giữ bản sao riêng.</value></data>
+  <data name="PartsImportSummary" xml:space="preserve"><value>{0} mới, {1} thay đổi, {2} giữ nguyên, {3} lỗi</value></data>
+  <data name="PartsImportAccept" xml:space="preserve"><value>Lưu {0} linh kiện</value></data>
+  <data name="PartsExported" xml:space="preserve"><value>Đã xuất {0} linh kiện ra {1}.</value></data>
+  <data name="PartsNoId" xml:space="preserve"><value>Hãy nhập hãng và mã linh kiện: chúng tạo nên id của linh kiện.</value></data>
+  <data name="PartsExists" xml:space="preserve"><value>{0} đã có trong thư viện.</value></data>
+  <data name="PartsSavedOne" xml:space="preserve"><value>Đã lưu {0}.</value></data>
+  <data name="PartsSaved" xml:space="preserve"><value>Đã lưu {0} linh kiện.</value></data>
+  <data name="PartsDeleted" xml:space="preserve"><value>Đã xoá {0}.</value></data>
+  <data name="PartsReadOnlySource" xml:space="preserve"><value>{0} nằm trong {1}, thư viện chỉ đọc; hãy sao chép sang thư viện của bạn trước.</value></data>
+  <data name="PartsNoWritable" xml:space="preserve"><value>Hãy thêm một thư viện của bạn trước (Cài đặt ▸ Thư viện): linh kiện mới được lưu ở đó.</value></data>
+  <data name="PartsSearch" xml:space="preserve"><value>Tìm id, hãng, mã, mô tả</value></data>
+  <data name="PartsNew" xml:space="preserve"><value>Linh kiện mới</value></data>
+  <data name="PartsNewTip" xml:space="preserve"><value>Linh kiện mới trong nhóm đang chọn bên trái, có sẵn các chức năng khởi đầu của nhóm và chân của chúng.</value></data>
+  <data name="PartsCopy" xml:space="preserve"><value>Sao chép từ…</value></data>
+  <data name="PartsCopyTip" xml:space="preserve"><value>Linh kiện mới mang mọi trường của linh kiện đang chọn; nhập hãng và mã của nó.</value></data>
+  <data name="PartsDelete" xml:space="preserve"><value>Xoá</value></data>
+  <data name="PartsImport" xml:space="preserve"><value>Nhập…</value></data>
+  <data name="PartsImportTip" xml:space="preserve"><value>Đọc linh kiện từ tệp CSV có dòng tiêu đề là khoá cột (id, group, maker, partNumber, …). Xem trước những gì thay đổi trước khi lưu.</value></data>
+  <data name="PartsExport" xml:space="preserve"><value>Xuất…</value></data>
+  <data name="PartsExportTip" xml:space="preserve"><value>Ghi các linh kiện đang hiện ra CSV (hoặc xlsx với plugin Excel); tệp nhập lại được bằng Nhập.</value></data>
+  <data name="PartsFillDown" xml:space="preserve"><value>Điền xuống</value></data>
+  <data name="PartsFillDownTip" xml:space="preserve"><value>Chép giá trị của dòng chọn đầu tiên ở cột hiện tại vào các dòng chọn còn lại (Ctrl+D).</value></data>
+  <data name="PartsFind" xml:space="preserve"><value>Tìm</value></data>
+  <data name="PartsReplaceWith" xml:space="preserve"><value>Thay bằng</value></data>
+  <data name="PartsReplace" xml:space="preserve"><value>Thay trong cột</value></data>
+  <data name="PartsCreate" xml:space="preserve"><value>Tạo</value></data>
+  <data name="PartsCancel" xml:space="preserve"><value>Huỷ</value></data>
+  <data name="PartsEmpty" xml:space="preserve"><value>Chưa có linh kiện nào. Linh kiện mới tạo một cái có sẵn chức năng của nhóm; Nhập đọc nhiều cái từ tệp.</value></data>
+  <data name="PartsNoSelection" xml:space="preserve"><value>Chọn một linh kiện để xem chi tiết.</value></data>
+  <data name="PartsImportTitle" xml:space="preserve"><value>Nhập linh kiện</value></data>
+  <data name="PartsImportLine" xml:space="preserve"><value>Dòng</value></data>
 </root>

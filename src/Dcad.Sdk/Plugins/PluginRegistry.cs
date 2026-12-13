@@ -4,6 +4,7 @@
 
 using Dcad.Sdk.Canvas;
 using Dcad.Sdk.Drc;
+using Dcad.Sdk.Library;
 using Dcad.Sdk.Reports;
 using Dcad.Sdk.Ui;
 
@@ -51,6 +52,9 @@ public interface IPluginRegistry
 
     /// <summary>File formats of Export tables beside the built-in CSV (RP-05), e.g. the Excel plugin's xlsx.</summary>
     ICollection<IReportRenderer> ReportRenderers { get; }
+
+    /// <summary>P9: the tabs of a part's detail on the Parts page (dcad's own and a plugin's for its kind of part).</summary>
+    ICollection<IPartSectionContribution> PartSections { get; }
 }
 
 /// <summary>
@@ -88,6 +92,8 @@ public sealed class PluginRegistry : IPluginRegistry
 
     public ICollection<IReportRenderer> ReportRenderers { get; } = new List<IReportRenderer>();
 
+    public ICollection<IPartSectionContribution> PartSections { get; } = new List<IPartSectionContribution>();
+
     /// <summary>Registers every plugin, in order, and checks the contribution ids.</summary>
     public static PluginRegistry Build(IEnumerable<IDcadPlugin> plugins)
     {
@@ -108,6 +114,7 @@ public sealed class PluginRegistry : IPluginRegistry
         RequireUnique("settings page", registry.SettingsPages.Select(p => p.Id));
         RequireUnique("property editor", registry.PropertyEditors.Select(p => p.Id));
         RequireUnique("property section", registry.PropertySections.Select(p => p.Id));
+        RequireUnique("part section", registry.PartSections.Select(p => p.Id));
         RequireUnique("workspace", registry.Workspaces.Select(w => w.Id));
         RequireUnique("document kind", registry.DocumentKinds.Select(d => d.Id));
         RequireUnique("navigation tab", registry.NavigationTabs.Select(n => n.Id));

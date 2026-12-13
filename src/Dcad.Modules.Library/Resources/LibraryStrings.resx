@@ -544,4 +544,77 @@
   <data name="PartsImportNoId" xml:space="preserve"><value>No id, and no maker and part number to make one.</value></data>
   <data name="PartsImportTwice" xml:space="preserve"><value>This part is in the file twice; the first line is kept.</value></data>
   <data name="PartsImportNoGroup" xml:space="preserve"><value>A new part needs its product group (column group).</value></data>
+  <data name="PartsTabTechnical" xml:space="preserve"><value>Technical data</value></data>
+  <data name="PartsTabFunctions" xml:space="preserve"><value>Functions and connection points</value></data>
+  <data name="PartsTabHarness" xml:space="preserve"><value>Harness</value></data>
+  <data name="PartsTabMechanical" xml:space="preserve"><value>Mechanical</value></data>
+  <data name="PartsTabFree" xml:space="preserve"><value>Free properties</value></data>
+  <data name="PartsAddFunction" xml:space="preserve"><value>Add function</value></data>
+  <data name="PartsPinsHint" xml:space="preserve"><value>The part's pins, separated by commas (port.pin when it has several ports). Rename or add here; a pin a function uses cannot go.</value></data>
+  <data name="PartsFunctionHint" xml:space="preserve"><value>point = pin, separated by commas (A1=86, A2=85); empty removes the function.</value></data>
+  <data name="PartsPinInUse" xml:space="preserve"><value>Pin {0} is used by a function; put the function on another pin first.</value></data>
+  <data name="PartsPinDuplicate" xml:space="preserve"><value>Pin {0} is named twice.</value></data>
+  <data name="PartsPinUnknown" xml:space="preserve"><value>{0} is not a pin of the part.</value></data>
+  <data name="PartsPointsWrong" xml:space="preserve"><value>These points do not fit the function's block.</value></data>
+  <data name="PartsFunctionUnknownType" xml:space="preserve"><value>'{0}' is not a function type.</value></data>
+  <data name="PartsNumberInvalid" xml:space="preserve"><value>'{0}' is not a number.</value></data>
+  <data name="PartsYes" xml:space="preserve"><value>yes</value></data>
+  <data name="PartsNo" xml:space="preserve"><value>no</value></data>
+  <data name="PartsGender" xml:space="preserve"><value>Gender</value></data>
+  <data name="PartsSealed" xml:space="preserve"><value>Sealed</value></data>
+  <data name="PartsCavities" xml:space="preserve"><value>Cavities</value></data>
+  <data name="PartsMating" xml:space="preserve"><value>Mating housings</value></data>
+  <data name="PartsTerminalKind" xml:space="preserve"><value>Terminal kind</value></data>
+  <data name="PartsCsaMin" xml:space="preserve"><value>Wire size min (mm²)</value></data>
+  <data name="PartsCsaMax" xml:space="preserve"><value>Wire size max (mm²)</value></data>
+  <data name="PartsStripLength" xml:space="preserve"><value>Strip length (mm)</value></data>
+  <data name="PartsWireCsa" xml:space="preserve"><value>Cross-section (mm²)</value></data>
+  <data name="PartsOuterDia" xml:space="preserve"><value>Outer diameter (mm)</value></data>
+  <data name="PartsStandard" xml:space="preserve"><value>Standard</value></data>
+  <data name="PartsDesignation" xml:space="preserve"><value>Designation</value></data>
+  <data name="PartsTempClass" xml:space="preserve"><value>Temperature class</value></data>
+  <data name="PartsShielded" xml:space="preserve"><value>Shielded</value></data>
+  <data name="PartsCores" xml:space="preserve"><value>Cores</value></data>
+  <data name="PartsWidth" xml:space="preserve"><value>Width (mm)</value></data>
+  <data name="PartsHeight" xml:space="preserve"><value>Height (mm)</value></data>
+  <data name="PartsDepth" xml:space="preserve"><value>Depth (mm)</value></data>
+  <data name="PartsMounting" xml:space="preserve"><value>Mounting</value></data>
+  <data name="PartsAddFieldHint" xml:space="preserve"><value>name = value; a unit, if any, says its quantity (Coil resistance = 7.2 Ω).</value></data>
+  <data name="PartsTitle" xml:space="preserve"><value>Parts</value></data>
+  <data name="PartsAllGroups" xml:space="preserve"><value>All parts</value></data>
+  <data name="PartsCount" xml:space="preserve"><value>{0} parts</value></data>
+  <data name="PartsNewInGroup" xml:space="preserve"><value>New part in {0}</value></data>
+  <data name="PartsCopyInGroup" xml:space="preserve"><value>Copy of {0}</value></data>
+  <data name="PartsDeleteQuestion" xml:space="preserve"><value>Delete {0} from the library {1}? Projects keep their own copy.</value></data>
+  <data name="PartsImportSummary" xml:space="preserve"><value>{0} new, {1} changed, {2} unchanged, {3} with errors</value></data>
+  <data name="PartsImportAccept" xml:space="preserve"><value>Save {0} parts</value></data>
+  <data name="PartsExported" xml:space="preserve"><value>Exported {0} parts to {1}.</value></data>
+  <data name="PartsNoId" xml:space="preserve"><value>Type a maker and a part number: they make the part's id.</value></data>
+  <data name="PartsExists" xml:space="preserve"><value>{0} is in the libraries already.</value></data>
+  <data name="PartsSavedOne" xml:space="preserve"><value>Saved {0}.</value></data>
+  <data name="PartsSaved" xml:space="preserve"><value>Saved {0} parts.</value></data>
+  <data name="PartsDeleted" xml:space="preserve"><value>Deleted {0}.</value></data>
+  <data name="PartsReadOnlySource" xml:space="preserve"><value>{0} is in {1}, which is read-only; copy it to a library of your own first.</value></data>
+  <data name="PartsNoWritable" xml:space="preserve"><value>Add a library of your own first (Settings ▸ Libraries): new parts are saved there.</value></data>
+  <data name="PartsSearch" xml:space="preserve"><value>Search id, maker, part number, description</value></data>
+  <data name="PartsNew" xml:space="preserve"><value>New part</value></data>
+  <data name="PartsNewTip" xml:space="preserve"><value>A new part in the group chosen on the left, with the group's starting functions and their pins.</value></data>
+  <data name="PartsCopy" xml:space="preserve"><value>Copy from…</value></data>
+  <data name="PartsCopyTip" xml:space="preserve"><value>A new part with every field of the selected one; type its maker and part number.</value></data>
+  <data name="PartsDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="PartsImport" xml:space="preserve"><value>Import…</value></data>
+  <data name="PartsImportTip" xml:space="preserve"><value>Read parts from a CSV file whose header row is the column keys (id, group, maker, partNumber, …). A preview shows what changes before anything is saved.</value></data>
+  <data name="PartsExport" xml:space="preserve"><value>Export…</value></data>
+  <data name="PartsExportTip" xml:space="preserve"><value>Write the parts shown to CSV (or xlsx with the Excel plugin); the file comes back through Import.</value></data>
+  <data name="PartsFillDown" xml:space="preserve"><value>Fill down</value></data>
+  <data name="PartsFillDownTip" xml:space="preserve"><value>Copy the first selected row's value of the current column into the other selected rows (Ctrl+D).</value></data>
+  <data name="PartsFind" xml:space="preserve"><value>Find</value></data>
+  <data name="PartsReplaceWith" xml:space="preserve"><value>Replace with</value></data>
+  <data name="PartsReplace" xml:space="preserve"><value>Replace in column</value></data>
+  <data name="PartsCreate" xml:space="preserve"><value>Create</value></data>
+  <data name="PartsCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="PartsEmpty" xml:space="preserve"><value>No parts here yet. New part makes one with the group's functions; Import reads many from a file.</value></data>
+  <data name="PartsNoSelection" xml:space="preserve"><value>Select a part to see its detail.</value></data>
+  <data name="PartsImportTitle" xml:space="preserve"><value>Import parts</value></data>
+  <data name="PartsImportLine" xml:space="preserve"><value>Line</value></data>
 </root>
