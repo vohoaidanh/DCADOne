@@ -1525,3 +1525,24 @@ Built:             (2026-12-18) a, b: Core `SymbolGroups` / `SymbolGroupLayer`, 
                    the Library page by it, filter *Standard*. Found while building: ELEC005 read the list group to know a battery (now
                    the type's `source`), and the BOM's category of a device with no part was the list group (now the product group a part
                    of its block starts in, as for every other row).
+
+### CR-41  The Library page: libraries and groups apart, groups arranged in the tree    Status: Proposed 2026-12-18
+Raised:            2026-12-18, owner: sent a described Library Manager (tabs Symbols / Parts / Symbol Groups, a System Base and a
+                   Company Overlay tree, a table with group source and sync state, a source diff panel, delta export / import /
+                   validate) to review, assess and correct.
+Proposal:          Mockup [schematic/library-manager-v3.html](schematic/library-manager-v3.html), rules in
+                   [symbol-groups.md section 3a](schematic/items/symbol-groups.md#3a-proposed-the-library-page-cr-41).
+                   a) Left: the libraries as one list, the groups as one tree below it (changes D-67, where every library repeats the tree).
+                   b) No Symbol groups page: *Arrange groups* turns the tree of the Symbols tab into the place to edit it
+                      (replaces the `SYMBOLGROUPS` table of CR-40 c). One library is written, with Undo, Save and Discard.
+                   c) The inspector says where a symbol is listed and which library decides it; *Custom place* and *Hidden in
+                      Insert* are filters.
+                   d) A change that a library above would overrule is refused, with the library that decides named.
+Taken from it:     the separate list of sources, the group's source, the comparison with dcad's place, move and reset.
+Not taken:         two fixed layers and `symbol-groups.company.json` (any number of libraries, one file name: CR-40); Merge Delta and
+                   Synchronize (the merge is made at every load); a sync column (nothing can be out of step); Export / Import Delta
+                   (the file is readable JSON in the library's folder, and packages exist: LB-32, LB-33); Check Integrity (checked at
+                   every load, shown as library problems); IEC 60617-12 and ISO 2575 (binary logic elements; tell-tales on a
+                   dashboard - the symbols are IEC 60617 circuit symbols).
+Affected:          D-67, library.md LB-04 / LB-05 (left pane), symbol-groups.md sections 3 and 6 (slice c), SR-LIB ribbon (no new item).
+Owner:             (waiting)

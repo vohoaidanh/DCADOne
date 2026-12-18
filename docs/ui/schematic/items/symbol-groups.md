@@ -73,6 +73,31 @@ and the organisation would differ from job to job. A personal arrangement is an 
   with the library that says so.
 - Removing a group of one's own asks first, naming how many places return to default.
 
+### 3a. Proposed: the Library page (CR-41)
+
+Not approved yet; until then section 3 stands. Mockup: [library-manager-v3.html](../library-manager-v3.html) (`#arrange`, `#move`,
+`#blocked`, `#group`).
+
+- **Left pane:** *Libraries* (All, This project, each library with a lock when read-only) and below it one *Groups* tree for the
+  chosen library. Parts use the same pane with the product groups.
+- **List** (Symbols): picture, name and description, function type, group, pins, library. A symbol placed by a library of the
+  user's has that library's mark beside the group. Cards stay as the other view. Id, prefix and standard are in the inspector.
+- **Filters:** *All*, *Custom place n*, *Hidden in Insert n*.
+- **Inspector ▸ Where it is listed:** the group's path, which library decides it and whether for the symbol or its type, dcad's
+  own place when it differs, and whether Insert offers it; *Move to group…*, *Reset to default*.
+- **Arrange groups** is a state of the page. Its bar names the library written to (writable ones only), the last change, *Undo*,
+  *Discard* and *Save n changes*. A symbol is dragged onto a group; a group is made, renamed, moved and removed by its context
+  menu, and its names (en, vi) and parent are in the inspector. Empty groups show here only. Nothing is written before *Save*,
+  which is one write and one reload. Leaving with changes asks.
+- **Outside Arrange**, *Move to group…* and *Hide in Insert* write at once, one entry each. Nothing can be dragged.
+- **Overruled:** when a library above the one written to already decides the same thing (the symbol's place, its type's place, a
+  group's name or parent), the change is refused and the page says which library decides and what to do. The entry would
+  be written and change nothing.
+- **Reset** takes away the entry of the library written to; the symbol goes where the libraries below put it, which is
+  dcad's place only when none of them has an entry.
+- **Save and others:** Save reads the file again and applies the user's changes entry by entry, so a colleague's change to another
+  entry of a shared library stays.
+
 ### Left out, and why
 
 | Idea | Reason |
