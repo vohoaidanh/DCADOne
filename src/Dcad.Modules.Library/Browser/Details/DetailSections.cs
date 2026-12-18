@@ -75,7 +75,8 @@ public sealed partial class EditField : ObservableObject
 
     public bool IsChoice => Choices is not null && IsEditable;
 
-    public bool IsText => !IsChoice;
+    /// <summary>Edited as text; a read-only field is shown as plain text.</summary>
+    public bool IsTyped => IsEditable && !IsChoice;
 
     public CategoryChoice? SelectedChoice
     {
@@ -365,15 +366,25 @@ public static class DetailSections
     private static GeneralSection? SymbolGeneral(LibraryEntry entry, DetailContext context) =>
         entry.Symbol is not { } symbol ? null : new GeneralSection(
         [
-            new("name", LibraryStrings.FieldName, entry.Title, isEditable: false),
             new("id", LibraryStrings.FieldId, symbol.Id.Value, isEditable: false),
+            new("name", LibraryStrings.FieldName, entry.Title, isEditable: false),
             new(Description, LibraryStrings.FieldDescription, Dash(symbol.Description), isEditable: false),
-            new(Category, LibraryStrings.FieldCategory, string.Join("  ›  ", entry.Groups.Select(g => g.Name)), isEditable: false),
-            new("pins", LibraryStrings.FieldPins, symbol.Pins.Count.ToString(CultureInfo.CurrentCulture), isEditable: false),
+            new("function", LibraryStrings.FieldFunctionType, Dash(entry.FunctionName), isEditable: false),
+            new("pins", LibraryStrings.FieldPins, PinsText(symbol), isEditable: false),
+            new("prefix", LibraryStrings.FieldTagPrefix, "-" + entry.TagPrefix, isEditable: false),
+            new("variant", LibraryStrings.ColumnVariant, entry.Variant, isEditable: false),
+            new("standard", LibraryStrings.FieldStandard, Dash(SymbolFacts.StandardOf(symbol.Id) ?? string.Empty), isEditable: false),
             new("keywords", LibraryStrings.FieldKeywords, symbol.Keywords.Count == 0 ? "—" : string.Join(", ", symbol.Keywords), isEditable: false),
-            new("revision", LibraryStrings.FieldRevision, symbol.Revision.ToString(CultureInfo.CurrentCulture), isEditable: false),
             new("library", LibraryStrings.FieldLibrary, context.Index.SourceName(entry.SourceId), isEditable: false),
+            new("revision", LibraryStrings.FieldRevision, symbol.Revision.ToString(CultureInfo.CurrentCulture), isEditable: false),
         ]);
+
+    private static string PinsText(LibrarySymbol symbol)
+    {
+        const int Named = 12;
+        var names = string.Join(", ", symbol.Pins.Take(Named).Select(p => p.Id)) + (symbol.Pins.Count > Named ? ", …" : string.Empty);
+        return symbol.Pins.Count.ToString(CultureInfo.CurrentCulture) + (names.Length > 0 ? $" ({names})" : string.Empty);
+    }
 
     private static UsedBySection? UsedBy(LibraryEntry entry, DetailContext context) =>
         entry.Symbol is null ? null : new UsedBySection(

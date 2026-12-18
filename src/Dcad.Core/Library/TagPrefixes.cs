@@ -40,6 +40,9 @@ public static class TagPrefixes
         return "A";
     }
 
+    /// <summary>The prefix of a device that starts with a function of this type: the product group a part of it starts in.</summary>
+    public static string For(IPartCatalog catalog, FunctionTypeId type) => For(ProductGroups.StartingWith(catalog, type) ?? ProductGroupId.Generic);
+
     /// <summary>The prefix of a part's devices: the part's own <see cref="Part.TagPrefix"/>, else its group's (SF-09).</summary>
     public static string For(Part part)
     {

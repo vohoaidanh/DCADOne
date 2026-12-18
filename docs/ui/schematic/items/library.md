@@ -167,13 +167,19 @@ each library · Built-in* (D-67); since CR-41 these are a list, and one tree of 
 in a strip at the bottom of the manager rather than an Output tab. Shadowed copies show the winning copy's content
 (the service keeps only the winner); the details say which library hides them.
 
+**Since CR-42** the page is: tabs *Symbols*, *Parts*, *Symbol groups*; one toolbar with the search box (filters behind its
+funnel); the pane *Libraries & groups*; the table (cards are the other view); the inspector; a bottom bar with the state of the
+libraries, the package actions, *Open in editor* and *Place*. The pane widths are kept under `library.manager.layout`.
+
 ### LB-05 List: columns, filters, search
 - **Parts** columns (ProDataGrid, virtualized, sortable by a header click, widths kept): status icon (●
   complete or verified, ◐ partial, ○ draft, per `PartValidator`; ◇ for a template), MPN, Maker, Description,
   Category (localized), Pins (total), Value (`DisplayValue`, SF-05), Source (name; 🔒 when read-only), Rev.
   Default sort: MPN.
-- **Symbols** columns: 24 px thumbnail, Name (localized), Function type, Description, Group (with the mark of the library that
-  placed it there, and *Hidden*), Pins, Source, Rev. (CR-41).
+- **Symbols** columns (CR-42): picture, Name with the id below, Function type, Group with the library that decides it, Pins,
+  Prefix, Variant, Status (*Default*, *Moved from …*, *Hidden in Insert*, hidden by another library).
+- **Parts** use the same table (CR-42): MPN with the description below, Maker, Category with the library below, Pins, Value, Rev.,
+  Status.
 - One row per id per source: a shadowed copy (a lower-priority source has the same id) is listed greyed with the
   tooltip `Hidden by "{0}"` / `Bị "{0}" che`; *All* shows them only when the left pane selects that source.
 - **Left pane.** *Sources*: All · In this project (only with a project; local parts / symbols) · each source.

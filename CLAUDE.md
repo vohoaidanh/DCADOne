@@ -88,6 +88,8 @@ for automotive electrical schematics and wiring harness design.
    (Library `Browser/Arranging`) - change them only through Core `SymbolArrangement` and `ILibraryService.EditSymbolGroups` (what a library
    above decides is refused, never written). A tab that edits something of its own only at times says so by `IEditHistory.IsEditing` /
    `ISaveableDocument.IsEditing`.
+   CR-42 (2026-12-18, built): the Library page after the owner's picture - tabs Symbols / Parts / Symbol groups (the last = the arranging
+   state), one toolbar, table first, bottom bar. A symbol's prefix, variant and standard come only from Core `TagPrefixes` / `SymbolFacts`.
    **Step P (2026-12-05, branch `feat/parts-model`, ADR 0023, CR-38, plan `docs/ui/parts-work-plan.md`): parts, functions and
    devices the EPLAN way** - function types and product groups as library data, parts with function templates and no
    drawing, devices that store their functions and may have no part, no stand-in parts; funnel first (one class per

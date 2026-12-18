@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Globalization;
+using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Sdk.Library;
 
@@ -24,7 +25,11 @@ public sealed record LibraryScope(string? SourceId, string? Category)
 }
 
 /// <summary>One node: its scope, label, count, the source it belongs to (null for All) and its categories.</summary>
-public sealed record TreeNodeData(LibraryScope Scope, string Label, int Count, LibrarySourceInfo? Source, IReadOnlyList<TreeNodeData> Children);
+/// <param name="Groups">A library's: how many groups its items stand in.</param>
+/// <param name="Placed">A symbol group's: how many symbols in it a library of the user's put there.</param>
+/// <param name="IsOwn">A symbol group that dcad does not have.</param>
+public sealed record TreeNodeData(LibraryScope Scope, string Label, int Count, LibrarySourceInfo? Source, IReadOnlyList<TreeNodeData> Children,
+    int Groups = 0, int Placed = 0, bool IsOwn = false);
 
 /// <summary>CR-41: the left pane's two lists - the libraries, and the groups of the one chosen (D-67 had them in one tree).</summary>
 public static class LibraryTree
@@ -34,17 +39,23 @@ public static class LibraryTree
     {
         ArgumentNullException.ThrowIfNull(index);
         var entries = index.Of(kind);
-        var nodes = new List<TreeNodeData> { new(LibraryScope.All, LibraryStrings.AllLibraries, entries.Count(e => !e.IsShadowed), null, []) };
+        var nodes = new List<TreeNodeData> { Node(LibraryScope.All, LibraryStrings.AllLibraries, null, entries.Where(e => !e.IsShadowed)) };
         foreach (var source in index.Sources)
         {
-            var held = entries.Count(e => e.SourceId == source.Id);
-            if (held > 0 || source.Role is not (SourceRole.Project or SourceRole.BuiltIn))
+            var held = entries.Where(e => e.SourceId == source.Id).ToList();
+            if (held.Count > 0 || source.Role is not (SourceRole.Project or SourceRole.BuiltIn))
             {
-                nodes.Add(new TreeNodeData(new LibraryScope(source.Id, null), source.Name, held, source, []));
+                nodes.Add(Node(new LibraryScope(source.Id, null), source.Name, source, held));
             }
         }
 
         return nodes;
+
+        static TreeNodeData Node(LibraryScope scope, string label, LibrarySourceInfo? source, IEnumerable<LibraryEntry> held)
+        {
+            var list = held.ToList();
+            return new TreeNodeData(scope, label, list.Count, source, [], list.Select(e => e.Category).Distinct().Count());
+        }
     }
 
     /// <summary>Every item of the library, then its groups; with <paramref name="withEmpty"/> also the symbol groups nothing stands in
@@ -71,7 +82,12 @@ public static class LibraryTree
             .. under.Where(p => p.Count > depth).GroupBy(p => p[depth].Id)
                 .Select(g => (g.First()[depth].Name, g.First()[depth].Order, g.Key, Paths: g.ToList()))
                 .OrderBy(g => g.Order).ThenBy(g => g.Name, order)
-                .Select(g => new TreeNodeData(scope with { Category = g.Key }, g.Name, entries.Count(e => e.Groups.Any(x => x.Id == g.Key)), null, Under(g.Paths, depth + 1))),
+                .Select(g =>
+                {
+                    var held = entries.Where(e => e.Groups.Any(x => x.Id == g.Key)).ToList();
+                    return new TreeNodeData(scope with { Category = g.Key }, g.Name, held.Count, null, Under(g.Paths, depth + 1), Placed: held.Count(e => e.PlacedBy is not null),
+                        IsOwn: kind == EntryKind.Symbol && SymbolGroupId.TryParse(g.Key, out var id) && !index.ByDcad.All.ContainsKey(id));
+                }),
         ];
     }
 }

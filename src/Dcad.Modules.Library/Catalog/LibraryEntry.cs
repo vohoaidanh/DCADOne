@@ -31,8 +31,9 @@ public enum SourceRole
 /// <summary>A group an entry is listed in, named in the UI language; groups of one node stand by order, then by name.</summary>
 public sealed record EntryGroup(string Id, string Name, int Order = 0);
 
-/// <summary>A node of the tree's second level: the project, a library source, the built-in parts (LB-01 order).</summary>
-public sealed record LibrarySourceInfo(string Id, string Name, string Badge, SourceRole Role, bool IsReadOnly, bool IsMissing);
+/// <summary>A library listed on the left: the project, a source, the built-in parts (LB-01 order).</summary>
+/// <param name="GroupChanges">CR-42: what a library of the user's says about the symbol groups - groups, places, hidden symbols.</param>
+public sealed record LibrarySourceInfo(string Id, string Name, string Badge, SourceRole Role, bool IsReadOnly, bool IsMissing, int GroupChanges = 0);
 
 /// <summary>
 /// One row of the Library Manager: a part or a symbol as one source holds it (LB-05: one row per id per source). A copy
@@ -88,6 +89,15 @@ public sealed record LibraryEntry
 
     /// <summary>CR-41: a library of the user's that says where the symbol is listed; null when it stands where dcad puts it.</summary>
     public string? PlacedBy { get; init; }
+
+    /// <summary>CR-42: the name of the group dcad puts the symbol in, when a library of the user's puts it in another; else null.</summary>
+    public string? MovedFrom { get; init; }
+
+    /// <summary>The tag letter of a device placed with the symbol or made of the part.</summary>
+    public string TagPrefix { get; init; } = string.Empty;
+
+    /// <summary>A symbol's letter among those of its function type (<see cref="SymbolFacts.Variants"/>); empty for a part.</summary>
+    public string Variant { get; init; } = string.Empty;
 
     /// <summary>CR-40: the Insert dialog does not offer the symbol.</summary>
     public bool IsHiddenInInsert { get; init; }

@@ -101,11 +101,26 @@ public sealed class SymbolPreview : Control
             return;
         }
 
-        var scale = IsDetailed ? Math.Min(fit, DetailMaxScale) : fit;
+        var scale = fit;
+        var names = default(Thickness);
+        if (IsDetailed)
+        {
+            // The pin names stand outside the drawing: room for them first, measured at the larger scale they could have.
+            scale = Math.Min(fit, DetailMaxScale);
+            names = PinNameRoom(symbol, TextElement.GetForeground(this) ?? Brushes.Black, scale);
+            if (FitScale(Bounds.Size.Deflate(names), maxX - minX, maxY - minY, inset) is { } smaller)
+            {
+                scale = Math.Min(smaller, scale);
+            }
+            else
+            {
+                names = default; // no room for them at all: the drawing itself comes first
+            }
+        }
 
         // Centred in the room left inside the inset.
-        var left = inset + ((Bounds.Width - (2 * inset) - ((maxX - minX) * scale)) / 2);
-        var top = inset + ((Bounds.Height - (2 * inset) - ((maxY - minY) * scale)) / 2);
+        var left = inset + names.Left + ((Bounds.Width - names.Left - names.Right - (2 * inset) - ((maxX - minX) * scale)) / 2);
+        var top = inset + names.Top + ((Bounds.Height - names.Top - names.Bottom - (2 * inset) - ((maxY - minY) * scale)) / 2);
         Point Place(Point p) => new(left + ((p.X - minX) * scale), top + ((maxY - p.Y) * scale));
         var ink = TextElement.GetForeground(this) ?? Brushes.Black;
         if (IsDetailed)
@@ -164,11 +179,34 @@ public sealed class SymbolPreview : Control
 
             // Past the ring, where nothing of the symbol is drawn, along the pin (an upright one is read from the right).
             var upright = Math.Abs(outward.Y) > Math.Abs(outward.X);
-            var gap = (PinRadiusMm * scale) + 4;
+            var gap = PinGap(scale);
             var start = new Point(at.X + (outward.X * gap), at.Y - (outward.Y * gap));
             DrawText(context, pin.Pin.Pin, ink, PinTextMm * scale, start, (upright ? outward.Y : outward.X) > 0 ? 0 : 1, 0.5, upright);
         }
     }
+
+    /// <summary>The room the pin names take past the drawing on each side.</summary>
+    private Thickness PinNameRoom(SymbolDef symbol, IBrush ink, double scale)
+    {
+        double left = 0, top = 0, right = 0, bottom = 0;
+        foreach (var pin in symbol.PinAnchors)
+        {
+            var outward = Outward(pin.Outward).Rotate(Rotation);
+            var length = PinGap(scale) + Format(pin.Pin.Pin, ink, PinTextMm * scale).Width;
+            if (Math.Abs(outward.Y) > Math.Abs(outward.X))
+            {
+                (top, bottom) = outward.Y > 0 ? (Math.Max(top, length), bottom) : (top, Math.Max(bottom, length));
+            }
+            else
+            {
+                (left, right) = outward.X > 0 ? (left, Math.Max(right, length)) : (Math.Max(left, length), right);
+            }
+        }
+
+        return new Thickness(left, top, right, bottom);
+    }
+
+    private static double PinGap(double scale) => (PinRadiusMm * scale) + 4;
 
     private static Point2 Outward(Direction direction) => direction switch
     {
@@ -180,12 +218,14 @@ public sealed class SymbolPreview : Control
 
     private static bool Upright(Rotation rotation) => rotation is Rotation.R90 or Rotation.R270;
 
+    private FormattedText Format(string text, IBrush ink, double height) => new(
+        text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(TextElement.GetFontFamily(this)), Math.Clamp(height * 1.3, 8, 16), ink);
+
     /// <summary>A text with the point <paramref name="along"/> / <paramref name="down"/> of its box (0…1) at <paramref name="at"/>, level or
     /// read from the right.</summary>
     private void DrawText(DrawingContext context, string text, IBrush ink, double height, Point at, double along, double down, bool upright)
     {
-        var formatted = new FormattedText(
-            text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(TextElement.GetFontFamily(this)), Math.Clamp(height * 1.3, 8, 16), ink);
+        var formatted = Format(text, ink, height);
         var turn = upright ? Matrix.CreateRotation(-Math.PI / 2) : Matrix.Identity;
         using (context.PushTransform(turn * Matrix.CreateTranslation(at.X, at.Y)))
         {

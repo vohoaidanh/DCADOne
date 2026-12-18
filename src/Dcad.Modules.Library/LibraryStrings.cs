@@ -1345,6 +1345,80 @@ public static class LibraryStrings
 
     public static string HiddenTag => Get(nameof(HiddenTag));
 
+    public static string TabSymbolGroups => Get(nameof(TabSymbolGroups));
+
+    public static string LibraryHolds => Get(nameof(LibraryHolds));
+
+    public static string LibraryGroupChanges => Get(nameof(LibraryGroupChanges));
+
+    public static string TreePlaced => Get(nameof(TreePlaced));
+
+    public static string CustomTag => Get(nameof(CustomTag));
+
+    public static string OwnGroupTag => Get(nameof(OwnGroupTag));
+
+    public static string OwnGroupTip => Get(nameof(OwnGroupTip));
+
+    public static string ReadOnlyTag => Get(nameof(ReadOnlyTag));
+
+    public static string WritableTag => Get(nameof(WritableTag));
+
+    public static string MissingTag => Get(nameof(MissingTag));
+
+    public static string PlacedByDcad => Get(nameof(PlacedByDcad));
+
+    public static string RowHiddenBy => Get(nameof(RowHiddenBy));
+
+    public static string RowHiddenInInsert => Get(nameof(RowHiddenInInsert));
+
+    public static string RowMovedFrom => Get(nameof(RowMovedFrom));
+
+    public static string RowPlacedBy => Get(nameof(RowPlacedBy));
+
+    public static string RowAsDcad => Get(nameof(RowAsDcad));
+
+    public static string ColumnPrefix => Get(nameof(ColumnPrefix));
+
+    public static string ColumnVariant => Get(nameof(ColumnVariant));
+
+    public static string ColumnDifference => Get(nameof(ColumnDifference));
+
+    public static string FieldStandard => Get(nameof(FieldStandard));
+
+    public static string ListSymbolsIn => Get(nameof(ListSymbolsIn));
+
+    public static string ListPartsIn => Get(nameof(ListPartsIn));
+
+    public static string LibrariesTitle => Get(nameof(LibrariesTitle));
+
+    public static string SourcesHeader => Get(nameof(SourcesHeader));
+
+    public static string FilterTip => Get(nameof(FilterTip));
+
+    public static string ClearFilters => Get(nameof(ClearFilters));
+
+    public static string RecentShort => Get(nameof(RecentShort));
+
+    public static string AddGroup => Get(nameof(AddGroup));
+
+    public static string RenameGroup => Get(nameof(RenameGroup));
+
+    public static string RenameGroupTip => Get(nameof(RenameGroupTip));
+
+    public static string CheckLibraries => Get(nameof(CheckLibraries));
+
+    public static string CheckLibrariesTip => Get(nameof(CheckLibrariesTip));
+
+    public static string HealthOk => Get(nameof(HealthOk));
+
+    public static string SummarySymbols => Get(nameof(SummarySymbols));
+
+    public static string SummaryParts => Get(nameof(SummaryParts));
+
+    public static string HideLibraries => Get(nameof(HideLibraries));
+
+    public static string ShowLibraries => Get(nameof(ShowLibraries));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

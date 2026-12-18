@@ -676,4 +676,41 @@
   <data name="ChipMoved" xml:space="preserve"><value>Tự xếp chỗ {0}</value></data>
   <data name="ChipHidden" xml:space="preserve"><value>Ẩn trong cửa sổ chèn {0}</value></data>
   <data name="HiddenTag" xml:space="preserve"><value>Ẩn</value></data>
+  <data name="TabSymbolGroups" xml:space="preserve"><value>Nhóm ký hiệu</value></data>
+  <data name="LibraryHolds" xml:space="preserve"><value>{0} nhóm · {1} mục</value></data>
+  <data name="LibraryGroupChanges" xml:space="preserve"><value>{0} thay đổi về nhóm</value></data>
+  <data name="TreePlaced" xml:space="preserve"><value>Tự xếp: {0}</value></data>
+  <data name="CustomTag" xml:space="preserve"><value>Tự xếp</value></data>
+  <data name="OwnGroupTag" xml:space="preserve"><value>Của bạn</value></data>
+  <data name="OwnGroupTip" xml:space="preserve"><value>Nhóm của thư viện bạn; dcad không có nhóm này</value></data>
+  <data name="ReadOnlyTag" xml:space="preserve"><value>Chỉ đọc</value></data>
+  <data name="WritableTag" xml:space="preserve"><value>Sửa được</value></data>
+  <data name="MissingTag" xml:space="preserve"><value>Không tìm thấy</value></data>
+  <data name="PlacedByDcad" xml:space="preserve"><value>dcad (mặc định)</value></data>
+  <data name="RowHiddenBy" xml:space="preserve"><value>Bị {0} che</value></data>
+  <data name="RowHiddenInInsert" xml:space="preserve"><value>Ẩn trong cửa sổ chèn</value></data>
+  <data name="RowMovedFrom" xml:space="preserve"><value>Chuyển từ {0}</value></data>
+  <data name="RowPlacedBy" xml:space="preserve"><value>{0} xếp chỗ</value></data>
+  <data name="RowAsDcad" xml:space="preserve"><value>Mặc định</value></data>
+  <data name="ColumnPrefix" xml:space="preserve"><value>Tiền tố</value></data>
+  <data name="ColumnVariant" xml:space="preserve"><value>Biến thể</value></data>
+  <data name="ColumnDifference" xml:space="preserve"><value>Trạng thái</value></data>
+  <data name="FieldStandard" xml:space="preserve"><value>Tiêu chuẩn</value></data>
+  <data name="ListSymbolsIn" xml:space="preserve"><value>Ký hiệu trong {0} ({1})</value></data>
+  <data name="ListPartsIn" xml:space="preserve"><value>Linh kiện trong {0} ({1})</value></data>
+  <data name="LibrariesTitle" xml:space="preserve"><value>Thư viện và nhóm</value></data>
+  <data name="SourcesHeader" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="FilterTip" xml:space="preserve"><value>Lọc</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>Bỏ lọc</value></data>
+  <data name="RecentShort" xml:space="preserve"><value>Dùng gần đây</value></data>
+  <data name="AddGroup" xml:space="preserve"><value>Thêm nhóm</value></data>
+  <data name="RenameGroup" xml:space="preserve"><value>Đổi tên nhóm</value></data>
+  <data name="RenameGroupTip" xml:space="preserve"><value>Tên và vị trí của nhóm đang chọn bên trái</value></data>
+  <data name="CheckLibraries" xml:space="preserve"><value>Kiểm tra</value></data>
+  <data name="CheckLibrariesTip" xml:space="preserve"><value>Lỗi trong các file thư viện</value></data>
+  <data name="HealthOk" xml:space="preserve"><value>Thư viện không có lỗi</value></data>
+  <data name="SummarySymbols" xml:space="preserve"><value>{0} ký hiệu tự xếp · {1} nhóm riêng · {2} ký hiệu ẩn trong cửa sổ chèn</value></data>
+  <data name="SummaryParts" xml:space="preserve"><value>{0} linh kiện · {1} cần xem lại</value></data>
+  <data name="HideLibraries" xml:space="preserve"><value>Ẩn thư viện và nhóm</value></data>
+  <data name="ShowLibraries" xml:space="preserve"><value>Hiện thư viện và nhóm</value></data>
 </root>

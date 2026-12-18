@@ -38,6 +38,22 @@ public sealed partial class TreeNodeViewModel : ObservableObject
 
     public bool HasBadge => Badge.Length > 0;
 
+    /// <summary>CR-42: a library's second line - what it holds, and what it says about the symbol groups.</summary>
+    public string Holds => string.Join(" · ", new[]
+    {
+        Data.Count > 0 || Data.Source is not { GroupChanges: > 0 } ? LibraryStrings.Format(LibraryStrings.LibraryHolds, Data.Groups, Data.Count) : string.Empty,
+        Data.Source is { GroupChanges: > 0 } source ? LibraryStrings.Format(LibraryStrings.LibraryGroupChanges, source.GroupChanges) : string.Empty,
+    }.Where(t => t.Length > 0));
+
+    public bool HasGroupChanges => Data.Source is { GroupChanges: > 0 };
+
+    /// <summary>CR-42: a library of the user's puts symbols in the group.</summary>
+    public bool HasPlaced => Data.Placed > 0;
+
+    public string PlacedText => LibraryStrings.Format(LibraryStrings.TreePlaced, Data.Placed);
+
+    public bool IsOwn => Data.IsOwn;
+
     /// <summary>A row of the list of libraries.</summary>
     public bool IsSource => Data.Source is not null;
 
@@ -45,6 +61,8 @@ public sealed partial class TreeNodeViewModel : ObservableObject
     public bool IsProject => Data.Source?.Role == Catalog.SourceRole.Project;
 
     public bool IsReadOnly => IsSource && Data.Source?.IsReadOnly == true;
+
+    public bool IsWritable => IsSource && !IsReadOnly && !IsMissing;
 
     public bool IsMissing => Data.Source?.IsMissing == true;
 

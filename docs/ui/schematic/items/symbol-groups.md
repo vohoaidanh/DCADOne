@@ -75,17 +75,18 @@ and the organisation would differ from job to job. A personal arrangement is an 
 
 ### 3a. The Library page (CR-41)
 
+The page was drawn again after the owner's picture in CR-42 (layout: [library.md LB-04](library.md)); the rules below hold.
+
 Approved and built 2026-12-18. Mockup: [library-manager-v3.html](../library-manager-v3.html) (`#arrange`, `#move`,
 `#blocked`, `#group`).
 
 - **Left pane:** *Libraries* (All, This project, each library with a lock when read-only) and below it one *Groups* tree for the
   chosen library. Parts use the same pane with the product groups.
-- **List** (Symbols): picture, name and description, function type, group, pins, library. A symbol placed by a library of the
-  user's has that library's mark beside the group. Cards stay as the other view. Id, prefix and standard are in the inspector.
-- **Filters:** *All*, *Custom place n*, *Hidden in Insert n*.
+- **List** (Symbols): library.md LB-05. A symbol placed by a library of the user's says *Custom* and names that library.
+- **Filters**, behind the funnel of the search box: *All*, *Custom place n*, *Hidden in Insert n*.
 - **Inspector ▸ Where it is listed:** the group's path, which library decides it and whether for the symbol or its type, dcad's
   own place when it differs, and whether Insert offers it; *Move to group…*, *Reset to default*.
-- **Arrange groups** is a state of the page. Its bar names the library written to (writable ones only), the last change, *Undo*,
+- **Arrange groups** is a state of the page, the tab *Symbol groups*. The bottom bar names the library written to (writable ones only), the last change, *Undo*,
   *Discard* and *Save n changes*; Ctrl+Z, Ctrl+Y and Ctrl+S are the page's meanwhile. A symbol is dragged onto a group; *+ New group* makes a group inside the one shown; a group
   picked in the tree is shown in the inspector with its names (en, vi), its parent and *Remove group…* (*Reset to default* for a
   group another library made). Empty groups show here only. Nothing is written before *Save*,

@@ -27,12 +27,23 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
 
     public static readonly IValueConverter Gesture = new FuncValueConverter<string?, KeyGesture?>(text => text is null ? null : KeyGesture.Parse(text));
 
-    public static readonly IValueConverter EditBorder = new FuncValueConverter<bool, Thickness>(edit => edit ? new Thickness(1) : new Thickness(0));
+    /// <summary>CR-42: the picture of a toolbar action, by its id.</summary>
+    public static readonly IValueConverter ActionIcon = new FuncValueConverter<string?, Geometry?>(id => Geometry.Parse(id switch
+    {
+        "movetogroup" => "M 1 7 H 12.5 M 8 2.5 L 12.5 7 L 8 11.5",
+        "resetplace" => "M 2 1.5 V 5 H 5.5 M 2 5 A 5.6 5.6 0 1 1 1.6 8.6",
+        "duplicate" => "M 4.5 4.5 H 13 V 13 H 4.5 Z M 9.5 4.5 V 1 H 1 V 9.5 H 4.5",
+        "copy" => "M 1 8 V 13 H 13 V 8 M 7 1 V 9.5 M 3.8 6.3 L 7 9.5 L 10.2 6.3",
+        "delete" => "M 1.5 3.2 H 12.5 M 5 3.2 V 1 H 9 V 3.2 M 2.8 3.2 L 3.6 13 H 10.4 L 11.2 3.2",
+        _ => "M 2 7 H 12",
+    }));
 
     public static readonly IValueConverter Indent = new FuncValueConverter<int, Thickness>(depth => new Thickness(depth * 16, 0, 0, 0));
 
     /// <summary>Something else stands in its place; it keeps its size and what was scrolled to.</summary>
     public static readonly IValueConverter Gone = new FuncValueConverter<bool, double>(gone => gone ? 0.0 : 1.0);
+
+    private const double PaneGap = 8;
 
     private TreeNodeViewModel? _dropTarget;
 
@@ -43,7 +54,15 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
         {
             if (DataContext is LibraryManagerViewModel vm)
             {
-                Panes.ColumnDefinitions[0].Width = new GridLength(Math.Clamp(vm.Panes.Tree, 150, 400));
+                ShowTree(vm);
+                vm.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(vm.IsTreeShown))
+                    {
+                        SavePanes();
+                        ShowTree(vm);
+                    }
+                };
                 Panes.ColumnDefinitions[4].Width = new GridLength(Math.Clamp(vm.Panes.Details, 240, 500));
             }
         };
@@ -89,6 +108,12 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
     {
         SavePanes();
         (DataContext as IDisposable)?.Dispose();
+    }
+
+    private void ShowTree(LibraryManagerViewModel vm)
+    {
+        Panes.ColumnDefinitions[0].Width = new GridLength(vm.IsTreeShown ? Math.Clamp(vm.Panes.Tree, 180, 420) : 0);
+        Panes.ColumnDefinitions[1].Width = new GridLength(vm.IsTreeShown ? PaneGap : 0);
     }
 
     private static LibrarySymbol? SymbolOf(DragEventArgs e, LibraryManagerViewModel vm) =>
@@ -176,6 +201,14 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
                 e.Handled = true;
             }
 
+            return;
+        }
+
+        if (e is { Key: Key.F, KeyModifiers: KeyModifiers.Control })
+        {
+            Search.Focus();
+            Search.SelectAll();
+            e.Handled = true;
             return;
         }
 

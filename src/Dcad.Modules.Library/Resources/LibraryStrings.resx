@@ -676,4 +676,41 @@
   <data name="ChipMoved" xml:space="preserve"><value>Custom place {0}</value></data>
   <data name="ChipHidden" xml:space="preserve"><value>Hidden in Insert {0}</value></data>
   <data name="HiddenTag" xml:space="preserve"><value>Hidden</value></data>
+  <data name="TabSymbolGroups" xml:space="preserve"><value>Symbol groups</value></data>
+  <data name="LibraryHolds" xml:space="preserve"><value>{0} groups · {1} items</value></data>
+  <data name="LibraryGroupChanges" xml:space="preserve"><value>Changes to the groups: {0}</value></data>
+  <data name="TreePlaced" xml:space="preserve"><value>Custom: {0}</value></data>
+  <data name="CustomTag" xml:space="preserve"><value>Custom</value></data>
+  <data name="OwnGroupTag" xml:space="preserve"><value>Own</value></data>
+  <data name="OwnGroupTip" xml:space="preserve"><value>A group of your libraries; dcad does not have it</value></data>
+  <data name="ReadOnlyTag" xml:space="preserve"><value>Read-only</value></data>
+  <data name="WritableTag" xml:space="preserve"><value>Writable</value></data>
+  <data name="MissingTag" xml:space="preserve"><value>Missing</value></data>
+  <data name="PlacedByDcad" xml:space="preserve"><value>dcad (default)</value></data>
+  <data name="RowHiddenBy" xml:space="preserve"><value>Hidden by {0}</value></data>
+  <data name="RowHiddenInInsert" xml:space="preserve"><value>Hidden in Insert</value></data>
+  <data name="RowMovedFrom" xml:space="preserve"><value>Moved from {0}</value></data>
+  <data name="RowPlacedBy" xml:space="preserve"><value>Placed by {0}</value></data>
+  <data name="RowAsDcad" xml:space="preserve"><value>Default</value></data>
+  <data name="ColumnPrefix" xml:space="preserve"><value>Prefix</value></data>
+  <data name="ColumnVariant" xml:space="preserve"><value>Variant</value></data>
+  <data name="ColumnDifference" xml:space="preserve"><value>Status</value></data>
+  <data name="FieldStandard" xml:space="preserve"><value>Standard</value></data>
+  <data name="ListSymbolsIn" xml:space="preserve"><value>Symbols in {0} ({1})</value></data>
+  <data name="ListPartsIn" xml:space="preserve"><value>Parts in {0} ({1})</value></data>
+  <data name="LibrariesTitle" xml:space="preserve"><value>Libraries &amp; groups</value></data>
+  <data name="SourcesHeader" xml:space="preserve"><value>Libraries</value></data>
+  <data name="FilterTip" xml:space="preserve"><value>Filter</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>Clear the filters</value></data>
+  <data name="RecentShort" xml:space="preserve"><value>Recently used</value></data>
+  <data name="AddGroup" xml:space="preserve"><value>Add group</value></data>
+  <data name="RenameGroup" xml:space="preserve"><value>Rename group</value></data>
+  <data name="RenameGroupTip" xml:space="preserve"><value>Names and place of the group chosen on the left</value></data>
+  <data name="CheckLibraries" xml:space="preserve"><value>Check</value></data>
+  <data name="CheckLibrariesTip" xml:space="preserve"><value>What is wrong in the library files</value></data>
+  <data name="HealthOk" xml:space="preserve"><value>No problems in the libraries</value></data>
+  <data name="SummarySymbols" xml:space="preserve"><value>Custom places: {0} · Own groups: {1} · Hidden in Insert: {2}</value></data>
+  <data name="SummaryParts" xml:space="preserve"><value>{0} parts · {1} need attention</value></data>
+  <data name="HideLibraries" xml:space="preserve"><value>Hide the libraries and groups</value></data>
+  <data name="ShowLibraries" xml:space="preserve"><value>Show the libraries and groups</value></data>
 </root>

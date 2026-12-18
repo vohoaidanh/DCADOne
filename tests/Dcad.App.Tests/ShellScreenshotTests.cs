@@ -164,7 +164,7 @@ public sealed class ShellScreenshotTests
     {
         var root = RepoRoot();
         var output = Environment.GetEnvironmentVariable("DCAD_UI_SCREENSHOTS") == "1"
-            ? Path.Combine(root, "docs", "ui", "shots", "CR41")
+            ? Path.Combine(root, "docs", "ui", "shots", "CR42")
             : Path.Combine(Path.GetTempPath(), "dcad-screenshots-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(output);
         var temp = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString());
@@ -182,7 +182,22 @@ public sealed class ShellScreenshotTests
             Assert.Empty(shell.Library.Problems);
             Assert.True(shell.Library.CreateSource(Path.Combine(temp, "my-library"), "acme.schematic", "ACME schematic").Succeeded);
             Dispatcher.UIThread.RunJobs();
-            vm.Arranging.StartCommand.Execute(null);
+            var fuse = vm.State.Index.Symbols.First(s => s.Symbol?.Id.Value == "dcad.iec/io-block-4-ai");
+            Assert.True(vm.Arranging.Move(fuse.Symbol!, SymbolGroupId.Parse("dcad/sensors"))); // written at once: the page with one custom place
+            vm.State.Selected = vm.State.Index.Symbols.First(s => s.Id == fuse.Id);
+            vm.State.Scope = new Dcad.Modules.Library.Catalog.LibraryScope(null, "dcad/sensors");
+            vm.State.Selected = vm.State.Index.Symbols.First(s => s.Id == fuse.Id);
+            Dispatcher.UIThread.RunJobs();
+            Save(window, Path.Combine(output, "library-symbols.png"));
+            vm.ShowPartsCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Save(window, Path.Combine(output, "library-parts.png"));
+            vm.ShowSymbolsCommand.Execute(null);
+            vm.ShowCardsCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Save(window, Path.Combine(output, "library-cards.png"));
+
+            vm.ShowGroupsCommand.Execute(null);
             Assert.True(vm.Arranging.IsActive);
             vm.Arranging.ShowGroup("dcad/protection");
             vm.ShowListCommand.Execute(null);

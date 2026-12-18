@@ -1551,3 +1551,23 @@ Built:             2026-12-18 (CR-40 slice c). Core `SymbolArrangement` (the cha
                    Undo, Redo and Ctrl+S are the page's while groups are arranged and the project's otherwise: Sdk
                    `IEditHistory.IsEditing`, `ISaveableDocument.IsEditing`.
                    Differs from the mockup: a group is renamed, moved and removed in the inspector, not by a context menu.
+
+### CR-42  The Library page drawn after the owner's picture    Status: Requested by the owner 2026-12-18, built
+Raised:            2026-12-18, owner: sent a picture of a Library Manager window and asked for the page to be redesigned after it.
+Built:             a) Three tabs on the page itself: *Symbols*, *Parts*, *Symbol groups* (the last one is the arranging state of CR-41,
+                      which had its own button before).
+                   b) One toolbar: search with the filters behind its funnel, *Add group*, *Rename group*, *Move to group…*,
+                      *Reset to default*, *Sources…*, *Reload*; for parts *Duplicate…*, *Copy to library…*, *Delete*.
+                   c) Left pane *Libraries & groups* (can be hidden): each library with its counts and *Read-only* / *Custom*; the group
+                      tree with *Custom: n*.
+                   d) The table comes first (cards stay as the other view): picture, name and id, function type, group with the
+                      library that decides it, pins, prefix, variant, status (*Moved from …*, *Hidden in Insert*). The selected row is filled.
+                   e) Right: the large preview with the pin names, *Where it is listed* (the comparison with dcad), the facts.
+                   f) Bottom bar: what is custom and whether the libraries have problems; *Export package…*, *Import package…*,
+                      *Open in editor*, *Place*; while arranging the library written to, *Undo*, *Discard*, *Save n change(s)*.
+                   Prefix, variant and standard are derived, by Core `SymbolFacts` and `TagPrefixes`, the same for the Insert dialog.
+Differs from it:   no numbers before the groups (they would change with every reorder); no Merge Delta or Synchronize (the merge
+                   is made at every load), no Export Delta JSON (packages, CR-41), no Check Integrity button (checked at every
+                   load; problems show by themselves); *Close* is the tab's own; no IEC 60617-12 or ISO 2575 (CR-41).
+Also fixed:        the large preview (here and in the Insert dialog) cut off the names of pins at its top and bottom.
+Affected:          CR-41 (the *Arrange groups* button, the filter chips), library.md LB-04 to LB-07, symbol-groups.md section 3a.

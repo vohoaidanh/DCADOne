@@ -33,14 +33,44 @@ public sealed partial class EntryRowViewModel : ObservableObject
         Badge = source?.Badge ?? string.Empty;
         IsReadOnly = source?.IsReadOnly ?? true;
         Role = source?.Role ?? SourceRole.BuiltIn;
-        PlacedByBadge = entry.PlacedBy is { } placer ? index.Source(placer)?.Badge ?? "*" : string.Empty;
+        var placer = entry.PlacedBy is { } by ? index.SourceName(by) : null;
+        GroupSource = entry.Symbol is null ? SourceName : placer ?? LibraryStrings.PlacedByDcad;
+        ShadowText = entry.HiddenBy is { } hides ? LibraryStrings.Format(LibraryStrings.RowHiddenBy, index.SourceName(hides)) : null;
+        Difference = ShadowText
+            ?? (entry.IsHiddenInInsert ? LibraryStrings.RowHiddenInInsert
+            : entry.MovedFrom is { } from ? LibraryStrings.Format(LibraryStrings.RowMovedFrom, from)
+            : placer is not null ? LibraryStrings.Format(LibraryStrings.RowPlacedBy, placer)
+            : LibraryStrings.RowAsDcad);
+        PlacedByBadge = entry.PlacedBy is { } placed ? index.Source(placed)?.Badge ?? "*" : string.Empty;
         PlacedByTip = entry.PlacedBy is not null ? LibraryStrings.Format(LibraryStrings.PlacedBy, index.SourceName(entry.PlacedBy)) : null;
-        ShadowTip = entry.HiddenBy is { } by ? LibraryStrings.Format(LibraryStrings.HiddenBy, index.SourceName(by)) : null;
+        ShadowTip = entry.HiddenBy is { } above ? LibraryStrings.Format(LibraryStrings.HiddenBy, index.SourceName(above)) : null;
     }
 
     public LibraryEntry Entry { get; }
 
     public string Title => Entry.Title;
+
+    public bool IsSymbol => Entry.Symbol is not null;
+
+    public bool IsPart => !IsSymbol;
+
+    /// <summary>CR-42: the row's second line - what a part is, the id of a symbol (its name says what it is).</summary>
+    public string Subtitle => IsSymbol ? Entry.Id : Entry.Description;
+
+    /// <summary>CR-42: under the group - the library that puts a symbol there, the library a part is in.</summary>
+    public string GroupSource { get; }
+
+    /// <summary>CR-42: how a symbol differs from what dcad's library says: moved, hidden in Insert, hidden by another copy, or not.</summary>
+    public string Difference { get; }
+
+    public bool IsDifferent => IsPlaced || IsHiddenInInsert || IsShadowed;
+
+    /// <summary>The library whose copy is used instead of this one; null when this one is.</summary>
+    public string? ShadowText { get; }
+
+    public string PrefixOrValue => IsSymbol ? "-" + Entry.TagPrefix : Entry.Value;
+
+    public string VariantOrRevision => IsSymbol ? Entry.Variant : Revision;
 
     /// <summary>The maker of a part, the function type of a symbol.</summary>
     public string Maker => Entry.Symbol is null ? Entry.Maker : Entry.FunctionName;
@@ -181,6 +211,15 @@ public sealed partial class LibraryListViewModel : ObservableObject, IDisposable
 
     public string MakerHeader => _state.Kind == EntryKind.Part ? LibraryStrings.ColumnMaker : LibraryStrings.ColumnFunctionType;
 
+    public string PrefixHeader => _state.Kind == EntryKind.Part ? LibraryStrings.ColumnValue : LibraryStrings.ColumnPrefix;
+
+    public string VariantHeader => _state.Kind == EntryKind.Part ? LibraryStrings.ColumnRevision : LibraryStrings.ColumnVariant;
+
+    public string StatusHeader => _state.Kind == EntryKind.Part ? LibraryStrings.FieldStatus : LibraryStrings.ColumnDifference;
+
+    /// <summary>CR-42: the bar over the list - what is listed, where, how many.</summary>
+    public string HeaderText => LibraryStrings.Format(_state.Kind == EntryKind.Part ? LibraryStrings.ListPartsIn : LibraryStrings.ListSymbolsIn, ScopeText, RowsShown.Count);
+
     public string CategoryHeader => _state.Kind == EntryKind.Part ? LibraryStrings.ColumnCategory : LibraryStrings.ColumnGroup;
 
     /// <summary>The breadcrumb over the list: the node shown.</summary>
@@ -280,6 +319,10 @@ public sealed partial class LibraryListViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(TitleHeader));
         OnPropertyChanged(nameof(MakerHeader));
         OnPropertyChanged(nameof(CategoryHeader));
+        OnPropertyChanged(nameof(PrefixHeader));
+        OnPropertyChanged(nameof(VariantHeader));
+        OnPropertyChanged(nameof(StatusHeader));
+        OnPropertyChanged(nameof(HeaderText));
         OnPropertyChanged(nameof(ScopeText));
     }
 
@@ -305,12 +348,13 @@ public sealed partial class LibraryListViewModel : ObservableObject, IDisposable
         var ordered = SortColumn switch
         {
             "maker" => Order(rows, r => r.Maker, text),
-            "description" => Order(rows, r => r.Description, text),
             "category" => Order(rows, r => r.CategoryName, text),
             "pins" => SortDescending ? rows.OrderByDescending(r => r.Entry.Pins) : rows.OrderBy(r => r.Entry.Pins),
-            "value" => Order(rows, r => r.Value, text),
-            "source" => Order(rows, r => r.SourceName, text),
-            "revision" => SortDescending ? rows.OrderByDescending(r => r.Entry.Revision) : rows.OrderBy(r => r.Entry.Revision),
+            "prefix" => Order(rows, r => r.PrefixOrValue, text),
+            "variant" when _state.Kind == EntryKind.Symbol => Order(rows, r => r.Entry.Variant, text),
+            "variant" => SortDescending ? rows.OrderByDescending(r => r.Entry.Revision) : rows.OrderBy(r => r.Entry.Revision),
+            "status" when _state.Kind == EntryKind.Symbol => Order(rows, r => r.Difference, text),
+            "status" => SortDescending ? rows.OrderByDescending(r => r.Entry.Status) : rows.OrderBy(r => r.Entry.Status),
             _ => Order(rows, r => r.Title, text),
         };
         return [.. ordered.ThenBy(r => r.Entry.Id, StringComparer.Ordinal).ThenBy(r => r.Entry.SourceId, StringComparer.Ordinal)];

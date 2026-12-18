@@ -29,8 +29,10 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
 {
     public const string PanesKey = "library.manager.panes";
 
-    /// <summary>D-100: the list as cards or rows, kept in the module's settings.</summary>
-    public const string ViewKey = "library.manager.view";
+    /// <summary>D-100: the list as a table (CR-42: the default) or cards, kept in the module's settings.</summary>
+    public const string ViewKey = "library.manager.layout";
+
+    private const string TreeShownKey = "library.manager.tree";
 
     private static readonly ProjectDocument NoProject = ProjectDocument.Create("library", DateTimeOffset.UnixEpoch);
 
@@ -68,8 +70,9 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         List = new LibraryListViewModel(State, Preview);
         Details = new EntryDetailsViewModel(State, Context, Preview, Save);
         Arranging = new SymbolArrangingViewModel(host.Library, State, Show);
-        Panes = host.Settings.Get(PanesKey, new PaneWidths(250, 340));
-        _isGallery = host.Settings.Read(ViewKey) != "list";
+        Panes = host.Settings.Get(PanesKey, new PaneWidths(280, 340));
+        _isGallery = host.Settings.Read(ViewKey) == "cards";
+        _isTreeShown = host.Settings.Read(TreeShownKey) != "hidden";
         Actions =
         [
             Action("place", LibraryStrings.ActionPlace, "Enter", CanPlace, Place),
@@ -90,7 +93,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
                 }),
             Action("newpart", LibraryStrings.ActionNewPart, "Ctrl+N", _ => true, entry => _ = PartEditor.Editor.PartEditorOpening.NewPartAsync(_host), inToolbar: false),
             Action("duplicate", LibraryStrings.ActionDuplicate, "Ctrl+Shift+D", e => e.Part is not null && CopyTargets(e, duplicate: true).Count > 0,
-                e => OpenCopy(e, duplicate: true)),
+                e => OpenCopy(e, duplicate: true), kind: EntryKind.Part),
             // LB-30: the project's outdated parts and symbols (a project is open).
             // LB-31: a part made in the project goes to a library, and the project copy names it as its source.
             Action("promote", LibraryStrings.ActionPromote, null, e => _store is not null && e is { SourceId: LibraryIndex.ProjectId, Part.SourceLibrary: null } && CopyTargets(e, duplicate: false).Any(t => !t.IsProject),
@@ -100,21 +103,21 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             Action("import", LibraryStrings.ActionImportPackage, null, _ => true, _ => _host.RunCommand("LIBIMPORT"), inToolbar: false),
             Action("update", LibraryStrings.ActionUpdateFromLibrary, null, _ => _store is not null, _ => _host.RunCommand("UPDATEPARTS"), inToolbar: false),
             Action("copy", LibraryStrings.ActionCopy, null, e => e is { Part: not null, IsShadowed: false } && CopyTargets(e, duplicate: false).Count > 0,
-                e => OpenCopy(e, duplicate: false)),
-            Action("delete", LibraryStrings.ActionDelete, "Delete", CanDelete, e => PendingDelete = e),
+                e => OpenCopy(e, duplicate: false), kind: EntryKind.Part),
+            Action("delete", LibraryStrings.ActionDelete, "Delete", CanDelete, e => PendingDelete = e, kind: EntryKind.Part),
             Action("favourite", LibraryStrings.ToggleFavourite, "Ctrl+D", _ => true, State.Favourites.Toggle, inToolbar: false),
             Action("usedin", LibraryStrings.ActionUsedIn, null, e => e.Part is not null,
                 _ => Details.SelectedSection = Details.Sections.FirstOrDefault(s => s.Id == "used"), inToolbar: false),
             // CR-41: where a symbol is listed.
-            SymbolAction("movetogroup", LibraryStrings.ActionMoveToGroup, _ => Arranging.Targets.Count > 0, Arranging.OpenMove),
+            SymbolAction("movetogroup", LibraryStrings.ActionMoveToGroup, _ => Arranging.Targets.Count > 0, Arranging.OpenMove, inToolbar: true),
             SymbolAction("hide", LibraryStrings.ActionHide, Arranging.CanHide, s => Arranging.Hide(s, hidden: true)),
             SymbolAction("offer", LibraryStrings.ActionOffer, Arranging.CanOffer, s => Arranging.Hide(s, hidden: false)),
-            SymbolAction("resetplace", LibraryStrings.ResetToDefault, Arranging.CanReset, Arranging.Reset),
+            SymbolAction("resetplace", LibraryStrings.ResetToDefault, Arranging.CanReset, Arranging.Reset, inToolbar: true),
         ];
         Arranging.ChangesChanged += (_, _) =>
         {
             RefreshActions();
-            OnPropertyChanged(nameof(CanArrange));
+            RefreshPages();
             DirtyChanged?.Invoke(this, EventArgs.Empty);
             HistoryChanged?.Invoke(this, EventArgs.Empty);
         };
@@ -123,6 +126,21 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             if (e.PropertyName is nameof(LibraryBrowserState.Selected) or nameof(LibraryBrowserState.Index))
             {
                 RefreshActions();
+            }
+
+            if (e.PropertyName is nameof(LibraryBrowserState.Scope) or nameof(LibraryBrowserState.Kind))
+            {
+                RenameGroupCommand.NotifyCanExecuteChanged();
+            }
+
+            if (e.PropertyName is nameof(LibraryBrowserState.FavouritesOnly) or nameof(LibraryBrowserState.RecentOnly))
+            {
+                OnPropertyChanged(nameof(IsFiltered));
+            }
+
+            if (e.PropertyName is nameof(LibraryBrowserState.Index) or nameof(LibraryBrowserState.Kind))
+            {
+                OnPropertyChanged(nameof(SummaryText));
             }
         };
         State.PropertyChanged += (_, e) =>
@@ -145,7 +163,79 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     /// <summary>D-100, CR-17: the filter chips - needs attention and the statuses; the categories are the tree's.</summary>
     public System.Collections.ObjectModel.ObservableCollection<FilterChip> Chips { get; } = [];
 
-    /// <summary>D-100: cards (the default) or rows.</summary>
+    /// <summary>CR-42: the pane of libraries and groups; hidden, the list has its width.</summary>
+    [ObservableProperty]
+    private bool _isTreeShown;
+
+    partial void OnIsTreeShownChanged(bool value) => _host.Settings.Write(TreeShownKey, value ? "shown" : "hidden");
+
+    [RelayCommand]
+    private void ToggleTree() => IsTreeShown = !IsTreeShown;
+
+    /// <summary>CR-42: the tabs. *Symbol groups* is the Symbols tab while its groups are arranged (CR-41), not a page of its own.</summary>
+    public bool IsSymbolsPage => IsSymbols && !Arranging.IsActive;
+
+    public bool IsGroupsPage => Arranging.IsActive;
+
+    [RelayCommand]
+    private void ShowParts() => SetKind(EntryKind.Part);
+
+    [RelayCommand]
+    private void ShowSymbols()
+    {
+        if (Arranging.HasChanges)
+        {
+            Show(LibraryStrings.ArrangeSaveFirst, error: true);
+        }
+        else if (Arranging.IsActive)
+        {
+            Arranging.LeaveCommand.Execute(null);
+        }
+        else
+        {
+            SetKind(EntryKind.Symbol);
+        }
+    }
+
+    [RelayCommand]
+    private void ShowGroups()
+    {
+        SetKind(EntryKind.Symbol);
+        Arranging.StartCommand.Execute(null);
+    }
+
+    /// <summary>CR-42: a group made inside the one chosen; arranging starts when it has not.</summary>
+    [RelayCommand]
+    private void AddGroup()
+    {
+        ShowGroups();
+        Arranging.NewGroupCommand.Execute(null);
+    }
+
+    /// <summary>The names and the place of the group chosen on the left, in the inspector.</summary>
+    [RelayCommand(CanExecute = nameof(CanRenameGroup))]
+    private void RenameGroup()
+    {
+        ShowGroups();
+        Arranging.ShowGroup(State.Scope.Category);
+    }
+
+    private bool CanRenameGroup() => IsSymbols && SymbolGroupId.TryParse(State.Scope.Category, out var group) && group != SymbolGroups.Other;
+
+    /// <summary>The bottom bar: how the symbol groups differ from dcad's, how the parts stand.</summary>
+    public string SummaryText
+    {
+        get
+        {
+            var shown = State.Index.Of(State.Kind).Where(e => !e.IsShadowed).ToList();
+            return IsParts
+                ? LibraryStrings.Format(LibraryStrings.SummaryParts, shown.Count, shown.Count(e => e.Status != EntryStatus.Complete))
+                : LibraryStrings.Format(LibraryStrings.SummarySymbols, shown.Count(e => e.PlacedBy is not null),
+                    State.Index.Arrangement.All.Keys.Count(g => !State.Index.ByDcad.All.ContainsKey(g)), shown.Count(e => e.IsHiddenInInsert));
+        }
+    }
+
+    /// <summary>D-100: cards or rows.</summary>
     [ObservableProperty]
     private bool _isGallery;
 
@@ -179,6 +269,17 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         }
     }
 
+    /// <summary>CR-42: the filter button is lit - something is left out of the list by it.</summary>
+    public bool IsFiltered => !IsAllStatus || State.FavouritesOnly || State.RecentOnly;
+
+    [RelayCommand]
+    private void ClearFilters()
+    {
+        ClearStatus();
+        State.FavouritesOnly = false;
+        State.RecentOnly = false;
+    }
+
     private void BuildChips()
     {
         Chips.Clear();
@@ -208,6 +309,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         }
 
         OnPropertyChanged(nameof(IsAllStatus));
+        OnPropertyChanged(nameof(IsFiltered));
     }
 
     public LibraryBrowserState State { get; }
@@ -245,19 +347,21 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
 
     public Task<bool> SaveAsync() => Task.FromResult(Arranging.TrySave());
 
-    public bool CanArrange => IsSymbols && !Arranging.IsActive;
-
     /// <summary>D-70: the one action table (LB-07).</summary>
     public IReadOnlyList<LibraryAction> Actions { get; }
 
     public IReadOnlyList<LibraryAction> ToolbarActions => [.. Actions.Where(a => a.InToolbar)];
 
-    /// <summary>CR-17: the toolbar's quiet actions - Place and Edit are the inspector's two big buttons.</summary>
-    public IReadOnlyList<LibraryAction> SecondaryActions => [.. ToolbarActions.Where(a => a != PlaceAction && a != EditAction)];
+    /// <summary>The toolbar's actions for the kind shown - Place and Edit are the bottom bar's (CR-42).</summary>
+    public IReadOnlyList<LibraryAction> SecondaryActions => [.. ToolbarActions.Where(a => a != PlaceAction && a != EditAction && (a.Kind is null || a.Kind == State.Kind))];
 
     public IReadOnlyList<LibraryAction> MenuActions => [.. Actions.Where(a => a.InMenu && (a.Kind is null || a.Kind == State.Kind))];
 
     public LibraryAction PlaceAction => Actions[0];
+
+    public LibraryAction ExportAction => Actions.Single(a => a.Id == "export");
+
+    public LibraryAction ImportAction => Actions.Single(a => a.Id == "import");
 
     public LibraryAction MoveToGroupAction => Actions.Single(a => a.Id == "movetogroup");
 
@@ -287,7 +391,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
 
     public bool HasProblems => Problems.Count > 0;
 
-    public string ProblemsText => LibraryStrings.Format(LibraryStrings.ProblemsCount, Problems.Count);
+    public string ProblemsText => HasProblems ? LibraryStrings.Format(LibraryStrings.ProblemsCount, Problems.Count) : LibraryStrings.HealthOk;
 
     public bool HasPendingDelete => PendingDelete is not null;
 
@@ -395,11 +499,11 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     private void DismissMessage() => Message = null;
 
     private LibraryAction Action(string id, string label, string? gesture, Func<LibraryEntry, bool> canRun, Action<LibraryEntry> run,
-        bool inToolbar = true, bool inMenu = true) =>
-        new(id, label, gesture, () => State.Selected, canRun, run, inToolbar, inMenu);
+        bool inToolbar = true, bool inMenu = true, EntryKind? kind = null) =>
+        new(id, label, gesture, () => State.Selected, canRun, run, inToolbar, inMenu, kind);
 
-    private LibraryAction SymbolAction(string id, string label, Func<LibrarySymbol, bool> canRun, Action<LibrarySymbol> run) =>
-        new(id, label, null, () => State.Selected, e => e.Symbol is { } s && canRun(s), e => run(e.Symbol!), inToolbar: false, kind: EntryKind.Symbol);
+    private LibraryAction SymbolAction(string id, string label, Func<LibrarySymbol, bool> canRun, Action<LibrarySymbol> run, bool inToolbar = false) =>
+        new(id, label, null, () => State.Selected, e => e.Symbol is { } s && canRun(s), e => run(e.Symbol!), inToolbar, kind: EntryKind.Symbol);
 
     private void RefreshActions()
     {
@@ -614,10 +718,17 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
 
         State.Scope = LibraryScope.All;
         State.Kind = kind;
+        RefreshPages();
+        OnPropertyChanged(nameof(MenuActions));
+        OnPropertyChanged(nameof(SecondaryActions));
+    }
+
+    private void RefreshPages()
+    {
         OnPropertyChanged(nameof(IsParts));
         OnPropertyChanged(nameof(IsSymbols));
-        OnPropertyChanged(nameof(CanArrange));
-        OnPropertyChanged(nameof(MenuActions));
+        OnPropertyChanged(nameof(IsSymbolsPage));
+        OnPropertyChanged(nameof(IsGroupsPage));
     }
 
     private DetailContext Context() => new(State.Index, _store?.Current, _host.Library.Catalog, ShowDevices, Select);

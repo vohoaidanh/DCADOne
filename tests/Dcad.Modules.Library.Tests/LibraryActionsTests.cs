@@ -44,7 +44,7 @@ public sealed class LibraryActionsTests
     {
         var (vm, _, _) = New();
 
-        Assert.Equal(["place", "edit", "duplicate", "copy", "delete"], vm.ToolbarActions.Select(a => a.Id));
+        Assert.Equal(["place", "edit", "duplicate", "copy", "delete", "movetogroup", "resetplace"], vm.ToolbarActions.Select(a => a.Id));
         Assert.Equal(vm.Actions.Where(a => a.Kind != Catalog.EntryKind.Symbol), vm.MenuActions); // a part has no place of its own to move (CR-41)
         Assert.Equal("Ctrl+Shift+D", Action(vm, "duplicate").Gesture);
         Assert.Equal("F2", Action(vm, "edit").Gesture);

@@ -26,8 +26,13 @@ public sealed class LibraryIndex
 
     private readonly IPartCatalog _catalog;
 
-    private LibraryIndex(IReadOnlyList<LibrarySourceInfo> sources, IReadOnlyList<LibraryEntry> parts, IReadOnlyList<LibraryEntry> symbols, IPartCatalog catalog, SymbolGroups arrangement)
+    private readonly IReadOnlyDictionary<SymbolRef, string> _variants;
+
+    private LibraryIndex(IReadOnlyList<LibrarySourceInfo> sources, IReadOnlyList<LibraryEntry> parts, IReadOnlyList<LibraryEntry> symbols, IPartCatalog catalog, SymbolGroups arrangement,
+        SymbolGroups byDcad, IReadOnlyDictionary<SymbolRef, string> variants)
     {
+        ByDcad = byDcad;
+        _variants = variants;
         _catalog = catalog;
         Arrangement = arrangement;
         Sources = sources;
@@ -36,7 +41,8 @@ public sealed class LibraryIndex
         _sources = sources.ToDictionary(s => s.Id, StringComparer.Ordinal);
     }
 
-    public static LibraryIndex Empty { get; } = new([], [], [], InMemoryPartCatalog.Empty, SymbolGroups.Of(InMemoryPartCatalog.Empty));
+    public static LibraryIndex Empty { get; } = new([], [], [], InMemoryPartCatalog.Empty, SymbolGroups.Of(InMemoryPartCatalog.Empty), SymbolGroups.Of(InMemoryPartCatalog.Empty),
+        new Dictionary<SymbolRef, string>());
 
     public IReadOnlyList<LibrarySourceInfo> Sources { get; }
 
@@ -47,12 +53,15 @@ public sealed class LibraryIndex
     /// <summary>CR-40: the groups the symbols are listed in.</summary>
     public SymbolGroups Arrangement { get; }
 
+    /// <summary>CR-42: the groups as dcad's own library has them, whatever the user's libraries change.</summary>
+    public SymbolGroups ByDcad { get; }
+
     /// <summary>CR-41: the symbols listed by another arrangement (one being changed), everything else as it is.</summary>
     public LibraryIndex Arranged(SymbolGroups arrangement)
     {
         ArgumentNullException.ThrowIfNull(arrangement);
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        return new LibraryIndex(Sources, Parts, [.. Symbols.Select(s => SymbolEntry(_catalog, arrangement, Sources, s.Symbol!, s.SourceId, s.HiddenBy, language))], _catalog, arrangement);
+        return new LibraryIndex(Sources, Parts, [.. Symbols.Select(s => SymbolEntry(_catalog, arrangement, ByDcad, _variants, Sources, s.Symbol!, s.SourceId, s.HiddenBy, language))], _catalog, arrangement, ByDcad, _variants);
     }
 
     public IReadOnlyList<LibraryEntry> Of(EntryKind kind) => kind == EntryKind.Part ? Parts : Symbols;
@@ -84,7 +93,8 @@ public sealed class LibraryIndex
                 user && source.Name.Length > 0 ? source.Name[..1].ToUpperInvariant() : string.Empty,
                 user ? SourceRole.User : SourceRole.Bundled,
                 source.ReadOnly || !user,
-                source.Missing));
+                source.Missing,
+                user ? ChangesOf(library.SymbolGroupsOf(source.Id)) : 0));
         }
 
         sources.Add(new LibrarySourceInfo(BuiltInId, LibraryStrings.BuiltIn, string.Empty, SourceRole.BuiltIn, IsReadOnly: true, IsMissing: false));
@@ -116,20 +126,25 @@ public sealed class LibraryIndex
         var localSymbols = project?.LocalSymbols ?? ValueDictionary<SymbolRef, LibrarySymbol>.Empty;
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         var arrangement = SymbolGroups.Of(library.Catalog);
+        var byDcad = new SymbolGroups([library.SymbolGroupsOf(bundled) with { SourceLibrary = bundled }]);
+        var variants = SymbolFacts.Variants(localSymbols.Values.Concat(library.Catalog.Symbols));
         var symbols = new List<LibraryEntry>();
         foreach (var symbol in localSymbols.Values.OrderBy(s => s.Id))
         {
-            symbols.Add(SymbolEntry(library.Catalog, arrangement, sources, symbol, ProjectId, hiddenBy: null, language));
+            symbols.Add(SymbolEntry(library.Catalog, arrangement, byDcad, variants, sources, symbol, ProjectId, hiddenBy: null, language));
         }
 
         foreach (var symbol in library.Catalog.Symbols.OrderBy(s => s.Id))
         {
             var winner = library.SourceOf(symbol.Id) ?? symbol.SourceLibrary ?? bundled;
-            symbols.Add(SymbolEntry(library.Catalog, arrangement, sources, symbol, winner, localSymbols.ContainsKey(symbol.Id) ? ProjectId : null, language));
+            symbols.Add(SymbolEntry(library.Catalog, arrangement, byDcad, variants, sources, symbol, winner, localSymbols.ContainsKey(symbol.Id) ? ProjectId : null, language));
         }
 
-        return new LibraryIndex(sources, parts, symbols, library.Catalog, arrangement);
+        return new LibraryIndex(sources, parts, symbols, library.Catalog, arrangement, byDcad, variants);
     }
+
+    /// <summary>The entries of a library's <c>symbol-groups.json</c>.</summary>
+    private static int ChangesOf(SymbolGroupLayer layer) => layer.Groups.Count + layer.Functions.Count + layer.Symbols.Count + layer.Hidden.Count;
 
     public static EntryStatus StatusOf(Part part)
     {
@@ -161,6 +176,7 @@ public sealed class LibraryIndex
             Status = StatusOf(part),
             HiddenBy = hiddenBy,
             Part = part,
+            TagPrefix = TagPrefixes.For(part),
             DrawnBy = drawnBy,
             Text = Lower(
                 part.Id.Value, part.Mpn, part.Manufacturer, part.Description, part.Group.Value, CategoryNames.Of(catalog, part.Group), value,
@@ -169,10 +185,13 @@ public sealed class LibraryIndex
     }
 
     private static LibraryEntry SymbolEntry(
-        IPartCatalog catalog, SymbolGroups arrangement, IReadOnlyList<LibrarySourceInfo> sources, LibrarySymbol symbol, string source, string? hiddenBy, string language)
+        IPartCatalog catalog, SymbolGroups arrangement, SymbolGroups byDcad, IReadOnlyDictionary<SymbolRef, string> variants, IReadOnlyList<LibrarySourceInfo> sources, LibrarySymbol symbol, string source, string? hiddenBy, string language)
     {
         var place = arrangement.PlaceOf(symbol);
-        var function = FunctionTypes.Find(catalog, FunctionTypes.ForSymbol(symbol))?.NameIn(language) ?? string.Empty;
+        var type = FunctionTypes.ForSymbol(symbol);
+        var placedBy = sources.Any(s => s.Id == place.Source && s.Role == SourceRole.User) ? place.Source : null;
+        var before = placedBy is null ? null : byDcad.PlaceOf(symbol);
+        var function = FunctionTypes.Find(catalog, type)?.NameIn(language) ?? string.Empty;
         IReadOnlyList<EntryGroup> groups = [.. arrangement.Path(place.Group)
             .Select(g => new EntryGroup(g.Id.Value, g.NameIn(language), g.Order ?? int.MaxValue))];
         return new LibraryEntry
@@ -189,7 +208,10 @@ public sealed class LibraryIndex
             HiddenBy = hiddenBy,
             Symbol = symbol,
             FunctionName = function,
-            PlacedBy = sources.Any(s => s.Id == place.Source && s.Role == SourceRole.User) ? place.Source : null,
+            PlacedBy = placedBy,
+            MovedFrom = before is { Source: not null } && before.Group != place.Group ? byDcad.All[before.Group].NameIn(language) : null,
+            TagPrefix = TagPrefixes.For(catalog, type),
+            Variant = variants.GetValueOrDefault(symbol.Id) ?? string.Empty,
             IsHiddenInInsert = arrangement.IsHidden(symbol.Id),
             Text = Lower(
                 symbol.Id.Value, symbol.Description, function, string.Join(' ', symbol.Names.Values), string.Join(' ', symbol.Keywords),

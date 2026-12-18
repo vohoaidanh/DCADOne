@@ -254,7 +254,64 @@ public sealed class SymbolArrangingTests
         vm.Arranging.LeaveCommand.Execute(null);
         vm.IsParts = true;
         Assert.True(vm.IsParts);
-        Assert.False(vm.CanArrange);
         Assert.DoesNotContain(vm.MenuActions, a => a.Id == "movetogroup");
+    }
+
+    [Fact]
+    public void ARow_SaysHowItDiffersFromDcad_AndSoDoTheTreeAndTheLibrary()
+    {
+        var (vm, _) = New();
+        vm.Arranging.Move(Pressure, Id("dcad/spare"));
+        vm.Arranging.Hide(Hall, hidden: true);
+
+        EntryRowViewModel Row(LibrarySymbol symbol) => vm.List.RowsShown.Single(r => r.Entry.Id == symbol.Id.Value);
+        Assert.Equal(LibraryStrings.Format(LibraryStrings.RowMovedFrom, "Sensors"), Row(Pressure).Difference);
+        Assert.Equal("My library", Row(Pressure).GroupSource);
+        Assert.Equal(LibraryStrings.RowHiddenInInsert, Row(Hall).Difference);
+        Assert.Equal(LibraryStrings.PlacedByDcad, Row(Hall).GroupSource);
+        Assert.Equal(LibraryStrings.Format(LibraryStrings.RowPlacedBy, "ACME vehicle"), Row(Fuse).Difference); // dcad puts it nowhere here
+        Assert.Equal(("A", "B"), (Row(Hall).VariantOrRevision, Row(Pressure).VariantOrRevision));
+
+        Assert.Equal((true, false), (vm.Tree.Nodes.Single(n => n.Label == "Spare").HasPlaced, vm.Tree.Nodes.Single(n => n.Label == "Sensors").HasPlaced));
+        Assert.True(vm.Tree.Libraries.Single(l => l.Label == "My library").HasGroupChanges);
+        Assert.Equal(LibraryStrings.Format(LibraryStrings.SummarySymbols, 2, 0, 1), vm.SummaryText);
+    }
+
+    [Fact]
+    public void TheSymbolGroupsTab_IsArranging_AndTheSymbolsTabLeavesIt()
+    {
+        var (vm, _) = New();
+        vm.ShowPartsCommand.Execute(null);
+        Assert.False(vm.RenameGroupCommand.CanExecute(null));
+
+        vm.ShowGroupsCommand.Execute(null);
+        Assert.Equal((true, false, false), (vm.IsGroupsPage, vm.IsSymbolsPage, vm.IsParts));
+
+        vm.Arranging.Move(Pressure, Id("dcad/spare"));
+        vm.ShowSymbolsCommand.Execute(null);
+        Assert.True(vm.IsGroupsPage); // not lost
+        Assert.Equal(LibraryStrings.ArrangeSaveFirst, vm.Message);
+
+        vm.Arranging.TrySave();
+        Assert.True(vm.IsSymbolsPage);
+    }
+
+    [Fact]
+    public void AddAndRenameGroup_StartArranging_OnTheGroupChosen()
+    {
+        var (vm, _) = New();
+        Assert.False(vm.RenameGroupCommand.CanExecute(null)); // no group chosen
+        vm.Tree.SelectedNode = vm.Tree.Nodes.Single(n => n.Label == "Sensors");
+
+        vm.RenameGroupCommand.Execute(null);
+        Assert.Equal("dcad/sensors", vm.Arranging.Group?.IdText);
+
+        vm.Arranging.LeaveCommand.Execute(null);
+        vm.AddGroupCommand.Execute(null);
+        Assert.True(vm.Arranging.Group?.IsNew);
+        Assert.Equal(Id("dcad/sensors"), vm.Arranging.Group?.Parent?.Id);
+        vm.Arranging.Group!.NameEn = "Level";
+        vm.Arranging.Group.ApplyCommand.Execute(null);
+        Assert.True(vm.Tree.Nodes.SelectMany(n => n.SelfAndDescendants()).Single(n => n.Label == "Level").IsOwn);
     }
 }

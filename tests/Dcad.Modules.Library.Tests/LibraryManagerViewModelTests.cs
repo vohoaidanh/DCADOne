@@ -28,7 +28,7 @@ public sealed class LibraryManagerViewModelTests
     public void D100_ChipsFilterTheList_OnePerGroup_AndTheCardsOrListChoiceIsKept()
     {
         var (vm, host, _) = New();
-        Assert.True(vm.IsGallery); // cards by default
+        Assert.False(vm.IsGallery); // CR-42: a table by default
         Assert.DoesNotContain(vm.Chips, c => c.Group != "status"); // CR-17: the categories are the tree's
         var complete = vm.Chips.Single(c => c.Token == "status:complete");
         var draft = vm.Chips.Single(c => c.Token == "status:draft");
@@ -51,9 +51,18 @@ public sealed class LibraryManagerViewModelTests
         Assert.Equal("cat:relay", vm.State.SearchText);
         Assert.True(vm.IsAllStatus);
 
-        vm.ShowListCommand.Execute(null);
+        vm.State.SearchText = "status:draft";
+        vm.State.FavouritesOnly = true;
+        Assert.True(vm.IsFiltered);
+        vm.ClearFiltersCommand.Execute(null);
+        Assert.False(vm.IsFiltered);
+        Assert.Empty(vm.State.SearchText);
+
+        vm.ShowCardsCommand.Execute(null);
+        vm.ToggleTreeCommand.Execute(null);
         using var again = new LibraryManagerViewModel(host);
-        Assert.False(again.IsGallery);
+        Assert.True(again.IsGallery);
+        Assert.False(again.IsTreeShown);
     }
 
     [Fact]

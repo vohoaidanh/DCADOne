@@ -40,17 +40,18 @@ public static class CatalogRows
         string TypeName(SymbolItem i) =>
             FunctionTypes.TryFind(document, catalog, FunctionTypes.ForSymbol(i.Symbol), out var block) ? block.NameIn(language) : string.Empty;
         var shared = items.SelectMany(i => i.Symbol.Keywords).CountBy(k => k, StringComparer.OrdinalIgnoreCase).ToDictionary(StringComparer.OrdinalIgnoreCase);
+        var variants = SymbolFacts.Variants(document.LocalSymbols.Values.Concat(catalog.Symbols));
         return [.. items
             .Select(i => (Item: i, Type: TypeName(i)))
             .OrderBy(x => x.Type, order).ThenBy(x => x.Item.Name, order).ThenBy(x => x.Item.Id.Value, StringComparer.Ordinal)
-            .Select(x => SymbolRow(x.Item, x.Type, VariantOf(items, x.Item.Symbol), TagsOf(x.Item.Symbol, shared), document, catalog, library))];
+            .Select(x => SymbolRow(x.Item, x.Type, variants[x.Item.Id], TagsOf(x.Item.Symbol, shared), document, catalog, library))];
     }
 
     private static CatalogRow SymbolRow(SymbolItem item, string type, string variant, string tags, ProjectDocument document, IPartCatalog catalog, ILibraryService? library)
     {
         var symbol = item.Symbol;
         var block = FunctionTypes.ForSymbol(symbol);
-        var standard = StandardOf(symbol.Id);
+        var standard = SymbolFacts.StandardOf(symbol.Id) ?? None;
         var (badge, source) = SourceOf(document.LocalSymbols.ContainsKey(symbol.Id), library, library?.SourceOf(symbol.Id) ?? symbol.SourceLibrary);
         return new CatalogRow(
             item.Id,
@@ -65,7 +66,7 @@ public static class CatalogRows
                 new CatalogFact(SchematicStrings.FactFunction, type.Length > 0 ? $"{type} ({item.CategoryName})" : item.CategoryName),
                 new CatalogFact(SchematicStrings.FactSymbolStandard, standard),
                 new CatalogFact(SchematicStrings.FactPins, PinsText(symbol.Pins.Select(p => p.Id))),
-                new CatalogFact(SchematicStrings.FactTagPrefix, TagPrefixes.For(ProductGroups.StartingWith(catalog, block) ?? ProductGroupId.Generic)),
+                new CatalogFact(SchematicStrings.FactTagPrefix, TagPrefixes.For(catalog, block)),
                 new CatalogFact(SchematicStrings.FactSource, source),
                 new CatalogFact(SchematicStrings.FactPartAssignment, SchematicStrings.PartAssignmentLater),
                 new CatalogFact(SchematicStrings.FactDimensions, SizeOf(symbol)),
@@ -89,25 +90,9 @@ public static class CatalogRows
     /// <summary>How many pins' names a row's details list before they are cut.</summary>
     private const int NamedPins = 12;
 
-    /// <summary>
-    /// CR-39: the symbols that draw one function block are its variants - A, B, C in the order of their ids, whatever the project
-    /// already holds, so a symbol keeps its letter.
-    /// </summary>
-    private static string VariantOf(IReadOnlyList<SymbolItem> items, LibrarySymbol symbol)
-    {
-        var index = symbol.Function is { } block
-            ? items.Count(i => i.Symbol.Function == block && string.CompareOrdinal(i.Id.Value, symbol.Id.Value) < 0)
-            : 0;
-        return index < 26 ? ((char)('A' + index)).ToString() : (index + 1).ToString(CultureInfo.InvariantCulture);
-    }
-
     /// <summary>The symbol's keywords, those fewest symbols have first: the cell is cut, and every I/O symbol says "io".</summary>
     private static string TagsOf(LibrarySymbol symbol, Dictionary<string, int> shared) =>
         symbol.Keywords.Count > 0 ? string.Join(", ", symbol.Keywords.OrderBy(k => shared[k])) : None;
-
-    /// <summary>The standard dcad's own symbols follow (docs/16-drawing-standard.md §1); a symbol does not say one itself.</summary>
-    private static string StandardOf(SymbolRef id) =>
-        id.Value.StartsWith("dcad.iec/", StringComparison.Ordinal) ? "IEC 60617" : None;
 
     private static string PinsText(IEnumerable<string> names)
     {
