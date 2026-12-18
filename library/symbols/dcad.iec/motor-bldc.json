@@ -1,0 +1,176 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/motor-bldc",
+  "description": "Brushless DC motor with its own electronics, optional control input and feedback",
+  "names": {
+    "en": "Motor, brushless",
+    "vi": "Động cơ không chổi than"
+  },
+  "function": "dcad/motor-bldc",
+  "keywords": [
+    "bldc",
+    "ec",
+    "pump",
+    "fan",
+    "bơm",
+    "quạt",
+    "mô tơ"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -2.5
+      },
+      "pin": "+"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -10,
+        "y": -7.5
+      },
+      "to": {
+        "x": -7.5,
+        "y": -7.5
+      },
+      "pin": "CTL"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -10,
+        "y": -12.5
+      },
+      "to": {
+        "x": -7.5,
+        "y": -12.5
+      },
+      "pin": "FB"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -20
+      },
+      "to": {
+        "x": 0,
+        "y": -17.5
+      },
+      "pin": "-"
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": -7.5,
+        "y": -2.5
+      },
+      "corner2": {
+        "x": 7.5,
+        "y": -17.5
+      }
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 0,
+        "y": -10
+      },
+      "radius": 4.5
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -2.5
+      },
+      "to": {
+        "x": 0,
+        "y": -5.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -14.5
+      },
+      "to": {
+        "x": 0,
+        "y": -17.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 0,
+        "y": -10.2
+      },
+      "text": "M",
+      "heightMm": 2.8,
+      "hAlign": "center"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 0,
+        "y": -13
+      },
+      "text": "EC",
+      "heightMm": 1.8,
+      "hAlign": "center"
+    }
+  ],
+  "pins": [
+    {
+      "id": "+",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "up"
+    },
+    {
+      "id": "CTL",
+      "position": {
+        "x": -10,
+        "y": -7.5
+      },
+      "outward": "left",
+      "optional": true
+    },
+    {
+      "id": "FB",
+      "position": {
+        "x": -10,
+        "y": -12.5
+      },
+      "outward": "left",
+      "optional": true
+    },
+    {
+      "id": "-",
+      "position": {
+        "x": 0,
+        "y": -20
+      },
+      "outward": "down"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 8.75,
+        "y": -2.5
+      }
+    }
+  ],
+  "revision": 1
+}

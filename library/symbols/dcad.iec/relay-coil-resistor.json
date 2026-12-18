@@ -1,0 +1,127 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/relay-coil-resistor",
+  "description": "Relay coil with a suppression resistor",
+  "names": {
+    "en": "Relay coil with resistor",
+    "vi": "Cuộn rơ-le có điện trở"
+  },
+  "function": "dcad/coil",
+  "keywords": [
+    "relay",
+    "rơ-le",
+    "rơle",
+    "resistor",
+    "điện trở",
+    "suppression",
+    "dập xung"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": 0
+      },
+      "to": {
+        "x": 12.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 2.5,
+        "y": -2.5
+      },
+      "corner2": {
+        "x": 12.5,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 1.25,
+          "y": 0
+        },
+        {
+          "x": 1.25,
+          "y": 5
+        },
+        {
+          "x": 4.5,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 10.5,
+          "y": 5
+        },
+        {
+          "x": 13.75,
+          "y": 5
+        },
+        {
+          "x": 13.75,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 4.5,
+        "y": 4
+      },
+      "corner2": {
+        "x": 10.5,
+        "y": 6
+      }
+    }
+  ],
+  "pins": [
+    {
+      "id": "A1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "A2",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 7.5
+      }
+    }
+  ],
+  "revision": 1
+}

@@ -1,0 +1,79 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/io-in-fi",
+  "description": "Frequency or counter input of a controller",
+  "names": {
+    "en": "Frequency input",
+    "vi": "Đầu vào tần số"
+  },
+  "function": "dcad/io-fi",
+  "keywords": [
+    "io",
+    "plc",
+    "ecu",
+    "controller",
+    "bộ điều khiển",
+    "input",
+    "đầu vào",
+    "speed",
+    "pulse",
+    "tần số",
+    "xung",
+    "tốc độ"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 2.5,
+        "y": -2.5
+      },
+      "corner2": {
+        "x": 15,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 8.75,
+        "y": -0.75
+      },
+      "text": "◁ FI",
+      "heightMm": 2,
+      "hAlign": "center"
+    }
+  ],
+  "pins": [
+    {
+      "id": "I",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 2.5,
+        "y": 3.5
+      }
+    }
+  ],
+  "revision": 1,
+  "sourceLibrary": "dcad.base"
+}

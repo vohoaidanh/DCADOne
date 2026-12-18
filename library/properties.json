@@ -92,6 +92,16 @@
       "required": false
     },
     {
+      "key": "inductance",
+      "type": "number",
+      "quantity": "inductance",
+      "names": {
+        "en": "Inductance",
+        "vi": "Điện cảm"
+      },
+      "required": false
+    },
+    {
       "key": "coilResistance",
       "type": "number",
       "quantity": "resistance",

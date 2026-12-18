@@ -146,25 +146,39 @@ public sealed class ExportSampleSchematicTests
         }
     }
 
-    /// <summary>SY-06: the sheet the owner approves the symbol set on, one cell per library symbol with its pins and its name.</summary>
+    /// <summary>SY-06: the sheet the owner approves the symbol set on, one cell per library symbol with its pins, names and id;
+    /// <c>DCAD_SYMBOLS</c> (ids without the namespace, by comma) keeps those symbols only, in that order.</summary>
     [Fact]
     public void Export_SymbolSheet_To_Png()
     {
         var root = FindRepoRoot();
         var outputDir = OutputDir(root);
 
-        const int Columns = 6;
-        const double CellWidth = 45;
-        const double CellHeight = 40;
+        const int Columns = 5;
+        const double CellWidth = 50;
         var symbols = LibraryStore.Load([Path.Combine(root, "tests", "TestLibrary"), Path.Combine(root, "library")]).Symbols.ToList();
+        if (Environment.GetEnvironmentVariable("DCAD_SYMBOLS") is { Length: > 0 } chosen)
+        {
+            symbols = [.. chosen.Split(',').Select(id => symbols.Single(s => s.Id.Id == id))];
+        }
+
         Assert.NotEmpty(symbols);
 
-        var rows = (symbols.Count + Columns - 1) / Columns;
+        // Each row is as high as its tallest symbol, with room for a drawing past the pins and for the three lines of text.
+        const double Above = 10;
+        const double Below = 14;
+        var tops = new List<double> { 0 }; // of each row, downwards; turned into page coordinates below
+        foreach (var row in symbols.Chunk(Columns))
+        {
+            tops.Add(tops[^1] + Above + Below + row.Max(s => s.Pins.Max(p => p.Position.Y) - s.Pins.Min(p => p.Position.Y)));
+        }
+
         var items = new List<RenderItem>();
         for (var i = 0; i < symbols.Count; i++)
         {
             var symbol = symbols[i];
-            var origin = new Point2(10 + ((i % Columns) * CellWidth), ((rows - (i / Columns)) * CellHeight) - 15);
+            var (top, bottom) = (tops[^1] - tops[i / Columns], tops[^1] - tops[(i / Columns) + 1]);
+            var origin = new Point2(20 + ((i % Columns) * CellWidth) - symbol.Pins.Average(p => p.Position.X), top - Above - symbol.Pins.Max(p => p.Position.Y));
             items.Add(new SymbolRefRenderItem
             {
                 Owner = default,
@@ -182,21 +196,35 @@ public sealed class ExportSampleSchematicTests
             foreach (var pin in symbol.Pins)
             {
                 var world = pin.Position + origin;
+                var number = world + pin.Outward switch
+                {
+                    Direction.Left => new Point2(0.4, 0.5),
+                    Direction.Right => new Point2(-2, 0.5),
+                    Direction.Up => new Point2(0.5, -1.6),
+                    _ => new Point2(0.5, 0.2),
+                };
+                items.Add(new TextRenderItem { Owner = default, Bounds = new Rect2(number.X, number.Y, number.X + 2, number.Y + 1.4), Position = number, Text = pin.Id, HeightMm = 1.4 });
                 items.Add(new PinMarkerRenderItem { Owner = default, Bounds = new Rect2(world.X, world.Y, world.X, world.Y), Pin = new LocalPinRef("P", pin.Id), Position = world });
             }
 
-            var label = new Point2(origin.X - 8, origin.Y - 21);
-            items.Add(new TextRenderItem { Owner = default, Bounds = new Rect2(label.X, label.Y, label.X + 40, label.Y + 2), Position = label, Text = symbol.Id.Id, HeightMm = 2 });
+            var label = new Point2(2 + ((i % Columns) * CellWidth), bottom + 1.5);
+            foreach (var (text, up, size) in new[] { (symbol.Names["vi"], 4.4, 2.0), (symbol.Names["en"], 2.0, 1.6), (symbol.Id.Id, 0.0, 1.6) })
+            {
+                var at = label + new Point2(0, up);
+                items.Add(new TextRenderItem { Owner = default, Bounds = new Rect2(at.X, at.Y, at.X + 46, at.Y + size), Position = at, Text = text, HeightMm = size });
+            }
+
+            items.Add(new RectRenderItem { Owner = default, Bounds = new Rect2(i % Columns * CellWidth, bottom, ((i % Columns) + 1) * CellWidth, top), Corner1 = new Point2(i % Columns * CellWidth, bottom), Corner2 = new Point2(((i % Columns) + 1) * CellWidth, top) });
         }
 
         const double Zoom = 5;
         var width = (int)(Columns * CellWidth * Zoom);
-        var height = (int)(rows * CellHeight * Zoom);
+        var height = (int)(tops[^1] * Zoom);
         using var bitmap = new SKBitmap(width, height);
         using (var canvas = new SKCanvas(bitmap))
         {
             canvas.Clear(SKColors.White);
-            Renderer.DrawBase(canvas, new Viewport(new Point2(Columns * CellWidth / 2, rows * CellHeight / 2), Zoom, width, height), new Scene(items));
+            Renderer.DrawBase(canvas, new Viewport(new Point2(Columns * CellWidth / 2, tops[^1] / 2), Zoom, width, height), new Scene(items));
         }
 
         var path = Path.Combine(outputDir, "symbol-sheet.png");

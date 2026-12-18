@@ -135,6 +135,7 @@ public sealed class SymbolFirstTests
             var order = StringComparer.Create(new System.Globalization.CultureInfo("vi"), ignoreCase: false);
             var keys = tab.Rows
                 .Select(s => (Type: s.Facts.Single(f => f.Label == Dcad.Modules.Schematic.SchematicStrings.FactFunction).Value, Name: s.Title))
+                .Select(k => (Type: k.Type[..k.Type.LastIndexOf(" (", StringComparison.Ordinal)], k.Name)) // without the group, which comes last
                 .ToList();
             Assert.Equal(keys.OrderBy(k => k.Type, order).ThenBy(k => k.Name, order), keys);
 

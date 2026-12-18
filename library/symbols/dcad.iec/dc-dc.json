@@ -1,0 +1,181 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/dc-dc",
+  "description": "DC/DC converter with a common ground, optional enable input",
+  "names": {
+    "en": "DC/DC converter",
+    "vi": "Bộ đổi nguồn DC/DC"
+  },
+  "function": "dcad/dc-dc",
+  "keywords": [
+    "converter",
+    "step-down",
+    "buck",
+    "24V",
+    "12V",
+    "nguồn",
+    "hạ áp",
+    "giảm áp"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      },
+      "pin": "IN"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -5
+      },
+      "to": {
+        "x": 2.5,
+        "y": -5
+      },
+      "pin": "EN"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 20,
+        "y": 0
+      },
+      "to": {
+        "x": 17.5,
+        "y": 0
+      },
+      "pin": "OUT"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": -10
+      },
+      "to": {
+        "x": 10,
+        "y": -7.5
+      },
+      "pin": "GND"
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 2.5,
+        "y": 5
+      },
+      "corner2": {
+        "x": 17.5,
+        "y": -7.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": -7.5
+      },
+      "to": {
+        "x": 17.5,
+        "y": 5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 4.5,
+        "y": 3.2
+      },
+      "to": {
+        "x": 8,
+        "y": 3.2
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 4.5,
+        "y": 2.2
+      },
+      "to": {
+        "x": 8,
+        "y": 2.2
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 12,
+        "y": -4.2
+      },
+      "to": {
+        "x": 15.5,
+        "y": -4.2
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 12,
+        "y": -5.2
+      },
+      "to": {
+        "x": 15.5,
+        "y": -5.2
+      }
+    }
+  ],
+  "pins": [
+    {
+      "id": "IN",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "EN",
+      "position": {
+        "x": 0,
+        "y": -5
+      },
+      "outward": "left",
+      "optional": true
+    },
+    {
+      "id": "OUT",
+      "position": {
+        "x": 20,
+        "y": 0
+      },
+      "outward": "right"
+    },
+    {
+      "id": "GND",
+      "position": {
+        "x": 10,
+        "y": -10
+      },
+      "outward": "down"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 2.5,
+        "y": 6
+      }
+    }
+  ],
+  "revision": 1
+}

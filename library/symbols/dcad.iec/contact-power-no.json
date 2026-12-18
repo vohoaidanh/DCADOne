@@ -1,0 +1,90 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/contact-power-no",
+  "description": "Main contact of a contactor or power relay, normally open",
+  "names": {
+    "en": "Main contact, NO",
+    "vi": "Tiếp điểm chính thường mở"
+  },
+  "function": "dcad/contact-power-no",
+  "keywords": [
+    "contactor",
+    "power",
+    "công tắc tơ",
+    "mạch lực",
+    "tiếp điểm lực"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -15
+      },
+      "to": {
+        "x": 0,
+        "y": -12.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -2.5
+      },
+      "to": {
+        "x": 2.5,
+        "y": -11
+      }
+    },
+    {
+      "kind": "arc",
+      "center": {
+        "x": 0,
+        "y": -11.75
+      },
+      "radius": 0.75,
+      "startAngleDeg": 90,
+      "sweepAngleDeg": 180
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "up"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 0,
+        "y": -15
+      },
+      "outward": "down"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 3.75,
+        "y": -2.5
+      }
+    }
+  ],
+  "revision": 1
+}

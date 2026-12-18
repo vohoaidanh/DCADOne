@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "dcad.iec/io-in-ai",
-  "description": "Analog input of a controller (ADR 0021: bound to a channel)",
+  "description": "Analog input of a controller",
   "names": {
     "en": "Analog input",
     "vi": "Đầu vào analog"

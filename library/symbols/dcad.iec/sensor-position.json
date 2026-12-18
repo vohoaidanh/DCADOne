@@ -1,0 +1,159 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/sensor-position",
+  "description": "Position or angle sensor (3-wire: supply, ground, signal)",
+  "names": {
+    "en": "Position sensor",
+    "vi": "Cảm biến vị trí"
+  },
+  "function": "dcad/sensor-3wire",
+  "keywords": [
+    "position",
+    "angle",
+    "pedal",
+    "throttle",
+    "vị trí",
+    "góc",
+    "bàn đạp",
+    "bướm ga"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -5
+      },
+      "to": {
+        "x": 2.5,
+        "y": -5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": -2.5
+      },
+      "to": {
+        "x": 12.5,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 2.5,
+        "y": 2.5
+      },
+      "corner2": {
+        "x": 12.5,
+        "y": -7.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 7.5,
+        "y": -2
+      },
+      "text": "POS",
+      "heightMm": 2.2,
+      "hAlign": "center"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 4.5,
+        "y": -5
+      },
+      "to": {
+        "x": 10.5,
+        "y": -5
+      }
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 4.5,
+          "y": -5
+        },
+        {
+          "x": 5.7,
+          "y": -4.4
+        },
+        {
+          "x": 5.7,
+          "y": -5.6
+        }
+      ],
+      "closed": true
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 10.5,
+          "y": -5
+        },
+        {
+          "x": 9.3,
+          "y": -4.4
+        },
+        {
+          "x": 9.3,
+          "y": -5.6
+        }
+      ],
+      "closed": true
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 0,
+        "y": -5
+      },
+      "outward": "left"
+    },
+    {
+      "id": "3",
+      "position": {
+        "x": 15,
+        "y": -2.5
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 2.5,
+        "y": 4
+      }
+    }
+  ],
+  "revision": 1
+}

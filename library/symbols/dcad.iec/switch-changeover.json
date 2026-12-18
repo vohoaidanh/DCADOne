@@ -1,0 +1,124 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/switch-changeover",
+  "description": "Switch with one common and two ways",
+  "names": {
+    "en": "Changeover switch",
+    "vi": "Công tắc đảo"
+  },
+  "function": "dcad/switch-changeover",
+  "keywords": [
+    "switch",
+    "công tắc",
+    "spdt",
+    "selector",
+    "chuyển mạch",
+    "3 chấu"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": 2.5
+      },
+      "to": {
+        "x": 12.5,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": -2.5
+      },
+      "to": {
+        "x": 12.5,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.95,
+        "y": 0.22
+      },
+      "to": {
+        "x": 12.05,
+        "y": 2.28
+      }
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 2.5,
+        "y": 0
+      },
+      "radius": 0.5
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 12.5,
+        "y": 2.5
+      },
+      "radius": 0.5
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 12.5,
+        "y": -2.5
+      },
+      "radius": 0.5
+    }
+  ],
+  "pins": [
+    {
+      "id": "C",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "1",
+      "position": {
+        "x": 15,
+        "y": 2.5
+      },
+      "outward": "right"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 15,
+        "y": -2.5
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 5
+      }
+    }
+  ],
+  "revision": 1
+}

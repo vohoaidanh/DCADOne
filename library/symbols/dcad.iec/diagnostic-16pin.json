@@ -1,0 +1,482 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/diagnostic-16pin",
+  "description": "Vehicle diagnostic connector, 16 pins (SAE J1962, OBD-II)",
+  "names": {
+    "en": "Diagnostic connector, 16-pin (OBD)",
+    "vi": "Giắc chẩn đoán 16 chân (OBD)"
+  },
+  "function": "dcad/diagnostic-16pin",
+  "keywords": [
+    "obd",
+    "obd2",
+    "obd-ii",
+    "j1962",
+    "service",
+    "can",
+    "chẩn đoán",
+    "giắc"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      },
+      "pin": "6"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -5
+      },
+      "to": {
+        "x": 2.5,
+        "y": -5
+      },
+      "pin": "14"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -10
+      },
+      "to": {
+        "x": 2.5,
+        "y": -10
+      },
+      "pin": "7"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -15
+      },
+      "to": {
+        "x": 2.5,
+        "y": -15
+      },
+      "pin": "15"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -20
+      },
+      "to": {
+        "x": 2.5,
+        "y": -20
+      },
+      "pin": "2"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -25
+      },
+      "to": {
+        "x": 2.5,
+        "y": -25
+      },
+      "pin": "10"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 25,
+        "y": 0
+      },
+      "to": {
+        "x": 22.5,
+        "y": 0
+      },
+      "pin": "1"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 25,
+        "y": -5
+      },
+      "to": {
+        "x": 22.5,
+        "y": -5
+      },
+      "pin": "3"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 25,
+        "y": -10
+      },
+      "to": {
+        "x": 22.5,
+        "y": -10
+      },
+      "pin": "8"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 25,
+        "y": -15
+      },
+      "to": {
+        "x": 22.5,
+        "y": -15
+      },
+      "pin": "9"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 25,
+        "y": -20
+      },
+      "to": {
+        "x": 22.5,
+        "y": -20
+      },
+      "pin": "11"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 25,
+        "y": -25
+      },
+      "to": {
+        "x": 22.5,
+        "y": -25
+      },
+      "pin": "12"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 25,
+        "y": -30
+      },
+      "to": {
+        "x": 22.5,
+        "y": -30
+      },
+      "pin": "13"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 12.5,
+        "y": 10
+      },
+      "to": {
+        "x": 12.5,
+        "y": 7.5
+      },
+      "pin": "16"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 7.5,
+        "y": -37.5
+      },
+      "to": {
+        "x": 7.5,
+        "y": -35
+      },
+      "pin": "4"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 17.5,
+        "y": -37.5
+      },
+      "to": {
+        "x": 17.5,
+        "y": -35
+      },
+      "pin": "5"
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 2.5,
+        "y": 7.5
+      },
+      "corner2": {
+        "x": 22.5,
+        "y": -35
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 16,
+        "y": -12.5
+      },
+      "text": "OBD",
+      "heightMm": 2.5,
+      "hAlign": "center"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 3.25,
+        "y": -0.7
+      },
+      "text": "CAN H",
+      "heightMm": 1.8,
+      "pin": "6"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 3.25,
+        "y": -5.7
+      },
+      "text": "CAN L",
+      "heightMm": 1.8,
+      "pin": "14"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 3.25,
+        "y": -10.7
+      },
+      "text": "K",
+      "heightMm": 1.8,
+      "pin": "7"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 3.25,
+        "y": -15.7
+      },
+      "text": "L",
+      "heightMm": 1.8,
+      "pin": "15"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 3.25,
+        "y": -20.7
+      },
+      "text": "J1850+",
+      "heightMm": 1.8,
+      "pin": "2"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 3.25,
+        "y": -25.7
+      },
+      "text": "J1850-",
+      "heightMm": 1.8,
+      "pin": "10"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 12.5,
+        "y": 5
+      },
+      "text": "BAT",
+      "heightMm": 1.8,
+      "hAlign": "center",
+      "pin": "16"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 7.5,
+        "y": -34.25
+      },
+      "text": "GND",
+      "heightMm": 1.8,
+      "hAlign": "center",
+      "pin": "4"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 17.5,
+        "y": -34.25
+      },
+      "text": "SGND",
+      "heightMm": 1.8,
+      "hAlign": "center",
+      "pin": "5"
+    }
+  ],
+  "pins": [
+    {
+      "id": "6",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left",
+      "optional": true
+    },
+    {
+      "id": "14",
+      "position": {
+        "x": 0,
+        "y": -5
+      },
+      "outward": "left",
+      "optional": true
+    },
+    {
+      "id": "7",
+      "position": {
+        "x": 0,
+        "y": -10
+      },
+      "outward": "left",
+      "optional": true
+    },
+    {
+      "id": "15",
+      "position": {
+        "x": 0,
+        "y": -15
+      },
+      "outward": "left",
+      "optional": true
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 0,
+        "y": -20
+      },
+      "outward": "left",
+      "optional": true
+    },
+    {
+      "id": "10",
+      "position": {
+        "x": 0,
+        "y": -25
+      },
+      "outward": "left",
+      "optional": true
+    },
+    {
+      "id": "1",
+      "position": {
+        "x": 25,
+        "y": 0
+      },
+      "outward": "right",
+      "optional": true
+    },
+    {
+      "id": "3",
+      "position": {
+        "x": 25,
+        "y": -5
+      },
+      "outward": "right",
+      "optional": true
+    },
+    {
+      "id": "8",
+      "position": {
+        "x": 25,
+        "y": -10
+      },
+      "outward": "right",
+      "optional": true
+    },
+    {
+      "id": "9",
+      "position": {
+        "x": 25,
+        "y": -15
+      },
+      "outward": "right",
+      "optional": true
+    },
+    {
+      "id": "11",
+      "position": {
+        "x": 25,
+        "y": -20
+      },
+      "outward": "right",
+      "optional": true
+    },
+    {
+      "id": "12",
+      "position": {
+        "x": 25,
+        "y": -25
+      },
+      "outward": "right",
+      "optional": true
+    },
+    {
+      "id": "13",
+      "position": {
+        "x": 25,
+        "y": -30
+      },
+      "outward": "right",
+      "optional": true
+    },
+    {
+      "id": "16",
+      "position": {
+        "x": 12.5,
+        "y": 10
+      },
+      "outward": "up"
+    },
+    {
+      "id": "4",
+      "position": {
+        "x": 7.5,
+        "y": -37.5
+      },
+      "outward": "down"
+    },
+    {
+      "id": "5",
+      "position": {
+        "x": 17.5,
+        "y": -37.5
+      },
+      "outward": "down",
+      "optional": true
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 2.5,
+        "y": 8.5
+      }
+    }
+  ],
+  "revision": 1
+}

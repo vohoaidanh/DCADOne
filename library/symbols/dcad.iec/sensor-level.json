@@ -1,0 +1,135 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/sensor-level",
+  "description": "Level sender with a float (fuel, coolant), two wires",
+  "names": {
+    "en": "Level sensor",
+    "vi": "Cảm biến mức"
+  },
+  "function": "dcad/sensor-2wire",
+  "keywords": [
+    "level",
+    "fuel",
+    "tank",
+    "float",
+    "mức",
+    "nhiên liệu",
+    "bình chứa",
+    "phao"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -5
+      },
+      "to": {
+        "x": 2.5,
+        "y": -5
+      }
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 2.5,
+        "y": -7.5
+      },
+      "corner2": {
+        "x": 12.5,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 7.5,
+        "y": -1.25
+      },
+      "radius": 1.25
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 3.75,
+        "y": -2
+      },
+      "to": {
+        "x": 6.5,
+        "y": -2
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 8.5,
+        "y": -2
+      },
+      "to": {
+        "x": 11.25,
+        "y": -2
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 5,
+        "y": -3.75
+      },
+      "to": {
+        "x": 10,
+        "y": -3.75
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 6.25,
+        "y": -5.5
+      },
+      "to": {
+        "x": 8.75,
+        "y": -5.5
+      }
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 0,
+        "y": -5
+      },
+      "outward": "left"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 2.5,
+        "y": 3.5
+      }
+    }
+  ],
+  "revision": 1
+}

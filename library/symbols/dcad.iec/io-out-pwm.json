@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "dcad.iec/io-out-pwm",
-  "description": "PWM output of a controller (ADR 0021: bound to a channel)",
+  "description": "PWM output of a controller",
   "names": {
     "en": "PWM output",
     "vi": "Đầu ra PWM"

@@ -1,0 +1,146 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/relay-coil-diode",
+  "description": "Relay coil with a suppression diode: A1 is plus",
+  "names": {
+    "en": "Relay coil with diode",
+    "vi": "Cuộn rơ-le có đi-ốt"
+  },
+  "function": "dcad/coil",
+  "keywords": [
+    "relay",
+    "rơ-le",
+    "rơle",
+    "diode",
+    "đi-ốt",
+    "freewheel",
+    "suppression",
+    "dập xung"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": 0
+      },
+      "to": {
+        "x": 12.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 2.5,
+        "y": -2.5
+      },
+      "corner2": {
+        "x": 12.5,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 1.25,
+          "y": 0
+        },
+        {
+          "x": 1.25,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 9,
+          "y": 5
+        },
+        {
+          "x": 13.75,
+          "y": 5
+        },
+        {
+          "x": 13.75,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 9,
+          "y": 6.25
+        },
+        {
+          "x": 9,
+          "y": 3.75
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ],
+      "closed": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 6,
+        "y": 3.75
+      },
+      "to": {
+        "x": 6,
+        "y": 6.25
+      }
+    }
+  ],
+  "pins": [
+    {
+      "id": "A1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "A2",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 7.5
+      }
+    }
+  ],
+  "revision": 1
+}

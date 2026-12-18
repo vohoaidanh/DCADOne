@@ -45,6 +45,28 @@
       "source": true
     },
     {
+      "id": "dcad/battery-disconnect",
+      "names": {
+        "en": "Battery disconnect switch",
+        "vi": "Công tắc cắt ắc quy"
+      },
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": "1",
+          "b": "2",
+          "kind": "contactNO"
+        }
+      ],
+      "properties": [
+        "ratedCurrentNO",
+        "ratedVoltage"
+      ]
+    },
+    {
       "id": "dcad/can-node",
       "names": {
         "en": "CAN node",
@@ -71,7 +93,8 @@
           "b": "L",
           "kind": "load"
         }
-      ]
+      ],
+      "startsIn": "electrical/electronic/resistor"
     },
     {
       "id": "dcad/capacitor",
@@ -86,6 +109,21 @@
       "properties": [
         "capacitance"
       ]
+    },
+    {
+      "id": "dcad/capacitor-polarized",
+      "names": {
+        "en": "Polarized capacitor",
+        "vi": "Tụ phân cực"
+      },
+      "points": [
+        "+",
+        "-"
+      ],
+      "properties": [
+        "capacitance"
+      ],
+      "startsIn": "electrical/electronic/capacitor"
     },
     {
       "id": "dcad/circuit-breaker",
@@ -181,7 +219,8 @@
       "properties": [
         "ratedCurrentNC",
         "ratedVoltage"
-      ]
+      ],
+      "startsIn": "electrical/relays"
     },
     {
       "id": "dcad/contact-no",
@@ -203,7 +242,118 @@
       "properties": [
         "ratedCurrentNO",
         "ratedVoltage"
+      ],
+      "startsIn": "electrical/relays"
+    },
+    {
+      "id": "dcad/contact-power-no",
+      "names": {
+        "en": "Main contact, normally open",
+        "vi": "Tiếp điểm chính thường mở"
+      },
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": "1",
+          "b": "2",
+          "kind": "contactNO"
+        }
+      ],
+      "properties": [
+        "ratedCurrentNO",
+        "ratedVoltage"
       ]
+    },
+    {
+      "id": "dcad/dc-dc",
+      "names": {
+        "en": "DC/DC converter",
+        "vi": "Bộ đổi nguồn DC/DC"
+      },
+      "points": [
+        "IN",
+        "EN",
+        "OUT",
+        "GND"
+      ],
+      "optional": [
+        "EN"
+      ],
+      "properties": [
+        "power",
+        "maxCurrent"
+      ]
+    },
+    {
+      "id": "dcad/diagnostic-16pin",
+      "names": {
+        "en": "Diagnostic connector, 16-pin",
+        "vi": "Giắc chẩn đoán 16 chân"
+      },
+      "points": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16"
+      ],
+      "optional": [
+        "1",
+        "2",
+        "3",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15"
+      ],
+      "startsIn": "electrical/connection"
+    },
+    {
+      "id": "dcad/diagnostic-9pin",
+      "names": {
+        "en": "Diagnostic connector, 9-pin",
+        "vi": "Giắc chẩn đoán 9 chân"
+      },
+      "points": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "J"
+      ],
+      "optional": [
+        "E",
+        "F",
+        "G",
+        "H",
+        "J"
+      ],
+      "startsIn": "electrical/connection"
     },
     {
       "id": "dcad/diode",
@@ -225,7 +375,8 @@
       "points": [
         "A",
         "K"
-      ]
+      ],
+      "startsIn": "electrical/electronic/diode"
     },
     {
       "id": "dcad/emergency-stop",
@@ -328,6 +479,27 @@
       ],
       "properties": [
         "ratedCurrent"
+      ]
+    },
+    {
+      "id": "dcad/inductor",
+      "names": {
+        "en": "Inductor",
+        "vi": "Cuộn cảm"
+      },
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": "1",
+          "b": "2",
+          "kind": "other"
+        }
+      ],
+      "properties": [
+        "inductance"
       ]
     },
     {
@@ -698,7 +870,8 @@
       "properties": [
         "power",
         "ratedCurrent"
-      ]
+      ],
+      "startsIn": "electrical/loads/lamp"
     },
     {
       "id": "dcad/led",
@@ -722,6 +895,52 @@
       ]
     },
     {
+      "id": "dcad/limit-switch-nc",
+      "names": {
+        "en": "Limit switch, normally closed",
+        "vi": "Công tắc hành trình thường đóng"
+      },
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": "1",
+          "b": "2",
+          "kind": "contactNC"
+        }
+      ],
+      "properties": [
+        "ratedCurrentNC",
+        "ratedVoltage"
+      ],
+      "startsIn": "electrical/switches"
+    },
+    {
+      "id": "dcad/limit-switch-no",
+      "names": {
+        "en": "Limit switch, normally open",
+        "vi": "Công tắc hành trình thường mở"
+      },
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": "1",
+          "b": "2",
+          "kind": "contactNO"
+        }
+      ],
+      "properties": [
+        "ratedCurrentNO",
+        "ratedVoltage"
+      ],
+      "startsIn": "electrical/switches"
+    },
+    {
       "id": "dcad/mosfet-n",
       "names": {
         "en": "N-channel MOSFET",
@@ -731,7 +950,8 @@
         "G",
         "D",
         "S"
-      ]
+      ],
+      "startsIn": "electrical/electronic/transistor"
     },
     {
       "id": "dcad/mosfet-p",
@@ -743,7 +963,8 @@
         "G",
         "S",
         "D"
-      ]
+      ],
+      "startsIn": "electrical/electronic/transistor"
     },
     {
       "id": "dcad/motor",
@@ -768,6 +989,64 @@
       ]
     },
     {
+      "id": "dcad/motor-2speed",
+      "names": {
+        "en": "Two-speed motor",
+        "vi": "Động cơ hai tốc độ"
+      },
+      "points": [
+        "53",
+        "53b",
+        "31"
+      ],
+      "links": [
+        {
+          "a": "53",
+          "b": "31",
+          "kind": "load"
+        },
+        {
+          "a": "53b",
+          "b": "31",
+          "kind": "load"
+        }
+      ],
+      "properties": [
+        "power",
+        "ratedCurrent"
+      ],
+      "startsIn": "electrical/loads/motor"
+    },
+    {
+      "id": "dcad/motor-bldc",
+      "names": {
+        "en": "Brushless motor",
+        "vi": "Động cơ không chổi than"
+      },
+      "points": [
+        "+",
+        "CTL",
+        "FB",
+        "-"
+      ],
+      "optional": [
+        "CTL",
+        "FB"
+      ],
+      "links": [
+        {
+          "a": "+",
+          "b": "-",
+          "kind": "load"
+        }
+      ],
+      "properties": [
+        "power",
+        "ratedCurrent"
+      ],
+      "startsIn": "electrical/loads/motor"
+    },
+    {
       "id": "dcad/potentiometer",
       "names": {
         "en": "Potentiometer",
@@ -777,7 +1056,31 @@
         "1",
         "2",
         "3"
-      ]
+      ],
+      "startsIn": "electrical/electronic/resistor"
+    },
+    {
+      "id": "dcad/pressure-switch",
+      "names": {
+        "en": "Pressure switch",
+        "vi": "Công tắc áp suất"
+      },
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": "1",
+          "b": "2",
+          "kind": "contactNO"
+        }
+      ],
+      "properties": [
+        "ratedCurrentNO",
+        "ratedVoltage"
+      ],
+      "startsIn": "electrical/switches"
     },
     {
       "id": "dcad/push-button",
@@ -796,6 +1099,29 @@
           "kind": "contactNO"
         }
       ]
+    },
+    {
+      "id": "dcad/push-button-nc",
+      "names": {
+        "en": "Push button, normally closed",
+        "vi": "Nút nhấn thường đóng"
+      },
+      "points": [
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": "1",
+          "b": "2",
+          "kind": "contactNC"
+        }
+      ],
+      "properties": [
+        "ratedCurrentNC",
+        "ratedVoltage"
+      ],
+      "startsIn": "electrical/switches/push-button"
     },
     {
       "id": "dcad/resistor",
@@ -865,6 +1191,31 @@
       ]
     },
     {
+      "id": "dcad/shunt",
+      "names": {
+        "en": "Shunt",
+        "vi": "Điện trở shunt"
+      },
+      "points": [
+        "1",
+        "2",
+        "S+",
+        "S-"
+      ],
+      "links": [
+        {
+          "a": "1",
+          "b": "2",
+          "kind": "other"
+        }
+      ],
+      "properties": [
+        "resistance",
+        "maxCurrent"
+      ],
+      "startsIn": "electrical/sensing"
+    },
+    {
       "id": "dcad/solenoid",
       "names": {
         "en": "Solenoid",
@@ -921,7 +1272,38 @@
       ],
       "optional": [
         "45"
-      ]
+      ],
+      "startsIn": "electrical/loads/motor"
+    },
+    {
+      "id": "dcad/switch-changeover",
+      "names": {
+        "en": "Changeover switch",
+        "vi": "Công tắc đảo"
+      },
+      "points": [
+        "C",
+        "1",
+        "2"
+      ],
+      "links": [
+        {
+          "a": "C",
+          "b": "1",
+          "kind": "contactNC"
+        },
+        {
+          "a": "C",
+          "b": "2",
+          "kind": "contactNO"
+        }
+      ],
+      "properties": [
+        "ratedCurrentNO",
+        "ratedCurrentNC",
+        "ratedVoltage"
+      ],
+      "startsIn": "electrical/switches/toggle"
     },
     {
       "id": "dcad/switch-ignition",
@@ -999,6 +1381,21 @@
         "B",
         "E",
         "C"
+      ],
+      "startsIn": "electrical/electronic/transistor"
+    },
+    {
+      "id": "dcad/tvs",
+      "names": {
+        "en": "TVS diode",
+        "vi": "Đi-ốt TVS"
+      },
+      "points": [
+        "A",
+        "K"
+      ],
+      "properties": [
+        "voltage"
       ]
     }
   ]

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "dcad.iec/io-out-hs",
-  "description": "High-side output of a controller (ADR 0021: bound to a channel)",
+  "description": "High-side output of a controller",
   "names": {
     "en": "High-side output",
     "vi": "Đầu ra high-side"

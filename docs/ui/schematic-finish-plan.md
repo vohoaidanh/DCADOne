@@ -23,7 +23,7 @@ Each step ends with related tests green, a review, a commit and a note in PLAN.m
 `RecentlyUsed` and `Favourites` are the Library module's today, so they move to the Sdk (modules never reference each other).
 **Done when** a symbol placed from Insert is under *Recent* on the Library page, and the reverse; a favourite survives a restart.
 
-### F2 - First 27 symbols (CR-40 e). Medium
+### F2 - First 27 symbols (CR-40 e). Medium. **Built 2026-12-18**, waits for the owner's look
 Drawn to [16-drawing-standard.md](../16-drawing-standard.md), with function types, English and Vietnamese names and keywords;
 "(ADR 0021 …)" leaves the old descriptions.
 **Done when** the owner has looked at one sheet of all 27 and said which to redraw.

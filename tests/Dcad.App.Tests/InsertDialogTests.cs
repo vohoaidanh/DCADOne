@@ -68,7 +68,7 @@ public sealed class InsertDialogTests
         Assert.Equal(io.Count, io.Children.Sum(c => c.Count));
 
         dialog.SelectedCategory = io.Children[0];
-        Assert.Equal(["dcad.iec/io-in-ai", "dcad.iec/io-in-di"], dialog.Rows.Select(r => r.Key.ToString()!).Order(StringComparer.Ordinal));
+        Assert.Equal(["dcad.iec/io-in-ai", "dcad.iec/io-in-ai-c", "dcad.iec/io-in-ai-r", "dcad.iec/io-in-di", "dcad.iec/io-in-fi"], dialog.Rows.Select(r => r.Key.ToString()!).Order(StringComparer.Ordinal));
         dialog.SelectedCategory = io;
         Assert.Equal(io.Count, dialog.Rows.Count);
     }
@@ -247,7 +247,7 @@ public sealed class InsertDialogTests
         // The symbols of one block are its variants, by id.
         Assert.Equal("A", Row(dialog, "dcad.iec/hall-sensor").Cells.Third);
         Assert.Equal("B", Row(dialog, "dcad.iec/sensor-3wire").Cells.Third);
-        Assert.Equal("C", Row(dialog, "dcad.iec/sensor-pressure").Cells.Third);
+        Assert.Equal("D", Row(dialog, "dcad.iec/sensor-pressure").Cells.Third);
     }
 
     [AvaloniaFact]

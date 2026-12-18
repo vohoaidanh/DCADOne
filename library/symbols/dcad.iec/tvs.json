@@ -1,0 +1,144 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/tvs",
+  "description": "Transient voltage suppressor, one direction",
+  "names": {
+    "en": "TVS diode",
+    "vi": "Đi-ốt TVS"
+  },
+  "function": "dcad/tvs",
+  "keywords": [
+    "transient",
+    "surge",
+    "suppressor",
+    "load dump",
+    "bảo vệ",
+    "chống xung",
+    "quá áp"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": 0
+      },
+      "to": {
+        "x": 12.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": 0
+      },
+      "to": {
+        "x": 5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": 0
+      },
+      "to": {
+        "x": 12.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 5,
+          "y": 2.5
+        },
+        {
+          "x": 5,
+          "y": -2.5
+        },
+        {
+          "x": 10,
+          "y": 0
+        }
+      ],
+      "closed": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": 2.5
+      },
+      "to": {
+        "x": 10,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": 2.5
+      },
+      "to": {
+        "x": 8.75,
+        "y": 3.75
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": -2.5
+      },
+      "to": {
+        "x": 11.25,
+        "y": -3.75
+      }
+    }
+  ],
+  "pins": [
+    {
+      "id": "A",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "K",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 5
+      }
+    }
+  ],
+  "revision": 1
+}

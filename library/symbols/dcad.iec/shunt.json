@@ -1,0 +1,139 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/shunt",
+  "description": "Current measuring shunt with two sense taps",
+  "names": {
+    "en": "Shunt",
+    "vi": "Điện trở shunt"
+  },
+  "function": "dcad/shunt",
+  "keywords": [
+    "current",
+    "measuring",
+    "đo dòng",
+    "dòng điện"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": 0
+      },
+      "to": {
+        "x": 12.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 5,
+        "y": -5
+      },
+      "to": {
+        "x": 5,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": -5
+      },
+      "to": {
+        "x": 10,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 2.5,
+        "y": -1.25
+      },
+      "corner2": {
+        "x": 12.5,
+        "y": 1.25
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 5,
+        "y": -2.5
+      },
+      "to": {
+        "x": 5,
+        "y": -1.25
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 10,
+        "y": -2.5
+      },
+      "to": {
+        "x": 10,
+        "y": -1.25
+      }
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right"
+    },
+    {
+      "id": "S+",
+      "position": {
+        "x": 5,
+        "y": -5
+      },
+      "outward": "down"
+    },
+    {
+      "id": "S-",
+      "position": {
+        "x": 10,
+        "y": -5
+      },
+      "outward": "down"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 3
+      }
+    }
+  ],
+  "revision": 1
+}

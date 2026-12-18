@@ -138,7 +138,8 @@
       "properties": [
         "ratedCurrentNC",
         "ratedVoltage"
-      ]
+      ],
+      "startsIn": "electrical/relays"
     },
     {
       "id": "dcad/contact-no",
@@ -160,7 +161,8 @@
       "properties": [
         "ratedCurrentNO",
         "ratedVoltage"
-      ]
+      ],
+      "startsIn": "electrical/relays"
     },
     {
       "id": "dcad/emergency-stop",
@@ -497,7 +499,8 @@
       ],
       "optional": [
         "45"
-      ]
+      ],
+      "startsIn": "electrical/loads/motor"
     },
     {
       "id": "dcad/switch-ignition",

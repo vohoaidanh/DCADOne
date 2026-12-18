@@ -1,0 +1,74 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/io-lin",
+  "description": "LIN connection of a controller",
+  "names": {
+    "en": "LIN connection",
+    "vi": "Kết nối LIN"
+  },
+  "function": "dcad/io-lin",
+  "keywords": [
+    "io",
+    "plc",
+    "ecu",
+    "controller",
+    "bộ điều khiển",
+    "lin",
+    "bus"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": -2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": -12.5,
+        "y": -2.5
+      },
+      "corner2": {
+        "x": -2.5,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": -7.5,
+        "y": -0.75
+      },
+      "text": "LIN",
+      "heightMm": 2,
+      "hAlign": "center"
+    }
+  ],
+  "pins": [
+    {
+      "id": "LIN",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": -12.5,
+        "y": 3.5
+      }
+    }
+  ],
+  "revision": 1,
+  "sourceLibrary": "dcad.base"
+}

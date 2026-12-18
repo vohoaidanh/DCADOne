@@ -1,0 +1,97 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/limit-switch-no",
+  "description": "Position (limit) switch, normally open",
+  "names": {
+    "en": "Limit switch, NO",
+    "vi": "Công tắc hành trình thường mở"
+  },
+  "function": "dcad/limit-switch-no",
+  "keywords": [
+    "position",
+    "end stop",
+    "hành trình",
+    "vị trí"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": 0
+      },
+      "to": {
+        "x": 12.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": 0
+      },
+      "to": {
+        "x": 11.5,
+        "y": 3
+      }
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 6,
+          "y": 1.167
+        },
+        {
+          "x": 9,
+          "y": 2.167
+        },
+        {
+          "x": 8.37,
+          "y": 4.065
+        }
+      ],
+      "closed": true
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 5
+      }
+    }
+  ],
+  "revision": 1
+}

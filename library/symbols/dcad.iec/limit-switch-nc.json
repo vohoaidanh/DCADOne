@@ -1,0 +1,108 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/limit-switch-nc",
+  "description": "Position (limit) switch, normally closed",
+  "names": {
+    "en": "Limit switch, NC",
+    "vi": "Công tắc hành trình thường đóng"
+  },
+  "function": "dcad/limit-switch-nc",
+  "keywords": [
+    "position",
+    "end stop",
+    "hành trình",
+    "vị trí"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": 0
+      },
+      "to": {
+        "x": 12.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": 0
+      },
+      "to": {
+        "x": 13.2,
+        "y": -2.2
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 12.5,
+        "y": 0
+      },
+      "to": {
+        "x": 12.5,
+        "y": -2.056
+      }
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 6,
+          "y": -0.72
+        },
+        {
+          "x": 9,
+          "y": -1.336
+        },
+        {
+          "x": 9.403,
+          "y": 0.623
+        }
+      ],
+      "closed": true
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 5
+      }
+    }
+  ],
+  "revision": 1
+}

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "dcad.iec/io-in-di",
-  "description": "Digital input of a controller (ADR 0021: bound to a channel)",
+  "description": "Digital input of a controller",
   "names": {
     "en": "Digital input",
     "vi": "Đầu vào số"

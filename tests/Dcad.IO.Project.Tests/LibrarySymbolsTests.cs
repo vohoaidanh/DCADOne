@@ -111,6 +111,45 @@ public sealed class LibrarySymbolsTests
         Assert.Equal(ProductGroupId.Parse(startsIn), ProductGroups.StartingWith(Library, FunctionTypes.ForSymbol(symbol)));
     }
 
+    [Theory]
+    [InlineData("resistor", "R")]
+    [InlineData("capacitor-polarized", "C")]
+    [InlineData("inductor", "L")]
+    [InlineData("tvs", "F")]
+    [InlineData("diode-zener", "V")]
+    [InlineData("contact-nc", "K")]
+    [InlineData("relay-coil-diode", "K")]
+    [InlineData("contact-power-no", "Q")]
+    [InlineData("pressure-switch", "S")]
+    [InlineData("battery-disconnect", "S")]
+    [InlineData("shunt", "B")]
+    [InlineData("sensor-level", "B")]
+    [InlineData("motor-bldc", "M")]
+    [InlineData("diagnostic-9pin", "X")]
+    [InlineData("dc-dc", "T")]
+    [InlineData("io-ground", "A")]
+    public void ADeviceDrawnFirst_TakesTheLetterTheLibraryGivesItsGroup(string symbol, string prefix) =>
+        Assert.Equal(prefix, TagPrefixes.For(Library, FunctionTypes.ForSymbol(Symbol("dcad.iec/" + symbol))));
+
+    [Fact]
+    public void ANewVariant_NeverTakesThePlaceOfTheSymbolItsBlockIsDrawnByFirst()
+    {
+        var document = ProjectDocument.Create("t", DateTimeOffset.UnixEpoch);
+        SymbolRef? First(string block) => SymbolResolver.SymbolOf(document, Library, new PartFunction { Id = "f", Type = FunctionTypeId.Parse(block), Points = ValueDictionary<string, LocalPinRef>.Empty });
+
+        Assert.Equal("dcad.iec/relay-coil", First("dcad/coil")?.Value);
+        Assert.Equal("dcad.iec/solenoid", First("dcad/solenoid")?.Value);
+        Assert.Equal("dcad.iec/sensor-2wire", First("dcad/sensor-2wire")?.Value);
+        Assert.Equal("dcad.iec/hall-sensor", First("dcad/sensor-3wire")?.Value);
+    }
+
+    [Fact]
+    public void EveryOneChannelBlock_HasASymbol_ExceptTheTwoOfTheSecondWave()
+    {
+        var drawn = Library.Symbols.Select(s => s.Function).ToHashSet();
+        Assert.Equal(["dcad/io-canfd", "dcad/io-eth"], Library.FunctionTypes.Where(t => t.Io is not null && !drawn.Contains(t.Id)).Select(t => t.Id.Value).Order());
+    }
+
     [Fact]
     public void TheFuse_IsFoundByItsVietnameseKeyword() =>
         Assert.Contains("bảo vệ", Symbol("dcad.iec/fuse").Keywords);

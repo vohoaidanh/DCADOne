@@ -1,0 +1,112 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/push-button-nc",
+  "description": "Push button, normally closed",
+  "names": {
+    "en": "Push button, NC",
+    "vi": "Nút nhấn thường đóng"
+  },
+  "function": "dcad/push-button-nc",
+  "keywords": [
+    "stop",
+    "dừng",
+    "button",
+    "nút"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": 0
+      },
+      "to": {
+        "x": 12.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": 0
+      },
+      "to": {
+        "x": 13.2,
+        "y": -2.2
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 12.5,
+        "y": 0
+      },
+      "to": {
+        "x": 12.5,
+        "y": -2.056
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 7,
+        "y": -0.925
+      },
+      "to": {
+        "x": 7,
+        "y": 5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 5.5,
+        "y": 5
+      },
+      "to": {
+        "x": 8.5,
+        "y": 5
+      }
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 6
+      }
+    }
+  ],
+  "revision": 1
+}

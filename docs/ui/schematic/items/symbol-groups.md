@@ -153,8 +153,16 @@ macro (EPLAN's word), which needs a CR of its own.
 | b | Insert tree from groups, Library page filter by group, *Standard* filter | screenshots, counts test. **Built 2026-12-18** |
 | c | *Arrange groups* on the Library page (CR-41), *Move to group…*, hide, reset, *Custom place* | a company library rearranged without touching dcad's files. **Built 2026-12-18** |
 | d | *Recent*, *Favourites*, *In this project* in Insert | shared with the Library page. **Built 2026-12-18**: nodes above the tree on both tabs (and in the part dialogs); a star on each row (Ctrl+D); `RecentlyUsed` and `Favourites` in `Dcad.Sdk.Library`; the page records what is taken in hand, wherever it came from |
-| e | first-wave symbols, function types, en / vi names and keywords; "(ADR 0021 …)" leaves the old descriptions | drawn to docs/16; owner looks at a sheet of all of them |
+| e | first-wave symbols, function types, en / vi names and keywords; "(ADR 0021 …)" leaves the old descriptions | drawn to docs/16; owner looks at a sheet of all of them. **Built 2026-12-18** (notes below), waits for the owner's look |
 | f | the other symbols | same |
+
+**Slice e as built.** 27 symbols, 16 new function types (the six I/O symbols draw types that were there; a coil with a diode or a
+resistor and a proportional valve are variants of the coil and the solenoid, the position and level sensors of the 3- and 2-wire
+sensors). Ids differ from the table where a variant must sort after the symbol its type is drawn by first: `relay-coil-diode`,
+`relay-coil-resistor`; the I/O inputs follow their neighbours: `io-in-ai-c`, `io-in-ai-r`, `io-in-fi`. Found while building: the tag
+letter came from a table in code, so the `tagPrefix` of a library's product groups had no effect (a resistor was `A1`, now `R1`); and
+a type no product group starts with (an NC contact) had no group at all - it names it itself now (`startsIn`, docs/05 §7).
+The sheet: `Export_SymbolSheet_To_Png` (`DCAD_SYMBOLS` chooses the symbols).
 
 P11 (parts) can start after e's first wave. a…d change no drawing.
 

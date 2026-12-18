@@ -1,0 +1,75 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/io-sensor-gnd",
+  "description": "Ground a controller gives its sensors",
+  "names": {
+    "en": "Sensor ground",
+    "vi": "Mát cảm biến"
+  },
+  "function": "dcad/io-sensor-gnd",
+  "keywords": [
+    "io",
+    "plc",
+    "ecu",
+    "controller",
+    "bộ điều khiển",
+    "ground",
+    "mát",
+    "sensor",
+    "cảm biến"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": -2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": -15,
+        "y": -2.5
+      },
+      "corner2": {
+        "x": -2.5,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": -8.75,
+        "y": -0.75
+      },
+      "text": "SGND",
+      "heightMm": 2,
+      "hAlign": "center"
+    }
+  ],
+  "pins": [
+    {
+      "id": "G",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": -15,
+        "y": 3.5
+      }
+    }
+  ],
+  "revision": 1
+}

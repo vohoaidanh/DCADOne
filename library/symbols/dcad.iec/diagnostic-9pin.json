@@ -1,0 +1,312 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/diagnostic-9pin",
+  "description": "Vehicle diagnostic connector, 9 pins (SAE J1939-13)",
+  "names": {
+    "en": "Diagnostic connector, 9-pin",
+    "vi": "Giắc chẩn đoán 9 chân"
+  },
+  "function": "dcad/diagnostic-9pin",
+  "keywords": [
+    "j1939",
+    "deutsch",
+    "service",
+    "can",
+    "chẩn đoán",
+    "giắc"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      },
+      "pin": "C"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -5
+      },
+      "to": {
+        "x": 2.5,
+        "y": -5
+      },
+      "pin": "D"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -10
+      },
+      "to": {
+        "x": 2.5,
+        "y": -10
+      },
+      "pin": "E"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 25,
+        "y": 0
+      },
+      "to": {
+        "x": 22.5,
+        "y": 0
+      },
+      "pin": "F"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 25,
+        "y": -5
+      },
+      "to": {
+        "x": 22.5,
+        "y": -5
+      },
+      "pin": "G"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 25,
+        "y": -10
+      },
+      "to": {
+        "x": 22.5,
+        "y": -10
+      },
+      "pin": "H"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 25,
+        "y": -15
+      },
+      "to": {
+        "x": 22.5,
+        "y": -15
+      },
+      "pin": "J"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 12.5,
+        "y": 10
+      },
+      "to": {
+        "x": 12.5,
+        "y": 7.5
+      },
+      "pin": "B"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 12.5,
+        "y": -20
+      },
+      "to": {
+        "x": 12.5,
+        "y": -17.5
+      },
+      "pin": "A"
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 2.5,
+        "y": 7.5
+      },
+      "corner2": {
+        "x": 22.5,
+        "y": -17.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 12.5,
+        "y": -13.75
+      },
+      "text": "J1939",
+      "heightMm": 2.5,
+      "hAlign": "center"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 3.25,
+        "y": -0.7
+      },
+      "text": "CAN H",
+      "heightMm": 1.8,
+      "pin": "C"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 3.25,
+        "y": -5.7
+      },
+      "text": "CAN L",
+      "heightMm": 1.8,
+      "pin": "D"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 3.25,
+        "y": -10.7
+      },
+      "text": "SHLD",
+      "heightMm": 1.8,
+      "pin": "E"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 21.75,
+        "y": -0.7
+      },
+      "text": "J1708+",
+      "heightMm": 1.8,
+      "hAlign": "right",
+      "pin": "F"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 21.75,
+        "y": -5.7
+      },
+      "text": "J1708-",
+      "heightMm": 1.8,
+      "hAlign": "right",
+      "pin": "G"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 12.5,
+        "y": 5
+      },
+      "text": "BAT",
+      "heightMm": 1.8,
+      "hAlign": "center",
+      "pin": "B"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 12.5,
+        "y": -16.75
+      },
+      "text": "GND",
+      "heightMm": 1.8,
+      "hAlign": "center",
+      "pin": "A"
+    }
+  ],
+  "pins": [
+    {
+      "id": "C",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "D",
+      "position": {
+        "x": 0,
+        "y": -5
+      },
+      "outward": "left"
+    },
+    {
+      "id": "E",
+      "position": {
+        "x": 0,
+        "y": -10
+      },
+      "outward": "left",
+      "optional": true
+    },
+    {
+      "id": "F",
+      "position": {
+        "x": 25,
+        "y": 0
+      },
+      "outward": "right",
+      "optional": true
+    },
+    {
+      "id": "G",
+      "position": {
+        "x": 25,
+        "y": -5
+      },
+      "outward": "right",
+      "optional": true
+    },
+    {
+      "id": "H",
+      "position": {
+        "x": 25,
+        "y": -10
+      },
+      "outward": "right",
+      "optional": true
+    },
+    {
+      "id": "J",
+      "position": {
+        "x": 25,
+        "y": -15
+      },
+      "outward": "right",
+      "optional": true
+    },
+    {
+      "id": "B",
+      "position": {
+        "x": 12.5,
+        "y": 10
+      },
+      "outward": "up"
+    },
+    {
+      "id": "A",
+      "position": {
+        "x": 12.5,
+        "y": -20
+      },
+      "outward": "down"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 2.5,
+        "y": 8.5
+      }
+    }
+  ],
+  "revision": 1
+}

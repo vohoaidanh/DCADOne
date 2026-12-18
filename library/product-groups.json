@@ -269,6 +269,17 @@
       ]
     },
     {
+      "id": "electrical/electronic/inductor",
+      "names": {
+        "en": "Inductor",
+        "vi": "Cuộn cảm"
+      },
+      "tagPrefix": "L",
+      "functions": [
+        "dcad/inductor"
+      ]
+    },
+    {
       "id": "electrical/electronic/resistor",
       "names": {
         "en": "Resistor",
@@ -287,7 +298,7 @@
       },
       "tagPrefix": "F",
       "functions": [
-        "dcad/diode-zener"
+        "dcad/tvs"
       ]
     },
     {
@@ -525,7 +536,7 @@
       "tagPrefix": "Q",
       "functions": [
         "dcad/coil",
-        "dcad/contact-no"
+        "dcad/contact-power-no"
       ]
     },
     {
@@ -684,7 +695,7 @@
       },
       "tagPrefix": "T",
       "functions": [
-        "dcad/black-box"
+        "dcad/dc-dc"
       ]
     },
     {
@@ -714,7 +725,10 @@
       "names": {
         "en": "Battery disconnect switch",
         "vi": "Công tắc ngắt ắc quy"
-      }
+      },
+      "functions": [
+        "dcad/battery-disconnect"
+      ]
     },
     {
       "id": "electrical/switches/emergency-stop",

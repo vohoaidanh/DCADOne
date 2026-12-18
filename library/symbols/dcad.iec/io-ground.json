@@ -1,0 +1,74 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/io-ground",
+  "description": "Ground pin of a controller",
+  "names": {
+    "en": "Controller ground",
+    "vi": "Mát bộ điều khiển"
+  },
+  "function": "dcad/io-ground",
+  "keywords": [
+    "io",
+    "plc",
+    "ecu",
+    "controller",
+    "bộ điều khiển",
+    "ground",
+    "mát",
+    "KL31"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": -5,
+        "y": 2.5
+      },
+      "corner2": {
+        "x": 5,
+        "y": 7.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 0,
+        "y": 4.25
+      },
+      "text": "GND",
+      "heightMm": 2,
+      "hAlign": "center"
+    }
+  ],
+  "pins": [
+    {
+      "id": "M",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "down"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 6,
+        "y": 6
+      }
+    }
+  ],
+  "revision": 1
+}

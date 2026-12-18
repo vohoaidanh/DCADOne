@@ -284,6 +284,10 @@ quantity of its value (`template.quantity`). The keys every library shares (`rat
 units where its libraries are not installed. Files written before CR-19 (`ratingA`, `ratedCurrentA`, `powerW`,
 `capacityAh`, `unit`, values with a unit) are read under the new keys and written back in this form.
 
+A function block's optional `startsIn` is the product group a part or device made of it starts in, for a block no product group
+lists among its starting `functions` (an NC contact starts in `electrical/relays`). The tag letter of a new device is the `tagPrefix` of
+that group or of the nearest group above it.
+
 `symbol-groups.json` at a library's root (CR-40): `groups` (`id` `namespace/name`, `parent` a group id or `/`, `names`, `order`), `functions`
 and `symbols` (group id by function type id / symbol id), `hidden` (symbol ids). The libraries' files lie over each other, the
 highest first, a group field by field; rules in [symbol-groups.md](ui/schematic/items/symbol-groups.md) §2. Never in a project.

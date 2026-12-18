@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "dcad.iec/io-out-hb",
-  "description": "Half-bridge output of a controller (ADR 0021: bound to a channel)",
+  "description": "Half-bridge output of a controller",
   "names": {
     "en": "Half-bridge output",
     "vi": "Đầu ra nửa cầu"

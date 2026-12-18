@@ -1,0 +1,150 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/motor-2speed",
+  "description": "Two-speed motor (wiper, blower): 53 slow, 53b fast, 31 ground",
+  "names": {
+    "en": "Motor, two speeds",
+    "vi": "Động cơ hai tốc độ"
+  },
+  "function": "dcad/motor-2speed",
+  "keywords": [
+    "wiper",
+    "blower",
+    "fan",
+    "gạt mưa",
+    "quạt",
+    "mô tơ"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -5
+      },
+      "to": {
+        "x": 2.5,
+        "y": -5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": -2.5
+      },
+      "to": {
+        "x": 12.5,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 7.5,
+        "y": -2.5
+      },
+      "radius": 3.75
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": 0
+      },
+      "to": {
+        "x": 4.705,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": -5
+      },
+      "to": {
+        "x": 4.705,
+        "y": -5
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 11.25,
+        "y": -2.5
+      },
+      "to": {
+        "x": 12.5,
+        "y": -2.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 7.5,
+        "y": -2.6
+      },
+      "text": "M",
+      "heightMm": 2.5,
+      "hAlign": "center"
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 7.5,
+        "y": -5
+      },
+      "text": "1/2",
+      "heightMm": 1.6,
+      "hAlign": "center"
+    }
+  ],
+  "pins": [
+    {
+      "id": "53",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "53b",
+      "position": {
+        "x": 0,
+        "y": -5
+      },
+      "outward": "left"
+    },
+    {
+      "id": "31",
+      "position": {
+        "x": 15,
+        "y": -2.5
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 3
+      }
+    }
+  ],
+  "revision": 1
+}

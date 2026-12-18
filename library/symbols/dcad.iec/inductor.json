@@ -1,0 +1,108 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/inductor",
+  "description": "Inductor, choke",
+  "names": {
+    "en": "Inductor",
+    "vi": "Cuộn cảm"
+  },
+  "function": "dcad/inductor",
+  "keywords": [
+    "choke",
+    "coil",
+    "cuộn kháng",
+    "lọc"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": 0
+      },
+      "to": {
+        "x": 12.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "arc",
+      "center": {
+        "x": 3.75,
+        "y": 0
+      },
+      "radius": 1.25,
+      "startAngleDeg": 0,
+      "sweepAngleDeg": 180
+    },
+    {
+      "kind": "arc",
+      "center": {
+        "x": 6.25,
+        "y": 0
+      },
+      "radius": 1.25,
+      "startAngleDeg": 0,
+      "sweepAngleDeg": 180
+    },
+    {
+      "kind": "arc",
+      "center": {
+        "x": 8.75,
+        "y": 0
+      },
+      "radius": 1.25,
+      "startAngleDeg": 0,
+      "sweepAngleDeg": 180
+    },
+    {
+      "kind": "arc",
+      "center": {
+        "x": 11.25,
+        "y": 0
+      },
+      "radius": 1.25,
+      "startAngleDeg": 0,
+      "sweepAngleDeg": 180
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 3
+      }
+    }
+  ],
+  "revision": 1
+}

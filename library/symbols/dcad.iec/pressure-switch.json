@@ -1,0 +1,114 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/pressure-switch",
+  "description": "Pressure switch, closes when the pressure rises",
+  "names": {
+    "en": "Pressure switch",
+    "vi": "Công tắc áp suất"
+  },
+  "function": "dcad/pressure-switch",
+  "keywords": [
+    "pressure",
+    "oil",
+    "hydraulic",
+    "áp suất",
+    "áp lực",
+    "dầu",
+    "thuỷ lực"
+  ],
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 2.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 15,
+        "y": 0
+      },
+      "to": {
+        "x": 12.5,
+        "y": 0
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2.5,
+        "y": 0
+      },
+      "to": {
+        "x": 11.5,
+        "y": 3
+      }
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 7.5,
+        "y": 1.667
+      },
+      "to": {
+        "x": 7.5,
+        "y": 4.5
+      }
+    },
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": 5,
+        "y": 4.5
+      },
+      "corner2": {
+        "x": 10,
+        "y": 8.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": 7.5,
+        "y": 5.8
+      },
+      "text": "p",
+      "heightMm": 2.5,
+      "hAlign": "center"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "left"
+    },
+    {
+      "id": "2",
+      "position": {
+        "x": 15,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": 0,
+        "y": 10
+      }
+    }
+  ],
+  "revision": 1
+}
