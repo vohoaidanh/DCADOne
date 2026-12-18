@@ -41,7 +41,7 @@ public sealed class CatalogRow(
 
     public string Subtitle { get; } = subtitle;
 
-    /// <summary>What the left list groups the row under: a part's product group id, a symbol's block group (ADR 0023 §8).</summary>
+    /// <summary>What the left list groups the row under: a part's product group id, a symbol's group (CR-40).</summary>
     public string Category { get; } = category;
 
     /// <summary>The name of <see cref="Category"/> in the UI language.</summary>
@@ -64,6 +64,9 @@ public sealed class CatalogRow(
 
     /// <summary>The name of the library, or the project, the row comes from (the filter's Source).</summary>
     public string Source { get; init; } = string.Empty;
+
+    /// <summary>The drawing standard of a symbol; empty when it follows none, and for a part.</summary>
+    public string Standard { get; init; } = string.Empty;
 
     /// <summary>LB-10: where the row comes from (<c>P</c> the project, a user library's first letter); empty for the
     /// bundled library and the built-in parts.</summary>
@@ -158,6 +161,12 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ClearFilterCommand))]
     private string? _selectedSource;
 
+    /// <summary>CR-40, the filter: symbols of one drawing standard only; the first choice (or null) is every one.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFiltered))]
+    [NotifyCanExecuteChangedFor(nameof(ClearFilterCommand))]
+    private string? _selectedStandard;
+
     /// <summary>CR-39, the filter: rows with so many pins only.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFiltered))]
@@ -183,6 +192,7 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
         FillCategories();
         FillSources();
         _selectedSource = Sources[0];
+        _selectedStandard = Standards[0];
         _selectedPins = PinRanges[0];
         _selectedCategory = Categories.FirstOrDefault(c => c.Value == _memory.Category) ?? Categories[0];
         Uncover(_selectedCategory);
@@ -242,6 +252,12 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     /// <summary>The filter's sources: all, then each the rows come from.</summary>
     public ObservableCollection<string> Sources { get; } = [];
 
+    /// <summary>The filter's drawing standards: all, then each the rows follow.</summary>
+    public ObservableCollection<string> Standards { get; } = [];
+
+    /// <summary>Parts follow no drawing standard: their tab has no such filter.</summary>
+    public bool HasStandards => Standards.Count > 1;
+
     public IReadOnlyList<CatalogPinRange> PinRanges { get; } =
     [
         new(SchematicStrings.FilterAnyPins, 0, int.MaxValue),
@@ -253,9 +269,11 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     ];
 
     /// <summary>The filter hides rows (its button says so).</summary>
-    public bool IsFiltered => SourceFilter is not null || PinFilter is not null;
+    public bool IsFiltered => SourceFilter is not null || StandardFilter is not null || PinFilter is not null;
 
     private string? SourceFilter => SelectedSource is { } source && Sources.IndexOf(source) > 0 ? source : null;
+
+    private string? StandardFilter => SelectedStandard is { } standard && Standards.IndexOf(standard) > 0 ? standard : null;
 
     private CatalogPinRange? PinFilter => ReferenceEquals(SelectedPins, PinRanges[0]) ? null : SelectedPins;
 
@@ -306,7 +324,7 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(rows);
         var keep = SelectedRow?.Key;
         var category = SelectedCategory?.Value;
-        var source = SourceFilter;
+        var (source, standard) = (SourceFilter, StandardFilter);
         var open = Categories.Where(c => c.IsExpanded).Select(c => c.Value).ToHashSet();
         _switching = true;
         try
@@ -321,6 +339,7 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
             FillSources();
             SelectedCategory = Categories.FirstOrDefault(c => c.Value == category) ?? Categories[0];
             SelectedSource = source is not null && Sources.Contains(source) ? source : Sources[0];
+            SelectedStandard = standard is not null && Standards.Contains(standard) ? standard : Standards[0];
         }
         finally
         {
@@ -341,11 +360,18 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
 
     private void FillSources()
     {
-        Sources.Clear();
-        Sources.Add(SchematicStrings.FilterAllSources);
-        foreach (var source in _all.Select(r => r.Source).Where(s => s.Length > 0).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
+        Fill(Sources, SchematicStrings.FilterAllSources, r => r.Source);
+        Fill(Standards, SchematicStrings.FilterAllStandards, r => r.Standard);
+        OnPropertyChanged(nameof(HasStandards));
+    }
+
+    private void Fill(ObservableCollection<string> choices, string all, Func<CatalogRow, string> value)
+    {
+        choices.Clear();
+        choices.Add(all);
+        foreach (var choice in _all.Select(value).Where(v => v.Length > 0).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
         {
-            Sources.Add(source);
+            choices.Add(choice);
         }
     }
 
@@ -362,6 +388,7 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     private void ClearFilter()
     {
         SelectedSource = Sources[0];
+        SelectedStandard = Standards[0];
         SelectedPins = PinRanges[0];
     }
 
@@ -419,6 +446,7 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
             SelectedCategory = Categories.FirstOrDefault(c => c.Value == state.Category) ?? Categories[0];
             Uncover(SelectedCategory);
             SelectedSource = Sources[0];
+            SelectedStandard = Standards[0];
             SelectedPins = PinRanges[0];
             RotationIndex = 0;
         }
@@ -457,6 +485,8 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
 
     partial void OnSelectedSourceChanged(string? value) => Refilter();
 
+    partial void OnSelectedStandardChanged(string? value) => Refilter();
+
     partial void OnSelectedPinsChanged(CatalogPinRange? value) => Refilter();
 
     private void Refilter()
@@ -481,13 +511,14 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     {
         var terms = SearchText.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var category = terms.Length == 0 ? SelectedCategory?.Value : null;
-        var (source, pins) = (SourceFilter, PinFilter);
+        var (source, standard, pins) = (SourceFilter, StandardFilter, PinFilter);
         Rows.Clear();
         foreach (var row in _all)
         {
             if ((category is null || row.Path.Any(l => l.Value == category))
                 && terms.All(row.Matches)
                 && (source is null || row.Source == source)
+                && (standard is null || row.Standard == standard)
                 && (pins is null || (row.PinCount >= pins.Least && row.PinCount <= pins.Most))
                 && (!NarrowOn || _narrow is null || _narrow(row)))
             {

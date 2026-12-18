@@ -220,7 +220,7 @@ public static class ReportBuilder
                 Part: (Part?)null,
                 Qty: g.Count(),
                 Devices: g.Select(u => u.Device).OrderBy(d => d.Tag, NaturalOrder.Instance).ToList(),
-                Category: g.First().Block?.Group ?? string.Empty,
+                Category: g.First().Block is { } block ? ProductGroups.StartingWith(catalog, block.Id)?.Value ?? string.Empty : string.Empty,
                 Maker: string.Empty,
                 Mpn: string.Empty,
                 Description: g.First().Block?.NameIn("en") ?? string.Empty))

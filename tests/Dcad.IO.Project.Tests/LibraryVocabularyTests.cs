@@ -16,6 +16,8 @@ public sealed class LibraryVocabularyTests
 {
     private static string FunctionsFile => Path.Combine(Repo.Library, ProjectLayout.FunctionsFolder, "dcad.json");
 
+    private static string SymbolGroupsPath => Path.Combine(Repo.Library, ProjectLayout.SymbolGroupsFile);
+
     private static string GroupsFile => Path.Combine(Repo.Library, ProjectLayout.ProductGroupsFile);
 
     [Fact]
@@ -50,12 +52,58 @@ public sealed class LibraryVocabularyTests
     [Fact]
     public async Task TheFiles_MatchTheirSchemas()
     {
-        foreach (var (file, schema) in new[] { (FunctionsFile, "functions"), (GroupsFile, "product-groups") })
+        foreach (var (file, schema) in new[] { (FunctionsFile, "functions"), (GroupsFile, "product-groups"), (SymbolGroupsPath, "symbol-groups") })
         {
             var errors = (await JsonSchema.FromFileAsync(Path.Combine(Repo.Schemas, schema + ".schema.json"), TestContext.Current.CancellationToken))
                 .Validate(await File.ReadAllTextAsync(file, TestContext.Current.CancellationToken));
             Assert.True(errors.Count == 0, $"{file}: {string.Join("; ", errors.Select(e => $"{e.Path} {e.Kind}"))}");
         }
+    }
+
+    [Fact]
+    public void TheBundledSymbolGroups_PlaceEverySymbol_AndAreWrittenBackByteForByte()
+    {
+        var store = LibraryStore.Load([Repo.Library]);
+        var groups = SymbolGroups.Of(store);
+
+        Assert.Empty(groups.Problems);
+        Assert.Equal([], store.Symbols.Where(s => groups.PlaceOf(s).Group == SymbolGroups.Other).Select(s => s.Id.Value));
+        Assert.Equal([], store.FunctionTypes.Where(t => !Assert.Single(store.SymbolGroupLayers).Functions.ContainsKey(t.Id)).Select(t => t.Id.Value));
+        Assert.All(groups.All.Values, g => Assert.True(g.Names.ContainsKey("en") && g.Names.ContainsKey("vi"), g.Id.Value));
+        var file = File.ReadAllBytes(SymbolGroupsPath);
+        Assert.Equal(Encoding.UTF8.GetString(file), Encoding.UTF8.GetString(SymbolGroupsFile.Write(SymbolGroupsFile.Read(file, SymbolGroupsPath))));
+    }
+
+    [Fact]
+    public void ASymbolGroupsFile_KeepsEverythingItSays_InACanonicalOrder()
+    {
+        const string text = """{"formatVersion":1,"groups":[{"id":"t/b","parent":"/","order":2},{"id":"t/a","parent":"t/b","names":{"en":"A"}}],"functions":{"t/y":"t/a","t/x":"t/b"},"symbols":{"t/s":"t/a"},"hidden":["t/z","t/h"]}""";
+
+        var layer = SymbolGroupsFile.Read(Encoding.UTF8.GetBytes(text), "symbol-groups.json");
+        var again = SymbolGroupsFile.Read(SymbolGroupsFile.Write(layer), "symbol-groups.json");
+
+        Assert.Equal(["t/a", "t/b"], again.Groups.Select(g => g.Id.Value));
+        Assert.True(again.Groups[1].IsTopLevel);
+        Assert.Equal(layer.Functions, again.Functions);
+        Assert.Equal(layer.Symbols, again.Symbols);
+        Assert.Equal(["t/h", "t/z"], again.Hidden.Select(h => h.Value));
+    }
+
+    [Theory]
+    [InlineData("""{"formatVersion":1,"groups":[{"id":"t/a"},{"id":"t/a"}]}""")]
+    [InlineData("""{"formatVersion":1,"groups":[{"id":"t/a","parent":"nowhere"}]}""")]
+    [InlineData("""{"formatVersion":1,"functions":{"fuse":"t/a"}}""")]
+    [InlineData("""{"formatVersion":1,"symbols":{"t/a":"protection"}}""")]
+    public void ASymbolGroupsFileWithABadId_IsRejected(string text) =>
+        Assert.Throws<JsonException>(() => SymbolGroupsFile.Read(Encoding.UTF8.GetBytes(text), "symbol-groups.json"));
+
+    [Fact]
+    public void AFunctionTypesFileFromBeforeSymbolGroups_StillReads_AndOnlyASourceKeepsWhatItsGroupSaid()
+    {
+        var types = FunctionTypesFile.Read(Encoding.UTF8.GetBytes("""{"formatVersion":1,"functions":[{"id":"t/coil","group":"coil","points":["A1","A2"]},{"id":"t/battery","group":"source","points":["+","-"]}]}"""), "functions.json");
+
+        Assert.Equal([false, true], types.Select(t => t.Source));
+        Assert.DoesNotContain("group", Encoding.UTF8.GetString(FunctionTypesFile.Write(types)), StringComparison.Ordinal);
     }
 
     [Fact]

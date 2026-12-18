@@ -596,7 +596,6 @@
   <data name="VocabularyKind" xml:space="preserve"><value>Kind</value></data>
   <data name="VocabularyFields" xml:space="preserve"><value>Fields</value></data>
   <data name="VocabularyFunctions" xml:space="preserve"><value>Starting functions</value></data>
-  <data name="VocabularyListGroup" xml:space="preserve"><value>List group</value></data>
   <data name="VocabularyPoints" xml:space="preserve"><value>Points</value></data>
   <data name="VocabularyOptional" xml:space="preserve"><value>Optional points</value></data>
   <data name="VocabularyMinPoints" xml:space="preserve"><value>Least points (dynamic)</value></data>
@@ -616,4 +615,5 @@
   <data name="CheckFunctionTypeUnknown" xml:space="preserve"><value>Function type {0} is not in the library.</value></data>
   <data name="CheckSymbolPointsType" xml:space="preserve"><value>The pins ({0}) are not the points of function type {1} ({2}).</value></data>
   <data name="ChipPreview" xml:space="preserve"><value>Drawn by {0} · a preview - the symbol is edited in the symbol editor</value></data>
+  <data name="VocabularySource" xml:space="preserve"><value>Supplies current</value></data>
 </root>

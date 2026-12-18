@@ -6,6 +6,7 @@ using Dcad.App.Localization;
 using Dcad.App.Parts;
 using Dcad.App.Settings;
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Library;
 using Dcad.IO.Project;
 using Dcad.IO.Project.Library;
@@ -126,6 +127,36 @@ public sealed class LibraryServiceTests : IDisposable
         Assert.NotNull(ProductGroups.Find(service.Catalog, group.Id));
         Assert.NotNull(FunctionTypes.Find(service.Catalog, latch.Id));
         Assert.False(service.SaveProductGroups(service.Sources[^1].Id, [group]).Succeeded); // dcad's own is read-only
+    }
+
+    [Fact]
+    public async Task ALibrarysOwnSymbolGroups_LieOverDcads_AndGoingBackGivesDcadsAgain()
+    {
+        var personal = NewLibrary("personal", "user.me");
+        var service = Service(Settings([new(personal)]));
+        Assert.True(service.Catalog.TryGetSymbol(SymbolRef.Parse("dcad.iec/fuse"), out var fuse));
+        var before = SymbolGroups.Of(service.Catalog).PlaceOf(fuse);
+        var box = SymbolGroupId.Parse("acme/power-box");
+        var mine = new SymbolGroupLayer
+        {
+            Groups = [new SymbolGroup { Id = box, Order = 5 }],
+            Functions = ValueDictionary<FunctionTypeId, SymbolGroupId>.Empty.SetItem(FunctionTypeId.Parse("dcad/fuse"), box),
+        };
+
+        Assert.True(service.SaveSymbolGroups("user.me", mine).Succeeded);
+        Assert.Equal(new SymbolPlace(box, "user.me"), SymbolGroups.Of(service.Catalog).PlaceOf(fuse));
+        Assert.Equal(mine, service.SymbolGroupsOf("user.me"));
+        Assert.False(service.SaveSymbolGroups(service.Sources[^1].Id, mine).Succeeded); // dcad's own is read-only
+
+        File.Delete(Path.Combine(personal, "symbol-groups.json"));
+        await service.ReloadAsync();
+        Assert.Equal(before, SymbolGroups.Of(service.Catalog).PlaceOf(fuse));
+
+        File.WriteAllText(Path.Combine(personal, "symbol-groups.json"), "{ not json");
+        await service.ReloadAsync();
+        Assert.False(service.SaveSymbolGroups("user.me", mine).Succeeded);
+        Assert.Equal("{ not json", File.ReadAllText(Path.Combine(personal, "symbol-groups.json")));
+        Assert.Equal(before, SymbolGroups.Of(service.Catalog).PlaceOf(fuse));
     }
 
     [Fact]

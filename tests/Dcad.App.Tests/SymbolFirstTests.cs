@@ -85,10 +85,10 @@ public sealed class SymbolFirstTests
         Assert.Equal(SymbolRef.Parse("dcad.iec/emergency-stop"), Id(Assert.Single(tab.Rows)));
 
         tab.SearchText = string.Empty;
-        var fuseCategory = tab.Categories.FirstOrDefault(c => c.Value == "protection"); // ADR 0023 §8: the block's group
+        var fuseCategory = tab.Categories.FirstOrDefault(c => c.Value == "dcad/protection"); // CR-40
         Assert.NotNull(fuseCategory);
         tab.SelectedCategory = fuseCategory;
-        Assert.All(tab.Rows, s => Assert.Equal("protection", s.Category));
+        Assert.All(tab.Rows, s => Assert.Equal("dcad/protection", s.Category));
     }
 
     [AvaloniaFact]
@@ -98,7 +98,7 @@ public sealed class SymbolFirstTests
 
         tab.SearchText = "cầu chì";
         Assert.Contains(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/fuse"));
-        Assert.All(tab.Rows, s => Assert.Equal("protection", s.Category));
+        Assert.All(tab.Rows, s => Assert.Equal("dcad/protection", s.Category));
 
         tab.SearchText = "bulb";
         Assert.Equal([SymbolRef.Parse("dcad.iec/lamp"), SymbolRef.Parse("dcad.iec/lamp-dual")], tab.Rows.Select(Id).Order());
@@ -115,9 +115,9 @@ public sealed class SymbolFirstTests
     {
         var tab = Tab(NewViewModel());
 
-        // ADR 0023 §8: the group of the block the symbol draws, never guessed from the id.
-        Assert.Equal("source", tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/alternator")).Category);
-        Assert.Equal("coil", tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/relay-coil")).Category);
+        // CR-40: the library places the block the symbol draws, never guessed from the id.
+        Assert.Equal("dcad/supply-sources", tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/alternator")).Category);
+        Assert.Equal("dcad/relays-coils", tab.Rows.Single(s => Id(s) == SymbolRef.Parse("dcad.iec/relay-coil")).Category);
     }
 
     [AvaloniaFact]

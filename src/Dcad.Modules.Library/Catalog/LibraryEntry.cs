@@ -28,6 +28,9 @@ public enum SourceRole
     BuiltIn,
 }
 
+/// <summary>A group an entry is listed in, named in the UI language; groups of one node stand by order, then by name.</summary>
+public sealed record EntryGroup(string Id, string Name, int Order = 0);
+
 /// <summary>A node of the tree's second level: the project, a library source, the built-in parts (LB-01 order).</summary>
 public sealed record LibrarySourceInfo(string Id, string Name, string Badge, SourceRole Role, bool IsReadOnly, bool IsMissing);
 
@@ -51,13 +54,16 @@ public sealed record LibraryEntry
     public string Description { get; init; } = string.Empty;
 
     /// <summary>
-    /// What a list groups the entry under: a part's product group (its id), a symbol's block group (ADR 0023 §8,
-    /// <see cref="FunctionTypes.GroupOf"/>).
+    /// The groups the entry is listed in, the widest first: a part's product group, a symbol's groups (CR-40,
+    /// <see cref="SymbolGroups"/>).
     /// </summary>
-    public string? Category { get; init; }
+    public IReadOnlyList<EntryGroup> Groups { get; init; } = [];
+
+    /// <summary>The group it stands in, by id.</summary>
+    public string? Category => Groups.Count > 0 ? Groups[^1].Id : null;
 
     /// <summary>The name of <see cref="Category"/> in the UI language; empty without one.</summary>
-    public string CategoryName { get; init; } = string.Empty;
+    public string CategoryName => Groups.Count > 0 ? Groups[^1].Name : string.Empty;
 
     public int Pins { get; init; }
 

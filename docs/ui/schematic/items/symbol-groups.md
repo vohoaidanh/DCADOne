@@ -1,4 +1,4 @@
-# Symbol groups and the symbol set (CR-40, Proposed 2026-12-18)
+# Symbol groups and the symbol set (CR-40, approved 2026-12-18)
 
 How symbols are gathered in the Insert dialog and the Library, who may change that, and which symbols the bundled library
 lacks. The dialog is [DL-09](dialogs.md#dl-09-symbol-selection-dialog-cr-10-step-s3-e2) (CR-39); the model is
@@ -36,8 +36,10 @@ each; there is no "system" or "company" kind of file.
 
 - A group's `id` is a **stable key, not a path**; its place is `parent` (`"/"` = top level). Renaming or moving a group
   changes no other line. (Product groups keep their path ids: parts store them and they inherit by path, ADR 0023.)
-- `FunctionDefinition.Group` becomes a symbol group id: the **default** place of a type's symbols, set by whoever made the type.
-- `functions` and `symbols` move a whole type or one symbol. The symbol file itself says nothing about its group.
+- `functions` and `symbols` place a whole type or one symbol - dcad's own arrangement is the bundled library's file. Neither a
+  symbol nor a function type says its group: a project embeds its types, so a group there would be in the project too (`FunctionDefinition.Group`
+  was removed in slice a; an old file's `group` is read and dropped).
+- That a block supplies current (a battery, an alternator) was read from its group by ELEC005; it is now said by the type itself (`source`).
 - `hidden` takes symbols out of the Insert dialog, never out of the Library page or a drawing.
 
 ### Merge (Core `SymbolGroups`, the one place that decides)
@@ -46,9 +48,10 @@ each; there is no "system" or "company" kind of file.
    parent and order.
 2. Place of a symbol: from the **highest** library down, the first library with an entry wins; inside one library `symbols`
    goes before `functions`. So a company's rule for a type also wins over dcad's rule for one symbol.
-3. No entry: the function type's `Group`. Unknown or missing group: *Other*. Never an error that hides a symbol.
-4. Bad data (unknown parent, a cycle, an entry for an id nobody has) is a library problem, shown in Settings ▸ Libraries;
-   a cycle's groups stand at the top level. An entry for an absent id is **kept** in the file: its library may be missing now.
+3. No entry: *Other*. An entry that names an unknown group is passed over - the symbol stays where the library below puts it.
+4. Bad data (unknown parent, a cycle, a place in an unknown group) is a library problem, shown in Settings ▸ Libraries; a
+   group with an unknown parent or in a cycle stands at the top level. An entry for a symbol nobody has is **kept** and not a
+   problem: its library may be missing now.
 
 A new symbol dcad adds later lands by its type, so it follows a company's `functions` move with no edit.
 
@@ -64,7 +67,7 @@ and the organisation would differ from job to job. A personal arrangement is an 
 - **Above the tree:** *Recent*, *Favourites*, *In this project* (both tabs). One list with the Library page for the first two.
 - **Filter** adds *Standard*. Function, I/O kind and keywords are found by the search.
 - **Library ▸ Symbol groups** (`SYMBOLGROUPS`), a table page beside Product groups and Function types: names, parent (a
-  list), order, count. *Function types ▸ List group* becomes a list to choose from.
+  list), order, count. The Function types page has no group column; a type is placed here or with *Move to group…*.
 - **Library page, right-click on a symbol:** *Move to group…* (this symbol / every symbol of this type), written to the
   library the user chooses; *Hide in Insert*; *Reset to default*. A symbol moved or hidden this way shows *Custom place*
   with the library that says so.
@@ -117,8 +120,8 @@ macro (EPLAN's word), which needs a CR of its own.
 
 | Slice | Content | Done when |
 |---|---|---|
-| a | Core `SymbolGroups` (merge, place, validation, test-first), IO file, bundled `symbol-groups.json`, the names leave `CategoryNames.resx`, every reader through it | rules §2 tested; architecture test: `FunctionDefinition.Group` read in one place |
-| b | Insert tree from groups, Library page filter by group, *Standard* filter | screenshots, counts test |
+| a | Core `SymbolGroups` (merge, place, validation, test-first), IO file, bundled `symbol-groups.json`, the names leave `CategoryNames.resx`, every reader through it | rules §2 tested; architecture test: the layers are read in one place. **Built 2026-12-18** |
+| b | Insert tree from groups, Library page filter by group, *Standard* filter | screenshots, counts test. **Built 2026-12-18** |
 | c | Symbol groups page, *Move to group…*, hide, reset, *Custom place* | a company library rearranged without touching dcad's files |
 | d | *Recent*, *Favourites*, *In this project* in Insert | shared with the Library page |
 | e | first-wave symbols, function types, en / vi names and keywords; "(ADR 0021 …)" leaves the old descriptions | drawn to docs/16; owner looks at a sheet of all of them |

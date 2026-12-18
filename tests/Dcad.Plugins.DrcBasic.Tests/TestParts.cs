@@ -57,7 +57,6 @@ internal static class TestParts
     public static FunctionDefinition FuseBlock { get; } = new()
     {
         Id = FunctionTypeId.Parse("dcad/fuse"),
-        Group = "protection",
         Points = ["1", "2"],
         Links = [new FunctionLink("1", "2", InternalLinkKind.Fuse)],
         Properties = ["rating"],
@@ -138,7 +137,7 @@ internal static class TestParts
     private static PinDef Pin(string id) => new() { Id = id };
 
     private static FunctionDefinition Block(string id, IoKind kind, params string[] points) =>
-        new() { Id = FunctionTypeId.Parse($"dcad/{id}"), Group = "io", Points = [.. points], Properties = ["maxCurrent", "loadCurrent"], Io = kind };
+        new() { Id = FunctionTypeId.Parse($"dcad/{id}"), Points = [.. points], Properties = ["maxCurrent", "loadCurrent"], Io = kind };
 
     public static PartFunction Channel(string id, FunctionDefinition block, string name, string[] points, string[] pins, string? maxCurrent = null) => new()
     {

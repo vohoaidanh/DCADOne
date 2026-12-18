@@ -354,6 +354,27 @@ public sealed class LibraryService : ILibraryService, IDisposable
         });
     }
 
+    public SymbolGroupLayer SymbolGroupsOf(string sourceId) =>
+        (_loaded.Store?.SymbolGroupLayers.FirstOrDefault(l => l.SourceLibrary == sourceId) ?? SymbolGroupLayer.Empty) with { SourceLibrary = null };
+
+    public LibraryResult SaveSymbolGroups(string sourceId, SymbolGroupLayer layer)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+        return WithWritableSource(sourceId, source =>
+        {
+            if (layer.Groups.GroupBy(g => g.Id).FirstOrDefault(g => g.Count() > 1) is { } twice)
+            {
+                return LibraryResult.Fail(Fill(Strings.LibraryVocabularyTwice, twice.Key.Value));
+            }
+
+            // What could not be read was shown as empty: saving would lose the file.
+            var path = FileOf(source, ProjectLayout.SymbolGroupsFile);
+            return File.Exists(path) && TryRead(() => SymbolGroupsFile.Read(File.ReadAllBytes(path), ProjectLayout.SymbolGroupsFile)) is null
+                ? LibraryResult.Fail(Fill(Strings.LibraryFileUnreadable, ProjectLayout.SymbolGroupsFile))
+                : Write(path, SymbolGroupsFile.Write(layer));
+        });
+    }
+
     public IReadOnlyList<FunctionDefinition> FunctionTypesOf(string sourceId)
     {
         if (Sources.FirstOrDefault(s => s.Id == sourceId) is not { Missing: false } source)

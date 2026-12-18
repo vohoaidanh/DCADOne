@@ -19,13 +19,15 @@ public sealed class InMemoryPartCatalog : IPartCatalog
         IEnumerable<LibrarySymbol>? symbols = null,
         IEnumerable<AttributeDef>? attributeDefs = null,
         IEnumerable<FunctionDefinition>? functionTypes = null,
-        IEnumerable<ProductGroup>? productGroups = null)
+        IEnumerable<ProductGroup>? productGroups = null,
+        IEnumerable<SymbolGroupLayer>? symbolGroups = null)
     {
         _parts = ValueDictionary.FromValues(parts, p => p.Id);
         _symbols = ValueDictionary.FromValues(symbols ?? [], s => s.Id);
         AttributeDefs = [.. attributeDefs ?? []];
         FunctionTypes = [.. functionTypes ?? []];
         ProductGroups = [.. productGroups ?? []];
+        SymbolGroupLayers = [.. symbolGroups ?? []];
     }
 
     public IReadOnlyList<AttributeDef> AttributeDefs { get; }
@@ -33,6 +35,8 @@ public sealed class InMemoryPartCatalog : IPartCatalog
     public IReadOnlyList<FunctionDefinition> FunctionTypes { get; }
 
     public IReadOnlyList<ProductGroup> ProductGroups { get; }
+
+    public IReadOnlyList<SymbolGroupLayer> SymbolGroupLayers { get; }
 
     public static InMemoryPartCatalog Empty { get; } = new([]);
 

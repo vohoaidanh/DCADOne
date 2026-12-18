@@ -53,6 +53,16 @@ public sealed partial class PartsModelFunnelTests
     }
 
     [Fact]
+    public void WhereASymbolIsListed_IsDecidedInSymbolGroupsOnly()
+    {
+        // CR-40: the catalogs hand the layers on (Core, IO, the app's library service); nobody else reads them.
+        var found = Lines(path => path.StartsWith("src/Dcad.Core/Library/", StringComparison.Ordinal) || path.StartsWith("src/Dcad.IO.Project/", StringComparison.Ordinal)
+            || path.StartsWith("src/Dcad.App/Parts/", StringComparison.Ordinal), line => line.Contains(".SymbolGroupLayers", StringComparison.Ordinal));
+
+        Assert.True(found.Count == 0, "Ask SymbolGroups.Of(catalog) where a symbol is listed (CR-40):\n" + string.Join('\n', found));
+    }
+
+    [Fact]
     public void APartsValues_AreReadThroughPartAttributes()
     {
         var found = Lines(path => ValuesAllowed.Any(a => path.StartsWith(a, StringComparison.Ordinal)), line => PartValues().IsMatch(line));

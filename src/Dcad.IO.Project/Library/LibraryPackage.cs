@@ -81,7 +81,7 @@ public static class LibraryPackage
         }
     }
 
-    /// <summary>ADR 0023: the function type files (<c>functions/*.json</c>) and the product groups file of a library folder, by
+    /// <summary>ADR 0023: the function type files (<c>functions/*.json</c>) and the product groups and symbol groups files of a library folder, by
     /// their path inside the library.</summary>
     public static IReadOnlyDictionary<string, byte[]> VocabularyOf(string libraryRoot)
     {
@@ -96,10 +96,13 @@ public static class LibraryPackage
             }
         }
 
-        var groups = Path.Combine(libraryRoot, ProjectLayout.ProductGroupsFile);
-        if (File.Exists(groups))
+        foreach (var name in new[] { ProjectLayout.ProductGroupsFile, ProjectLayout.SymbolGroupsFile })
         {
-            files[ProjectLayout.ProductGroupsFile] = File.ReadAllBytes(groups);
+            var path = Path.Combine(libraryRoot, name);
+            if (File.Exists(path))
+            {
+                files[name] = File.ReadAllBytes(path);
+            }
         }
 
         return files;
@@ -239,13 +242,17 @@ public static class LibraryPackage
                             {
                                 ProductGroupsFile.Read(bytes, path);
                             }
+                            else if (path == ProjectLayout.SymbolGroupsFile)
+                            {
+                                SymbolGroupsFile.Read(bytes, path);
+                            }
                             else if (path.StartsWith(ProjectLayout.FunctionsFolder + "/", StringComparison.Ordinal) && path.Count(c => c == '/') == 1)
                             {
                                 FunctionTypesFile.Read(bytes, path);
                             }
                             else
                             {
-                                throw new InvalidDataException($"'{path}' is not a file of a library (library.json, properties.json, product-groups.json, functions/, parts/, symbols/, plotframes/, titleblocks/).");
+                                throw new InvalidDataException($"'{path}' is not a file of a library (library.json, properties.json, product-groups.json, symbol-groups.json, functions/, parts/, symbols/, plotframes/, titleblocks/).");
                             }
 
                             break;

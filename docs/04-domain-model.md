@@ -71,7 +71,7 @@ its functions is drawn by its block's symbol.
 | `Symbol` | SymbolRef? | The symbol that draws it; null = the block's first symbol (`SymbolResolver.SymbolOf`) |
 
 ### FunctionDefinition (function type, ADR 0023 §8) and ProductGroup
-Library data (`library/functions/<ns>.json`, `library/product-groups.json`); a project keeps copies of the ones it uses
+Library data (`library/functions/<ns>.json`, `library/product-groups.json`; `library/symbol-groups.json` only arranges symbols in lists, CR-40, and is never copied); a project keeps copies of the ones it uses
 (`LocalFunctionTypes`). A **function type** is a block: `Points` (named, some `Optional`; or dynamic with `MinPoints`),
 `Links` between points, technical-data `Properties`, `Main` (a coil), `Io` (the I/O channel kind, ADR 0015), `ShortAll`
 (a splice). Read types only through `FunctionTypes`. A **product group** gives a part its `Kind`, `TagPrefix`, fields and

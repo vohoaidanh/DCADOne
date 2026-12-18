@@ -7,7 +7,6 @@
         "en": "Alternator",
         "vi": "Máy phát"
       },
-      "group": "source",
       "points": [
         "B+",
         "B-",
@@ -26,7 +25,8 @@
         "D+",
         "W",
         "DF"
-      ]
+      ],
+      "source": true
     },
     {
       "id": "dcad/battery",
@@ -34,7 +34,6 @@
         "en": "Battery",
         "vi": "Ắc quy"
       },
-      "group": "source",
       "points": [
         "+",
         "-"
@@ -42,7 +41,8 @@
       "properties": [
         "voltage",
         "capacity"
-      ]
+      ],
+      "source": true
     },
     {
       "id": "dcad/circuit-breaker",
@@ -50,7 +50,6 @@
         "en": "Circuit breaker",
         "vi": "Aptomat"
       },
-      "group": "protection",
       "points": [
         "1",
         "2"
@@ -72,7 +71,6 @@
         "en": "Coil",
         "vi": "Cuộn hút"
       },
-      "group": "coil",
       "points": [
         "A1",
         "A2"
@@ -97,7 +95,6 @@
         "en": "Changeover contact",
         "vi": "Tiếp điểm đảo"
       },
-      "group": "contact",
       "points": [
         "11",
         "12",
@@ -127,7 +124,6 @@
         "en": "Normally closed contact",
         "vi": "Tiếp điểm thường đóng"
       },
-      "group": "contact",
       "points": [
         "21",
         "22"
@@ -150,7 +146,6 @@
         "en": "Normally open contact",
         "vi": "Tiếp điểm thường mở"
       },
-      "group": "contact",
       "points": [
         "13",
         "14"
@@ -173,7 +168,6 @@
         "en": "Emergency stop",
         "vi": "Dừng khẩn cấp"
       },
-      "group": "switch",
       "points": [
         "11",
         "12"
@@ -192,7 +186,6 @@
         "en": "Fuse",
         "vi": "Cầu chì"
       },
-      "group": "protection",
       "points": [
         "1",
         "2"
@@ -214,7 +207,6 @@
         "en": "Fusible link",
         "vi": "Dây chì"
       },
-      "group": "protection",
       "points": [
         "1",
         "2"
@@ -236,7 +228,6 @@
         "en": "Horn",
         "vi": "Còi"
       },
-      "group": "load",
       "points": [
         "1",
         "2"
@@ -258,7 +249,6 @@
         "en": "Analog input",
         "vi": "Ngõ vào tương tự"
       },
-      "group": "io",
       "points": [
         "I"
       ],
@@ -275,7 +265,6 @@
         "en": "CAN channel",
         "vi": "Kênh CAN"
       },
-      "group": "io",
       "points": [
         "H",
         "L"
@@ -288,7 +277,6 @@
         "en": "Digital input",
         "vi": "Ngõ vào số"
       },
-      "group": "io",
       "points": [
         "I"
       ],
@@ -300,7 +288,6 @@
         "en": "Half-bridge output",
         "vi": "Ngõ ra nửa cầu"
       },
-      "group": "io",
       "points": [
         "Q"
       ],
@@ -317,7 +304,6 @@
         "en": "High-side output",
         "vi": "Ngõ ra high-side"
       },
-      "group": "io",
       "points": [
         "Q"
       ],
@@ -334,7 +320,6 @@
         "en": "Low-side output",
         "vi": "Ngõ ra low-side"
       },
-      "group": "io",
       "points": [
         "Q"
       ],
@@ -351,7 +336,6 @@
         "en": "Frequency input",
         "vi": "Ngõ vào tần số"
       },
-      "group": "io",
       "points": [
         "I"
       ],
@@ -363,7 +347,6 @@
         "en": "LIN channel",
         "vi": "Kênh LIN"
       },
-      "group": "io",
       "points": [
         "LIN"
       ],
@@ -375,7 +358,6 @@
         "en": "Controller supply",
         "vi": "Nguồn bộ điều khiển"
       },
-      "group": "io",
       "points": [
         "L+",
         "M"
@@ -391,7 +373,6 @@
         "en": "PWM output",
         "vi": "Ngõ ra PWM"
       },
-      "group": "io",
       "points": [
         "Q"
       ],
@@ -409,7 +390,6 @@
         "en": "Sensor supply",
         "vi": "Nguồn cảm biến"
       },
-      "group": "io",
       "points": [
         "V",
         "G"
@@ -430,7 +410,6 @@
         "en": "Lamp",
         "vi": "Đèn"
       },
-      "group": "load",
       "points": [
         "1",
         "2"
@@ -453,7 +432,6 @@
         "en": "Safety relay input",
         "vi": "Ngõ vào rơ-le an toàn"
       },
-      "group": "safety",
       "points": [
         "1",
         "2"
@@ -465,7 +443,6 @@
         "en": "Safety relay supply",
         "vi": "Nguồn rơ-le an toàn"
       },
-      "group": "safety",
       "points": [
         "A1",
         "A2"
@@ -478,7 +455,6 @@
         "en": "Three-wire sensor",
         "vi": "Cảm biến 3 dây"
       },
-      "group": "sensor",
       "points": [
         "1",
         "2",
@@ -491,7 +467,6 @@
         "en": "Solenoid",
         "vi": "Van điện từ"
       },
-      "group": "load",
       "points": [
         "1",
         "2"
@@ -514,7 +489,6 @@
         "en": "Starter motor",
         "vi": "Máy khởi động"
       },
-      "group": "load",
       "points": [
         "30",
         "50",
@@ -531,7 +505,6 @@
         "en": "Ignition switch",
         "vi": "Khoá điện"
       },
-      "group": "switch",
       "points": [
         "30",
         "ACC",
@@ -545,7 +518,6 @@
         "en": "Toggle switch",
         "vi": "Công tắc gạt"
       },
-      "group": "switch",
       "points": [
         "1",
         "2"

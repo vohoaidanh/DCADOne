@@ -20,12 +20,12 @@ public static class BundledLibrary
     /// <summary>
     /// Loads the libraries at <paramref name="roots"/> (the first wins an id), the shipped one when none is given; a missing or
     /// broken library yields an empty catalog rather than failing startup. The catalog keeps everything a library brings - parts,
-    /// symbols, attribute definitions, function types and product groups.
+    /// symbols, attribute definitions, function types, product groups and symbol groups.
     /// </summary>
     public static InMemoryPartCatalog Load(params string[] roots)
     {
         ArgumentNullException.ThrowIfNull(roots);
         var store = LibraryStore.Load(roots.Length > 0 ? roots : [DefaultRoot]);
-        return new InMemoryPartCatalog(store.Parts, store.Symbols, store.AttributeDefs, store.FunctionTypes, store.ProductGroups);
+        return new InMemoryPartCatalog(store.Parts, store.Symbols, store.AttributeDefs, store.FunctionTypes, store.ProductGroups, store.SymbolGroupLayers);
     }
 }

@@ -26,9 +26,6 @@ public sealed record FunctionDefinition
     /// <summary>The name by language code (<c>en</c>, <c>vi</c>).</summary>
     public ValueDictionary<string, string> Names { get; init; } = ValueDictionary<string, string>.Empty;
 
-    /// <summary>What lists and filters gather it under (<c>coil</c>, <c>contact</c>, <c>protection</c>, <c>load</c>, <c>io</c>).</summary>
-    public string Group { get; init; } = string.Empty;
-
     /// <summary>The connection points in order, by their default names; empty for a dynamic type.</summary>
     public ValueList<string> Points { get; init; } = [];
 
@@ -49,6 +46,9 @@ public sealed record FunctionDefinition
 
     /// <summary>The main piece of its device (a coil), whose place the auxiliary pieces (contacts) refer to.</summary>
     public bool Main { get; init; }
+
+    /// <summary>It supplies current (a battery, an alternator): what stands behind it in a net is fed from here (ELEC005).</summary>
+    public bool Source { get; init; }
 
     /// <summary>The I/O channel kind this type is (ADR 0015); null for any other piece.</summary>
     public IoKind? Io { get; init; }
@@ -186,18 +186,17 @@ public static class FunctionTypes
 
     public static IReadOnlyList<FunctionDefinition> BuiltIn { get; } =
     [
-        Dynamic(Splice, "connection", "Splice", "Mối nối", 2, shortAll: true),
-        Dynamic(GroundPoint, "connection", "Ground point", "Điểm nối mát", 1, shortAll: true),
+        Dynamic(Splice, "Splice", "Mối nối", 2, shortAll: true),
+        Dynamic(GroundPoint, "Ground point", "Điểm nối mát", 1, shortAll: true),
         new()
         {
             // One mated cavity of an inline connector: point 1 on one half, point 2 on the other (EPLAN's plug / socket pin).
             Id = InlineConnector,
-            Group = "connection",
             Names = ValueDictionary<string, string>.Empty.SetItem("en", "Inline connector").SetItem("vi", "Giắc nối giữa"),
             Points = ["1", "2"],
             Links = [new FunctionLink("1", "2", InternalLinkKind.Short)],
         },
-        Dynamic(BlackBox, "box", "Black box", "Hộp đen", 1, shortAll: false),
+        Dynamic(BlackBox, "Black box", "Hộp đen", 1, shortAll: false),
     ];
 
     /// <summary>A function type from the catalog, else the built-in ones; null when neither has it.</summary>
@@ -205,16 +204,6 @@ public static class FunctionTypes
     {
         ArgumentNullException.ThrowIfNull(catalog);
         return catalog.FunctionTypes.FirstOrDefault(t => t.Id == id) ?? BuiltIn.FirstOrDefault(t => t.Id == id);
-    }
-
-    /// <summary>
-    /// ADR 0023 §8: the group a list shows <paramref name="symbol"/> under - its block's (<c>coil</c>, <c>protection</c>,
-    /// <c>io</c>); a black box's when it names none or an unknown one.
-    /// </summary>
-    public static string GroupOf(IPartCatalog catalog, LibrarySymbol symbol)
-    {
-        ArgumentNullException.ThrowIfNull(symbol);
-        return Find(catalog, ForSymbol(symbol)) is { Group.Length: > 0 } type ? type.Group : BuiltIn.Single(t => t.Id == BlackBox).Group;
     }
 
     /// <summary>A function type from the project's copies, else the catalog, else the built-in ones.</summary>
@@ -281,10 +270,9 @@ public static class FunctionTypes
         return errors;
     }
 
-    private static FunctionDefinition Dynamic(FunctionTypeId id, string group, string english, string vietnamese, int min, bool shortAll) => new()
+    private static FunctionDefinition Dynamic(FunctionTypeId id, string english, string vietnamese, int min, bool shortAll) => new()
     {
         Id = id,
-        Group = group,
         Names = ValueDictionary<string, string>.Empty.SetItem("en", english).SetItem("vi", vietnamese),
         MinPoints = min,
         ShortAll = shortAll,

@@ -26,7 +26,6 @@ public static class FunctionTypesFile
         {
             Id = f.Id,
             Names = Map.Strings(f.Names),
-            Group = f.Group ?? string.Empty,
             Points = Map.List(f.Points, p => p),
             Optional = Map.List(f.Optional, p => p),
             MinPoints = f.MinPoints,
@@ -34,6 +33,7 @@ public static class FunctionTypesFile
             Properties = Map.List(f.Properties, p => p),
             ShortAll = f.ShortAll ?? false,
             Main = f.Main ?? false,
+            Source = f.Source ?? f.Group == "source",
             Io = f.Io,
             Ext = Map.Strings(f.Ext),
         })];
@@ -51,7 +51,6 @@ public static class FunctionTypesFile
         {
             Id = t.Id,
             Names = Map.Strings(t.Names),
-            Group = t.Group.Length > 0 ? t.Group : null,
             Points = Map.List(t.Points, p => p),
             Optional = Map.List(t.Optional, p => p),
             MinPoints = t.MinPoints,
@@ -59,6 +58,7 @@ public static class FunctionTypesFile
             Properties = Map.List(t.Properties, p => p),
             ShortAll = Map.Flag(t.ShortAll),
             Main = Map.Flag(t.Main),
+            Source = Map.Flag(t.Source),
             Io = t.Io,
             Ext = Map.Strings(t.Ext),
         })],

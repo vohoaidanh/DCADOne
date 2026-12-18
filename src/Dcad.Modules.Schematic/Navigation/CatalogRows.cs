@@ -24,12 +24,13 @@ public static class CatalogRows
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(catalog);
         var seen = new HashSet<SymbolRef>();
+        var groups = SymbolGroups.Of(catalog);
         var items = new List<SymbolItem>();
         foreach (var symbol in document.LocalSymbols.Values.Concat(catalog.Symbols))
         {
-            if (seen.Add(symbol.Id) && symbol.Palette)
+            if (seen.Add(symbol.Id) && symbol.Palette && !groups.IsHidden(symbol.Id))
             {
-                items.Add(new SymbolItem(symbol, FunctionTypes.GroupOf(catalog, symbol)));
+                items.Add(new SymbolItem(symbol, PathOf(groups, symbol)));
             }
         }
 
@@ -71,7 +72,8 @@ public static class CatalogRows
             ])
         {
             CategoryName = item.CategoryName,
-            Path = type.Length > 0 ? [new(item.Category, item.CategoryName), new(block.Value, type)] : [new(item.Category, item.CategoryName)],
+            Path = item.Path,
+            Standard = standard == None ? string.Empty : standard,
             Columns = CatalogColumns.Symbols,
             Cells = new CatalogColumns(item.PinSummary, standard, variant, tags),
             PinCount = item.PinCount,
@@ -186,6 +188,13 @@ public static class CatalogRows
         }
 
         return rows;
+    }
+
+    /// <summary>CR-40: the groups a symbol is listed in, the top one first.</summary>
+    private static List<CatalogLevel> PathOf(SymbolGroups groups, LibrarySymbol symbol)
+    {
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        return [.. groups.Path(groups.PlaceOf(symbol).Group).Select(g => new CatalogLevel(g.Id.Value, g.NameIn(language), g.Order ?? int.MaxValue))];
     }
 
     /// <summary>The groups a part stands in, without the domain every device shares (Electrical).</summary>

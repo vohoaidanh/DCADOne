@@ -34,9 +34,6 @@
               "type": "string"
             }
           },
-          "group": {
-            "type": "string"
-          },
           "points": {
             "type": "array",
             "items": {
@@ -98,6 +95,9 @@
             "type": "boolean"
           },
           "main": {
+            "type": "boolean"
+          },
+          "source": {
             "type": "boolean"
           },
           "io": {

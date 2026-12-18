@@ -7,7 +7,6 @@
         "en": "Battery",
         "vi": "Ắc quy"
       },
-      "group": "source",
       "points": [
         "+",
         "-"
@@ -15,7 +14,8 @@
       "properties": [
         "voltage",
         "capacity"
-      ]
+      ],
+      "source": true
     },
     {
       "id": "dcad/coil",
@@ -23,7 +23,6 @@
         "en": "Coil",
         "vi": "Cuộn hút"
       },
-      "group": "coil",
       "points": [
         "A1",
         "A2"
@@ -48,7 +47,6 @@
         "en": "Changeover contact",
         "vi": "Tiếp điểm đảo"
       },
-      "group": "contact",
       "points": [
         "11",
         "12",
@@ -78,7 +76,6 @@
         "en": "Fuse",
         "vi": "Cầu chì"
       },
-      "group": "protection",
       "points": [
         "1",
         "2"
@@ -100,7 +97,6 @@
         "en": "Lamp",
         "vi": "Đèn"
       },
-      "group": "load",
       "points": [
         "1",
         "2"

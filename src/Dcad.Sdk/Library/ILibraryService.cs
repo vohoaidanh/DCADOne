@@ -154,6 +154,12 @@ public interface ILibraryService
     /// left loses its file).</summary>
     LibraryResult SaveFunctionTypes(string sourceId, IReadOnlyList<FunctionDefinition> types) => LibraryResult.Fail("Function types are not supported here.");
 
+    /// <summary>CR-40: how one source arranges the symbols (its <c>symbol-groups.json</c>); empty for a host without files.</summary>
+    SymbolGroupLayer SymbolGroupsOf(string sourceId) => SymbolGroupLayer.Empty;
+
+    /// <summary>CR-40: writes the arrangement of a source of the user's own (the whole file).</summary>
+    LibraryResult SaveSymbolGroups(string sourceId, SymbolGroupLayer layer) => LibraryResult.Fail("Symbol groups are not supported here.");
+
     LibraryResult DeleteSymbol(string sourceId, SymbolRef id);
 
     /// <summary>CR-34: a plot frame saved to a writable source (its id must be a library id, <c>namespace/name</c>).</summary>

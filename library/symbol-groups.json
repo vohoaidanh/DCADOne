@@ -1,0 +1,310 @@
+{
+  "formatVersion": 1,
+  "groups": [
+    {
+      "id": "dcad/connection",
+      "names": {
+        "en": "Connection points",
+        "vi": "Điểm nối"
+      },
+      "order": 110
+    },
+    {
+      "id": "dcad/discrete",
+      "names": {
+        "en": "Discrete components",
+        "vi": "Linh kiện rời"
+      },
+      "order": 100
+    },
+    {
+      "id": "dcad/discrete-passive",
+      "parent": "dcad/discrete",
+      "names": {
+        "en": "Passive",
+        "vi": "Thụ động"
+      },
+      "order": 10
+    },
+    {
+      "id": "dcad/discrete-semiconductors",
+      "parent": "dcad/discrete",
+      "names": {
+        "en": "Semiconductors",
+        "vi": "Bán dẫn"
+      },
+      "order": 20
+    },
+    {
+      "id": "dcad/io",
+      "names": {
+        "en": "Controller I/O",
+        "vi": "I/O bộ điều khiển"
+      },
+      "order": 60
+    },
+    {
+      "id": "dcad/io-blocks",
+      "parent": "dcad/io",
+      "names": {
+        "en": "Blocks",
+        "vi": "Khối nhiều kênh"
+      },
+      "order": 50
+    },
+    {
+      "id": "dcad/io-in",
+      "parent": "dcad/io",
+      "names": {
+        "en": "Inputs",
+        "vi": "Ngõ vào"
+      },
+      "order": 10
+    },
+    {
+      "id": "dcad/io-network",
+      "parent": "dcad/io",
+      "names": {
+        "en": "Network ports",
+        "vi": "Cổng truyền thông"
+      },
+      "order": 40
+    },
+    {
+      "id": "dcad/io-out",
+      "parent": "dcad/io",
+      "names": {
+        "en": "Outputs",
+        "vi": "Ngõ ra"
+      },
+      "order": 20
+    },
+    {
+      "id": "dcad/io-supply",
+      "parent": "dcad/io",
+      "names": {
+        "en": "Supply & reference",
+        "vi": "Nguồn & tham chiếu"
+      },
+      "order": 30
+    },
+    {
+      "id": "dcad/loads",
+      "names": {
+        "en": "Loads & indicators",
+        "vi": "Tải & hiển thị"
+      },
+      "order": 90
+    },
+    {
+      "id": "dcad/loads-lamps",
+      "parent": "dcad/loads",
+      "names": {
+        "en": "Lamps",
+        "vi": "Đèn"
+      },
+      "order": 10
+    },
+    {
+      "id": "dcad/loads-motors",
+      "parent": "dcad/loads",
+      "names": {
+        "en": "Motors",
+        "vi": "Động cơ"
+      },
+      "order": 20
+    },
+    {
+      "id": "dcad/loads-sound",
+      "parent": "dcad/loads",
+      "names": {
+        "en": "Sound & gauges",
+        "vi": "Âm thanh & đồng hồ"
+      },
+      "order": 40
+    },
+    {
+      "id": "dcad/loads-valves",
+      "parent": "dcad/loads",
+      "names": {
+        "en": "Valves & heaters",
+        "vi": "Van & sưởi"
+      },
+      "order": 30
+    },
+    {
+      "id": "dcad/network",
+      "names": {
+        "en": "Networks",
+        "vi": "Mạng truyền thông"
+      },
+      "order": 70
+    },
+    {
+      "id": "dcad/protection",
+      "names": {
+        "en": "Protection",
+        "vi": "Bảo vệ"
+      },
+      "order": 20
+    },
+    {
+      "id": "dcad/relays",
+      "names": {
+        "en": "Relays & contactors",
+        "vi": "Rơ-le & contactor"
+      },
+      "order": 30
+    },
+    {
+      "id": "dcad/relays-coils",
+      "parent": "dcad/relays",
+      "names": {
+        "en": "Coils",
+        "vi": "Cuộn dây"
+      },
+      "order": 10
+    },
+    {
+      "id": "dcad/relays-contacts",
+      "parent": "dcad/relays",
+      "names": {
+        "en": "Contacts",
+        "vi": "Tiếp điểm"
+      },
+      "order": 20
+    },
+    {
+      "id": "dcad/safety",
+      "names": {
+        "en": "Safety",
+        "vi": "An toàn"
+      },
+      "order": 50
+    },
+    {
+      "id": "dcad/sensors",
+      "names": {
+        "en": "Sensors",
+        "vi": "Cảm biến"
+      },
+      "order": 80
+    },
+    {
+      "id": "dcad/supply",
+      "names": {
+        "en": "Supply & ground",
+        "vi": "Nguồn & mass"
+      },
+      "order": 10
+    },
+    {
+      "id": "dcad/supply-grounds",
+      "parent": "dcad/supply",
+      "names": {
+        "en": "Grounds",
+        "vi": "Mass"
+      },
+      "order": 20
+    },
+    {
+      "id": "dcad/supply-sources",
+      "parent": "dcad/supply",
+      "names": {
+        "en": "Sources",
+        "vi": "Nguồn"
+      },
+      "order": 10
+    },
+    {
+      "id": "dcad/switches",
+      "names": {
+        "en": "Switches & controls",
+        "vi": "Công tắc & điều khiển"
+      },
+      "order": 40
+    },
+    {
+      "id": "dcad/switches-manual",
+      "parent": "dcad/switches",
+      "names": {
+        "en": "Operated by hand",
+        "vi": "Tác động bằng tay"
+      },
+      "order": 10
+    },
+    {
+      "id": "dcad/switches-process",
+      "parent": "dcad/switches",
+      "names": {
+        "en": "Operated by the process",
+        "vi": "Tác động bởi quá trình"
+      },
+      "order": 20
+    }
+  ],
+  "functions": {
+    "dcad/alternator": "dcad/supply-sources",
+    "dcad/battery": "dcad/supply-sources",
+    "dcad/can-node": "dcad/network",
+    "dcad/can-termination": "dcad/network",
+    "dcad/capacitor": "dcad/discrete-passive",
+    "dcad/circuit-breaker": "dcad/protection",
+    "dcad/coil": "dcad/relays-coils",
+    "dcad/contact-co": "dcad/relays-contacts",
+    "dcad/contact-nc": "dcad/relays-contacts",
+    "dcad/contact-no": "dcad/relays-contacts",
+    "dcad/diode": "dcad/discrete-semiconductors",
+    "dcad/diode-zener": "dcad/discrete-semiconductors",
+    "dcad/emergency-stop": "dcad/safety",
+    "dcad/fuse": "dcad/protection",
+    "dcad/fusible-link": "dcad/protection",
+    "dcad/ground-point": "dcad/supply-grounds",
+    "dcad/heater": "dcad/loads-valves",
+    "dcad/horn": "dcad/loads-sound",
+    "dcad/inline-connector": "dcad/connection",
+    "dcad/io-ai": "dcad/io-in",
+    "dcad/io-ai-c": "dcad/io-in",
+    "dcad/io-ai-r": "dcad/io-in",
+    "dcad/io-block-4-ai": "dcad/io-blocks",
+    "dcad/io-block-8-di": "dcad/io-blocks",
+    "dcad/io-block-8-hs": "dcad/io-blocks",
+    "dcad/io-can": "dcad/io-network",
+    "dcad/io-canfd": "dcad/io-network",
+    "dcad/io-di": "dcad/io-in",
+    "dcad/io-do-hb": "dcad/io-out",
+    "dcad/io-do-hs": "dcad/io-out",
+    "dcad/io-do-ls": "dcad/io-out",
+    "dcad/io-eth": "dcad/io-network",
+    "dcad/io-fi": "dcad/io-in",
+    "dcad/io-ground": "dcad/io-supply",
+    "dcad/io-lin": "dcad/io-network",
+    "dcad/io-power": "dcad/io-supply",
+    "dcad/io-pwm": "dcad/io-out",
+    "dcad/io-sensor-gnd": "dcad/io-supply",
+    "dcad/io-supply": "dcad/io-supply",
+    "dcad/lamp": "dcad/loads-lamps",
+    "dcad/lamp-dual": "dcad/loads-lamps",
+    "dcad/led": "dcad/loads-lamps",
+    "dcad/mosfet-n": "dcad/discrete-semiconductors",
+    "dcad/mosfet-p": "dcad/discrete-semiconductors",
+    "dcad/motor": "dcad/loads-motors",
+    "dcad/potentiometer": "dcad/discrete-passive",
+    "dcad/push-button": "dcad/switches-manual",
+    "dcad/resistor": "dcad/discrete-passive",
+    "dcad/safety-input": "dcad/safety",
+    "dcad/safety-supply": "dcad/safety",
+    "dcad/sensor-2wire": "dcad/sensors",
+    "dcad/sensor-3wire": "dcad/sensors",
+    "dcad/solenoid": "dcad/loads-valves",
+    "dcad/speaker": "dcad/loads-sound",
+    "dcad/splice": "dcad/connection",
+    "dcad/starter-motor": "dcad/loads-motors",
+    "dcad/switch-ignition": "dcad/switches-manual",
+    "dcad/switch-rotary": "dcad/switches-manual",
+    "dcad/switch-toggle": "dcad/switches-manual",
+    "dcad/terminal": "dcad/connection",
+    "dcad/transistor-npn": "dcad/discrete-semiconductors",
+    "dcad/transistor-pnp": "dcad/discrete-semiconductors"
+  }
+}

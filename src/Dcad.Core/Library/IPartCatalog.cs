@@ -38,4 +38,8 @@ public interface IPartCatalog
 
     /// <summary>ADR 0023: the product groups of the libraries the catalog holds; none by default.</summary>
     IReadOnlyList<ProductGroup> ProductGroups => [];
+
+    /// <summary>CR-40: what each library says about the groups symbols are listed in, the highest-priority one first; read it
+    /// only through <see cref="SymbolGroups"/>.</summary>
+    IReadOnlyList<SymbolGroupLayer> SymbolGroupLayers => [];
 }

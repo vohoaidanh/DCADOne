@@ -30,6 +30,8 @@ public sealed class LivePartCatalog(IPartCatalog initial) : IPartCatalog
 
     public IReadOnlyList<ProductGroup> ProductGroups => Current.ProductGroups;
 
+    public IReadOnlyList<SymbolGroupLayer> SymbolGroupLayers => Current.SymbolGroupLayers;
+
     public bool TryGetPart(PartId id, [NotNullWhen(true)] out Part? part) => Current.TryGetPart(id, out part);
 
     public bool TryGetSymbol(SymbolRef id, [NotNullWhen(true)] out LibrarySymbol? symbol) => Current.TryGetSymbol(id, out symbol);

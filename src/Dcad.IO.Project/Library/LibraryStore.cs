@@ -28,7 +28,7 @@ public sealed class LibraryStore : IPartCatalog
     private readonly Dictionary<string, PlotFrame> _templates;
     private readonly Dictionary<string, TitleBlock> _titleBlocks;
 
-    private LibraryStore(Dictionary<PartId, Part> parts, Dictionary<SymbolRef, LibrarySymbol> symbols, Dictionary<string, PlotFrame> templates, Dictionary<string, TitleBlock> titleBlocks, List<LibraryInfo> libraries, List<LibraryIssue> issues, Holders holders, List<AttributeDef> attributeDefs, List<FunctionDefinition> functionTypes, List<ProductGroup> productGroups)
+    private LibraryStore(Dictionary<PartId, Part> parts, Dictionary<SymbolRef, LibrarySymbol> symbols, Dictionary<string, PlotFrame> templates, Dictionary<string, TitleBlock> titleBlocks, List<LibraryInfo> libraries, List<LibraryIssue> issues, Holders holders, List<AttributeDef> attributeDefs, List<FunctionDefinition> functionTypes, List<ProductGroup> productGroups, List<SymbolGroupLayer> symbolGroups)
     {
         _parts = parts;
         _symbols = symbols;
@@ -37,6 +37,7 @@ public sealed class LibraryStore : IPartCatalog
         AttributeDefs = attributeDefs;
         FunctionTypes = functionTypes;
         ProductGroups = productGroups;
+        SymbolGroupLayers = symbolGroups;
         Libraries = libraries;
         Issues = issues;
         PartHolders = holders.Parts.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value);
@@ -67,6 +68,9 @@ public sealed class LibraryStore : IPartCatalog
 
     /// <summary>ADR 0023: the product groups of every library, merged by id - the highest-priority library's wins.</summary>
     public IReadOnlyList<ProductGroup> ProductGroups { get; }
+
+    /// <summary>CR-40: each library's <c>symbol-groups.json</c>, in priority order.</summary>
+    public IReadOnlyList<SymbolGroupLayer> SymbolGroupLayers { get; }
 
     public IReadOnlyList<LibraryIssue> Issues { get; }
 
@@ -158,7 +162,16 @@ public sealed class LibraryStore : IPartCatalog
         {
             issues.AddRange(parts.Values.SelectMany(p => PartKinds.Check(p, groups)).Select(e => new LibraryIssue(e.Code, e.Message, e.Subject)));
         }
-        return new LibraryStore(parts, symbols, templates, titleBlocks, libraries, issues, holders, attributeDefs, functionTypes, productGroups);
+
+        var symbolGroups = libraries.SelectMany(l => LoadVocabulary<SymbolGroupLayer, string?>(
+            [l],
+            issues,
+            from => [Path.Combine(from.Root, ProjectLayout.SymbolGroupsFile)],
+            (bytes, path) => [SymbolGroupsFile.Read(bytes, path) with { SourceLibrary = l.Id }],
+            layer => layer.SourceLibrary,
+            "SYMBOL_GROUPS_INVALID")).ToList();
+        issues.AddRange(new SymbolGroups(symbolGroups).Problems.Select(e => new LibraryIssue(e.Code, e.Message, e.Subject)));
+        return new LibraryStore(parts, symbols, templates, titleBlocks, libraries, issues, holders, attributeDefs, functionTypes, productGroups, symbolGroups);
     }
 
     /// <summary>ADR 0023: function types or product groups of every library, the first library's copy of an id kept.</summary>

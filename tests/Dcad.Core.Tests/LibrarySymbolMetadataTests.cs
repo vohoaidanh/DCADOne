@@ -47,9 +47,9 @@ public sealed class LibrarySymbolMetadataTests
     }
 
     [Fact]
-    public void ASymbolsGroup_IsItsBlocks_AndANewPartOfItStartsInTheShallowestGroupThatStartsWithTheBlock()
+    public void ANewPartOfABlock_StartsInTheShallowestGroupThatStartsWithTheBlock()
     {
-        var fuse = new FunctionDefinition { Id = FunctionTypeId.Parse("dcad/fuse"), Group = "protection", Points = ["1", "2"] };
+        var fuse = new FunctionDefinition { Id = FunctionTypeId.Parse("dcad/fuse"), Points = ["1", "2"] };
         var catalog = new InMemoryPartCatalog(
             [],
             functionTypes: [fuse],
@@ -62,8 +62,6 @@ public sealed class LibrarySymbolMetadataTests
         Assert.Equal(fuse, FunctionTypes.Find(catalog, fuse.Id));
         Assert.Equal(FunctionTypes.Splice, FunctionTypes.Find(catalog, FunctionTypes.Splice)!.Id);
         Assert.Null(FunctionTypes.Find(catalog, FunctionTypeId.Parse("x/none")));
-        Assert.Equal("protection", FunctionTypes.GroupOf(catalog, Fuse with { Function = fuse.Id }));
-        Assert.Equal("box", FunctionTypes.GroupOf(catalog, Fuse));
         Assert.Equal(ProductGroupId.Parse("electrical/protection"), ProductGroups.StartingWith(catalog, fuse.Id));
         Assert.Null(ProductGroups.StartingWith(catalog, FunctionTypes.Splice));
     }

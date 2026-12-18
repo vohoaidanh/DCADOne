@@ -11,6 +11,7 @@ using Dcad.App.Parts;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
@@ -49,23 +50,72 @@ public sealed class InsertDialogTests
     private static CatalogRow Row(CatalogSelectionViewModel dialog, string id) => dialog.Rows.Single(r => r.Key.ToString() == id);
 
     [AvaloniaFact]
-    public void TheSymbolTree_IsGroupsThenFunctionBlocks_AndABlockNarrowsToItsSymbols()
+    public void TheSymbolTree_IsTheLibrariesGroups_InTheirOrder_AndCountsEachSymbolOnce()
     {
         var dialog = Open(SchematicPages.InsertSymbolTab);
 
         var root = Assert.Single(dialog.Tree);
-        Assert.Equal(dialog.Rows.Count, root.Count);
         Assert.True(root.IsExpanded);
-        var sensors = root.Children.Single(c => c.Value == "sensor");
-        Assert.False(sensors.IsExpanded);
-        Assert.NotNull(sensors.Picture);
-        Assert.Equal(sensors.Count, sensors.Children.Sum(c => c.Count));
+        Assert.Equal(dialog.Rows.Select(r => r.Key).Distinct().Count(), root.Count);
+        Assert.Equal(root.Count, root.Children.Sum(c => c.Count));
+        Assert.Equal(["dcad/supply", "dcad/protection", "dcad/relays"], root.Children.Take(3).Select(c => c.Value));
+        Assert.DoesNotContain(root.Children, c => c.Value == "dcad/connection"); // commands place those: nothing to offer, no group
 
-        dialog.SelectedCategory = sensors.Children.Single(c => c.Value == "dcad/sensor-3wire");
+        var io = root.Children.Single(c => c.Value == "dcad/io");
+        Assert.False(io.IsExpanded);
+        Assert.NotNull(io.Picture);
+        Assert.Equal(["dcad/io-in", "dcad/io-out", "dcad/io-supply", "dcad/io-network", "dcad/io-blocks"], io.Children.Select(c => c.Value));
+        Assert.Equal(io.Count, io.Children.Sum(c => c.Count));
 
-        Assert.Equal(["dcad.iec/hall-sensor", "dcad.iec/sensor-3wire", "dcad.iec/sensor-pressure"], dialog.Rows.Select(r => r.Key.ToString()!).Order(StringComparer.Ordinal));
-        dialog.SelectedCategory = sensors;
-        Assert.Equal(sensors.Count, dialog.Rows.Count);
+        dialog.SelectedCategory = io.Children[0];
+        Assert.Equal(["dcad.iec/io-in-ai", "dcad.iec/io-in-di"], dialog.Rows.Select(r => r.Key.ToString()!).Order(StringComparer.Ordinal));
+        dialog.SelectedCategory = io;
+        Assert.Equal(io.Count, dialog.Rows.Count);
+    }
+
+    [AvaloniaFact]
+    public void ACompanysArrangement_ChangesTheDialogOnly_NeverTheProject()
+    {
+        var shell = NewShell();
+        var store = shell.Session.Store!;
+        var bundled = store.Context.Parts;
+        var box = SymbolGroupId.Parse("acme/box");
+        var company = new SymbolGroupLayer
+        {
+            Groups = [new SymbolGroup { Id = box }],
+            Functions = ValueDictionary<FunctionTypeId, SymbolGroupId>.Empty.SetItem(FunctionTypeId.Parse("dcad/fuse"), box),
+            Hidden = [SymbolRef.Parse("dcad.iec/lamp")],
+        };
+        var page = SchematicPages.For(shell.Host).Active!;
+        Assert.True(page.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse")));
+        page.PointerDown(new Point2(50, 50));
+        page.PointerUp(new Point2(50, 50));
+        page.UseSelect();
+        var before = Dcad.IO.Project.ProjectFormat.Serialize(store.Current);
+
+        var arranged = new InMemoryPartCatalog(bundled.Parts, bundled.Symbols, bundled.AttributeDefs, bundled.FunctionTypes, bundled.ProductGroups, [company, .. bundled.SymbolGroupLayers]);
+        var rows = CatalogRows.Symbols(store.Current, arranged);
+
+        Assert.Equal("acme/box", rows.Single(r => r.Key.ToString() == "dcad.iec/fuse").Category);
+        Assert.DoesNotContain(rows, r => r.Key.ToString() == "dcad.iec/lamp");
+        var after = Dcad.IO.Project.ProjectFormat.Serialize(store.Current);
+        Assert.Equal(before.Keys.Order(), after.Keys.Order());
+        Assert.All(before, f => Assert.Equal(f.Value, after[f.Key]));
+        Assert.DoesNotContain(before.Values, f => System.Text.Encoding.UTF8.GetString(f).Contains("dcad/protection", StringComparison.Ordinal));
+    }
+
+    [AvaloniaFact]
+    public void TheStandardFilter_IsTheSymbolTabsOnly()
+    {
+        var symbols = Open(SchematicPages.InsertSymbolTab);
+        Assert.Equal(["IEC 60617"], symbols.Standards.Skip(1));
+        symbols.SelectedStandard = symbols.Standards[1];
+        Assert.True(symbols.IsFiltered);
+        Assert.All(symbols.Rows, r => Assert.Equal("IEC 60617", r.Standard));
+
+        symbols.SelectedTab = symbols.Tabs.Single(t => t.IsParts);
+        Assert.False(symbols.HasStandards);
+        Assert.False(symbols.IsFiltered);
     }
 
     [AvaloniaFact]
@@ -165,8 +215,8 @@ public sealed class InsertDialogTests
     }
 
     [AvaloniaTheory]
-    [InlineData("symbol", "dcad.iec/io-block-8-di", "io", false)]
-    [InlineData("symbol", "dcad.iec/io-block-8-di", "io", true)]
+    [InlineData("symbol", "dcad.iec/io-block-8-di", "dcad/io", false)]
+    [InlineData("symbol", "dcad.iec/io-block-8-di", "dcad/io", true)]
     [InlineData("symbol", "dcad.iec/switch-ignition", null, false)]
     [InlineData("part", "generic/relay-2co", null, false)]
     public void TheDialog_IsCaptured(string tab, string id, string? group, bool dark)

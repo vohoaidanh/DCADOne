@@ -13,7 +13,6 @@ public sealed class FunctionTypesTests
     private static readonly FunctionDefinition Contact = new()
     {
         Id = FunctionTypeId.Parse("test/contact-co"),
-        Group = "contact",
         Points = ["11", "12", "14"],
         Links = [new FunctionLink("11", "12", InternalLinkKind.ContactNC), new FunctionLink("11", "14", InternalLinkKind.ContactNO)],
         Properties = ["ratedCurrentNO", "ratedCurrentNC"],

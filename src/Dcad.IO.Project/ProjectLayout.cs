@@ -51,6 +51,9 @@ public static class ProjectLayout
     /// <summary>ADR 0023: the product groups of a library, at its root.</summary>
     public const string ProductGroupsFile = "product-groups.json";
 
+    /// <summary>CR-40: how a library arranges the symbols in lists, at its root.</summary>
+    public const string SymbolGroupsFile = "symbol-groups.json";
+
     private const string JsonExtension = ".json";
 
     public static string SheetPath(SheetId id) => $"{SheetsFolder}/{id}{JsonExtension}";

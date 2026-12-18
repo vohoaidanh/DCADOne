@@ -51,7 +51,7 @@ public sealed class LibraryIndex
 
     /// <summary>The name of a list group (<see cref="LibraryEntry.Category"/>): an entry's of that group, else a product group's.</summary>
     public string CategoryName(string category) =>
-        Parts.Concat(Symbols).FirstOrDefault(e => e.Category == category)?.CategoryName
+        Parts.Concat(Symbols).SelectMany(e => e.Groups).FirstOrDefault(g => g.Id == category)?.Name
         ?? (ProductGroupId.TryParse(category, out var group) ? CategoryNames.Of(_catalog, group) : category);
 
     public static LibraryIndex Build(ILibraryService library, ProjectDocument? project)
@@ -141,8 +141,7 @@ public sealed class LibraryIndex
             Title = string.IsNullOrWhiteSpace(part.Mpn) ? part.Id.Value : part.Mpn,
             Maker = part.Manufacturer,
             Description = part.Description,
-            Category = part.Group.Value,
-            CategoryName = CategoryNames.Of(catalog, part.Group),
+            Groups = [new EntryGroup(part.Group.Value, CategoryNames.Of(catalog, part.Group))],
             Pins = PartPins.Fixed(part).Count(),
             Value = value,
             Revision = part.Revision,
@@ -156,24 +155,29 @@ public sealed class LibraryIndex
         };
     }
 
-    private static LibraryEntry SymbolEntry(IPartCatalog catalog, LibrarySymbol symbol, string source, string? hiddenBy, string language) => new()
+    private static LibraryEntry SymbolEntry(IPartCatalog catalog, LibrarySymbol symbol, string source, string? hiddenBy, string language)
     {
-        Kind = EntryKind.Symbol,
-        Id = symbol.Id.Value,
-        SourceId = source,
-        Title = symbol.DisplayName(language),
-        Description = symbol.Description,
-        Category = FunctionTypes.GroupOf(catalog, symbol),
-        CategoryName = CategoryNames.OfFunctionGroup(FunctionTypes.GroupOf(catalog, symbol)),
-        Pins = symbol.Pins.Count,
-        Revision = symbol.Revision,
-        Status = EntryStatus.Complete,
-        HiddenBy = hiddenBy,
-        Symbol = symbol,
-        Text = Lower(
-            symbol.Id.Value, symbol.Description, string.Join(' ', symbol.Names.Values), string.Join(' ', symbol.Keywords),
-            FunctionTypes.GroupOf(catalog, symbol), CategoryNames.OfFunctionGroup(FunctionTypes.GroupOf(catalog, symbol))),
-    };
+        var arrangement = SymbolGroups.Of(catalog);
+        IReadOnlyList<EntryGroup> groups = [.. arrangement.Path(arrangement.PlaceOf(symbol).Group)
+            .Select(g => new EntryGroup(g.Id.Value, g.NameIn(language), g.Order ?? int.MaxValue))];
+        return new LibraryEntry
+        {
+            Kind = EntryKind.Symbol,
+            Id = symbol.Id.Value,
+            SourceId = source,
+            Title = symbol.DisplayName(language),
+            Description = symbol.Description,
+            Groups = groups,
+            Pins = symbol.Pins.Count,
+            Revision = symbol.Revision,
+            Status = EntryStatus.Complete,
+            HiddenBy = hiddenBy,
+            Symbol = symbol,
+            Text = Lower(
+                symbol.Id.Value, symbol.Description, string.Join(' ', symbol.Names.Values), string.Join(' ', symbol.Keywords),
+                string.Join(' ', groups.Select(g => g.Id)), string.Join(' ', groups.Select(g => g.Name))),
+        };
+    }
 
     private static string Lower(params string[] parts) => string.Join(' ', parts).ToLowerInvariant();
 }

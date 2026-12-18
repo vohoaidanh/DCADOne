@@ -19,7 +19,7 @@ public sealed record LibraryScope(string? SourceId, string? Category)
     public bool Includes(LibraryEntry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        return (SourceId is null ? !entry.IsShadowed : entry.SourceId == SourceId) && (Category is null || entry.Category == Category);
+        return (SourceId is null ? !entry.IsShadowed : entry.SourceId == SourceId) && (Category is null || entry.Groups.Any(g => g.Id == Category));
     }
 }
 
@@ -52,11 +52,14 @@ public static class LibraryTree
     private static TreeNodeData Node(LibraryScope scope, string label, List<LibraryEntry> entries, LibrarySourceInfo? source)
     {
         var order = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
-        return new TreeNodeData(scope, label, entries.Count, source,
+        return new TreeNodeData(scope, label, entries.Count, source, Groups(entries, 0));
+
+        IReadOnlyList<TreeNodeData> Groups(IEnumerable<LibraryEntry> under, int depth) =>
         [
-            .. entries.Where(e => e.Category is not null).GroupBy(e => e.Category!)
-                .OrderBy(g => g.First().CategoryName, order)
-                .Select(g => new TreeNodeData(scope with { Category = g.Key }, g.First().CategoryName, g.Count(), source, [])),
-        ]);
+            .. under.Where(e => e.Groups.Count > depth).GroupBy(e => e.Groups[depth].Id)
+                .Select(g => (g.First().Groups[depth].Name, g.First().Groups[depth].Order, g.Key, Entries: g.ToList()))
+                .OrderBy(g => g.Order).ThenBy(g => g.Name, order)
+                .Select(g => new TreeNodeData(scope with { Category = g.Key }, g.Name, g.Entries.Count, source, Groups(g.Entries, depth + 1))),
+        ];
     }
 }

@@ -899,4 +899,5 @@
   <data name="RotationDefault" xml:space="preserve"><value>0° (Default)</value></data>
   <data name="RotationTip" xml:space="preserve"><value>The turn it is placed with</value></data>
   <data name="SelectionWindowTitle" xml:space="preserve"><value>{0} - [Project: {1}]</value></data>
+  <data name="FilterAllStandards" xml:space="preserve"><value>All standards</value></data>
 </root>

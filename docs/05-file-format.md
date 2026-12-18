@@ -284,6 +284,10 @@ quantity of its value (`template.quantity`). The keys every library shares (`rat
 units where its libraries are not installed. Files written before CR-19 (`ratingA`, `ratedCurrentA`, `powerW`,
 `capacityAh`, `unit`, values with a unit) are read under the new keys and written back in this form.
 
+`symbol-groups.json` at a library's root (CR-40): `groups` (`id` `namespace/name`, `parent` a group id or `/`, `names`, `order`), `functions`
+and `symbols` (group id by function type id / symbol id), `hidden` (symbol ids). The libraries' files lie over each other, the
+highest first, a group field by field; rules in [symbol-groups.md](ui/schematic/items/symbol-groups.md) §2. Never in a project.
+
 ### 7.2 Texts of a placed symbol (CR-19)
 
 A symbol in a sheet file may hold `texts`: by text field, only what differs from the field's default -

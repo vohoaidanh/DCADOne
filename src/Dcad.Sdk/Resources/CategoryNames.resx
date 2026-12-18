@@ -5,18 +5,4 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="All" xml:space="preserve"><value>All categories</value></data>
-  <data name="FunctionGroup_box" xml:space="preserve"><value>Black boxes</value></data>
-  <data name="FunctionGroup_coil" xml:space="preserve"><value>Coils</value></data>
-  <data name="FunctionGroup_connection" xml:space="preserve"><value>Connections</value></data>
-  <data name="FunctionGroup_contact" xml:space="preserve"><value>Contacts</value></data>
-  <data name="FunctionGroup_io" xml:space="preserve"><value>Controller I/O</value></data>
-  <data name="FunctionGroup_load" xml:space="preserve"><value>Loads</value></data>
-  <data name="FunctionGroup_network" xml:space="preserve"><value>Networks</value></data>
-  <data name="FunctionGroup_passive" xml:space="preserve"><value>Passive components</value></data>
-  <data name="FunctionGroup_protection" xml:space="preserve"><value>Protection</value></data>
-  <data name="FunctionGroup_safety" xml:space="preserve"><value>Safety</value></data>
-  <data name="FunctionGroup_semiconductor" xml:space="preserve"><value>Semiconductors</value></data>
-  <data name="FunctionGroup_sensor" xml:space="preserve"><value>Sensors</value></data>
-  <data name="FunctionGroup_source" xml:space="preserve"><value>Sources</value></data>
-  <data name="FunctionGroup_switch" xml:space="preserve"><value>Switches</value></data>
 </root>

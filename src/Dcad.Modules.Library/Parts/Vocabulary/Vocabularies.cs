@@ -146,8 +146,8 @@ public sealed class ProductGroupVocabulary : IVocabulary
 }
 
 /// <summary>
-/// P9: the function types (function blocks) of a library - id, names, list group, points (or a least count), optional points,
-/// links (<c>A1-A2 Coil; 11-14 ContactNO</c>), fields, main, I/O kind, all points shorted.
+/// P9: the function types (function blocks) of a library - id, names, points (or a least count), optional points,
+/// links (<c>A1-A2 Coil; 11-14 ContactNO</c>), fields, main, supplies current, I/O kind, all points shorted.
 /// </summary>
 public sealed class FunctionTypeVocabulary : IVocabulary
 {
@@ -160,7 +160,6 @@ public sealed class FunctionTypeVocabulary : IVocabulary
             (f, t) => f with { Names = VocabularyText.Name(f.Names, "en", t) }),
         VocabularyText.Column<FunctionDefinition>("name.vi", LibraryStrings.FieldNameVi, f => f.Names.GetValueOrDefault("vi") ?? string.Empty,
             (f, t) => f with { Names = VocabularyText.Name(f.Names, "vi", t) }),
-        VocabularyText.Column<FunctionDefinition>("group", LibraryStrings.VocabularyListGroup, f => f.Group, (f, t) => f with { Group = t.Trim() }),
         VocabularyText.Column<FunctionDefinition>("points", LibraryStrings.VocabularyPoints, f => string.Join(", ", f.Points), (f, t) => f with { Points = [.. VocabularyText.List(t)] }),
         VocabularyText.Column<FunctionDefinition>("optional", LibraryStrings.VocabularyOptional, f => string.Join(", ", f.Optional), (f, t) => f with { Optional = [.. VocabularyText.List(t)] }),
         VocabularyText.Column<FunctionDefinition>("minPoints", LibraryStrings.VocabularyMinPoints, f => f.MinPoints?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
@@ -171,6 +170,8 @@ public sealed class FunctionTypeVocabulary : IVocabulary
         VocabularyText.Column<FunctionDefinition>("properties", LibraryStrings.VocabularyFields, f => string.Join(", ", f.Properties), (f, t) => f with { Properties = [.. VocabularyText.List(t)] }),
         VocabularyText.Column<FunctionDefinition>("main", LibraryStrings.VocabularyMain, f => VocabularyText.YesNo(f.Main),
             (f, t) => VocabularyText.ReadYesNo(t) is { } on ? f with { Main = on } : null),
+        VocabularyText.Column<FunctionDefinition>("source", LibraryStrings.VocabularySource, f => VocabularyText.YesNo(f.Source),
+            (f, t) => VocabularyText.ReadYesNo(t) is { } on ? f with { Source = on } : null),
         VocabularyText.Column<FunctionDefinition>("io", LibraryStrings.VocabularyIo, f => f.Io?.ToString() ?? string.Empty,
             (f, t) => t.Trim().Length == 0 ? f with { Io = null } : Enum.TryParse<IoKind>(t.Trim(), true, out var io) && Enum.IsDefined(io) ? f with { Io = io } : null),
         VocabularyText.Column<FunctionDefinition>("shortAll", LibraryStrings.VocabularyShortAll, f => VocabularyText.YesNo(f.ShortAll),

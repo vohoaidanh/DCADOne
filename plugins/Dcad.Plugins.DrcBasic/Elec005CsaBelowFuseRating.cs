@@ -104,7 +104,7 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
             // P7: a battery part, or a function of a source block (a battery, an alternator) holding the pin.
             if (part.Group == ProductGroupId.Battery
                 || dev.Functions.Values.Any(f => f.Points.Values.Contains(pinRef.Local)
-                    && FunctionTypes.TryFind(doc, catalog, f.Type, out var block) && block.Group == "source"))
+                    && FunctionTypes.TryFind(doc, catalog, f.Type, out var block) && block.Source))
             {
                 return true;
             }

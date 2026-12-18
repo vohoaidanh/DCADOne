@@ -409,6 +409,10 @@
       "type": "string",
       "pattern": "^[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?/[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?$"
     },
+    "symbolGroupId": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?/[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?$"
+    },
     "functionTypeId": {
       "type": "string",
       "pattern": "^[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?/[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?$"

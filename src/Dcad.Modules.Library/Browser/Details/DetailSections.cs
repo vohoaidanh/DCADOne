@@ -368,7 +368,7 @@ public static class DetailSections
             new("name", LibraryStrings.FieldName, entry.Title, isEditable: false),
             new("id", LibraryStrings.FieldId, symbol.Id.Value, isEditable: false),
             new(Description, LibraryStrings.FieldDescription, Dash(symbol.Description), isEditable: false),
-            new(Category, LibraryStrings.FieldCategory, CategoryNames.OfFunctionGroup(FunctionTypes.GroupOf(context.Catalog, symbol)), isEditable: false),
+            new(Category, LibraryStrings.FieldCategory, string.Join("  ›  ", entry.Groups.Select(g => g.Name)), isEditable: false),
             new("pins", LibraryStrings.FieldPins, symbol.Pins.Count.ToString(CultureInfo.CurrentCulture), isEditable: false),
             new("keywords", LibraryStrings.FieldKeywords, symbol.Keywords.Count == 0 ? "—" : string.Join(", ", symbol.Keywords), isEditable: false),
             new("revision", LibraryStrings.FieldRevision, symbol.Revision.ToString(CultureInfo.CurrentCulture), isEditable: false),

@@ -1185,8 +1185,6 @@ public static class LibraryStrings
 
     public static string VocabularyFunctions => Get(nameof(VocabularyFunctions));
 
-    public static string VocabularyListGroup => Get(nameof(VocabularyListGroup));
-
     public static string VocabularyPoints => Get(nameof(VocabularyPoints));
 
     public static string VocabularyOptional => Get(nameof(VocabularyOptional));
@@ -1224,6 +1222,8 @@ public static class LibraryStrings
     public static string CheckSymbolPointsType => Get(nameof(CheckSymbolPointsType));
 
     public static string ChipPreview => Get(nameof(ChipPreview));
+
+    public static string VocabularySource => Get(nameof(VocabularySource));
 
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)

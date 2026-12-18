@@ -899,4 +899,5 @@
   <data name="RotationDefault" xml:space="preserve"><value>0° (Mặc định)</value></data>
   <data name="RotationTip" xml:space="preserve"><value>Góc xoay khi đặt</value></data>
   <data name="SelectionWindowTitle" xml:space="preserve"><value>{0} - [Dự án: {1}]</value></data>
+  <data name="FilterAllStandards" xml:space="preserve"><value>Mọi tiêu chuẩn</value></data>
 </root>

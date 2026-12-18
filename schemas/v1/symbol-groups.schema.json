@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "dcad library symbol groups (CR-40)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion"
+  ],
+  "properties": {
+    "formatVersion": {
+      "enum": [
+        1
+      ]
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/definitions/symbolGroupId"
+          },
+          "parent": {
+            "type": "string",
+            "pattern": "^(/|[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?/[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?)$"
+          },
+          "names": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[a-z]{2}$"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "order": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "functions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?/[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?$"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/definitions/symbolGroupId"
+      }
+    },
+    "symbols": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?/[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?$"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/definitions/symbolGroupId"
+      }
+    },
+    "hidden": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?/[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?$"
+      }
+    }
+  }
+}

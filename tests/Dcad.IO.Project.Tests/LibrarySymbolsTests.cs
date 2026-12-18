@@ -97,17 +97,17 @@ public sealed class LibrarySymbolsTests
     }
 
     [Theory]
-    [InlineData("dcad.iec/fuse", "Cầu chì", "protection", "electrical/protection")]
-    [InlineData("dcad.iec/lamp", "Bóng đèn", "load", "electrical/loads/lamp")]
-    [InlineData("dcad.iec/relay-coil", "Cuộn rơ-le", "coil", "electrical/relays")]
-    [InlineData("dcad.iec/battery", "Ắc quy", "source", "electrical/supply/battery")]
-    [InlineData("dcad.iec/resistor", "Điện trở", "passive", "electrical/electronic/resistor")]
+    [InlineData("dcad.iec/fuse", "Cầu chì", "dcad/protection", "electrical/protection")]
+    [InlineData("dcad.iec/lamp", "Bóng đèn", "dcad/loads-lamps", "electrical/loads/lamp")]
+    [InlineData("dcad.iec/relay-coil", "Cuộn rơ-le", "dcad/relays-coils", "electrical/relays")]
+    [InlineData("dcad.iec/battery", "Ắc quy", "dcad/supply-sources", "electrical/supply/battery")]
+    [InlineData("dcad.iec/resistor", "Điện trở", "dcad/discrete-passive", "electrical/electronic/resistor")]
     public void TheNames_AndTheGroupsOfTheBlocks_FollowTheTable(string id, string vi, string group, string startsIn)
     {
-        // ADR 0023 §8: a symbol's group in a list, and the group a new part of it starts in, are its block's.
+        // CR-40: the library places the block's symbols; ADR 0023 §8: a new part of the symbol starts in its block's product group.
         var symbol = Symbol(id);
         Assert.Equal(vi, symbol.Names["vi"]);
-        Assert.Equal(group, FunctionTypes.GroupOf(Library, symbol));
+        Assert.Equal(group, SymbolGroups.Of(Library).PlaceOf(symbol).Group.Value);
         Assert.Equal(ProductGroupId.Parse(startsIn), ProductGroups.StartingWith(Library, FunctionTypes.ForSymbol(symbol)));
     }
 

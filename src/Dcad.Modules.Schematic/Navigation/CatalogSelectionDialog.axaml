@@ -75,12 +75,14 @@
           </StackPanel>
           <Button.Flyout>
             <Flyout Placement="BottomEdgeAlignedRight">
-              <Grid ColumnDefinitions="Auto,200" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+              <Grid ColumnDefinitions="Auto,200" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
                 <TextBlock Classes="fieldLabel" Text="{x:Static loc:SchematicStrings.FactSource}" />
                 <ComboBox Grid.Column="1" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" HorizontalAlignment="Stretch" />
                 <TextBlock Grid.Row="1" Classes="fieldLabel" Text="{x:Static loc:SchematicStrings.FactPins}" />
                 <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding PinRanges}" SelectedItem="{Binding SelectedPins}" HorizontalAlignment="Stretch" />
-                <Button Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right" Content="{x:Static loc:SchematicStrings.FilterClear}" Command="{Binding ClearFilterCommand}" />
+                <TextBlock Grid.Row="2" Classes="fieldLabel" IsVisible="{Binding HasStandards}" Text="{x:Static loc:SchematicStrings.ColumnStandard}" />
+                <ComboBox Grid.Row="2" Grid.Column="1" IsVisible="{Binding HasStandards}" ItemsSource="{Binding Standards}" SelectedItem="{Binding SelectedStandard}" HorizontalAlignment="Stretch" />
+                <Button Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right" Content="{x:Static loc:SchematicStrings.FilterClear}" Command="{Binding ClearFilterCommand}" />
               </Grid>
             </Flyout>
           </Button.Flyout>

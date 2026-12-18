@@ -596,7 +596,6 @@
   <data name="VocabularyKind" xml:space="preserve"><value>Loại</value></data>
   <data name="VocabularyFields" xml:space="preserve"><value>Các trường</value></data>
   <data name="VocabularyFunctions" xml:space="preserve"><value>Chức năng khởi đầu</value></data>
-  <data name="VocabularyListGroup" xml:space="preserve"><value>Nhóm hiển thị</value></data>
   <data name="VocabularyPoints" xml:space="preserve"><value>Điểm đấu nối</value></data>
   <data name="VocabularyOptional" xml:space="preserve"><value>Điểm tuỳ chọn</value></data>
   <data name="VocabularyMinPoints" xml:space="preserve"><value>Số điểm tối thiểu (động)</value></data>
@@ -616,4 +615,5 @@
   <data name="CheckFunctionTypeUnknown" xml:space="preserve"><value>Loại chức năng {0} không có trong thư viện.</value></data>
   <data name="CheckSymbolPointsType" xml:space="preserve"><value>Các chân ({0}) không phải là các điểm nối của loại chức năng {1} ({2}).</value></data>
   <data name="ChipPreview" xml:space="preserve"><value>Vẽ bằng {0} · chỉ xem trước - ký hiệu được sửa trong trình sửa ký hiệu</value></data>
+  <data name="VocabularySource" xml:space="preserve"><value>Cấp nguồn</value></data>
 </root>

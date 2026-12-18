@@ -21,7 +21,7 @@ public sealed record LibrarySymbol
 
     /// <summary>
     /// ADR 0023 §8: the function block the symbol draws (<c>dcad/coil</c>); its pins are the block's points, by name. The
-    /// block also says the symbol's group in a list and its I/O kind (<see cref="FunctionTypes.GroupOf"/>); null = a black box.
+    /// block also says the symbol's I/O kind, and libraries list the symbol by it (<see cref="SymbolGroups"/>); null = a black box.
     /// </summary>
     public FunctionTypeId? Function { get; init; }
 

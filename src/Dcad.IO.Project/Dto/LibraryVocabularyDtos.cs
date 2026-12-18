@@ -19,6 +19,8 @@ internal sealed class FunctionTypeDto
 
     public SortedDictionary<string, string>? Names { get; set; }
 
+    /// <summary>Read, never written: since CR-40 a library's <c>symbol-groups.json</c> says where a type's symbols are listed;
+    /// the old group <c>source</c> said what <see cref="Source"/> says.</summary>
     public string? Group { get; set; }
 
     /// <summary>The points in order by their default names; absent for a dynamic type.</summary>
@@ -37,6 +39,8 @@ internal sealed class FunctionTypeDto
     public bool? ShortAll { get; set; }
 
     public bool? Main { get; set; }
+
+    public bool? Source { get; set; }
 
     public IoKind? Io { get; set; }
 
@@ -73,4 +77,30 @@ internal sealed class ProductGroupDto
     public List<FunctionTypeId>? Functions { get; set; }
 
     public SortedDictionary<string, string>? Ext { get; set; }
+}
+
+/// <summary>CR-40: <c>symbol-groups.json</c> of a library - the groups symbols are listed in and what stands in them.</summary>
+internal sealed class SymbolGroupsFileDto : FileDto
+{
+    public List<SymbolGroupDto>? Groups { get; set; }
+
+    /// <summary>Group id by function type id.</summary>
+    public SortedDictionary<string, SymbolGroupId>? Functions { get; set; }
+
+    /// <summary>Group id by symbol id.</summary>
+    public SortedDictionary<string, SymbolGroupId>? Symbols { get; set; }
+
+    public List<SymbolRef>? Hidden { get; set; }
+}
+
+internal sealed class SymbolGroupDto
+{
+    public required SymbolGroupId Id { get; set; }
+
+    /// <summary>A group id, or <c>/</c> for the top level; absent leaves it to the library below.</summary>
+    public string? Parent { get; set; }
+
+    public SortedDictionary<string, string>? Names { get; set; }
+
+    public int? Order { get; set; }
 }

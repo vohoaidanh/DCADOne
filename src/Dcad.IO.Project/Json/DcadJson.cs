@@ -84,6 +84,7 @@ internal static class DcadJson
         options.Converters.Add(new ProductGroupIdConverter());
         options.Converters.Add(new SymbolRefConverter());
         options.Converters.Add(new FunctionTypeIdConverter());
+        options.Converters.Add(new SymbolGroupIdConverter());
         options.Converters.Add(new UtcDateTimeOffsetConverter());
         options.MakeReadOnly();
         return options;

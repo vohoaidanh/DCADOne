@@ -1507,7 +1507,7 @@ differs:           A symbol stores no standard and no variant, and no field was 
 Affected:          dialogs.md DL-09 / DL-10; Canvas.Avalonia `SymbolPreview` (`IsDetailed`, `Rotation`); ShellStyles (catalog classes).
 Built:             (2026-12-18) with `InsertDialogTests`.
 
-### CR-40  Symbol groups as library data, and the missing symbols    Status: Proposed 2026-12-18
+### CR-40  Symbol groups as library data, and the missing symbols    Status: Approved 2026-12-18 (owner: "Ok, mọi thứ như bạn đề xuất")
 Raised:            2026-12-18, owner: sent a tree of 10 branches for the symbols, asked how flexible grouping is, then sent three
                    alternatives (facets, a company overlay, view profiles) to assess, correct and complete.
 Found:             A product group is library data of any depth; a symbol's group is a word on its function type. Its name is in code
@@ -1518,6 +1518,10 @@ Decision:          [symbol-groups.md](schematic/items/symbol-groups.md): `symbol
                    type or a symbol moved by an entry, never in the symbol file; nothing in the project. One tree of 11 groups;
                    Recent, Favourites and In this project beside it. Facets only where the data already says it; profiles later.
 Symbols:           58 to draw beside the 60 there, 27 in the first wave (the same page, section 4).
-Affected:          ADR 0023 §2 (`group` of a function type is a symbol group id); docs/05 section 7; DL-09; library.md; CR-39 (the tree's
+Affected:          ADR 0023 §2 (a function type has no `group`; `source` says that it supplies current); docs/05 section 7; DL-09; library.md; CR-39 (the tree's
                    function-type level goes). Format changes in place at version 1 (CR-04).
 Order:             Slices a…f, before P11.
+Built:             (2026-12-18) a, b: Core `SymbolGroups` / `SymbolGroupLayer`, IO `SymbolGroupsFile`, `library/symbol-groups.json`, the Insert tree and
+                   the Library page by it, filter *Standard*. Found while building: ELEC005 read the list group to know a battery (now
+                   the type's `source`), and the BOM's category of a device with no part was the list group (now the product group a part
+                   of its block starts in, as for every other row).

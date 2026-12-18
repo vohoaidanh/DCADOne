@@ -263,6 +263,8 @@ public static class SchematicStrings
 
     public static string SelectionWindowTitle => Get(nameof(SelectionWindowTitle));
 
+    public static string FilterAllStandards => Get(nameof(FilterAllStandards));
+
     /// <summary>The translated name of an I/O channel kind ("Low-side output" / "Đầu ra low-side").</summary>
     /// <summary>
     /// Fills a translated template's numbered placeholders (<c>{0}</c>, <c>{1}</c>, ...) in any order a translator puts

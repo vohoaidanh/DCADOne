@@ -78,11 +78,11 @@ kind:
 
 ```jsonc
 { "id": "dcad/contact-co", "names": { "en": "Changeover contact", "vi": "Tiếp điểm đảo" },
-  "group": "contact",                       // for lists and filters
   "points": ["11", "12", "14"],             // connection points by their standard names (IEC 81346 / EN 50005)
   "links": [{ "a": "11", "b": "12", "kind": "contactNC" }, { "a": "11", "b": "14", "kind": "contactNO" }],  // by point name
   "properties": ["ratedCurrentNO", "ratedCurrentNC", "ratedVoltage"],   // the block's technical-data fields
   "main": false }                           // a coil is main; contacts are auxiliary
+                                            // "source": true = it supplies current (a battery); lists: symbol-groups.json (CR-40)
 { "id": "dcad/coil", "points": ["A1", "A2"], "links": [{ "a": "A1", "b": "A2", "kind": "coil" }],
   "properties": ["coilVoltage", "coilResistance", "coilPower"], "main": true }
 { "id": "dcad/io-pwm-out", "points": ["OUT"], "io": "pwmOut",

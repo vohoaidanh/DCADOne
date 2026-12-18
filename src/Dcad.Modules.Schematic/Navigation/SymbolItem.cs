@@ -7,13 +7,12 @@ using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
-using Dcad.Sdk.Library;
 
 namespace Dcad.Modules.Schematic.Navigation;
 
 /// <summary>One row of the Symbols tab, with its symbol preview (CR-07, Step S2).</summary>
-/// <param name="category">The symbol's block group (ADR 0023 §8, <see cref="FunctionTypes.GroupOf"/>).</param>
-public sealed class SymbolItem(LibrarySymbol symbol, string category)
+/// <param name="path">The groups it is listed in, the widest first (CR-40, <see cref="SymbolGroups"/>).</param>
+public sealed class SymbolItem(LibrarySymbol symbol, IReadOnlyList<CatalogLevel> path)
 {
     private readonly Lazy<SymbolDef> _preview = new(() => new SymbolDef
     {
@@ -35,10 +34,12 @@ public sealed class SymbolItem(LibrarySymbol symbol, string category)
     /// <summary>The second line of the row: the description (ADR 0023 §3: placing a symbol alone makes a device with no part).</summary>
     public string SecondLine => Description;
 
-    /// <summary>The group of the block the symbol draws (<c>coil</c>, <c>protection</c>); a black box's for one that names none.</summary>
-    public string Category { get; } = category;
+    public IReadOnlyList<CatalogLevel> Path { get; } = path;
 
-    public string CategoryName => CategoryNames.OfFunctionGroup(Category);
+    /// <summary>The group it stands in, by id.</summary>
+    public string Category => Path[^1].Value;
+
+    public string CategoryName => Path[^1].Label;
 
     public int PinCount => Symbol.Pins.Count;
 
@@ -54,8 +55,7 @@ public sealed class SymbolItem(LibrarySymbol symbol, string category)
                || Symbol.Names.Values.Any(n => n.Contains(term, StringComparison.OrdinalIgnoreCase))
                || Symbol.Id.Value.Contains(term, StringComparison.OrdinalIgnoreCase)
                || Description.Contains(term, StringComparison.OrdinalIgnoreCase)
-               || Category.Contains(term, StringComparison.OrdinalIgnoreCase)
-               || CategoryName.Contains(term, StringComparison.OrdinalIgnoreCase)
+               || Path.Any(l => l.Value.Contains(term, StringComparison.OrdinalIgnoreCase) || l.Label.Contains(term, StringComparison.OrdinalIgnoreCase))
                || Symbol.Keywords.Any(k => k.Contains(term, StringComparison.OrdinalIgnoreCase));
     }
 }
