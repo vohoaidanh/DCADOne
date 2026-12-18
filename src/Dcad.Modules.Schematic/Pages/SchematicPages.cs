@@ -1422,7 +1422,7 @@ public sealed class SchematicPages
     public CatalogSelectionViewModel? NewSymbolSelection() =>
         _host.Store is { } store
             ? new CatalogSelectionViewModel(SchematicStrings.SymbolDialogTitle, SchematicStrings.SymbolsSearch, SchematicStrings.SymbolDialogNote,
-                CatalogRows.Symbols(store.Current, store.Context.Parts), _symbolChoice)
+                CatalogRows.Symbols(store.Current, store.Context.Parts, _host.Library), _symbolChoice)
             : null;
 
     /// <summary>
@@ -1544,6 +1544,11 @@ public sealed class SchematicPages
         {
             PlaceSymbol(symbol);
         }
+
+        if (selection.Chosen is not null && selection.Rotation != Rotation.R0)
+        {
+            Active?.PlacementSetRotation(selection.Rotation); // CR-39: in hand as the preview showed it
+        }
     }
 
     /// <summary>The Insert dialog's view model on <paramref name="tab"/>; null without a project.</summary>
@@ -1562,11 +1567,11 @@ public sealed class SchematicPages
         CatalogTab[] tabs =
         [
             new(InsertPartTab, SchematicStrings.InsertTabPart, SchematicStrings.PartDialogTitle, SchematicStrings.PartsSearch, SchematicStrings.PartDialogNote,
-                () => CatalogRows.Parts(store.Current, store.Context.Parts, _host.Library), _partChoice) { Purpose = SchematicStrings.InsertPartPurpose },
+                () => CatalogRows.Parts(store.Current, store.Context.Parts, _host.Library), _partChoice) { Purpose = SchematicStrings.InsertPartPurpose, IsParts = true },
             new(InsertSymbolTab, SchematicStrings.InsertTabSymbol, SchematicStrings.SymbolDialogTitle, SchematicStrings.SymbolsSearch, SchematicStrings.SymbolDialogNote,
-                () => CatalogRows.Symbols(store.Current, store.Context.Parts), _symbolChoice) { Purpose = SchematicStrings.InsertSymbolPurpose },
+                () => CatalogRows.Symbols(store.Current, store.Context.Parts, _host.Library), _symbolChoice) { Purpose = SchematicStrings.InsertSymbolPurpose },
         ];
-        return new CatalogSelectionViewModel(tabs, tab);
+        return new CatalogSelectionViewModel(tabs, tab) { ProjectName = store.Current.Meta.Name };
     }
 
     /// <summary>Placing a device from the Project tab arms PLACEDEVICE on the active page (the next click places it).</summary>

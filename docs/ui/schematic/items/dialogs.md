@@ -54,6 +54,10 @@ differ show "(varies)"; only edited fields are applied.
 **Layer.** App. **Core.** none.
 
 ### DL-09 Symbol selection dialog (CR-10, step S3 e2)
+> **CR-39 (2026-12-18):** the layout below is replaced: tabs, search + filter (source, pins; Ctrl+F), category **tree** with
+> counts, a **table** (picture, name / description, four columns per tab), a large preview with pin names and a rotation that
+> goes into the hand, a property table. 1240 × 720 px. See CR-39 in [decisions.md](../../decisions.md). DL-10 uses the same frame.
+
 Replaces the Symbols tab (SF-01 keeps the row model, search, favourites and recent rules; only the host changes).
 Since CR-37 a it is the *Symbol* tab of the Insert dialog (Insert ▸ *Insert*, SR-INS-04, on the tab used last; `Y` /
 `PLACESYM` opens it on this tab; the tab is switched inside); modeless-looking but modal, resizable (DL-07,

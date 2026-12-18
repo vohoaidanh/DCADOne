@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 
@@ -16,12 +17,6 @@ public sealed record CatalogPreview(SymbolDef? Symbol, string Caption);
 
 /// <summary>One line of a row's details (<c>Maker · Bosch</c>).</summary>
 public sealed record CatalogFact(string Label, string Value);
-
-/// <summary>A category entry of the dialog's left list; no value = every row.</summary>
-public sealed record CatalogCategory(string? Value, string Label, int Count)
-{
-    public override string ToString() => Label;
-}
 
 /// <summary>
 /// One row of a selection dialog (DL-09, DL-10): what it is (<see cref="Key"/>: a <see cref="Dcad.Core.SymbolRef"/> or a
@@ -52,8 +47,23 @@ public sealed class CatalogRow(
     /// <summary>The name of <see cref="Category"/> in the UI language.</summary>
     public string CategoryName { get; init; } = string.Empty;
 
-    /// <summary>A short note at the right of the row: a pin count, a number of pieces.</summary>
-    public string Note { get; init; } = string.Empty;
+    /// <summary>CR-39: where the row stands in the tree, the widest step first; the category alone when the source gives none.</summary>
+    public IReadOnlyList<CatalogLevel> Path
+    {
+        get => field ??= [new CatalogLevel(Category, CategoryName)];
+        init;
+    }
+
+    /// <summary>The table's headings for rows of this kind.</summary>
+    public required CatalogColumns Columns { get; init; }
+
+    /// <summary>The cells under <see cref="Columns"/>.</summary>
+    public required CatalogColumns Cells { get; init; }
+
+    public int PinCount { get; init; }
+
+    /// <summary>The name of the library, or the project, the row comes from (the filter's Source).</summary>
+    public string Source { get; init; } = string.Empty;
 
     /// <summary>LB-10: where the row comes from (<c>P</c> the project, a user library's first letter); empty for the
     /// bundled library and the built-in parts.</summary>
@@ -92,6 +102,9 @@ public sealed record CatalogTab(string Key, string Label, string Title, string S
     /// <summary>One line on when to use this tab (CR-37 c).</summary>
     public string Purpose { get; init; } = string.Empty;
 
+    /// <summary>The tab of parts, not of symbols (its picture).</summary>
+    public bool IsParts { get; init; }
+
     public override string ToString() => Label;
 }
 
@@ -115,6 +128,7 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     private CatalogTab? _selectedTab;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WindowTitle))]
     private string _title;
 
     [ObservableProperty]
@@ -130,13 +144,30 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     private CatalogCategory? _selectedCategory;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelection))]
+    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(HasManyPreviews))]
     [NotifyCanExecuteChangedFor(nameof(AcceptCommand))]
     private CatalogRow? _selectedRow;
 
     /// <summary>The narrowing filter is on (when the caller gave one).</summary>
     [ObservableProperty]
     private bool _narrowOn = true;
+
+    /// <summary>CR-39, the filter: rows of one source only; the first choice (or null) is every source.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFiltered))]
+    [NotifyCanExecuteChangedFor(nameof(ClearFilterCommand))]
+    private string? _selectedSource;
+
+    /// <summary>CR-39, the filter: rows with so many pins only.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFiltered))]
+    [NotifyCanExecuteChangedFor(nameof(ClearFilterCommand))]
+    private CatalogPinRange? _selectedPins;
+
+    /// <summary>CR-39: the turn the preview shows and the symbol is taken in hand with, by <see cref="Dcad.Core.Rotation"/>'s value.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Rotation))]
+    private int _rotationIndex;
 
     private Func<CatalogRow, bool>? _narrow;
 
@@ -150,7 +181,11 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
         _memory = memory ?? new CatalogMemory();
         _searchText = _memory.Search;
         FillCategories();
+        FillSources();
+        _selectedSource = Sources[0];
+        _selectedPins = PinRanges[0];
         _selectedCategory = Categories.FirstOrDefault(c => c.Value == _memory.Category) ?? Categories[0];
+        Uncover(_selectedCategory);
         ApplyFilter(_memory.Last);
     }
 
@@ -160,6 +195,7 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     {
         Tabs = tabs;
         _selectedTab = First(tabs, start);
+        CanTurn = true;
     }
 
     /// <summary>The dialog's tabs; empty for a one-list dialog.</summary>
@@ -194,13 +230,55 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
 
     public bool HasNarrow => _narrow is not null;
 
-    public ObservableCollection<CatalogCategory> Categories { get; } = [];
+    /// <summary>Every node of the tree, from All down, as it lists them.</summary>
+    public IReadOnlyList<CatalogCategory> Categories { get; private set; } = [];
+
+    /// <summary>CR-39: the tree on the left - its one root, All.</summary>
+    public ObservableCollection<CatalogCategory> Tree { get; } = [];
+
+    /// <summary>The table's headings: the rows' own.</summary>
+    public CatalogColumns? Columns => _all.Count > 0 ? _all[0].Columns : null;
+
+    /// <summary>The filter's sources: all, then each the rows come from.</summary>
+    public ObservableCollection<string> Sources { get; } = [];
+
+    public IReadOnlyList<CatalogPinRange> PinRanges { get; } =
+    [
+        new(SchematicStrings.FilterAnyPins, 0, int.MaxValue),
+        new("1", 1, 1),
+        new("2", 2, 2),
+        new("3", 3, 3),
+        new("4 – 9", 4, 9),
+        new("≥ 10", 10, int.MaxValue),
+    ];
+
+    /// <summary>The filter hides rows (its button says so).</summary>
+    public bool IsFiltered => SourceFilter is not null || PinFilter is not null;
+
+    private string? SourceFilter => SelectedSource is { } source && Sources.IndexOf(source) > 0 ? source : null;
+
+    private CatalogPinRange? PinFilter => ReferenceEquals(SelectedPins, PinRanges[0]) ? null : SelectedPins;
+
+    /// <summary>The Insert dialog: what is chosen goes in hand, so it can be turned here first. Choosing a part for a device cannot.</summary>
+    public bool CanTurn { get; }
+
+    public IReadOnlyList<string> Rotations { get; } = [SchematicStrings.RotationDefault, "90°", "180°", "270°"];
+
+    public Rotation Rotation => (Rotation)Math.Clamp(RotationIndex, 0, 3);
+
+    /// <summary>The project the dialog inserts into, for the window's title.</summary>
+    public string ProjectName { get; init; } = string.Empty;
+
+    public string WindowTitle => ProjectName.Length == 0 ? Title : SchematicStrings.Format(SchematicStrings.SelectionWindowTitle, Title, ProjectName);
 
     public ObservableCollection<CatalogRow> Rows { get; } = [];
 
     public bool IsEmpty => Rows.Count == 0;
 
     public bool HasSelection => SelectedRow is not null;
+
+    /// <summary>A part drawn in pieces: each preview is named.</summary>
+    public bool HasManyPreviews => SelectedRow?.Previews.Count > 1;
 
     /// <summary>The key of the accepted row; null while open or when cancelled.</summary>
     public object? Chosen { get; private set; }
@@ -228,21 +306,63 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(rows);
         var keep = SelectedRow?.Key;
         var category = SelectedCategory?.Value;
-        _all = [.. rows];
-        Categories.Clear();
-        FillCategories();
-        SelectedCategory = Categories.FirstOrDefault(c => c.Value == category) ?? Categories[0];
+        var source = SourceFilter;
+        var open = Categories.Where(c => c.IsExpanded).Select(c => c.Value).ToHashSet();
+        _switching = true;
+        try
+        {
+            _all = [.. rows];
+            FillCategories();
+            foreach (var node in Categories)
+            {
+                node.IsExpanded = open.Contains(node.Value);
+            }
+
+            FillSources();
+            SelectedCategory = Categories.FirstOrDefault(c => c.Value == category) ?? Categories[0];
+            SelectedSource = source is not null && Sources.Contains(source) ? source : Sources[0];
+        }
+        finally
+        {
+            _switching = false;
+        }
+
         ApplyFilter(keep);
     }
 
     private void FillCategories()
     {
-        var culture = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: false);
-        Categories.Add(new CatalogCategory(null, SchematicStrings.PartCategoryAll, _all.Count));
-        foreach (var group in _all.GroupBy(r => r.Category).OrderBy(g => g.First().CategoryName, culture))
+        var root = CatalogCategory.Tree(_all, SchematicStrings.PartCategoryAll, StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: false));
+        Categories = [.. root.WithAll()];
+        Tree.Clear();
+        Tree.Add(root);
+        OnPropertyChanged(nameof(Columns));
+    }
+
+    private void FillSources()
+    {
+        Sources.Clear();
+        Sources.Add(SchematicStrings.FilterAllSources);
+        foreach (var source in _all.Select(r => r.Source).Where(s => s.Length > 0).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
         {
-            Categories.Add(new CatalogCategory(group.Key, group.First().CategoryName, group.Count()));
+            Sources.Add(source);
         }
+    }
+
+    /// <summary>Opens the nodes above <paramref name="node"/>, so a remembered one can be seen.</summary>
+    private void Uncover(CatalogCategory? node)
+    {
+        foreach (var above in Categories.Where(c => node is not null && !ReferenceEquals(c, node) && c.WithAll().Contains(node)))
+        {
+            above.IsExpanded = true;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(IsFiltered))]
+    private void ClearFilter()
+    {
+        SelectedSource = Sources[0];
+        SelectedPins = PinRanges[0];
     }
 
     /// <summary>Reads the rows again: the shown tab's, or <paramref name="rows"/> for a one-list dialog (LB-12).</summary>
@@ -293,10 +413,14 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
             SearchHint = newValue.SearchHint;
             Note = newValue.Note;
             _all = [.. newValue.Rows()];
-            Categories.Clear();
             FillCategories();
+            FillSources();
             SearchText = state.Search;
             SelectedCategory = Categories.FirstOrDefault(c => c.Value == state.Category) ?? Categories[0];
+            Uncover(SelectedCategory);
+            SelectedSource = Sources[0];
+            SelectedPins = PinRanges[0];
+            RotationIndex = 0;
         }
         finally
         {
@@ -331,6 +455,18 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
 
     partial void OnNarrowOnChanged(bool value) => ApplyFilter(SelectedRow?.Key);
 
+    partial void OnSelectedSourceChanged(string? value) => Refilter();
+
+    partial void OnSelectedPinsChanged(CatalogPinRange? value) => Refilter();
+
+    private void Refilter()
+    {
+        if (!_switching)
+        {
+            ApplyFilter(SelectedRow?.Key);
+        }
+    }
+
     partial void OnSelectedCategoryChanged(CatalogCategory? value)
     {
         if (!_switching)
@@ -345,10 +481,15 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     {
         var terms = SearchText.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var category = terms.Length == 0 ? SelectedCategory?.Value : null;
+        var (source, pins) = (SourceFilter, PinFilter);
         Rows.Clear();
         foreach (var row in _all)
         {
-            if ((category is null || row.Category == category) && terms.All(row.Matches) && (!NarrowOn || _narrow is null || _narrow(row)))
+            if ((category is null || row.Path.Any(l => l.Value == category))
+                && terms.All(row.Matches)
+                && (source is null || row.Source == source)
+                && (pins is null || (row.PinCount >= pins.Least && row.PinCount <= pins.Most))
+                && (!NarrowOn || _narrow is null || _narrow(row)))
             {
                 Rows.Add(row);
             }

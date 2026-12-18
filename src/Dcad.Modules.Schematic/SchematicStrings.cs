@@ -229,6 +229,40 @@ public static class SchematicStrings
 
     public static string OpenPageFirst => Get(nameof(OpenPageFirst));
 
+    public static string ColumnStandard => Get(nameof(ColumnStandard));
+
+    public static string ColumnVariant => Get(nameof(ColumnVariant));
+
+    public static string ColumnTags => Get(nameof(ColumnTags));
+
+    public static string ColumnSymbol => Get(nameof(ColumnSymbol));
+
+    public static string ColumnName => Get(nameof(ColumnName));
+
+    public static string FactSymbolStandard => Get(nameof(FactSymbolStandard));
+
+    public static string FactTagPrefix => Get(nameof(FactTagPrefix));
+
+    public static string FactPartAssignment => Get(nameof(FactPartAssignment));
+
+    public static string PartAssignmentLater => Get(nameof(PartAssignmentLater));
+
+    public static string FactDimensions => Get(nameof(FactDimensions));
+
+    public static string FilterAnyPins => Get(nameof(FilterAnyPins));
+
+    public static string FilterAllSources => Get(nameof(FilterAllSources));
+
+    public static string FilterClear => Get(nameof(FilterClear));
+
+    public static string FilterTip => Get(nameof(FilterTip));
+
+    public static string RotationDefault => Get(nameof(RotationDefault));
+
+    public static string RotationTip => Get(nameof(RotationTip));
+
+    public static string SelectionWindowTitle => Get(nameof(SelectionWindowTitle));
+
     /// <summary>The translated name of an I/O channel kind ("Low-side output" / "Đầu ra low-side").</summary>
     /// <summary>
     /// Fills a translated template's numbered placeholders (<c>{0}</c>, <c>{1}</c>, ...) in any order a translator puts
@@ -468,8 +502,6 @@ public static class SchematicStrings
     public static string SourceProject => Get(nameof(SourceProject));
 
     public static string SourceBuiltIn => Get(nameof(SourceBuiltIn));
-
-    public static string PiecesCount => Get(nameof(PiecesCount));
 
     public static string DesignFreePin => Get(nameof(DesignFreePin));
 

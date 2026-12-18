@@ -307,6 +307,91 @@
     <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryBrush}" />
     <Setter Property="BorderThickness" Value="3,0,0,0" />
   </Style>
+  <!-- CR-39: a dialog of tabs on top, a tree, a table and a preview (Insert): the tabs, the framed panes, the table, the facts. -->
+  <Style Selector="Border.dlgTabs">
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="ListBox.dlgTabs">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.dlgTabs ListBoxItem">
+    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeBody}" />
+  </Style>
+  <Style Selector="ListBox.dlgTabs ListBoxItem:selected">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="ListBox.dlgTabs ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+  </Style>
+  <Style Selector="Button.filter.on">
+    <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryLineBrush}" />
+  </Style>
+  <Style Selector="Border.pane">
+    <Setter Property="Background" Value="{DynamicResource ShCardBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Border.tableHead">
+    <Setter Property="Background" Value="{DynamicResource ShChromeBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="8,6" />
+  </Style>
+  <Style Selector="TreeView.catalog TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
+  </Style>
+  <Style Selector="ListBox.catalog">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.catalog ListBoxItem">
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="ListBox.catalog ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShPrimaryBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShPrimaryInkBrush}" />
+  </Style>
+  <Style Selector="ListBox.catalog ListBoxItem:selected TextBlock.muted">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Border.thumb">
+    <Setter Property="Background" Value="{DynamicResource ShCardBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ShFrameCornerRadius}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ShInkBrush}" />
+  </Style>
+  <Style Selector="Border.sourceBadge">
+    <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryLineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Padding" Value="4,0" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource ShPrimaryBrush}" />
+  </Style>
+  <Style Selector="Border.fact">
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="Border.factName">
+    <Setter Property="Background" Value="{DynamicResource ShChromeBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,1,0" />
+    <Setter Property="Padding" Value="8,5" />
+  </Style>
   <Style Selector="TabControl.dlg">
     <Setter Property="TabStripPlacement" Value="Left" />
     <Setter Property="Padding" Value="16,4,4,4" />

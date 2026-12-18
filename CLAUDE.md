@@ -78,6 +78,8 @@ for automotive electrical schematics and wiring harness design.
    Insert and the Insert key run `PLACEPART`; Quick insert DP-01 removed by the owner);
    Place device / New device on the Devices ribbon tab; *Assign part…* for several devices (`Devices.PartAssignment`, whose `Fits` is
    the one compatibility rule of Change part and Assign part). CR-36 d…g are next unless the owner says otherwise.
+   CR-39 (2026-12-18, built): the Insert dialog's look - `CatalogCategory` tree, table columns per tab (`CatalogColumns`, rows from
+   `CatalogRows`), filter, `SymbolPreview.IsDetailed`, rotation into the hand; a symbol's Standard / Variant are derived, never stored.
    **Step P (2026-12-05, branch `feat/parts-model`, ADR 0023, CR-38, plan `docs/ui/parts-work-plan.md`): parts, functions and
    devices the EPLAN way** - function types and product groups as library data, parts with function templates and no
    drawing, devices that store their functions and may have no part, no stand-in parts; funnel first (one class per

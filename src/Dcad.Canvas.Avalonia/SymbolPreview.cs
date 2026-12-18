@@ -2,16 +2,18 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
+using Dcad.Core;
 using Dcad.Core.Library;
 
 namespace Dcad.Canvas.Avalonia;
 
 /// <summary>A library symbol drawn fitted to the control (previews of the selection dialogs and the Library Manager, D-71).
-/// Lines only, in the text colour.</summary>
+/// Lines only, in the text colour; <see cref="IsDetailed"/> adds the page's grid, the texts and the pins with their names (CR-39).</summary>
 public sealed class SymbolPreview : Control
 {
     private const double ArcStepDeg = 10;
@@ -22,7 +24,32 @@ public sealed class SymbolPreview : Control
     /// <summary>The empty margin kept around the drawing; a thumbnail of a list row needs a small one.</summary>
     public static readonly StyledProperty<double> InsetProperty = AvaloniaProperty.Register<SymbolPreview, double>(nameof(Inset), DefaultInset);
 
-    static SymbolPreview() => AffectsRender<SymbolPreview>(SymbolProperty, InsetProperty);
+    /// <summary>CR-39: draws the grid, the symbol's texts and its pins with their names too - the big preview, not a thumbnail.</summary>
+    public static readonly StyledProperty<bool> IsDetailedProperty = AvaloniaProperty.Register<SymbolPreview, bool>(nameof(IsDetailed));
+
+    /// <summary>The turn the symbol is shown with.</summary>
+    public static readonly StyledProperty<Rotation> RotationProperty = AvaloniaProperty.Register<SymbolPreview, Rotation>(nameof(Rotation));
+
+    /// <summary>The most a detailed preview enlarges (pixels per millimetre), so a lamp is not drawn as big as an I/O block.</summary>
+    private const double DetailMaxScale = 12;
+
+    private const double GridMm = 2.5;
+    private const double PinRadiusMm = 0.5;
+    private const double PinTextMm = 1.8;
+
+    static SymbolPreview() => AffectsRender<SymbolPreview>(SymbolProperty, InsetProperty, IsDetailedProperty, RotationProperty);
+
+    public bool IsDetailed
+    {
+        get => GetValue(IsDetailedProperty);
+        set => SetValue(IsDetailedProperty, value);
+    }
+
+    public Rotation Rotation
+    {
+        get => GetValue(RotationProperty);
+        set => SetValue(RotationProperty, value);
+    }
 
     public double Inset
     {
@@ -45,31 +72,123 @@ public sealed class SymbolPreview : Control
             return;
         }
 
-        var lines = symbol.Graphics.SelectMany(Segments).ToList();
+        Point Turn(Point p)
+        {
+            var turned = new Point2(p.X, p.Y).Rotate(Rotation);
+            return new Point(turned.X, turned.Y);
+        }
+
+        var lines = symbol.Graphics.SelectMany(Segments).Select(l => (From: Turn(l.From), To: Turn(l.To))).ToList();
         if (lines.Count == 0)
         {
             return;
         }
 
         var points = lines.SelectMany(l => new[] { l.From, l.To }).ToList();
+        if (IsDetailed)
+        {
+            points.AddRange(symbol.PinAnchors.Select(p => Turn(new Point(p.Position.X, p.Position.Y))));
+        }
+
         var minX = points.Min(p => p.X);
         var maxX = points.Max(p => p.X);
         var minY = points.Min(p => p.Y);
         var maxY = points.Max(p => p.Y);
         var inset = Inset;
-        if (FitScale(Bounds.Size, maxX - minX, maxY - minY, inset) is not { } scale)
+        if (FitScale(Bounds.Size, maxX - minX, maxY - minY, inset) is not { } fit)
         {
             return;
         }
+
+        var scale = IsDetailed ? Math.Min(fit, DetailMaxScale) : fit;
 
         // Centred in the room left inside the inset.
         var left = inset + ((Bounds.Width - (2 * inset) - ((maxX - minX) * scale)) / 2);
         var top = inset + ((Bounds.Height - (2 * inset) - ((maxY - minY) * scale)) / 2);
         Point Place(Point p) => new(left + ((p.X - minX) * scale), top + ((maxY - p.Y) * scale));
-        var pen = new Pen(TextElement.GetForeground(this) ?? Brushes.Black, 1.5);
+        var ink = TextElement.GetForeground(this) ?? Brushes.Black;
+        if (IsDetailed)
+        {
+            DrawGrid(context, ink, Place(default), GridMm * scale);
+        }
+
+        var pen = new Pen(ink, 1.5);
         foreach (var (from, to) in lines)
         {
             context.DrawLine(pen, Place(from), Place(to));
+        }
+
+        if (IsDetailed)
+        {
+            DrawDetails(context, symbol, ink, p => Place(Turn(new Point(p.X, p.Y))), scale);
+        }
+    }
+
+    /// <summary>The page's grid as faint dots, through the symbol's own origin.</summary>
+    private void DrawGrid(DrawingContext context, IBrush ink, Point origin, double step)
+    {
+        if (step < 4)
+        {
+            return;
+        }
+
+        using (context.PushOpacity(0.18))
+        {
+            for (var x = ((origin.X % step) + step) % step; x < Bounds.Width; x += step)
+            {
+                for (var y = ((origin.Y % step) + step) % step; y < Bounds.Height; y += step)
+                {
+                    context.FillRectangle(ink, new Rect(x - 0.5, y - 0.5, 1, 1));
+                }
+            }
+        }
+    }
+
+    /// <summary>The symbol's texts, and each pin: a ring where a wire lands and its name past it.</summary>
+    private void DrawDetails(DrawingContext context, SymbolDef symbol, IBrush ink, Func<Point2, Point> place, double scale)
+    {
+        foreach (var text in symbol.Graphics.OfType<TextPrimitive>())
+        {
+            var along = text.HAlign switch { HorizontalAlign.Left => 0, HorizontalAlign.Right => 1, _ => 0.5 };
+            var down = text.VAlign switch { VerticalAlign.Top => 0, VerticalAlign.Middle => 0.5, _ => 1.0 };
+            DrawText(context, text.Text, ink, text.HeightMm * scale, place(text.Position), along, down, Upright(text.Rotation.Add(Rotation)));
+        }
+
+        var ring = new Pen(ink, 1.2);
+        foreach (var pin in symbol.PinAnchors)
+        {
+            var at = place(pin.Position);
+            var outward = Outward(pin.Outward).Rotate(Rotation);
+            context.DrawEllipse(null, ring, at, PinRadiusMm * scale, PinRadiusMm * scale);
+
+            // Past the ring, where nothing of the symbol is drawn, along the pin (an upright one is read from the right).
+            var upright = Math.Abs(outward.Y) > Math.Abs(outward.X);
+            var gap = (PinRadiusMm * scale) + 4;
+            var start = new Point(at.X + (outward.X * gap), at.Y - (outward.Y * gap));
+            DrawText(context, pin.Pin.Pin, ink, PinTextMm * scale, start, (upright ? outward.Y : outward.X) > 0 ? 0 : 1, 0.5, upright);
+        }
+    }
+
+    private static Point2 Outward(Direction direction) => direction switch
+    {
+        Direction.Left => new(-1, 0),
+        Direction.Right => new(1, 0),
+        Direction.Up => new(0, 1),
+        _ => new(0, -1),
+    };
+
+    private static bool Upright(Rotation rotation) => rotation is Rotation.R90 or Rotation.R270;
+
+    /// <summary>A text with the point <paramref name="along"/> / <paramref name="down"/> of its box (0…1) at <paramref name="at"/>, level or
+    /// read from the right.</summary>
+    private void DrawText(DrawingContext context, string text, IBrush ink, double height, Point at, double along, double down, bool upright)
+    {
+        var formatted = new FormattedText(
+            text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(TextElement.GetFontFamily(this)), Math.Clamp(height * 1.3, 8, 16), ink);
+        var turn = upright ? Matrix.CreateRotation(-Math.PI / 2) : Matrix.Identity;
+        using (context.PushTransform(turn * Matrix.CreateTranslation(at.X, at.Y)))
+        {
+            context.DrawText(formatted, new Point(-formatted.Width * along, -formatted.Height * down));
         }
     }
 

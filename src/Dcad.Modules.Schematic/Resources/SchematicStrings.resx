@@ -228,7 +228,7 @@
   <data name="ProjectPageProperties" xml:space="preserve"><value>Page properties…</value></data>
   <data name="SymbolDialogTitle" xml:space="preserve"><value>Symbol selection</value></data>
   <data name="PartDialogTitle" xml:space="preserve"><value>Part selection</value></data>
-  <data name="SymbolDialogNote" xml:space="preserve"><value>Enter or double-click places a new device of the symbol's default part; assign the real part later.</value></data>
+  <data name="SymbolDialogNote" xml:space="preserve"><value>Enter or double-click takes it in hand; each click places a new device with no part yet.</value></data>
   <data name="PartDialogNote" xml:space="preserve"><value>Enter or double-click places the first piece; the other pieces wait in Devices.</value></data>
   <data name="SelectionEmpty" xml:space="preserve"><value>Nothing matches.</value></data>
   <data name="FactFunction" xml:space="preserve"><value>Function</value></data>
@@ -242,7 +242,6 @@
   <data name="FactSource" xml:space="preserve"><value>Source</value></data>
   <data name="SourceProject" xml:space="preserve"><value>This project</value></data>
   <data name="SourceBuiltIn" xml:space="preserve"><value>Built in</value></data>
-  <data name="PiecesCount" xml:space="preserve"><value>{0} pieces</value></data>
   <data name="DesignFreePin" xml:space="preserve"><value>1 pin free</value></data>
   <data name="UiDeviceLocationsTitle" xml:space="preserve"><value>Device Locations</value></data>
   <data name="UiGoTo" xml:space="preserve"><value>Go to</value></data>
@@ -883,4 +882,21 @@
   <data name="DeviceNoPartPill" xml:space="preserve"><value>No part</value></data>
   <data name="AssignPartNothing" xml:space="preserve"><value>The selected devices already use {0} - nothing changed.</value></data>
   <data name="UndoDuplicatePage" xml:space="preserve"><value>Duplicate page {0}</value></data>
+  <data name="ColumnStandard" xml:space="preserve"><value>Standard</value></data>
+  <data name="ColumnVariant" xml:space="preserve"><value>Variant</value></data>
+  <data name="ColumnTags" xml:space="preserve"><value>Tags</value></data>
+  <data name="ColumnSymbol" xml:space="preserve"><value>Symbol</value></data>
+  <data name="ColumnName" xml:space="preserve"><value>Name / Description</value></data>
+  <data name="FactSymbolStandard" xml:space="preserve"><value>Symbol standard</value></data>
+  <data name="FactTagPrefix" xml:space="preserve"><value>Tag prefix</value></data>
+  <data name="FactPartAssignment" xml:space="preserve"><value>Part assignment</value></data>
+  <data name="PartAssignmentLater" xml:space="preserve"><value>None (assign later)</value></data>
+  <data name="FactDimensions" xml:space="preserve"><value>Dimensions</value></data>
+  <data name="FilterAnyPins" xml:space="preserve"><value>Any</value></data>
+  <data name="FilterAllSources" xml:space="preserve"><value>All sources</value></data>
+  <data name="FilterClear" xml:space="preserve"><value>Clear filter</value></data>
+  <data name="FilterTip" xml:space="preserve"><value>Filter by source and number of pins</value></data>
+  <data name="RotationDefault" xml:space="preserve"><value>0° (Default)</value></data>
+  <data name="RotationTip" xml:space="preserve"><value>The turn it is placed with</value></data>
+  <data name="SelectionWindowTitle" xml:space="preserve"><value>{0} - [Project: {1}]</value></data>
 </root>

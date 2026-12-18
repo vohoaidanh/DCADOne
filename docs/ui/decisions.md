@@ -1487,3 +1487,22 @@ Note (P6 c4, 2026-12-12): symbol-first placing makes a device with no part and o
                    part (Properties, F2 in place, JOIN) joins it at once, with its function (Core `JoinFunctionToDevice`;
                    pins keep their names, a counter on a clash; one undo) - no question, as in EPLAN; a part still asks
                    and joins into a free piece (MD-03).
+
+### CR-39  The Insert dialog, redrawn from the owner's picture    Status: Approved 2026-12-18 (owner's request, with a mockup)
+Raised:            2026-12-18, owner: "redesign the insert part / symbol window after the picture above" (a *Symbol selection* window:
+                   tabs, search and filter, category tree, table of symbols, large preview, property table).
+Decision:          `Navigation.CatalogSelectionDialog` keeps its callers and its two tabs (CR-37 a) and gets the picture's layout:
+                   a) **Categories are a tree** (`CatalogCategory`), each node with a picture and a count: symbols by group ▸
+                      function type, parts by the product groups.
+                   b) **The list is a table** with a picture per row: Pins / Standard / Variant / Tags for symbols, Pins / Maker /
+                      Pieces / Source for parts (`CatalogColumns`).
+                   c) **A filter button** beside the search: source and number of pins. Ctrl+F goes to the search.
+                   d) **A large preview** on the dotted grid with pin names, and a property table under it. In Insert a
+                      rotation is chosen over the preview, and the item comes to hand turned that way.
+Where the data
+differs:           A symbol stores no standard and no variant, and no field was added for them. *Standard* is read from the library
+                   the symbol is in (`dcad.iec/` = IEC 60617, any other = "—"); *Variant* (A, B, C …) is its place among the
+                   symbols of the same function type. The picture's *Manufacturer* is *Source*, since a symbol has no maker.
+                   *Dimensions* are measured on the drawing.
+Affected:          dialogs.md DL-09 / DL-10; Canvas.Avalonia `SymbolPreview` (`IsDetailed`, `Rotation`); ShellStyles (catalog classes).
+Built:             (2026-12-18) with `InsertDialogTests`.

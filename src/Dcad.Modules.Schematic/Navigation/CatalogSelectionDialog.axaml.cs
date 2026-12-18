@@ -11,7 +11,7 @@ namespace Dcad.Modules.Schematic.Navigation;
 
 /// <summary>
 /// The window of the two selection dialogs (DL-09, DL-10): the search box has the focus with its text selected; Up / Down
-/// move in the rows from it; Enter or a double-click on a row places; Esc cancels.
+/// move in the rows from it and Ctrl+F comes back to it; Enter or a double-click on a row places; Esc cancels.
 /// </summary>
 public sealed partial class CatalogSelectionDialog : Window
 {
@@ -48,6 +48,15 @@ public sealed partial class CatalogSelectionDialog : Window
                     RowList.ScrollIntoView(row);
                 }
 
+                e.Handled = true;
+            }
+        };
+        KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.F && e.KeyModifiers == KeyModifiers.Control)
+            {
+                SearchBox.Focus();
+                SearchBox.SelectAll();
                 e.Handled = true;
             }
         };

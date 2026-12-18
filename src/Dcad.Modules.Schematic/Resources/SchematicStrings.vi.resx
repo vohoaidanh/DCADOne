@@ -228,7 +228,7 @@
   <data name="ProjectPageProperties" xml:space="preserve"><value>Thuộc tính trang…</value></data>
   <data name="SymbolDialogTitle" xml:space="preserve"><value>Chọn ký hiệu</value></data>
   <data name="PartDialogTitle" xml:space="preserve"><value>Chọn linh kiện</value></data>
-  <data name="SymbolDialogNote" xml:space="preserve"><value>Enter hoặc nhấp đúp để đặt một thiết bị mới theo linh kiện mặc định của ký hiệu; gán linh kiện thật sau.</value></data>
+  <data name="SymbolDialogNote" xml:space="preserve"><value>Enter hoặc nhấp đúp để cầm ký hiệu; mỗi lần nhấp đặt một thiết bị mới, chưa có linh kiện.</value></data>
   <data name="PartDialogNote" xml:space="preserve"><value>Enter hoặc nhấp đúp để đặt phần đầu tiên; các phần còn lại chờ trong Thiết bị.</value></data>
   <data name="SelectionEmpty" xml:space="preserve"><value>Không có mục phù hợp.</value></data>
   <data name="FactFunction" xml:space="preserve"><value>Chức năng</value></data>
@@ -242,7 +242,6 @@
   <data name="FactSource" xml:space="preserve"><value>Nguồn</value></data>
   <data name="SourceProject" xml:space="preserve"><value>Dự án này</value></data>
   <data name="SourceBuiltIn" xml:space="preserve"><value>Có sẵn</value></data>
-  <data name="PiecesCount" xml:space="preserve"><value>{0} phần</value></data>
   <data name="DesignFreePin" xml:space="preserve"><value>còn 1 chân trống</value></data>
   <data name="UiDeviceLocationsTitle" xml:space="preserve"><value>Vị trí của thiết bị</value></data>
   <data name="UiGoTo" xml:space="preserve"><value>Đi tới</value></data>
@@ -883,4 +882,21 @@
   <data name="DeviceNoPartPill" xml:space="preserve"><value>Chưa có linh kiện</value></data>
   <data name="AssignPartNothing" xml:space="preserve"><value>Các thiết bị đã chọn đều đang dùng {0} - không có gì thay đổi.</value></data>
   <data name="UndoDuplicatePage" xml:space="preserve"><value>Nhân bản trang {0}</value></data>
+  <data name="ColumnStandard" xml:space="preserve"><value>Tiêu chuẩn</value></data>
+  <data name="ColumnVariant" xml:space="preserve"><value>Biến thể</value></data>
+  <data name="ColumnTags" xml:space="preserve"><value>Từ khóa</value></data>
+  <data name="ColumnSymbol" xml:space="preserve"><value>Ký hiệu</value></data>
+  <data name="ColumnName" xml:space="preserve"><value>Tên / Mô tả</value></data>
+  <data name="FactSymbolStandard" xml:space="preserve"><value>Tiêu chuẩn ký hiệu</value></data>
+  <data name="FactTagPrefix" xml:space="preserve"><value>Tiền tố tag</value></data>
+  <data name="FactPartAssignment" xml:space="preserve"><value>Linh kiện</value></data>
+  <data name="PartAssignmentLater" xml:space="preserve"><value>Chưa có (gán sau)</value></data>
+  <data name="FactDimensions" xml:space="preserve"><value>Kích thước</value></data>
+  <data name="FilterAnyPins" xml:space="preserve"><value>Bất kỳ</value></data>
+  <data name="FilterAllSources" xml:space="preserve"><value>Mọi nguồn</value></data>
+  <data name="FilterClear" xml:space="preserve"><value>Bỏ lọc</value></data>
+  <data name="FilterTip" xml:space="preserve"><value>Lọc theo nguồn và số chân</value></data>
+  <data name="RotationDefault" xml:space="preserve"><value>0° (Mặc định)</value></data>
+  <data name="RotationTip" xml:space="preserve"><value>Góc xoay khi đặt</value></data>
+  <data name="SelectionWindowTitle" xml:space="preserve"><value>{0} - [Dự án: {1}]</value></data>
 </root>
