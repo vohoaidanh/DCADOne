@@ -221,7 +221,7 @@ at the end of the step), reviewed (`/code-review`), committed (`feat(<area>): �
 **Not in S:** housing faces and cavity geometry (M9-T4, U4.5), community index (M9-T8), vendor importers (M14),
 Excel import (M6-T3), release and revisions (M6-T6), ECU pinout / I/O grids (M6-T8), direct printing, a title-block
 editor (TB-11), keyboard rebinding (ST-08), obstacle avoidance (WR-05), parallel wires (WR-22).
-**What is left, in order (proposed 2026-12-18):** [schematic-finish-plan.md](schematic-finish-plan.md).
+**What is left, in order (approved 2026-12-18):** [schematic-finish-plan.md](schematic-finish-plan.md).
 **Gate per step:** its rows of [acceptance.md §S](acceptance.md) are ✅; **S9 gate** = the Schematic workspace is
 signed off and U4 may start.
 

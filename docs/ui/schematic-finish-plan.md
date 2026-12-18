@@ -1,6 +1,6 @@
 # Finishing the Schematic workspace (work plan)
 
-Status: **Proposed** 2026-12-18 (asked for by the owner; nothing below starts before the order is agreed).
+Status: **Approved** 2026-12-18 (owner: the order F1 → F7, without the supply rails and without the logo).
 This file gives the order of what is left. What each piece does stays in its own CR or item file, linked per step.
 "Finished" means the S9 gate of [PLAN.md §3 S](PLAN.md): the owner signs the Schematic workspace off and U4 (harness) may start.
 
@@ -10,10 +10,8 @@ This file gives the order of what is left. What each piece does stays in its own
 |---|---|---|---|
 | Library content | `library/` has 60 symbols and **no part**; 58 symbols to draw | P11, [symbol-groups.md §4](schematic/items/symbol-groups.md) | **yes**: a first start offers no part to assign |
 | Finding | *Recent*, *Favourites*, *In this project* in the Insert dialog | CR-40 slice d | no |
-| Supply rails | KL.30 / 15 / 31 as a named potential | [symbol-groups.md §5](schematic/items/symbol-groups.md); needs its own CR | no, but every vehicle drawing uses them |
 | Plot frames | title block gallery, Placeholder tool, library updates, the page's new layout | CR-36 slices d…g | no; *Title block*, *Placeholder*, *Show expressions* are greyed on the ribbon until then |
-| Logo | Image on a page and in a title block | CR-35 step 3, CORE-B6, SR-INS-15 (deferred by the owner) | no |
-| Ribbon items that run nothing | SR-INS-15 *Image*; SR-PAGE-13 *Device list page*; SR-LIB-10 and SR-DEV-17 *Promote to library*; SR-WT-10 *Assign to harness* (stays off until U4.2) | [schematic.md §4](schematic/schematic.md) | no |
+| Ribbon items that run nothing | SR-INS-15 *Image* (stays off, the logo is left out); SR-PAGE-13 *Device list page*; SR-LIB-10 and SR-DEV-17 *Promote to library*; SR-WT-10 *Assign to harness* (stays off until U4.2) | [schematic.md §4](schematic/schematic.md) | no |
 | Acceptance | gates S7, S8, P and S9 open; the U2 and U3 rows mostly unchecked; the S9 script is older than CR-37 and ADR 0023 (it uses Quick insert and a part editor with its own symbol) | [acceptance.md](acceptance.md) | **yes** |
 
 ## 2. Order
@@ -40,18 +38,11 @@ The 48 parts in `tests/TestLibrary` are in the new format already and serve as t
 checked against a datasheet (pins, functions, values) before it enters `library/`. A part nobody can check stays out.
 **Done when** `samples/machine-24v.dcad` and `samples/headlamp.dcad` can be drawn from the bundled library alone.
 
-### F4 - Supply rails. Medium; needs a CR first
-EPLAN has a *potential*: a name with a type (supply, ground) that the net carries, drawn by a connection symbol. Today dcad can
-name a wire's signal (CR-32), but that only names the net: two wires named `30` on two pages are not joined by it, so the user
-draws a wire with off-page arrows between them. The CR proposes one rail symbol with a name, and says when equal names join
-nets. This changes connectivity (Core and Engine, test-first), so it comes before the sign-off and not after it.
-**Done when** KL.30 on page 1 feeds a fuse on page 3 with no off-page arrow, and DRC reports two supplies on one net.
+### F4 - Supply rails. Left out by the owner, 2026-12-18 (see §3)
 
-### F5 - Plot frames finished (CR-36 d…g) and the logo (CR-35 step 3). Large
-Order: d (title block gallery) → Image (project assets, CORE-B6) → e (Placeholder) → f (updates) → g (page layout). Image comes
-early because the gallery, the page and SR-INS-15 all use it. It needs two answers from the owner: SVG allowed or only PNG / JPG,
-and the largest file size.
-**Done when** a company frame with a logo is made, used by a new project, changed in the library and updated in the project.
+### F5 - Plot frames finished (CR-36 d…g). Large
+Order: d (title block gallery) → e (Placeholder) → f (updates) → g (page layout).
+**Done when** a company frame is made, used by a new project, changed in the library and updated in the project.
 
 ### F6 - Small open ends. Small
 - SR-LIB-10 and SR-DEV-17: bind *Promote to library* to the action the Library page has.
@@ -62,7 +53,7 @@ and the largest file size.
 
 ### F7 - Sign-off (S9). Needs the owner
 1. The S9 script is rewritten for today's app: Insert instead of Quick insert, devices with no part, the symbol editor apart
-   from the part editor, rails and the logo included. `S9ScenarioTests` follows it.
+   from the part editor. `S9ScenarioTests` follows it.
 2. The agent runs it with the app started on empty settings, in Vietnamese and in English, and fixes what it finds.
 3. The owner runs it once. The open rows of S7 and S8 are checked in the same run; U2 and U3 rows it covers are closed with it.
 4. After the sign-off: U4 (harness).
@@ -74,6 +65,8 @@ The other 31 symbols (CR-40 f) and more parts are content with no dependency. Th
 
 | Idea | Why not now |
 |---|---|
+| Supply rails (KL.30 / 15 / 31 as a potential that joins nets by name) | left out by the owner, 2026-12-18; a supply on another page is still drawn with off-page arrows |
+| Logo / images (CR-35 step 3, CORE-B6, SR-INS-15) | left out by the owner, 2026-12-18 |
 | Macros (a saved piece of circuit) | the most useful next feature, EPLAN's *window macro*; needs a CR; copy and paste covers the need until then. First after the sign-off |
 | Release and revisions (M6-T6) | needed before drawings go to a workshop officially; its own milestone item |
 | Excel import (M6-T3, T8) | export is built; import touches nothing above |
@@ -86,6 +79,5 @@ The other 31 symbols (CR-40 f) and more parts are content with no dependency. Th
 | Risk | What is done about it |
 |---|---|
 | The gate of P finds a model change after parts are made | the gate comes first in F3 |
-| Rails change how nets are built | CR and tests first; nets of both samples compared before and after |
 | Part data is wrong | datasheet per part, named in the part; unchecked parts stay out |
 | Gates pile up and are run all at once | F3 takes one gate early; F7 joins the others in one script |
