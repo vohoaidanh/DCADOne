@@ -2,9 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -189,6 +191,7 @@ public sealed class ShellScreenshotTests
             vm.State.Selected = vm.State.Index.Symbols.First(s => s.Id == fuse.Id);
             Dispatcher.UIThread.RunJobs();
             Save(window, Path.Combine(output, "library-symbols.png"));
+            RightClickAGroup(window, view, vm, output);
             vm.ShowPartsCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
             Save(window, Path.Combine(output, "library-parts.png"));
@@ -233,6 +236,40 @@ public sealed class ShellScreenshotTests
         {
             window.Close();
         }
+    }
+
+    /// <summary>CR-44: the menu by a real right click, a name typed in the tree.</summary>
+    private static void RightClickAGroup(Window window, Control view, Dcad.Modules.Library.Browser.LibraryManagerViewModel vm, string output)
+    {
+        var tree = view.GetVisualDescendants().OfType<TreeView>().Single();
+        Control Label(string text) => tree.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == text && t.IsEffectivelyVisible);
+        ContextMenu Open(string text)
+        {
+            var at = Label(text).TranslatePoint(new Point(5, 5), window)!.Value;
+            window.MouseDown(at, MouseButton.Right);
+            window.MouseUp(at, MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+            return window.GetVisualDescendants().OfType<ContextMenu>().Single(m => m.IsOpen);
+        }
+
+        var shown = vm.State.Scope;
+        var menu = Open("Protection");
+        Assert.Equal(shown, vm.State.Scope); // the page shows what it did
+        Save(window, Path.Combine(output, "library-group-menu.png"));
+        var first = menu.GetVisualDescendants().OfType<MenuItem>().First();
+        var on = first.TranslatePoint(new Point(10, 8), window)!.Value;
+        window.MouseDown(on, MouseButton.Left);
+        window.MouseUp(on, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        Assert.IsType<TextBox>(window.FocusManager!.GetFocusedElement());
+        window.KeyTextInput("Blade fuses");
+        Dispatcher.UIThread.RunJobs();
+        Save(window, Path.Combine(output, "library-group-new.png"));
+        window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.NotNull(Label("Blade fuses"));
+        Assert.False(vm.IsError);
+        Assert.Equal(shown, vm.State.Scope);
     }
 
     /// <summary>Step R (CR-16; before it, the evidence): the Library page and the component editor over the trial drawing's parts - a relay drawn by shared symbols,

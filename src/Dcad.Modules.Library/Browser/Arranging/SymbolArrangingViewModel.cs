@@ -7,6 +7,7 @@ using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Library;
 using Dcad.Modules.Library.Catalog;
 using Dcad.Modules.Library.PartEditor.Editing;
@@ -113,7 +114,7 @@ public sealed partial class SymbolArrangingViewModel : ObservableObject
 
     public bool HasPendingRemoval => PendingRemoval is not null;
 
-    public string RemovalQuestion => PendingRemoval is { } group && _arrangement is { } at
+    public string RemovalQuestion => PendingRemoval is { } group && Changing(group) is { } at
         ? LibraryStrings.Format(LibraryStrings.ArrangeRemoveQuestion, NameOf(group), at.PlacesIn(group)) : string.Empty;
 
     /// <summary>Where the selected symbol is listed; null for a part.</summary>
@@ -299,26 +300,65 @@ public sealed partial class SymbolArrangingViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(HasChanges))]
     private void Save() => TrySave();
 
-    /// <summary>A group to be made inside the one shown (at the top when none is).</summary>
-    [RelayCommand]
-    private void NewGroup()
+    /// <summary>CR-44: a group with this name, inside <paramref name="parent"/> (null: at the top). It keeps the name as the English one,
+    /// which every language falls back to.</summary>
+    public bool MakeGroup(string name, SymbolGroupId? parent)
     {
-        if (_arrangement is { } at)
-        {
-            SymbolGroupId? inside = Group is { IsNew: false } open ? open.Id : SymbolGroupId.TryParse(_state.Scope.Category, out var shown) && shown != SymbolGroups.Other ? shown : null;
-            Group = new GroupPanelViewModel(null, string.Empty, string.Empty, Choices(at.Groups), inside, Commit);
-        }
+        ArgumentNullException.ThrowIfNull(name);
+        return ChangeGroup(
+            _ => null,
+            at => at.Set(new SymbolGroup { Id = NewId(at, name), Names = ValueDictionary<string, string>.Empty.SetItem("en", name), Parent = parent, IsTopLevel = parent is null }),
+            LibraryStrings.Format(LibraryStrings.ArrangeGroupMade, name));
     }
+
+    /// <summary>CR-44: the group's name in the language shown.</summary>
+    public bool RenameGroup(SymbolGroupId group, string name)
+    {
+        var language = Language == "vi" ? "vi" : "en";
+        return ChangeGroup(
+            at => at.NameDecidedAbove(group, language),
+            at => at.Set(new SymbolGroup { Id = group, Names = ValueDictionary<string, string>.Empty.SetItem(language, name) }),
+            LibraryStrings.Format(LibraryStrings.ArrangeGroupRenamed, NameOf(group), name));
+    }
+
+    /// <summary>CR-44: the group with all in it stands inside <paramref name="parent"/> (null: at the top).</summary>
+    public bool MoveGroup(SymbolGroupId group, SymbolGroupId? parent) =>
+        ChangeGroup(
+            at => at.ParentDecidedAbove(group),
+            at => at.Set(new SymbolGroup { Id = group, Parent = parent, IsTopLevel = parent is null }),
+            LibraryStrings.Format(LibraryStrings.ArrangeMoved, NameOf(group), parent is { } inside ? NameOf(inside) : LibraryStrings.GroupTopLevel));
+
+    /// <summary>Where a group can stand: the top, and every group but itself and those in it.</summary>
+    public IReadOnlyList<ParentChoice> ParentsFor(SymbolGroupId group) =>
+        [new ParentChoice(null, LibraryStrings.GroupTopLevel), .. Outside(Current(), group).Select(c => new ParentChoice(c.Id, c.Path))];
+
+    public SymbolGroupId? ParentOf(SymbolGroupId group) => Current().All.GetValueOrDefault(group)?.Parent;
+
+    public SymbolGroupId GroupOf(LibrarySymbol symbol) => Current().PlaceOf(symbol).Group;
+
+    /// <summary>What taking the group away is called - removed when it is a library's own, else back to its default; null when no library
+    /// that can be written says anything about it.</summary>
+    public string? RemoveTextOf(SymbolGroupId group) =>
+        Changing(group) is { } at ? at.IsOwn(group) ? LibraryStrings.RemoveGroup : LibraryStrings.ResetToDefault : null;
 
     [RelayCommand]
     private void AskRemoveGroup()
     {
-        if (_arrangement is not { } at || Group is not { IsNew: false, Id: var id } || !at.IsChanged(id))
+        if (Group is { Id: var id })
+        {
+            AskRemove(id);
+        }
+    }
+
+    /// <summary>Asks first when something stands in the group, and always when it would be written at once (no undo there).</summary>
+    public void AskRemove(SymbolGroupId id)
+    {
+        if (Changing(id) is not { } at)
         {
             return;
         }
 
-        if (at.IsOwn(id) && at.PlacesIn(id) > 0)
+        if (at.IsOwn(id) && (!IsActive || at.PlacesIn(id) > 0))
         {
             PendingRemoval = id;
         }
@@ -331,7 +371,7 @@ public sealed partial class SymbolArrangingViewModel : ObservableObject
     [RelayCommand]
     private void ConfirmRemoval()
     {
-        if (PendingRemoval is { } id && _arrangement is { } at)
+        if (PendingRemoval is { } id && Changing(id) is { } at)
         {
             PendingRemoval = null;
             RemoveGroup(at, id);
@@ -348,7 +388,7 @@ public sealed partial class SymbolArrangingViewModel : ObservableObject
     private void RemoveGroup(SymbolArrangement at, SymbolGroupId id)
     {
         var own = at.IsOwn(id);
-        Do(_ => null, a => a.Remove(id), LibraryStrings.Format(own ? LibraryStrings.ArrangeGroupRemoved : LibraryStrings.ArrangeGroupReset, NameOf(id)));
+        Do(_ => null, a => a.Remove(id), LibraryStrings.Format(own ? LibraryStrings.ArrangeGroupRemoved : LibraryStrings.ArrangeGroupReset, NameOf(id)), at.Target);
         ShowGroup(own ? null : id.Value);
     }
 
@@ -359,7 +399,7 @@ public sealed partial class SymbolArrangingViewModel : ObservableObject
             return;
         }
 
-        var id = panel.IsNew ? NewId(at, panel.NameEn) : panel.Id;
+        var id = panel.Id;
         var was = at.Groups.All.GetValueOrDefault(id);
         var change = new SymbolGroup { Id = id };
         foreach (var (language, name) in new[] { ("en", panel.NameEn.Trim()), ("vi", panel.NameVi.Trim()) })
@@ -370,19 +410,41 @@ public sealed partial class SymbolArrangingViewModel : ObservableObject
             }
         }
 
-        if (panel.IsNew || panel.Parent?.Id != was?.Parent)
+        if (panel.Parent?.Id != was?.Parent)
         {
             change = change with { Parent = panel.Parent?.Id, IsTopLevel = panel.Parent?.Id is null };
         }
 
-        Do(_ => null, a => a.Set(change), LibraryStrings.Format(panel.IsNew ? LibraryStrings.ArrangeGroupMade : LibraryStrings.ArrangeGroupChanged, panel.NameEn.Trim()));
-        if (panel.IsNew)
-        {
-            _state.Scope = _state.Scope with { Category = id.Value };
-        }
-
+        Do(_ => null, a => a.Set(change), LibraryStrings.Format(LibraryStrings.ArrangeGroupChanged, panel.NameEn.Trim()));
         ShowGroup(id.Value);
     }
+
+    /// <summary>A change to a group, in the library chosen on the left when it can be written; a refusal is said on the page.</summary>
+    private bool ChangeGroup(Func<SymbolArrangement, string?> decidedAbove, Func<SymbolArrangement, SymbolArrangement> change, string text)
+    {
+        var shown = IsActive ? null : Targets.FirstOrDefault(t => t.Id == _state.Scope.SourceId)?.Id;
+        if (!Do(decidedAbove, change, text, shown))
+        {
+            if (Refusal is { } refusal)
+            {
+                Refusal = null;
+                _say(refusal, true);
+            }
+
+            return false;
+        }
+
+        if (Group is { Id: var open })
+        {
+            ShowGroup(open.Value); // what its panel says may have changed
+        }
+
+        return true;
+    }
+
+    /// <summary>The library that can be written and says something about the group; while arranging only the one written to.</summary>
+    private SymbolArrangement? Changing(SymbolGroupId group) =>
+        (_arrangement is { } at ? [at] : Targets.Select(t => On(t.Id))).FirstOrDefault(a => a.IsChanged(group));
 
     /// <summary>While arranging the change joins the others; else it is written at once to <paramref name="target"/> (the highest
     /// library that can be written when null).</summary>
@@ -484,8 +546,7 @@ public sealed partial class SymbolArrangingViewModel : ObservableObject
 
     private GroupPanelViewModel Panel(SymbolArrangement at, SymbolGroup group)
     {
-        // Not inside itself, nor inside a group that stands in it.
-        var parents = Choices(at.Groups).Where(c => at.Groups.Path(c.Id).All(g => g.Id != group.Id));
+        var parents = Outside(at.Groups, group.Id);
         var (en, vi, parent) = (at.NameDecidedAbove(group.Id, "en"), at.NameDecidedAbove(group.Id, "vi"), at.ParentDecidedAbove(group.Id));
         return new GroupPanelViewModel(group.Id, group.Names.GetValueOrDefault("en") ?? string.Empty, group.Names.GetValueOrDefault("vi") ?? string.Empty, parents, group.Parent, Commit)
         {
@@ -516,6 +577,10 @@ public sealed partial class SymbolArrangingViewModel : ObservableObject
     }
 
     private static string PathOf(SymbolGroups groups, SymbolGroupId id) => string.Join(" ▸ ", groups.Path(id).Select(g => g.NameIn(Language)));
+
+    /// <summary>Where a group can stand: not inside itself, nor inside a group that stands in it.</summary>
+    private static IEnumerable<GroupChoice> Outside(SymbolGroups groups, SymbolGroupId group) =>
+        Choices(groups).Where(c => groups.Path(c.Id).All(g => g.Id != group));
 
     /// <summary>Every group but *Other*, in the tree's order.</summary>
     private static List<GroupChoice> Choices(SymbolGroups groups)
@@ -553,7 +618,7 @@ public sealed partial class SymbolArrangingViewModel : ObservableObject
 
     private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
-    private static string NameOf(LibrarySymbol symbol) => symbol.DisplayName(Language);
+    internal static string NameOf(LibrarySymbol symbol) => symbol.DisplayName(Language);
 
     private string Overruled(string above, string target) => LibraryStrings.Format(LibraryStrings.ArrangeOverruled, SourceName(above), SourceName(target));
 

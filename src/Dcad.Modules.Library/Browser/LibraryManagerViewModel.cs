@@ -70,6 +70,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         List = new LibraryListViewModel(State, Preview);
         Details = new EntryDetailsViewModel(State, Context, Preview, Save);
         Arranging = new SymbolArrangingViewModel(host.Library, State, Show);
+        GroupMenu = new GroupMenu(Arranging, Tree, State);
         Panes = host.Settings.Get(PanesKey, new PaneWidths(280, 340));
         _isGallery = host.Settings.Read(ViewKey) == "cards";
         _isTreeShown = host.Settings.Read(TreeShownKey) != "hidden";
@@ -109,10 +110,10 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             Action("usedin", LibraryStrings.ActionUsedIn, null, e => e.Part is not null,
                 _ => Details.SelectedSection = Details.Sections.FirstOrDefault(s => s.Id == "used"), inToolbar: false),
             // CR-41: where a symbol is listed.
-            SymbolAction("movetogroup", LibraryStrings.ActionMoveToGroup, _ => Arranging.Targets.Count > 0, Arranging.OpenMove, inToolbar: true),
+            SymbolAction("movetogroup", LibraryStrings.ActionMoveToGroup, _ => Arranging.Targets.Count > 0, Arranging.OpenMove),
             SymbolAction("hide", LibraryStrings.ActionHide, Arranging.CanHide, s => Arranging.Hide(s, hidden: true)),
             SymbolAction("offer", LibraryStrings.ActionOffer, Arranging.CanOffer, s => Arranging.Hide(s, hidden: false)),
-            SymbolAction("resetplace", LibraryStrings.ResetToDefault, Arranging.CanReset, Arranging.Reset, inToolbar: true),
+            SymbolAction("resetplace", LibraryStrings.ResetToDefault, Arranging.CanReset, Arranging.Reset),
         ];
         Arranging.ChangesChanged += (_, _) =>
         {
@@ -126,11 +127,6 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             if (e.PropertyName is nameof(LibraryBrowserState.Selected) or nameof(LibraryBrowserState.Index))
             {
                 RefreshActions();
-            }
-
-            if (e.PropertyName is nameof(LibraryBrowserState.Scope) or nameof(LibraryBrowserState.Kind))
-            {
-                RenameGroupCommand.NotifyCanExecuteChanged();
             }
 
             if (e.PropertyName is nameof(LibraryBrowserState.FavouritesOnly) or nameof(LibraryBrowserState.RecentOnly))
@@ -203,24 +199,6 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         SetKind(EntryKind.Symbol);
         Arranging.StartCommand.Execute(null);
     }
-
-    /// <summary>CR-42: a group made inside the one chosen; arranging starts when it has not.</summary>
-    [RelayCommand]
-    private void AddGroup()
-    {
-        ShowGroups();
-        Arranging.NewGroupCommand.Execute(null);
-    }
-
-    /// <summary>The names and the place of the group chosen on the left, in the inspector.</summary>
-    [RelayCommand(CanExecute = nameof(CanRenameGroup))]
-    private void RenameGroup()
-    {
-        ShowGroups();
-        Arranging.ShowGroup(State.Scope.Category);
-    }
-
-    private bool CanRenameGroup() => IsSymbols && SymbolGroupId.TryParse(State.Scope.Category, out var group) && group != SymbolGroups.Other;
 
     /// <summary>The bottom bar: how the symbol groups differ from dcad's, how the parts stand.</summary>
     public string SummaryText
@@ -322,6 +300,9 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
 
     /// <summary>CR-41: the symbol groups, arranged.</summary>
     public SymbolArrangingViewModel Arranging { get; }
+
+    /// <summary>CR-44: the right-click menu of the group tree.</summary>
+    public GroupMenu GroupMenu { get; }
 
     public event EventHandler? DirtyChanged;
 

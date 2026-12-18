@@ -19,6 +19,13 @@ public sealed partial class TreeNodeViewModel : ObservableObject
     [ObservableProperty]
     private bool _isDropTarget;
 
+    /// <summary>CR-44: the name is a box in the tree.</summary>
+    [ObservableProperty]
+    private bool _isEditing;
+
+    [ObservableProperty]
+    private string _editText = string.Empty;
+
     public TreeNodeViewModel(TreeNodeData data)
     {
         ArgumentNullException.ThrowIfNull(data);
@@ -78,6 +85,7 @@ public sealed partial class LibraryTreeViewModel : ObservableObject
     private readonly LibraryBrowserState _state;
     private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
     private bool _rebuilding;
+    private (TreeNodeViewModel Node, ObservableCollection<TreeNodeViewModel>? NewIn, Action<string> Done)? _editing;
 
     [ObservableProperty]
     private TreeNodeViewModel? _selectedLibrary;
@@ -98,6 +106,60 @@ public sealed partial class LibraryTreeViewModel : ObservableObject
 
     /// <summary>Everything, then the groups of the library chosen.</summary>
     public ObservableCollection<TreeNodeViewModel> Nodes { get; } = [];
+
+    /// <summary>CR-44: the box of the node is shown and takes the keys.</summary>
+    public event EventHandler<TreeNodeViewModel>? EditStarted;
+
+    /// <summary>The group's name in a box; <paramref name="done"/> gets another name typed there. The group is found by its id: the tree may
+    /// have been built again since a menu was opened on it.</summary>
+    public void Edit(string category, Action<string> done)
+    {
+        EndEdit(keep: false);
+        if (NodeOf(category) is { } node)
+        {
+            Start(node, null, done);
+        }
+    }
+
+    /// <summary>A row that is only a box, inside a group or at the end of the tree; nothing is made until it has a name.</summary>
+    public void AddRow(string? category, Action<string> done)
+    {
+        EndEdit(keep: false);
+        var inside = category is null ? null : NodeOf(category);
+        var rows = inside?.Children ?? Nodes;
+        var row = new TreeNodeViewModel(new TreeNodeData(inside?.Data.Scope ?? _state.Scope, string.Empty, 0, null, []));
+        rows.Add(row);
+        inside?.IsExpanded = true;
+        Start(row, rows, done);
+    }
+
+    /// <summary>The box closes: what was typed is taken, or left (also when it is empty or the old name).</summary>
+    public void EndEdit(bool keep)
+    {
+        if (_editing is not { } editing)
+        {
+            return;
+        }
+
+        _editing = null; // first: closing the box takes the focus from it, which ends the edit too
+        editing.Node.IsEditing = false;
+        editing.NewIn?.Remove(editing.Node);
+        var name = editing.Node.EditText.Trim();
+        if (keep && name.Length > 0 && name != editing.Node.Label)
+        {
+            editing.Done(name);
+        }
+    }
+
+    private TreeNodeViewModel? NodeOf(string category) => Nodes.SelectMany(n => n.SelfAndDescendants()).FirstOrDefault(n => n.Data.Scope.Category == category);
+
+    private void Start(TreeNodeViewModel node, ObservableCollection<TreeNodeViewModel>? newIn, Action<string> done)
+    {
+        _editing = (node, newIn, done);
+        node.EditText = node.Label;
+        node.IsEditing = true;
+        EditStarted?.Invoke(this, node);
+    }
 
     private void OnStateChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -120,6 +182,7 @@ public sealed partial class LibraryTreeViewModel : ObservableObject
 
     private void Rebuild()
     {
+        EndEdit(keep: false);
         _rebuilding = true;
         foreach (var node in Nodes.SelectMany(n => n.SelfAndDescendants()))
         {

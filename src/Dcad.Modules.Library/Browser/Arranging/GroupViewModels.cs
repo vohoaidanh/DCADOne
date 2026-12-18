@@ -35,13 +35,11 @@ public sealed partial class GroupPanelViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ApplyCommand))]
     private ParentChoice? _parent;
 
-    /// <param name="id">Null for a group not made yet.</param>
-    public GroupPanelViewModel(SymbolGroupId? id, string nameEn, string nameVi, IEnumerable<GroupChoice> parents, SymbolGroupId? parent, Action<GroupPanelViewModel> commit)
+    public GroupPanelViewModel(SymbolGroupId id, string nameEn, string nameVi, IEnumerable<GroupChoice> parents, SymbolGroupId? parent, Action<GroupPanelViewModel> commit)
     {
         ArgumentNullException.ThrowIfNull(parents);
-        IsNew = id is null;
-        Id = id ?? default;
-        Title = IsNew ? LibraryStrings.NewGroup : nameEn;
+        Id = id;
+        Title = nameEn;
         _was = (nameEn, nameVi, parent);
         _nameEn = nameEn;
         _nameVi = nameVi;
@@ -49,8 +47,6 @@ public sealed partial class GroupPanelViewModel : ObservableObject
         Parents = [new ParentChoice(null, LibraryStrings.GroupTopLevel), .. parents.Select(p => new ParentChoice(p.Id, p.Path))];
         _parent = Parents.FirstOrDefault(p => p.Id == parent) ?? Parents[0];
     }
-
-    public bool IsNew { get; }
 
     public SymbolGroupId Id { get; }
 
@@ -71,15 +67,13 @@ public sealed partial class GroupPanelViewModel : ObservableObject
 
     public bool HasNote => Note is not null;
 
-    public string ApplyText => IsNew ? LibraryStrings.CreateGroup : LibraryStrings.ApplyGroup;
-
     public string RemoveText { get; init; } = string.Empty;
 
     public bool CanRemove { get; init; }
 
-    /// <summary>A name is needed only where one was or the group is new: a group named in Vietnamese alone can still be moved.</summary>
-    private bool CanApply() => (NameEn.Trim().Length > 0 || (!IsNew && _was.En.Length == 0))
-        && (IsNew || NameEn.Trim() != _was.En || (NameVi.Trim() != _was.Vi && NameVi.Trim().Length > 0) || Parent?.Id != _was.Parent);
+    /// <summary>A name is needed only where one was: a group named in Vietnamese alone can still be moved.</summary>
+    private bool CanApply() => (NameEn.Trim().Length > 0 || _was.En.Length == 0)
+        && (NameEn.Trim() != _was.En || (NameVi.Trim() != _was.Vi && NameVi.Trim().Length > 0) || Parent?.Id != _was.Parent);
 
     [RelayCommand(CanExecute = nameof(CanApply))]
     private void Apply() => _commit(this);

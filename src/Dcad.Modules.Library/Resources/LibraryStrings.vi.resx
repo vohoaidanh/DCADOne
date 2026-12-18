@@ -627,7 +627,7 @@
   <data name="ArrangeTarget" xml:space="preserve"><value>Ghi vào</value></data>
   <data name="ArrangeUndo" xml:space="preserve"><value>Hoàn tác</value></data>
   <data name="ArrangeSaveCount" xml:space="preserve"><value>Lưu {0} thay đổi</value></data>
-  <data name="ArrangeHint" xml:space="preserve"><value>Kéo một ký hiệu vào nhóm, hoặc chọn một nhóm để sửa.</value></data>
+  <data name="ArrangeHint" xml:space="preserve"><value>Kéo một ký hiệu vào nhóm. Bấm chuột phải vào nhóm để thêm, đổi tên hoặc chuyển nhóm.</value></data>
   <data name="ArrangeUndone" xml:space="preserve"><value>Đã hoàn tác: {0}</value></data>
   <data name="ArrangeSaved" xml:space="preserve"><value>Đã lưu {0} thay đổi vào "{1}".</value></data>
   <data name="SavedIn" xml:space="preserve"><value>Đã lưu vào "{0}".</value></data>
@@ -666,7 +666,6 @@
   <data name="GroupInside" xml:space="preserve"><value>Nằm trong</value></data>
   <data name="GroupTopLevel" xml:space="preserve"><value>(cấp trên cùng)</value></data>
   <data name="NewGroup" xml:space="preserve"><value>Nhóm mới</value></data>
-  <data name="CreateGroup" xml:space="preserve"><value>Tạo nhóm</value></data>
   <data name="ApplyGroup" xml:space="preserve"><value>Áp dụng</value></data>
   <data name="RemoveGroup" xml:space="preserve"><value>Xoá nhóm…</value></data>
   <data name="ResetToDefault" xml:space="preserve"><value>Về mặc định</value></data>
@@ -703,9 +702,6 @@
   <data name="FilterTip" xml:space="preserve"><value>Lọc</value></data>
   <data name="ClearFilters" xml:space="preserve"><value>Bỏ lọc</value></data>
   <data name="RecentShort" xml:space="preserve"><value>Dùng gần đây</value></data>
-  <data name="AddGroup" xml:space="preserve"><value>Thêm nhóm</value></data>
-  <data name="RenameGroup" xml:space="preserve"><value>Đổi tên nhóm</value></data>
-  <data name="RenameGroupTip" xml:space="preserve"><value>Tên và vị trí của nhóm đang chọn bên trái</value></data>
   <data name="CheckLibraries" xml:space="preserve"><value>Kiểm tra</value></data>
   <data name="CheckLibrariesTip" xml:space="preserve"><value>Lỗi trong các file thư viện</value></data>
   <data name="HealthOk" xml:space="preserve"><value>Thư viện không có lỗi</value></data>
@@ -713,4 +709,9 @@
   <data name="SummaryParts" xml:space="preserve"><value>{0} linh kiện · {1} cần xem lại</value></data>
   <data name="HideLibraries" xml:space="preserve"><value>Ẩn thư viện và nhóm</value></data>
   <data name="ShowLibraries" xml:space="preserve"><value>Hiện thư viện và nhóm</value></data>
+  <data name="MenuNewGroupInside" xml:space="preserve"><value>Nhóm mới bên trong</value></data>
+  <data name="MenuRenameGroup" xml:space="preserve"><value>Đổi tên</value></data>
+  <data name="MenuMoveGroup" xml:space="preserve"><value>Chuyển nhóm vào</value></data>
+  <data name="MenuMoveSymbolHere" xml:space="preserve"><value>Chuyển ký hiệu "{0}" vào đây</value></data>
+  <data name="ArrangeGroupRenamed" xml:space="preserve"><value>Đã đổi tên nhóm {0} thành {1}.</value></data>
 </root>

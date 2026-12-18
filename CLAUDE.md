@@ -90,6 +90,8 @@ for automotive electrical schematics and wiring harness design.
    `ISaveableDocument.IsEditing`.
    CR-42 (2026-12-18, built): the Library page after the owner's picture - tabs Symbols / Parts / Groups at the head of the left
    pane (CR-43; the last = the arranging state), one toolbar, table first, bottom bar. A symbol's prefix, variant and standard come only from Core `TagPrefixes` / `SymbolFacts`.
+   CR-44 (2026-12-18, built): symbol groups are made, renamed (typed in the tree) and moved by the right-click menu of the left pane
+   (Library `Browser/Arranging/GroupMenu`); add a group action there, never a toolbar button.
    **Step P (2026-12-05, branch `feat/parts-model`, ADR 0023, CR-38, plan `docs/ui/parts-work-plan.md`): parts, functions and
    devices the EPLAN way** - function types and product groups as library data, parts with function templates and no
    drawing, devices that store their functions and may have no part, no stand-in parts; funnel first (one class per

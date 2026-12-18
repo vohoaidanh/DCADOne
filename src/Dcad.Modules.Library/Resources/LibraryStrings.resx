@@ -627,7 +627,7 @@
   <data name="ArrangeTarget" xml:space="preserve"><value>Written to</value></data>
   <data name="ArrangeUndo" xml:space="preserve"><value>Undo</value></data>
   <data name="ArrangeSaveCount" xml:space="preserve"><value>Save {0} change(s)</value></data>
-  <data name="ArrangeHint" xml:space="preserve"><value>Drag a symbol onto a group, or pick a group to change it.</value></data>
+  <data name="ArrangeHint" xml:space="preserve"><value>Drag a symbol onto a group. Right-click a group to add, rename or move one.</value></data>
   <data name="ArrangeUndone" xml:space="preserve"><value>Undone: {0}</value></data>
   <data name="ArrangeSaved" xml:space="preserve"><value>{0} change(s) saved in "{1}".</value></data>
   <data name="SavedIn" xml:space="preserve"><value>Saved in "{0}".</value></data>
@@ -666,7 +666,6 @@
   <data name="GroupInside" xml:space="preserve"><value>Inside</value></data>
   <data name="GroupTopLevel" xml:space="preserve"><value>(top level)</value></data>
   <data name="NewGroup" xml:space="preserve"><value>New group</value></data>
-  <data name="CreateGroup" xml:space="preserve"><value>Create group</value></data>
   <data name="ApplyGroup" xml:space="preserve"><value>Apply</value></data>
   <data name="RemoveGroup" xml:space="preserve"><value>Remove group…</value></data>
   <data name="ResetToDefault" xml:space="preserve"><value>Reset to default</value></data>
@@ -703,9 +702,6 @@
   <data name="FilterTip" xml:space="preserve"><value>Filter</value></data>
   <data name="ClearFilters" xml:space="preserve"><value>Clear the filters</value></data>
   <data name="RecentShort" xml:space="preserve"><value>Recently used</value></data>
-  <data name="AddGroup" xml:space="preserve"><value>Add group</value></data>
-  <data name="RenameGroup" xml:space="preserve"><value>Rename group</value></data>
-  <data name="RenameGroupTip" xml:space="preserve"><value>Names and place of the group chosen on the left</value></data>
   <data name="CheckLibraries" xml:space="preserve"><value>Check</value></data>
   <data name="CheckLibrariesTip" xml:space="preserve"><value>What is wrong in the library files</value></data>
   <data name="HealthOk" xml:space="preserve"><value>No problems in the libraries</value></data>
@@ -713,4 +709,9 @@
   <data name="SummaryParts" xml:space="preserve"><value>{0} parts · {1} need attention</value></data>
   <data name="HideLibraries" xml:space="preserve"><value>Hide the libraries and groups</value></data>
   <data name="ShowLibraries" xml:space="preserve"><value>Show the libraries and groups</value></data>
+  <data name="MenuNewGroupInside" xml:space="preserve"><value>New group inside</value></data>
+  <data name="MenuRenameGroup" xml:space="preserve"><value>Rename</value></data>
+  <data name="MenuMoveGroup" xml:space="preserve"><value>Move group into</value></data>
+  <data name="MenuMoveSymbolHere" xml:space="preserve"><value>Move symbol "{0}" here</value></data>
+  <data name="ArrangeGroupRenamed" xml:space="preserve"><value>Group {0} renamed to {1}.</value></data>
 </root>

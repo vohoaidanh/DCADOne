@@ -59,7 +59,7 @@ public static class LibraryTree
     }
 
     /// <summary>Every item of the library, then its groups; with <paramref name="withEmpty"/> also the symbol groups nothing stands in
-    /// (while they are arranged).</summary>
+    /// (while they are arranged). A group dcad does not have is listed empty too, so one just made is in sight (CR-44).</summary>
     public static IReadOnlyList<TreeNodeData> Groups(LibraryIndex index, EntryKind kind, string? sourceId, bool withEmpty = false)
     {
         ArgumentNullException.ThrowIfNull(index);
@@ -67,10 +67,11 @@ public static class LibraryTree
         var entries = index.Of(kind).Where(scope.Includes).ToList();
         var all = new TreeNodeData(scope, kind == EntryKind.Part ? LibraryStrings.AllParts : LibraryStrings.AllSymbols, entries.Count, null, []);
         var paths = entries.Select(e => e.Groups);
-        if (withEmpty && kind == EntryKind.Symbol)
+        if (kind == EntryKind.Symbol)
         {
+            var own = index.Sources.FirstOrDefault(s => s.Id == sourceId)?.IsReadOnly != true;
             var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-            paths = paths.Concat(index.Arrangement.All.Keys.Where(g => g != SymbolGroups.Other).Select(g => (IReadOnlyList<EntryGroup>)
+            paths = paths.Concat(index.Arrangement.All.Keys.Where(g => g != SymbolGroups.Other && (withEmpty || (own && !index.ByDcad.All.ContainsKey(g)))).Select(g => (IReadOnlyList<EntryGroup>)
                 [.. index.Arrangement.Path(g).Select(step => new EntryGroup(step.Id.Value, step.NameIn(language), step.Order ?? int.MaxValue))]));
         }
 

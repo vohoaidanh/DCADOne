@@ -1578,3 +1578,16 @@ Built:             *Symbols*, *Parts*, *Groups* (CR-42's *Symbol groups*) are th
                    of tabs above the toolbar is gone. A library takes one line, its counts are in the tooltip. Region heads have no
                    fill. With the pane hidden, showing it again comes before changing the tab.
 Affected:          CR-42 a and c, library.md LB-04.
+
+### CR-44  Symbol groups changed by a right click on the left    Status: Requested by the owner 2026-12-18, built
+Raised:            2026-12-18, owner: add, rename and move a group directly in the context menu of the left pane.
+Built:             Right click on a symbol group: *New group inside*, *Rename* (F2), *Move group into ▸*, *Move symbol "…" here* (the symbol
+                   selected in the list), *Remove group…* / *Reset to default*; elsewhere in the tree *New group*. A name is typed in the
+                   tree: Enter or a click elsewhere keeps it, Esc does not, an empty one makes nothing. The right click does not change
+                   what the page shows. On *Symbols* a change is written at once, to the library chosen on the left when it can be
+                   written, else to the highest that can; on *Groups* it joins the others until *Save* (Undo there). Removing a
+                   library's own group asks; at once always, since there is no undo.
+                   A group dcad does not have is listed while it is empty.
+                   *Add group*, *Rename group*, *Move to group…* and *Reset to default* left the toolbar; the last two are in the
+                   context menu of a symbol in the list. The inspector's form for a new group is gone.
+Affected:          CR-42 b, symbol-groups.md section 3a (outside Arrange groups can be changed too), library.md LB-04.

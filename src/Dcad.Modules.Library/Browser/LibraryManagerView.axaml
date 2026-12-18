@@ -13,8 +13,6 @@
        a data template chosen by its section type, the toolbar and the row menu are the one action table (D-70). -->
   <UserControl.Resources>
     <StreamGeometry x:Key="IcoFilter">M 1 1.5 H 13 L 8.4 7 V 12.5 L 5.6 11 V 7 Z</StreamGeometry>
-    <StreamGeometry x:Key="IcoAddGroup">M 7 11.5 H 1 V 2 H 5 L 6.5 3.8 H 13 V 7 M 10.5 8.5 V 13.5 M 8 11 H 13</StreamGeometry>
-    <StreamGeometry x:Key="IcoRename">M 1 12.8 H 13 M 2.5 10 L 3 7.6 L 9.6 1 L 11.6 3 L 5 9.6 Z</StreamGeometry>
     <StreamGeometry x:Key="IcoSources">M 1 3 C 1 0.3 13 0.3 13 3 V 11 C 13 13.7 1 13.7 1 11 Z M 1 3 C 1 5.7 13 5.7 13 3 M 1 7 C 1 9.7 13 9.7 13 7</StreamGeometry>
     <StreamGeometry x:Key="IcoReload">M 12.5 5.5 A 5.8 5.8 0 0 0 2 4 M 1.5 1.2 V 4.5 H 4.8 M 1.5 8.5 A 5.8 5.8 0 0 0 12 10 M 12.5 12.8 V 9.5 H 9.2</StreamGeometry>
   </UserControl.Resources>
@@ -100,6 +98,12 @@
       <Setter Property="BorderBrush" Value="Transparent" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style Selector="TextBox.inTree">
+      <Setter Property="MinHeight" Value="22" />
+      <Setter Property="Padding" Value="4,1" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Margin" Value="0,0,8,0" />
     </Style>
     <Style Selector="Border.drop.on">
       <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryBrush}" />
@@ -411,7 +415,7 @@
         <StackPanel Spacing="3">
           <TextBlock Text="{x:Static loc:LibraryStrings.GroupKind}" Classes="caption" />
           <TextBlock Text="{Binding Title}" Classes="title" TextWrapping="Wrap" />
-          <TextBlock Text="{Binding IdText}" Classes="dim mono" IsVisible="{Binding !IsNew}" />
+          <TextBlock Text="{Binding IdText}" Classes="dim mono" />
         </StackPanel>
         <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
           <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.GroupNameEn}" />
@@ -425,7 +429,7 @@
         <Border Classes="notice warn" IsVisible="{Binding HasNote}">
           <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontSize="11.5" />
         </Border>
-        <Button Classes="primary" HorizontalAlignment="Stretch" Padding="10,8" Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" />
+        <Button Classes="primary" HorizontalAlignment="Stretch" Padding="10,8" Content="{x:Static loc:LibraryStrings.ApplyGroup}" Command="{Binding ApplyCommand}" />
       </StackPanel>
     </DataTemplate>
     <!-- LB-09, inside the manager. -->
@@ -502,21 +506,6 @@
               </Button>
             </Panel>
             <WrapPanel>
-              <StackPanel Orientation="Horizontal" IsVisible="{Binding IsSymbols}">
-                <Button Classes="tool" Command="{Binding AddGroupCommand}">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Classes="ico" Data="{StaticResource IcoAddGroup}" />
-                    <TextBlock Text="{x:Static loc:LibraryStrings.AddGroup}" />
-                  </StackPanel>
-                </Button>
-                <Button Classes="tool" Command="{Binding RenameGroupCommand}" ToolTip.Tip="{x:Static loc:LibraryStrings.RenameGroupTip}">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Classes="ico" Data="{StaticResource IcoRename}" />
-                    <TextBlock Text="{x:Static loc:LibraryStrings.RenameGroup}" />
-                  </StackPanel>
-                </Button>
-                <Border Classes="toolSep" />
-              </StackPanel>
               <ItemsControl ItemsSource="{Binding SecondaryActions}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
@@ -535,7 +524,7 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
               <StackPanel Orientation="Horizontal">
-                <Border Classes="toolSep" />
+                <Border Classes="toolSep" IsVisible="{Binding IsParts}" />
                 <Button Classes="tool" Command="{Binding OpenSourcesCommand}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <Path Classes="ico" Data="{StaticResource IcoSources}" />
@@ -690,8 +679,10 @@
                     <Border Classes="drop" Classes.on="{Binding IsDropTarget}">
                       <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" MinHeight="22">
                         <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="12.5" ToolTip.Tip="{Binding Label}"
-                                   FontWeight="{Binding IsAll, Converter={x:Static b:LibraryManagerView.Bold}}" />
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                                   FontWeight="{Binding IsAll, Converter={x:Static b:LibraryManagerView.Bold}}" IsVisible="{Binding !IsEditing}" />
+                        <TextBox Classes="field inTree" Grid.ColumnSpan="3" Text="{Binding EditText}" IsVisible="{Binding IsEditing}"
+                                 PlaceholderText="{x:Static loc:LibraryStrings.NewGroup}" KeyDown="OnNameKeyDown" LostFocus="OnNameLostFocus" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" IsVisible="{Binding !IsEditing}">
                           <Border Classes="flag" IsVisible="{Binding IsOwn}" ToolTip.Tip="{x:Static loc:LibraryStrings.OwnGroupTip}">
                             <TextBlock Text="{x:Static loc:LibraryStrings.OwnGroupTag}" />
                           </Border>
@@ -699,7 +690,7 @@
                             <TextBlock Text="{Binding PlacedText}" />
                           </Border>
                         </StackPanel>
-                        <TextBlock Grid.Column="2" Text="{Binding Count}" Classes="dim" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBlock Grid.Column="2" Text="{Binding Count}" Classes="dim" VerticalAlignment="Center" Margin="0,0,10,0" IsVisible="{Binding !IsEditing}" />
                       </Grid>
                     </Border>
                   </TreeDataTemplate>

@@ -6,6 +6,7 @@ using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Library;
 using Dcad.Modules.Library.Browser;
+using Dcad.Modules.Library.Browser.Arranging;
 using Dcad.Modules.Library.Catalog;
 using Dcad.Sdk.Ui;
 
@@ -193,15 +194,8 @@ public sealed class SymbolArrangingTests
     {
         var (vm, service) = New();
         Arrange(vm);
-        vm.Arranging.ShowGroup("dcad/sensors");
-        vm.Arranging.NewGroupCommand.Execute(null);
-        var made = vm.Arranging.Group!;
-        Assert.False(made.ApplyCommand.CanExecute(null)); // no name yet
-        made.NameEn = "Level, float";
-        made.ApplyCommand.Execute(null);
-
-        Assert.Equal("user.local/level-float", vm.Arranging.Group?.IdText);
-        Assert.Equal("user.local/level-float", vm.State.Scope.Category); // and it is shown in the tree
+        Assert.True(vm.Arranging.MakeGroup("Level, float", Id("dcad/sensors")));
+        vm.Arranging.ShowGroup("user.local/level-float");
         vm.Arranging.Group!.NameVi = "Mức";
         vm.Arranging.Group.ApplyCommand.Execute(null);
         vm.Arranging.Move(Pressure, Id("user.local/level-float"));
@@ -282,7 +276,7 @@ public sealed class SymbolArrangingTests
     {
         var (vm, _) = New();
         vm.ShowPartsCommand.Execute(null);
-        Assert.False(vm.RenameGroupCommand.CanExecute(null));
+        Assert.Empty(vm.GroupMenu.Of(vm.Tree.Nodes[^1])); // product groups have their own page
 
         vm.ShowGroupsCommand.Execute(null);
         Assert.Equal((true, false, false), (vm.IsGroupsPage, vm.IsSymbolsPage, vm.IsParts));
@@ -296,22 +290,97 @@ public sealed class SymbolArrangingTests
         Assert.True(vm.IsSymbolsPage);
     }
 
+    private static TreeNodeViewModel Node(LibraryManagerViewModel vm, string label) =>
+        vm.Tree.Nodes.SelectMany(n => n.SelfAndDescendants()).Single(n => n.Label == label);
+
+    private static GroupMenuItem Line(LibraryManagerViewModel vm, string label, string id) => vm.GroupMenu.Of(Node(vm, label)).Single(i => i.Id == id);
+
+    private static void Type(LibraryManagerViewModel vm, TreeNodeViewModel node, string name, bool keep = true)
+    {
+        Assert.True(node.IsEditing);
+        node.EditText = name;
+        vm.Tree.EndEdit(keep);
+    }
+
     [Fact]
-    public void AddAndRenameGroup_StartArranging_OnTheGroupChosen()
+    public void TheGroupMenu_MakesRenamesAndMoves_AtOnce()
+    {
+        var (vm, service) = New();
+        var shown = vm.State.Scope;
+
+        Line(vm, "Sensors", "new").Command!.Execute(null);
+        Type(vm, Node(vm, "Sensors").Children[^1], "Level");
+        var level = Node(vm, "Level");
+        Assert.True(level.IsOwn); // empty, yet in sight without arranging
+        Assert.False(vm.Arranging.IsActive);
+        Assert.Equal(shown, vm.State.Scope);
+        Assert.Equal(["dcad/sensors", "user.local/level"], SymbolGroups.Of(service.Catalog).Path(Id("user.local/level")).Select(g => g.Id.Value));
+
+        var rename = Line(vm, "Level", "rename");
+        service.Raise(); // the libraries are read again under the open menu
+        rename.Command!.Execute(null);
+        Type(vm, Node(vm, "Level"), "Fill level");
+        var move = Line(vm, "Fill level", "move").Items!;
+        Assert.DoesNotContain(move, i => i.Id == "move:user.local/level"); // not into itself
+        Assert.False(move.Single(i => i.Id == "move:dcad/sensors").Command!.CanExecute(null)); // it stands there
+        move.Single(i => i.Id == "move:").Command!.Execute(null);
+        Assert.Contains(vm.Tree.Nodes, n => n.Label == "Fill level");
+
+        Select(vm, Pressure);
+        Line(vm, "Fill level", "here").Command!.Execute(null);
+        Assert.Equal(Id("user.local/level"), PlaceOf(service, Pressure));
+
+        Line(vm, "Fill level", "remove").Command!.Execute(null);
+        Assert.True(vm.Arranging.HasPendingRemoval);
+        Assert.NotEmpty(vm.Arranging.RemovalQuestion);
+        vm.Arranging.ConfirmRemovalCommand.Execute(null);
+        Assert.Equal(Id("dcad/sensors"), PlaceOf(service, Pressure));
+        Assert.DoesNotContain(vm.Tree.Nodes, n => n.Label == "Fill level");
+    }
+
+    [Fact]
+    public void ANameLeftEmptyOrCancelled_ChangesNothing()
+    {
+        var (vm, service) = New();
+        var before = service.SymbolGroupFiles.GetValueOrDefault(Mine);
+
+        Line(vm, "Sensors", "new").Command!.Execute(null);
+        Type(vm, Node(vm, "Sensors").Children[^1], "  ");
+        Line(vm, "Sensors", "new").Command!.Execute(null);
+        Type(vm, Node(vm, "Sensors").Children[^1], "Level", keep: false);
+        Line(vm, "Sensors", "rename").Command!.Execute(null);
+        Type(vm, Node(vm, "Sensors"), "Sensors");
+
+        Assert.Empty(Node(vm, "Sensors").Children);
+        Assert.Equal(before, service.SymbolGroupFiles.GetValueOrDefault(Mine));
+    }
+
+    [Fact]
+    public void WhileArranging_TheGroupMenu_JoinsTheChanges()
     {
         var (vm, _) = New();
-        Assert.False(vm.RenameGroupCommand.CanExecute(null)); // no group chosen
-        vm.Tree.SelectedNode = vm.Tree.Nodes.Single(n => n.Label == "Sensors");
+        Arrange(vm);
+        Line(vm, "Sensors", "rename").Command!.Execute(null);
+        Type(vm, Node(vm, "Sensors"), "Probes");
+        Assert.Equal(1, vm.Arranging.Changes);
+        vm.Arranging.UndoCommand.Execute(null);
+        Assert.Contains(vm.Tree.Nodes, n => n.Label == "Sensors");
+    }
 
-        vm.RenameGroupCommand.Execute(null);
-        Assert.Equal("dcad/sensors", vm.Arranging.Group?.IdText);
+    [Fact]
+    public void TheGroupMenu_SaysWhyNothingCanBeChanged()
+    {
+        var (vm, service) = New();
+        Assert.Equal(["new"], vm.GroupMenu.Of(vm.Tree.Nodes[0]).Select(i => i.Id)); // all symbols: only a group at the top
+        service.SymbolGroupFiles["acme"] = service.SymbolGroupFiles["acme"] with { Groups = [Group("dcad/sensors", "ACME sensors")] };
+        service.UseSymbolGroups();
+        service.Raise();
+        Line(vm, "ACME sensors", "rename").Command!.Execute(null);
+        Type(vm, Node(vm, "ACME sensors"), "Probes");
+        Assert.True(vm.IsError); // ACME stands above
 
-        vm.Arranging.LeaveCommand.Execute(null);
-        vm.AddGroupCommand.Execute(null);
-        Assert.True(vm.Arranging.Group?.IsNew);
-        Assert.Equal(Id("dcad/sensors"), vm.Arranging.Group?.Parent?.Id);
-        vm.Arranging.Group!.NameEn = "Level";
-        vm.Arranging.Group.ApplyCommand.Execute(null);
-        Assert.True(vm.Tree.Nodes.SelectMany(n => n.SelfAndDescendants()).Single(n => n.Label == "Level").IsOwn);
+        service.SetReadOnly(Mine, true);
+        var only = Assert.Single(vm.GroupMenu.Of(Node(vm, "ACME sensors")));
+        Assert.Equal((LibraryStrings.ArrangeNoLibrary, true), (only.Label, only.Command is null));
     }
 }

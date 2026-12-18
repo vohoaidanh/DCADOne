@@ -8,8 +8,11 @@ using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Dcad.Core;
 using Dcad.Core.Library;
+using Dcad.Modules.Library.Browser.Arranging;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Library.Browser;
@@ -63,6 +66,7 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
                         ShowTree(vm);
                     }
                 };
+                vm.Tree.EditStarted += (_, node) => Dispatcher.UIThread.Post(() => FocusName(node), DispatcherPriority.Background); // after the menu has closed
                 Panes.ColumnDefinitions[4].Width = new GridLength(Math.Clamp(vm.Panes.Details, 240, 500));
             }
         };
@@ -95,6 +99,17 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
         Groups.AddHandler(DragDrop.DragOverEvent, OnDragOverGroup);
         Groups.AddHandler(DragDrop.DragLeaveEvent, (_, _) => MarkDropTarget(null));
         Groups.AddHandler(DragDrop.DropEvent, OnDropOnGroup);
+
+        // CR-44: the right button opens the group's menu and leaves what the page shows as it is.
+        Groups.AddHandler(PointerPressedEvent, (_, e) => e.Handled |= e.GetCurrentPoint(Groups).Properties.IsRightButtonPressed && e.Source is not TextBox, RoutingStrategies.Tunnel);
+        Groups.AddHandler(ContextRequestedEvent, OnGroupMenu);
+        Groups.KeyDown += (_, e) =>
+        {
+            if (e is { Key: Key.F2, Handled: false } && e.Source is not TextBox && DataContext is LibraryManagerViewModel vm)
+            {
+                e.Handled = vm.GroupMenu.Rename(vm.Tree.SelectedNode);
+            }
+        };
         Groups.Tapped += (_, e) =>
         {
             if (DataContext is LibraryManagerViewModel { Arranging.IsActive: true } vm && Dcad.Canvas.Avalonia.RowDrag.RowAt<TreeNodeViewModel>(e) is { } node)
@@ -115,6 +130,63 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
         Panes.ColumnDefinitions[0].Width = new GridLength(vm.IsTreeShown ? Math.Clamp(vm.Panes.Tree, 210, 420) : 0);
         Panes.ColumnDefinitions[1].Width = new GridLength(vm.IsTreeShown ? PaneGap : 0);
     }
+
+    private void OnGroupMenu(object? sender, ContextRequestedEventArgs e)
+    {
+        if ((e.Source as Visual)?.FindAncestorOfType<TextBox>(includeSelf: true) is not null || DataContext is not LibraryManagerViewModel vm)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        var node = Dcad.Canvas.Avalonia.RowDrag.RowAt<TreeNodeViewModel>(e);
+        var items = vm.GroupMenu.Of(node);
+        if (items.Count == 0)
+        {
+            return;
+        }
+
+        var menu = new ContextMenu { ItemsSource = items.Select(MenuLine).ToList() };
+        menu.Closed += (_, _) => MarkDropTarget(null);
+        MarkDropTarget(node); // which group the menu is about
+        menu.Open(Groups);
+    }
+
+    private static Control MenuLine(GroupMenuItem item) => item == GroupMenuItem.Separator
+        ? new Separator()
+        : new MenuItem
+        {
+            Header = new TextBlock { Text = item.Label }, // a text, so an underscore in a name is not an access key
+            Command = item.Command,
+            InputGesture = item.Gesture is { } gesture ? KeyGesture.Parse(gesture) : null,
+            IsEnabled = item.Command is not null || item.Items is not null,
+            ItemsSource = item.Items?.Select(MenuLine).ToList(),
+        };
+
+    private void FocusName(TreeNodeViewModel node)
+    {
+        Groups.UpdateLayout(); // the rows of a group just opened
+        if (Groups.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(b => b.DataContext == node) is { } box)
+        {
+            box.BringIntoView();
+            box.Focus();
+            box.SelectAll();
+        }
+    }
+
+    private void OnNameKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.Enter or Key.Escape)
+        {
+            (DataContext as LibraryManagerViewModel)?.Tree.EndEdit(keep: e.Key == Key.Enter);
+            Groups.Focus();
+        }
+
+        // The tree opens, closes and walks its rows with these.
+        e.Handled |= e.Key is Key.Enter or Key.Escape or Key.Left or Key.Right or Key.Up or Key.Down or Key.Home or Key.End;
+    }
+
+    private void OnNameLostFocus(object? sender, RoutedEventArgs e) => (DataContext as LibraryManagerViewModel)?.Tree.EndEdit(keep: true);
 
     private static LibrarySymbol? SymbolOf(DragEventArgs e, LibraryManagerViewModel vm) =>
         PlacementText.Read(e.DataTransfer.TryGetText()).Symbol is { } id ? vm.State.Index.Symbols.FirstOrDefault(s => !s.IsShadowed && s.Symbol?.Id == id)?.Symbol : null;

@@ -87,11 +87,13 @@ Approved and built 2026-12-18. Mockup: [library-manager-v3.html](../library-mana
 - **Inspector ▸ Where it is listed:** the group's path, which library decides it and whether for the symbol or its type, dcad's
   own place when it differs, and whether Insert offers it; *Move to group…*, *Reset to default*.
 - **Arrange groups** is a state of the page, the tab *Groups* of the left pane (CR-43). The bottom bar names the library written to (writable ones only), the last change, *Undo*,
-  *Discard* and *Save n changes*; Ctrl+Z, Ctrl+Y and Ctrl+S are the page's meanwhile. A symbol is dragged onto a group; *+ New group* makes a group inside the one shown; a group
+  *Discard* and *Save n changes*; Ctrl+Z, Ctrl+Y and Ctrl+S are the page's meanwhile. A symbol is dragged onto a group; a group
   picked in the tree is shown in the inspector with its names (en, vi), its parent and *Remove group…* (*Reset to default* for a
-  group another library made). Empty groups show here only. Nothing is written before *Save*,
+  group another library made). Empty groups show here only, but a group dcad does not have shows always (CR-44). Nothing is written before *Save*,
   which is one write and one reload. Leaving with changes asks.
-- **Outside Arrange**, *Move to group…* and *Hide in Insert* write at once, one entry each. Nothing can be dragged.
+- **Right click on a group (CR-44)**, on both tabs: *New group inside*, *Rename* (F2, typed in the tree), *Move group into ▸*,
+  *Move symbol "…" here*, *Remove group…* / *Reset to default*.
+- **Outside Arrange**, the group menu, *Move to group…* and *Hide in Insert* write at once, one entry each. Nothing can be dragged.
 - **Overruled:** when a library above the one written to already decides the same thing (the symbol's place, its type's place, a
   group's name or parent), the change is refused and the page says which library decides and what to do. The entry would
   be written and change nothing.

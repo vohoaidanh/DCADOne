@@ -1325,8 +1325,6 @@ public static class LibraryStrings
 
     public static string NewGroup => Get(nameof(NewGroup));
 
-    public static string CreateGroup => Get(nameof(CreateGroup));
-
     public static string ApplyGroup => Get(nameof(ApplyGroup));
 
     public static string RemoveGroup => Get(nameof(RemoveGroup));
@@ -1399,12 +1397,6 @@ public static class LibraryStrings
 
     public static string RecentShort => Get(nameof(RecentShort));
 
-    public static string AddGroup => Get(nameof(AddGroup));
-
-    public static string RenameGroup => Get(nameof(RenameGroup));
-
-    public static string RenameGroupTip => Get(nameof(RenameGroupTip));
-
     public static string CheckLibraries => Get(nameof(CheckLibraries));
 
     public static string CheckLibrariesTip => Get(nameof(CheckLibrariesTip));
@@ -1418,6 +1410,16 @@ public static class LibraryStrings
     public static string HideLibraries => Get(nameof(HideLibraries));
 
     public static string ShowLibraries => Get(nameof(ShowLibraries));
+
+    public static string MenuNewGroupInside => Get(nameof(MenuNewGroupInside));
+
+    public static string MenuRenameGroup => Get(nameof(MenuRenameGroup));
+
+    public static string MenuMoveGroup => Get(nameof(MenuMoveGroup));
+
+    public static string MenuMoveSymbolHere => Get(nameof(MenuMoveSymbolHere));
+
+    public static string ArrangeGroupRenamed => Get(nameof(ArrangeGroupRenamed));
 
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
