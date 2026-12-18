@@ -1389,7 +1389,7 @@ public static class LibraryStrings
 
     public static string ListPartsIn => Get(nameof(ListPartsIn));
 
-    public static string LibrariesTitle => Get(nameof(LibrariesTitle));
+    public static string TabGroups => Get(nameof(TabGroups));
 
     public static string SourcesHeader => Get(nameof(SourcesHeader));
 

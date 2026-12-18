@@ -112,7 +112,7 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
 
     private void ShowTree(LibraryManagerViewModel vm)
     {
-        Panes.ColumnDefinitions[0].Width = new GridLength(vm.IsTreeShown ? Math.Clamp(vm.Panes.Tree, 180, 420) : 0);
+        Panes.ColumnDefinitions[0].Width = new GridLength(vm.IsTreeShown ? Math.Clamp(vm.Panes.Tree, 210, 420) : 0);
         Panes.ColumnDefinitions[1].Width = new GridLength(vm.IsTreeShown ? PaneGap : 0);
     }
 

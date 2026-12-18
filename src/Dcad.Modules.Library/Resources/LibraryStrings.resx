@@ -698,7 +698,7 @@
   <data name="FieldStandard" xml:space="preserve"><value>Standard</value></data>
   <data name="ListSymbolsIn" xml:space="preserve"><value>Symbols in {0} ({1})</value></data>
   <data name="ListPartsIn" xml:space="preserve"><value>Parts in {0} ({1})</value></data>
-  <data name="LibrariesTitle" xml:space="preserve"><value>Libraries &amp; groups</value></data>
+  <data name="TabGroups" xml:space="preserve"><value>Groups</value></data>
   <data name="SourcesHeader" xml:space="preserve"><value>Libraries</value></data>
   <data name="FilterTip" xml:space="preserve"><value>Filter</value></data>
   <data name="ClearFilters" xml:space="preserve"><value>Clear the filters</value></data>

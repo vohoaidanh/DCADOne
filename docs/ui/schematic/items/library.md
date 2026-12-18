@@ -167,8 +167,8 @@ each library · Built-in* (D-67); since CR-41 these are a list, and one tree of 
 in a strip at the bottom of the manager rather than an Output tab. Shadowed copies show the winning copy's content
 (the service keeps only the winner); the details say which library hides them.
 
-**Since CR-42** the page is: tabs *Symbols*, *Parts*, *Symbol groups*; one toolbar with the search box (filters behind its
-funnel); the pane *Libraries & groups*; the table (cards are the other view); the inspector; a bottom bar with the state of the
+**Since CR-42 / CR-43** the page is: one toolbar with the search box (filters behind its funnel); the left pane with the tabs
+*Symbols*, *Parts*, *Groups* at its head, the libraries (one line each) and the groups; the table (cards are the other view); the inspector; a bottom bar with the state of the
 libraries, the package actions, *Open in editor* and *Place*. The pane widths are kept under `library.manager.layout`.
 
 ### LB-05 List: columns, filters, search

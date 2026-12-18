@@ -1571,3 +1571,10 @@ Differs from it:   no numbers before the groups (they would change with every re
                    load; problems show by themselves); *Close* is the tab's own; no IEC 60617-12 or ISO 2575 (CR-41).
 Also fixed:        the large preview (here and in the Insert dialog) cut off the names of pins at its top and bottom.
 Affected:          CR-41 (the *Arrange groups* button, the filter chips), library.md LB-04 to LB-07, symbol-groups.md section 3a.
+
+### CR-43  The Library page's tabs in the left pane    Status: Requested by the owner 2026-12-18, built
+Raised:            2026-12-18, owner: put the three tabs into the left column, for a finer look.
+Built:             *Symbols*, *Parts*, *Groups* (CR-42's *Symbol groups*) are the head of the left pane, in place of its title; the row
+                   of tabs above the toolbar is gone. A library takes one line, its counts are in the tooltip. Region heads have no
+                   fill. With the pane hidden, showing it again comes before changing the tab.
+Affected:          CR-42 a and c, library.md LB-04.

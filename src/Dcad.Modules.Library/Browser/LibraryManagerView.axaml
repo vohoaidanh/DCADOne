@@ -12,9 +12,6 @@
        (the drawing, where it is listed, the facts) | the bottom bar. Thin: every decision is in the view models; a details tab is
        a data template chosen by its section type, the toolbar and the row menu are the one action table (D-70). -->
   <UserControl.Resources>
-    <StreamGeometry x:Key="IcoSymbol">M 3 3 H 11 V 11 H 3 Z M 5 0.5 V 3 M 9 0.5 V 3 M 5 11 V 13.5 M 9 11 V 13.5 M 0.5 5 H 3 M 0.5 9 H 3 M 11 5 H 13.5 M 11 9 H 13.5</StreamGeometry>
-    <StreamGeometry x:Key="IcoPart">M 7 0.8 L 13 4 V 10 L 7 13.2 L 1 10 V 4 Z M 1 4 L 7 7.2 L 13 4 M 7 7.2 V 13.2</StreamGeometry>
-    <StreamGeometry x:Key="IcoGroups">M 5 1 H 9 V 5 H 5 Z M 1 9 H 5 V 13 H 1 Z M 9 9 H 13 V 13 H 9 Z M 7 5 V 7 M 3 9 V 7 H 11 V 9</StreamGeometry>
     <StreamGeometry x:Key="IcoFilter">M 1 1.5 H 13 L 8.4 7 V 12.5 L 5.6 11 V 7 Z</StreamGeometry>
     <StreamGeometry x:Key="IcoAddGroup">M 7 11.5 H 1 V 2 H 5 L 6.5 3.8 H 13 V 7 M 10.5 8.5 V 13.5 M 8 11 H 13</StreamGeometry>
     <StreamGeometry x:Key="IcoRename">M 1 12.8 H 13 M 2.5 10 L 3 7.6 L 9.6 1 L 11.6 3 L 5 9.6 Z</StreamGeometry>
@@ -117,7 +114,6 @@
       <Setter Property="ClipToBounds" Value="True" />
     </Style>
     <Style Selector="Border.regionHead">
-      <Setter Property="Background" Value="{DynamicResource ShChrome2Brush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
       <Setter Property="BorderThickness" Value="0,0,0,1" />
       <Setter Property="Padding" Value="10,0,6,0" />
@@ -146,14 +142,14 @@
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.mtab">
-      <Setter Property="Padding" Value="14,7" />
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="CornerRadius" Value="4,4,0,0" />
+      <Setter Property="Padding" Value="8,7,8,5" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
       <Setter Property="BorderThickness" Value="0,0,0,2" />
       <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
     <Style Selector="Button.mtab.on">
-      <Setter Property="Background" Value="{DynamicResource ShAccentSoftBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource ShPrimaryBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
@@ -162,7 +158,7 @@
       <Setter Property="Foreground" Value="{DynamicResource ShPrimaryBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryBrush}" />
     </Style>
-    <Style Selector="Button.mtab.on Path.ico, Button.funnel.on Path.ico, Button.headTool.on Path.ico">
+    <Style Selector="Button.funnel.on Path.ico, Button.headTool.on Path.ico">
       <Setter Property="Stroke" Value="{DynamicResource ShPrimaryBrush}" />
     </Style>
     <Style Selector="Button.tool">
@@ -467,30 +463,6 @@
   <Panel>
     <Border Background="{DynamicResource ShChromeBrush}">
       <DockPanel>
-        <!-- CR-42: the tabs. Symbol groups is the Symbols tab while its groups are arranged (CR-41). -->
-        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,0,0,1" Padding="10,4,10,0">
-          <StackPanel Orientation="Horizontal" Spacing="2">
-            <Button Classes="mtab" Classes.on="{Binding IsSymbolsPage}" Command="{Binding ShowSymbolsCommand}">
-              <StackPanel Orientation="Horizontal" Spacing="7">
-                <Path Classes="ico" Data="{StaticResource IcoSymbol}" />
-                <TextBlock Text="{x:Static loc:LibraryStrings.KindSymbols}" />
-              </StackPanel>
-            </Button>
-            <Button Classes="mtab" Classes.on="{Binding IsParts}" Command="{Binding ShowPartsCommand}">
-              <StackPanel Orientation="Horizontal" Spacing="7">
-                <Path Classes="ico" Data="{StaticResource IcoPart}" />
-                <TextBlock Text="{x:Static loc:LibraryStrings.KindParts}" />
-              </StackPanel>
-            </Button>
-            <Button Classes="mtab" Classes.on="{Binding IsGroupsPage}" Command="{Binding ShowGroupsCommand}">
-              <StackPanel Orientation="Horizontal" Spacing="7">
-                <Path Classes="ico" Data="{StaticResource IcoGroups}" />
-                <TextBlock Text="{x:Static loc:LibraryStrings.TabSymbolGroups}" />
-              </StackPanel>
-            </Button>
-          </StackPanel>
-        </Border>
-
         <!-- The toolbar: search and filter, the groups, the selected item (the one action table, D-70), the libraries. -->
         <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,0,0,1" Padding="10,6">
           <DockPanel>
@@ -674,20 +646,26 @@
           <!-- The libraries over the groups of the one chosen (D-67, CR-41). -->
           <Border Classes="region">
             <Grid RowDefinitions="Auto,Auto,Auto,*">
-              <Border Classes="regionHead">
+              <Border Classes="regionHead tabs">
                 <DockPanel>
                   <Button DockPanel.Dock="Right" Classes="headTool" Command="{Binding ToggleTreeCommand}" ToolTip.Tip="{x:Static loc:LibraryStrings.HideLibraries}">
                     <Path Classes="ico" Data="M 7 1 L 2 6 L 7 11" />
                   </Button>
-                  <TextBlock Classes="regionTitle" Text="{x:Static loc:LibraryStrings.LibrariesTitle}" />
+                  <!-- CR-43: what the page shows is chosen here. Groups is Symbols while its groups are arranged (CR-41). -->
+                  <StackPanel Orientation="Horizontal">
+                    <Button Classes="mtab" Classes.on="{Binding IsSymbolsPage}" Command="{Binding ShowSymbolsCommand}" Content="{x:Static loc:LibraryStrings.KindSymbols}" />
+                    <Button Classes="mtab" Classes.on="{Binding IsParts}" Command="{Binding ShowPartsCommand}" Content="{x:Static loc:LibraryStrings.KindParts}" />
+                    <Button Classes="mtab" Classes.on="{Binding IsGroupsPage}" Command="{Binding ShowGroupsCommand}" Content="{x:Static loc:LibraryStrings.TabGroups}"
+                            ToolTip.Tip="{x:Static loc:LibraryStrings.TabSymbolGroups}" />
+                  </StackPanel>
                 </DockPanel>
               </Border>
               <ListBox Grid.Row="1" Classes="side" ItemsSource="{Binding Tree.Libraries}" SelectedItem="{Binding Tree.SelectedLibrary}" Background="Transparent" MaxHeight="240" Margin="0,4">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="b:TreeNodeViewModel">
-                    <Grid ColumnDefinitions="14,*,Auto" RowDefinitions="Auto,Auto" Margin="0,4" Opacity="{Binding IsMissing, Converter={x:Static b:LibraryManagerView.Faint}}">
+                    <Grid ColumnDefinitions="14,*,Auto" MinHeight="22" Background="Transparent" ToolTip.Tip="{Binding Holds}" Opacity="{Binding IsMissing, Converter={x:Static b:LibraryManagerView.Faint}}">
                       <Ellipse Classes="status small" Classes.writable="{Binding IsWritable}" IsVisible="{Binding IsSource}" HorizontalAlignment="Left" />
-                      <TextBlock Grid.Column="1" Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="12.5" ToolTip.Tip="{Binding Label}"
+                      <TextBlock Grid.Column="1" Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="12.5"
                                  FontWeight="{Binding IsAll, Converter={x:Static b:LibraryManagerView.Bold}}" />
                       <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
                         <Border Classes="flag warn" IsVisible="{Binding HasGroupChanges}">
@@ -700,7 +678,6 @@
                           <TextBlock Text="{x:Static loc:LibraryStrings.MissingTag}" />
                         </Border>
                       </StackPanel>
-                      <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="dim" Text="{Binding Holds}" TextTrimming="CharacterEllipsis" />
                     </Grid>
                   </DataTemplate>
                 </ListBox.ItemTemplate>
