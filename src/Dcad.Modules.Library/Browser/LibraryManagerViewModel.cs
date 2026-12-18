@@ -9,6 +9,7 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Parts;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Modules.Library.Browser.Arranging;
 using Dcad.Modules.Library.Browser.Details;
 using Dcad.Modules.Library.Catalog;
 using Dcad.Modules.Library.Sources;
@@ -24,7 +25,7 @@ namespace Dcad.Modules.Library.Browser;
 /// (UpdateLocalPart, RemoveLocalPart, AddLocalPart - one undo step each), another module by command name (PLACEPART,
 /// PLACESYM), New device, the shared selection.
 /// </summary>
-public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibilityAware, IDisposable
+public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibilityAware, IEditHistory, ISaveableDocument, IDisposable
 {
     public const string PanesKey = "library.manager.panes";
 
@@ -66,6 +67,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         Tree = new LibraryTreeViewModel(State);
         List = new LibraryListViewModel(State, Preview);
         Details = new EntryDetailsViewModel(State, Context, Preview, Save);
+        Arranging = new SymbolArrangingViewModel(host.Library, State, Show);
         Panes = host.Settings.Get(PanesKey, new PaneWidths(250, 340));
         _isGallery = host.Settings.Read(ViewKey) != "list";
         Actions =
@@ -103,7 +105,19 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             Action("favourite", LibraryStrings.ToggleFavourite, "Ctrl+D", _ => true, State.Favourites.Toggle, inToolbar: false),
             Action("usedin", LibraryStrings.ActionUsedIn, null, e => e.Part is not null,
                 _ => Details.SelectedSection = Details.Sections.FirstOrDefault(s => s.Id == "used"), inToolbar: false),
+            // CR-41: where a symbol is listed.
+            SymbolAction("movetogroup", LibraryStrings.ActionMoveToGroup, _ => Arranging.Targets.Count > 0, Arranging.OpenMove),
+            SymbolAction("hide", LibraryStrings.ActionHide, Arranging.CanHide, s => Arranging.Hide(s, hidden: true)),
+            SymbolAction("offer", LibraryStrings.ActionOffer, Arranging.CanOffer, s => Arranging.Hide(s, hidden: false)),
+            SymbolAction("resetplace", LibraryStrings.ResetToDefault, Arranging.CanReset, Arranging.Reset),
         ];
+        Arranging.ChangesChanged += (_, _) =>
+        {
+            RefreshActions();
+            OnPropertyChanged(nameof(CanArrange));
+            DirtyChanged?.Invoke(this, EventArgs.Empty);
+            HistoryChanged?.Invoke(this, EventArgs.Empty);
+        };
         State.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(LibraryBrowserState.Selected) or nameof(LibraryBrowserState.Index))
@@ -167,7 +181,15 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
 
     private void BuildChips()
     {
-        if (Chips.Count == 0)
+        Chips.Clear();
+        if (State.Kind == EntryKind.Symbol)
+        {
+            // CR-41: a symbol is always complete; what can differ is where it is listed.
+            var shown = State.Index.Symbols.Where(s => !s.IsShadowed).ToList();
+            Chips.Add(new FilterChip(LibraryStrings.Format(LibraryStrings.ChipMoved, shown.Count(s => s.PlacedBy is not null)), "is:moved", "status"));
+            Chips.Add(new FilterChip(LibraryStrings.Format(LibraryStrings.ChipHidden, shown.Count(s => s.IsHiddenInInsert)), "is:hidden", "status"));
+        }
+        else
         {
             Chips.Add(new FilterChip(LibraryStrings.ChipComplete, "status:complete", "status", "ok"));
             Chips.Add(new FilterChip(LibraryStrings.ChipAttention, "is:attention", "status", "warn"));
@@ -196,6 +218,35 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
 
     public EntryDetailsViewModel Details { get; }
 
+    /// <summary>CR-41: the symbol groups, arranged.</summary>
+    public SymbolArrangingViewModel Arranging { get; }
+
+    public event EventHandler? DirtyChanged;
+
+    /// <summary>CR-41: unsaved changes to the symbol groups; closing the tab asks about them.</summary>
+    public bool IsDirty => Arranging.HasChanges;
+
+    public event EventHandler? HistoryChanged;
+
+    /// <summary>Undo, Redo and Ctrl+S are the page's while groups are arranged, else the project's.</summary>
+    public bool IsEditing => Arranging.IsActive;
+
+    public bool CanUndo => Arranging.CanUndo;
+
+    public bool CanRedo => Arranging.CanRedo;
+
+    public string? UndoDescription => Arranging.UndoText;
+
+    public string? RedoDescription => Arranging.RedoText;
+
+    public void Undo() => Arranging.UndoCommand.Execute(null);
+
+    public void Redo() => Arranging.RedoCommand.Execute(null);
+
+    public Task<bool> SaveAsync() => Task.FromResult(Arranging.TrySave());
+
+    public bool CanArrange => IsSymbols && !Arranging.IsActive;
+
     /// <summary>D-70: the one action table (LB-07).</summary>
     public IReadOnlyList<LibraryAction> Actions { get; }
 
@@ -204,9 +255,13 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     /// <summary>CR-17: the toolbar's quiet actions - Place and Edit are the inspector's two big buttons.</summary>
     public IReadOnlyList<LibraryAction> SecondaryActions => [.. ToolbarActions.Where(a => a != PlaceAction && a != EditAction)];
 
-    public IReadOnlyList<LibraryAction> MenuActions => [.. Actions.Where(a => a.InMenu)];
+    public IReadOnlyList<LibraryAction> MenuActions => [.. Actions.Where(a => a.InMenu && (a.Kind is null || a.Kind == State.Kind))];
 
     public LibraryAction PlaceAction => Actions[0];
+
+    public LibraryAction MoveToGroupAction => Actions.Single(a => a.Id == "movetogroup");
+
+    public LibraryAction ResetPlaceAction => Actions.Single(a => a.Id == "resetplace");
 
     public LibraryAction DuplicateAction => Actions.Single(a => a.Id == "duplicate");
 
@@ -281,6 +336,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         _indexedParts = project?.LocalParts;
         _indexedSymbols = project?.LocalSymbols;
         State.Index = LibraryIndex.Build(_host.Library, project);
+        Arranging.Rebase();
         OnPropertyChanged(nameof(Problems));
         OnPropertyChanged(nameof(HasProblems));
         OnPropertyChanged(nameof(ProblemsText));
@@ -342,6 +398,9 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         bool inToolbar = true, bool inMenu = true) =>
         new(id, label, gesture, () => State.Selected, canRun, run, inToolbar, inMenu);
 
+    private LibraryAction SymbolAction(string id, string label, Func<LibrarySymbol, bool> canRun, Action<LibrarySymbol> run) =>
+        new(id, label, null, () => State.Selected, e => e.Symbol is { } s && canRun(s), e => run(e.Symbol!), inToolbar: false, kind: EntryKind.Symbol);
+
     private void RefreshActions()
     {
         foreach (var action in Actions)
@@ -352,7 +411,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
 
     /// <summary>D-100: what a card or row carries when it is dragged onto a page (the Sdk's <see cref="Dcad.Sdk.Ui.PlacementText"/>);
     /// null for what Place would refuse.</summary>
-    public string? DragTextOf(EntryRowViewModel? row) => row?.Entry is not { } entry || !CanPlace(entry) ? null
+    public string? DragTextOf(EntryRowViewModel? row) => row?.Entry is not { } entry || !(CanPlace(entry) || (Arranging.IsActive && entry.Symbol is not null)) ? null
         : entry.Part is not null ? Dcad.Sdk.Ui.PlacementText.Of(PartId.Parse(entry.Id))
         : SymbolRef.TryParse(entry.Id, out var symbol) ? Dcad.Sdk.Ui.PlacementText.Of(symbol) : null;
 
@@ -381,7 +440,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     /// <summary>D-100: a dragged card was dropped where it was taken (a page) - only then is it counted as used.</summary>
     public void Dropped(EntryRowViewModel? row)
     {
-        if (row is not null && DragTextOf(row) is not null)
+        if (row is not null && !Arranging.IsActive && DragTextOf(row) is not null)
         {
             State.Recent.Record(row.Entry);
         }
@@ -540,10 +599,25 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             return;
         }
 
+        if (Arranging.HasChanges)
+        {
+            Show(LibraryStrings.ArrangeSaveFirst, error: true);
+            OnPropertyChanged(nameof(IsParts));
+            OnPropertyChanged(nameof(IsSymbols));
+            return;
+        }
+
+        if (Arranging.IsActive)
+        {
+            Arranging.LeaveCommand.Execute(null);
+        }
+
         State.Scope = LibraryScope.All;
         State.Kind = kind;
         OnPropertyChanged(nameof(IsParts));
         OnPropertyChanged(nameof(IsSymbols));
+        OnPropertyChanged(nameof(CanArrange));
+        OnPropertyChanged(nameof(MenuActions));
     }
 
     private DetailContext Context() => new(State.Index, _store?.Current, _host.Library.Catalog, ShowDevices, Select);
@@ -562,6 +636,11 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     private void Select(LibraryEntry entry)
     {
         SetKind(entry.Kind);
+        if (State.Kind != entry.Kind)
+        {
+            return; // the groups have unsaved changes
+        }
+
         State.SearchText = string.Empty;
         State.Scope = LibraryScope.All;
         State.Selected = entry;
@@ -588,7 +667,11 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         RefreshActions();
     }
 
-    private void OnLibraryChanged(object? sender, EventArgs e) => Refresh();
+    private void OnLibraryChanged(object? sender, EventArgs e)
+    {
+        Refresh();
+        RefreshActions(); // a library may have become writable
+    }
 
     /// <summary>A drawing edit leaves the project's own parts as they were (the same immutable maps): only where-used
     /// follows it.</summary>

@@ -83,6 +83,15 @@ public sealed record LibraryEntry
 
     public LibrarySymbol? Symbol { get; init; }
 
+    /// <summary>The name of the function type a symbol draws, in the UI language; empty for a part.</summary>
+    public string FunctionName { get; init; } = string.Empty;
+
+    /// <summary>CR-41: a library of the user's that says where the symbol is listed; null when it stands where dcad puts it.</summary>
+    public string? PlacedBy { get; init; }
+
+    /// <summary>CR-40: the Insert dialog does not offer the symbol.</summary>
+    public bool IsHiddenInInsert { get; init; }
+
     public bool IsShadowed => HiddenBy is not null;
 
     /// <summary>This copy: kind, id and source.</summary>

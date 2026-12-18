@@ -8,6 +8,9 @@ using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Dcad.Core;
+using Dcad.Core.Library;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Library.Browser;
 
@@ -25,6 +28,13 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
     public static readonly IValueConverter Gesture = new FuncValueConverter<string?, KeyGesture?>(text => text is null ? null : KeyGesture.Parse(text));
 
     public static readonly IValueConverter EditBorder = new FuncValueConverter<bool, Thickness>(edit => edit ? new Thickness(1) : new Thickness(0));
+
+    public static readonly IValueConverter Indent = new FuncValueConverter<int, Thickness>(depth => new Thickness(depth * 16, 0, 0, 0));
+
+    /// <summary>Something else stands in its place; it keeps its size and what was scrolled to.</summary>
+    public static readonly IValueConverter Gone = new FuncValueConverter<bool, double>(gone => gone ? 0.0 : 1.0);
+
+    private TreeNodeViewModel? _dropTarget;
 
     public LibraryManagerView()
     {
@@ -49,6 +59,30 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
                 list, row => (DataContext as LibraryManagerViewModel)?.DragTextOf(row), e => (DataContext as LibraryManagerViewModel)?.DragFailed(e),
                 row => (DataContext as LibraryManagerViewModel)?.Dropped(row));
         }
+
+        // CR-41: a symbol tapped is shown again in place of the group, also when it is the one already selected.
+        foreach (var list in new Control[] { Cards, Rows })
+        {
+            list.Tapped += (_, e) =>
+            {
+                if (Dcad.Canvas.Avalonia.RowDrag.RowAt<EntryRowViewModel>(e) is not null)
+                {
+                    (DataContext as LibraryManagerViewModel)?.Arranging.CloseGroupCommand.Execute(null);
+                }
+            };
+        }
+
+        // CR-41: while arranging, a symbol dropped on a group goes there, and a group tapped is shown to be changed.
+        Groups.AddHandler(DragDrop.DragOverEvent, OnDragOverGroup);
+        Groups.AddHandler(DragDrop.DragLeaveEvent, (_, _) => MarkDropTarget(null));
+        Groups.AddHandler(DragDrop.DropEvent, OnDropOnGroup);
+        Groups.Tapped += (_, e) =>
+        {
+            if (DataContext is LibraryManagerViewModel { Arranging.IsActive: true } vm && Dcad.Canvas.Avalonia.RowDrag.RowAt<TreeNodeViewModel>(e) is { } node)
+            {
+                vm.Arranging.ShowGroup(node.Data.Scope.Category);
+            }
+        };
     }
 
     public void Dispose()
@@ -57,10 +91,66 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
         (DataContext as IDisposable)?.Dispose();
     }
 
+    private static LibrarySymbol? SymbolOf(DragEventArgs e, LibraryManagerViewModel vm) =>
+        PlacementText.Read(e.DataTransfer.TryGetText()).Symbol is { } id ? vm.State.Index.Symbols.FirstOrDefault(s => !s.IsShadowed && s.Symbol?.Id == id)?.Symbol : null;
+
+    private void OnDragOverGroup(object? sender, DragEventArgs e)
+    {
+        var node = DataContext is LibraryManagerViewModel { Arranging.IsActive: true } vm && SymbolOf(e, vm) is not null
+            && Dcad.Canvas.Avalonia.RowDrag.RowAt<TreeNodeViewModel>(e) is { Data.Scope.Category: not null } over ? over : null;
+        MarkDropTarget(node);
+        e.DragEffects = node is null ? DragDropEffects.None : DragDropEffects.Copy;
+        e.Handled = true;
+    }
+
+    private void OnDropOnGroup(object? sender, DragEventArgs e)
+    {
+        var node = _dropTarget;
+        MarkDropTarget(null);
+        e.Handled = true;
+        if (node is not null && DataContext is LibraryManagerViewModel vm && SymbolOf(e, vm) is { } symbol && SymbolGroupId.TryParse(node.Data.Scope.Category, out var group))
+        {
+            vm.Arranging.Move(symbol, group);
+        }
+    }
+
+    private void MarkDropTarget(TreeNodeViewModel? node)
+    {
+        if (_dropTarget != node)
+        {
+            _dropTarget?.IsDropTarget = false;
+            _dropTarget = node;
+            node?.IsDropTarget = true;
+        }
+    }
+
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Handled || DataContext is not LibraryManagerViewModel vm)
         {
+            return;
+        }
+
+        if (vm.Arranging.Moving is { } moving)
+        {
+            var command = e.Key switch { Key.Escape => moving.CancelCommand, Key.Enter => moving.MoveCommand, _ => null };
+            if (command?.CanExecute(null) == true)
+            {
+                command.Execute(null);
+                e.Handled = true;
+            }
+
+            return;
+        }
+
+        if (vm.Arranging.HasPendingRemoval)
+        {
+            if (e.Key is Key.Escape or Key.Enter)
+            {
+                (e.Key == Key.Enter ? vm.Arranging.ConfirmRemovalCommand : vm.Arranging.CancelRemovalCommand).Execute(null);
+                e.Handled = true;
+            }
+
             return;
         }
 

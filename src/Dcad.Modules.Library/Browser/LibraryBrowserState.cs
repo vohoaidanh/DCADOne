@@ -33,6 +33,10 @@ public sealed partial class LibraryBrowserState(Favourites favourites, RecentlyU
     [ObservableProperty]
     private bool _recentOnly;
 
+    /// <summary>CR-41: the symbol groups are being arranged - the tree shows the empty ones too.</summary>
+    [ObservableProperty]
+    private bool _isArranging;
+
     [ObservableProperty]
     private LibraryEntry? _selected;
 

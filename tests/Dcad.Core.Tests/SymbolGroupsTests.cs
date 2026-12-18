@@ -29,7 +29,7 @@ public sealed class SymbolGroupsTests
     {
         var groups = new SymbolGroups([Base]);
 
-        Assert.Equal(new SymbolPlace(Id("dcad/protection"), "dcad"), groups.PlaceOf(Fuse));
+        Assert.Equal(new SymbolPlace(Id("dcad/protection"), "dcad", ByType: true), groups.PlaceOf(Fuse));
         Assert.Equal(new SymbolPlace(SymbolGroups.Other, null), groups.PlaceOf(Symbol("acme/x", "acme/x")));
         Assert.Equal(new SymbolPlace(SymbolGroups.Other, null), groups.PlaceOf(Symbol("acme/x", null)));
         Assert.Equal(SymbolGroups.Other, Assert.Single(groups.Path(SymbolGroups.Other)).Id);
@@ -73,7 +73,7 @@ public sealed class SymbolGroupsTests
         // The company's rule for the type wins over dcad's rule for the one symbol, and takes a symbol dcad adds later.
         var company = new SymbolGroupLayer { SourceLibrary = "acme", Groups = [Group("acme/box", "Box")], Functions = Places("dcad/fuse", "acme/box") };
         var groups = new SymbolGroups([company, bundled]);
-        Assert.Equal(new SymbolPlace(Id("acme/box"), "acme"), groups.PlaceOf(Fuse));
+        Assert.Equal(new SymbolPlace(Id("acme/box"), "acme", ByType: true), groups.PlaceOf(Fuse));
         Assert.Equal(Id("acme/box"), groups.PlaceOf(Symbol("dcad.iec/fuse-new", "dcad/fuse")).Group);
     }
 

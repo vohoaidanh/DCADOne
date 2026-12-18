@@ -162,7 +162,8 @@ sizes and the Parts / Symbols switch are kept in `AppSettings.LibraryManager`.
 `LibraryQuery`, `LibraryTree`, `Previews`; an architecture test keeps it free of Avalonia), `Browser` (one
 `LibraryBrowserState`; tree, list and details view models never reference each other; a details tab is a
 `DetailSection` built by `DetailSections`, shown by a data template). The tree is *All libraries · This project ·
-each library · Built-in* (D-67). Pane widths and favourites are kept with `IUiHost.Settings`. Problems (LB-08) show
+each library · Built-in* (D-67); since CR-41 these are a list, and one tree of groups stands below it for the library chosen
+(product groups for parts, [symbol groups](symbol-groups.md#3a-the-library-page-cr-41) for symbols, arranged there). Pane widths and favourites are kept with `IUiHost.Settings`. Problems (LB-08) show
 in a strip at the bottom of the manager rather than an Output tab. Shadowed copies show the winning copy's content
 (the service keeps only the winner); the details say which library hides them.
 
@@ -171,7 +172,8 @@ in a strip at the bottom of the manager rather than an Output tab. Shadowed copi
   complete or verified, ◐ partial, ○ draft, per `PartValidator`; ◇ for a template), MPN, Maker, Description,
   Category (localized), Pins (total), Value (`DisplayValue`, SF-05), Source (name; 🔒 when read-only), Rev.
   Default sort: MPN.
-- **Symbols** columns: 24 px thumbnail, Name (localized), Id, Category, Pins, Source, Rev.
+- **Symbols** columns: 24 px thumbnail, Name (localized), Function type, Description, Group (with the mark of the library that
+  placed it there, and *Hidden*), Pins, Source, Rev. (CR-41).
 - One row per id per source: a shadowed copy (a lower-priority source has the same id) is listed greyed with the
   tooltip `Hidden by "{0}"` / `Bị "{0}" che`; *All* shows them only when the left pane selects that source.
 - **Left pane.** *Sources*: All · In this project (only with a project; local parts / symbols) · each source.

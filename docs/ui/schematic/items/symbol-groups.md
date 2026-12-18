@@ -66,16 +66,16 @@ and the organisation would differ from job to job. A personal arrangement is an 
   symbols below a node.
 - **Above the tree:** *Recent*, *Favourites*, *In this project* (both tabs). One list with the Library page for the first two.
 - **Filter** adds *Standard*. Function, I/O kind and keywords are found by the search.
-- **Library ▸ Symbol groups** (`SYMBOLGROUPS`), a table page beside Product groups and Function types: names, parent (a
-  list), order, count. The Function types page has no group column; a type is placed here or with *Move to group…*.
+- **Library page ▸ Symbols ▸ *Arrange groups*** edits the groups in the tree itself (§3a; there is no table page). The
+  Function types page has no group column; a type is placed with *Move to group…*.
 - **Library page, right-click on a symbol:** *Move to group…* (this symbol / every symbol of this type), written to the
   library the user chooses; *Hide in Insert*; *Reset to default*. A symbol moved or hidden this way shows *Custom place*
   with the library that says so.
 - Removing a group of one's own asks first, naming how many places return to default.
 
-### 3a. Proposed: the Library page (CR-41)
+### 3a. The Library page (CR-41)
 
-Not approved yet; until then section 3 stands. Mockup: [library-manager-v3.html](../library-manager-v3.html) (`#arrange`, `#move`,
+Approved and built 2026-12-18. Mockup: [library-manager-v3.html](../library-manager-v3.html) (`#arrange`, `#move`,
 `#blocked`, `#group`).
 
 - **Left pane:** *Libraries* (All, This project, each library with a lock when read-only) and below it one *Groups* tree for the
@@ -86,8 +86,9 @@ Not approved yet; until then section 3 stands. Mockup: [library-manager-v3.html]
 - **Inspector ▸ Where it is listed:** the group's path, which library decides it and whether for the symbol or its type, dcad's
   own place when it differs, and whether Insert offers it; *Move to group…*, *Reset to default*.
 - **Arrange groups** is a state of the page. Its bar names the library written to (writable ones only), the last change, *Undo*,
-  *Discard* and *Save n changes*. A symbol is dragged onto a group; a group is made, renamed, moved and removed by its context
-  menu, and its names (en, vi) and parent are in the inspector. Empty groups show here only. Nothing is written before *Save*,
+  *Discard* and *Save n changes*; Ctrl+Z, Ctrl+Y and Ctrl+S are the page's meanwhile. A symbol is dragged onto a group; *+ New group* makes a group inside the one shown; a group
+  picked in the tree is shown in the inspector with its names (en, vi), its parent and *Remove group…* (*Reset to default* for a
+  group another library made). Empty groups show here only. Nothing is written before *Save*,
   which is one write and one reload. Leaving with changes asks.
 - **Outside Arrange**, *Move to group…* and *Hide in Insert* write at once, one entry each. Nothing can be dragged.
 - **Overruled:** when a library above the one written to already decides the same thing (the symbol's place, its type's place, a
@@ -147,7 +148,7 @@ macro (EPLAN's word), which needs a CR of its own.
 |---|---|---|
 | a | Core `SymbolGroups` (merge, place, validation, test-first), IO file, bundled `symbol-groups.json`, the names leave `CategoryNames.resx`, every reader through it | rules §2 tested; architecture test: the layers are read in one place. **Built 2026-12-18** |
 | b | Insert tree from groups, Library page filter by group, *Standard* filter | screenshots, counts test. **Built 2026-12-18** |
-| c | Symbol groups page, *Move to group…*, hide, reset, *Custom place* | a company library rearranged without touching dcad's files |
+| c | *Arrange groups* on the Library page (CR-41), *Move to group…*, hide, reset, *Custom place* | a company library rearranged without touching dcad's files. **Built 2026-12-18** |
 | d | *Recent*, *Favourites*, *In this project* in Insert | shared with the Library page |
 | e | first-wave symbols, function types, en / vi names and keywords; "(ADR 0021 …)" leaves the old descriptions | drawn to docs/16; owner looks at a sheet of all of them |
 | f | the other symbols | same |

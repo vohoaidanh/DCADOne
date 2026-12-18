@@ -26,22 +26,34 @@ public sealed class LibraryIndex
 
     private readonly IPartCatalog _catalog;
 
-    private LibraryIndex(IReadOnlyList<LibrarySourceInfo> sources, IReadOnlyList<LibraryEntry> parts, IReadOnlyList<LibraryEntry> symbols, IPartCatalog catalog)
+    private LibraryIndex(IReadOnlyList<LibrarySourceInfo> sources, IReadOnlyList<LibraryEntry> parts, IReadOnlyList<LibraryEntry> symbols, IPartCatalog catalog, SymbolGroups arrangement)
     {
         _catalog = catalog;
+        Arrangement = arrangement;
         Sources = sources;
         Parts = parts;
         Symbols = symbols;
         _sources = sources.ToDictionary(s => s.Id, StringComparer.Ordinal);
     }
 
-    public static LibraryIndex Empty { get; } = new([], [], [], InMemoryPartCatalog.Empty);
+    public static LibraryIndex Empty { get; } = new([], [], [], InMemoryPartCatalog.Empty, SymbolGroups.Of(InMemoryPartCatalog.Empty));
 
     public IReadOnlyList<LibrarySourceInfo> Sources { get; }
 
     public IReadOnlyList<LibraryEntry> Parts { get; }
 
     public IReadOnlyList<LibraryEntry> Symbols { get; }
+
+    /// <summary>CR-40: the groups the symbols are listed in.</summary>
+    public SymbolGroups Arrangement { get; }
+
+    /// <summary>CR-41: the symbols listed by another arrangement (one being changed), everything else as it is.</summary>
+    public LibraryIndex Arranged(SymbolGroups arrangement)
+    {
+        ArgumentNullException.ThrowIfNull(arrangement);
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        return new LibraryIndex(Sources, Parts, [.. Symbols.Select(s => SymbolEntry(_catalog, arrangement, Sources, s.Symbol!, s.SourceId, s.HiddenBy, language))], _catalog, arrangement);
+    }
 
     public IReadOnlyList<LibraryEntry> Of(EntryKind kind) => kind == EntryKind.Part ? Parts : Symbols;
 
@@ -103,19 +115,20 @@ public sealed class LibraryIndex
 
         var localSymbols = project?.LocalSymbols ?? ValueDictionary<SymbolRef, LibrarySymbol>.Empty;
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        var arrangement = SymbolGroups.Of(library.Catalog);
         var symbols = new List<LibraryEntry>();
         foreach (var symbol in localSymbols.Values.OrderBy(s => s.Id))
         {
-            symbols.Add(SymbolEntry(library.Catalog, symbol, ProjectId, hiddenBy: null, language));
+            symbols.Add(SymbolEntry(library.Catalog, arrangement, sources, symbol, ProjectId, hiddenBy: null, language));
         }
 
         foreach (var symbol in library.Catalog.Symbols.OrderBy(s => s.Id))
         {
             var winner = library.SourceOf(symbol.Id) ?? symbol.SourceLibrary ?? bundled;
-            symbols.Add(SymbolEntry(library.Catalog, symbol, winner, localSymbols.ContainsKey(symbol.Id) ? ProjectId : null, language));
+            symbols.Add(SymbolEntry(library.Catalog, arrangement, sources, symbol, winner, localSymbols.ContainsKey(symbol.Id) ? ProjectId : null, language));
         }
 
-        return new LibraryIndex(sources, parts, symbols, library.Catalog);
+        return new LibraryIndex(sources, parts, symbols, library.Catalog, arrangement);
     }
 
     public static EntryStatus StatusOf(Part part)
@@ -155,10 +168,12 @@ public sealed class LibraryIndex
         };
     }
 
-    private static LibraryEntry SymbolEntry(IPartCatalog catalog, LibrarySymbol symbol, string source, string? hiddenBy, string language)
+    private static LibraryEntry SymbolEntry(
+        IPartCatalog catalog, SymbolGroups arrangement, IReadOnlyList<LibrarySourceInfo> sources, LibrarySymbol symbol, string source, string? hiddenBy, string language)
     {
-        var arrangement = SymbolGroups.Of(catalog);
-        IReadOnlyList<EntryGroup> groups = [.. arrangement.Path(arrangement.PlaceOf(symbol).Group)
+        var place = arrangement.PlaceOf(symbol);
+        var function = FunctionTypes.Find(catalog, FunctionTypes.ForSymbol(symbol))?.NameIn(language) ?? string.Empty;
+        IReadOnlyList<EntryGroup> groups = [.. arrangement.Path(place.Group)
             .Select(g => new EntryGroup(g.Id.Value, g.NameIn(language), g.Order ?? int.MaxValue))];
         return new LibraryEntry
         {
@@ -173,8 +188,11 @@ public sealed class LibraryIndex
             Status = EntryStatus.Complete,
             HiddenBy = hiddenBy,
             Symbol = symbol,
+            FunctionName = function,
+            PlacedBy = sources.Any(s => s.Id == place.Source && s.Role == SourceRole.User) ? place.Source : null,
+            IsHiddenInInsert = arrangement.IsHidden(symbol.Id),
             Text = Lower(
-                symbol.Id.Value, symbol.Description, string.Join(' ', symbol.Names.Values), string.Join(' ', symbol.Keywords),
+                symbol.Id.Value, symbol.Description, function, string.Join(' ', symbol.Names.Values), string.Join(' ', symbol.Keywords),
                 string.Join(' ', groups.Select(g => g.Id)), string.Join(' ', groups.Select(g => g.Name))),
         };
     }

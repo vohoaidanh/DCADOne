@@ -58,7 +58,7 @@ public sealed partial class EntryDetailsViewModel : ObservableObject
     public string Title => Entry?.Title ?? string.Empty;
 
     public string Subtitle => Entry is null ? string.Empty
-        : string.Join(" · ", new[] { Entry.Maker, Entry.CategoryName }.Where(t => t.Length > 0));
+        : string.Join(" · ", new[] { Entry.Maker, Entry.FunctionName, Entry.Symbol is null ? Entry.CategoryName : string.Empty }.Where(t => t.Length > 0));
 
     public string SourceName => Entry is null ? string.Empty : _state.Index.SourceName(Entry.SourceId);
 

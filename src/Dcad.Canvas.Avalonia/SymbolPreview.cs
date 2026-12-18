@@ -37,7 +37,8 @@ public sealed class SymbolPreview : Control
     private const double PinRadiusMm = 0.5;
     private const double PinTextMm = 1.8;
 
-    static SymbolPreview() => AffectsRender<SymbolPreview>(SymbolProperty, InsetProperty, IsDetailedProperty, RotationProperty);
+    /// <summary>The ink is the inherited foreground: drawn again when the theme changes.</summary>
+    static SymbolPreview() => AffectsRender<SymbolPreview>(SymbolProperty, InsetProperty, IsDetailedProperty, RotationProperty, TextElement.ForegroundProperty);
 
     public bool IsDetailed
     {

@@ -83,7 +83,11 @@ for automotive electrical schematics and wiring harness design.
    CR-40 (2026-12-18, approved; `items/symbol-groups.md`, slices a…f before P11): where a symbol is listed is library data - `symbol-groups.json` of each
    library, laid over each other by library order; ask only Core `SymbolGroups.Of(catalog)` (`PlaceOf`, `Path`, `IsHidden`; architecture test).
    Groups are for finding only: nothing electrical, no report and no project reads them (a block that supplies current says `FunctionDefinition.Source`).
-   Slices a, b built; next: c (Symbol groups page, *Move to group…*), d (Recent / Favourites / In this project), e (27 symbols).
+   Slices a, b, c built; next: d (Recent / Favourites / In this project), e (27 symbols).
+   CR-41 (2026-12-18, built = slice c): the Library page lists libraries and groups apart; *Arrange groups* edits the symbol groups in the tree
+   (Library `Browser/Arranging`) - change them only through Core `SymbolArrangement` and `ILibraryService.EditSymbolGroups` (what a library
+   above decides is refused, never written). A tab that edits something of its own only at times says so by `IEditHistory.IsEditing` /
+   `ISaveableDocument.IsEditing`.
    **Step P (2026-12-05, branch `feat/parts-model`, ADR 0023, CR-38, plan `docs/ui/parts-work-plan.md`): parts, functions and
    devices the EPLAN way** - function types and product groups as library data, parts with function templates and no
    drawing, devices that store their functions and may have no part, no stand-in parts; funnel first (one class per

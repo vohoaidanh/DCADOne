@@ -1225,6 +1225,126 @@ public static class LibraryStrings
 
     public static string VocabularySource => Get(nameof(VocabularySource));
 
+    public static string AllParts => Get(nameof(AllParts));
+
+    public static string AllSymbols => Get(nameof(AllSymbols));
+
+    public static string GroupsCaption => Get(nameof(GroupsCaption));
+
+    public static string PlacedBy => Get(nameof(PlacedBy));
+
+    public static string ColumnFunctionType => Get(nameof(ColumnFunctionType));
+
+    public static string ColumnGroup => Get(nameof(ColumnGroup));
+
+    public static string ArrangeGroups => Get(nameof(ArrangeGroups));
+
+    public static string ArrangeTitle => Get(nameof(ArrangeTitle));
+
+    public static string ArrangeTarget => Get(nameof(ArrangeTarget));
+
+    public static string ArrangeUndo => Get(nameof(ArrangeUndo));
+
+    public static string ArrangeSaveCount => Get(nameof(ArrangeSaveCount));
+
+    public static string ArrangeHint => Get(nameof(ArrangeHint));
+
+    public static string ArrangeUndone => Get(nameof(ArrangeUndone));
+
+    public static string ArrangeSaved => Get(nameof(ArrangeSaved));
+
+    public static string SavedIn => Get(nameof(SavedIn));
+
+    public static string ArrangeNoLibrary => Get(nameof(ArrangeNoLibrary));
+
+    public static string ArrangeLibraryGone => Get(nameof(ArrangeLibraryGone));
+
+    public static string ArrangeSaveFirst => Get(nameof(ArrangeSaveFirst));
+
+    public static string ArrangeMoved => Get(nameof(ArrangeMoved));
+
+    public static string ArrangeReset => Get(nameof(ArrangeReset));
+
+    public static string ArrangeHidden => Get(nameof(ArrangeHidden));
+
+    public static string ArrangeOffered => Get(nameof(ArrangeOffered));
+
+    public static string ArrangeGroupMade => Get(nameof(ArrangeGroupMade));
+
+    public static string ArrangeGroupChanged => Get(nameof(ArrangeGroupChanged));
+
+    public static string ArrangeGroupRemoved => Get(nameof(ArrangeGroupRemoved));
+
+    public static string ArrangeGroupReset => Get(nameof(ArrangeGroupReset));
+
+    public static string ArrangeRemoveQuestion => Get(nameof(ArrangeRemoveQuestion));
+
+    public static string ArrangeOverruled => Get(nameof(ArrangeOverruled));
+
+    public static string GroupDecidedAbove => Get(nameof(GroupDecidedAbove));
+
+    public static string MoveToGroupTitle => Get(nameof(MoveToGroupTitle));
+
+    public static string MoveOnlyThis => Get(nameof(MoveOnlyThis));
+
+    public static string MoveWholeType => Get(nameof(MoveWholeType));
+
+    public static string MoveButton => Get(nameof(MoveButton));
+
+    public static string PlaceTitle => Get(nameof(PlaceTitle));
+
+    public static string PlaceGroup => Get(nameof(PlaceGroup));
+
+    public static string PlaceDecidedBy => Get(nameof(PlaceDecidedBy));
+
+    public static string PlaceInBase => Get(nameof(PlaceInBase));
+
+    public static string PlaceInsert => Get(nameof(PlaceInsert));
+
+    public static string PlaceNobody => Get(nameof(PlaceNobody));
+
+    public static string PlaceByType => Get(nameof(PlaceByType));
+
+    public static string PlaceBySymbol => Get(nameof(PlaceBySymbol));
+
+    public static string PlaceOffered => Get(nameof(PlaceOffered));
+
+    public static string PlaceHiddenBy => Get(nameof(PlaceHiddenBy));
+
+    public static string PlaceByCommand => Get(nameof(PlaceByCommand));
+
+    public static string GroupKind => Get(nameof(GroupKind));
+
+    public static string GroupNameEn => Get(nameof(GroupNameEn));
+
+    public static string GroupNameVi => Get(nameof(GroupNameVi));
+
+    public static string GroupInside => Get(nameof(GroupInside));
+
+    public static string GroupTopLevel => Get(nameof(GroupTopLevel));
+
+    public static string NewGroup => Get(nameof(NewGroup));
+
+    public static string CreateGroup => Get(nameof(CreateGroup));
+
+    public static string ApplyGroup => Get(nameof(ApplyGroup));
+
+    public static string RemoveGroup => Get(nameof(RemoveGroup));
+
+    public static string ResetToDefault => Get(nameof(ResetToDefault));
+
+    public static string ActionMoveToGroup => Get(nameof(ActionMoveToGroup));
+
+    public static string ActionHide => Get(nameof(ActionHide));
+
+    public static string ActionOffer => Get(nameof(ActionOffer));
+
+    public static string ChipMoved => Get(nameof(ChipMoved));
+
+    public static string ChipHidden => Get(nameof(ChipHidden));
+
+    public static string HiddenTag => Get(nameof(HiddenTag));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

@@ -143,10 +143,15 @@ public sealed class LibraryServiceTests : IDisposable
             Functions = ValueDictionary<FunctionTypeId, SymbolGroupId>.Empty.SetItem(FunctionTypeId.Parse("dcad/fuse"), box),
         };
 
-        Assert.True(service.SaveSymbolGroups("user.me", mine).Succeeded);
-        Assert.Equal(new SymbolPlace(box, "user.me"), SymbolGroups.Of(service.Catalog).PlaceOf(fuse));
+        Assert.True(service.EditSymbolGroups("user.me", _ => mine).Succeeded);
+        Assert.Equal(new SymbolPlace(box, "user.me", ByType: true), SymbolGroups.Of(service.Catalog).PlaceOf(fuse));
         Assert.Equal(mine, service.SymbolGroupsOf("user.me"));
-        Assert.False(service.SaveSymbolGroups(service.Sources[^1].Id, mine).Succeeded); // dcad's own is read-only
+
+        // A colleague's entry written meanwhile to the shared file is there for the next change.
+        File.WriteAllText(Path.Combine(personal, "symbol-groups.json"), """{ "formatVersion": 1, "hidden": [ "dcad.iec/lamp" ] }""");
+        Assert.True(service.EditSymbolGroups("user.me", l => mine with { Hidden = l.Hidden }).Succeeded);
+        Assert.True(SymbolGroups.Of(service.Catalog).IsHidden(SymbolRef.Parse("dcad.iec/lamp")));
+        Assert.False(service.EditSymbolGroups(service.Sources[^1].Id, _ => mine).Succeeded); // dcad's own is read-only
 
         File.Delete(Path.Combine(personal, "symbol-groups.json"));
         await service.ReloadAsync();
@@ -154,7 +159,7 @@ public sealed class LibraryServiceTests : IDisposable
 
         File.WriteAllText(Path.Combine(personal, "symbol-groups.json"), "{ not json");
         await service.ReloadAsync();
-        Assert.False(service.SaveSymbolGroups("user.me", mine).Succeeded);
+        Assert.False(service.EditSymbolGroups("user.me", _ => mine).Succeeded);
         Assert.Equal("{ not json", File.ReadAllText(Path.Combine(personal, "symbol-groups.json")));
         Assert.Equal(before, SymbolGroups.Of(service.Catalog).PlaceOf(fuse));
     }

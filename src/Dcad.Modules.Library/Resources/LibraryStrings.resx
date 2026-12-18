@@ -616,4 +616,64 @@
   <data name="CheckSymbolPointsType" xml:space="preserve"><value>The pins ({0}) are not the points of function type {1} ({2}).</value></data>
   <data name="ChipPreview" xml:space="preserve"><value>Drawn by {0} · a preview - the symbol is edited in the symbol editor</value></data>
   <data name="VocabularySource" xml:space="preserve"><value>Supplies current</value></data>
+  <data name="AllParts" xml:space="preserve"><value>All parts</value></data>
+  <data name="AllSymbols" xml:space="preserve"><value>All symbols</value></data>
+  <data name="GroupsCaption" xml:space="preserve"><value>GROUPS</value></data>
+  <data name="PlacedBy" xml:space="preserve"><value>Placed here by "{0}"</value></data>
+  <data name="ColumnFunctionType" xml:space="preserve"><value>Function type</value></data>
+  <data name="ColumnGroup" xml:space="preserve"><value>Group</value></data>
+  <data name="ArrangeGroups" xml:space="preserve"><value>Arrange groups</value></data>
+  <data name="ArrangeTitle" xml:space="preserve"><value>Arranging groups</value></data>
+  <data name="ArrangeTarget" xml:space="preserve"><value>Written to</value></data>
+  <data name="ArrangeUndo" xml:space="preserve"><value>Undo</value></data>
+  <data name="ArrangeSaveCount" xml:space="preserve"><value>Save {0} change(s)</value></data>
+  <data name="ArrangeHint" xml:space="preserve"><value>Drag a symbol onto a group, or pick a group to change it.</value></data>
+  <data name="ArrangeUndone" xml:space="preserve"><value>Undone: {0}</value></data>
+  <data name="ArrangeSaved" xml:space="preserve"><value>{0} change(s) saved in "{1}".</value></data>
+  <data name="SavedIn" xml:space="preserve"><value>Saved in "{0}".</value></data>
+  <data name="ArrangeNoLibrary" xml:space="preserve"><value>No library of yours can be written. Add one in Sources first.</value></data>
+  <data name="ArrangeLibraryGone" xml:space="preserve"><value>The library being arranged can no longer be written; the changes were dropped.</value></data>
+  <data name="ArrangeSaveFirst" xml:space="preserve"><value>Save or discard the changes to the groups first.</value></data>
+  <data name="ArrangeMoved" xml:space="preserve"><value>{0} moved to {1}.</value></data>
+  <data name="ArrangeReset" xml:space="preserve"><value>{0} is back where the libraries below put it.</value></data>
+  <data name="ArrangeHidden" xml:space="preserve"><value>{0} is no longer offered in Insert.</value></data>
+  <data name="ArrangeOffered" xml:space="preserve"><value>{0} is offered in Insert again.</value></data>
+  <data name="ArrangeGroupMade" xml:space="preserve"><value>Group {0} made.</value></data>
+  <data name="ArrangeGroupChanged" xml:space="preserve"><value>Group {0} changed.</value></data>
+  <data name="ArrangeGroupRemoved" xml:space="preserve"><value>Group {0} removed.</value></data>
+  <data name="ArrangeGroupReset" xml:space="preserve"><value>Group {0} is back to its default.</value></data>
+  <data name="ArrangeRemoveQuestion" xml:space="preserve"><value>Remove the group {0}? {1} place(s) in it go back to where the libraries below put them. No symbol is deleted and no drawing changes.</value></data>
+  <data name="ArrangeOverruled" xml:space="preserve"><value>"{0}" decides this place. It stands above "{1}", so an entry there would change nothing. Change it in "{0}", or put "{1}" first in Sources.</value></data>
+  <data name="GroupDecidedAbove" xml:space="preserve"><value>"{0}" decides what is greyed. It stands above "{1}".</value></data>
+  <data name="MoveToGroupTitle" xml:space="preserve"><value>Move {0} to a group</value></data>
+  <data name="MoveOnlyThis" xml:space="preserve"><value>Only this symbol</value></data>
+  <data name="MoveWholeType" xml:space="preserve"><value>Every symbol of type {0} ({1} now, and those added later)</value></data>
+  <data name="MoveButton" xml:space="preserve"><value>Move</value></data>
+  <data name="PlaceTitle" xml:space="preserve"><value>Where it is listed</value></data>
+  <data name="PlaceGroup" xml:space="preserve"><value>Group</value></data>
+  <data name="PlaceDecidedBy" xml:space="preserve"><value>Decided by</value></data>
+  <data name="PlaceInBase" xml:space="preserve"><value>In dcad</value></data>
+  <data name="PlaceInsert" xml:space="preserve"><value>Insert dialog</value></data>
+  <data name="PlaceNobody" xml:space="preserve"><value>no library</value></data>
+  <data name="PlaceByType" xml:space="preserve"><value>{0}, for every {1}</value></data>
+  <data name="PlaceBySymbol" xml:space="preserve"><value>{0}, for this symbol</value></data>
+  <data name="PlaceOffered" xml:space="preserve"><value>offered</value></data>
+  <data name="PlaceHiddenBy" xml:space="preserve"><value>hidden by {0}</value></data>
+  <data name="PlaceByCommand" xml:space="preserve"><value>placed by its own command</value></data>
+  <data name="GroupKind" xml:space="preserve"><value>Group</value></data>
+  <data name="GroupNameEn" xml:space="preserve"><value>Name (en)</value></data>
+  <data name="GroupNameVi" xml:space="preserve"><value>Name (vi)</value></data>
+  <data name="GroupInside" xml:space="preserve"><value>Inside</value></data>
+  <data name="GroupTopLevel" xml:space="preserve"><value>(top level)</value></data>
+  <data name="NewGroup" xml:space="preserve"><value>New group</value></data>
+  <data name="CreateGroup" xml:space="preserve"><value>Create group</value></data>
+  <data name="ApplyGroup" xml:space="preserve"><value>Apply</value></data>
+  <data name="RemoveGroup" xml:space="preserve"><value>Remove group…</value></data>
+  <data name="ResetToDefault" xml:space="preserve"><value>Reset to default</value></data>
+  <data name="ActionMoveToGroup" xml:space="preserve"><value>Move to group…</value></data>
+  <data name="ActionHide" xml:space="preserve"><value>Hide in Insert</value></data>
+  <data name="ActionOffer" xml:space="preserve"><value>Show in Insert</value></data>
+  <data name="ChipMoved" xml:space="preserve"><value>Custom place {0}</value></data>
+  <data name="ChipHidden" xml:space="preserve"><value>Hidden in Insert {0}</value></data>
+  <data name="HiddenTag" xml:space="preserve"><value>Hidden</value></data>
 </root>

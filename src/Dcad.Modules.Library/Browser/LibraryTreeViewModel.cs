@@ -15,6 +15,10 @@ public sealed partial class TreeNodeViewModel : ObservableObject
     [ObservableProperty]
     private bool _isExpanded;
 
+    /// <summary>CR-41: a symbol is dragged over the group and would land in it.</summary>
+    [ObservableProperty]
+    private bool _isDropTarget;
+
     public TreeNodeViewModel(TreeNodeData data)
     {
         ArgumentNullException.ThrowIfNull(data);
@@ -30,11 +34,12 @@ public sealed partial class TreeNodeViewModel : ObservableObject
 
     public string Count => Data.Source?.IsMissing == true ? "—" : Data.Count.ToString(System.Globalization.CultureInfo.CurrentCulture);
 
-    public string Badge => Data.Scope.Category is null ? Data.Source?.Badge ?? string.Empty : string.Empty;
+    public string Badge => Data.Source?.Badge ?? string.Empty;
 
     public bool HasBadge => Badge.Length > 0;
 
-    public bool IsSource => Data.Scope.Category is null;
+    /// <summary>A row of the list of libraries.</summary>
+    public bool IsSource => Data.Source is not null;
 
     /// <summary>CR-17: the project's own node - its badge in the project colour.</summary>
     public bool IsProject => Data.Source?.Role == Catalog.SourceRole.Project;
@@ -45,16 +50,6 @@ public sealed partial class TreeNodeViewModel : ObservableObject
 
     public bool IsAll => Data.Source is null && Data.Scope.Category is null;
 
-    /// <summary>A glyph for the node: all, project, bundled or built-in, a folder; none for a category.</summary>
-    public string Icon => !IsSource ? string.Empty
-        : IsAll ? "▦"
-        : Data.Source!.Role switch
-        {
-            SourceRole.Project => "★",
-            SourceRole.Bundled or SourceRole.BuiltIn => "▣",
-            _ => "▤",
-        };
-
     internal IEnumerable<TreeNodeViewModel> SelfAndDescendants() => Children.SelectMany(c => c.SelfAndDescendants()).Prepend(this);
 }
 
@@ -63,8 +58,11 @@ public sealed partial class TreeNodeViewModel : ObservableObject
 public sealed partial class LibraryTreeViewModel : ObservableObject
 {
     private readonly LibraryBrowserState _state;
-    private readonly HashSet<string> _expanded = new(StringComparer.Ordinal) { LibraryScope.All.Key, LibraryIndex.ProjectId + "|" };
+    private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
     private bool _rebuilding;
+
+    [ObservableProperty]
+    private TreeNodeViewModel? _selectedLibrary;
 
     [ObservableProperty]
     private TreeNodeViewModel? _selectedNode;
@@ -77,17 +75,28 @@ public sealed partial class LibraryTreeViewModel : ObservableObject
         Rebuild();
     }
 
+    /// <summary>All libraries, the project, each library.</summary>
+    public ObservableCollection<TreeNodeViewModel> Libraries { get; } = [];
+
+    /// <summary>Everything, then the groups of the library chosen.</summary>
     public ObservableCollection<TreeNodeViewModel> Nodes { get; } = [];
 
     private void OnStateChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(LibraryBrowserState.Index) or nameof(LibraryBrowserState.Kind))
+        if (e.PropertyName is nameof(LibraryBrowserState.Index) or nameof(LibraryBrowserState.Kind) or nameof(LibraryBrowserState.IsArranging))
         {
             Rebuild();
         }
-        else if (e.PropertyName == nameof(LibraryBrowserState.Scope) && SelectedNode?.Data.Scope != _state.Scope)
+        else if (e.PropertyName == nameof(LibraryBrowserState.Scope))
         {
-            Select(_state.Scope);
+            if (Nodes.FirstOrDefault()?.Data.Scope.SourceId != _state.Scope.SourceId) // the groups listed are another library's
+            {
+                Rebuild();
+            }
+            else if (SelectedNode?.Data.Scope != _state.Scope)
+            {
+                Select(_state.Scope);
+            }
         }
     }
 
@@ -98,21 +107,28 @@ public sealed partial class LibraryTreeViewModel : ObservableObject
         {
             if (node.IsExpanded)
             {
-                _expanded.Add(node.Data.Scope.Key);
+                _expanded.Add(node.Data.Scope.Category ?? string.Empty);
             }
             else
             {
-                _expanded.Remove(node.Data.Scope.Key);
+                _expanded.Remove(node.Data.Scope.Category ?? string.Empty);
             }
         }
 
+        Libraries.Clear();
+        foreach (var data in LibraryTree.Libraries(_state.Index, _state.Kind))
+        {
+            Libraries.Add(new TreeNodeViewModel(data));
+        }
+
+        SelectedLibrary = Libraries.FirstOrDefault(l => l.Data.Scope.SourceId == _state.Scope.SourceId) ?? Libraries.FirstOrDefault();
         Nodes.Clear();
-        foreach (var data in LibraryTree.Build(_state.Index, _state.Kind))
+        foreach (var data in LibraryTree.Groups(_state.Index, _state.Kind, SelectedLibrary?.Data.Scope.SourceId, _state.IsArranging))
         {
             var node = new TreeNodeViewModel(data);
             foreach (var each in node.SelfAndDescendants())
             {
-                each.IsExpanded = _expanded.Contains(each.Data.Scope.Key);
+                each.IsExpanded = _expanded.Contains(each.Data.Scope.Category ?? string.Empty);
             }
 
             Nodes.Add(node);
@@ -124,13 +140,28 @@ public sealed partial class LibraryTreeViewModel : ObservableObject
 
     private void Select(LibraryScope scope)
     {
-        var node = Nodes.SelectMany(n => n.SelfAndDescendants()).FirstOrDefault(n => n.Data.Scope == scope) ?? Nodes.FirstOrDefault();
+        var all = Nodes.SelectMany(n => n.SelfAndDescendants()).ToList();
+        var node = all.FirstOrDefault(n => n.Data.Scope == scope) ?? Nodes.FirstOrDefault();
         _rebuilding = true;
         SelectedNode = node;
+        foreach (var over in all.Where(n => n != node && n.SelfAndDescendants().Contains(node)))
+        {
+            over.IsExpanded = true; // a group made or chosen elsewhere is in sight
+        }
+
         _rebuilding = false;
         if (node is not null && node.Data.Scope != scope)
         {
-            _state.Scope = node.Data.Scope; // the node shown is gone: back to All
+            _state.Scope = node.Data.Scope; // the node shown is gone: back to everything
+        }
+    }
+
+    /// <summary>Another library: the same group of it, or everything when it has none there.</summary>
+    partial void OnSelectedLibraryChanged(TreeNodeViewModel? value)
+    {
+        if (!_rebuilding && value is not null)
+        {
+            _state.Scope = _state.Scope with { SourceId = value.Data.Scope.SourceId };
         }
     }
 

@@ -53,8 +53,11 @@ public sealed record SymbolGroupLayer
     public ValueList<SymbolRef> Hidden { get; init; } = [];
 }
 
-/// <summary>CR-40: where a symbol stands and which library says so (null: none does, it is in <see cref="SymbolGroups.Other"/>).</summary>
-public sealed record SymbolPlace(SymbolGroupId Group, string? Source);
+/// <summary>
+/// CR-40: where a symbol stands and which library says so (null: none does, it is in <see cref="SymbolGroups.Other"/>);
+/// <paramref name="ByType"/> = it says so of the symbol's function type, not of the symbol.
+/// </summary>
+public sealed record SymbolPlace(SymbolGroupId Group, string? Source, bool ByType = false);
 
 /// <summary>
 /// CR-40 (docs/ui/schematic/items/symbol-groups.md §2): the one place that decides which group a symbol is listed in. Groups
@@ -119,10 +122,14 @@ public sealed class SymbolGroups
         var function = FunctionTypes.ForSymbol(symbol);
         foreach (var layer in _layers)
         {
-            if ((layer.Symbols.TryGetValue(symbol.Id, out var group) && _groups.ContainsKey(group))
-                || (layer.Functions.TryGetValue(function, out group) && _groups.ContainsKey(group)))
+            if (layer.Symbols.TryGetValue(symbol.Id, out var group) && _groups.ContainsKey(group))
             {
                 return new SymbolPlace(group, layer.SourceLibrary);
+            }
+
+            if (layer.Functions.TryGetValue(function, out group) && _groups.ContainsKey(group))
+            {
+                return new SymbolPlace(group, layer.SourceLibrary, ByType: true);
             }
         }
 
@@ -130,6 +137,9 @@ public sealed class SymbolGroups
     }
 
     public bool IsHidden(SymbolRef symbol) => _hidden.Contains(symbol);
+
+    /// <summary>The highest library that hides the symbol; null when none does.</summary>
+    public string? HiddenBy(SymbolRef symbol) => _layers.FirstOrDefault(l => l.Hidden.Contains(symbol))?.SourceLibrary;
 
     /// <summary>The groups on the way to <paramref name="id"/>, the top one first, itself last; none for an unknown group.</summary>
     public IReadOnlyList<SymbolGroup> Path(SymbolGroupId id)

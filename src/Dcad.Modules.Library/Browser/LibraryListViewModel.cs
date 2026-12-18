@@ -33,6 +33,8 @@ public sealed partial class EntryRowViewModel : ObservableObject
         Badge = source?.Badge ?? string.Empty;
         IsReadOnly = source?.IsReadOnly ?? true;
         Role = source?.Role ?? SourceRole.BuiltIn;
+        PlacedByBadge = entry.PlacedBy is { } placer ? index.Source(placer)?.Badge ?? "*" : string.Empty;
+        PlacedByTip = entry.PlacedBy is not null ? LibraryStrings.Format(LibraryStrings.PlacedBy, index.SourceName(entry.PlacedBy)) : null;
         ShadowTip = entry.HiddenBy is { } by ? LibraryStrings.Format(LibraryStrings.HiddenBy, index.SourceName(by)) : null;
     }
 
@@ -40,11 +42,15 @@ public sealed partial class EntryRowViewModel : ObservableObject
 
     public string Title => Entry.Title;
 
-    public string Maker => Entry.Maker;
+    /// <summary>The maker of a part, the function type of a symbol.</summary>
+    public string Maker => Entry.Symbol is null ? Entry.Maker : Entry.FunctionName;
 
     public string Description => Entry.Description;
 
     public string CategoryName => Entry.CategoryName;
+
+    /// <summary>The card's second line.</summary>
+    public string MakerAndCategory => string.Join(" · ", new[] { Maker, CategoryName }.Where(t => t.Length > 0));
 
     public string Pins => Entry.Pins.ToString(CultureInfo.CurrentCulture);
 
@@ -71,6 +77,15 @@ public sealed partial class EntryRowViewModel : ObservableObject
 
     /// <summary>CR-17: the short word of the source pill.</summary>
     public string SourceShort => SourceShorts.Of(Role);
+
+    /// <summary>CR-41: the mark of the user's library that says where the symbol is listed.</summary>
+    public string PlacedByBadge { get; }
+
+    public bool IsPlaced => PlacedByBadge.Length > 0;
+
+    public string? PlacedByTip { get; }
+
+    public bool IsHiddenInInsert => Entry.IsHiddenInInsert;
 
     public string PinsText => LibraryStrings.Format(LibraryStrings.PinsCount, Entry.Pins);
 
@@ -163,6 +178,10 @@ public sealed partial class LibraryListViewModel : ObservableObject, IDisposable
     public bool IsEmpty => RowsShown.Count == 0;
 
     public string TitleHeader => _state.Kind == EntryKind.Part ? LibraryStrings.ColumnMpn : LibraryStrings.ColumnSymbolName;
+
+    public string MakerHeader => _state.Kind == EntryKind.Part ? LibraryStrings.ColumnMaker : LibraryStrings.ColumnFunctionType;
+
+    public string CategoryHeader => _state.Kind == EntryKind.Part ? LibraryStrings.ColumnCategory : LibraryStrings.ColumnGroup;
 
     /// <summary>The breadcrumb over the list: the node shown.</summary>
     public string ScopeText => (_state.Scope.SourceId is { } source ? _state.Index.SourceName(source) : LibraryStrings.AllLibraries)
@@ -259,6 +278,8 @@ public sealed partial class LibraryListViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(CountText));
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(TitleHeader));
+        OnPropertyChanged(nameof(MakerHeader));
+        OnPropertyChanged(nameof(CategoryHeader));
         OnPropertyChanged(nameof(ScopeText));
     }
 

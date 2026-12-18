@@ -11,6 +11,10 @@ namespace Dcad.Sdk.Ui;
 /// </summary>
 public interface IEditHistory
 {
+    /// <summary>False while the tab edits nothing of its own (the Library page outside *Arrange groups*, CR-41): Undo and Redo
+    /// are the project's then. <see cref="HistoryChanged"/> says when it changes.</summary>
+    bool IsEditing => true;
+
     bool CanUndo { get; }
 
     bool CanRedo { get; }
@@ -35,6 +39,9 @@ public interface IEditHistory
 /// </summary>
 public interface ISaveableDocument
 {
+    /// <summary>False while the tab edits nothing of its own: Ctrl+S saves the project then.</summary>
+    bool IsEditing => true;
+
     bool IsDirty { get; }
 
     /// <summary>Saves; false when it could not (it has said why) or the user cancelled a step of the save.</summary>

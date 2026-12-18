@@ -157,8 +157,9 @@ public interface ILibraryService
     /// <summary>CR-40: how one source arranges the symbols (its <c>symbol-groups.json</c>); empty for a host without files.</summary>
     SymbolGroupLayer SymbolGroupsOf(string sourceId) => SymbolGroupLayer.Empty;
 
-    /// <summary>CR-40: writes the arrangement of a source of the user's own (the whole file).</summary>
-    LibraryResult SaveSymbolGroups(string sourceId, SymbolGroupLayer layer) => LibraryResult.Fail("Symbol groups are not supported here.");
+    /// <summary>CR-41: changes the arrangement of a source of the user's own. <paramref name="change"/> gets what the file says now,
+    /// not what was loaded, so another person's entries in a shared library stay.</summary>
+    LibraryResult EditSymbolGroups(string sourceId, Func<SymbolGroupLayer, SymbolGroupLayer> change) => LibraryResult.Fail("Symbol groups are not supported here.");
 
     LibraryResult DeleteSymbol(string sourceId, SymbolRef id);
 

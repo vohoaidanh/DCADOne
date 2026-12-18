@@ -26,40 +26,52 @@ public sealed record LibraryScope(string? SourceId, string? Category)
 /// <summary>One node: its scope, label, count, the source it belongs to (null for All) and its categories.</summary>
 public sealed record TreeNodeData(LibraryScope Scope, string Label, int Count, LibrarySourceInfo? Source, IReadOnlyList<TreeNodeData> Children);
 
-/// <summary>D-67: <c>All libraries · This project · each library · Built-in</c>, each with its categories and counts. The
-/// project and the built-in node only when they hold something of this kind.</summary>
+/// <summary>CR-41: the left pane's two lists - the libraries, and the groups of the one chosen (D-67 had them in one tree).</summary>
 public static class LibraryTree
 {
-    public static IReadOnlyList<TreeNodeData> Build(LibraryIndex index, EntryKind kind)
+    /// <summary>All libraries, the project, each library; the count is what it holds.</summary>
+    public static IReadOnlyList<TreeNodeData> Libraries(LibraryIndex index, EntryKind kind)
     {
         ArgumentNullException.ThrowIfNull(index);
         var entries = index.Of(kind);
-        var nodes = new List<TreeNodeData> { Node(LibraryScope.All, LibraryStrings.AllLibraries, [.. entries.Where(e => !e.IsShadowed)], null) };
+        var nodes = new List<TreeNodeData> { new(LibraryScope.All, LibraryStrings.AllLibraries, entries.Count(e => !e.IsShadowed), null, []) };
         foreach (var source in index.Sources)
         {
-            var held = entries.Where(e => e.SourceId == source.Id).ToList();
-            if (held.Count == 0 && source.Role is SourceRole.Project or SourceRole.BuiltIn)
+            var held = entries.Count(e => e.SourceId == source.Id);
+            if (held > 0 || source.Role is not (SourceRole.Project or SourceRole.BuiltIn))
             {
-                continue;
+                nodes.Add(new TreeNodeData(new LibraryScope(source.Id, null), source.Name, held, source, []));
             }
-
-            nodes.Add(Node(new LibraryScope(source.Id, null), source.Name, held, source));
         }
 
         return nodes;
     }
 
-    private static TreeNodeData Node(LibraryScope scope, string label, List<LibraryEntry> entries, LibrarySourceInfo? source)
+    /// <summary>Every item of the library, then its groups; with <paramref name="withEmpty"/> also the symbol groups nothing stands in
+    /// (while they are arranged).</summary>
+    public static IReadOnlyList<TreeNodeData> Groups(LibraryIndex index, EntryKind kind, string? sourceId, bool withEmpty = false)
     {
-        var order = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
-        return new TreeNodeData(scope, label, entries.Count, source, Groups(entries, 0));
+        ArgumentNullException.ThrowIfNull(index);
+        var scope = new LibraryScope(sourceId, null);
+        var entries = index.Of(kind).Where(scope.Includes).ToList();
+        var all = new TreeNodeData(scope, kind == EntryKind.Part ? LibraryStrings.AllParts : LibraryStrings.AllSymbols, entries.Count, null, []);
+        var paths = entries.Select(e => e.Groups);
+        if (withEmpty && kind == EntryKind.Symbol)
+        {
+            var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            paths = paths.Concat(index.Arrangement.All.Keys.Where(g => g != SymbolGroups.Other).Select(g => (IReadOnlyList<EntryGroup>)
+                [.. index.Arrangement.Path(g).Select(step => new EntryGroup(step.Id.Value, step.NameIn(language), step.Order ?? int.MaxValue))]));
+        }
 
-        IReadOnlyList<TreeNodeData> Groups(IEnumerable<LibraryEntry> under, int depth) =>
+        var order = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
+        return [all, .. Under(paths.ToList(), 0)];
+
+        IReadOnlyList<TreeNodeData> Under(List<IReadOnlyList<EntryGroup>> under, int depth) =>
         [
-            .. under.Where(e => e.Groups.Count > depth).GroupBy(e => e.Groups[depth].Id)
-                .Select(g => (g.First().Groups[depth].Name, g.First().Groups[depth].Order, g.Key, Entries: g.ToList()))
+            .. under.Where(p => p.Count > depth).GroupBy(p => p[depth].Id)
+                .Select(g => (g.First()[depth].Name, g.First()[depth].Order, g.Key, Paths: g.ToList()))
                 .OrderBy(g => g.Order).ThenBy(g => g.Name, order)
-                .Select(g => new TreeNodeData(scope with { Category = g.Key }, g.Name, g.Entries.Count, source, Groups(g.Entries, depth + 1))),
+                .Select(g => new TreeNodeData(scope with { Category = g.Key }, g.Name, entries.Count(e => e.Groups.Any(x => x.Id == g.Key)), null, Under(g.Paths, depth + 1))),
         ];
     }
 }

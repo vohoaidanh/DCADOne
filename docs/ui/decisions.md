@@ -103,7 +103,7 @@ on them.
 
 | ID | Decision | Step | Where |
 |---|---|---|---|
-| D-67 | The Library Manager is **one tree, one list, one tabbed details pane**: left *All libraries · This project · each library*, each with its categories and counts (replaces the two flat lists); middle the parts or symbols list; right the details with tabs *General · Pins · Functions · Attributes · Used in*. Layout: [library-manager-v2.html](schematic/library-manager-v2.html). | S3 c | LB-04…LB-06 |
+| D-67 | The Library Manager is **one tree, one list, one tabbed details pane**: left *All libraries · This project · each library*, each with its categories and counts (replaces the two flat lists; since CR-41 the libraries are a list of their own and one tree of groups stands below it); middle the parts or symbols list; right the details with tabs *General · Pins · Functions · Attributes · Used in*. Layout: [library-manager-v2.html](schematic/library-manager-v2.html). | S3 c | LB-04…LB-06 |
 | D-68 | The simple fields of a part (MPN, maker, description, category, value, attributes) are **edited in place** in the details pane when the part is writable: a save bar, then `ILibraryService.SavePart` (a user library) or `UpdateLocalPart` (the project copy, one undo step). Pins, links and symbol maps stay in the part editor (S4). A read-only part shows *Duplicate to edit…*. | S3 d | LB-06, LB-07 |
 | D-69 | A document kind may ask for **the whole width** (`IDocumentKind.UsesWholeWidth`): while it is the active tab the left column collapses to its rail and the right column hides; they come back with another tab. The Library Manager asks for it. | S3 c | SH-08, SH-09, LB-04 |
 | D-70 | **The Library module is built in layers so its screens can change without touching its logic**: `Catalog` (plain C#: entries, the search query, the tree; no Avalonia, no view model base), `ViewModels` (one per region - tree, list, details, sources; they share one `LibraryBrowser` state object and never reference each other; a details tab is a section view model in a list; every action is one row of one action table that the toolbar, the context menu and the keys all read), `Views` (thin XAML, a data template per section). Modules never reference each other: work in another module goes through the Sdk (a command by name, e.g. `PLACEPART <id>`; `IUiHost.NewDevice`; the shared selection and `RevealSelection`). | S3 b | architecture tests |
@@ -1526,12 +1526,12 @@ Built:             (2026-12-18) a, b: Core `SymbolGroups` / `SymbolGroupLayer`, 
                    the type's `source`), and the BOM's category of a device with no part was the list group (now the product group a part
                    of its block starts in, as for every other row).
 
-### CR-41  The Library page: libraries and groups apart, groups arranged in the tree    Status: Proposed 2026-12-18
+### CR-41  The Library page: libraries and groups apart, groups arranged in the tree    Status: Approved 2026-12-18, built
 Raised:            2026-12-18, owner: sent a described Library Manager (tabs Symbols / Parts / Symbol Groups, a System Base and a
                    Company Overlay tree, a table with group source and sync state, a source diff panel, delta export / import /
                    validate) to review, assess and correct.
 Proposal:          Mockup [schematic/library-manager-v3.html](schematic/library-manager-v3.html), rules in
-                   [symbol-groups.md section 3a](schematic/items/symbol-groups.md#3a-proposed-the-library-page-cr-41).
+                   [symbol-groups.md section 3a](schematic/items/symbol-groups.md#3a-the-library-page-cr-41).
                    a) Left: the libraries as one list, the groups as one tree below it (changes D-67, where every library repeats the tree).
                    b) No Symbol groups page: *Arrange groups* turns the tree of the Symbols tab into the place to edit it
                       (replaces the `SYMBOLGROUPS` table of CR-40 c). One library is written, with Undo, Save and Discard.
@@ -1545,4 +1545,9 @@ Not taken:         two fixed layers and `symbol-groups.company.json` (any number
                    every load, shown as library problems); IEC 60617-12 and ISO 2575 (binary logic elements; tell-tales on a
                    dashboard - the symbols are IEC 60617 circuit symbols).
 Affected:          D-67, library.md LB-04 / LB-05 (left pane), symbol-groups.md sections 3 and 6 (slice c), SR-LIB ribbon (no new item).
-Owner:             (waiting)
+Owner:             approved 2026-12-18 ("Duyệt")
+Built:             2026-12-18 (CR-40 slice c). Core `SymbolArrangement` (the changes over one library, undo by keeping the one before),
+                   Sdk `ILibraryService.EditSymbolGroups` (reads the file, changes it, writes it), Library `Browser/Arranging`.
+                   Undo, Redo and Ctrl+S are the page's while groups are arranged and the project's otherwise: Sdk
+                   `IEditHistory.IsEditing`, `ISaveableDocument.IsEditing`.
+                   Differs from the mockup: a group is renamed, moved and removed in the inspector, not by a context menu.

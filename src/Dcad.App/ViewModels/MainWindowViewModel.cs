@@ -1731,7 +1731,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     [RelayCommand(CanExecute = nameof(CanUndo))]
     private void Undo()
     {
-        if (_activeHistory is { } history)
+        if (ActiveHistory is { } history)
         {
             history.Undo();
         }
@@ -1744,7 +1744,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     [RelayCommand(CanExecute = nameof(CanRedo))]
     private void Redo()
     {
-        if (_activeHistory is { } history)
+        if (ActiveHistory is { } history)
         {
             history.Redo();
         }
@@ -1754,22 +1754,22 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         }
     }
 
-    public bool CanUndo => _activeHistory?.CanUndo ?? Session.CanUndo;
+    public bool CanUndo => ActiveHistory?.CanUndo ?? Session.CanUndo;
 
     /// <summary>The Undo button's tip (SE-17): "Undo (Ctrl+Z) - Move 3 symbols" when there is a step to undo.</summary>
-    public string UndoTooltip => (_activeHistory is { } h ? h.UndoDescription : Session.UndoDescription) is { } step ? $"{Strings.QatUndo} - {step}" : Strings.QatUndo;
+    public string UndoTooltip => (ActiveHistory is { } h ? h.UndoDescription : Session.UndoDescription) is { } step ? $"{Strings.QatUndo} - {step}" : Strings.QatUndo;
 
     /// <summary>The Redo button's tip (SE-17).</summary>
-    public string RedoTooltip => (_activeHistory is { } h ? h.RedoDescription : Session.RedoDescription) is { } step ? $"{Strings.QatRedo} - {step}" : Strings.QatRedo;
+    public string RedoTooltip => (ActiveHistory is { } h ? h.RedoDescription : Session.RedoDescription) is { } step ? $"{Strings.QatRedo} - {step}" : Strings.QatRedo;
 
-    public bool CanRedo => _activeHistory?.CanRedo ?? Session.CanRedo;
+    public bool CanRedo => ActiveHistory?.CanRedo ?? Session.CanRedo;
 
     /// <summary>Ctrl+S, the title bar's Save and File ▸ Save: the active editor tab when it is saved on its own (D-81),
     /// else the project.</summary>
     [RelayCommand]
     private async Task SaveAsync()
     {
-        if (_activeSaveable is { } document)
+        if (_activeSaveable is { IsEditing: true } document)
         {
             await document.SaveAsync().ConfigureAwait(true);
         }
@@ -1780,6 +1780,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     }
 
     private IEditHistory? _activeHistory;
+
+    private IEditHistory? ActiveHistory => _activeHistory is { IsEditing: true } history ? history : null;
+
     private ISaveableDocument? _activeSaveable;
     private readonly IProjectDialogService _projectDialogs;
     private readonly HashSet<IDockable> _closeConfirmed = [];

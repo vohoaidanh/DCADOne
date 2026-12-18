@@ -18,8 +18,9 @@ public sealed class LibraryAction
     private readonly Action<LibraryEntry> _run;
 
     public LibraryAction(string id, string label, string? gesture, Func<LibraryEntry?> selected, Func<LibraryEntry, bool> canRun, Action<LibraryEntry> run,
-        bool inToolbar = true, bool inMenu = true)
+        bool inToolbar = true, bool inMenu = true, EntryKind? kind = null)
     {
+        Kind = kind;
         Id = id;
         Label = label;
         Gesture = gesture;
@@ -30,6 +31,9 @@ public sealed class LibraryAction
         InMenu = inMenu;
         Command = new RelayCommand(Run, CanRun);
     }
+
+    /// <summary>The kind of entry the menu lists it for; null for both.</summary>
+    public EntryKind? Kind { get; }
 
     public string Id { get; }
 

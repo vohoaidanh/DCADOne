@@ -8,9 +8,11 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Dcad.App.Parts;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.App.Views;
+using Dcad.Core;
 using Dcad.Modules.Schematic.Navigation;
 using Dcad.Modules.Schematic.Pages;
 
@@ -148,6 +150,69 @@ public sealed class ShellScreenshotTests
             vm.IsSymbols = true;
             Dispatcher.UIThread.RunJobs();
             Save(window, Path.Combine(output, "library-manager-symbols.png"));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>CR-41: the symbol groups arranged on the Library page, with the real libraries: a group, a symbol moved and one hidden,
+    /// Undo of the page's own, the move dialog, dark, and Ctrl+S.</summary>
+    [AvaloniaFact]
+    public void TheSymbolGroups_AreArranged_AndCaptured()
+    {
+        var root = RepoRoot();
+        var output = Environment.GetEnvironmentVariable("DCAD_UI_SCREENSHOTS") == "1"
+            ? Path.Combine(root, "docs", "ui", "shots", "CR41")
+            : Path.Combine(Path.GetTempPath(), "dcad-screenshots-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(output);
+        var temp = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString());
+        var settings = new AppSettingsStore(Path.Combine(temp, "settings.json"));
+        var shell = new MainWindowViewModel(settings, libraryService: new LibraryService(settings, defaultUserRoot: Path.Combine(temp, "user-library")));
+        var window = new MainWindow { DataContext = shell, Width = 1600, Height = 900 };
+        try
+        {
+            window.Show();
+            shell.CommandLine.Invoke("LIBRARY");
+            Dispatcher.UIThread.RunJobs();
+            var view = Assert.Single(window.GetVisualDescendants().OfType<Dcad.Modules.Library.Browser.LibraryManagerView>());
+            var vm = Assert.IsType<Dcad.Modules.Library.Browser.LibraryManagerViewModel>(view.DataContext);
+            vm.IsSymbols = true;
+            Assert.Empty(shell.Library.Problems);
+            Assert.True(shell.Library.CreateSource(Path.Combine(temp, "my-library"), "acme.schematic", "ACME schematic").Succeeded);
+            Dispatcher.UIThread.RunJobs();
+            vm.Arranging.StartCommand.Execute(null);
+            Assert.True(vm.Arranging.IsActive);
+            vm.Arranging.ShowGroup("dcad/protection");
+            vm.ShowListCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Save(window, Path.Combine(output, "library-arrange-group.png"));
+
+            var lamp = vm.State.Index.Symbols.First(s => s.Symbol?.Id.Value == "dcad.iec/fuse");
+            Assert.True(vm.Arranging.Move(lamp.Symbol!, SymbolGroupId.Parse("dcad/sensors")));
+            vm.Arranging.Hide(vm.State.Index.Symbols.First(s => s.Symbol is not null).Symbol!, hidden: true);
+            vm.State.Scope = new Dcad.Modules.Library.Catalog.LibraryScope(null, "dcad/sensors");
+            vm.State.Selected = vm.State.Index.Symbols.First(s => s.Symbol?.Id.Value == "dcad.iec/fuse");
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(shell.CanUndo); // the page's own steps, not the project's
+            Assert.Equal(2, vm.Arranging.Changes);
+            Save(window, Path.Combine(output, "library-arrange.png"));
+            shell.UndoCommand.Execute(null);
+            Assert.Equal(1, vm.Arranging.Changes);
+
+            vm.MoveToGroupAction.Run();
+            Dispatcher.UIThread.RunJobs();
+            Save(window, Path.Combine(output, "library-move-to-group.png"));
+            vm.Arranging.Moving!.CancelCommand.Execute(null);
+
+            shell.SetThemeDarkCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Save(window, Path.Combine(output, "library-arrange-dark.png"));
+            shell.SaveCommand.Execute(null); // Ctrl+S: the groups, not the project
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(vm.IsDirty);
+            Assert.True(File.Exists(Path.Combine(temp, "my-library", "symbol-groups.json")));
         }
         finally
         {

@@ -65,19 +65,21 @@ public sealed class LibraryCatalogTests
     }
 
     [Fact]
-    public void TheTree_HasAllThenEachSource_WithItsCategories()
+    public void TheLibraries_AreListedApartFromTheGroupsOfTheOneChosen()
     {
         var index = Index();
 
-        var tree = LibraryTree.Build(index, EntryKind.Part);
+        var libraries = LibraryTree.Libraries(index, EntryKind.Part);
 
-        Assert.Equal(LibraryStrings.AllLibraries, tree[0].Label);
-        Assert.Equal(index.Parts.Count(p => !p.IsShadowed), tree[0].Count);
-        Assert.Equal(["ACME vehicle", "My library", "dcad base"], tree.Skip(1).Select(n => n.Label)); // the built-in source holds no part
-        var acme = tree[1];
-        Assert.Equal(2, acme.Count);
-        Assert.Equal(2, acme.Children.Count); // fuse, relay
-        Assert.Equal(2, tree.Single(n => n.Scope.SourceId == "dcad.base").Count); // the lamp and the hidden fuse
+        Assert.Equal([LibraryStrings.AllLibraries, "ACME vehicle", "My library", "dcad base"], libraries.Select(n => n.Label)); // the built-in source holds no part
+        Assert.Equal(index.Parts.Count(p => !p.IsShadowed), libraries[0].Count);
+        Assert.Equal(2, libraries[1].Count);
+        Assert.Equal(2, libraries.Single(n => n.Scope.SourceId == "dcad.base").Count); // the lamp and the hidden fuse
+
+        var acme = LibraryTree.Groups(index, EntryKind.Part, "acme");
+        Assert.Equal((LibraryStrings.AllParts, 2), (acme[0].Label, acme[0].Count));
+        Assert.Equal(2, acme.Count - 1); // fuse, relay
+        Assert.Equal(libraries[0].Count, LibraryTree.Groups(index, EntryKind.Part, null)[0].Count);
     }
 
     [Fact]

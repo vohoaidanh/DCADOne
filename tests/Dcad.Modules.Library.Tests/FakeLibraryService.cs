@@ -116,6 +116,30 @@ internal sealed class FakeLibraryService : ILibraryService
         return LibraryResult.Ok;
     }
 
+    public Dictionary<string, SymbolGroupLayer> SymbolGroupFiles { get; } = [];
+
+    /// <summary>Why <see cref="EditSymbolGroups"/> cannot write; null when it can.</summary>
+    public string? SymbolGroupsError { get; set; }
+
+    public SymbolGroupLayer SymbolGroupsOf(string sourceId) => SymbolGroupFiles.GetValueOrDefault(sourceId) ?? new SymbolGroupLayer { SourceLibrary = sourceId };
+
+    /// <summary>Writes the layer and reloads, as the real service does: the catalog carries every source's layer, the highest first.</summary>
+    public LibraryResult EditSymbolGroups(string sourceId, Func<SymbolGroupLayer, SymbolGroupLayer> change)
+    {
+        if (SymbolGroupsError is { } error)
+        {
+            return new LibraryResult(false, error);
+        }
+
+        SymbolGroupFiles[sourceId] = change(SymbolGroupsOf(sourceId));
+        UseSymbolGroups();
+        Raise();
+        return LibraryResult.Ok;
+    }
+
+    public void UseSymbolGroups() => Catalog = new InMemoryPartCatalog(
+        Catalog.Parts, Catalog.Symbols, functionTypes: Catalog.FunctionTypes, symbolGroups: [.. _sources.Select(s => SymbolGroupsOf(s.Id) with { SourceLibrary = s.Id })]);
+
     public LibraryResult DeletePart(string sourceId, PartId id)
     {
         DeletedParts.Add((sourceId, id));

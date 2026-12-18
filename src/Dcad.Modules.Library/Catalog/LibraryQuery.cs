@@ -78,6 +78,10 @@ public sealed class LibraryQuery
                     return (e, _) => e.Status.ToString().StartsWith(value, StringComparison.OrdinalIgnoreCase);
                 case "is" when value == "attention":
                     return (e, _) => e.Status is EntryStatus.Partial or EntryStatus.Draft;
+                case "is" when value == "moved":
+                    return (e, _) => e.PlacedBy is not null;
+                case "is" when value == "hidden":
+                    return (e, _) => e.IsHiddenInInsert;
                 default:
                     break;
             }

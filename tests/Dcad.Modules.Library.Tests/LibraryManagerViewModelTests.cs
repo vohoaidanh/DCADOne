@@ -102,7 +102,8 @@ public sealed class LibraryManagerViewModelTests
     {
         var (vm, _, _) = New();
 
-        vm.Tree.SelectedNode = vm.Tree.Nodes.Single(n => n.Label == "ACME vehicle").Children.Single(c => c.Data.Scope.Category == ProductGroupId.Relay.Value);
+        vm.Tree.SelectedLibrary = vm.Tree.Libraries.Single(n => n.Label == "ACME vehicle");
+        vm.Tree.SelectedNode = vm.Tree.Nodes.Single(c => c.Data.Scope.Category == ProductGroupId.Relay.Value);
 
         var row = Assert.Single(vm.List.RowsShown);
         Assert.Equal("RX-12-5", row.Title);
@@ -118,7 +119,7 @@ public sealed class LibraryManagerViewModelTests
     {
         var (vm, _, _) = New();
 
-        vm.Tree.SelectedNode = vm.Tree.Nodes.Single(n => n.Label == "dcad base");
+        vm.Tree.SelectedLibrary = vm.Tree.Libraries.Single(n => n.Label == "dcad base");
         vm.List.SelectedRow = vm.List.RowsShown.Single(r => r.Entry.Id == "generic/fuse-10a");
 
         Assert.True(vm.List.SelectedRow.IsShadowed);

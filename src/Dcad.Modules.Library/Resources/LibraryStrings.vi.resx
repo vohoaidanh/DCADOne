@@ -616,4 +616,64 @@
   <data name="CheckSymbolPointsType" xml:space="preserve"><value>Các chân ({0}) không phải là các điểm nối của loại chức năng {1} ({2}).</value></data>
   <data name="ChipPreview" xml:space="preserve"><value>Vẽ bằng {0} · chỉ xem trước - ký hiệu được sửa trong trình sửa ký hiệu</value></data>
   <data name="VocabularySource" xml:space="preserve"><value>Cấp nguồn</value></data>
+  <data name="AllParts" xml:space="preserve"><value>Tất cả linh kiện</value></data>
+  <data name="AllSymbols" xml:space="preserve"><value>Tất cả ký hiệu</value></data>
+  <data name="GroupsCaption" xml:space="preserve"><value>NHÓM</value></data>
+  <data name="PlacedBy" xml:space="preserve"><value>Do "{0}" xếp vào đây</value></data>
+  <data name="ColumnFunctionType" xml:space="preserve"><value>Loại chức năng</value></data>
+  <data name="ColumnGroup" xml:space="preserve"><value>Nhóm</value></data>
+  <data name="ArrangeGroups" xml:space="preserve"><value>Sắp xếp nhóm</value></data>
+  <data name="ArrangeTitle" xml:space="preserve"><value>Đang sắp xếp nhóm</value></data>
+  <data name="ArrangeTarget" xml:space="preserve"><value>Ghi vào</value></data>
+  <data name="ArrangeUndo" xml:space="preserve"><value>Hoàn tác</value></data>
+  <data name="ArrangeSaveCount" xml:space="preserve"><value>Lưu {0} thay đổi</value></data>
+  <data name="ArrangeHint" xml:space="preserve"><value>Kéo một ký hiệu vào nhóm, hoặc chọn một nhóm để sửa.</value></data>
+  <data name="ArrangeUndone" xml:space="preserve"><value>Đã hoàn tác: {0}</value></data>
+  <data name="ArrangeSaved" xml:space="preserve"><value>Đã lưu {0} thay đổi vào "{1}".</value></data>
+  <data name="SavedIn" xml:space="preserve"><value>Đã lưu vào "{0}".</value></data>
+  <data name="ArrangeNoLibrary" xml:space="preserve"><value>Chưa có thư viện nào của bạn ghi được. Hãy thêm một thư viện trong Nguồn thư viện trước.</value></data>
+  <data name="ArrangeLibraryGone" xml:space="preserve"><value>Không ghi được thư viện đang sắp xếp nữa; các thay đổi đã bị bỏ.</value></data>
+  <data name="ArrangeSaveFirst" xml:space="preserve"><value>Hãy lưu hoặc bỏ các thay đổi về nhóm trước.</value></data>
+  <data name="ArrangeMoved" xml:space="preserve"><value>Đã chuyển {0} vào {1}.</value></data>
+  <data name="ArrangeReset" xml:space="preserve"><value>{0} đã về chỗ do các thư viện bên dưới xếp.</value></data>
+  <data name="ArrangeHidden" xml:space="preserve"><value>{0} không còn hiện trong cửa sổ chèn.</value></data>
+  <data name="ArrangeOffered" xml:space="preserve"><value>{0} hiện lại trong cửa sổ chèn.</value></data>
+  <data name="ArrangeGroupMade" xml:space="preserve"><value>Đã tạo nhóm {0}.</value></data>
+  <data name="ArrangeGroupChanged" xml:space="preserve"><value>Đã sửa nhóm {0}.</value></data>
+  <data name="ArrangeGroupRemoved" xml:space="preserve"><value>Đã xoá nhóm {0}.</value></data>
+  <data name="ArrangeGroupReset" xml:space="preserve"><value>Nhóm {0} đã về mặc định.</value></data>
+  <data name="ArrangeRemoveQuestion" xml:space="preserve"><value>Xoá nhóm {0}? {1} mục trong đó trở về chỗ do các thư viện bên dưới xếp. Không ký hiệu nào bị xoá và không bản vẽ nào thay đổi.</value></data>
+  <data name="ArrangeOverruled" xml:space="preserve"><value>"{0}" đang quyết định chỗ này. Thư viện đó đứng trên "{1}", nên ghi vào "{1}" không có tác dụng. Hãy sửa trong "{0}", hoặc đưa "{1}" lên đầu trong Nguồn thư viện.</value></data>
+  <data name="GroupDecidedAbove" xml:space="preserve"><value>"{0}" quyết định phần bị mờ. Thư viện đó đứng trên "{1}".</value></data>
+  <data name="MoveToGroupTitle" xml:space="preserve"><value>Chuyển {0} vào nhóm</value></data>
+  <data name="MoveOnlyThis" xml:space="preserve"><value>Chỉ ký hiệu này</value></data>
+  <data name="MoveWholeType" xml:space="preserve"><value>Mọi ký hiệu loại {0} (hiện có {1}, và những cái thêm sau)</value></data>
+  <data name="MoveButton" xml:space="preserve"><value>Chuyển</value></data>
+  <data name="PlaceTitle" xml:space="preserve"><value>Nằm ở đâu trong danh sách</value></data>
+  <data name="PlaceGroup" xml:space="preserve"><value>Nhóm</value></data>
+  <data name="PlaceDecidedBy" xml:space="preserve"><value>Do ai xếp</value></data>
+  <data name="PlaceInBase" xml:space="preserve"><value>Trong dcad</value></data>
+  <data name="PlaceInsert" xml:space="preserve"><value>Cửa sổ chèn</value></data>
+  <data name="PlaceNobody" xml:space="preserve"><value>không thư viện nào</value></data>
+  <data name="PlaceByType" xml:space="preserve"><value>{0}, cho mọi {1}</value></data>
+  <data name="PlaceBySymbol" xml:space="preserve"><value>{0}, cho riêng ký hiệu này</value></data>
+  <data name="PlaceOffered" xml:space="preserve"><value>có hiện</value></data>
+  <data name="PlaceHiddenBy" xml:space="preserve"><value>bị {0} ẩn</value></data>
+  <data name="PlaceByCommand" xml:space="preserve"><value>đặt bằng lệnh riêng</value></data>
+  <data name="GroupKind" xml:space="preserve"><value>Nhóm</value></data>
+  <data name="GroupNameEn" xml:space="preserve"><value>Tên (en)</value></data>
+  <data name="GroupNameVi" xml:space="preserve"><value>Tên (vi)</value></data>
+  <data name="GroupInside" xml:space="preserve"><value>Nằm trong</value></data>
+  <data name="GroupTopLevel" xml:space="preserve"><value>(cấp trên cùng)</value></data>
+  <data name="NewGroup" xml:space="preserve"><value>Nhóm mới</value></data>
+  <data name="CreateGroup" xml:space="preserve"><value>Tạo nhóm</value></data>
+  <data name="ApplyGroup" xml:space="preserve"><value>Áp dụng</value></data>
+  <data name="RemoveGroup" xml:space="preserve"><value>Xoá nhóm…</value></data>
+  <data name="ResetToDefault" xml:space="preserve"><value>Về mặc định</value></data>
+  <data name="ActionMoveToGroup" xml:space="preserve"><value>Chuyển vào nhóm…</value></data>
+  <data name="ActionHide" xml:space="preserve"><value>Ẩn trong cửa sổ chèn</value></data>
+  <data name="ActionOffer" xml:space="preserve"><value>Hiện trong cửa sổ chèn</value></data>
+  <data name="ChipMoved" xml:space="preserve"><value>Tự xếp chỗ {0}</value></data>
+  <data name="ChipHidden" xml:space="preserve"><value>Ẩn trong cửa sổ chèn {0}</value></data>
+  <data name="HiddenTag" xml:space="preserve"><value>Ẩn</value></data>
 </root>
