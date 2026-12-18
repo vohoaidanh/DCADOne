@@ -79,8 +79,7 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
         foreach (var list in new Control[] { Cards, Rows })
         {
             Dcad.Canvas.Avalonia.RowDrag.Attach<EntryRowViewModel>(
-                list, row => (DataContext as LibraryManagerViewModel)?.DragTextOf(row), e => (DataContext as LibraryManagerViewModel)?.DragFailed(e),
-                row => (DataContext as LibraryManagerViewModel)?.Dropped(row));
+                list, row => (DataContext as LibraryManagerViewModel)?.DragTextOf(row), e => (DataContext as LibraryManagerViewModel)?.DragFailed(e));
         }
 
         // CR-41: a symbol tapped is shown again in place of the group, also when it is the one already selected.

@@ -265,6 +265,20 @@ public static class SchematicStrings
 
     public static string FilterAllStandards => Get(nameof(FilterAllStandards));
 
+    public static string ListRecent => Get(nameof(ListRecent));
+
+    public static string ListFavourites => Get(nameof(ListFavourites));
+
+    public static string ListProject => Get(nameof(ListProject));
+
+    public static string ListRecentEmpty => Get(nameof(ListRecentEmpty));
+
+    public static string ListFavouritesEmpty => Get(nameof(ListFavouritesEmpty));
+
+    public static string ListProjectEmpty => Get(nameof(ListProjectEmpty));
+
+    public static string FavouriteTip => Get(nameof(FavouriteTip));
+
     /// <summary>The translated name of an I/O channel kind ("Low-side output" / "Đầu ra low-side").</summary>
     /// <summary>
     /// Fills a translated template's numbered placeholders (<c>{0}</c>, <c>{1}</c>, ...) in any order a translator puts

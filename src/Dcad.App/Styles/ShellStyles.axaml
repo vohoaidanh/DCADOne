@@ -350,6 +350,20 @@
   <Style Selector="TreeView.catalog TreeViewItem:selected /template/ Border#PART_LayoutRoot">
     <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
   </Style>
+  <!-- The favourite star of a row: shown while marked, offered while the pointer is on the row or the row is selected. -->
+  <Style Selector="Button.star">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="2,0" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource ShWarnDotBrush}" />
+  </Style>
+  <Style Selector="ListBox.rows Button.star.off, ListBox.catalog Button.star.off">
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="ListBox.rows ListBoxItem:pointerover Button.star.off, ListBox.catalog ListBoxItem:pointerover Button.star.off, ListBox.catalog ListBoxItem:selected Button.star.off">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
   <Style Selector="ListBox.catalog">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />

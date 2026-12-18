@@ -79,6 +79,7 @@ public static class CatalogRows
             Cells = new CatalogColumns(item.PinSummary, standard, variant, tags),
             PinCount = item.PinCount,
             Source = source,
+            InProject = document.LocalSymbols.ContainsKey(symbol.Id),
             Badge = badge,
             BadgeTip = source,
         };
@@ -167,6 +168,7 @@ public static class CatalogRows
                     source),
                 PinCount = pins.Count,
                 Source = source,
+                InProject = document.LocalParts.ContainsKey(part.Id),
                 Badge = badge,
                 BadgeTip = source,
             });

@@ -65,6 +65,7 @@ public sealed partial class SheetEditorViewModel
         }
 
         ArmSymbolTool(session);
+        TakenInHand(Dcad.Sdk.Library.CatalogItemKey.Of(symbolRef));
         return true;
     }
 

@@ -152,7 +152,7 @@ macro (EPLAN's word), which needs a CR of its own.
 | a | Core `SymbolGroups` (merge, place, validation, test-first), IO file, bundled `symbol-groups.json`, the names leave `CategoryNames.resx`, every reader through it | rules §2 tested; architecture test: the layers are read in one place. **Built 2026-12-18** |
 | b | Insert tree from groups, Library page filter by group, *Standard* filter | screenshots, counts test. **Built 2026-12-18** |
 | c | *Arrange groups* on the Library page (CR-41), *Move to group…*, hide, reset, *Custom place* | a company library rearranged without touching dcad's files. **Built 2026-12-18** |
-| d | *Recent*, *Favourites*, *In this project* in Insert | shared with the Library page |
+| d | *Recent*, *Favourites*, *In this project* in Insert | shared with the Library page. **Built 2026-12-18**: nodes above the tree on both tabs (and in the part dialogs); a star on each row (Ctrl+D); `RecentlyUsed` and `Favourites` in `Dcad.Sdk.Library`; the page records what is taken in hand, wherever it came from |
 | e | first-wave symbols, function types, en / vi names and keywords; "(ADR 0021 …)" leaves the old descriptions | drawn to docs/16; owner looks at a sheet of all of them |
 | f | the other symbols | same |
 

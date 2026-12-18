@@ -900,4 +900,11 @@
   <data name="RotationTip" xml:space="preserve"><value>The turn it is placed with</value></data>
   <data name="SelectionWindowTitle" xml:space="preserve"><value>{0} - [Project: {1}]</value></data>
   <data name="FilterAllStandards" xml:space="preserve"><value>All standards</value></data>
+  <data name="ListRecent" xml:space="preserve"><value>Recent</value></data>
+  <data name="ListFavourites" xml:space="preserve"><value>Favourites</value></data>
+  <data name="ListProject" xml:space="preserve"><value>In this project</value></data>
+  <data name="ListRecentEmpty" xml:space="preserve"><value>What you place is listed here, the newest first.</value></data>
+  <data name="ListFavouritesEmpty" xml:space="preserve"><value>Click the star of a row (Ctrl+D) to keep it here.</value></data>
+  <data name="ListProjectEmpty" xml:space="preserve"><value>The project has none yet.</value></data>
+  <data name="FavouriteTip" xml:space="preserve"><value>Add to / remove from favourites (Ctrl+D)</value></data>
 </root>

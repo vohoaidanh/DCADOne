@@ -3,9 +3,11 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Avalonia.Controls;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace Dcad.Modules.Schematic.Navigation;
 
@@ -15,6 +17,9 @@ namespace Dcad.Modules.Schematic.Navigation;
 /// </summary>
 public sealed partial class CatalogSelectionDialog : Window
 {
+    /// <summary>A marked favourite or not.</summary>
+    public static readonly IValueConverter Star = new FuncValueConverter<bool, string>(on => on ? "★" : "☆");
+
     private CatalogSelectionViewModel? _viewModel;
 
     public CatalogSelectionDialog()
@@ -59,10 +64,16 @@ public sealed partial class CatalogSelectionDialog : Window
                 SearchBox.SelectAll();
                 e.Handled = true;
             }
+            else if (e.Key == Key.D && e.KeyModifiers == KeyModifiers.Control)
+            {
+                _viewModel?.ToggleFavouriteCommand.Execute(null);
+                e.Handled = true;
+            }
         };
         RowList.DoubleTapped += (_, e) =>
         {
-            if ((e.Source as Avalonia.StyledElement)?.DataContext is CatalogRow row && _viewModel is { } vm)
+            if ((e.Source as Avalonia.StyledElement)?.DataContext is CatalogRow row && _viewModel is { } vm
+                && (e.Source as Avalonia.Visual)?.FindAncestorOfType<Button>(includeSelf: true) is null) // two quick clicks on the star place nothing
             {
                 vm.SelectedRow = row;
                 vm.AcceptCommand.Execute(null);

@@ -54,7 +54,7 @@ public sealed class InsertDialogTests
     {
         var dialog = Open(SchematicPages.InsertSymbolTab);
 
-        var root = Assert.Single(dialog.Tree);
+        var root = dialog.Categories[0];
         Assert.True(root.IsExpanded);
         Assert.Equal(dialog.Rows.Select(r => r.Key).Distinct().Count(), root.Count);
         Assert.Equal(root.Count, root.Children.Sum(c => c.Count));
@@ -104,6 +104,109 @@ public sealed class InsertDialogTests
         Assert.DoesNotContain(before.Values, f => System.Text.Encoding.UTF8.GetString(f).Contains("dcad/protection", StringComparison.Ordinal));
     }
 
+    private static CatalogCategory List(CatalogSelectionViewModel dialog, CatalogList list) => dialog.Lists.Single(l => l.List == list);
+
+    private static bool DropSymbol(SchematicPages pages, string id) => // a card from the Library page
+        pages.Active!.Drop(Dcad.Sdk.Ui.PlacementText.Read(Dcad.Sdk.Ui.PlacementText.Of(SymbolRef.Parse(id))), new Point2(50, 50));
+
+    [AvaloniaFact]
+    public void AboveTheTree_StandRecentFavouritesAndInThisProject_OnBothTabs()
+    {
+        var dialog = Open(SchematicPages.InsertSymbolTab);
+
+        Assert.Equal([CatalogList.Recent, CatalogList.Favourites, CatalogList.Project, CatalogList.None], dialog.Tree.Select(n => n.List));
+        Assert.Same(dialog.Categories[0], dialog.SelectedCategory); // All, as before
+        dialog.SelectedCategory = List(dialog, CatalogList.Favourites);
+        Assert.Empty(dialog.Rows);
+        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.ListFavouritesEmpty, dialog.EmptyText);
+
+        dialog.SelectedTab = dialog.Tabs.Single(t => t.IsParts);
+        Assert.Equal(3, dialog.Lists.Count);
+    }
+
+    [AvaloniaFact]
+    public void Recent_IsWhatWasTakenInHand_NewestFirst_OneListWithTheLibraryPage()
+    {
+        var shell = NewShell();
+        var pages = SchematicPages.For(shell.Host);
+        pages.PlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"));
+        pages.PlacePart(PartId.Parse("generic/lamp-h7-12v-55w"));
+        Assert.True(DropSymbol(pages, "dcad.iec/lamp"));
+        Assert.False(pages.Active!.UsePlacePart(PartId.Parse("generic/unknown")));
+
+        var dialog = pages.InsertSelection(SchematicPages.InsertSymbolTab)!;
+        dialog.SelectedCategory = List(dialog, CatalogList.Recent);
+        Assert.Equal(["dcad.iec/lamp", "dcad.iec/fuse"], dialog.Rows.Select(r => r.Key.ToString()));
+        Assert.Equal(2, dialog.SelectedCategory.Count);
+
+        dialog.SelectedTab = dialog.Tabs.Single(t => t.IsParts);
+        Assert.Null(dialog.SelectedCategory!.Value);
+        dialog.SelectedCategory = List(dialog, CatalogList.Recent);
+        Assert.Equal("generic/lamp-h7-12v-55w", Assert.Single(dialog.Rows).Key.ToString());
+
+        Assert.Equal(["symbol|dcad.iec/lamp", "part|generic/lamp-h7-12v-55w", "symbol|dcad.iec/fuse"], Dcad.Sdk.Library.RecentlyUsed.For(shell.Host.Settings).Keys);
+    }
+
+    [AvaloniaFact]
+    public void AFavourite_IsMarkedHere_KeptForTheNextTime_AndUnmarkedByTheKeyThatMarksItBack()
+    {
+        var shell = NewShell();
+        var pages = SchematicPages.For(shell.Host);
+        var dialog = pages.InsertSelection(SchematicPages.InsertSymbolTab)!;
+        dialog.ToggleFavouriteCommand.Execute(Row(dialog, "dcad.iec/fuse"));
+        Assert.Equal(1, List(dialog, CatalogList.Favourites).Count);
+        Assert.True(Dcad.Sdk.Library.Favourites.For(shell.Host.Settings).Contains("symbol|dcad.iec/fuse"));
+
+        dialog = pages.InsertSelection(SchematicPages.InsertSymbolTab)!;
+        dialog.SelectedCategory = List(dialog, CatalogList.Favourites);
+        Assert.True(Assert.Single(dialog.Rows).IsFavourite);
+        dialog.SearchText = "lamp"; // a search looks everywhere
+        Assert.Contains(dialog.Rows, r => r.Key.ToString() == "dcad.iec/lamp");
+        dialog.SearchText = string.Empty;
+
+        dialog.SelectedRow = dialog.Rows[0];
+        dialog.ToggleFavouriteCommand.Execute(null); // Ctrl+D: the selected row
+        Assert.False(Assert.Single(dialog.Rows).IsFavourite); // still in sight and selected: the key again marks this row, no other
+        Assert.Equal(0, List(dialog, CatalogList.Favourites).Count);
+        dialog.ToggleFavouriteCommand.Execute(null);
+        Assert.Equal(1, List(dialog, CatalogList.Favourites).Count);
+        dialog.ToggleFavouriteCommand.Execute(null);
+        dialog.SelectedCategory = dialog.Categories[0];
+        dialog.SelectedCategory = List(dialog, CatalogList.Favourites);
+        Assert.Empty(dialog.Rows);
+    }
+
+    [AvaloniaFact]
+    public void AnItemDraggedOverAPage_CountsAsUsed_OnlyWhenItIsDropped()
+    {
+        var shell = NewShell();
+        var pages = SchematicPages.For(shell.Host);
+        var fuse = Dcad.Sdk.Ui.PlacementText.Read(Dcad.Sdk.Ui.PlacementText.Of(SymbolRef.Parse("dcad.iec/fuse")));
+        Assert.True(pages.Active!.DragOver(fuse, new Point2(50, 50)));
+        pages.Active.DragLeft();
+        Assert.Empty(Dcad.Sdk.Library.RecentlyUsed.For(shell.Host.Settings).Keys);
+
+        Assert.True(pages.Active.DragOver(fuse, new Point2(50, 50)));
+        Assert.True(pages.Active.Drop(fuse, new Point2(60, 50)));
+        Assert.Equal(["symbol|dcad.iec/fuse"], Dcad.Sdk.Library.RecentlyUsed.For(shell.Host.Settings).Keys);
+    }
+
+    [AvaloniaFact]
+    public void InThisProject_IsWhatTheProjectHas_AndTheListIsRemembered()
+    {
+        var shell = NewShell();
+        var pages = SchematicPages.For(shell.Host);
+        Assert.True(DropSymbol(pages, "dcad.iec/fuse"));
+        var dialog = pages.InsertSelection(SchematicPages.InsertSymbolTab)!;
+        dialog.SelectedCategory = List(dialog, CatalogList.Project);
+        Assert.Equal("dcad.iec/fuse", Assert.Single(dialog.Rows).Key.ToString());
+        dialog.Reload();
+        Assert.Equal(CatalogList.Project, dialog.SelectedCategory!.List); // stays when the libraries change
+        dialog.AcceptCommand.Execute(null);
+
+        Assert.Equal(CatalogList.Project, pages.InsertSelection(SchematicPages.InsertSymbolTab)!.SelectedCategory!.List);
+    }
+
     [AvaloniaFact]
     public void TheStandardFilter_IsTheSymbolTabsOnly()
     {
@@ -123,7 +226,7 @@ public sealed class InsertDialogTests
     {
         var dialog = Open(SchematicPages.InsertPartTab);
 
-        var loads = Assert.Single(dialog.Tree).Children.Single(c => c.Value == "electrical/loads");
+        var loads = dialog.Categories[0].Children.Single(c => c.Value == "electrical/loads");
         Assert.NotEmpty(loads.Children);
         dialog.SelectedCategory = loads;
 

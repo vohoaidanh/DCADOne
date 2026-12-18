@@ -11,6 +11,15 @@ namespace Dcad.Modules.Schematic.Navigation;
 /// one node stand by <paramref name="Order"/>, then by name.</summary>
 public sealed record CatalogLevel(string Value, string Label, int Order = 0);
 
+/// <summary>CR-40 d: a list above the tree.</summary>
+public enum CatalogList
+{
+    None,
+    Recent,
+    Favourites,
+    Project,
+}
+
 /// <summary>
 /// CR-39: a node of the selection dialog's tree - every row (no <see cref="Value"/>), a group, or a step inside a group - with how
 /// many rows stand under it. Its picture is its first row's, so a group a library brings has one too.
@@ -20,22 +29,32 @@ public sealed partial class CatalogCategory(string? value, string label, IReadOn
     [ObservableProperty]
     private bool _isExpanded = value is null;
 
+    [ObservableProperty]
+    private int _count = rows.Count;
+
     public string? Value { get; } = value;
 
     public string Label { get; } = label;
 
-    public int Count { get; } = rows.Count;
-
     public IReadOnlyList<CatalogCategory> Children { get; } = children;
 
     public bool IsAll => Value is null;
+
+    /// <summary>Which list this is; None for the tree's own nodes.</summary>
+    public CatalogList List { get; init; }
+
+    public bool IsRecent => List == CatalogList.Recent;
+
+    public bool IsFavourites => List == CatalogList.Favourites;
+
+    public bool IsProject => List == CatalogList.Project;
 
     /// <summary>The first row's drawing, for a node directly under All; null for the others (a folder, a dot).</summary>
     public SymbolDef? Picture => IsGroup && rows.Count > 0 ? rows[0].Thumbnail : null;
 
     public bool IsGroup { get; init; }
 
-    public bool IsStep => !IsAll && !IsGroup;
+    public bool IsStep => !IsAll && !IsGroup && List == CatalogList.None;
 
     /// <summary>The node and everything under it, as the tree lists them.</summary>
     public IEnumerable<CatalogCategory> WithAll() => Children.SelectMany(c => c.WithAll()).Prepend(this);

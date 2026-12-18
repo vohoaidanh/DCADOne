@@ -46,13 +46,6 @@
       <Setter Property="Padding" Value="0,2" />
       <Setter Property="Foreground" Value="{DynamicResource ShPrimaryBrush}" />
     </Style>
-    <Style Selector="Button.star">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Padding" Value="2,0" />
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="Foreground" Value="{DynamicResource ShWarnDotBrush}" />
-    </Style>
     <Style Selector="Border.notice">
       <Setter Property="Background" Value="{DynamicResource ShCardBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ShCardLineBrush}" />
@@ -261,12 +254,6 @@
     </Style>
     <Style Selector="ListBox.rows ListBoxItem:selected TextBlock.dim">
       <Setter Property="Foreground" Value="{DynamicResource ShPrimaryInkBrush}" />
-    </Style>
-    <Style Selector="ListBox.rows Button.star.off">
-      <Setter Property="Opacity" Value="0" />
-    </Style>
-    <Style Selector="ListBox.rows ListBoxItem:pointerover Button.star.off">
-      <Setter Property="Opacity" Value="1" />
     </Style>
   </UserControl.Styles>
 

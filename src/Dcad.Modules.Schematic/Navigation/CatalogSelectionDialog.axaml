@@ -15,6 +15,9 @@
     <StreamGeometry x:Key="FilterShape">M 1.5,2.5 L 13.5,2.5 L 9,8 L 9,13 L 6,11.5 L 6,8 Z</StreamGeometry>
     <StreamGeometry x:Key="SearchShape">M 2,6 A 4,4 0 1 1 10,6 A 4,4 0 1 1 2,6 M 9,9 L 13.5,13.5</StreamGeometry>
     <StreamGeometry x:Key="PartShape">M 4,4 L 12,4 L 12,12 L 4,12 Z M 6,4 L 6,1 M 10,4 L 10,1 M 6,15 L 6,12 M 10,15 L 10,12 M 4,6 L 1,6 M 4,10 L 1,10 M 15,6 L 12,6 M 15,10 L 12,10</StreamGeometry>
+    <StreamGeometry x:Key="RecentShape">M 2,8 A 6,6 0 1 1 14,8 A 6,6 0 1 1 2,8 M 8,4.5 L 8,8 L 10.5,9.5</StreamGeometry>
+    <StreamGeometry x:Key="FavouriteShape">M 8,1.8 L 9.9,5.9 L 14.3,6.4 L 11,9.4 L 11.9,13.8 L 8,11.6 L 4.1,13.8 L 5,9.4 L 1.7,6.4 L 6.1,5.9 Z</StreamGeometry>
+    <StreamGeometry x:Key="ProjectShape">M 3,1.5 L 9.5,1.5 L 13,5 L 13,14.5 L 3,14.5 Z M 9.5,1.5 L 9.5,5 L 13,5 M 5.5,8.5 L 10.5,8.5 M 5.5,11 L 10.5,11</StreamGeometry>
     <StreamGeometry x:Key="SymbolShape">M 1,8 L 4,8 M 12,8 L 15,8 M 4,4.5 L 12,4.5 L 12,11.5 L 4,11.5 Z M 4,11.5 L 12,4.5</StreamGeometry>
   </Window.Resources>
   <Window.Styles>
@@ -110,6 +113,9 @@
               <TreeDataTemplate x:DataType="nav:CatalogCategory" ItemsSource="{Binding Children}">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                   <Path Classes="glyph" Data="{StaticResource FolderShape}" IsVisible="{Binding IsAll}" />
+                  <Path Classes="glyph" Data="{StaticResource RecentShape}" IsVisible="{Binding IsRecent}" />
+                  <Path Classes="glyph" Data="{StaticResource FavouriteShape}" IsVisible="{Binding IsFavourites}" />
+                  <Path Classes="glyph" Data="{StaticResource ProjectShape}" IsVisible="{Binding IsProject}" />
                   <cav:SymbolPreview Symbol="{Binding Picture}" Inset="1" Width="20" Height="18" IsVisible="{Binding IsGroup}" />
                   <Ellipse Width="5" Height="5" Fill="{DynamicResource ShInk3Brush}" VerticalAlignment="Center" IsVisible="{Binding IsStep}" />
                   <TextBlock Grid.Column="1" Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
@@ -142,10 +148,16 @@
                       <Border Classes="thumb" Width="52" Height="44" HorizontalAlignment="Left">
                         <cav:SymbolPreview Symbol="{Binding Thumbnail}" Inset="5" />
                       </Border>
-                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1" Margin="0,0,10,0">
-                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Classes="muted small" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Subtitle}" />
-                      </StackPanel>
+                      <DockPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <Button DockPanel.Dock="Right" Classes="star" Classes.off="{Binding !IsFavourite}" Focusable="False"
+                                Content="{Binding IsFavourite, Converter={x:Static nav:CatalogSelectionDialog.Star}}"
+                                ToolTip.Tip="{x:Static loc:SchematicStrings.FavouriteTip}" AutomationProperties.Name="{x:Static loc:SchematicStrings.FavouriteTip}"
+                                Command="{Binding $parent[ListBox].((nav:CatalogSelectionViewModel)DataContext).ToggleFavouriteCommand}" CommandParameter="{Binding}" />
+                        <StackPanel Spacing="1">
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="muted small" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Subtitle}" />
+                        </StackPanel>
+                      </DockPanel>
                       <TextBlock Grid.Column="2" Classes="small" Text="{Binding Cells.First}" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="3" Classes="small" Text="{Binding Cells.Second}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
                       <TextBlock Grid.Column="4" Classes="small" Text="{Binding Cells.Third}" VerticalAlignment="Center" />
@@ -159,7 +171,7 @@
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
-              <TextBlock Classes="faint" Text="{x:Static loc:SchematicStrings.SelectionEmpty}" IsVisible="{Binding IsEmpty}"
+              <TextBlock Classes="faint" Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" TextAlignment="Center"
                          HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0" />
             </Panel>
           </DockPanel>

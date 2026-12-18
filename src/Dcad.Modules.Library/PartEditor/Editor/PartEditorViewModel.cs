@@ -294,10 +294,6 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         }
 
         Place();
-        if (_host.Store?.Current.Sheets.Count > 0)
-        {
-            Browser.RecentlyUsed.For(_host.Settings).Record(Catalog.EntryKind.Part, Session.Draft.Id.Value);
-        }
     }
 
     /// <summary>Save as / Duplicate to edit (PE-01, PE-03): the New part dialog as a copy of the draft (its functions are

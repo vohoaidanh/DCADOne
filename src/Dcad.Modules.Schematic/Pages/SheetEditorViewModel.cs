@@ -272,8 +272,24 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         UseTool(tool, "PLACEDEVICE", singleShot: !RepeatPlacement, "PLACEPART");
         PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => SchematicStrings.Format(SchematicStrings.ToolOptionNewDevice, NextTag()), repeats: RepeatPlacement);
         ClaimPlacementKeys();
+        TakenInHand(Dcad.Sdk.Library.CatalogItemKey.Of(partId));
         return true;
     }
+
+    /// <summary>CR-40 d: a part or a symbol was taken in hand, from wherever it came (its <see cref="Dcad.Sdk.Library.CatalogItemKey"/>) -
+    /// the one place that says what was used.</summary>
+    public event EventHandler<string>? ItemInHand;
+
+    /// <summary>A drag over the page only shows the item: it counts when it is dropped (<see cref="Drop"/>).</summary>
+    private void TakenInHand(string item)
+    {
+        if (!_startingDrag)
+        {
+            ItemInHand?.Invoke(this, item);
+        }
+    }
+
+    private bool _startingDrag;
 
     /// <summary>
     /// GROUND (SR-INS-07, CR-29): a ground symbol in hand at once, of ground point <paramref name="deviceId"/>. A ground
@@ -336,7 +352,15 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         ArgumentNullException.ThrowIfNull(payload);
         if (_dragged != payload || _activeTool is not PlaceSymbolTool)
         {
-            _dragged = StartPlacing(payload) ? payload : null;
+            _startingDrag = true;
+            try
+            {
+                _dragged = StartPlacing(payload) ? payload : null;
+            }
+            finally
+            {
+                _startingDrag = false;
+            }
         }
 
         if (_dragged is null)
@@ -359,7 +383,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>SY-18, SY-19, MD-02: what is dropped on the page is placed where it lands; a part or symbol then stays in
-    /// hand. False when nothing was taken (the drag source then does not count it as used).</summary>
+    /// hand and counts as used (<see cref="ItemInHand"/>). False when nothing was taken.</summary>
     public bool Drop(PlacementRef payload, Point2 worldPoint)
     {
         ArgumentNullException.ThrowIfNull(payload);
@@ -376,6 +400,15 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         _dragged = null;
         PointerDown(worldPoint);
         PointerUp(worldPoint);
+        if (payload.Part is { } part)
+        {
+            TakenInHand(Dcad.Sdk.Library.CatalogItemKey.Of(part));
+        }
+        else if (payload.Symbol is { } symbol)
+        {
+            TakenInHand(Dcad.Sdk.Library.CatalogItemKey.Of(symbol));
+        }
+
         return true;
     }
 

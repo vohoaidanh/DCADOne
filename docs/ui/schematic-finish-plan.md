@@ -18,7 +18,7 @@ This file gives the order of what is left. What each piece does stays in its own
 
 Each step ends with related tests green, a review, a commit and a note in PLAN.md §4; the full suite runs at the end of every step.
 
-### F1 - Insert finds what was used (CR-40 d). Small
+### F1 - Insert finds what was used (CR-40 d). Small. **Built 2026-12-18**
 *Recent*, *Favourites* and *In this project* above the tree, on both tabs. The first two are one list with the Library page:
 `RecentlyUsed` and `Favourites` are the Library module's today, so they move to the Sdk (modules never reference each other).
 **Done when** a symbol placed from Insert is under *Recent* on the Library page, and the reverse; a favourite survives a restart.

@@ -82,8 +82,8 @@ SH-20: remembers size, position, the last category and search text).
 ```
 
 **Behaviour.**
-- Left: *Recent* (the last 8 placed in this project this session; selected when the search box is empty and the list
-  is not empty), *All*, then one entry per category (SF-01's category rule), sorted by localized name. Default 720 ×
+- Left: *Recent* (the last 20 placed, newest first, kept between runs), *Favourites*, *In this project* (CR-40 d; the first two
+  are one list with the Library page; an empty list says how it fills), *All*, then one entry per category (SF-01's category rule), sorted by localized name. Default 720 ×
   480 px, minimum 560 × 360.
 - Middle: SF-01's rows for the chosen category filtered by the search (all terms must match); ★ toggles a favourite.
 - Right: the preview of the selected row, its name, id, pin count and default part (MD-11).

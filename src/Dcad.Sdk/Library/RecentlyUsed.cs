@@ -3,16 +3,15 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Runtime.CompilerServices;
-using Dcad.Modules.Library.Catalog;
 using Dcad.Sdk.Ui;
 
-namespace Dcad.Modules.Library.Browser;
+namespace Dcad.Sdk.Library;
 
 /// <summary>
-/// D-100 *Recently used*: the items placed from the Library pages (Place, a card dropped on a page, *Save and place*,
-/// *Create and place*), newest first, at most <see cref="Max"/>, kept in the module's settings (D-71) by item, not by copy.
-/// One instance per settings (<see cref="For"/>), so every Library page and part editor of a host share it and hear
-/// <see cref="Changed"/>; the settings are read once and written on each use, never read per lookup.
+/// D-100, CR-40 d *Recently used*: the parts and symbols taken in hand on a page, whatever took them (the Insert dialog, the Library
+/// page, a card dropped, a typed command), newest first, at most <see cref="Max"/>, by <see cref="CatalogItemKey"/>, kept in the module
+/// settings (D-71). The Schematic module records; everyone reads. One instance per settings (<see cref="For"/>), so all who show it
+/// hear <see cref="Changed"/>; the settings are read once and written on each use, never read per lookup.
 /// </summary>
 public sealed class RecentlyUsed
 {
@@ -45,22 +44,10 @@ public sealed class RecentlyUsed
         return Shared.GetValue(settings, s => new RecentlyUsed(s));
     }
 
-    public bool Contains(LibraryEntry entry) => entry is not null && _rank.ContainsKey(entry.ItemKey);
+    public bool Contains(string itemKey) => _rank.ContainsKey(itemKey);
 
     /// <summary>0 for the newest; <see cref="int.MaxValue"/> for an item not used.</summary>
-    public int RankOf(LibraryEntry entry) => entry is not null && _rank.TryGetValue(entry.ItemKey, out var rank) ? rank : int.MaxValue;
-
-    public void Record(LibraryEntry entry)
-    {
-        ArgumentNullException.ThrowIfNull(entry);
-        Record(entry.ItemKey);
-    }
-
-    public void Record(EntryKind kind, string id)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(id);
-        Record(LibraryEntry.ItemKeyOf(kind, id));
-    }
+    public int RankOf(string itemKey) => _rank.TryGetValue(itemKey, out var rank) ? rank : int.MaxValue;
 
     public void Record(string itemKey)
     {

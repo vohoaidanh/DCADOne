@@ -9,6 +9,8 @@ using CommunityToolkit.Mvvm.Input;
 using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Sdk.Library;
+using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Schematic.Navigation;
 
@@ -23,19 +25,34 @@ public sealed record CatalogFact(string Label, string Value);
 /// <see cref="Dcad.Core.PartId"/>), how it reads, how a search finds it, and its preview and details, built when first
 /// shown.
 /// </summary>
-public sealed class CatalogRow(
+public sealed partial class CatalogRow(
     object key,
     string title,
     string subtitle,
     string category,
     Func<string, bool> matches,
     Func<IReadOnlyList<CatalogPreview>> previews,
-    Func<IReadOnlyList<CatalogFact>> facts)
+    Func<IReadOnlyList<CatalogFact>> facts) : ObservableObject
 {
+    /// <summary>The star: the same mark as on the Library page.</summary>
+    [ObservableProperty]
+    private bool _isFavourite;
+
     private readonly Lazy<IReadOnlyList<CatalogPreview>> _previews = new(previews);
     private readonly Lazy<IReadOnlyList<CatalogFact>> _facts = new(facts);
 
     public object Key { get; } = key;
+
+    /// <summary>How the lists of used and favourite items name the row.</summary>
+    public string ItemKey { get; } = key switch
+    {
+        PartId part => CatalogItemKey.Of(part),
+        SymbolRef symbol => CatalogItemKey.Of(symbol),
+        _ => throw new ArgumentException("A row is a part or a symbol.", nameof(key)),
+    };
+
+    /// <summary>The open project has it.</summary>
+    public bool InProject { get; init; }
 
     public string Title { get; } = title;
 
@@ -121,6 +138,8 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     private IReadOnlyList<CatalogRow> _all;
     private CatalogMemory _memory;
     private bool _switching;
+    private readonly RecentlyUsed _recent;
+    private readonly Favourites _favourites;
 
     /// <summary>Each tab left while the dialog is open, as it was left; its memory is written only by <see cref="Accept"/>.</summary>
     private readonly Dictionary<string, CatalogMemory> _leftTabs = [];
@@ -180,13 +199,15 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
 
     private Func<CatalogRow, bool>? _narrow;
 
-    public CatalogSelectionViewModel(string title, string searchHint, string note, IEnumerable<CatalogRow> rows, CatalogMemory? memory = null)
+    public CatalogSelectionViewModel(string title, string searchHint, string note, IEnumerable<CatalogRow> rows, IModuleSettings settings, CatalogMemory? memory = null)
     {
         ArgumentNullException.ThrowIfNull(rows);
         _title = title;
         _searchHint = searchHint;
         _note = note;
         _all = [.. rows];
+        _recent = RecentlyUsed.For(settings);
+        _favourites = Favourites.For(settings);
         _memory = memory ?? new CatalogMemory();
         _searchText = _memory.Search;
         FillCategories();
@@ -194,14 +215,14 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
         _selectedSource = Sources[0];
         _selectedStandard = Standards[0];
         _selectedPins = PinRanges[0];
-        _selectedCategory = Categories.FirstOrDefault(c => c.Value == _memory.Category) ?? Categories[0];
+        _selectedCategory = Node(_memory.Category);
         Uncover(_selectedCategory);
         ApplyFilter(_memory.Last);
     }
 
     /// <summary>CR-37 a: the Insert dialog - the tabs, opened on <paramref name="start"/> (its key); P and Y open it on theirs.</summary>
-    public CatalogSelectionViewModel(IReadOnlyList<CatalogTab> tabs, string start)
-        : this(First(tabs, start).Title, First(tabs, start).SearchHint, First(tabs, start).Note, First(tabs, start).Rows(), First(tabs, start).Memory)
+    public CatalogSelectionViewModel(IReadOnlyList<CatalogTab> tabs, string start, IModuleSettings settings)
+        : this(First(tabs, start).Title, First(tabs, start).SearchHint, First(tabs, start).Note, First(tabs, start).Rows(), settings, First(tabs, start).Memory)
     {
         Tabs = tabs;
         _selectedTab = First(tabs, start);
@@ -243,7 +264,10 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     /// <summary>Every node of the tree, from All down, as it lists them.</summary>
     public IReadOnlyList<CatalogCategory> Categories { get; private set; } = [];
 
-    /// <summary>CR-39: the tree on the left - its one root, All.</summary>
+    /// <summary>CR-40 d: the lists above the tree - Recent, Favourites, In this project.</summary>
+    public IReadOnlyList<CatalogCategory> Lists { get; private set; } = [];
+
+    /// <summary>CR-39: what stands on the left - the lists, then the groups under their one root, All.</summary>
     public ObservableCollection<CatalogCategory> Tree { get; } = [];
 
     /// <summary>The table's headings: the rows' own.</summary>
@@ -293,6 +317,17 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
 
     public bool IsEmpty => Rows.Count == 0;
 
+    /// <summary>Why no row shows: a list with nothing in it says how it fills.</summary>
+    public string EmptyText => string.IsNullOrWhiteSpace(SearchText) && SelectedCategory is { Count: 0 } node
+        ? node.List switch
+        {
+            CatalogList.Recent => SchematicStrings.ListRecentEmpty,
+            CatalogList.Favourites => SchematicStrings.ListFavouritesEmpty,
+            CatalogList.Project => SchematicStrings.ListProjectEmpty,
+            _ => SchematicStrings.SelectionEmpty,
+        }
+        : SchematicStrings.SelectionEmpty;
+
     public bool HasSelection => SelectedRow is not null;
 
     /// <summary>A part drawn in pieces: each preview is named.</summary>
@@ -337,7 +372,7 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
             }
 
             FillSources();
-            SelectedCategory = Categories.FirstOrDefault(c => c.Value == category) ?? Categories[0];
+            SelectedCategory = Node(category);
             SelectedSource = source is not null && Sources.Contains(source) ? source : Sources[0];
             SelectedStandard = standard is not null && Standards.Contains(standard) ? standard : Standards[0];
         }
@@ -353,9 +388,54 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     {
         var root = CatalogCategory.Tree(_all, SchematicStrings.PartCategoryAll, StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: false));
         Categories = [.. root.WithAll()];
+        foreach (var row in _all)
+        {
+            row.IsFavourite = _favourites.Contains(row.ItemKey);
+        }
+
+        Lists =
+        [
+            NewList(CatalogList.Recent, SchematicStrings.ListRecent),
+            NewList(CatalogList.Favourites, SchematicStrings.ListFavourites),
+            NewList(CatalogList.Project, SchematicStrings.ListProject),
+        ];
         Tree.Clear();
+        foreach (var list in Lists)
+        {
+            Tree.Add(list);
+        }
+
         Tree.Add(root);
         OnPropertyChanged(nameof(Columns));
+    }
+
+    private CatalogCategory NewList(CatalogList list, string label) =>
+        new($"list:{list}", label, [.. _all.Where(r => InList(r, list))], []) { List = list };
+
+    private bool InList(CatalogRow row, CatalogList list) => list switch
+    {
+        CatalogList.Recent => _recent.Contains(row.ItemKey),
+        CatalogList.Favourites => row.IsFavourite,
+        CatalogList.Project => row.InProject,
+        _ => true,
+    };
+
+    /// <summary>The list or group with this value; All when there is none.</summary>
+    private CatalogCategory Node(string? value) => Lists.Concat(Categories).FirstOrDefault(c => c.Value == value) ?? Categories[0];
+
+    /// <summary>The star (Ctrl+D): marks the row, or takes its mark away; one list with the Library page. A row unmarked in
+    /// Favourites stays in sight until the list is shown again: the same key marks it back, and never reaches another row.</summary>
+    [RelayCommand]
+    private void ToggleFavourite(CatalogRow? row)
+    {
+        if ((row ?? SelectedRow) is not { } marked)
+        {
+            return;
+        }
+
+        _favourites.Toggle(marked.ItemKey);
+        marked.IsFavourite = _favourites.Contains(marked.ItemKey);
+        Lists.Single(l => l.IsFavourites).Count = _all.Count(r => r.IsFavourite);
     }
 
     private void FillSources()
@@ -443,7 +523,7 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
             FillCategories();
             FillSources();
             SearchText = state.Search;
-            SelectedCategory = Categories.FirstOrDefault(c => c.Value == state.Category) ?? Categories[0];
+            SelectedCategory = Node(state.Category);
             Uncover(SelectedCategory);
             SelectedSource = Sources[0];
             SelectedStandard = Standards[0];
@@ -510,12 +590,15 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     private void ApplyFilter(object? keep)
     {
         var terms = SearchText.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var category = terms.Length == 0 ? SelectedCategory?.Value : null;
+        var node = terms.Length == 0 ? SelectedCategory : null;
+        var list = node?.List ?? CatalogList.None;
+        var category = list == CatalogList.None ? node?.Value : null;
         var (source, standard, pins) = (SourceFilter, StandardFilter, PinFilter);
         Rows.Clear();
-        foreach (var row in _all)
+        foreach (var row in list == CatalogList.Recent ? _all.OrderBy(r => _recent.RankOf(r.ItemKey)) : _all.AsEnumerable())
         {
-            if ((category is null || row.Path.Any(l => l.Value == category))
+            if (InList(row, list)
+                && (category is null || row.Path.Any(l => l.Value == category))
                 && terms.All(row.Matches)
                 && (source is null || row.Source == source)
                 && (standard is null || row.Standard == standard)
@@ -528,5 +611,6 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
 
         SelectedRow = Rows.FirstOrDefault(r => Equals(r.Key, keep)) ?? Rows.FirstOrDefault();
         OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(EmptyText));
     }
 }

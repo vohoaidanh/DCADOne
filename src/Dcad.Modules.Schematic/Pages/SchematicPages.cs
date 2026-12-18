@@ -164,6 +164,7 @@ public sealed class SchematicPages
             editor.AnswerSecondWire(answer);
             return null;
         });
+        editor.ItemInHand += (_, item) => Dcad.Sdk.Library.RecentlyUsed.For(_host.Settings).Record(item); // CR-40 d
         editor.SheetRemoved += (_, _) => _host.CloseView(PageDocumentKind.KindId, KeyOf(sheetId));
         editor.PendingWireEnded += (_, completed) => EndPendingWire(completed);
         editor.OffSheetWireEnded += (_, completed) => EndOffSheetWire(completed);
@@ -1321,6 +1322,7 @@ public sealed class SchematicPages
                 SchematicStrings.PartsSearch,
                 SchematicStrings.ChangePartChooseNote,
                 OtherParts(store),
+                _host.Settings,
                 _changeChoice)
             {
                 NarrowLabel = SchematicStrings.PartsCompatibleOnly,
@@ -1371,6 +1373,7 @@ public sealed class SchematicPages
             SchematicStrings.PartsSearch,
             SchematicStrings.AssignPartNote,
             CatalogRows.Parts(store.Current, store.Context.Parts, _host.Library),
+            _host.Settings,
             _changeChoice)
         {
             AcceptLabel = SchematicStrings.CatalogChoose,
@@ -1415,14 +1418,14 @@ public sealed class SchematicPages
     public CatalogSelectionViewModel? NewPartSelection() =>
         _host.Store is { } store
             ? new CatalogSelectionViewModel(SchematicStrings.PartDialogTitle, SchematicStrings.PartsSearch, SchematicStrings.PartDialogNote,
-                CatalogRows.Parts(store.Current, store.Context.Parts, _host.Library), _partChoice)
+                CatalogRows.Parts(store.Current, store.Context.Parts, _host.Library), _host.Settings, _partChoice)
             : null;
 
     /// <summary>DL-09 (SR-INS-17, Y): the Symbol selection dialog over the project and the catalog; null without a project.</summary>
     public CatalogSelectionViewModel? NewSymbolSelection() =>
         _host.Store is { } store
             ? new CatalogSelectionViewModel(SchematicStrings.SymbolDialogTitle, SchematicStrings.SymbolsSearch, SchematicStrings.SymbolDialogNote,
-                CatalogRows.Symbols(store.Current, store.Context.Parts, _host.Library), _symbolChoice)
+                CatalogRows.Symbols(store.Current, store.Context.Parts, _host.Library), _host.Settings, _symbolChoice)
             : null;
 
     /// <summary>
@@ -1463,6 +1466,7 @@ public sealed class SchematicPages
                     SchematicStrings.PartsSearch,
                     SchematicStrings.NewDeviceChooseNote,
                     CatalogRows.Parts(store.Current, store.Context.Parts, _host.Library),
+                    _host.Settings,
                     _newDeviceChoice)
                 {
                     AcceptLabel = SchematicStrings.CatalogChoose,
@@ -1571,7 +1575,7 @@ public sealed class SchematicPages
             new(InsertSymbolTab, SchematicStrings.InsertTabSymbol, SchematicStrings.SymbolDialogTitle, SchematicStrings.SymbolsSearch, SchematicStrings.SymbolDialogNote,
                 () => CatalogRows.Symbols(store.Current, store.Context.Parts, _host.Library), _symbolChoice) { Purpose = SchematicStrings.InsertSymbolPurpose },
         ];
-        return new CatalogSelectionViewModel(tabs, tab) { ProjectName = store.Current.Meta.Name };
+        return new CatalogSelectionViewModel(tabs, tab, _host.Settings) { ProjectName = store.Current.Meta.Name };
     }
 
     /// <summary>Placing a device from the Project tab arms PLACEDEVICE on the active page (the next click places it).</summary>

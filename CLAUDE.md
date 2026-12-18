@@ -83,7 +83,8 @@ for automotive electrical schematics and wiring harness design.
    CR-40 (2026-12-18, approved; `items/symbol-groups.md`, slices a…f before P11): where a symbol is listed is library data - `symbol-groups.json` of each
    library, laid over each other by library order; ask only Core `SymbolGroups.Of(catalog)` (`PlaceOf`, `Path`, `IsHidden`; architecture test).
    Groups are for finding only: nothing electrical, no report and no project reads them (a block that supplies current says `FunctionDefinition.Source`).
-   Slices a, b, c built; next: d (Recent / Favourites / In this project), e (27 symbols).
+   Slices a…d built (d: `Dcad.Sdk.Library.RecentlyUsed` / `Favourites`, one list for Insert and the Library page; only
+   `SheetEditorViewModel.ItemInHand` says what was used); next: e (27 symbols). What is left of Schematic, in order: `docs/ui/schematic-finish-plan.md`.
    CR-41 (2026-12-18, built = slice c): the Library page lists libraries and groups apart; *Arrange groups* edits the symbol groups in the tree
    (Library `Browser/Arranging`) - change them only through Core `SymbolArrangement` and `ILibraryService.EditSymbolGroups` (what a library
    above decides is refused, never written). A tab that edits something of its own only at times says so by `IEditHistory.IsEditing` /

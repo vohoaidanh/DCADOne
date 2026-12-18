@@ -238,7 +238,7 @@ public sealed partial class LibraryListViewModel : ObservableObject, IDisposable
     private void ToggleFavourite(EntryRowViewModel row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        _state.Favourites.Toggle(row.Entry);
+        _state.Favourites.Toggle(row.Entry.ItemKey);
     }
 
     partial void OnSelectedRowChanged(EntryRowViewModel? value)
@@ -253,7 +253,7 @@ public sealed partial class LibraryListViewModel : ObservableObject, IDisposable
     {
         foreach (var row in _rows.Values)
         {
-            row.IsFavourite = _state.Favourites.Contains(row.Entry);
+            row.IsFavourite = _state.Favourites.Contains(row.Entry.ItemKey);
         }
 
         if (_state.FavouritesOnly)
@@ -300,8 +300,8 @@ public sealed partial class LibraryListViewModel : ObservableObject, IDisposable
         var shown = new List<EntryRowViewModel>();
         foreach (var entry in index.Of(_state.Kind))
         {
-            if (scope.Includes(entry) && query.Matches(entry, index) && (!_state.FavouritesOnly || _state.Favourites.Contains(entry))
-                && (!_state.RecentOnly || _state.Recent.Contains(entry)))
+            if (scope.Includes(entry) && query.Matches(entry, index) && (!_state.FavouritesOnly || _state.Favourites.Contains(entry.ItemKey))
+                && (!_state.RecentOnly || _state.Recent.Contains(entry.ItemKey)))
             {
                 shown.Add(Row(entry, index));
             }
@@ -330,7 +330,7 @@ public sealed partial class LibraryListViewModel : ObservableObject, IDisposable
     {
         if (!_rows.TryGetValue(entry.Key, out var row))
         {
-            row = new EntryRowViewModel(entry, index, _preview) { IsFavourite = _state.Favourites.Contains(entry) };
+            row = new EntryRowViewModel(entry, index, _preview) { IsFavourite = _state.Favourites.Contains(entry.ItemKey) };
             _rows[entry.Key] = row;
         }
 
@@ -341,7 +341,7 @@ public sealed partial class LibraryListViewModel : ObservableObject, IDisposable
     {
         if (_state.RecentOnly)
         {
-            return [.. rows.OrderBy(r => _state.Recent.RankOf(r.Entry))];
+            return [.. rows.OrderBy(r => _state.Recent.RankOf(r.Entry.ItemKey))];
         }
 
         var text = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);

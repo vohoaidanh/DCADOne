@@ -900,4 +900,11 @@
   <data name="RotationTip" xml:space="preserve"><value>Góc xoay khi đặt</value></data>
   <data name="SelectionWindowTitle" xml:space="preserve"><value>{0} - [Dự án: {1}]</value></data>
   <data name="FilterAllStandards" xml:space="preserve"><value>Mọi tiêu chuẩn</value></data>
+  <data name="ListRecent" xml:space="preserve"><value>Gần đây</value></data>
+  <data name="ListFavourites" xml:space="preserve"><value>Yêu thích</value></data>
+  <data name="ListProject" xml:space="preserve"><value>Trong dự án này</value></data>
+  <data name="ListRecentEmpty" xml:space="preserve"><value>Những gì bạn đặt sẽ được liệt kê ở đây, mới nhất trước.</value></data>
+  <data name="ListFavouritesEmpty" xml:space="preserve"><value>Bấm ngôi sao của một dòng (Ctrl+D) để giữ nó ở đây.</value></data>
+  <data name="ListProjectEmpty" xml:space="preserve"><value>Dự án chưa có mục nào.</value></data>
+  <data name="FavouriteTip" xml:space="preserve"><value>Thêm vào / bỏ khỏi yêu thích (Ctrl+D)</value></data>
 </root>

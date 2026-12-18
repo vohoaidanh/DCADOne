@@ -65,7 +65,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     {
         ArgumentNullException.ThrowIfNull(host);
         _host = host;
-        State = new LibraryBrowserState(new Favourites(host.Settings), RecentlyUsed.For(host.Settings));
+        State = new LibraryBrowserState(Favourites.For(host.Settings), RecentlyUsed.For(host.Settings));
         Tree = new LibraryTreeViewModel(State);
         List = new LibraryListViewModel(State, Preview);
         Details = new EntryDetailsViewModel(State, Context, Preview, Save);
@@ -106,7 +106,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             Action("copy", LibraryStrings.ActionCopy, null, e => e is { Part: not null, IsShadowed: false } && CopyTargets(e, duplicate: false).Count > 0,
                 e => OpenCopy(e, duplicate: false), kind: EntryKind.Part),
             Action("delete", LibraryStrings.ActionDelete, "Delete", CanDelete, e => PendingDelete = e, kind: EntryKind.Part),
-            Action("favourite", LibraryStrings.ToggleFavourite, "Ctrl+D", _ => true, State.Favourites.Toggle, inToolbar: false),
+            Action("favourite", LibraryStrings.ToggleFavourite, "Ctrl+D", _ => true, e => State.Favourites.Toggle(e.ItemKey), inToolbar: false),
             Action("usedin", LibraryStrings.ActionUsedIn, null, e => e.Part is not null,
                 _ => Details.SelectedSection = Details.Sections.FirstOrDefault(s => s.Id == "used"), inToolbar: false),
             // CR-41: where a symbol is listed.
@@ -511,25 +511,10 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         _store is not null && !entry.IsShadowed
         && (entry.Part is { } part ? PartKinds.IsDevice(part) : entry.Symbol is { Palette: true });
 
-    /// <summary>Through the Schematic module's command by name (D-70), which brings the page back and puts it in hand.
-    /// Counted as used once the command ran on a project that has a page to place on (PLACEPART opens one).</summary>
-    private void Place(LibraryEntry entry)
-    {
+    /// <summary>Through the Schematic module's command by name (D-70), which brings the page back, puts it in hand and counts it as
+    /// used (<see cref="RecentlyUsed"/>).</summary>
+    private void Place(LibraryEntry entry) =>
         _host.RunCommand((entry.Kind == EntryKind.Part ? "PLACEPART " : "PLACESYM ") + entry.Id);
-        if (_store?.Current.Sheets.Count > 0)
-        {
-            State.Recent.Record(entry);
-        }
-    }
-
-    /// <summary>D-100: a dragged card was dropped where it was taken (a page) - only then is it counted as used.</summary>
-    public void Dropped(EntryRowViewModel? row)
-    {
-        if (row is not null && !Arranging.IsActive && DragTextOf(row) is not null)
-        {
-            State.Recent.Record(row.Entry);
-        }
-    }
 
     private bool CanDelete(LibraryEntry entry) => entry.Part is not null && DetailSections.CanEdit(entry, State.Index);
 

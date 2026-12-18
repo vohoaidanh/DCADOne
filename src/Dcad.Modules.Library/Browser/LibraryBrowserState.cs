@@ -4,6 +4,7 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using Dcad.Modules.Library.Catalog;
+using Dcad.Sdk.Library;
 
 namespace Dcad.Modules.Library.Browser;
 

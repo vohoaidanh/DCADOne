@@ -82,28 +82,22 @@ public sealed class LibraryManagerViewModelTests
     public void D100_RecentlyUsed_ListsWhatWasPlaced_NewestFirst_AndIsKept()
     {
         var (vm, host, _) = New();
-        host.Store = new DocumentStore(Dcad.Core.Model.ProjectDocument.Create("t", DateTimeOffset.UnixEpoch), CommandContext.Default);
-        var placeable = vm.List.RowsShown.Where(r => vm.DragTextOf(r) is not null).Take(2).ToList();
-        Assert.Equal(2, placeable.Count);
-
-        vm.State.Selected = placeable[0].Entry;
-        vm.PlaceAction.Run();
-        Assert.Empty(vm.State.Recent.Keys); // no page to place on: PLACEPART is refused, nothing counted
-        Assert.True(host.Store.Execute(new Dcad.Core.Commands.Sheets.AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
-
-        vm.PlaceAction.Run();
+        var items = vm.List.RowsShown.Take(2).Select(r => r.Entry).ToList();
+        Assert.Equal(2, items.Count);
         vm.State.RecentOnly = true;
-        vm.Dropped(placeable[1]); // a drag counts once a page took it
-        Assert.Equal([placeable[1].Entry.Key, placeable[0].Entry.Key], vm.List.RowsShown.Select(r => r.Entry.Key));
+        Assert.Empty(vm.List.RowsShown);
 
-        // the part editor's Save and place records in the same list, and the open page shows it at once
-        RecentlyUsed.For(host.Settings).Record(placeable[0].Entry.Kind, placeable[0].Entry.Id);
-        Assert.Equal([placeable[0].Entry.Key, placeable[1].Entry.Key], vm.List.RowsShown.Select(r => r.Entry.Key));
+        // The Schematic module records what is taken in hand; the open page shows it at once.
+        RecentlyUsed.For(host.Settings).Record(items[0].ItemKey);
+        RecentlyUsed.For(host.Settings).Record(items[1].ItemKey);
+        Assert.Equal([items[1].Key, items[0].Key], vm.List.RowsShown.Select(r => r.Entry.Key));
+        RecentlyUsed.For(host.Settings).Record(items[0].ItemKey);
+        Assert.Equal([items[0].Key, items[1].Key], vm.List.RowsShown.Select(r => r.Entry.Key));
         vm.Dispose();
 
         var settings = new InMemoryModuleSettings();
         settings.Set(RecentlyUsed.SettingsKey, host.Settings.Get(RecentlyUsed.SettingsKey, Array.Empty<string>()));
-        Assert.Equal(0, RecentlyUsed.For(settings).RankOf(placeable[0].Entry)); // kept in the settings
+        Assert.Equal(0, RecentlyUsed.For(settings).RankOf(items[0].ItemKey)); // kept in the settings
     }
 
     [Fact]
