@@ -727,8 +727,8 @@ public sealed partial class DesignTabViewModel : ObservableObject
         var catalog = store.Context.Parts;
         var existingTags = doc.Devices.Values.Select(d => d.Tag);
         var nextTag = DeviceParts.TryBody(doc, catalog, source, out var part)
-            ? DeviceTagSuggester.Suggest(part, existingTags)
-            : DeviceTagSuggester.Suggest(ProductGroupId.Generic, existingTags);
+            ? DeviceTagSuggester.Suggest(catalog, part, existingTags)
+            : DeviceTagSuggester.Suggest(catalog, ProductGroupId.Generic, existingTags);
         var newDevice = DeviceParts.NewLike(source, new DeviceId(Guid.NewGuid()), nextTag);
 
         if (Report(store.Execute(new AddDevice(newDevice))))

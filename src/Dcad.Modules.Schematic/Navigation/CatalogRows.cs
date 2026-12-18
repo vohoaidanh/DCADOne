@@ -153,7 +153,7 @@ public static class CatalogRows
                     new CatalogFact(SchematicStrings.FactCategory, CategoryNames.Of(catalog, part.Group)),
                     new CatalogFact(SchematicStrings.FactPins, PinsText(pins)),
                     new CatalogFact(SchematicStrings.FactPieces, roles.Count > 0 ? string.Join(", ", roles) : None),
-                    new CatalogFact(SchematicStrings.FactTagPrefix, TagPrefixes.For(part)),
+                    new CatalogFact(SchematicStrings.FactTagPrefix, TagPrefixes.For(catalog, part)),
                     new CatalogFact(SchematicStrings.FactSource, source),
                     new CatalogFact(SchematicStrings.FactId, part.Id.Value),
                 ])

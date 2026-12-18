@@ -190,7 +190,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         }
 
         IsTemporary = true;
-        SuggestTag(DeviceTagSuggester.Suggest(ProductGroupId.Generic, _store.Current.Devices.Values.Select(d => d.Tag)));
+        SuggestTag(DeviceTagSuggester.Suggest(_store.Context.Parts, ProductGroupId.Generic, _store.Current.Devices.Values.Select(d => d.Tag)));
         Error = InputError();
     }
 
@@ -284,7 +284,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         var group = ConnectionDevices.IsConnection(block.Id)
             ? ConnectionDevices.GroupOf(ConnectionDevices.New(DeviceId.New(), string.Empty, block.Id, 1))
             : ProductGroups.StartingWith(_store.Context.Parts, block.Id) ?? ProductGroupId.Generic;
-        SuggestTag(DeviceTagSuggester.Suggest(group, _store.Current.Devices.Values.Select(d => d.Tag)));
+        SuggestTag(DeviceTagSuggester.Suggest(_store.Context.Parts, group, _store.Current.Devices.Values.Select(d => d.Tag)));
         Error = InputError();
     }
 
@@ -368,7 +368,7 @@ public sealed partial class NewDeviceViewModel : ObservableObject
         IsTemporary = false;
         NeedsPinCount = false;
         SelectedFunction = null;
-        SuggestTag(DeviceTagSuggester.Suggest(value, _store.Current.Devices.Values.Select(d => d.Tag)));
+        SuggestTag(DeviceTagSuggester.Suggest(_store.Context.Parts, value, _store.Current.Devices.Values.Select(d => d.Tag)));
         Error = InputError();
     }
 }

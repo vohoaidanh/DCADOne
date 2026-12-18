@@ -84,9 +84,9 @@ public static class ComponentScene
     private const double SmallLabelHeight = 1.8;
 
     /// <summary>The sample values property texts show (CE-14).</summary>
-    public static string SampleOf(string anchor, Part part) => anchor switch
+    public static string SampleOf(string anchor, Part part, IPartCatalog catalog) => anchor switch
     {
-        SymbolAnchorNames.Tag => "-" + TagPrefixes.For(part) + "1",
+        SymbolAnchorNames.Tag => "-" + TagPrefixes.For(catalog, part) + "1",
         SymbolAnchorNames.Description => part.Description.Length > 0 ? part.Description : "Description",
         SymbolAnchorNames.Part => part.Mpn,
         SymbolAnchorNames.Value => "20 A",
@@ -99,7 +99,7 @@ public static class ComponentScene
         _ => anchor,
     };
 
-    public static Scene Build(ComponentFunction? function, Part part, bool showSymbolPins = false)
+    public static Scene Build(ComponentFunction? function, Part part, IPartCatalog catalog, bool showSymbolPins = false)
     {
         ArgumentNullException.ThrowIfNull(part);
         var items = new List<RenderItem>();
@@ -141,7 +141,7 @@ public static class ComponentScene
             {
                 Owner = ComponentItems.Anchor(anchor.Name),
                 Position = anchor.Point,
-                Text = SampleOf(anchor.Name, part),
+                Text = SampleOf(anchor.Name, part, catalog),
                 HeightMm = LabelHeight,
                 HAlign = anchor.HAlign,
                 Bounds = Around(anchor.Point, 6),

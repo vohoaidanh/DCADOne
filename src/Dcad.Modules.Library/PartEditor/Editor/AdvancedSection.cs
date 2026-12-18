@@ -18,10 +18,13 @@ public sealed class AdvancedSection : PartEditorSection
     private readonly EditorField _tagPrefix;
     private readonly bool _symbolMode;
 
+    private readonly Dcad.Sdk.Library.ILibraryService _library;
+
     public AdvancedSection(PartEditorContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
         var session = context.Session;
+        _library = context.Library;
         _symbolMode = context.IsSymbolMode;
         void Apply(IPartEdit edit) => session.Apply(edit);
         _tagPrefix = new EditorField("tagPrefix", LibraryStrings.FieldTagPrefix, FieldKind.Text, p => p.TagPrefix ?? string.Empty, PartEdits.TagPrefix, Apply);
@@ -50,7 +53,7 @@ public sealed class AdvancedSection : PartEditorSection
             field.Refresh(part, editable);
         }
 
-        _tagPrefix.Placeholder = TagPrefixes.For(part.Group); // PE-04: an empty prefix is the category's
+        _tagPrefix.Placeholder = TagPrefixes.For(_library.Catalog, part.Group); // PE-04: an empty prefix is the category's
     }
 
     public override bool Shows(string field) => Fields.Any(f => f.Key == field);

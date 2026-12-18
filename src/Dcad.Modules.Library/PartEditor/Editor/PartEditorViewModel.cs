@@ -419,7 +419,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         }
     }
 
-    partial void OnShowSymbolPinsChanged(bool value) => Scene = ComponentScene.Build(CurrentFunction, Session.Draft, value);
+    partial void OnShowSymbolPinsChanged(bool value) => Scene = ComponentScene.Build(CurrentFunction, Session.Draft, _host.Library.Catalog, value);
 
     partial void OnSelectedPinRowChanged(PinRow? value)
     {
@@ -503,7 +503,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     private void ShowFunction(string? role)
     {
         CurrentFunction = Functions.FirstOrDefault(f => f.Role == role) ?? (Functions.Count > 0 ? Functions[0] : null);
-        Scene = ComponentScene.Build(CurrentFunction, Session.Draft, ShowSymbolPins);
+        Scene = ComponentScene.Build(CurrentFunction, Session.Draft, _host.Library.Catalog, ShowSymbolPins);
         RefreshCards();
 
         if (_drawing.Tool is not null && !CanDraw)

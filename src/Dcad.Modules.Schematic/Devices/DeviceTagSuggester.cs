@@ -14,23 +14,23 @@ namespace Dcad.Modules.Schematic.Devices;
 /// </summary>
 public static class DeviceTagSuggester
 {
-    public static string PrefixFor(ProductGroupId category) => TagPrefixes.For(category);
+    public static string PrefixFor(IPartCatalog catalog, ProductGroupId category) => TagPrefixes.For(catalog, category);
 
     /// <summary>The prefix of a part's devices: the part's own <see cref="Part.TagPrefix"/>, else its category's (SF-09).</summary>
-    public static string PrefixFor(Part part)
+    public static string PrefixFor(IPartCatalog catalog, Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return TagPrefixes.For(part);
+        return TagPrefixes.For(catalog, part);
     }
 
-    public static string Suggest(Part part, IEnumerable<string> existingTags)
+    public static string Suggest(IPartCatalog catalog, Part part, IEnumerable<string> existingTags)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return Suggest(PrefixFor(part), existingTags);
+        return Suggest(PrefixFor(catalog, part), existingTags);
     }
 
-    public static string Suggest(ProductGroupId category, IEnumerable<string> existingTags) =>
-        Suggest(PrefixFor(category), existingTags);
+    public static string Suggest(IPartCatalog catalog, ProductGroupId category, IEnumerable<string> existingTags) =>
+        Suggest(PrefixFor(catalog, category), existingTags);
 
     private static string Suggest(string prefix, IEnumerable<string> existingTags)
     {

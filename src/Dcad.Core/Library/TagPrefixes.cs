@@ -11,6 +11,7 @@ namespace Dcad.Core.Library;
 /// </summary>
 public static class TagPrefixes
 {
+    /// <summary>For a catalog that does not say (a group a missing library brought): dcad's own letters.</summary>
     private static readonly Dictionary<ProductGroupId, string> ByCategory = new()
     {
         [ProductGroupId.Relay] = "K",
@@ -26,9 +27,16 @@ public static class TagPrefixes
         [ProductGroupId.InlineConnector] = "X",
     };
 
-    /// <summary>The prefix of the group, else of the nearest group above it that has one, else "A".</summary>
-    public static string For(ProductGroupId group)
+    /// <summary>The prefix the libraries give the group or the nearest group above it (<see cref="ProductGroups.TagPrefixOf"/>);
+    /// "A" when nothing says.</summary>
+    public static string For(IPartCatalog catalog, ProductGroupId group)
     {
+        ArgumentNullException.ThrowIfNull(catalog);
+        if (ProductGroups.TagPrefixOf(catalog, group) is { } own)
+        {
+            return own;
+        }
+
         for (ProductGroupId? at = group; at is { } step; at = step.Parent)
         {
             if (ByCategory.TryGetValue(step, out var prefix))
@@ -41,12 +49,12 @@ public static class TagPrefixes
     }
 
     /// <summary>The prefix of a device that starts with a function of this type: the product group a part of it starts in.</summary>
-    public static string For(IPartCatalog catalog, FunctionTypeId type) => For(ProductGroups.StartingWith(catalog, type) ?? ProductGroupId.Generic);
+    public static string For(IPartCatalog catalog, FunctionTypeId type) => For(catalog, ProductGroups.StartingWith(catalog, type) ?? ProductGroupId.Generic);
 
     /// <summary>The prefix of a part's devices: the part's own <see cref="Part.TagPrefix"/>, else its group's (SF-09).</summary>
-    public static string For(Part part)
+    public static string For(IPartCatalog catalog, Part part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        return part.TagPrefix ?? For(part.Group);
+        return part.TagPrefix ?? For(catalog, part.Group);
     }
 }

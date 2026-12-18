@@ -34,7 +34,7 @@ public sealed partial class PartEditorViewModel
                 if (!ReferenceEquals(symbol, _seen.Symbol) || !ReferenceEquals(part, _seen.Part) || canDraw != _seen.CanDraw)
                 {
                     _seen = (symbol, part, canDraw);
-                    _items = Build(symbol, part, canDraw);
+                    _items = Build(symbol, part, editor._host.Library.Catalog, canDraw);
                 }
 
                 return _items;
@@ -79,7 +79,7 @@ public sealed partial class PartEditorViewModel
 
         private static string Id(int index) => ComponentItems.Id(ComponentItems.Primitive(index));
 
-        private static List<DrawingItem> Build(LibrarySymbol? symbol, Part part, bool canDraw)
+        private static List<DrawingItem> Build(LibrarySymbol? symbol, Part part, IPartCatalog catalog, bool canDraw)
         {
             var items = new List<DrawingItem>();
             if (symbol is null)
@@ -102,7 +102,7 @@ public sealed partial class PartEditorViewModel
             // A property text is picked anywhere on its sample text, as it is drawn.
             foreach (var anchor in symbol.Anchors)
             {
-                var sample = ComponentScene.SampleOf(anchor.Name, part);
+                var sample = ComponentScene.SampleOf(anchor.Name, part, catalog);
                 var width = Math.Max(1, sample.Length) * TextHeight * 0.6;
                 var x = anchor.HAlign switch
                 {

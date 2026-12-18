@@ -109,14 +109,14 @@ public sealed class ComponentEditorScenarioTests
         var function = new ComponentFunction("coil", map, symbol, DrawingSource.Own, []);
         var part = Samples.Part("user/k", "K", "ACME", ProductGroupId.Relay);
 
-        var texts = ComponentScene.Build(function, part).Items.OfType<Dcad.Canvas.Rendering.TextRenderItem>().ToList();
+        var texts = ComponentScene.Build(function, part, InMemoryPartCatalog.Empty).Items.OfType<Dcad.Canvas.Rendering.TextRenderItem>().ToList();
         foreach (var pin in symbol.Pins) // D-94: never over the connection point
         {
             Assert.DoesNotContain(texts, t => t.Owner == ComponentItems.Pin(pin.Id) && t.Bounds.Contains(pin.Position));
         }
 
         Assert.Equal(["86", "85", "U", "?"], texts.Where(t => t.Owner.Sub!.StartsWith("pin:", StringComparison.Ordinal)).Select(t => t.Text));
-        var named = ComponentScene.Build(function, part, showSymbolPins: true).Items.OfType<Dcad.Canvas.Rendering.TextRenderItem>()
+        var named = ComponentScene.Build(function, part, InMemoryPartCatalog.Empty, showSymbolPins: true).Items.OfType<Dcad.Canvas.Rendering.TextRenderItem>()
             .Select(t => t.Text).ToList();
         Assert.Contains("L", named);
         Assert.Contains("D", named);

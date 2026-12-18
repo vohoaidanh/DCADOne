@@ -167,12 +167,14 @@ public static class ProductGroups
 
     /// <summary>
     /// ADR 0023 §8: the group a new part made of <paramref name="block"/> starts in - the shallowest group whose starting
-    /// functions list it (catalog order breaks a tie); null when none does.
+    /// functions list it (catalog order breaks a tie), else the one the block names (<see cref="FunctionDefinition.StartsIn"/>); null when
+    /// nothing says.
     /// </summary>
     public static ProductGroupId? StartingWith(IPartCatalog catalog, FunctionTypeId block)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        return catalog.ProductGroups.Where(g => g.Functions.Contains(block)).OrderBy(g => g.Id.Value.Count(c => c == '/')).FirstOrDefault()?.Id;
+        return catalog.ProductGroups.Where(g => g.Functions.Contains(block)).OrderBy(g => g.Id.Value.Count(c => c == '/')).FirstOrDefault()?.Id
+            ?? catalog.FunctionTypes.FirstOrDefault(t => t.Id == block)?.StartsIn;
     }
 
     /// <summary>What is wrong with the catalog's groups: an id twice, a missing parent, a group with no kind on its path.</summary>

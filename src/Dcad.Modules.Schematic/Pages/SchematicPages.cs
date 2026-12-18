@@ -939,8 +939,8 @@ public sealed class SchematicPages
         var catalog = store.Context.Parts;
         var existingTags = doc.Devices.Values.Select(d => d.Tag);
         var nextTag = DeviceParts.TryBody(doc, catalog, source, out var part)
-            ? DeviceTagSuggester.Suggest(part, existingTags)
-            : DeviceTagSuggester.Suggest(ProductGroupId.Generic, existingTags);
+            ? DeviceTagSuggester.Suggest(catalog, part, existingTags)
+            : DeviceTagSuggester.Suggest(catalog, ProductGroupId.Generic, existingTags);
         var newDev = DeviceParts.NewLike(source, DeviceId.New(), nextTag);
 
         if (store.Execute(new AddDevice(newDev)) is { Succeeded: false } rejected)
@@ -1611,7 +1611,7 @@ public sealed class SchematicPages
         var device = tag.Length > 0
             ? grounds.FirstOrDefault(d => string.Equals(d.Tag.Trim(), tag, StringComparison.OrdinalIgnoreCase))
             : grounds.FirstOrDefault(d => d.Id == _lastGround) ?? grounds.FirstOrDefault();
-        var name = device?.Tag ?? (tag.Length > 0 ? tag : DeviceTagSuggester.Suggest(ProductGroupId.GroundPoint, document.Devices.Values.Select(d => d.Tag)));
+        var name = device?.Tag ?? (tag.Length > 0 ? tag : DeviceTagSuggester.Suggest(store.Context.Parts, ProductGroupId.GroundPoint, document.Devices.Values.Select(d => d.Tag)));
         var id = device?.Id ?? DeviceId.New();
         _lastGround = id;
         _groundToAsk = tag.Length == 0 && device is not null ? (page, id) : null;
@@ -1638,7 +1638,7 @@ public sealed class SchematicPages
         }
 
         var document = store.Current;
-        var fresh = DeviceTagSuggester.Suggest(ProductGroupId.GroundPoint, document.Devices.Values.Select(d => d.Tag));
+        var fresh = DeviceTagSuggester.Suggest(store.Context.Parts, ProductGroupId.GroundPoint, document.Devices.Values.Select(d => d.Tag));
         var values = GroundValues(document, store.Context.Parts, device).Append(new CommandValue(fresh, SchematicStrings.GroundNewPoint)).ToList();
         _host.Ask("GROUND", SchematicStrings.Format(SchematicStrings.GroundWhichPoint, current.Tag), values, answer =>
         {

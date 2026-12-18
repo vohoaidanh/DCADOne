@@ -42,6 +42,9 @@ internal sealed class FunctionTypeDto
 
     public bool? Source { get; set; }
 
+    /// <summary>The product group a part or device of this type starts in, when no group starts with it.</summary>
+    public ProductGroupId? StartsIn { get; set; }
+
     public IoKind? Io { get; set; }
 
     public SortedDictionary<string, string>? Ext { get; set; }

@@ -1421,6 +1421,8 @@ public static class LibraryStrings
 
     public static string ArrangeGroupRenamed => Get(nameof(ArrangeGroupRenamed));
 
+    public static string VocabularyStartsIn => Get(nameof(VocabularyStartsIn));
+
     /// <summary>Fills {0}, {1}… of a localized template in the UI culture.</summary>
     public static string Format(string template, params object?[] values)
     {

@@ -34,6 +34,7 @@ public static class FunctionTypesFile
             ShortAll = f.ShortAll ?? false,
             Main = f.Main ?? false,
             Source = f.Source ?? f.Group == "source",
+            StartsIn = f.StartsIn,
             Io = f.Io,
             Ext = Map.Strings(f.Ext),
         })];
@@ -59,6 +60,7 @@ public static class FunctionTypesFile
             ShortAll = Map.Flag(t.ShortAll),
             Main = Map.Flag(t.Main),
             Source = Map.Flag(t.Source),
+            StartsIn = t.StartsIn,
             Io = t.Io,
             Ext = Map.Strings(t.Ext),
         })],

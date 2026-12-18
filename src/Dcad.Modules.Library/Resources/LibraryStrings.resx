@@ -714,4 +714,5 @@
   <data name="MenuMoveGroup" xml:space="preserve"><value>Move group into</value></data>
   <data name="MenuMoveSymbolHere" xml:space="preserve"><value>Move symbol "{0}" here</value></data>
   <data name="ArrangeGroupRenamed" xml:space="preserve"><value>Group {0} renamed to {1}.</value></data>
+  <data name="VocabularyStartsIn" xml:space="preserve"><value>Starts in group</value></data>
 </root>

@@ -275,13 +275,13 @@ public sealed partial class PartEditorViewModel
         {
             var preview = SymbolEdits.Move(symbol, ComponentItems.ItemsOf(_drawing.Editable), _drawing.DragOffset).Apply(Session.State);
             var moved = ComponentFunctions.Of(preview, _lookup).FirstOrDefault(f => f.Role == function.Role);
-            Scene = ComponentScene.Build(moved, preview.Part, ShowSymbolPins);
+            Scene = ComponentScene.Build(moved, preview.Part, _host.Library.Catalog, ShowSymbolPins);
             _dragShown = true;
         }
         else if (_dragShown)
         {
             _dragShown = false;
-            Scene = ComponentScene.Build(CurrentFunction, Session.Draft, ShowSymbolPins);
+            Scene = ComponentScene.Build(CurrentFunction, Session.Draft, _host.Library.Catalog, ShowSymbolPins);
         }
     }
 

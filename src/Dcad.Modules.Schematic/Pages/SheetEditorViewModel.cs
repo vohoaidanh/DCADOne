@@ -256,7 +256,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         var roles = SymbolResolver.Roles(document, parts, part);
-        string NextTag() => DeviceTagSuggester.Suggest(part, _store.Current.Devices.Values.Select(d => d.Tag));
+        string NextTag() => DeviceTagSuggester.Suggest(_store.Context.Parts, part, _store.Current.Devices.Values.Select(d => d.Tag));
         var tool = new PlaceSymbolTool(default, SymbolInstanceId.New, roles.Count > 0 ? roles[0] : null)
         {
             Variants = roles,
@@ -671,7 +671,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>SPLICE: the next click on a drawn wire inserts a splice there, then SELECT resumes.</summary>
-    public void UseSplice() => UseTool(new InsertSpliceTool(message => Message?.Invoke(this, new EditorMessage(message, MessageSeverity.Warning))), "SPLICE", singleShot: true);
+    public void UseSplice() => UseTool(new InsertSpliceTool(_store.Context.Parts, message => Message?.Invoke(this, new EditorMessage(message, MessageSeverity.Warning))), "SPLICE", singleShot: true);
 
     /// <param name="worldPoint">Where the pointer is.</param>
     /// <param name="modifiers">The keys held: Alt means no snapping at all (CV-05).</param>
@@ -2148,7 +2148,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var built = InsertSpliceTool.Build(_store.Current, SheetId, Scene, pending.Wire, pending.At, pinCount: 3);
+        var built = InsertSpliceTool.Build(_store.Current, _store.Context.Parts, SheetId, Scene, pending.Wire, pending.At, pinCount: 3);
         if (built.Commands is null)
         {
             Message?.Invoke(this, new EditorMessage(SchematicStrings.Said("WIRE", built.Error ?? string.Empty), MessageSeverity.Warning));
@@ -2207,7 +2207,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         // Splice along the existing wire near the pin, but not on it: a routed wire can begin with a stub shorter than the dot.
         var atStart = Distance(drawn[0], p) <= Distance(drawn[^1], p);
-        var built = InsertSpliceTool.Build(_store.Current, SheetId, Scene, pending.Existing.Id, AlongFrom(atStart ? [.. drawn] : [.. drawn.Reverse()]), pinCount: 3);
+        var built = InsertSpliceTool.Build(_store.Current, _store.Context.Parts, SheetId, Scene, pending.Existing.Id, AlongFrom(atStart ? [.. drawn] : [.. drawn.Reverse()]), pinCount: 3);
         if (built.Commands is null)
         {
             Message?.Invoke(this, new EditorMessage(SchematicStrings.Said("WIRE", built.Error ?? string.Empty), MessageSeverity.Warning));

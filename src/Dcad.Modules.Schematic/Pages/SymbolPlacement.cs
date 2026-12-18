@@ -110,8 +110,8 @@ public sealed class SymbolPlacement
     /// <summary>The tag a new device of this placement is suggested (SF-09): the part's prefix, else the block's group's.</summary>
     public string SuggestTag(IPartCatalog catalog, IEnumerable<string> existingTags) =>
         Part is { } part
-            ? DeviceTagSuggester.Suggest(part, existingTags)
-            : DeviceTagSuggester.Suggest(ProductGroups.StartingWith(catalog, Block) ?? ProductGroupId.Generic, existingTags);
+            ? DeviceTagSuggester.Suggest(catalog, part, existingTags)
+            : DeviceTagSuggester.Suggest(catalog, ProductGroups.StartingWith(catalog, Block) ?? ProductGroupId.Generic, existingTags);
 
     /// <summary>
     /// The device a click makes, the function its symbol draws and, for a device with no part, that function (to add with

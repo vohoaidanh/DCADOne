@@ -122,8 +122,8 @@ public sealed record SheetClipboard(
             foreach (var original in originals)
             {
                 var tag = DeviceParts.TryBody(document, catalog, original, out var part)
-                    ? DeviceTagSuggester.Suggest(part, tags)
-                    : DeviceTagSuggester.Suggest(ProductGroupId.Generic, tags);
+                    ? DeviceTagSuggester.Suggest(catalog, part, tags)
+                    : DeviceTagSuggester.Suggest(catalog, ProductGroupId.Generic, tags);
                 tags.Add(tag);
                 commands.Add(new AddDevice(original with
                 {

@@ -176,7 +176,7 @@ public sealed class LibraryIndex
             Status = StatusOf(part),
             HiddenBy = hiddenBy,
             Part = part,
-            TagPrefix = TagPrefixes.For(part),
+            TagPrefix = TagPrefixes.For(catalog, part),
             DrawnBy = drawnBy,
             Text = Lower(
                 part.Id.Value, part.Mpn, part.Manufacturer, part.Description, part.Group.Value, CategoryNames.Of(catalog, part.Group), value,

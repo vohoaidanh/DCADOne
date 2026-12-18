@@ -249,7 +249,7 @@ public sealed partial class ChangePartViewModel : ObservableObject
         var split = new List<KeyValuePair<string, Device>>();
         foreach (var row in RoleRows.Where(r => r.SelectedNew == SplitChoice))
         {
-            var tag = DeviceTagSuggester.Suggest(_oldPart, tags);
+            var tag = DeviceTagSuggester.Suggest(_store.Context.Parts, _oldPart, tags);
             tags.Add(tag);
             split.Add(new(row.OldRole, DeviceParts.NewLike(_device, DeviceId.New(), tag) with { ParentId = null }));
         }

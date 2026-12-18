@@ -50,6 +50,11 @@ public sealed record FunctionDefinition
     /// <summary>It supplies current (a battery, an alternator): what stands behind it in a net is fed from here (ELEC005).</summary>
     public bool Source { get; init; }
 
+    /// <summary>The product group a part or a device made of this type starts in, for a type no group names among its starting
+    /// functions (an NC contact: a new relay starts with a changeover, yet what it starts is a relay) -
+    /// <see cref="ProductGroups.StartingWith"/> asks it.</summary>
+    public ProductGroupId? StartsIn { get; init; }
+
     /// <summary>The I/O channel kind this type is (ADR 0015); null for any other piece.</summary>
     public IoKind? Io { get; init; }
 

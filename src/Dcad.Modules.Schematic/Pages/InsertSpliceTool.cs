@@ -23,7 +23,7 @@ namespace Dcad.Modules.Schematic.Pages;
 /// gets the next free one; labels attached to it move to the first half. Only a wire drawn exactly once, on
 /// this sheet, and not a cable core, is spliced for now - anything else is reported, not guessed.
 /// </summary>
-public sealed class InsertSpliceTool(Action<string> report) : ITool
+public sealed class InsertSpliceTool(IPartCatalog catalog, Action<string> report) : ITool
 {
     public void PointerDown(ToolContext context, Point2 worldPoint)
     {
@@ -33,7 +33,7 @@ public sealed class InsertSpliceTool(Action<string> report) : ITool
             return;
         }
 
-        var built = Build(context.Document, context.SheetId, context.Scene, hit.Wire, hit.PointOnWire, pinCount: 2);
+        var built = Build(context.Document, catalog, context.SheetId, context.Scene, hit.Wire, hit.PointOnWire, pinCount: 2);
         if (built.Commands is null)
         {
             report($"SPLICE: {built.Error}");
@@ -62,7 +62,7 @@ public sealed class InsertSpliceTool(Action<string> report) : ITool
     /// The commands that splice <paramref name="wireId"/> at <paramref name="at"/> with a splice of
     /// <paramref name="pinCount"/> pins (pins 1 and 2 take the two halves; a third is free for a branch).
     /// </summary>
-    internal static SpliceBuild Build(ProjectDocument document, SheetId sheetId, Scene scene, WireId wireId, Point2 at, int pinCount)
+    internal static SpliceBuild Build(ProjectDocument document, IPartCatalog catalog, SheetId sheetId, Scene scene, WireId wireId, Point2 at, int pinCount)
     {
         SpliceBuild Fail(string error) => new(null, error, default, default, string.Empty);
         if (!document.Wires.TryGetValue(wireId, out var wire))
@@ -122,7 +122,7 @@ public sealed class InsertSpliceTool(Action<string> report) : ITool
         };
 
         var rotation = startIsA ? Along(drawn[segment], drawn[segment + 1]) : Along(drawn[segment + 1], drawn[segment]);
-        var tag = DeviceTagSuggester.Suggest(ProductGroupId.Splice, document.Devices.Values.Select(d => d.Tag));
+        var tag = DeviceTagSuggester.Suggest(catalog, ProductGroupId.Splice, document.Devices.Values.Select(d => d.Tag));
         var commands = new List<IDocumentCommand>
         {
             new AddDevice(ConnectionDevices.New(spliceId, tag, FunctionTypes.Splice, pinCount)),
