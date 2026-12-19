@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.Core;
 using Dcad.Core.Library;
+using Dcad.Engine.Reports;
 using Dcad.Modules.Library.PartEditor.Editing;
 using Dcad.Modules.Library.Parts.Table;
 using Dcad.Sdk.Library;
@@ -476,7 +477,7 @@ public sealed partial class PartsPageViewModel : ObservableObject, IVisibilityAw
     {
         _stale = false;
         var catalog = _host.Library.Catalog;
-        _parts = [.. catalog.Parts.OrderBy(p => p.Id)];
+        _parts = [.. catalog.Parts.OrderBy(p => p.Id.Value, NaturalOrder.Instance)];
         var keep = SelectedGroup?.Id;
         var keepRow = SelectedRow?.Part.Id;
         Groups.Clear();

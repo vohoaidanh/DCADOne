@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "id": "generic/breaker-ato-20a",
+  "manufacturer": "Generic",
+  "mpn": "breaker-ato-20a",
+  "description": "Circuit breaker, ATO footprint, manual reset (SAE J553 type III), 20 A, 24 V",
+  "group": "electrical/protection/breaker",
+  "properties": {
+    "ratedVoltage": "24"
+  },
+  "connectionPoints": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "1",
+          "maxCurrentA": 20
+        },
+        {
+          "id": "2",
+          "maxCurrentA": 20
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "main",
+      "type": "dcad/circuit-breaker",
+      "points": [
+        {
+          "point": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "point": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ],
+      "values": {
+        "rating": "20"
+      }
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

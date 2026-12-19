@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "id": "generic/maxi-fuse-70a",
+  "manufacturer": "Generic",
+  "mpn": "maxi-fuse-70a",
+  "description": "Blade fuse MAXI (ISO 8820-3), 70 A, 32 V",
+  "group": "electrical/protection/fuse-maxi",
+  "properties": {
+    "ratedVoltage": "32"
+  },
+  "connectionPoints": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "1",
+          "maxCurrentA": 70
+        },
+        {
+          "id": "2",
+          "maxCurrentA": 70
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "main",
+      "type": "dcad/fuse",
+      "points": [
+        {
+          "point": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "point": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ],
+      "values": {
+        "rating": "70"
+      }
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

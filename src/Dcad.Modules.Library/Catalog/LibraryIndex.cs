@@ -7,6 +7,7 @@ using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Engine.Reports;
 using Dcad.Sdk.Library;
 
 namespace Dcad.Modules.Library.Catalog;
@@ -102,13 +103,13 @@ public sealed class LibraryIndex
 
         var localParts = project?.LocalParts ?? ValueDictionary<PartId, Part>.Empty;
         var parts = new List<LibraryEntry>();
-        foreach (var part in localParts.Values.OrderBy(p => p.Id))
+        foreach (var part in localParts.Values.OrderBy(p => p.Id.Value, NaturalOrder.Instance))
         {
             parts.Add(PartEntry(library.Catalog, part, ProjectId, hiddenBy: null));
         }
 
         var inCatalog = new HashSet<PartId>();
-        foreach (var part in library.Catalog.Parts.OrderBy(p => p.Id))
+        foreach (var part in library.Catalog.Parts.OrderBy(p => p.Id.Value, NaturalOrder.Instance))
         {
             inCatalog.Add(part.Id);
             var winner = library.SourceOf(part.Id) ?? part.SourceLibrary ?? bundled;

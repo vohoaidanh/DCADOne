@@ -34,6 +34,10 @@ Drawn to [16-drawing-standard.md](../16-drawing-standard.md), with function type
    (c) battery, alternator, starter, battery switch; (d) switches, emergency stop; (e) lamps, horn, beacon, valve, sensor;
    (f) ECU; (g) housings and FLRY wires.
 
+Batch (a) **built 2026-12-19**, before the gate (owner: go on): 61 parts - ATO, MINI, MICRO2, MAXI, MIDI and MEGA fuses and an
+ATO-footprint breaker; what each was checked against is in [library/README.md](../../library/README.md). No fusible link part.
+The gate of P comes before batch (b).
+
 The 48 parts in `tests/TestLibrary` are in the new format already and serve as the starting point, not as the answer: each is
 checked against a datasheet (pins, functions, values) before it enters `library/`. A part nobody can check stays out.
 **Done when** `samples/machine-24v.dcad` and `samples/headlamp.dcad` can be drawn from the bundled library alone.

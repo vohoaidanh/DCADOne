@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "id": "generic/micro2-fuse-20a",
+  "manufacturer": "Generic",
+  "mpn": "micro2-fuse-20a",
+  "description": "Blade fuse MICRO2 (ISO 8820-3), 20 A, 32 V",
+  "group": "electrical/protection/fuse-micro",
+  "properties": {
+    "ratedVoltage": "32"
+  },
+  "connectionPoints": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "1",
+          "maxCurrentA": 20
+        },
+        {
+          "id": "2",
+          "maxCurrentA": 20
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "main",
+      "type": "dcad/fuse",
+      "points": [
+        {
+          "point": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "point": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ],
+      "values": {
+        "rating": "20"
+      }
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

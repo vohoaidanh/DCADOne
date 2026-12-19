@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "id": "generic/mega-fuse-150a",
+  "manufacturer": "Generic",
+  "mpn": "mega-fuse-150a",
+  "description": "Bolt-down fuse MEGA (ISO 8820-5), M8, 150 A, 32 V",
+  "group": "electrical/protection/fuse-bolt",
+  "properties": {
+    "ratedVoltage": "32"
+  },
+  "connectionPoints": [
+    {
+      "id": "P",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "1",
+          "maxCurrentA": 150
+        },
+        {
+          "id": "2",
+          "maxCurrentA": 150
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "main",
+      "type": "dcad/fuse",
+      "points": [
+        {
+          "point": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "point": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ],
+      "values": {
+        "rating": "150"
+      }
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

@@ -222,6 +222,14 @@ public sealed class InsertDialogTests
     }
 
     [AvaloniaFact]
+    public void TheRatingsOfASeries_StandInTheOrderOfTheirNumbers()
+    {
+        var ratings = Open(SchematicPages.InsertPartTab).Rows.Select(r => r.Key.ToString()!).Where(k => k.StartsWith("generic/ato-fuse-", StringComparison.Ordinal));
+
+        Assert.Equal(["1a", "2a", "3a", "5a", "7.5a", "10a", "15a", "20a", "25a", "30a", "40a"], ratings.Select(k => k["generic/ato-fuse-".Length..]));
+    }
+
+    [AvaloniaFact]
     public void ThePartTree_FollowsTheProductGroups_AndAGroupHoldsThoseUnderIt()
     {
         var dialog = Open(SchematicPages.InsertPartTab);

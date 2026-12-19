@@ -8,6 +8,7 @@ using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Drawing;
+using Dcad.Engine.Reports;
 using Dcad.Sdk.Library;
 
 namespace Dcad.Modules.Schematic.Navigation;
@@ -126,8 +127,8 @@ public static class CatalogRows
         ArgumentNullException.ThrowIfNull(catalog);
         var seen = new HashSet<PartId>();
         var rows = new List<CatalogRow>();
-        foreach (var part in document.LocalParts.Values.OrderBy(p => p.Id)
-                     .Concat(catalog.Parts.OrderBy(p => p.Id)))
+        foreach (var part in document.LocalParts.Values.OrderBy(p => p.Id.Value, NaturalOrder.Instance)
+                     .Concat(catalog.Parts.OrderBy(p => p.Id.Value, NaturalOrder.Instance)))
         {
             if (!PartKinds.IsDevice(part) || !seen.Add(part.Id))
             {

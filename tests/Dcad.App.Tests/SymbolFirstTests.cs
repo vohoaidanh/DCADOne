@@ -467,9 +467,9 @@ public sealed class SymbolFirstTests
 
         Assert.True(dialog.CompatibleOnly);
         Assert.NotEmpty(dialog.Parts);
-        Assert.All(dialog.Parts, p => Assert.Equal(ProductGroupId.Fuse, p.Group));
+        Assert.All(dialog.Parts, p => Assert.True(p.Group.IsWithin(ProductGroupId.Fuse), p.Id.Value));
         dialog.CompatibleOnly = false;
-        Assert.Contains(dialog.Parts, p => p.Group != ProductGroupId.Fuse);
+        Assert.Contains(dialog.Parts, p => !p.Group.IsWithin(ProductGroupId.Fuse));
     }
 
     [AvaloniaFact]

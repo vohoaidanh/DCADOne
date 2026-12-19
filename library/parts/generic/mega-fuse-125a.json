@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "id": "generic/mega-fuse-125a",
+  "manufacturer": "Generic",
+  "mpn": "mega-fuse-125a",
+  "description": "Bolt-down fuse MEGA (ISO 8820-5), M8, 125 A, 32 V",
+  "group": "electrical/protection/fuse-bolt",
+  "properties": {
+    "ratedVoltage": "32"
+  },
+  "connectionPoints": [
+    {
+      "id": "P",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "1",
+          "maxCurrentA": 125
+        },
+        {
+          "id": "2",
+          "maxCurrentA": 125
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "main",
+      "type": "dcad/fuse",
+      "points": [
+        {
+          "point": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "point": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ],
+      "values": {
+        "rating": "125"
+      }
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

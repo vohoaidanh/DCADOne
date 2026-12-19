@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "id": "generic/ato-fuse-5a",
+  "manufacturer": "Generic",
+  "mpn": "ato-fuse-5a",
+  "description": "Blade fuse ATO (ISO 8820-3), 5 A, 32 V",
+  "group": "electrical/protection/fuse-ato",
+  "properties": {
+    "ratedVoltage": "32"
+  },
+  "connectionPoints": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "1",
+          "maxCurrentA": 5
+        },
+        {
+          "id": "2",
+          "maxCurrentA": 5
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "main",
+      "type": "dcad/fuse",
+      "points": [
+        {
+          "point": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "point": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ],
+      "values": {
+        "rating": "5"
+      }
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "id": "generic/midi-fuse-40a",
+  "manufacturer": "Generic",
+  "mpn": "midi-fuse-40a",
+  "description": "Bolt-down fuse MIDI, M5, 40 A, 32 V",
+  "group": "electrical/protection/fuse-bolt",
+  "properties": {
+    "ratedVoltage": "32"
+  },
+  "connectionPoints": [
+    {
+      "id": "P",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "1",
+          "maxCurrentA": 40
+        },
+        {
+          "id": "2",
+          "maxCurrentA": 40
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "main",
+      "type": "dcad/fuse",
+      "points": [
+        {
+          "point": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "point": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ],
+      "values": {
+        "rating": "40"
+      }
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}
