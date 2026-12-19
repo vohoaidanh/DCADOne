@@ -103,6 +103,28 @@ internal static class DocumentEdits
             WireGraphics = sheet.WireGraphics.RemoveWhere(g => Anchors(g.Value).Any(a => symbols.Contains(a.Symbol))),
         };
 
+    /// <summary>
+    /// CR-50: the symbol no longer draws <paramref name="functions"/>: a box loses them (and the wire drawings to <paramref name="pins"/>),
+    /// a symbol left with none goes.
+    /// </summary>
+    public static Sheet RemoveFunctions(Sheet sheet, SymbolInstanceId symbol, IReadOnlyCollection<string> functions, IReadOnlySet<LocalPinRef>? pins = null)
+    {
+        var drawn = sheet.Symbols[symbol];
+        if (!drawn.Functions.Any(functions.Contains))
+        {
+            return sheet;
+        }
+
+        var left = drawn.Box.RemoveAll(f => functions.Contains(f.Id));
+        return left.Count == 0
+            ? RemoveSymbols(sheet, new HashSet<SymbolInstanceId> { symbol })
+            : sheet with
+            {
+                Symbols = sheet.Symbols.SetItem(symbol, drawn with { Box = left }),
+                WireGraphics = pins is null ? sheet.WireGraphics : sheet.WireGraphics.RemoveWhere(g => Anchors(g.Value).Any(a => a.Symbol == symbol && pins.Contains(a.Pin))),
+            };
+    }
+
     /// <summary>Removes the drawings of <paramref name="wire"/> that are anchored to <paramref name="pin"/>.</summary>
     public static ProjectDocument RemoveGraphicsAtPin(ProjectDocument document, WireId wire, PinRef pin) =>
         document with

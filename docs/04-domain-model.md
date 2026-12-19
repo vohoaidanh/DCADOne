@@ -315,7 +315,7 @@ DRC `HARN003` (missing housing) ignores ports of kind `Stud`, `Solder`, `FlyingL
 
 ### 9.1 ECU channels (ADR 0015, ADR 0023 §8)
 A channel is a device function whose block (function type) has `io` - one of `DigitalIn, AnalogInVoltage,
-AnalogInCurrent, AnalogInResistive, FrequencyIn, HighSideOut, LowSideOut, HalfBridgeOut, PwmOut, SensorSupply,
+AnalogInCurrent, AnalogInResistive, FrequencyIn, HighSideOut, LowSideOut, HalfBridgeOut, PwmOut, AnalogOut, SensorSupply,
 SensorGround, PowerIn, GroundIn, Can, CanFd, Lin, Ethernet, Other`. A pin carries no I/O data.
 - **Kind**: the device function's `Type` - the part function's block or one of its `Alternatives` (configurable channels,
   e.g. one pin usable as DI or AI). Invariant: any other type is rejected.

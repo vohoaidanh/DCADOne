@@ -93,8 +93,8 @@ public sealed class BundledPartsTests
     /// <summary>A controller's or a smart sensor's channels can be read: each has its supply, and its bus pins say high and low.</summary>
     [Theory]
     [InlineData("danfoss/mc024-01a", 14 + 4, 1)]
-    [InlineData("ifm/cr710s", 20 + 1 + 16, 4)]
-    [InlineData("ifm/cr711s", 32 + 2 + 27, 4)]
+    [InlineData("ifm/cr710s", 20 + 1 + 17, 4)]
+    [InlineData("ifm/cr711s", 32 + 2 + 28, 4)]
     [InlineData("danfoss/cs500", 6, 2)]
     [InlineData("novatel/smart7", 0, 1)]
     [InlineData("danfoss/js1000-can", 0, 1)]

@@ -161,6 +161,7 @@
   <data name="IoKindHighSideOut" xml:space="preserve"><value>Đầu ra high-side</value></data>
   <data name="IoKindLowSideOut" xml:space="preserve"><value>Đầu ra low-side</value></data>
   <data name="IoKindHalfBridgeOut" xml:space="preserve"><value>Đầu ra nửa cầu</value></data>
+  <data name="IoKindAnalogOut" xml:space="preserve"><value>Đầu ra analog</value></data>
   <data name="IoKindPwmOut" xml:space="preserve"><value>Đầu ra PWM</value></data>
   <data name="IoKindSensorSupply" xml:space="preserve"><value>Nguồn cảm biến</value></data>
   <data name="IoKindSensorGround" xml:space="preserve"><value>Mát cảm biến</value></data>
@@ -954,4 +955,39 @@
   <data name="UndoWireColour" xml:space="preserve"><value>Màu dây {0}</value></data>
   <data name="UndoEditWire" xml:space="preserve"><value>Sửa dây {0}</value></data>
   <data name="UndoPasteWires" xml:space="preserve"><value>Dán vào {0} dây</value></data>
+  <data name="BoxTitle" xml:space="preserve"><value>Hộp PLC</value></data>
+  <data name="BoxDevice" xml:space="preserve"><value>Thiết bị</value></data>
+  <data name="BoxDeviceFree" xml:space="preserve"><value>{0} · còn {1} kênh</value></data>
+  <data name="BoxSearch" xml:space="preserve"><value>Kênh, chân, loại hoặc tín hiệu</value></data>
+  <data name="BoxGroupAll" xml:space="preserve"><value>Tất cả</value></data>
+  <data name="BoxGroupSupply" xml:space="preserve"><value>Nguồn</value></data>
+  <data name="BoxGroupInputs" xml:space="preserve"><value>Ngõ vào</value></data>
+  <data name="BoxGroupOutputs" xml:space="preserve"><value>Ngõ ra</value></data>
+  <data name="BoxGroupNetworks" xml:space="preserve"><value>Mạng</value></data>
+  <data name="BoxAddNext" xml:space="preserve"><value>Lấy 8 kênh trống tiếp</value></data>
+  <data name="BoxInBox" xml:space="preserve"><value>Trong hộp ({0})</value></data>
+  <data name="BoxSide" xml:space="preserve"><value>Cạnh</value></data>
+  <data name="BoxSideAuto" xml:space="preserve"><value>Theo loại</value></data>
+  <data name="BoxSideLeft" xml:space="preserve"><value>Trái</value></data>
+  <data name="BoxSideRight" xml:space="preserve"><value>Phải</value></data>
+  <data name="BoxSideTop" xml:space="preserve"><value>Trên</value></data>
+  <data name="BoxSideBottom" xml:space="preserve"><value>Dưới</value></data>
+  <data name="BoxUp" xml:space="preserve"><value>Lên</value></data>
+  <data name="BoxDown" xml:space="preserve"><value>Xuống</value></data>
+  <data name="BoxTakeOut" xml:space="preserve"><value>Bỏ ra</value></data>
+  <data name="BoxClear" xml:space="preserve"><value>Bỏ hết</value></data>
+  <data name="BoxEmpty" xml:space="preserve"><value>Tích các kênh trang này cần. Chúng được vẽ chung một hộp, theo thứ tự bạn tích.</value></data>
+  <data name="BoxOneByOne" xml:space="preserve"><value>Đặt từng kênh</value></data>
+  <data name="BoxOneByOneTip" xml:space="preserve"><value>Không dùng hộp: mỗi kênh là một ký hiệu riêng.</value></data>
+  <data name="BoxOnThisPage" xml:space="preserve"><value>ở trang này</value></data>
+  <data name="BoxAskWires" xml:space="preserve"><value>Các kênh này ra khỏi hộp và đang có dây: {0}. Xử lý dây thế nào?</value></data>
+  <data name="BoxDrawAlone" xml:space="preserve"><value>Vẽ các kênh thành ký hiệu riêng</value></data>
+  <data name="BoxRemoveWires" xml:space="preserve"><value>Xoá dây</value></data>
+  <data name="BoxBack" xml:space="preserve"><value>Quay lại</value></data>
+  <data name="BoxNotTurned" xml:space="preserve"><value>Hộp PLC không xoay hay lật được: hãy chọn kênh và đổi cạnh cho chúng.</value></data>
+  <data name="BoxNothingLeft" xml:space="preserve"><value>Mọi kênh của {0} đã được vẽ.</value></data>
+  <data name="BoxSelectFirst" xml:space="preserve"><value>Hãy chọn một hộp PLC, hoặc một kênh của PLC.</value></data>
+  <data name="BoxChannels" xml:space="preserve"><value>Hộp, {0} kênh</value></data>
+  <data name="ContextChooseChannels" xml:space="preserve"><value>Chọn kênh</value></data>
+  <data name="ContextGatherBox" xml:space="preserve"><value>Vẽ thành hộp PLC</value></data>
 </root>

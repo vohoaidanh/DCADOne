@@ -1,0 +1,108 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cav="using:Dcad.Canvas.Avalonia"
+        xmlns:vm="using:Dcad.Modules.Schematic.Pages.Boxes"
+        xmlns:loc="using:Dcad.Modules.Schematic"
+        x:Class="Dcad.Modules.Schematic.Pages.Boxes.ChannelBoxDialog"
+        x:DataType="vm:ChannelBoxViewModel"
+        Title="{x:Static loc:SchematicStrings.BoxTitle}"
+        Width="1120" Height="680"
+        MinWidth="860" MinHeight="460"
+        WindowStartupLocation="CenterOwner">
+  <!-- CR-50: the channels of a controller, those of the box in their order, and the box as it will be drawn. -->
+  <cav:DialogFrame Title="{x:Static loc:SchematicStrings.BoxTitle}" Detail="{Binding PartText}" Scrolls="False">
+    <cav:DialogFrame.FooterStart>
+      <Button Content="{x:Static loc:SchematicStrings.BoxOneByOne}" Command="{Binding OneByOneCommand}" IsVisible="{Binding IsNew}"
+              ToolTip.Tip="{x:Static loc:SchematicStrings.BoxOneByOneTip}" />
+    </cav:DialogFrame.FooterStart>
+    <cav:DialogFrame.Footer>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Classes="primary" Content="{Binding AcceptLabel}" Command="{Binding AcceptCommand}" IsDefault="True" />
+        <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Click="OnCancel" IsCancel="True" />
+      </StackPanel>
+    </cav:DialogFrame.Footer>
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,10" IsVisible="{Binding HasDeviceChoice}">
+        <TextBlock Text="{x:Static loc:SchematicStrings.BoxDevice}" VerticalAlignment="Center" />
+        <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" MinWidth="240" />
+      </StackPanel>
+      <!-- A channel taken out has a wire: what becomes of it. -->
+      <Border DockPanel.Dock="Bottom" Classes="listFrame" Padding="10,8" Margin="0,10,0,0" IsVisible="{Binding IsAsking}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding AskText}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="primary" Content="{x:Static loc:SchematicStrings.BoxDrawAlone}" Command="{Binding DrawAloneCommand}" IsVisible="{Binding CanDrawAlone}" />
+            <Button Content="{x:Static loc:SchematicStrings.BoxRemoveWires}" Command="{Binding RemoveWiresCommand}" />
+            <Button Content="{x:Static loc:SchematicStrings.BoxBack}" Command="{Binding BackToChannelsCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <Grid ColumnDefinitions="5*,3*,4*" ColumnSpacing="12" IsEnabled="{Binding !IsAsking}">
+        <DockPanel>
+          <TextBox DockPanel.Dock="Top" x:Name="FilterBox" Text="{Binding Filter}" PlaceholderText="{x:Static loc:SchematicStrings.BoxSearch}" Margin="0,0,0,8" />
+          <ListBox DockPanel.Dock="Top" Classes="segments" ItemsSource="{x:Static vm:ChannelBoxViewModel.Groups}" SelectedIndex="{Binding GroupIndex}" Margin="0,0,0,8">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+          </ListBox>
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+            <Button Content="{x:Static loc:SchematicStrings.BoxAddNext}" Command="{Binding AddNextCommand}" />
+          </StackPanel>
+          <Border Classes="listFrame">
+            <ListBox Classes="compact" x:Name="ChannelList" ItemsSource="{Binding Rows}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ChannelRow">
+                  <Grid ColumnDefinitions="Auto,44,*,Auto" ColumnSpacing="8" IsEnabled="{Binding CanChoose}">
+                    <CheckBox IsChecked="{Binding IsInBox}" Focusable="False" />
+                    <TextBlock Grid.Column="1" Classes.muted="{Binding IsElsewhere}" Text="{Binding Pins}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                      <TextBlock Classes.muted="{Binding IsElsewhere}" Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="muted small" Text="{Binding Kind}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="3" Classes="muted" Text="{Binding Place}" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Border>
+        </DockPanel>
+        <DockPanel Grid.Column="1">
+          <TextBlock DockPanel.Dock="Top" Classes="colHeader" Text="{Binding InBoxTitle}" Margin="0,0,0,8" />
+          <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsEnabled="{Binding HasSelectedInBox}">
+              <TextBlock Text="{x:Static loc:SchematicStrings.BoxSide}" VerticalAlignment="Center" />
+              <ComboBox Grid.Column="1" ItemsSource="{x:Static vm:ChannelBoxViewModel.Sides}" SelectedIndex="{Binding SelectedInBox.SideIndex, FallbackValue=-1}" HorizontalAlignment="Stretch" />
+            </Grid>
+            <WrapPanel ItemSpacing="8" LineSpacing="8">
+              <Button Content="{x:Static loc:SchematicStrings.BoxUp}" Command="{Binding MoveUpCommand}" />
+              <Button Content="{x:Static loc:SchematicStrings.BoxDown}" Command="{Binding MoveDownCommand}" />
+              <Button Content="{x:Static loc:SchematicStrings.BoxTakeOut}" Command="{Binding TakeOutCommand}" />
+              <Button Content="{x:Static loc:SchematicStrings.BoxClear}" Command="{Binding ClearBoxCommand}" />
+            </WrapPanel>
+          </StackPanel>
+          <Border Classes="listFrame">
+            <ListBox Classes="compact" ItemsSource="{Binding InBox}" SelectedItem="{Binding SelectedInBox}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ChannelRow">
+                  <Grid ColumnDefinitions="44,*" ColumnSpacing="8">
+                    <TextBlock Text="{Binding Pins}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Border>
+        </DockPanel>
+        <Border Grid.Column="2" Classes="listFrame" ClipToBounds="True">
+          <Panel>
+            <cav:SymbolPreview Symbol="{Binding Preview}" Inset="14" IsDetailed="True" />
+            <TextBlock Classes="muted" Text="{x:Static loc:SchematicStrings.BoxEmpty}" TextWrapping="Wrap" TextAlignment="Center" Margin="24" VerticalAlignment="Center"
+                       IsVisible="{Binding Preview, Converter={x:Static ObjectConverters.IsNull}}" />
+          </Panel>
+        </Border>
+      </Grid>
+    </DockPanel>
+  </cav:DialogFrame>
+</Window>

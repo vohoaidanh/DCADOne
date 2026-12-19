@@ -28,6 +28,11 @@ public sealed record SetSymbolVariant(SheetId SheetId, SymbolInstanceId SymbolId
             return CommandErrors.NotFound("Symbol", SymbolId);
         }
 
+        if (current.IsBox)
+        {
+            return CommandResult.Failure("SYMBOL_IS_BOX", "A box is changed by choosing its channels.", $"symbol:{SymbolId}");
+        }
+
         var symbols = sheet.Symbols.Update(SymbolId, s => s.Function == Variant ? s : s with { Function = Variant });
         return CommandResult.Success(document with { Sheets = document.Sheets.SetItem(SheetId, sheet with { Symbols = symbols }) });
     }

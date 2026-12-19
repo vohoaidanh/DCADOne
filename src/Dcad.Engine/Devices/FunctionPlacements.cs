@@ -184,7 +184,7 @@ public static class FunctionPlacements
                 IsMain = block?.Main == true,
                 Pins = ValueList.From(pins),
                 Placements = ValueList.From(placed
-                    .Where(p => p.Instance.Function == map.Id)
+                    .Where(p => p.Instance.Draws(map.Id))
                     .Select(p => new FunctionLocation(p.Instance.Id, p.Sheet, p.Zone))),
             });
         }

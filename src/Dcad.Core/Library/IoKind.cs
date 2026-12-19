@@ -16,6 +16,7 @@ public enum IoKind
     LowSideOut,
     HalfBridgeOut,
     PwmOut,
+    AnalogOut,
     SensorSupply,
     SensorGround,
     PowerIn,

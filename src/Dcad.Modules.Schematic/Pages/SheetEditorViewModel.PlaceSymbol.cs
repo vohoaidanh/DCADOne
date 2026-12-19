@@ -241,7 +241,7 @@ public sealed partial class SheetEditorViewModel
         var document = _store.Current;
         var catalog = _store.Context.Parts;
         var choices = new List<DeviceChoice> { new(null, session.Placement.Role, SchematicStrings.Format(SchematicStrings.ToolOptionNewDevice, NextSymbolTag(session))) };
-        var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).GroupBy(s => s.DeviceId).ToDictionary(g => g.Key, g => g.Select(s => s.Function).ToHashSet());
+        var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).GroupBy(s => s.DeviceId).ToDictionary(g => g.Key, g => g.SelectMany(s => s.Functions).ToHashSet());
         foreach (var device in document.Devices.Values.OrderBy(d => d.Tag, StringComparer.OrdinalIgnoreCase))
         {
             if (!DeviceParts.TryBody(document, catalog, device, out var part))

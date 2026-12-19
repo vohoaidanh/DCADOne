@@ -264,7 +264,7 @@ internal sealed partial class WholeAppRun : IDialogService, IProjectDialogServic
         }
     }
 
-    private void Look(Window window, string where)
+    public void Look(Window window, string where)
     {
         if (!window.IsVisible)
         {

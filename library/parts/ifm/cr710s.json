@@ -467,6 +467,42 @@
       ]
     },
     {
+      "id": "gnd-ana",
+      "type": "dcad/io-ground",
+      "name": "GND_ANA",
+      "points": [
+        {
+          "point": "M",
+          "port": "A",
+          "pin": "71"
+        }
+      ]
+    },
+    {
+      "id": "gnd-res",
+      "type": "dcad/io-ground",
+      "name": "GND_RES",
+      "points": [
+        {
+          "point": "M",
+          "port": "A",
+          "pin": "52"
+        }
+      ]
+    },
+    {
+      "id": "gnd-ova",
+      "type": "dcad/io-ground",
+      "name": "GND_OVA",
+      "points": [
+        {
+          "point": "M",
+          "port": "A",
+          "pin": "33"
+        }
+      ]
+    },
+    {
       "id": "kl15",
       "type": "dcad/io-di",
       "name": "VBB15",
@@ -491,6 +527,23 @@
       ],
       "values": {
         "maxCurrent": "0.2"
+      }
+    },
+    {
+      "id": "out3001",
+      "type": "dcad/io-ao",
+      "name": "OUT3001",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "32"
+        }
+      ],
+      "values": {
+        "maxCurrent": "0.005",
+        "rangeMax": "10",
+        "rangeMin": "0"
       }
     },
     {
@@ -1231,5 +1284,5 @@
     "license": "CC-BY-SA-4.0"
   },
   "completeness": "partial",
-  "revision": 1
+  "revision": 2
 }

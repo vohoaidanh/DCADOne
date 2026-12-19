@@ -163,10 +163,10 @@ placed symbol draws a function: `function`, or the device's generated box withou
 ```
 
 Sheet files contain symbol instances, wire graphics (vertices only; endpoints come from anchors),
-labels and texts, each sorted by id. A symbol instance is exactly one of (ADR 0021): a role of its device's part
-(`symbol`, optionally with a pin subset `pins`), a bound library symbol (`library` plus `binding: [{ symbolPin, port,
-pin }]`, sorted by symbol pin: an I/O point or block drawn on chosen channels), or the generated box (neither; `pins` is
-then the pins it shows). A wire graphic with `vertices` keeps that manual path; one without them is routed
+labels and texts, each sorted by id. A symbol instance draws one function of its device (`function`, ADR 0023; `symbol` when
+another library symbol of the block was chosen), several in one box (`box`, CR-50: `[{ "function": "in0100" },
+{ "function": "can0", "side": "right" }]`, in drawing order; `side` only when it is not where the kind of the function belongs), or
+with neither the generated box of every pin. A function is drawn once, alone or in one box. A wire graphic with `vertices` keeps that manual path; one without them is routed
 automatically when it is drawn (WR-03), so a path that can be computed is never stored. `routing` is written only for
 the one case vertices cannot say: `"manual"` with no vertices, a straight wire the user reshaped.
 ```json

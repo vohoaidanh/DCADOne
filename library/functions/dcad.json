@@ -551,6 +551,24 @@
       "io": "analogInResistive"
     },
     {
+      "id": "dcad/io-ao",
+      "names": {
+        "en": "Analog output",
+        "vi": "Ngõ ra analog"
+      },
+      "points": [
+        "Q"
+      ],
+      "properties": [
+        "rangeMin",
+        "rangeMax",
+        "resolution",
+        "maxCurrent",
+        "loadCurrent"
+      ],
+      "io": "analogOut"
+    },
+    {
       "id": "dcad/io-block-4-ai",
       "names": {
         "en": "Four analog inputs",

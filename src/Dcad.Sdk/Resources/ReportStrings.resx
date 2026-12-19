@@ -65,6 +65,7 @@
   <data name="IoKind_HighSideOut" xml:space="preserve"><value>High-side out</value></data>
   <data name="IoKind_LowSideOut" xml:space="preserve"><value>Low-side out</value></data>
   <data name="IoKind_HalfBridgeOut" xml:space="preserve"><value>Half-bridge out</value></data>
+  <data name="IoKind_AnalogOut" xml:space="preserve"><value>Analog out</value></data>
   <data name="IoKind_PwmOut" xml:space="preserve"><value>PWM out</value></data>
   <data name="IoKind_SensorSupply" xml:space="preserve"><value>Sensor supply</value></data>
   <data name="IoKind_SensorGround" xml:space="preserve"><value>Sensor ground</value></data>

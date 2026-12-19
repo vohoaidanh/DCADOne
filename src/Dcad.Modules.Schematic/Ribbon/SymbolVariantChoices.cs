@@ -33,7 +33,7 @@ internal sealed class SymbolVariantChoices : IRibbonChoices
     {
         get
         {
-            if (Selected() is not { } selected || _host.Store is not { } store || !store.Current.Devices.TryGetValue(selected.Symbol.DeviceId, out var device)
+            if (Selected() is not { } selected || selected.Symbol.IsBox || _host.Store is not { } store || !store.Current.Devices.TryGetValue(selected.Symbol.DeviceId, out var device)
                 || !DeviceParts.TryBody(store.Current, store.Context.Parts, device, out var part))
             {
                 return [];

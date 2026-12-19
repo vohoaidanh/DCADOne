@@ -51,6 +51,9 @@ internal sealed class SymbolDto
     /// <summary>ADR 0023 §2: the library symbol it draws the function with; absent = the function's own, else its block's first.</summary>
     public SymbolRef? Symbol { get; set; }
 
+    /// <summary>CR-50: the functions a channel box draws, in order; absent for every other symbol.</summary>
+    public List<BoxFunctionDto>? Box { get; set; }
+
     public required PointDto Position { get; set; }
 
     /// <summary>Degrees counter-clockwise: 90, 180 or 270 (0 is omitted).</summary>
@@ -62,6 +65,14 @@ internal sealed class SymbolDto
     public Dictionary<string, SymbolTextDto>? Texts { get; set; }
 
     public ExtDto? Ext { get; set; }
+}
+
+/// <summary>CR-50: one function of a channel box; <c>side</c> absent = where its kind belongs.</summary>
+internal sealed class BoxFunctionDto
+{
+    public required string Function { get; set; }
+
+    public BoxSide? Side { get; set; }
 }
 
 /// <summary>A symbol text as it differs from its default: shown (absent = default), where it was put by hand, vertical.</summary>

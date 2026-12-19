@@ -1604,7 +1604,112 @@ public sealed class SchematicPages
             return;
         }
 
+        PlaceOn(page, deviceId, role);
+    }
+
+    /// <summary>
+    /// A device goes in hand on <paramref name="page"/>: its piece <paramref name="role"/>, or its next one. CR-50: a controller with no
+    /// piece named asks which channels to draw in a box first; false then (nothing is in hand yet).
+    /// </summary>
+    internal bool PlaceOn(SheetEditorViewModel page, DeviceId deviceId, string? role)
+    {
+        if (role is null && _host.Store is { } store && store.Current.Devices.TryGetValue(deviceId, out var device)
+            && DeviceParts.TryBody(store.Current, store.Context.Parts, device, out var part) && ChannelBox.Suits(store.Current, store.Context.Parts, part))
+        {
+            _ = NewBoxAsync(page, part, deviceId, []);
+            return false;
+        }
+
         page.UsePlaceDevice(deviceId, role);
+        return true;
+    }
+
+    /// <summary>
+    /// CHANNELBOX (CR-50): the channels of the box selected are chosen again; with channels of one controller selected, they are offered
+    /// for a new box they move into.
+    /// </summary>
+    public async Task ChannelBoxAsync()
+    {
+        if (Active is not { } page || _host.Store is not { } store || page.Sheet is not { } sheet)
+        {
+            _host.Report(SchematicStrings.Format(SchematicStrings.OpenPageFirst, "CHANNELBOX"), MessageSeverity.Warning);
+            return;
+        }
+
+        var document = store.Current;
+        if (page.SelectedBox is { } box && document.Devices.TryGetValue(box.DeviceId, out var device)
+            && DeviceParts.TryBody(document, store.Context.Parts, device, out var part))
+        {
+            var viewModel = new Boxes.ChannelBoxViewModel(document, store.Context.Parts, sheet.Id, part, box);
+            await _host.ShowDialogAsync(new Boxes.ChannelBoxDialog { DataContext = viewModel }).ConfigureAwait(true);
+            if (viewModel.Result is { } result && ReferenceEquals(_host.Store, store) && IsOpen(page))
+            {
+                page.SetBoxFunctions(box.Id, result.Functions, result.TakenOutAlone);
+            }
+
+            return;
+        }
+
+        if (ChannelsSelected(page) is { } channels)
+        {
+            await NewBoxAsync(page, channels.Part, channels.Device, channels.Functions).ConfigureAwait(true);
+            return;
+        }
+
+        _host.Report(SchematicStrings.Said("CHANNELBOX", SchematicStrings.BoxSelectFirst), MessageSeverity.Warning);
+    }
+
+    /// <summary>The channels of one controller that are selected on <paramref name="page"/>, each drawn alone; null for any other selection.</summary>
+    internal (DeviceId Device, Part Part, IReadOnlyList<string> Functions)? ChannelsSelected(SheetEditorViewModel page)
+    {
+        if (_host.Store is not { } store || page.Sheet is not { } sheet)
+        {
+            return null;
+        }
+
+        var symbols = page.SelectedSymbols.Select(id => sheet.Symbols[id]).ToList();
+        return symbols.Count > 0 && symbols.TrueForAll(s => s.Function is not null && s.DeviceId == symbols[0].DeviceId)
+            && store.Current.Devices.TryGetValue(symbols[0].DeviceId, out var device)
+            && DeviceParts.TryBody(store.Current, store.Context.Parts, device, out var part)
+            && ChannelBox.Suits(store.Current, store.Context.Parts, part)
+                ? (device.Id, part, [.. symbols.OrderByDescending(s => s.Position.Y).ThenBy(s => s.Position.X).Select(s => s.Function!)])
+                : null;
+    }
+
+    /// <summary>CR-50: which channels a new box draws - of <paramref name="device"/>, or (null) chosen in the dialog: a new device of the
+    /// part or one that has channels left. The box then goes in hand, or the channels one by one.</summary>
+    private async Task NewBoxAsync(SheetEditorViewModel page, Part part, DeviceId? device, IReadOnlyList<string> chosen)
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        var viewModel = new Boxes.ChannelBoxViewModel(store.Current, store.Context.Parts, page.SheetId, part, device, chosen);
+        if (device is { } full && viewModel.Rows.All(r => !r.CanChoose))
+        {
+            _host.Report(SchematicStrings.Format(SchematicStrings.BoxNothingLeft, store.Current.Devices[full].Tag));
+            return;
+        }
+
+        await _host.ShowDialogAsync(new Boxes.ChannelBoxDialog { DataContext = viewModel }).ConfigureAwait(true);
+        if (viewModel.Result is not { } result || !ReferenceEquals(_host.Store, store) || !IsOpen(page))
+        {
+            return;
+        }
+
+        if (!result.OneByOne)
+        {
+            page.UsePlaceBox(result.Device, part.Id, result.Functions);
+        }
+        else if (result.Device is { } existing)
+        {
+            page.UsePlaceDevice(existing);
+        }
+        else
+        {
+            page.UsePlacePart(part.Id);
+        }
     }
 
     /// <summary>A chosen (or dropped) part arms PLACEDEVICE on the active page: each click places a new device.</summary>
@@ -1699,6 +1804,13 @@ public sealed class SchematicPages
         if (Active is not { } page)
         {
             _host.Report(SchematicStrings.Format(SchematicStrings.OpenPageFirst, "PLACEDEVICE"), MessageSeverity.Warning);
+            return;
+        }
+
+        if (_host.Store is { } store && PartResolver.TryResolve(store.Current, store.Context.Parts, partId, out var part) && ChannelBox.Suits(store.Current, store.Context.Parts, part))
+        {
+            _host.RepeatWith($"PLACEPART {partId}");
+            _ = NewBoxAsync(page, part, null, []); // CR-50: a controller asks which channels this page draws
             return;
         }
 
@@ -1827,9 +1939,12 @@ public sealed class SchematicPages
             return false;
         }
 
-        target.UsePlaceDevice(device);
         _host.RepeatWith("PLACEDEVICE " + chosen.Tag); // DP-02: Enter takes the same device again
-        _host.Report(SchematicStrings.Said("PLACEDEVICE", SchematicStrings.MsgClickToPlace, chosen.Tag));
+        if (PlaceOn(target, device, null))
+        {
+            _host.Report(SchematicStrings.Said("PLACEDEVICE", SchematicStrings.MsgClickToPlace, chosen.Tag));
+        }
+
         return true;
     }
 

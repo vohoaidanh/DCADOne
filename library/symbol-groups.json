@@ -273,6 +273,7 @@
     "dcad/io-ai": "dcad/io-in",
     "dcad/io-ai-c": "dcad/io-in",
     "dcad/io-ai-r": "dcad/io-in",
+    "dcad/io-ao": "dcad/io-out",
     "dcad/io-block-4-ai": "dcad/io-blocks",
     "dcad/io-block-8-di": "dcad/io-blocks",
     "dcad/io-block-8-hs": "dcad/io-blocks",

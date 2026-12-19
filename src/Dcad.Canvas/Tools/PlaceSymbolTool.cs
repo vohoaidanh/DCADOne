@@ -30,6 +30,9 @@ public sealed class PlaceSymbolTool(DeviceId deviceId, Func<SymbolInstanceId> ne
 
     public bool Mirrored { get; private set; }
 
+    /// <summary>False: what is in hand is not turned or mirrored (a channel box, CR-50).</summary>
+    public bool CanTurn { get; init; } = true;
+
     /// <summary>The roles Tab cycles through.</summary>
     public IReadOnlyList<string> Variants { get; init; } = [];
 
@@ -77,6 +80,11 @@ public sealed class PlaceSymbolTool(DeviceId deviceId, Func<SymbolInstanceId> ne
     public void SetRotation(ToolContext context, Rotation rotation)
     {
         ArgumentNullException.ThrowIfNull(context);
+        if (!CanTurn)
+        {
+            return;
+        }
+
         Rotation = rotation;
         ShowGhost(context);
         Changed?.Invoke(this, EventArgs.Empty);
@@ -95,6 +103,11 @@ public sealed class PlaceSymbolTool(DeviceId deviceId, Func<SymbolInstanceId> ne
     public void Mirror(ToolContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
+        if (!CanTurn)
+        {
+            return;
+        }
+
         Mirrored = !Mirrored;
         ShowGhost(context);
         Changed?.Invoke(this, EventArgs.Empty);

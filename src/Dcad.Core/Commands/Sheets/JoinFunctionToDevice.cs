@@ -50,7 +50,7 @@ public sealed record JoinFunctionToDevice(SheetId SheetId, SymbolInstanceId Symb
             return CommandResult.Failure("JOIN_NO_FUNCTION", $"The symbol draws no function of {source.Tag}.", subject);
         }
 
-        if (document.Sheets.Values.SelectMany(s => s.Symbols.Values).Any(x => x.Id != SymbolId && x.DeviceId == source.Id && x.Function == id))
+        if (document.Sheets.Values.SelectMany(s => s.Symbols.Values).Any(x => x.Id != SymbolId && x.DeviceId == source.Id && x.Draws(id)))
         {
             return CommandResult.Failure("JOIN_DRAWN_TWICE", $"Another symbol draws the same function of {source.Tag}.", subject);
         }

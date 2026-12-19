@@ -113,6 +113,10 @@ for automotive electrical schematics and wiring harness design.
    symbols of the project go to a library only through Library `Upkeep.Promotion` (`PROMOTE`); `VehicleSizedProjectTests` measures the app on 3 000 devices / 10 000 rows.
    F7 (2026-12-19): the S9 script is rewritten and run by the agent (`S9ScenarioTests`, `RibbonSweepTests` over `WholeAppRun`, in en and vi); a design rule's text is in the plugin's
    `DrcStrings` resx, made by `DrcText.Of`. **Waits for the owner's run of acceptance.md S9; U4 only after the sign-off.**
+   CR-50 (2026-12-19, built): a placed symbol may be a channel box that draws several functions of its device (`SymbolInstance.Box`; a controller's channels, some on each page) -
+   ask which functions a symbol draws only through `SymbolInstance.Functions` / `Draws`, never `Function` alone; the drawing is Core `ChannelBox` behind `SymbolResolver.ForInstance`; channels go
+   in and out with their wires only through `PlaceBox` / `SetBox`; the dialog is `Pages/Boxes`. A row of Properties makes only the editor it needs
+   (`Views.PropertyEditorTemplate`) - a new kind of editor is a template there, never one more hidden control in the row.
    **Step P (2026-12-05, branch `feat/parts-model`, ADR 0023, CR-38, plan `docs/ui/parts-work-plan.md`): parts, functions and
    devices the EPLAN way** - function types and product groups as library data, parts with function templates and no
    drawing, devices that store their functions and may have no part, no stand-in parts; funnel first (one class per

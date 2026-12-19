@@ -57,11 +57,21 @@ public static class PageContextMenu
         if (page.SelectedSymbols.Count > 0)
         {
             // SC-CTX-02 (entries of later steps - Variant, Lock, Show all locations, ... - arrive with them).
-            entries.Add(new PageMenuEntry(SchematicStrings.ContextCopy, "Ctrl+C", "COPY"));
+            if (page.SelectedBox is not null)
+            {
+                entries.Add(new PageMenuEntry(SchematicStrings.ContextChooseChannels + "…", null, "CHANNELBOX")); // CR-50: first, it is what a box is for
+            }
+
+            entries.Add(new PageMenuEntry(SchematicStrings.ContextCopy, "Ctrl+C", "COPY", IsSeparatorBefore: page.SelectedBox is not null));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextCut, "Ctrl+X", "CUT"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextMove, PageCommands.FirstAliases.GetValueOrDefault("MOVE"), "MOVE"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextRotate, PageCommands.FirstAliases.GetValueOrDefault("ROTATE"), "ROTATE"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextMirror, PageCommands.FirstAliases.GetValueOrDefault("MIRROR"), "MIRROR"));
+            if (page.SelectedBox is null && SchematicPages.For(host).ChannelsSelected(page) is not null)
+            {
+                entries.Add(new PageMenuEntry(SchematicStrings.ContextGatherBox + "…", null, "CHANNELBOX", IsSeparatorBefore: true));
+            }
+
             if (page.SelectedSymbols.Count == 1)
             {
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextAssignPart + "…", null, "CHANGEPART"));

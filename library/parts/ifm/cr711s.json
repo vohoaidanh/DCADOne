@@ -644,6 +644,23 @@
       }
     },
     {
+      "id": "out3001",
+      "type": "dcad/io-ao",
+      "name": "OUT3001",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "32"
+        }
+      ],
+      "values": {
+        "maxCurrent": "0.005",
+        "rangeMax": "10",
+        "rangeMin": "0"
+      }
+    },
+    {
       "id": "can0",
       "type": "dcad/io-can",
       "name": "CAN0",
@@ -1808,5 +1825,5 @@
     "license": "CC-BY-SA-4.0"
   },
   "completeness": "partial",
-  "revision": 1
+  "revision": 2
 }

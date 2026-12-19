@@ -31,7 +31,7 @@ public static class SymbolTextFields
         foreach (var pin in SymbolResolver.ShownPins(document, catalog, part, device, symbol))
         {
             fields.Add(TextField.PinNumber(pin));
-            if (PartPins.FindPinDef(part, pin)?.Name is { Length: > 0 })
+            if (Text(document, catalog, part, device, symbol, TextField.PinName(pin)).Length > 0)
             {
                 fields.Add(TextField.PinName(pin));
             }
@@ -81,7 +81,8 @@ public static class SymbolTextFields
 
     /// <summary>
     /// The tag; the value of a device with no part (ADR 0023 §3); the pin numbers when the project shows them (not on a
-    /// ground point or a splice, whose pins are counters); the pin names of a generated box; and what the part lists in
+    /// ground point or a splice, whose pins are counters); the pin names of a generated box; the part and the channel names of a
+    /// channel box (CR-50); and what the part lists in
     /// <see cref="Part.ShownTexts"/>.
     /// </summary>
     public static bool ShownByDefault(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance symbol, string field)
@@ -89,7 +90,7 @@ public static class SymbolTextFields
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(part);
         ArgumentNullException.ThrowIfNull(field);
-        if (field == TextField.Tag || part.ShownTexts.Contains(field))
+        if (field == TextField.Tag || part.ShownTexts.Contains(field) || (symbol.IsBox && field == TextField.Part))
         {
             return true;
         }
@@ -104,7 +105,7 @@ public static class SymbolTextFields
             return document.Settings.Drawing.ShowPinNumbers && part.Group != ProductGroupId.GroundPoint && part.Group != ProductGroupId.Splice;
         }
 
-        return TextField.TryPinName(field, out _) && SymbolResolver.ForInstance(document, catalog, part, symbol) is null;
+        return TextField.TryPinName(field, out _) && (symbol.IsBox || SymbolResolver.ForInstance(document, catalog, part, symbol) is null);
     }
 
     /// <summary>What <paramref name="field"/> says on this symbol; empty when there is nothing (or the field is not known).</summary>
@@ -121,7 +122,7 @@ public static class SymbolTextFields
             case TextField.Tag:
                 return document.Settings.Drawing.FormatTag(device.Tag, device.Location);
             case TextField.Value:
-                return DeviceProperties.Display(document, catalog, device, symbol.Function);
+                return symbol.IsBox ? string.Empty : DeviceProperties.Display(document, catalog, device, symbol.Function);
             case TextField.Description:
                 return device.Description;
             case TextField.Part:
@@ -145,7 +146,12 @@ public static class SymbolTextFields
                 : pin.Pin;
         }
 
-        return TextField.TryPinName(field, out var named) ? PartPins.FindPinDef(part, named)?.Name ?? string.Empty : string.Empty;
+        if (!TextField.TryPinName(field, out var named))
+        {
+            return string.Empty;
+        }
+
+        return symbol.IsBox ? ChannelBox.PinText(document, catalog, part, device, symbol, named) : PartPins.FindPinDef(part, named)?.Name ?? string.Empty;
     }
 
     /// <summary>The maker's name of the channel an I/O symbol draws; null for any other symbol (ADR 0023: ECU channels are

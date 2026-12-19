@@ -67,6 +67,7 @@ Order: d (title block gallery) → e (Placeholder) → f (updates) → g (page l
   owner's last run.
 - CR-48 *Revisions are made in dcad*: approved and **built 2026-12-19**.
 - CR-49 *Ready for a second workspace and for plugins*: Proposed; after F7, before U4.
+- CR-50 *A controller drawn as boxes of chosen channels*: approved and **built 2026-12-19**, before the owner's run of S9.
 
 ### F7 - Sign-off (S9). Needs the owner
 1. The S9 script is rewritten for today's app: Insert instead of Quick insert, devices with no part, the symbol editor apart

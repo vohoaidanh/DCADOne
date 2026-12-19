@@ -234,6 +234,7 @@ internal sealed class RandomDocuments(int seed)
             DeviceId = new DeviceId(Id()),
             Function = Maybe(Key),
             Symbol = Bool() ? SymbolRef.Parse($"s{_r.Next(5)}/sym") : null,
+            Box = List(3, () => new BoxFunction(Key(), Bool() ? Pick<BoxSide>() : null)),
             Position = Point(),
             Rotation = Pick<Rotation>(),
             Mirrored = Bool(),

@@ -207,6 +207,13 @@ public sealed record ChangeDevicePart(
     private SymbolInstance FollowSymbol(SymbolInstance symbol, ValueDictionary<WireGraphicId, WireGraphic> graphics, ProjectDocument document, IPartCatalog catalog, Part part)
     {
         var drawnTo = graphics.Values.SelectMany(g => new[] { g.Start, g.End }).OfType<PinGraphicAnchor>().Where(a => a.Symbol == symbol.Id).Select(a => a.Pin).ToList();
+        if (symbol.IsBox)
+        {
+            // CR-50: the box keeps the channels the new part has, and takes those that hold a pin a wire is drawn to.
+            var box = ChannelBox.Follow(document, catalog, part, symbol.Box.Select(f => f with { Id = RoleMap.GetValueOrDefault(f.Id, f.Id) }), drawnTo);
+            return symbol with { Box = box ?? [] };
+        }
+
         var role = symbol.Function is { } old ? RoleMap.GetValueOrDefault(old, old) : null;
         var definition = role is not null ? SymbolResolver.Find(document, catalog, part, role) : null;
         var shown = definition is not null && drawnTo.All(pin => Draws(definition, pin)) ? definition : null;
@@ -277,11 +284,12 @@ public sealed record ChangeDevicePart(
         if (RemoveRoles.Count > 0)
         {
             var removed = RemoveRoles.ToHashSet(StringComparer.Ordinal);
+            var pinsRemoved = PartFunctions.Of(document, context.Parts, oldPart).Where(f => removed.Contains(f.Id)).SelectMany(f => f.Points.Values).ToHashSet();
             document = document with
             {
-                Sheets = document.Sheets.UpdateAll(sheet => DocumentEdits.RemoveSymbols(
-                    sheet,
-                    sheet.Symbols.Values.Where(s => s.DeviceId == deviceId && s.Function is { } r && removed.Contains(r)).Select(s => s.Id).ToHashSet())),
+                Sheets = document.Sheets.UpdateAll(sheet => sheet.Symbols.Values
+                    .Where(s => s.DeviceId == deviceId && s.Functions.Any(removed.Contains)).Select(s => s.Id).ToList()
+                    .Aggregate(sheet, (left, id) => DocumentEdits.RemoveFunctions(left, id, removed, pinsRemoved))),
             };
         }
 

@@ -135,7 +135,11 @@ public sealed class MatchPropertiesTool(EntityRef source, Action<string> report)
 
         var commands = new List<IDocumentCommand>();
         var rotation = to.Rotation;
-        if (to.Mirrored != from.Mirrored)
+        if (to.IsBox)
+        {
+            rotation = from.Rotation; // CR-50: a box is not turned
+        }
+        else if (to.Mirrored != from.Mirrored)
         {
             commands.Add(new TurnSymbols(sheet.Id, ValueList.From([targetId]), to.Position, Rotation.R0, Mirror: true));
             rotation = (Rotation)((4 - (int)rotation) % 4); // as TurnSymbols mirrors

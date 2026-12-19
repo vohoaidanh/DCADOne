@@ -56,7 +56,18 @@ public sealed record JoinSymbolToDevice(
         }
 
         SymbolInstance moved;
-        if (Role is { } role)
+        if (symbol.IsBox)
+        {
+            // CR-50: a box joins a device whose part has its channels, none of them drawn yet (two boxes of one controller).
+            var placed = SymbolResolver.PlacedRoles(document, context.Parts, Target);
+            if (symbol.Functions.FirstOrDefault(f => !target.Functions.ContainsKey(f) || placed.Contains(f)) is { } missing)
+            {
+                return CommandResult.Failure("JOIN_NO_FREE", $"{target.Tag} has no free '{missing}'.", subject);
+            }
+
+            moved = symbol with { DeviceId = Target };
+        }
+        else if (Role is { } role)
         {
             // Free = the target's part draws the role and no placed symbol draws it yet (the same "placed" as MD-01's pieces).
             if (SymbolResolver.Find(document, context.Parts, targetPart, role) is null

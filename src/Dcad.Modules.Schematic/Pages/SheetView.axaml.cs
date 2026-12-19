@@ -138,7 +138,7 @@ public sealed partial class SheetView : UserControl
                 }
                 else if (Editor.SelectedSymbols.Count == 1)
                 {
-                    Host?.RunCommand("DEVICEPROPERTIES");
+                    Host?.RunCommand(Editor.SelectedBox is null ? "DEVICEPROPERTIES" : "CHANNELBOX"); // CR-50: a box opens its channels
                     return;
                 }
                 else if (Editor.SelectedWires.Count == 1)

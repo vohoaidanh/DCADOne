@@ -113,4 +113,6 @@
   <data name="MoveSheetItems.sheet-graphic" xml:space="preserve"><value>Di chuyển {0} hình vẽ</value></data>
   <data name="MoveSheetItems.item.One" xml:space="preserve"><value>Di chuyển mục</value></data>
   <data name="MoveSheetItems.item" xml:space="preserve"><value>Di chuyển {0} mục</value></data>
+  <data name="PlaceBox" xml:space="preserve"><value>Đặt hộp PLC</value></data>
+  <data name="SetBox" xml:space="preserve"><value>Đổi hộp PLC</value></data>
 </root>

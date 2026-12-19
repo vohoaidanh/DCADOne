@@ -268,6 +268,7 @@ switches) or in *channel pieces* chosen by the drawer (pins: ECUs, controllers, 
 | `io-out-ls` | `Q` (lowSideOut) | same, `▷` with a ground tick |
 | `io-out-pwm` | `Q` (pwmOut) | same, `⊓⊔` mark |
 | `io-out-hb` | `Q` (halfBridgeOut) | same, `⇅` mark |
+| `io-out-ao` | `Q` (analogOut) | same, `AO` text (CR-50) |
 | `io-in-di` | `I` (digitalIn) | square, `◁`, pin on the left |
 | `io-in-ai` | `I` (analogInVoltage) | square, `◁` and `∿` |
 | `io-supply` | `V` (sensorSupply), *`G`* (sensorGround) | square, `+5V` text |

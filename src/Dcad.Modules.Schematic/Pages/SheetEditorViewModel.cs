@@ -217,7 +217,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         var roles = !document.Devices.TryGetValue(deviceId, out var device) ? []
             : DeviceParts.TryBody(document, parts, device, out var part) ? SymbolResolver.Roles(document, parts, part)
             : OwnPlaces(device);
-        var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Where(s => s.DeviceId == deviceId).Select(s => s.Function).ToHashSet();
+        var placed = document.Sheets.Values.SelectMany(s => s.Symbols.Values).Where(s => s.DeviceId == deviceId).SelectMany(s => s.Functions).ToHashSet();
         var role = symbolId ?? roles.FirstOrDefault(r => !placed.Contains(r)) ?? (roles.Count > 0 ? roles[0] : null);
         if (symbolId is null && roles.Count > 0 && roles.All(placed.Contains) && device is not null)
         {
@@ -1013,6 +1013,13 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
 
         var commands = new List<IDocumentCommand>();
+
+        // CR-50: the sides of a channel box are its channels'; turning it would only lay its names over each other.
+        if (SelectedSymbols.Any(id => sheet.Symbols[id].IsBox))
+        {
+            Message?.Invoke(this, new EditorMessage(SchematicStrings.BoxNotTurned, MessageSeverity.Warning));
+            return false;
+        }
 
         // A locked symbol (SE-16) is not turned.
         var symbols = SelectedSymbols.Where(id => !SymbolLock.IsLocked(sheet.Symbols[id])).ToList();

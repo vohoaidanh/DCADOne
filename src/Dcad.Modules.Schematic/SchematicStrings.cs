@@ -14,6 +14,76 @@ public static class SchematicStrings
     private static readonly ResourceManager Resources = new("Dcad.Modules.Schematic.Resources.SchematicStrings", typeof(SchematicStrings).Assembly);
 
     /// <summary>Workspace selector (SH-04).</summary>
+    public static string BoxTitle => Get(nameof(BoxTitle));
+
+    public static string BoxDevice => Get(nameof(BoxDevice));
+
+    public static string BoxDeviceFree => Get(nameof(BoxDeviceFree));
+
+    public static string BoxSearch => Get(nameof(BoxSearch));
+
+    public static string BoxGroupAll => Get(nameof(BoxGroupAll));
+
+    public static string BoxGroupSupply => Get(nameof(BoxGroupSupply));
+
+    public static string BoxGroupInputs => Get(nameof(BoxGroupInputs));
+
+    public static string BoxGroupOutputs => Get(nameof(BoxGroupOutputs));
+
+    public static string BoxGroupNetworks => Get(nameof(BoxGroupNetworks));
+
+    public static string BoxAddNext => Get(nameof(BoxAddNext));
+
+    public static string BoxInBox => Get(nameof(BoxInBox));
+
+    public static string BoxSide => Get(nameof(BoxSide));
+
+    public static string BoxSideAuto => Get(nameof(BoxSideAuto));
+
+    public static string BoxSideLeft => Get(nameof(BoxSideLeft));
+
+    public static string BoxSideRight => Get(nameof(BoxSideRight));
+
+    public static string BoxSideTop => Get(nameof(BoxSideTop));
+
+    public static string BoxSideBottom => Get(nameof(BoxSideBottom));
+
+    public static string BoxUp => Get(nameof(BoxUp));
+
+    public static string BoxDown => Get(nameof(BoxDown));
+
+    public static string BoxTakeOut => Get(nameof(BoxTakeOut));
+
+    public static string BoxClear => Get(nameof(BoxClear));
+
+    public static string BoxEmpty => Get(nameof(BoxEmpty));
+
+    public static string BoxOneByOne => Get(nameof(BoxOneByOne));
+
+    public static string BoxOneByOneTip => Get(nameof(BoxOneByOneTip));
+
+    public static string BoxOnThisPage => Get(nameof(BoxOnThisPage));
+
+    public static string BoxAskWires => Get(nameof(BoxAskWires));
+
+    public static string BoxDrawAlone => Get(nameof(BoxDrawAlone));
+
+    public static string BoxRemoveWires => Get(nameof(BoxRemoveWires));
+
+    public static string BoxBack => Get(nameof(BoxBack));
+
+    public static string BoxNotTurned => Get(nameof(BoxNotTurned));
+
+    public static string BoxNothingLeft => Get(nameof(BoxNothingLeft));
+
+    public static string BoxSelectFirst => Get(nameof(BoxSelectFirst));
+
+    public static string BoxChannels => Get(nameof(BoxChannels));
+
+    public static string ContextChooseChannels => Get(nameof(ContextChooseChannels));
+
+    public static string ContextGatherBox => Get(nameof(ContextGatherBox));
+
     public static string SymbolsAreLocked => Get(nameof(SymbolsAreLocked));
 
     public static string PageNumberTooLow => Get(nameof(PageNumberTooLow));

@@ -47,9 +47,12 @@ internal sealed partial class SchematicPropertyBuilder
 
         // DP-G3: a locked symbol's place, turn and mirror are read only (the label says why); Unlock to move it.
         var locked = Find(_store.Current).Any(x => SymbolLock.IsLocked(x.Symbol));
+        var boxes = Find(_store.Current).Any(x => x.Symbol.IsBox); // CR-50: a box is not turned
         string Place(string label) => locked ? $"{label} 🔒" : label;
         Func<ProjectDocument, string, PropertyEdit>? Movable(Func<ProjectDocument, string, PropertyEdit> write) =>
             locked ? null : (d, v) => Find(d).Any(x => SymbolLock.IsLocked(x.Symbol)) ? PropertyEdit.Invalid(SchematicStrings.SymbolLockedTip) : write(d, v);
+
+        Func<ProjectDocument, string, PropertyEdit>? Turnable(Func<ProjectDocument, string, PropertyEdit> write) => boxes ? null : Movable(write);
 
         return new PropertySection(Title(SchematicStrings.PropertiesSymbol, ids.Count),
         [
@@ -58,12 +61,12 @@ internal sealed partial class SchematicPropertyBuilder
             Field(Place("X"), d => Read(d, s => Mm(s.Position.X)), Movable((d, v) => Coordinate(d, v, x: true)), unit: "mm"),
             Field(Place("Y"), d => Read(d, s => Mm(s.Position.Y)), Movable((d, v) => Coordinate(d, v, x: false)), unit: "mm"),
             Field(Place(SchematicStrings.PropertiesSymbolRotation), d => Read(d, s => s.Rotation.ToDegrees().ToString(CultureInfo.InvariantCulture)),
-                Movable((d, v) => Array.IndexOf(Rotations, v) is var target and >= 0
+                Turnable((d, v) => Array.IndexOf(Rotations, v) is var target and >= 0
                     ? PerSymbol(d, (sheet, s) => (target - (int)s.Rotation + 4) % 4 is var by and > 0 ? new RotateSymbols(sheet, [s.Id], (Rotation)by) : null)
                     : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropInvalidRotation, v))),
                 Rotations),
             Field(Place(SchematicStrings.PropertiesSymbolMirrored), d => Read(d, s => YesNo(s.Mirrored)),
-                Movable((d, v) => PerSymbol(d, (sheet, s) => s.Mirrored != (v == PropertyField.True) ? new MirrorSymbols(sheet, [s.Id]) : null)),
+                Turnable((d, v) => PerSymbol(d, (sheet, s) => s.Mirrored != (v == PropertyField.True) ? new MirrorSymbols(sheet, [s.Id]) : null)),
                 Toggle),
         ]);
     }
@@ -74,6 +77,11 @@ internal sealed partial class SchematicPropertyBuilder
         Func<ProjectDocument, Func<SymbolInstance, string>, IReadOnlyList<string>> read,
         Func<ProjectDocument, Func<SheetId, SymbolInstance, IDocumentCommand?>, PropertyEdit> perSymbol)
     {
+        if (find(_store.Current).Any(x => x.Symbol.IsBox))
+        {
+            return Field(SchematicStrings.PropertiesSymbolVariant, d => read(d, s => s.IsBox ? SchematicStrings.Format(SchematicStrings.BoxChannels, s.Box.Count) : s.Function ?? string.Empty));
+        }
+
         string Label(string? role) => role ?? SchematicStrings.PropertiesVariantGenerated;
         IReadOnlyList<string> Roles(ProjectDocument d, SymbolInstance s) =>
             d.Devices.TryGetValue(s.DeviceId, out var device) && DeviceParts.TryBody(d, _store.Context.Parts, device, out var part)

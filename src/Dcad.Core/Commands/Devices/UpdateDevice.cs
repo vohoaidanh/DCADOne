@@ -37,11 +37,14 @@ public sealed record UpdateDevice(Device Device) : DocumentCommand
                 // lacks shows the generated box until it is drawn again (Change part maps them instead).
                 device = device with { Functions = DeviceParts.FunctionsOf(document, context.Parts, part) };
                 var kept = device.Functions;
+                SymbolInstance Follow(SymbolInstance s) => s.DeviceId != device.Id ? s
+                    : s.IsBox ? s with { Box = s.Box.RemoveAll(f => !kept.ContainsKey(f.Id)) } // CR-50: an empty one is the generated box
+                    : s.Function is { } f && !kept.ContainsKey(f) ? s with { Function = null } : s;
                 document = document with
                 {
                     Sheets = document.Sheets.UpdateAll(sheet => sheet with
                     {
-                        Symbols = sheet.Symbols.UpdateAll(s => s.DeviceId == device.Id && s.Function is { } f && !kept.ContainsKey(f) ? s with { Function = null } : s),
+                        Symbols = sheet.Symbols.UpdateAll(Follow),
                     }),
                 };
             }

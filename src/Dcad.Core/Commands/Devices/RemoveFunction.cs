@@ -35,7 +35,7 @@ public sealed record RemoveFunction(DeviceId DeviceId, string Id) : DocumentComm
         }
 
         var pins = function.Points.Values.Select(p => new PinRef(DeviceId, p)).ToHashSet();
-        var drawn = document.Sheets.Values.Any(s => s.Symbols.Values.Any(y => y.DeviceId == DeviceId && y.Function == Id));
+        var drawn = document.Sheets.Values.Any(s => s.Symbols.Values.Any(y => y.DeviceId == DeviceId && y.Draws(Id)));
         if (drawn || document.Wires.Values.Any(w => pins.Contains(w.A) || pins.Contains(w.B)))
         {
             return CommandResult.Failure("FUNCTION_IN_USE", $"Function '{Id}' of '{device.Tag}' is drawn or wired.", $"device:{DeviceId}:function:{Id}");

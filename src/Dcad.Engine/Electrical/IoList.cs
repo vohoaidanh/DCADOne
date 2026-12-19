@@ -120,7 +120,7 @@ public static class IoList
     /// <summary>Whether a channel of <paramref name="kind"/> drives a load (an output or a sensor supply): only those are
     /// given a load from the wiring - the far end of an input or a supply pin is not its load.</summary>
     public static bool IsOutput(IoKind kind) =>
-        kind is IoKind.HighSideOut or IoKind.LowSideOut or IoKind.HalfBridgeOut or IoKind.PwmOut or IoKind.SensorSupply;
+        kind is IoKind.HighSideOut or IoKind.LowSideOut or IoKind.HalfBridgeOut or IoKind.PwmOut or IoKind.AnalogOut or IoKind.SensorSupply;
 
     /// <summary>The device a channel drives: the first (by tag) other device on its net, past splices, ground points and
     /// inline connectors; null when the net reaches none.</summary>

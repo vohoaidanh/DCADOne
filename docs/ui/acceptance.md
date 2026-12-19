@@ -121,6 +121,8 @@ ribbon item pressed once with a device and once with a wire selected (`RibbonSwe
 7. *Assign part…*: a catalog fuse to F10; *Devices with no real part* selects the others.
 8. New page 2 with a lamp, wired to the switch on page 1 (off-page); the arrows name each other's page and zone. *Cover page*,
    *Contents page*, *Device list page*.
+   Insert ▸ Part: ifm CR711S on page 1, as a box with its supply and 16 channels; insert it again on page 2 and take other channels: the same
+   A1, the channels of page 1 greyed. Wire one, then add and take out channels: double click on the box (or *Choose channels…* in Properties or by right click). 👁 the box reads well on the printed page.
 9. In the library, add a pin to SV-12 and save; in the project *Update from library…*; undo and redo it.
 10. *Run DRC*: no error, and every message reads well.
 11. *Release revision* A; the wire numbers are locked; change something: the status bar says the project has changed since A.

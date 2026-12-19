@@ -113,4 +113,6 @@
   <data name="MoveSheetItems.sheet-graphic" xml:space="preserve"><value>Move {0} graphics</value></data>
   <data name="MoveSheetItems.item.One" xml:space="preserve"><value>Move item</value></data>
   <data name="MoveSheetItems.item" xml:space="preserve"><value>Move {0} items</value></data>
+  <data name="PlaceBox" xml:space="preserve"><value>Place controller box</value></data>
+  <data name="SetBox" xml:space="preserve"><value>Change controller box</value></data>
 </root>

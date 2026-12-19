@@ -1743,6 +1743,38 @@ Found and fixed:   1. Every design rule message was English only and named a pin
 Left:              the messages of the document validator (Core, about a hundred) are English; a user meets one only when a command is
                    refused. They need a key and arguments each, as the undo names got in S7 (D-106). Not started.
 
+### CR-50  A controller drawn as boxes of chosen channels    Status: Approved 2026-12-19 (owner: "duyet"), built
+Raised:            2026-12-19, owner, with the ifm CR711S: "hiển thị dạng 1 box có nhiều chân IO để kết nối trực tiếp … ở trang 1 ta chọn 20
+                   chân để hiển thị, qua trang khác ta lại chọn các chân khác".
+Found:             a part of 75 functions could only be placed one function at a time. The `io-block-*` symbols draw a block of eight of
+                   their own type, not eight channels of a controller. *Pins shown* (CR-28) went with the pin subset (P6 c2).
+Elsewhere:         EPLAN: a PLC card is several PLC boxes with one device tag on as many pages as needed; unplaced connection points are taken
+                   blockwise. Nothing usable was found on Capital.
+Decision:          1. A placed symbol may draw several functions of its device: `SymbolInstance.Box`, an ordered list with an optional side
+                      (ADR 0023, amended). Whole channels are chosen, not pins, so a CAN pair is never torn. Signals, loads, kinds and
+                      limits stay on the device: the I/O list, the pinout and the DRC read what they read before.
+                   2. The box is drawn by Core `ChannelBox`, asked only through `SymbolResolver.ForInstance`: inputs and buses left, outputs
+                      right, supplies on top, grounds below. The insertion point is the upper left corner, so a channel added at the end moves
+                      no pin above it. It is not turned or mirrored; a channel is given another side.
+                   3. A controller (four I/O channels or more) asks for its channels when it is inserted or placed
+                      (`Pages.Boxes.ChannelBoxViewModel`): groups, search, *Add next 8 free*, order, side, preview, or *Place one by one*. Inserting
+                      the part again offers the device that has channels left first. A channel drawn on another page shows where and cannot be taken.
+                   4. `CHANNELBOX` (right click ▸ *Choose channels…* / *Draw as a box…*) changes a box or gathers channels drawn alone. Channels
+                      move in and out with their wires (Core `PlaceBox`, `SetBox`); a wired channel that leaves asks: drawn alone, or the wire goes.
+                      A wire shaped by hand is routed again only when its pin moved.
+                   5. The analog output (`dcad/io-ao`, `io-out-ao`, `IoKind.AnalogOut`), and the grounds GND_ANA, GND_RES and GND_OVA of the CR710S,
+                      so a box can show every pin of plug A.
+After the first try: the owner found that picking a controller took seconds and saw no way to change the channels of a placed box.
+                   6. *Choose channels…* is also the first button of Properties, the first entry of the right click menu, and what a double
+                      click on the box does (a double click on one of its texts still opens Text properties).
+                   7. Picking CR711S took 4.8 s, all of it laying out Properties: 165 technical fields, each row with every kind of editor
+                      made and hidden. A row now makes only its own editor (`PropertyEditorTemplate`), a list of more than 30 rows only the
+                      rows in view, a technical section of more than 20 fields starts folded, and the column is laid out after the page has
+                      shown the selection.
+Not in it:         a box per harness connector; the M12 ports of the ifm controllers (no function type with a symbol for a four-pair port).
+File format:       `box` on a symbol of a sheet file, in place (CR-04). Older projects open unchanged; a project with a box needs this build.
+Affected:          ADR 0023, docs/05-file-format.md, `sheet.schema.json`, DL-10, SR-INS-01, SR-INS-04.
+
 ### CR-49  Ready for a second workspace and for plugins    Status: Proposed 2026-12-19
 Raised:            2026-12-19, as CR-47. Comes after the Schematic sign-off (S9), before U4 (harness).
 Found:             1. The registry takes `Tools` and `Representations` and nothing reads them; of an `EntityKinds` entry only its existence

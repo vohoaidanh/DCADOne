@@ -161,6 +161,7 @@
   <data name="IoKindHighSideOut" xml:space="preserve"><value>High-side output</value></data>
   <data name="IoKindLowSideOut" xml:space="preserve"><value>Low-side output</value></data>
   <data name="IoKindHalfBridgeOut" xml:space="preserve"><value>Half-bridge output</value></data>
+  <data name="IoKindAnalogOut" xml:space="preserve"><value>Analog output</value></data>
   <data name="IoKindPwmOut" xml:space="preserve"><value>PWM output</value></data>
   <data name="IoKindSensorSupply" xml:space="preserve"><value>Sensor supply</value></data>
   <data name="IoKindSensorGround" xml:space="preserve"><value>Sensor ground</value></data>
@@ -954,4 +955,39 @@
   <data name="UndoWireColour" xml:space="preserve"><value>Wire colour {0}</value></data>
   <data name="UndoEditWire" xml:space="preserve"><value>Edit wire {0}</value></data>
   <data name="UndoPasteWires" xml:space="preserve"><value>Paste into {0} wire(s)</value></data>
+  <data name="BoxTitle" xml:space="preserve"><value>Controller box</value></data>
+  <data name="BoxDevice" xml:space="preserve"><value>Device</value></data>
+  <data name="BoxDeviceFree" xml:space="preserve"><value>{0} · {1} channels left</value></data>
+  <data name="BoxSearch" xml:space="preserve"><value>Channel, pin, kind or signal</value></data>
+  <data name="BoxGroupAll" xml:space="preserve"><value>All</value></data>
+  <data name="BoxGroupSupply" xml:space="preserve"><value>Supply</value></data>
+  <data name="BoxGroupInputs" xml:space="preserve"><value>Inputs</value></data>
+  <data name="BoxGroupOutputs" xml:space="preserve"><value>Outputs</value></data>
+  <data name="BoxGroupNetworks" xml:space="preserve"><value>Networks</value></data>
+  <data name="BoxAddNext" xml:space="preserve"><value>Add next 8 free</value></data>
+  <data name="BoxInBox" xml:space="preserve"><value>In the box ({0})</value></data>
+  <data name="BoxSide" xml:space="preserve"><value>Side</value></data>
+  <data name="BoxSideAuto" xml:space="preserve"><value>By kind</value></data>
+  <data name="BoxSideLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="BoxSideRight" xml:space="preserve"><value>Right</value></data>
+  <data name="BoxSideTop" xml:space="preserve"><value>Top</value></data>
+  <data name="BoxSideBottom" xml:space="preserve"><value>Bottom</value></data>
+  <data name="BoxUp" xml:space="preserve"><value>Up</value></data>
+  <data name="BoxDown" xml:space="preserve"><value>Down</value></data>
+  <data name="BoxTakeOut" xml:space="preserve"><value>Take out</value></data>
+  <data name="BoxClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="BoxEmpty" xml:space="preserve"><value>Tick the channels this page needs. They are drawn in one box, in the order you tick them.</value></data>
+  <data name="BoxOneByOne" xml:space="preserve"><value>Place one by one</value></data>
+  <data name="BoxOneByOneTip" xml:space="preserve"><value>No box: each channel is a symbol of its own.</value></data>
+  <data name="BoxOnThisPage" xml:space="preserve"><value>on this page</value></data>
+  <data name="BoxAskWires" xml:space="preserve"><value>These channels leave the box and have wires: {0}. What becomes of the wires?</value></data>
+  <data name="BoxDrawAlone" xml:space="preserve"><value>Draw the channels on their own</value></data>
+  <data name="BoxRemoveWires" xml:space="preserve"><value>Delete the wires</value></data>
+  <data name="BoxBack" xml:space="preserve"><value>Back</value></data>
+  <data name="BoxNotTurned" xml:space="preserve"><value>A controller box is not turned or mirrored: choose its channels and give them another side.</value></data>
+  <data name="BoxNothingLeft" xml:space="preserve"><value>Every channel of {0} is drawn.</value></data>
+  <data name="BoxSelectFirst" xml:space="preserve"><value>Select a controller box, or a channel of a controller.</value></data>
+  <data name="BoxChannels" xml:space="preserve"><value>Box, {0} channels</value></data>
+  <data name="ContextChooseChannels" xml:space="preserve"><value>Choose channels</value></data>
+  <data name="ContextGatherBox" xml:space="preserve"><value>Draw as a box</value></data>
 </root>

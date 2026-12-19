@@ -92,6 +92,11 @@ public static class SymbolResolver
     internal static SymbolDef? ForInstance(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance instance, Func<Part, string, SymbolDef?> findRole)
     {
         ArgumentNullException.ThrowIfNull(instance);
+        if (instance.IsBox)
+        {
+            return ChannelBox.Draw(document, catalog, part, instance); // CR-50
+        }
+
         if (instance.Function is not { } function)
         {
             return null;
@@ -172,8 +177,8 @@ public static class SymbolResolver
 
         return document.Sheets.Values.SelectMany(s => s.Symbols.Values)
             .Where(s => s.DeviceId == device)
-            .Select(s => s.Function is { } role && PartFunctions.Find(document, catalog, part, role) is not null ? role : null)
-            .OfType<string>()
+            .SelectMany(s => s.Functions)
+            .Where(role => PartFunctions.Find(document, catalog, part, role) is not null)
             .ToHashSet(StringComparer.Ordinal);
     }
 

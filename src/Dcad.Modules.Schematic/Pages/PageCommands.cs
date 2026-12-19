@@ -257,6 +257,7 @@ public static class PageCommands
                     host.Report(SchematicStrings.Said("PLACEAGAIN", SchematicStrings.MsgPlaceDeviceFirst), MessageSeverity.Warning);
                 }
             }),
+            WithProject("CHANNELBOX", pages => _ = pages.ChannelBoxAsync()) with { Aliases = ["PLCBOX"] }, // CR-50
             WithProjectArguments("PLACEPART", (pages, id) =>
             {
                 if (id.Length == 0)
@@ -802,8 +803,10 @@ public static class PageCommands
             return;
         }
 
-        page.UsePlaceDevice(device.Id, parts.Length > 1 ? parts[1] : null);
-        host.Report(SchematicStrings.Said("PLACEDEVICE", SchematicStrings.MsgClickToPlace, device.Tag));
+        if (SchematicPages.For(host).PlaceOn(page, device.Id, parts.Length > 1 ? parts[1] : null))
+        {
+            host.Report(SchematicStrings.Said("PLACEDEVICE", SchematicStrings.MsgClickToPlace, device.Tag));
+        }
     }
 
     private static void OffSheet(IUiHost host, SheetEditorViewModel page, string input)

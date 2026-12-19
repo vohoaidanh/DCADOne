@@ -13,8 +13,19 @@ public sealed record SymbolInstance
 
     public required DeviceId DeviceId { get; init; }
 
-    /// <summary>The id of the device function drawn (<see cref="Device.Functions"/>); null = the generated box of its pins.</summary>
+    /// <summary>The id of the device function drawn (<see cref="Device.Functions"/>); null = the generated box of its pins, or the
+    /// functions of <see cref="Box"/>.</summary>
     public string? Function { get; init; }
+
+    /// <summary>CR-50: the functions a channel box draws, in order (<see cref="ChannelBox"/>); empty for every other symbol.</summary>
+    public ValueList<BoxFunction> Box { get; init; } = [];
+
+    public bool IsBox => Box.Count > 0;
+
+    /// <summary>The functions the symbol draws: the one, those of its box, or none (a generated box of every pin).</summary>
+    public IEnumerable<string> Functions => IsBox ? Box.Select(f => f.Id) : Function is { } one ? [one] : [];
+
+    public bool Draws(string function) => IsBox ? Box.Any(f => f.Id == function) : Function == function;
 
     /// <summary>
     /// ADR 0023 §2, §3: the library symbol this placement draws its function with - one of the function's block (a hall

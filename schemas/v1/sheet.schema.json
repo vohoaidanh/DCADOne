@@ -71,6 +71,32 @@
             "$ref": "common.schema.json#/definitions/symbolRef",
             "description": "ADR 0023 §2: the library symbol it draws the function with (one of the function's block); absent = the function's own, else its block's first."
           },
+          "box": {
+            "type": "array",
+            "minItems": 1,
+            "description": "CR-50: the device functions a channel box draws, in order; instead of function and symbol.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "function"
+              ],
+              "properties": {
+                "function": {
+                  "type": "string"
+                },
+                "side": {
+                  "enum": [
+                    "left",
+                    "right",
+                    "top",
+                    "bottom"
+                  ],
+                  "description": "Where the pins leave the box; absent = where the kind of the function belongs."
+                }
+              }
+            }
+          },
           "position": {
             "$ref": "common.schema.json#/definitions/point"
           },

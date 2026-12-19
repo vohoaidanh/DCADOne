@@ -60,7 +60,7 @@
                IsVisible="{Binding IsEmpty}" />
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
       <StackPanel Margin="0,0,6,0">
-      <ItemsControl ItemsSource="{Binding Sections}">
+      <ItemsControl x:Name="SectionList">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:PropertySectionViewModel">
             <!-- CR-25: a section folds by its header; its rows are compact, the label column fixed, read-only values as text. -->

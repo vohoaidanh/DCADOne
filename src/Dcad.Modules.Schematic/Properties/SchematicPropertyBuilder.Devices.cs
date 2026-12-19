@@ -20,6 +20,9 @@ internal sealed partial class SchematicPropertyBuilder
 {
     // Devices
 
+    /// <summary>A technical section with more fields than this starts folded.</summary>
+    private const int MostOpenFields = 20;
+
     /// <summary>
     /// MD-03: typing another device's tag on a single selected symbol asks to join it to that device instead of failing
     /// on a duplicate tag. True when the question was asked (the rename does not run).
@@ -100,7 +103,10 @@ internal sealed partial class SchematicPropertyBuilder
             }
         }
 
-        return fields.Count == 0 ? null : new PropertySection(SchematicStrings.PropertiesTechnical, fields);
+        // A controller has fields for every channel: they stay folded, so picking it does not lay them all out.
+        return fields.Count == 0 ? null
+            : fields.Count <= MostOpenFields ? new PropertySection(SchematicStrings.PropertiesTechnical, fields)
+            : new PropertySection($"{SchematicStrings.PropertiesTechnical} ({fields.Count})", fields) { StartsFolded = true };
     }
 
     private static PropertyEdit SetTechnical(ProjectDocument document, DeviceId id, string function, AttributeDef definition, string text)

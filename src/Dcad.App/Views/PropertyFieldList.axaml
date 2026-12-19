@@ -1,10 +1,108 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Dcad.App.ViewModels"
+             xmlns:views="using:Dcad.App.Views"
              xmlns:loc="using:Dcad.App.Localization"
              x:Class="Dcad.App.Views.PropertyFieldList"
              x:DataType="x:Object">
   <!-- CR-25 (D-110): property rows - the editor each field asks for; shared by the Properties column and dialog. -->
+  <UserControl.Resources>
+    <!-- One editor per row, of the kind its field asks for. -->
+    <views:PropertyEditorTemplate x:Key="PropertyEditor">
+      <views:PropertyEditorTemplate.Text>
+        <DataTemplate x:DataType="vm:PropertyFieldViewModel">
+          <TextBox Classes="prop" Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" PlaceholderText="{Binding Placeholder}">
+            <TextBox.InnerRightContent>
+              <TextBlock Classes="propUnit" Text="{Binding UnitText}" Margin="0,0,6,0"
+                         IsVisible="{Binding UnitText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </TextBox.InnerRightContent>
+          </TextBox>
+        </DataTemplate>
+      </views:PropertyEditorTemplate.Text>
+      <!-- D-110: an editable drop-down of the project's values (signal names, groups, sizes). -->
+      <views:PropertyEditorTemplate.Suggest>
+        <DataTemplate x:DataType="vm:PropertyFieldViewModel">
+          <ComboBox Classes="prop" IsEditable="True" HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding SuggestionList}"
+                    Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                    SelectedItem="{Binding Value, Mode=TwoWay}"
+                    PlaceholderText="{Binding Placeholder}" />
+        </DataTemplate>
+      </views:PropertyEditorTemplate.Suggest>
+      <views:PropertyEditorTemplate.Choice>
+        <DataTemplate x:DataType="vm:PropertyFieldViewModel">
+          <ComboBox Classes="prop" HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding Options}"
+                    SelectedItem="{Binding Value, Mode=TwoWay}"
+                    PlaceholderText="{Binding Placeholder}" />
+        </DataTemplate>
+      </views:PropertyEditorTemplate.Choice>
+      <!-- D-110: a check box (indeterminate while the selected entities differ). -->
+      <views:PropertyEditorTemplate.Toggle>
+        <DataTemplate x:DataType="vm:PropertyFieldViewModel">
+          <CheckBox Classes="prop" IsEnabled="{Binding IsEditable}" IsChecked="{Binding Checked, Mode=TwoWay}" />
+        </DataTemplate>
+      </views:PropertyEditorTemplate.Toggle>
+      <views:PropertyEditorTemplate.ReadOnly>
+        <DataTemplate x:DataType="vm:PropertyFieldViewModel">
+          <SelectableTextBlock Classes="propValue" Text="{Binding ShownValue}" />
+        </DataTemplate>
+      </views:PropertyEditorTemplate.ReadOnly>
+      <!-- CR-28: a colour picked from a drop-down of the project's colours, each with its swatch. -->
+      <views:PropertyEditorTemplate.Swatch>
+        <DataTemplate x:DataType="vm:PropertyFieldViewModel">
+          <ComboBox Classes="prop" HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding Swatches}"
+                    SelectedItem="{Binding SelectedSwatch, Mode=TwoWay}"
+                    PlaceholderText="{Binding Placeholder}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SwatchViewModel">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Border Width="14" Height="14" CornerRadius="2" BorderThickness="1"
+                          BorderBrush="{DynamicResource ShLineBrush}" Background="{Binding Brush}" />
+                  <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </DataTemplate>
+      </views:PropertyEditorTemplate.Swatch>
+    </views:PropertyEditorTemplate>
+    <!-- S9: a palette (the project's wire colours) beside the text; the text still takes a striped BU/WH. -->
+    <DataTemplate x:Key="PropertyPalette" x:DataType="vm:PropertyFieldViewModel">
+      <Button Margin="4,0,0,0" Padding="3"
+              ToolTip.Tip="{x:Static loc:Strings.PropertiesPickColour}">
+        <Border Width="16" Height="16" CornerRadius="2" BorderThickness="1" BorderBrush="{DynamicResource ShLineBrush}"
+                Background="{Binding ValueSwatch, FallbackValue={x:Null}}" />
+        <Button.Flyout>
+          <Flyout Placement="BottomEdgeAlignedRight">
+            <ItemsControl ItemsSource="{Binding Swatches}" MaxWidth="220">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SwatchViewModel">
+                  <Button Command="{Binding Choose}" ToolTip.Tip="{Binding Label}" Padding="2" Margin="2"
+                          Background="Transparent" BorderThickness="0">
+                    <Border Width="22" Height="22" CornerRadius="3" BorderThickness="1"
+                            BorderBrush="{DynamicResource ShLineBrush}" Background="{Binding Brush}" />
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Flyout>
+        </Button.Flyout>
+      </Button>
+    </DataTemplate>
+    <!-- CR-46: the date beside who signed. -->
+    <DataTemplate x:Key="PropertyBeside" x:DataType="vm:PropertyFieldViewModel">
+      <TextBox Classes="prop" Width="82" Padding="4,3" Margin="4,0,0,0"
+               Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" PlaceholderText="{Binding Placeholder}"
+               ToolTip.Tip="{Binding Label}" AutomationProperties.Name="{Binding Label}" />
+    </DataTemplate>
+  </UserControl.Resources>
   <UserControl.Styles>
     <Style Selector="TextBox.prop, ComboBox.prop">
       <Setter Property="MinHeight" Value="{DynamicResource ShRowMinHeight}" />
@@ -49,7 +147,7 @@
       <Setter Property="Margin" Value="6,0,0,0" />
     </Style>
   </UserControl.Styles>
-  <ItemsControl ItemsSource="{Binding}">
+  <ItemsControl x:Name="FieldRows" ItemsSource="{Binding}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:PropertyFieldViewModel">
           <StackPanel>
@@ -61,81 +159,13 @@
               <TextBlock Text="i" />
             </Border>
           </StackPanel>
-            <TextBox Grid.Column="1" Classes="prop"
-                     IsVisible="{Binding IsText}"
-                     Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                     PlaceholderText="{Binding Placeholder}">
-              <TextBox.InnerRightContent>
-                <TextBlock Classes="propUnit" Text="{Binding UnitText}" Margin="0,0,6,0"
-                           IsVisible="{Binding UnitText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-              </TextBox.InnerRightContent>
-            </TextBox>
-            <!-- D-110: an editable drop-down of the project's values (signal names, groups, sizes). -->
-            <ComboBox Grid.Column="1" Classes="prop" IsEditable="True" HorizontalAlignment="Stretch"
-                      IsVisible="{Binding IsSuggest}"
-                      ItemsSource="{Binding SuggestionList}"
-                      Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                      SelectedItem="{Binding Value, Mode=TwoWay}"
-                      PlaceholderText="{Binding Placeholder}" />
+            <ContentControl Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource PropertyEditor}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" />
             <TextBlock Grid.Column="2" Classes="propUnit" Text="{Binding UnitText}"
                        IsVisible="{Binding IsSuggest}" />
-            <ComboBox Grid.Column="1" Classes="prop"
-                      HorizontalAlignment="Stretch"
-                      IsVisible="{Binding IsChoice}"
-                      ItemsSource="{Binding Options}"
-                      SelectedItem="{Binding Value, Mode=TwoWay}"
-                      PlaceholderText="{Binding Placeholder}" />
-            <!-- D-110: a check box (indeterminate while the selected entities differ). -->
-            <CheckBox Grid.Column="1" Classes="prop" IsVisible="{Binding IsToggle}" IsEnabled="{Binding IsEditable}"
-                      IsChecked="{Binding Checked, Mode=TwoWay}" />
-            <SelectableTextBlock Grid.Column="1" Classes="propValue" IsVisible="{Binding IsReadOnlyText}"
-                                 Text="{Binding ShownValue}" />
-            <!-- S9: a palette (the project's wire colours) beside the text; the text still takes a striped BU/WH. -->
-            <!-- CR-28: a colour picked from a drop-down of the project's colours, each with its swatch. -->
-            <ComboBox Grid.Column="1" Classes="prop" HorizontalAlignment="Stretch"
-                      IsVisible="{Binding IsSwatchChoice}"
-                      ItemsSource="{Binding Swatches}"
-                      SelectedItem="{Binding SelectedSwatch, Mode=TwoWay}"
-                      PlaceholderText="{Binding Placeholder}">
-              <ComboBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:SwatchViewModel">
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Border Width="14" Height="14" CornerRadius="2" BorderThickness="1"
-                            BorderBrush="{DynamicResource ShLineBrush}" Background="{Binding Brush}" />
-                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                  </StackPanel>
-                </DataTemplate>
-              </ComboBox.ItemTemplate>
-            </ComboBox>
-            <Button Grid.Column="2" IsVisible="{Binding HasSwatchButton}" Margin="4,0,0,0" Padding="3"
-                    ToolTip.Tip="{x:Static loc:Strings.PropertiesPickColour}">
-              <Border Width="16" Height="16" CornerRadius="2" BorderThickness="1" BorderBrush="{DynamicResource ShLineBrush}"
-                      Background="{Binding ValueSwatch, FallbackValue={x:Null}}" />
-              <Button.Flyout>
-                <Flyout Placement="BottomEdgeAlignedRight">
-                  <ItemsControl ItemsSource="{Binding Swatches}" MaxWidth="220">
-                    <ItemsControl.ItemsPanel>
-                      <ItemsPanelTemplate>
-                        <WrapPanel />
-                      </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="vm:SwatchViewModel">
-                        <Button Command="{Binding Choose}" ToolTip.Tip="{Binding Label}" Padding="2" Margin="2"
-                                Background="Transparent" BorderThickness="0">
-                          <Border Width="22" Height="22" CornerRadius="3" BorderThickness="1"
-                                  BorderBrush="{DynamicResource ShLineBrush}" Background="{Binding Brush}" />
-                        </Button>
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                </Flyout>
-              </Button.Flyout>
-            </Button>
-            <!-- CR-46: the date beside who signed; back to the project's value; what is wrong with the value. -->
-            <TextBox Grid.Column="2" Classes="prop" Width="82" Padding="4,3" Margin="4,0,0,0" IsVisible="{Binding HasBeside}"
-                     Text="{Binding Beside.Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" PlaceholderText="{Binding Beside.Placeholder}"
-                     ToolTip.Tip="{Binding Beside.Label}" AutomationProperties.Name="{Binding Beside.Label}" />
+            <!-- Hidden, these two make nothing: their content is made when they are first shown. -->
+            <ContentControl Grid.Column="2" Content="{Binding}" ContentTemplate="{StaticResource PropertyPalette}" IsVisible="{Binding HasSwatchButton}" />
+            <ContentControl Grid.Column="2" Content="{Binding Beside}" ContentTemplate="{StaticResource PropertyBeside}" IsVisible="{Binding HasBeside}" />
+            <!-- CR-46: back to the project's value; what is wrong with the value. -->
             <Button Grid.Column="3" Classes="flat" Content="↺" Padding="4,0" Margin="2,0,0,0" VerticalAlignment="Center" IsVisible="{Binding CanGoBack}"
                     Command="{Binding GoBackCommand}" ToolTip.Tip="{Binding GoBackTip}" AutomationProperties.Name="{Binding GoBackTip}" />
           </Grid>

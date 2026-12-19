@@ -150,6 +150,11 @@ public static class PartMatch
             return null;
         }
 
+        if (symbol.IsBox)
+        {
+            return ForBoxJoin(document, catalog, symbol, target);
+        }
+
         if (symbol.Function is null)
         {
             return ForGeneratedJoin(document, catalog, symbol, target);
@@ -186,6 +191,35 @@ public static class PartMatch
             targetFunctions.First(m => m.Id == choice.Role),
             DevicePins.Links(document, catalog, targetDevice, targetPart).ToList());
         return (choice.Role!, ValueDictionary.Create(pairs.DistinctBy(p => p.Item1).Select(p => new KeyValuePair<LocalPinRef, LocalPinRef>(p.Item1, p.Item2))));
+    }
+
+    /// <summary>
+    /// CR-50: a channel box joins a device whose part has the same channels (by id and block), each of them free - two boxes of one
+    /// controller given one tag; null when one is drawn already or the part has no such channel.
+    /// </summary>
+    private static (string? Role, ValueDictionary<LocalPinRef, LocalPinRef> PinMap)? ForBoxJoin(ProjectDocument document, IPartCatalog catalog, SymbolInstance symbol, DeviceId target)
+    {
+        if (!document.Devices.TryGetValue(symbol.DeviceId, out var old) || !DeviceParts.TryBody(document, catalog, old, out var oldPart)
+            || !document.Devices.TryGetValue(target, out var other) || !DeviceParts.TryBody(document, catalog, other, out var targetPart))
+        {
+            return null;
+        }
+
+        var placed = SymbolResolver.PlacedRoles(document, catalog, target);
+        var map = new List<KeyValuePair<LocalPinRef, LocalPinRef>>();
+        foreach (var id in symbol.Functions)
+        {
+            if (placed.Contains(id) || PartFunctions.Find(document, catalog, oldPart, id) is not { } from
+                || PartFunctions.Find(document, catalog, targetPart, id) is not { } to || from.Type != to.Type
+                || !from.Points.Keys.All(to.Points.ContainsKey))
+            {
+                return null;
+            }
+
+            map.AddRange(from.Points.Select(p => new KeyValuePair<LocalPinRef, LocalPinRef>(p.Value, to.Points[p.Key])));
+        }
+
+        return (null, ValueDictionary.Create(map.DistinctBy(p => p.Key)));
     }
 
     /// <summary>

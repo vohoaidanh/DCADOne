@@ -116,6 +116,7 @@
         "lowSideOut",
         "halfBridgeOut",
         "pwmOut",
+        "analogOut",
         "sensorSupply",
         "sensorGround",
         "powerIn",

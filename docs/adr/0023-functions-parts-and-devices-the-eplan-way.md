@@ -17,6 +17,10 @@
   ta sẽ làm dứt điểm phần này"): a function type is a **function block** that carries its own links and technical-data
   fields; a part is its pins plus the blocks it is made of, each with its values; I/O lives only in the block. §2 and §3
   below are written to the amended model; §8 says what changed and why.
+- Amended 2026-12-19 (CR-50, owner: "duyet"): a placed symbol may be a **channel box** that draws several functions of its device
+  (`SymbolInstance.Box`, EPLAN's PLC box). Invariant 3 reads: a symbol names functions of its device, and a function is drawn at most
+  once, alone or in one box. It is not the pin subset of ADR 0021: whole functions are chosen, never pins, and what a channel is
+  stays on the device.
 
 ## Context
 

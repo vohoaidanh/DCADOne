@@ -758,6 +758,12 @@ public static class DocumentValidator
                 return;
             }
 
+            if (symbol.IsBox)
+            {
+                CheckBox(symbol, device, part, subject);
+                return;
+            }
+
             SymbolDef? definition = null;
             if (symbol.Function is { } symbolId)
             {
@@ -791,6 +797,32 @@ public static class DocumentValidator
                 {
                     Add("SYMBOL_DEF_MISSING", $"Part has no symbol '{symbolId}'.", subject);
                     return;
+                }
+            }
+        }
+
+        /// <summary>CR-50: a box draws functions of its device, each drawn nowhere else; it is not turned - its channels change sides.</summary>
+        private void CheckBox(SymbolInstance symbol, Device device, Part? part, string subject)
+        {
+            if (symbol.Function is not null || symbol.Symbol is not null)
+            {
+                Add("SYMBOL_BOX_MIXED", "A box names its functions only in its list.", subject);
+            }
+
+            if (symbol.Rotation != Rotation.R0 || symbol.Mirrored)
+            {
+                Add("SYMBOL_BOX_TURNED", $"A box of {device.Tag} is not turned or mirrored; give its channels another side.", subject);
+            }
+
+            foreach (var function in symbol.Functions)
+            {
+                if (!device.Functions.ContainsKey(function) || (part is not null && PartFunctions.Find(doc, catalog, part, function) is null))
+                {
+                    Add("SYMBOL_FUNCTION_MISSING", $"Device '{device.Tag}' has no function '{function}'.", subject);
+                }
+                else if (!_placedFunctions.Add((device.Id, function)))
+                {
+                    Add("SYMBOL_FUNCTION_TWICE", $"Function '{function}' of '{device.Tag}' is drawn more than once.", subject);
                 }
             }
         }

@@ -145,19 +145,21 @@ internal sealed partial class SchematicPropertyBuilder
             : [];
     }
 
-    /// <summary>CR-25: one device shown - *Assign part…* while it has a temporary part, *Change part…* once it has a real one.</summary>
+    /// <summary>CR-25: one device shown - *Assign part…* while it has a temporary part, *Change part…* once it has a real one; before it,
+    /// for a channel box, *Choose channels…* (CR-50).</summary>
     private static IReadOnlyList<PropertyAction> PartActionFor(ProjectDocument document, List<DeviceId> devices, List<SymbolInstanceId> symbols)
     {
+        var symbol = symbols.Count == 1 ? document.Sheets.Values.Select(s => s.Symbols.GetValueOrDefault(symbols[0])).FirstOrDefault(s => s is not null) : null;
         var device = devices.Count == 1 ? document.Devices[devices[0]]
-            : devices.Count == 0 && symbols.Count == 1 && document.Sheets.Values.Select(s => s.Symbols.GetValueOrDefault(symbols[0])).FirstOrDefault(s => s is not null) is { } symbol
-                && document.Devices.TryGetValue(symbol.DeviceId, out var owner) ? owner : null;
+            : devices.Count == 0 && symbol is not null && document.Devices.TryGetValue(symbol.DeviceId, out var owner) ? owner : null;
         if (device is null)
         {
             return [];
         }
 
         var temporary = DeviceParts.MainId(device) is null;
-        return [new PropertyAction(temporary ? SchematicStrings.DeviceAssignCommercialPart : SchematicStrings.DeviceChangePart, "CHANGEPART")];
+        var part = new PropertyAction(temporary ? SchematicStrings.DeviceAssignCommercialPart : SchematicStrings.DeviceChangePart, "CHANGEPART");
+        return symbol is { IsBox: true } ? [new PropertyAction(SchematicStrings.ContextChooseChannels + "…", "CHANNELBOX"), part] : [part]; // CR-50
     }
 
     // The sections themselves depend on more than the values: a device's part gives the Value field, the preview and a
@@ -176,7 +178,7 @@ internal sealed partial class SchematicPropertyBuilder
     {
         var (was, now) = (SymbolIn(before, id), SymbolIn(after, id));
         return was is not null && now is not null
-            && (was.Function != now.Function
+            && (was.Function != now.Function || !was.Box.Equals(now.Box)
                 || SymbolLock.IsLocked(was) != SymbolLock.IsLocked(now)); // DP-G3: Lock / Unlock makes the place fields read only or not
     }
 

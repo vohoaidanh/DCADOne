@@ -1,0 +1,76 @@
+{
+  "formatVersion": 1,
+  "id": "dcad.iec/io-out-ao",
+  "description": "Analog output of a controller",
+  "names": {
+    "en": "Analog output",
+    "vi": "Đầu ra analog"
+  },
+  "function": "dcad/io-ao",
+  "keywords": [
+    "io",
+    "plc",
+    "ecu",
+    "controller",
+    "bộ điều khiển",
+    "output",
+    "đầu ra",
+    "analog",
+    "0-10 V"
+  ],
+  "graphics": [
+    {
+      "kind": "rect",
+      "corner1": {
+        "x": -15,
+        "y": -2.5
+      },
+      "corner2": {
+        "x": -2.5,
+        "y": 2.5
+      }
+    },
+    {
+      "kind": "text",
+      "position": {
+        "x": -8.75,
+        "y": -0.75
+      },
+      "text": "AO ▷",
+      "heightMm": 2,
+      "hAlign": "center"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": -2.5,
+        "y": 0
+      },
+      "pin": "Q"
+    }
+  ],
+  "pins": [
+    {
+      "id": "Q",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "outward": "right"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "label.tag",
+      "point": {
+        "x": -15,
+        "y": 3.5
+      }
+    }
+  ],
+  "revision": 1
+}
