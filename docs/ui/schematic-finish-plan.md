@@ -81,6 +81,7 @@ The other 31 symbols (CR-40 f) and more parts are content with no dependency. Th
 | Logo / images (CR-35 step 3, CORE-B6, SR-INS-15) | left out by the owner, 2026-12-18 |
 | Macros (a saved piece of circuit) | the most useful next feature, EPLAN's *window macro*; needs a CR; copy and paste covers the need until then. First after the sign-off |
 | Releasing a harness (the rest of M6-T6) | revisions of the project are built (CR-48); a harness has none before U4 |
+| A read-only copy of the project and a PDF kept at each release; then comparing with it (EPLAN: reference project, property comparison) | put off by the owner, 2026-12-19; adds to CR-48 and changes nothing built. Needs a CR; the copy comes before the comparison |
 | Excel import (M6-T3, T8) | export is built; import touches nothing above |
 | High voltage | symbols and product groups of their own; its own CR |
 | Part lifecycle and families (CR-13) | deferred by the owner |
