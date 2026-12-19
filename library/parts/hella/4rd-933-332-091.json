@@ -1,0 +1,92 @@
+{
+  "formatVersion": 1,
+  "id": "hella/4rd-933-332-091",
+  "manufacturer": "HELLA",
+  "mpn": "4RD 933 332-091",
+  "description": "Mini relay, 24 V, changeover 20 A, parallel diode (86 is plus), no bracket",
+  "group": "electrical/relays/mini",
+  "connectionPoints": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "30",
+          "name": "Common",
+          "maxCurrentA": 20
+        },
+        {
+          "id": "85",
+          "name": "Coil -"
+        },
+        {
+          "id": "86",
+          "name": "Coil +"
+        },
+        {
+          "id": "87",
+          "name": "Normally open",
+          "maxCurrentA": 20
+        },
+        {
+          "id": "87a",
+          "name": "Normally closed"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "coil",
+      "type": "dcad/coil",
+      "points": [
+        {
+          "point": "A1",
+          "port": "P",
+          "pin": "86"
+        },
+        {
+          "point": "A2",
+          "port": "P",
+          "pin": "85"
+        }
+      ],
+      "values": {
+        "coilResistance": "350",
+        "coilVoltage": "24"
+      },
+      "symbol": "dcad.iec/relay-coil-diode"
+    },
+    {
+      "id": "contact",
+      "type": "dcad/contact-co",
+      "points": [
+        {
+          "point": "11",
+          "port": "P",
+          "pin": "30"
+        },
+        {
+          "point": "12",
+          "port": "P",
+          "pin": "87a"
+        },
+        {
+          "point": "14",
+          "port": "P",
+          "pin": "87"
+        }
+      ],
+      "values": {
+        "ratedCurrentNO": "20"
+      },
+      "symbol": "dcad.iec/contact-changeover"
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

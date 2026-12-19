@@ -1,0 +1,52 @@
+{
+  "formatVersion": 1,
+  "id": "hella/2rl-010-979-001",
+  "manufacturer": "HELLA",
+  "mpn": "2RL 010 979-001",
+  "description": "LED beacon RotaLED, amber, rotating, fixed mounting, 10-30 V, 9 W (0.8 A at 12 V, 0.4 A at 24 V), ECE-R65",
+  "group": "electrical/loads/lamp",
+  "connectionPoints": [
+    {
+      "id": "P",
+      "kind": "flyingLead",
+      "pins": [
+        {
+          "id": "1",
+          "maxCurrentA": 0.8
+        },
+        {
+          "id": "2",
+          "maxCurrentA": 0.8
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "lamp",
+      "type": "dcad/lamp",
+      "points": [
+        {
+          "point": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "point": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ],
+      "values": {
+        "power": "9"
+      },
+      "symbol": "dcad.iec/lamp"
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

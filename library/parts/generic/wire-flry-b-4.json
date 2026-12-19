@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "id": "generic/wire-flry-b-4",
+  "manufacturer": "Generic",
+  "mpn": "wire-flry-b-4",
+  "description": "FLRY-B 4 mm², thin wall, PVC, class T2 (105 °C)",
+  "group": "electrical/conductors/wire",
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1,
+  "wireType": {
+    "csaMm2": 4,
+    "outerDiaMm": 3.7,
+    "standard": "ISO 6722-1",
+    "designation": "FLRY-B 4",
+    "tempClass": "T2"
+  }
+}

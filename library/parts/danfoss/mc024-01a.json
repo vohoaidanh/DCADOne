@@ -1,0 +1,507 @@
+{
+  "formatVersion": 1,
+  "id": "danfoss/mc024-01a",
+  "manufacturer": "Danfoss",
+  "mpn": "11030728",
+  "description": "Mobile controller PLUS+1 MC024-01A, 24 pins, 14 inputs, 4 outputs of 3 A (8 A in all), 1 CAN, 11-36 V, IP67. Two DEUTSCH DTM plugs of 12 pins, keys A (C1) and B (C2)",
+  "group": "electrical/control/controller",
+  "connectionPoints": [
+    {
+      "id": "C1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Ground",
+          "role": "ground",
+          "maxCurrentA": 8
+        },
+        {
+          "id": "2",
+          "name": "Supply 11-36 V",
+          "role": "power",
+          "maxCurrentA": 8
+        },
+        {
+          "id": "3",
+          "name": "CAN +",
+          "role": "canH"
+        },
+        {
+          "id": "4",
+          "name": "CAN -",
+          "role": "canL"
+        },
+        {
+          "id": "5",
+          "name": "AIN / CAN shield"
+        },
+        {
+          "id": "6",
+          "name": "DIN"
+        },
+        {
+          "id": "7",
+          "name": "DIN"
+        },
+        {
+          "id": "8",
+          "name": "Sensor supply 10 V",
+          "role": "power"
+        },
+        {
+          "id": "9",
+          "name": "Sensor ground",
+          "role": "ground"
+        },
+        {
+          "id": "10",
+          "name": "DIN"
+        },
+        {
+          "id": "11",
+          "name": "DIN"
+        },
+        {
+          "id": "12",
+          "name": "DIN"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "DIN"
+        },
+        {
+          "id": "2",
+          "name": "DIN/AIN/FreqIN"
+        },
+        {
+          "id": "3",
+          "name": "DIN/AIN/FreqIN"
+        },
+        {
+          "id": "4",
+          "name": "DIN/AIN/FreqIN"
+        },
+        {
+          "id": "5",
+          "name": "DIN/AIN/FreqIN"
+        },
+        {
+          "id": "6",
+          "name": "DIN/AIN/FreqIN"
+        },
+        {
+          "id": "7",
+          "name": "AIN/Temp/Rheo"
+        },
+        {
+          "id": "8",
+          "name": "AIN/Temp/Rheo"
+        },
+        {
+          "id": "9",
+          "name": "PWM/DOUT/PVG",
+          "maxCurrentA": 3
+        },
+        {
+          "id": "10",
+          "name": "PWM/DOUT/PVG",
+          "maxCurrentA": 3
+        },
+        {
+          "id": "11",
+          "name": "PWM/DOUT/PVG",
+          "maxCurrentA": 3
+        },
+        {
+          "id": "12",
+          "name": "PWM/DOUT/PVG",
+          "maxCurrentA": 3
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "supply",
+      "type": "dcad/io-power",
+      "name": "SUPPLY",
+      "points": [
+        {
+          "point": "L+",
+          "port": "C1",
+          "pin": "2"
+        },
+        {
+          "point": "M",
+          "port": "C1",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "id": "sensor-supply",
+      "type": "dcad/io-supply",
+      "name": "SUP10V",
+      "points": [
+        {
+          "point": "G",
+          "port": "C1",
+          "pin": "9"
+        },
+        {
+          "point": "V",
+          "port": "C1",
+          "pin": "8"
+        }
+      ],
+      "values": {
+        "maxCurrent": "0.3",
+        "voltage": "10"
+      }
+    },
+    {
+      "id": "can",
+      "type": "dcad/io-can",
+      "name": "CAN",
+      "points": [
+        {
+          "point": "H",
+          "port": "C1",
+          "pin": "3"
+        },
+        {
+          "point": "L",
+          "port": "C1",
+          "pin": "4"
+        }
+      ]
+    },
+    {
+      "id": "din1",
+      "type": "dcad/io-di",
+      "name": "DIN1",
+      "points": [
+        {
+          "point": "I",
+          "port": "C1",
+          "pin": "6"
+        }
+      ]
+    },
+    {
+      "id": "din2",
+      "type": "dcad/io-di",
+      "name": "DIN2",
+      "points": [
+        {
+          "point": "I",
+          "port": "C1",
+          "pin": "7"
+        }
+      ]
+    },
+    {
+      "id": "din3",
+      "type": "dcad/io-di",
+      "name": "DIN3",
+      "points": [
+        {
+          "point": "I",
+          "port": "C1",
+          "pin": "10"
+        }
+      ]
+    },
+    {
+      "id": "din4",
+      "type": "dcad/io-di",
+      "name": "DIN4",
+      "points": [
+        {
+          "point": "I",
+          "port": "C1",
+          "pin": "11"
+        }
+      ]
+    },
+    {
+      "id": "din5",
+      "type": "dcad/io-di",
+      "name": "DIN5",
+      "points": [
+        {
+          "point": "I",
+          "port": "C1",
+          "pin": "12"
+        }
+      ]
+    },
+    {
+      "id": "din6",
+      "type": "dcad/io-di",
+      "name": "DIN6",
+      "points": [
+        {
+          "point": "I",
+          "port": "C2",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "id": "uin1",
+      "type": "dcad/io-ai",
+      "name": "UIN1",
+      "points": [
+        {
+          "point": "I",
+          "port": "C2",
+          "pin": "2"
+        }
+      ],
+      "values": {
+        "rangeMax": "36",
+        "rangeMin": "0",
+        "resolution": "12"
+      },
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-fi"
+      ]
+    },
+    {
+      "id": "uin2",
+      "type": "dcad/io-ai",
+      "name": "UIN2",
+      "points": [
+        {
+          "point": "I",
+          "port": "C2",
+          "pin": "3"
+        }
+      ],
+      "values": {
+        "rangeMax": "36",
+        "rangeMin": "0",
+        "resolution": "12"
+      },
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-fi"
+      ]
+    },
+    {
+      "id": "uin3",
+      "type": "dcad/io-ai",
+      "name": "UIN3",
+      "points": [
+        {
+          "point": "I",
+          "port": "C2",
+          "pin": "4"
+        }
+      ],
+      "values": {
+        "rangeMax": "36",
+        "rangeMin": "0",
+        "resolution": "12"
+      },
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-fi"
+      ]
+    },
+    {
+      "id": "uin4",
+      "type": "dcad/io-ai",
+      "name": "UIN4",
+      "points": [
+        {
+          "point": "I",
+          "port": "C2",
+          "pin": "5"
+        }
+      ],
+      "values": {
+        "rangeMax": "36",
+        "rangeMin": "0",
+        "resolution": "12"
+      },
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-fi"
+      ]
+    },
+    {
+      "id": "uin5",
+      "type": "dcad/io-ai",
+      "name": "UIN5",
+      "points": [
+        {
+          "point": "I",
+          "port": "C2",
+          "pin": "6"
+        }
+      ],
+      "values": {
+        "rangeMax": "36",
+        "rangeMin": "0",
+        "resolution": "12"
+      },
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-fi"
+      ]
+    },
+    {
+      "id": "ain1",
+      "type": "dcad/io-ai",
+      "name": "AIN1",
+      "points": [
+        {
+          "point": "I",
+          "port": "C2",
+          "pin": "7"
+        }
+      ],
+      "values": {
+        "rangeMax": "5.25",
+        "rangeMin": "0",
+        "resolution": "12"
+      },
+      "alternatives": [
+        "dcad/io-ai-r"
+      ]
+    },
+    {
+      "id": "ain2",
+      "type": "dcad/io-ai",
+      "name": "AIN2",
+      "points": [
+        {
+          "point": "I",
+          "port": "C2",
+          "pin": "8"
+        }
+      ],
+      "values": {
+        "rangeMax": "5.25",
+        "rangeMin": "0",
+        "resolution": "12"
+      },
+      "alternatives": [
+        "dcad/io-ai-r"
+      ]
+    },
+    {
+      "id": "ain3",
+      "type": "dcad/io-ai",
+      "name": "AIN3",
+      "points": [
+        {
+          "point": "I",
+          "port": "C1",
+          "pin": "5"
+        }
+      ],
+      "values": {
+        "rangeMax": "5.25",
+        "rangeMin": "0",
+        "resolution": "12"
+      }
+    },
+    {
+      "id": "out1",
+      "type": "dcad/io-pwm",
+      "name": "OUT1",
+      "points": [
+        {
+          "point": "Q",
+          "port": "C2",
+          "pin": "9"
+        }
+      ],
+      "values": {
+        "maxCurrent": "3",
+        "pwmMaxFrequency": "4000"
+      },
+      "alternatives": [
+        "dcad/io-do-hs",
+        "dcad/io-do-ls"
+      ]
+    },
+    {
+      "id": "out2",
+      "type": "dcad/io-pwm",
+      "name": "OUT2",
+      "points": [
+        {
+          "point": "Q",
+          "port": "C2",
+          "pin": "10"
+        }
+      ],
+      "values": {
+        "maxCurrent": "3",
+        "pwmMaxFrequency": "4000"
+      },
+      "alternatives": [
+        "dcad/io-do-hs",
+        "dcad/io-do-ls"
+      ]
+    },
+    {
+      "id": "out3",
+      "type": "dcad/io-pwm",
+      "name": "OUT3",
+      "points": [
+        {
+          "point": "Q",
+          "port": "C2",
+          "pin": "11"
+        }
+      ],
+      "values": {
+        "maxCurrent": "3",
+        "pwmMaxFrequency": "4000"
+      },
+      "alternatives": [
+        "dcad/io-do-hs",
+        "dcad/io-do-ls"
+      ]
+    },
+    {
+      "id": "out4",
+      "type": "dcad/io-pwm",
+      "name": "OUT4",
+      "points": [
+        {
+          "point": "Q",
+          "port": "C2",
+          "pin": "12"
+        }
+      ],
+      "values": {
+        "maxCurrent": "3",
+        "pwmMaxFrequency": "4000"
+      },
+      "alternatives": [
+        "dcad/io-do-hs",
+        "dcad/io-do-ls"
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

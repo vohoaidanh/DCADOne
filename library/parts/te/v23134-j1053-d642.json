@@ -1,0 +1,84 @@
+{
+  "formatVersion": 1,
+  "id": "te/v23134-j1053-d642",
+  "manufacturer": "TE Connectivity",
+  "mpn": "V23134-J1053-D642",
+  "description": "Maxi relay Power Relay F7, 24 V, make contact 50 A at 85 °C (70 A at 23 °C), with bracket",
+  "group": "electrical/relays/power",
+  "connectionPoints": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "30",
+          "name": "Common",
+          "maxCurrentA": 50
+        },
+        {
+          "id": "85",
+          "name": "Coil -"
+        },
+        {
+          "id": "86",
+          "name": "Coil +"
+        },
+        {
+          "id": "87",
+          "name": "Normally open",
+          "maxCurrentA": 50
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "coil",
+      "type": "dcad/coil",
+      "points": [
+        {
+          "point": "A1",
+          "port": "P",
+          "pin": "86"
+        },
+        {
+          "point": "A2",
+          "port": "P",
+          "pin": "85"
+        }
+      ],
+      "values": {
+        "coilPower": "1.8",
+        "coilResistance": "324",
+        "coilVoltage": "24"
+      },
+      "symbol": "dcad.iec/relay-coil"
+    },
+    {
+      "id": "contact",
+      "type": "dcad/contact-no",
+      "points": [
+        {
+          "point": "13",
+          "port": "P",
+          "pin": "30"
+        },
+        {
+          "point": "14",
+          "port": "P",
+          "pin": "87"
+        }
+      ],
+      "values": {
+        "ratedCurrentNO": "50"
+      },
+      "symbol": "dcad.iec/contact-no"
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

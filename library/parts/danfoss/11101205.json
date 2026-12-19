@@ -1,0 +1,86 @@
+{
+  "formatVersion": 1,
+  "id": "danfoss/11101205",
+  "manufacturer": "Danfoss",
+  "mpn": "11101205",
+  "description": "Speed sensor EMD for orbital motors, CAN J1939 at 250 kbit/s, 9-36 V, 2500 rpm either way. DEUTSCH DT plug, 6 pins",
+  "group": "electrical/sensing/speed",
+  "connectionPoints": [
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Supply 9-36 V",
+          "role": "power"
+        },
+        {
+          "id": "2",
+          "name": "Ground",
+          "role": "ground"
+        },
+        {
+          "id": "3",
+          "name": "Output D1"
+        },
+        {
+          "id": "4",
+          "name": "CAN L",
+          "role": "canL"
+        },
+        {
+          "id": "5",
+          "name": "CAN H",
+          "role": "canH"
+        },
+        {
+          "id": "6",
+          "name": "Output D2"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "supply",
+      "type": "dcad/io-power",
+      "name": "SUPPLY",
+      "points": [
+        {
+          "point": "L+",
+          "port": "X1",
+          "pin": "1"
+        },
+        {
+          "point": "M",
+          "port": "X1",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "id": "can",
+      "type": "dcad/io-can",
+      "name": "CAN",
+      "points": [
+        {
+          "point": "H",
+          "port": "X1",
+          "pin": "5"
+        },
+        {
+          "point": "L",
+          "port": "X1",
+          "pin": "4"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

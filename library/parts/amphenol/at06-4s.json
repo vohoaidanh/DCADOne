@@ -1,0 +1,48 @@
+{
+  "formatVersion": 1,
+  "id": "amphenol/at06-4s",
+  "manufacturer": "Amphenol Sine",
+  "mpn": "AT06-4S",
+  "description": "Plug, 4 sockets size 16, 13 A, mates DEUTSCH DT04-4P, IP68 / IP69K, needs wedge AW4S; its seal takes wires of 2.24-3.68 mm outside diameter",
+  "group": "electrical/harness/housing",
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1,
+  "housing": {
+    "cavities": [
+      {
+        "id": "1",
+        "terminals": [
+          "amphenol/at62-201-16141",
+          "amphenol/at62-14-0122"
+        ]
+      },
+      {
+        "id": "2",
+        "terminals": [
+          "amphenol/at62-201-16141",
+          "amphenol/at62-14-0122"
+        ]
+      },
+      {
+        "id": "3",
+        "terminals": [
+          "amphenol/at62-201-16141",
+          "amphenol/at62-14-0122"
+        ]
+      },
+      {
+        "id": "4",
+        "terminals": [
+          "amphenol/at62-201-16141",
+          "amphenol/at62-14-0122"
+        ]
+      }
+    ],
+    "gender": "female",
+    "sealed": true
+  }
+}

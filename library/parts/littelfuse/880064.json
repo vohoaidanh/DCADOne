@@ -1,0 +1,56 @@
+{
+  "formatVersion": 1,
+  "id": "littelfuse/880064",
+  "manufacturer": "Littelfuse",
+  "mpn": "880064",
+  "description": "Battery disconnect switch, 1 pole, 300 A with one 4/0 cable, 48 V max., 1250 A for 30 s, 3/8-16 studs, can be locked off",
+  "group": "electrical/switches/battery-disconnect",
+  "connectionPoints": [
+    {
+      "id": "P",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Battery side",
+          "role": "power",
+          "maxCurrentA": 300
+        },
+        {
+          "id": "2",
+          "name": "Load side",
+          "role": "power",
+          "maxCurrentA": 300
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "main",
+      "type": "dcad/battery-disconnect",
+      "points": [
+        {
+          "point": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "point": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ],
+      "values": {
+        "ratedCurrentNO": "300",
+        "ratedVoltage": "48"
+      }
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

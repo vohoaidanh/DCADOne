@@ -1,0 +1,19 @@
+{
+  "formatVersion": 1,
+  "id": "amphenol/at62-201-16141",
+  "manufacturer": "Amphenol Sine",
+  "mpn": "AT62-201-16141",
+  "description": "Socket contact, size 16, machined, nickel, 16-20 AWG (0.5-1.3 mm²)",
+  "group": "electrical/harness/terminal",
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1,
+  "terminal": {
+    "kind": "socket",
+    "csaMinMm2": 0.5,
+    "csaMaxMm2": 1.3
+  }
+}

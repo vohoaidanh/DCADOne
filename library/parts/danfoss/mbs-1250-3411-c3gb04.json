@@ -1,0 +1,63 @@
+{
+  "formatVersion": 1,
+  "id": "danfoss/mbs-1250-3411-c3gb04",
+  "manufacturer": "Danfoss",
+  "mpn": "MBS 1250-3411-C3GB04",
+  "description": "Pressure transmitter, 0-250 bar, pulse snubber, 4-20 mA on two wires, 8-30 V, G 1/4, DEUTSCH DT04-4P",
+  "group": "electrical/sensing/pressure",
+  "connectionPoints": [
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Supply - / 4-20 mA"
+        },
+        {
+          "id": "2",
+          "name": "Supply + 8-30 V",
+          "role": "power"
+        },
+        {
+          "id": "3",
+          "name": "Housing",
+          "role": "shield"
+        },
+        {
+          "id": "4",
+          "name": "Do not connect",
+          "role": "notConnected"
+        }
+      ],
+      "mating": [
+        "amphenol/at06-4s"
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "sensor",
+      "type": "dcad/sensor-2wire",
+      "points": [
+        {
+          "point": "1",
+          "port": "X1",
+          "pin": "2"
+        },
+        {
+          "point": "2",
+          "port": "X1",
+          "pin": "1"
+        }
+      ],
+      "symbol": "dcad.iec/sensor-2wire"
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

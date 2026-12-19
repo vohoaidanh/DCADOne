@@ -1,0 +1,50 @@
+{
+  "formatVersion": 1,
+  "id": "danfoss/mbt-3270-pt1000-dt04",
+  "manufacturer": "Danfoss",
+  "mpn": "MBT 3270",
+  "description": "Temperature sensor, Pt1000 on two wires, -50 to 150 °C, built-in DEUTSCH DT04-2P plug; order by the full type code",
+  "group": "electrical/sensing/temperature",
+  "connectionPoints": [
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1"
+        },
+        {
+          "id": "2"
+        }
+      ],
+      "mating": [
+        "amphenol/at06-2s-ec01"
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "sensor",
+      "type": "dcad/sensor-2wire",
+      "points": [
+        {
+          "point": "1",
+          "port": "X1",
+          "pin": "1"
+        },
+        {
+          "point": "2",
+          "port": "X1",
+          "pin": "2"
+        }
+      ],
+      "symbol": "dcad.iec/sensor-temperature"
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

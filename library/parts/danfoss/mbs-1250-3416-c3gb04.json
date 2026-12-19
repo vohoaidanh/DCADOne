@@ -1,0 +1,68 @@
+{
+  "formatVersion": 1,
+  "id": "danfoss/mbs-1250-3416-c3gb04",
+  "manufacturer": "Danfoss",
+  "mpn": "MBS 1250-3416-C3GB04",
+  "description": "Pressure transmitter, 0-250 bar, pulse snubber, ratiometric 10-90 % of a 5 V supply, G 1/4, DEUTSCH DT04-4P",
+  "group": "electrical/sensing/pressure",
+  "connectionPoints": [
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Supply -",
+          "role": "ground"
+        },
+        {
+          "id": "2",
+          "name": "Supply + 5 V",
+          "role": "power"
+        },
+        {
+          "id": "3",
+          "name": "Housing",
+          "role": "shield"
+        },
+        {
+          "id": "4",
+          "name": "Output 10-90 %"
+        }
+      ],
+      "mating": [
+        "amphenol/at06-4s"
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "sensor",
+      "type": "dcad/sensor-3wire",
+      "points": [
+        {
+          "point": "1",
+          "port": "X1",
+          "pin": "2"
+        },
+        {
+          "point": "2",
+          "port": "X1",
+          "pin": "4"
+        },
+        {
+          "point": "3",
+          "port": "X1",
+          "pin": "1"
+        }
+      ],
+      "symbol": "dcad.iec/sensor-pressure"
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

@@ -1,0 +1,1235 @@
+{
+  "formatVersion": 1,
+  "id": "ifm/cr710s",
+  "manufacturer": "ifm",
+  "mpn": "CR710S",
+  "description": "Mobile controller ecomatController/37, 20 inputs, 16 power outputs (12 of 2.5 A, 4 of 4 A for H bridges), 4 CAN, 2 Ethernet, 8-32 V, SIL 2 / PL d. Plug A: AMP, 81 pins; CAN0 and CAN1 also on M12",
+  "group": "electrical/control/controller",
+  "connectionPoints": [
+    {
+      "id": "A",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "VBB2",
+          "role": "power"
+        },
+        {
+          "id": "2",
+          "name": "GND2",
+          "role": "ground"
+        },
+        {
+          "id": "3",
+          "name": "VBB1 outputs",
+          "role": "power"
+        },
+        {
+          "id": "4",
+          "name": "VBB0 outputs",
+          "role": "power"
+        },
+        {
+          "id": "5",
+          "name": "GND1",
+          "role": "ground"
+        },
+        {
+          "id": "6",
+          "name": "OUT0100",
+          "maxCurrentA": 2.5
+        },
+        {
+          "id": "7",
+          "name": "OUT0101",
+          "maxCurrentA": 2.5
+        },
+        {
+          "id": "8",
+          "name": "OUT0102",
+          "maxCurrentA": 2.5
+        },
+        {
+          "id": "9",
+          "name": "OUT0103",
+          "maxCurrentA": 2.5
+        },
+        {
+          "id": "10",
+          "name": "OUT0104",
+          "maxCurrentA": 2.5
+        },
+        {
+          "id": "11",
+          "name": "OUT0105",
+          "maxCurrentA": 2.5
+        },
+        {
+          "id": "12",
+          "name": "OUT0106",
+          "maxCurrentA": 4
+        },
+        {
+          "id": "13",
+          "name": "OUT0107",
+          "maxCurrentA": 4
+        },
+        {
+          "id": "15",
+          "name": "VBB15 ignition"
+        },
+        {
+          "id": "16",
+          "name": "OUT0000",
+          "maxCurrentA": 2.5
+        },
+        {
+          "id": "17",
+          "name": "OUT0001",
+          "maxCurrentA": 2.5
+        },
+        {
+          "id": "18",
+          "name": "OUT0002",
+          "maxCurrentA": 2.5
+        },
+        {
+          "id": "19",
+          "name": "OUT0003",
+          "maxCurrentA": 2.5
+        },
+        {
+          "id": "20",
+          "name": "OUT0004",
+          "maxCurrentA": 2.5
+        },
+        {
+          "id": "21",
+          "name": "OUT0005",
+          "maxCurrentA": 2.5
+        },
+        {
+          "id": "22",
+          "name": "OUT0006",
+          "maxCurrentA": 4
+        },
+        {
+          "id": "23",
+          "name": "OUT0007",
+          "maxCurrentA": 4
+        },
+        {
+          "id": "25",
+          "name": "IN0000"
+        },
+        {
+          "id": "26",
+          "name": "IN0001"
+        },
+        {
+          "id": "27",
+          "name": "IN0002"
+        },
+        {
+          "id": "28",
+          "name": "IN0003"
+        },
+        {
+          "id": "29",
+          "name": "GND_SYS",
+          "role": "ground"
+        },
+        {
+          "id": "30",
+          "name": "VBB30 supply",
+          "role": "power"
+        },
+        {
+          "id": "31",
+          "name": "OUT3000 sensor supply",
+          "role": "power"
+        },
+        {
+          "id": "32",
+          "name": "OUT3001 analog 0-10 V"
+        },
+        {
+          "id": "33",
+          "name": "GND_OVA",
+          "role": "ground"
+        },
+        {
+          "id": "34",
+          "name": "CAN3_L",
+          "role": "canL"
+        },
+        {
+          "id": "35",
+          "name": "CAN3_H",
+          "role": "canH"
+        },
+        {
+          "id": "36",
+          "name": "IN0800"
+        },
+        {
+          "id": "37",
+          "name": "IN0801"
+        },
+        {
+          "id": "38",
+          "name": "IN0900"
+        },
+        {
+          "id": "39",
+          "name": "IN0901"
+        },
+        {
+          "id": "40",
+          "name": "IN0500"
+        },
+        {
+          "id": "41",
+          "name": "IN0501"
+        },
+        {
+          "id": "42",
+          "name": "IN0502"
+        },
+        {
+          "id": "43",
+          "name": "IN0503"
+        },
+        {
+          "id": "44",
+          "name": "IN0300"
+        },
+        {
+          "id": "45",
+          "name": "IN0301"
+        },
+        {
+          "id": "46",
+          "name": "IN0400"
+        },
+        {
+          "id": "47",
+          "name": "IN0401"
+        },
+        {
+          "id": "48",
+          "name": "CAN0_L",
+          "role": "canL"
+        },
+        {
+          "id": "49",
+          "name": "CAN0_H",
+          "role": "canH"
+        },
+        {
+          "id": "50",
+          "name": "CAN1_L",
+          "role": "canL"
+        },
+        {
+          "id": "51",
+          "name": "CAN1_H",
+          "role": "canH"
+        },
+        {
+          "id": "52",
+          "name": "GND_RES",
+          "role": "ground"
+        },
+        {
+          "id": "53",
+          "name": "CAN2_L",
+          "role": "canL"
+        },
+        {
+          "id": "54",
+          "name": "CAN2_H",
+          "role": "canH"
+        },
+        {
+          "id": "55",
+          "name": "IN0600"
+        },
+        {
+          "id": "56",
+          "name": "IN0601"
+        },
+        {
+          "id": "57",
+          "name": "IN0602"
+        },
+        {
+          "id": "58",
+          "name": "IN0603"
+        },
+        {
+          "id": "63",
+          "name": "IN0100"
+        },
+        {
+          "id": "64",
+          "name": "IN0101"
+        },
+        {
+          "id": "65",
+          "name": "IN0102"
+        },
+        {
+          "id": "66",
+          "name": "IN0103"
+        },
+        {
+          "id": "71",
+          "name": "GND_ANA",
+          "role": "ground"
+        },
+        {
+          "id": "72",
+          "name": "RESET-COM"
+        }
+      ]
+    },
+    {
+      "id": "CAN0",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Not connected",
+          "role": "notConnected"
+        },
+        {
+          "id": "2",
+          "name": "Not connected",
+          "role": "notConnected"
+        },
+        {
+          "id": "3",
+          "name": "GND_COM",
+          "role": "ground"
+        },
+        {
+          "id": "4",
+          "name": "CAN_H",
+          "role": "canH"
+        },
+        {
+          "id": "5",
+          "name": "CAN_L",
+          "role": "canL"
+        }
+      ]
+    },
+    {
+      "id": "CAN1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "RS232_TxD"
+        },
+        {
+          "id": "2",
+          "name": "RS232_RxD"
+        },
+        {
+          "id": "3",
+          "name": "GND_COM",
+          "role": "ground"
+        },
+        {
+          "id": "4",
+          "name": "CAN_H",
+          "role": "canH"
+        },
+        {
+          "id": "5",
+          "name": "CAN_L",
+          "role": "canL"
+        }
+      ]
+    },
+    {
+      "id": "ETH0",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "TD+"
+        },
+        {
+          "id": "2",
+          "name": "RD+"
+        },
+        {
+          "id": "3",
+          "name": "TD-"
+        },
+        {
+          "id": "4",
+          "name": "RD-"
+        }
+      ]
+    },
+    {
+      "id": "ETH1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "TD+"
+        },
+        {
+          "id": "2",
+          "name": "RD+"
+        },
+        {
+          "id": "3",
+          "name": "TD-"
+        },
+        {
+          "id": "4",
+          "name": "RD-"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "supply",
+      "type": "dcad/io-power",
+      "name": "VBB30",
+      "points": [
+        {
+          "point": "L+",
+          "port": "A",
+          "pin": "30"
+        },
+        {
+          "point": "M",
+          "port": "A",
+          "pin": "29"
+        }
+      ]
+    },
+    {
+      "id": "supply-out0",
+      "type": "dcad/io-power",
+      "name": "VBB0",
+      "points": [
+        {
+          "point": "L+",
+          "port": "A",
+          "pin": "4"
+        }
+      ]
+    },
+    {
+      "id": "supply-out1",
+      "type": "dcad/io-power",
+      "name": "VBB1",
+      "points": [
+        {
+          "point": "L+",
+          "port": "A",
+          "pin": "3"
+        }
+      ]
+    },
+    {
+      "id": "gnd1",
+      "type": "dcad/io-ground",
+      "name": "GND1",
+      "points": [
+        {
+          "point": "M",
+          "port": "A",
+          "pin": "5"
+        }
+      ]
+    },
+    {
+      "id": "gnd2",
+      "type": "dcad/io-ground",
+      "name": "GND2",
+      "points": [
+        {
+          "point": "M",
+          "port": "A",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "id": "kl15",
+      "type": "dcad/io-di",
+      "name": "VBB15",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "15"
+        }
+      ]
+    },
+    {
+      "id": "sensor-supply",
+      "type": "dcad/io-supply",
+      "name": "OUT3000",
+      "points": [
+        {
+          "point": "V",
+          "port": "A",
+          "pin": "31"
+        }
+      ],
+      "values": {
+        "maxCurrent": "0.2"
+      }
+    },
+    {
+      "id": "can0",
+      "type": "dcad/io-can",
+      "name": "CAN0",
+      "points": [
+        {
+          "point": "H",
+          "port": "A",
+          "pin": "49"
+        },
+        {
+          "point": "L",
+          "port": "A",
+          "pin": "48"
+        }
+      ]
+    },
+    {
+      "id": "can1",
+      "type": "dcad/io-can",
+      "name": "CAN1",
+      "points": [
+        {
+          "point": "H",
+          "port": "A",
+          "pin": "51"
+        },
+        {
+          "point": "L",
+          "port": "A",
+          "pin": "50"
+        }
+      ]
+    },
+    {
+      "id": "can2",
+      "type": "dcad/io-can",
+      "name": "CAN2",
+      "points": [
+        {
+          "point": "H",
+          "port": "A",
+          "pin": "54"
+        },
+        {
+          "point": "L",
+          "port": "A",
+          "pin": "53"
+        }
+      ]
+    },
+    {
+      "id": "can3",
+      "type": "dcad/io-can",
+      "name": "CAN3",
+      "points": [
+        {
+          "point": "H",
+          "port": "A",
+          "pin": "35"
+        },
+        {
+          "point": "L",
+          "port": "A",
+          "pin": "34"
+        }
+      ]
+    },
+    {
+      "id": "in0100",
+      "type": "dcad/io-ai",
+      "name": "IN0100",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "63"
+        }
+      ],
+      "values": {
+        "rangeMax": "32",
+        "rangeMin": "0",
+        "resolution": "12"
+      },
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-ai-c"
+      ]
+    },
+    {
+      "id": "in0101",
+      "type": "dcad/io-ai",
+      "name": "IN0101",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "64"
+        }
+      ],
+      "values": {
+        "rangeMax": "32",
+        "rangeMin": "0",
+        "resolution": "12"
+      },
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-ai-c"
+      ]
+    },
+    {
+      "id": "in0102",
+      "type": "dcad/io-ai",
+      "name": "IN0102",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "65"
+        }
+      ],
+      "values": {
+        "rangeMax": "32",
+        "rangeMin": "0",
+        "resolution": "12"
+      },
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-ai-c"
+      ]
+    },
+    {
+      "id": "in0103",
+      "type": "dcad/io-ai",
+      "name": "IN0103",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "66"
+        }
+      ],
+      "values": {
+        "rangeMax": "32",
+        "rangeMin": "0",
+        "resolution": "12"
+      },
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-ai-c"
+      ]
+    },
+    {
+      "id": "in0600",
+      "type": "dcad/io-ai",
+      "name": "IN0600",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "55"
+        }
+      ],
+      "values": {
+        "rangeMax": "32",
+        "rangeMin": "0",
+        "resolution": "12"
+      },
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-ai-c"
+      ]
+    },
+    {
+      "id": "in0601",
+      "type": "dcad/io-ai",
+      "name": "IN0601",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "56"
+        }
+      ],
+      "values": {
+        "rangeMax": "32",
+        "rangeMin": "0",
+        "resolution": "12"
+      },
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-ai-c"
+      ]
+    },
+    {
+      "id": "in0602",
+      "type": "dcad/io-ai",
+      "name": "IN0602",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "57"
+        }
+      ],
+      "values": {
+        "rangeMax": "32",
+        "rangeMin": "0",
+        "resolution": "12"
+      },
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-ai-c"
+      ]
+    },
+    {
+      "id": "in0603",
+      "type": "dcad/io-ai",
+      "name": "IN0603",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "58"
+        }
+      ],
+      "values": {
+        "rangeMax": "32",
+        "rangeMin": "0",
+        "resolution": "12"
+      },
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-ai-c"
+      ]
+    },
+    {
+      "id": "in0000",
+      "type": "dcad/io-fi",
+      "name": "IN0000",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "25"
+        }
+      ],
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-ai"
+      ]
+    },
+    {
+      "id": "in0001",
+      "type": "dcad/io-fi",
+      "name": "IN0001",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "26"
+        }
+      ],
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-ai"
+      ]
+    },
+    {
+      "id": "in0002",
+      "type": "dcad/io-fi",
+      "name": "IN0002",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "27"
+        }
+      ],
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-ai"
+      ]
+    },
+    {
+      "id": "in0003",
+      "type": "dcad/io-fi",
+      "name": "IN0003",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "28"
+        }
+      ],
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-ai"
+      ]
+    },
+    {
+      "id": "in0500",
+      "type": "dcad/io-fi",
+      "name": "IN0500",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "40"
+        }
+      ],
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-ai"
+      ]
+    },
+    {
+      "id": "in0501",
+      "type": "dcad/io-fi",
+      "name": "IN0501",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "41"
+        }
+      ],
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-ai"
+      ]
+    },
+    {
+      "id": "in0502",
+      "type": "dcad/io-fi",
+      "name": "IN0502",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "42"
+        }
+      ],
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-ai"
+      ]
+    },
+    {
+      "id": "in0503",
+      "type": "dcad/io-fi",
+      "name": "IN0503",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "43"
+        }
+      ],
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-ai"
+      ]
+    },
+    {
+      "id": "in0400",
+      "type": "dcad/io-ai-r",
+      "name": "IN0400",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "46"
+        }
+      ],
+      "alternatives": [
+        "dcad/io-di"
+      ]
+    },
+    {
+      "id": "in0401",
+      "type": "dcad/io-ai-r",
+      "name": "IN0401",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "47"
+        }
+      ],
+      "alternatives": [
+        "dcad/io-di"
+      ]
+    },
+    {
+      "id": "in0900",
+      "type": "dcad/io-ai-r",
+      "name": "IN0900",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "38"
+        }
+      ],
+      "alternatives": [
+        "dcad/io-di"
+      ]
+    },
+    {
+      "id": "in0901",
+      "type": "dcad/io-ai-r",
+      "name": "IN0901",
+      "points": [
+        {
+          "point": "I",
+          "port": "A",
+          "pin": "39"
+        }
+      ],
+      "alternatives": [
+        "dcad/io-di"
+      ]
+    },
+    {
+      "id": "out0000",
+      "type": "dcad/io-pwm",
+      "name": "OUT0000",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "16"
+        }
+      ],
+      "values": {
+        "maxCurrent": "2.5",
+        "pwmMaxFrequency": "2000"
+      },
+      "alternatives": [
+        "dcad/io-do-hs"
+      ]
+    },
+    {
+      "id": "out0001",
+      "type": "dcad/io-pwm",
+      "name": "OUT0001",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "17"
+        }
+      ],
+      "values": {
+        "maxCurrent": "2.5",
+        "pwmMaxFrequency": "2000"
+      },
+      "alternatives": [
+        "dcad/io-do-hs"
+      ]
+    },
+    {
+      "id": "out0002",
+      "type": "dcad/io-pwm",
+      "name": "OUT0002",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "18"
+        }
+      ],
+      "values": {
+        "maxCurrent": "2.5",
+        "pwmMaxFrequency": "2000"
+      },
+      "alternatives": [
+        "dcad/io-do-hs"
+      ]
+    },
+    {
+      "id": "out0003",
+      "type": "dcad/io-pwm",
+      "name": "OUT0003",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "19"
+        }
+      ],
+      "values": {
+        "maxCurrent": "2.5",
+        "pwmMaxFrequency": "2000"
+      },
+      "alternatives": [
+        "dcad/io-do-hs"
+      ]
+    },
+    {
+      "id": "out0004",
+      "type": "dcad/io-pwm",
+      "name": "OUT0004",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "20"
+        }
+      ],
+      "values": {
+        "maxCurrent": "2.5",
+        "pwmMaxFrequency": "2000"
+      },
+      "alternatives": [
+        "dcad/io-do-hs"
+      ]
+    },
+    {
+      "id": "out0005",
+      "type": "dcad/io-pwm",
+      "name": "OUT0005",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "21"
+        }
+      ],
+      "values": {
+        "maxCurrent": "2.5",
+        "pwmMaxFrequency": "2000"
+      },
+      "alternatives": [
+        "dcad/io-do-hs"
+      ]
+    },
+    {
+      "id": "out0006",
+      "type": "dcad/io-do-hb",
+      "name": "OUT0006",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "22"
+        }
+      ],
+      "values": {
+        "maxCurrent": "4"
+      },
+      "alternatives": [
+        "dcad/io-pwm",
+        "dcad/io-do-hs",
+        "dcad/io-do-ls"
+      ]
+    },
+    {
+      "id": "out0007",
+      "type": "dcad/io-do-hb",
+      "name": "OUT0007",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "23"
+        }
+      ],
+      "values": {
+        "maxCurrent": "4"
+      },
+      "alternatives": [
+        "dcad/io-pwm",
+        "dcad/io-do-hs",
+        "dcad/io-do-ls"
+      ]
+    },
+    {
+      "id": "out0100",
+      "type": "dcad/io-pwm",
+      "name": "OUT0100",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "6"
+        }
+      ],
+      "values": {
+        "maxCurrent": "2.5",
+        "pwmMaxFrequency": "2000"
+      },
+      "alternatives": [
+        "dcad/io-do-hs"
+      ]
+    },
+    {
+      "id": "out0101",
+      "type": "dcad/io-pwm",
+      "name": "OUT0101",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "7"
+        }
+      ],
+      "values": {
+        "maxCurrent": "2.5",
+        "pwmMaxFrequency": "2000"
+      },
+      "alternatives": [
+        "dcad/io-do-hs"
+      ]
+    },
+    {
+      "id": "out0102",
+      "type": "dcad/io-pwm",
+      "name": "OUT0102",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "8"
+        }
+      ],
+      "values": {
+        "maxCurrent": "2.5",
+        "pwmMaxFrequency": "2000"
+      },
+      "alternatives": [
+        "dcad/io-do-hs"
+      ]
+    },
+    {
+      "id": "out0103",
+      "type": "dcad/io-pwm",
+      "name": "OUT0103",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "9"
+        }
+      ],
+      "values": {
+        "maxCurrent": "2.5",
+        "pwmMaxFrequency": "2000"
+      },
+      "alternatives": [
+        "dcad/io-do-hs"
+      ]
+    },
+    {
+      "id": "out0104",
+      "type": "dcad/io-pwm",
+      "name": "OUT0104",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "10"
+        }
+      ],
+      "values": {
+        "maxCurrent": "2.5",
+        "pwmMaxFrequency": "2000"
+      },
+      "alternatives": [
+        "dcad/io-do-hs"
+      ]
+    },
+    {
+      "id": "out0105",
+      "type": "dcad/io-pwm",
+      "name": "OUT0105",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "11"
+        }
+      ],
+      "values": {
+        "maxCurrent": "2.5",
+        "pwmMaxFrequency": "2000"
+      },
+      "alternatives": [
+        "dcad/io-do-hs"
+      ]
+    },
+    {
+      "id": "out0106",
+      "type": "dcad/io-do-hb",
+      "name": "OUT0106",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "12"
+        }
+      ],
+      "values": {
+        "maxCurrent": "4"
+      },
+      "alternatives": [
+        "dcad/io-pwm",
+        "dcad/io-do-hs",
+        "dcad/io-do-ls"
+      ]
+    },
+    {
+      "id": "out0107",
+      "type": "dcad/io-do-hb",
+      "name": "OUT0107",
+      "points": [
+        {
+          "point": "Q",
+          "port": "A",
+          "pin": "13"
+        }
+      ],
+      "values": {
+        "maxCurrent": "4"
+      },
+      "alternatives": [
+        "dcad/io-pwm",
+        "dcad/io-do-hs",
+        "dcad/io-do-ls"
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

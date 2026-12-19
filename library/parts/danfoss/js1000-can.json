@@ -1,0 +1,88 @@
+{
+  "formatVersion": 1,
+  "id": "danfoss/js1000-can",
+  "manufacturer": "Danfoss",
+  "mpn": "JS1000 (CAN)",
+  "description": "Joystick, 2 axes, Hall sensors, CAN J1939, 9-32 V, 25 mA; order by the full type code. Mating plug DTM06-6S",
+  "group": "electrical/control",
+  "connectionPoints": [
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Ground",
+          "role": "ground"
+        },
+        {
+          "id": "2",
+          "name": "Supply 9-32 V",
+          "role": "power"
+        },
+        {
+          "id": "3",
+          "name": "CAN high",
+          "role": "canH"
+        },
+        {
+          "id": "4",
+          "name": "CAN low",
+          "role": "canL"
+        },
+        {
+          "id": "5",
+          "name": "CAN shield",
+          "role": "shield"
+        },
+        {
+          "id": "6",
+          "name": "Not connected",
+          "role": "notConnected"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "supply",
+      "type": "dcad/io-power",
+      "name": "SUPPLY",
+      "points": [
+        {
+          "point": "L+",
+          "port": "X1",
+          "pin": "2"
+        },
+        {
+          "point": "M",
+          "port": "X1",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "id": "can",
+      "type": "dcad/io-can",
+      "name": "CAN",
+      "points": [
+        {
+          "point": "H",
+          "port": "X1",
+          "pin": "3"
+        },
+        {
+          "point": "L",
+          "port": "X1",
+          "pin": "4"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

@@ -1,0 +1,103 @@
+{
+  "formatVersion": 1,
+  "id": "eao/84-5241.8d20",
+  "manufacturer": "EAO",
+  "mpn": "84-5241.8D20",
+  "description": "Emergency stop, 2 NC, twist to release, 22.3 mm cut-out, IP67 front, 2.5 A at 24 V DC-13, lit red / green (LED 2.2-2.6 V, needs a series resistor)",
+  "group": "electrical/switches/emergency-stop",
+  "connectionPoints": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "11",
+          "name": "Channel 1",
+          "maxCurrentA": 2.5
+        },
+        {
+          "id": "12",
+          "name": "Channel 1",
+          "maxCurrentA": 2.5
+        },
+        {
+          "id": "21",
+          "name": "Channel 2",
+          "maxCurrentA": 2.5
+        },
+        {
+          "id": "22",
+          "name": "Channel 2",
+          "maxCurrentA": 2.5
+        },
+        {
+          "id": "X1",
+          "name": "LED X1-"
+        },
+        {
+          "id": "X2",
+          "name": "LED X2+"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "channel-1",
+      "type": "dcad/emergency-stop",
+      "points": [
+        {
+          "point": "11",
+          "port": "P",
+          "pin": "11"
+        },
+        {
+          "point": "12",
+          "port": "P",
+          "pin": "12"
+        }
+      ]
+    },
+    {
+      "id": "channel-2",
+      "type": "dcad/emergency-stop",
+      "points": [
+        {
+          "point": "11",
+          "port": "P",
+          "pin": "21"
+        },
+        {
+          "point": "12",
+          "port": "P",
+          "pin": "22"
+        }
+      ]
+    },
+    {
+      "id": "led",
+      "type": "dcad/led",
+      "points": [
+        {
+          "point": "A",
+          "port": "P",
+          "pin": "X2"
+        },
+        {
+          "point": "K",
+          "port": "P",
+          "pin": "X1"
+        }
+      ],
+      "values": {
+        "ratedCurrent": "0.03"
+      }
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

@@ -102,7 +102,8 @@ for automotive electrical schematics and wiring harness design.
    SE-10 mended 2026-12-19: what a piece of another project needs comes only through Core `BringDefinitions`; a shape is moved only by `PrimitiveMove.MovedBy`.
    CR-47 (2026-12-19, built): the path of an Auto wire depends on the page - `Routing.WireSpreader` moves it off the wires it lies on, after the router; a tool's
    preview goes through `Tools.WirePreview`; off with `DrawingSettings.KeepWiresApart`. Rules: `items/routing.md`.
-   The gate of P passed 2026-12-19 (next parts: F3 batch (b) relays). CR-48 (2026-12-19, built): revisions are made by `RELEASE`, the shell's
+   The gate of P passed 2026-12-19. F3 batches (b)…(g) have a first selection (2026-12-19): parts of real makers in `library/parts/<maker>/`,
+   entered by hand from a datasheet that `library/README.md` names (a test checks it); a part nobody checked stays out. CR-48 (2026-12-19, built): revisions are made by `RELEASE`, the shell's
    (`Dcad.App/Output/Release*`, `RevisionWatch` = status bar); Core `ReleaseRevision` / `CorrectRevision` / `TakeBackRevision`; whether a project has changed since = IO
    `ProjectFingerprint`, never a comparison of your own. CR-49 (plugins, splitting the large view models) is Proposed: not to be built before the owner approves.
    **Step P (2026-12-05, branch `feat/parts-model`, ADR 0023, CR-38, plan `docs/ui/parts-work-plan.md`): parts, functions and

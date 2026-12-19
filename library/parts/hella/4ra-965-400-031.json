@@ -1,0 +1,83 @@
+{
+  "formatVersion": 1,
+  "id": "hella/4ra-965-400-031",
+  "manufacturer": "HELLA",
+  "mpn": "4RA 965 400-031",
+  "description": "Mini relay, 24 V, make contact 30 A, with bracket; blades 30 and 86 sit the other way round than on the other HELLA mini relays here",
+  "group": "electrical/relays/mini",
+  "connectionPoints": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "30",
+          "name": "Common",
+          "maxCurrentA": 30
+        },
+        {
+          "id": "85",
+          "name": "Coil -"
+        },
+        {
+          "id": "86",
+          "name": "Coil +"
+        },
+        {
+          "id": "87",
+          "name": "Normally open",
+          "maxCurrentA": 30
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "coil",
+      "type": "dcad/coil",
+      "points": [
+        {
+          "point": "A1",
+          "port": "P",
+          "pin": "86"
+        },
+        {
+          "point": "A2",
+          "port": "P",
+          "pin": "85"
+        }
+      ],
+      "values": {
+        "coilResistance": "360",
+        "coilVoltage": "24"
+      },
+      "symbol": "dcad.iec/relay-coil"
+    },
+    {
+      "id": "contact",
+      "type": "dcad/contact-no",
+      "points": [
+        {
+          "point": "13",
+          "port": "P",
+          "pin": "30"
+        },
+        {
+          "point": "14",
+          "port": "P",
+          "pin": "87"
+        }
+      ],
+      "values": {
+        "ratedCurrentNO": "30"
+      },
+      "symbol": "dcad.iec/contact-no"
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

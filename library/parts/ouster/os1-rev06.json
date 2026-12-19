@@ -1,0 +1,103 @@
+{
+  "formatVersion": 1,
+  "id": "ouster/os1-rev06",
+  "manufacturer": "Ouster",
+  "mpn": "OS1 (Rev 06)",
+  "description": "LiDAR, 32 / 64 / 128 lines, 12 or 24 V (9.5-34 V), supply of 20 W at least, Gigabit Ethernet. Cable plug of the maker, 12 pins",
+  "group": "electrical/sensing",
+  "connectionPoints": [
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Supply 12 / 24 V",
+          "role": "power"
+        },
+        {
+          "id": "2",
+          "name": "SYNC_PULSE_IN"
+        },
+        {
+          "id": "3",
+          "name": "MULTIPURPOSE_IO"
+        },
+        {
+          "id": "4",
+          "name": "TRP_1_N"
+        },
+        {
+          "id": "5",
+          "name": "TRP_1_P"
+        },
+        {
+          "id": "6",
+          "name": "TRP_2_N"
+        },
+        {
+          "id": "7",
+          "name": "Ground",
+          "role": "ground"
+        },
+        {
+          "id": "8",
+          "name": "TRP_2_P"
+        },
+        {
+          "id": "9",
+          "name": "TRP_3_P"
+        },
+        {
+          "id": "10",
+          "name": "TRP_3_N"
+        },
+        {
+          "id": "11",
+          "name": "TRP_4_N"
+        },
+        {
+          "id": "12",
+          "name": "TRP_4_P"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "supply",
+      "type": "dcad/io-power",
+      "name": "SUPPLY",
+      "points": [
+        {
+          "point": "L+",
+          "port": "X1",
+          "pin": "1"
+        },
+        {
+          "point": "M",
+          "port": "X1",
+          "pin": "7"
+        }
+      ]
+    },
+    {
+      "id": "sync",
+      "type": "dcad/io-di",
+      "name": "SYNC",
+      "points": [
+        {
+          "point": "I",
+          "port": "X1",
+          "pin": "2"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

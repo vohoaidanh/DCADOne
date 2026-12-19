@@ -1,0 +1,60 @@
+{
+  "formatVersion": 1,
+  "id": "enersys/odx-agm31",
+  "manufacturer": "EnerSys ODYSSEY",
+  "mpn": "ODX-AGM31",
+  "description": "AGM battery, 12 V, 100 Ah (20 h), group 31, 1150 A cold cranking, 3/8-16 studs (formerly 31-PC2150S); two in series for 24 V",
+  "group": "electrical/supply/battery",
+  "connectionPoints": [
+    {
+      "id": "POS",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Positive",
+          "role": "power"
+        }
+      ]
+    },
+    {
+      "id": "NEG",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Negative",
+          "role": "ground"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "battery",
+      "type": "dcad/battery",
+      "points": [
+        {
+          "point": "+",
+          "port": "POS",
+          "pin": "1"
+        },
+        {
+          "point": "-",
+          "port": "NEG",
+          "pin": "1"
+        }
+      ],
+      "values": {
+        "capacity": "100",
+        "voltage": "12"
+      }
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

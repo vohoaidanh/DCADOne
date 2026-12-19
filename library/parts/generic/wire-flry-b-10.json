@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "id": "generic/wire-flry-b-10",
+  "manufacturer": "Generic",
+  "mpn": "wire-flry-b-10",
+  "description": "FLRY-B 10 mm², thin wall, PVC, class T2 (105 °C)",
+  "group": "electrical/conductors/wire",
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1,
+  "wireType": {
+    "csaMm2": 10,
+    "outerDiaMm": 5.8,
+    "standard": "ISO 6722-1",
+    "designation": "FLRY-B 10",
+    "tempClass": "T2"
+  }
+}

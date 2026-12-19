@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "id": "generic/wire-flry-b-70",
+  "manufacturer": "Generic",
+  "mpn": "wire-flry-b-70",
+  "description": "FLRY-B 70 mm², thin wall, PVC, class T2 (105 °C)",
+  "group": "electrical/conductors/wire",
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1,
+  "wireType": {
+    "csaMm2": 70,
+    "outerDiaMm": 14.4,
+    "standard": "ISO 6722-1",
+    "designation": "FLRY-B 70",
+    "tempClass": "T2"
+  }
+}

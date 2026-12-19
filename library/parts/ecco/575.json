@@ -1,0 +1,55 @@
+{
+  "formatVersion": 1,
+  "id": "ecco/575",
+  "manufacturer": "ECCO",
+  "mpn": "575",
+  "description": "Back-up alarm, 107 dB(A), 12-24 V, 0.9 A, two 16 AWG leads, SAE type B",
+  "group": "electrical/loads/horn",
+  "connectionPoints": [
+    {
+      "id": "P",
+      "kind": "flyingLead",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Supply",
+          "role": "power",
+          "maxCurrentA": 0.9
+        },
+        {
+          "id": "2",
+          "name": "Ground",
+          "role": "ground",
+          "maxCurrentA": 0.9
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "horn",
+      "type": "dcad/horn",
+      "points": [
+        {
+          "point": "1",
+          "port": "P",
+          "pin": "1"
+        },
+        {
+          "point": "2",
+          "port": "P",
+          "pin": "2"
+        }
+      ],
+      "values": {
+        "ratedCurrent": "0.9"
+      }
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

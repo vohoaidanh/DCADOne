@@ -1,0 +1,19 @@
+{
+  "formatVersion": 1,
+  "id": "amphenol/at62-14-0122",
+  "manufacturer": "Amphenol Sine",
+  "mpn": "AT62-14-0122",
+  "description": "Socket contact, size 16, stamped, nickel, 14-18 AWG (0.8-2.1 mm²)",
+  "group": "electrical/harness/terminal",
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1,
+  "terminal": {
+    "kind": "socket",
+    "csaMinMm2": 0.8,
+    "csaMaxMm2": 2.1
+  }
+}

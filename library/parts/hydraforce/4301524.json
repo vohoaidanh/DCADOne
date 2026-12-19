@@ -1,0 +1,55 @@
+{
+  "formatVersion": 1,
+  "id": "hydraforce/4301524",
+  "manufacturer": "HydraForce",
+  "mpn": "4301524",
+  "description": "Valve coil, size 08, 24 V, 39.3 Ω, 0.61 A, DEUTSCH DT04-2P, no diode (code 24 DR, new number R930091004)",
+  "group": "electrical/loads/solenoid",
+  "connectionPoints": [
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "maxCurrentA": 0.61
+        },
+        {
+          "id": "2",
+          "maxCurrentA": 0.61
+        }
+      ],
+      "mating": [
+        "amphenol/at06-2s-ec01"
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "coil",
+      "type": "dcad/solenoid",
+      "points": [
+        {
+          "point": "1",
+          "port": "X1",
+          "pin": "1"
+        },
+        {
+          "point": "2",
+          "port": "X1",
+          "pin": "2"
+        }
+      ],
+      "values": {
+        "power": "14.7",
+        "ratedCurrent": "0.61"
+      }
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

@@ -1,0 +1,86 @@
+{
+  "formatVersion": 1,
+  "id": "megatron/try54",
+  "manufacturer": "MEGATRON",
+  "mpn": "TRY54",
+  "description": "Heavy duty hand joystick, redundant Hall sensors, CAN J1939 or CANopen, 7-35 V; order by the full type code. Plug DTM04-6P",
+  "group": "electrical/control",
+  "connectionPoints": [
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "CAN low",
+          "role": "canL"
+        },
+        {
+          "id": "2",
+          "name": "CAN high",
+          "role": "canH"
+        },
+        {
+          "id": "3",
+          "name": "Source address select 1"
+        },
+        {
+          "id": "4",
+          "name": "Source address select 0"
+        },
+        {
+          "id": "5",
+          "name": "Ground",
+          "role": "ground"
+        },
+        {
+          "id": "6",
+          "name": "Supply 7-35 V",
+          "role": "power"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "supply",
+      "type": "dcad/io-power",
+      "name": "SUPPLY",
+      "points": [
+        {
+          "point": "L+",
+          "port": "X1",
+          "pin": "6"
+        },
+        {
+          "point": "M",
+          "port": "X1",
+          "pin": "5"
+        }
+      ]
+    },
+    {
+      "id": "can",
+      "type": "dcad/io-can",
+      "name": "CAN",
+      "points": [
+        {
+          "point": "H",
+          "port": "X1",
+          "pin": "2"
+        },
+        {
+          "point": "L",
+          "port": "X1",
+          "pin": "1"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

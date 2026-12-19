@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "id": "generic/wire-flry-b-1.5",
+  "manufacturer": "Generic",
+  "mpn": "wire-flry-b-1.5",
+  "description": "FLRY-B 1.5 mm², thin wall, PVC, class T2 (105 °C)",
+  "group": "electrical/conductors/wire",
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1,
+  "wireType": {
+    "csaMm2": 1.5,
+    "outerDiaMm": 2.4,
+    "standard": "ISO 6722-1",
+    "designation": "FLRY-B 1.5",
+    "tempClass": "T2"
+  }
+}

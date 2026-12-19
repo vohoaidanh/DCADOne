@@ -1,0 +1,74 @@
+{
+  "formatVersion": 1,
+  "id": "danfoss/11094003",
+  "manufacturer": "Danfoss",
+  "mpn": "11094003",
+  "description": "Speed sensor EMD for orbital motors, 180 pulses per turn on D1, direction on D2, 9-36 V, 0-2500 rpm. DEUTSCH DT plug, 6 pins",
+  "group": "electrical/sensing/speed",
+  "connectionPoints": [
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Supply 9-36 V",
+          "role": "power"
+        },
+        {
+          "id": "2",
+          "name": "Ground",
+          "role": "ground"
+        },
+        {
+          "id": "3",
+          "name": "Output D1"
+        },
+        {
+          "id": "4",
+          "name": "CAN L",
+          "role": "canL"
+        },
+        {
+          "id": "5",
+          "name": "CAN H",
+          "role": "canH"
+        },
+        {
+          "id": "6",
+          "name": "Output D2"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "sensor",
+      "type": "dcad/sensor-3wire",
+      "points": [
+        {
+          "point": "1",
+          "port": "X1",
+          "pin": "1"
+        },
+        {
+          "point": "2",
+          "port": "X1",
+          "pin": "3"
+        },
+        {
+          "point": "3",
+          "port": "X1",
+          "pin": "2"
+        }
+      ],
+      "symbol": "dcad.iec/hall-sensor"
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

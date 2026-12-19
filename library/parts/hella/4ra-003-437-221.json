@@ -1,0 +1,83 @@
+{
+  "formatVersion": 1,
+  "id": "hella/4ra-003-437-221",
+  "manufacturer": "HELLA",
+  "mpn": "4RA 003 437-221",
+  "description": "High performance relay, 24 V, make contact 70 A, 9.5 mm load blades, no bracket",
+  "group": "electrical/relays/power",
+  "connectionPoints": [
+    {
+      "id": "P",
+      "kind": "blade",
+      "pins": [
+        {
+          "id": "30",
+          "name": "Common",
+          "maxCurrentA": 70
+        },
+        {
+          "id": "85",
+          "name": "Coil -"
+        },
+        {
+          "id": "86",
+          "name": "Coil +"
+        },
+        {
+          "id": "87",
+          "name": "Normally open",
+          "maxCurrentA": 70
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "coil",
+      "type": "dcad/coil",
+      "points": [
+        {
+          "point": "A1",
+          "port": "P",
+          "pin": "86"
+        },
+        {
+          "point": "A2",
+          "port": "P",
+          "pin": "85"
+        }
+      ],
+      "values": {
+        "coilResistance": "320",
+        "coilVoltage": "24"
+      },
+      "symbol": "dcad.iec/relay-coil"
+    },
+    {
+      "id": "contact",
+      "type": "dcad/contact-no",
+      "points": [
+        {
+          "point": "13",
+          "port": "P",
+          "pin": "30"
+        },
+        {
+          "point": "14",
+          "port": "P",
+          "pin": "87"
+        }
+      ],
+      "values": {
+        "ratedCurrentNO": "70"
+      },
+      "symbol": "dcad.iec/contact-no"
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}

@@ -1,0 +1,120 @@
+{
+  "formatVersion": 1,
+  "id": "novatel/smart7",
+  "manufacturer": "NovAtel",
+  "mpn": "SMART7",
+  "description": "GNSS receiver with antenna, CAN and 3 x RS-232, 7-30 V, 4 W, IP67 / IP69. Plug AMPSEAL, 14 pins; the CAN bus is not terminated inside",
+  "group": "electrical/sensing/position",
+  "connectionPoints": [
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "COM1 TxD"
+        },
+        {
+          "id": "2",
+          "name": "COM1 RxD"
+        },
+        {
+          "id": "3",
+          "name": "COM2 TxD"
+        },
+        {
+          "id": "4",
+          "name": "COM2 RxD"
+        },
+        {
+          "id": "5",
+          "name": "Signal ground",
+          "role": "ground"
+        },
+        {
+          "id": "6",
+          "name": "CAN+",
+          "role": "canH"
+        },
+        {
+          "id": "7",
+          "name": "CAN-",
+          "role": "canL"
+        },
+        {
+          "id": "8",
+          "name": "COM3 TxD"
+        },
+        {
+          "id": "9",
+          "name": "Supply -",
+          "role": "ground"
+        },
+        {
+          "id": "10",
+          "name": "Emulated radar output"
+        },
+        {
+          "id": "11",
+          "name": "Reserved",
+          "role": "notConnected"
+        },
+        {
+          "id": "12",
+          "name": "PPS output"
+        },
+        {
+          "id": "13",
+          "name": "COM3 RxD"
+        },
+        {
+          "id": "14",
+          "name": "Supply 7-30 V",
+          "role": "power"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "supply",
+      "type": "dcad/io-power",
+      "name": "SUPPLY",
+      "points": [
+        {
+          "point": "L+",
+          "port": "X1",
+          "pin": "14"
+        },
+        {
+          "point": "M",
+          "port": "X1",
+          "pin": "9"
+        }
+      ]
+    },
+    {
+      "id": "can",
+      "type": "dcad/io-can",
+      "name": "CAN",
+      "points": [
+        {
+          "point": "H",
+          "port": "X1",
+          "pin": "6"
+        },
+        {
+          "point": "L",
+          "port": "X1",
+          "pin": "7"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

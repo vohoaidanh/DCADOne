@@ -1,0 +1,225 @@
+{
+  "formatVersion": 1,
+  "id": "danfoss/cs500",
+  "manufacturer": "Danfoss",
+  "mpn": "11247192",
+  "description": "IoT gateway PLUS+1 Connect CS500, 4G and GNSS, 2 CAN, 9-36 V, 100 mA, IP67. DEUTSCH plug, 12 pins",
+  "group": "electrical/control/gateway",
+  "connectionPoints": [
+    {
+      "id": "X1",
+      "kind": "connector",
+      "pins": [
+        {
+          "id": "1",
+          "name": "Ground",
+          "role": "ground"
+        },
+        {
+          "id": "2",
+          "name": "Supply 9-36 V",
+          "role": "power"
+        },
+        {
+          "id": "3",
+          "name": "CAN 1 High",
+          "role": "canH"
+        },
+        {
+          "id": "4",
+          "name": "CAN 1 Low",
+          "role": "canL"
+        },
+        {
+          "id": "5",
+          "name": "DIGIN1 / CL15"
+        },
+        {
+          "id": "6",
+          "name": "DIGIN2"
+        },
+        {
+          "id": "7",
+          "name": "CAN 2 High",
+          "role": "canH"
+        },
+        {
+          "id": "8",
+          "name": "CAN 2 Low",
+          "role": "canL"
+        },
+        {
+          "id": "9",
+          "name": "MFIO1"
+        },
+        {
+          "id": "10",
+          "name": "MFIO2"
+        },
+        {
+          "id": "11",
+          "name": "MFIN1"
+        },
+        {
+          "id": "12",
+          "name": "MFIN2"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "supply",
+      "type": "dcad/io-power",
+      "name": "SUPPLY",
+      "points": [
+        {
+          "point": "L+",
+          "port": "X1",
+          "pin": "2"
+        },
+        {
+          "point": "M",
+          "port": "X1",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "id": "can1",
+      "type": "dcad/io-can",
+      "name": "CAN1",
+      "points": [
+        {
+          "point": "H",
+          "port": "X1",
+          "pin": "3"
+        },
+        {
+          "point": "L",
+          "port": "X1",
+          "pin": "4"
+        }
+      ]
+    },
+    {
+      "id": "can2",
+      "type": "dcad/io-can",
+      "name": "CAN2",
+      "points": [
+        {
+          "point": "H",
+          "port": "X1",
+          "pin": "7"
+        },
+        {
+          "point": "L",
+          "port": "X1",
+          "pin": "8"
+        }
+      ]
+    },
+    {
+      "id": "digin1",
+      "type": "dcad/io-di",
+      "name": "DIGIN1",
+      "points": [
+        {
+          "point": "I",
+          "port": "X1",
+          "pin": "5"
+        }
+      ]
+    },
+    {
+      "id": "digin2",
+      "type": "dcad/io-di",
+      "name": "DIGIN2",
+      "points": [
+        {
+          "point": "I",
+          "port": "X1",
+          "pin": "6"
+        }
+      ]
+    },
+    {
+      "id": "mfio1",
+      "type": "dcad/io-ai",
+      "name": "MFIO1",
+      "points": [
+        {
+          "point": "I",
+          "port": "X1",
+          "pin": "9"
+        }
+      ],
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-fi",
+        "dcad/io-ai-r",
+        "dcad/io-ai-c"
+      ]
+    },
+    {
+      "id": "mfio2",
+      "type": "dcad/io-ai",
+      "name": "MFIO2",
+      "points": [
+        {
+          "point": "I",
+          "port": "X1",
+          "pin": "10"
+        }
+      ],
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-fi",
+        "dcad/io-ai-r",
+        "dcad/io-ai-c"
+      ]
+    },
+    {
+      "id": "mfin1",
+      "type": "dcad/io-ai",
+      "name": "MFIN1",
+      "points": [
+        {
+          "point": "I",
+          "port": "X1",
+          "pin": "11"
+        }
+      ],
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-fi",
+        "dcad/io-ai-r",
+        "dcad/io-ai-c"
+      ]
+    },
+    {
+      "id": "mfin2",
+      "type": "dcad/io-ai",
+      "name": "MFIN2",
+      "points": [
+        {
+          "point": "I",
+          "port": "X1",
+          "pin": "12"
+        }
+      ],
+      "alternatives": [
+        "dcad/io-di",
+        "dcad/io-fi",
+        "dcad/io-ai-r",
+        "dcad/io-ai-c"
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "partial",
+  "revision": 1
+}

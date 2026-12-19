@@ -1,0 +1,123 @@
+{
+  "formatVersion": 1,
+  "id": "sensata/gv141cab",
+  "manufacturer": "Sensata GIGAVAC",
+  "mpn": "GV141CAB",
+  "description": "DC contactor, sealed, 24 V coil, 400 A with 4/0 cable (350 A with 2/0), 100 V, auxiliary contact NO 2 A; load current flows from A1 to A2, no diode across the coil",
+  "group": "electrical/relays/contactor",
+  "connectionPoints": [
+    {
+      "id": "P",
+      "kind": "stud",
+      "pins": [
+        {
+          "id": "A1",
+          "name": "Load + (M8)",
+          "role": "power",
+          "maxCurrentA": 400
+        },
+        {
+          "id": "A2",
+          "name": "Load - (M8)",
+          "role": "power",
+          "maxCurrentA": 400
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "kind": "flyingLead",
+      "pins": [
+        {
+          "id": "X1",
+          "name": "Coil +, red"
+        },
+        {
+          "id": "X2",
+          "name": "Coil -, black"
+        },
+        {
+          "id": "T1",
+          "name": "Auxiliary, blue",
+          "maxCurrentA": 2
+        },
+        {
+          "id": "T2",
+          "name": "Auxiliary, white",
+          "maxCurrentA": 2
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "id": "coil",
+      "type": "dcad/coil",
+      "points": [
+        {
+          "point": "A1",
+          "port": "C",
+          "pin": "X1"
+        },
+        {
+          "point": "A2",
+          "port": "C",
+          "pin": "X2"
+        }
+      ],
+      "values": {
+        "coilPower": "2.3",
+        "coilVoltage": "24"
+      },
+      "symbol": "dcad.iec/relay-coil"
+    },
+    {
+      "id": "main",
+      "type": "dcad/contact-power-no",
+      "points": [
+        {
+          "point": "1",
+          "port": "P",
+          "pin": "A1"
+        },
+        {
+          "point": "2",
+          "port": "P",
+          "pin": "A2"
+        }
+      ],
+      "values": {
+        "ratedCurrentNO": "400",
+        "ratedVoltage": "100"
+      },
+      "symbol": "dcad.iec/contact-power-no"
+    },
+    {
+      "id": "aux",
+      "type": "dcad/contact-no",
+      "points": [
+        {
+          "point": "13",
+          "port": "C",
+          "pin": "T1"
+        },
+        {
+          "point": "14",
+          "port": "C",
+          "pin": "T2"
+        }
+      ],
+      "values": {
+        "ratedCurrentNO": "2",
+        "ratedVoltage": "24"
+      },
+      "symbol": "dcad.iec/contact-no"
+    }
+  ],
+  "provenance": {
+    "source": "dcad",
+    "license": "CC-BY-SA-4.0"
+  },
+  "completeness": "complete",
+  "revision": 1
+}
