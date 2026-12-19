@@ -134,6 +134,9 @@
             "showSignalNames": {
               "type": "boolean"
             },
+            "keepWiresApart": {
+              "type": "boolean"
+            },
             "showWireColours": {
               "type": "boolean"
             },

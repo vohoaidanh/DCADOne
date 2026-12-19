@@ -1660,7 +1660,7 @@ Built:             2026-12-19. Core `FrameField` / `FrameFields` (the catalogue,
                    The Fields list is the title block editor's; a plot frame's own texts still take their fields from the *Insert* list.
 Affected:          SC-PROP (page section), PG-04, TB-05, TB-06, TB-07, CR-36 e, ISO 7200 block `dcad/iso7200`.
 
-### CR-47  Automatic wires keep apart    Status: Proposed 2026-12-19
+### CR-47  Automatic wires keep apart    Status: Approved and built 2026-12-19
 Raised:            2026-12-19, review of the workspace asked for by the owner; the owner agreed to the order.
 Found:             the router looks at one wire at a time (routing.md, *Not here*), so wires run on top of each other and read as joined.
                    On `machine-24v` 19 of 53 wires share a run with a wire they have no pin in common with. A reader cannot
@@ -1679,9 +1679,13 @@ Seen by the user:  pages drawn before look different: wires that lay on each oth
 Not in it:         going around symbol bodies (WR-05; one wire of 53 crosses one), fewer crossings, parallel wires (WR-22).
 Order:             a) the spreading in `Dcad.Canvas.Routing`, test-first, with a budget for 500 wires on a page; b) the page, the PDF and
                    the previews of the wire and move tools; c) the setting, the snapshots, a sheet before / after for the owner.
+Built:             `Routing.WireSpreader`, rules in routing.md. On `machine-24v` the wires of page 1 lie on each other for 375 mm instead of 2560.
+                   Point 2 holds where the path has an inner run. Wires that reach one pin as an L stay one trunk: telling them apart takes
+                   two more bends per wire, and the trunk is one net. Also kept: a run does not move into a symbol, and a corner on another wire's run
+                   counts as lying on it.
 Affected:          WR-02, WR-08, routing.md, ADR 0017 (the path of an Auto wire depends on the page, not only on its ends).
 
-### CR-48  Revisions are made in dcad    Status: Proposed 2026-12-19
+### CR-48  Revisions are made in dcad    Status: Approved 2026-12-19
 Raised:            2026-12-19, as CR-47. Brings the schematic half of M6-T6 forward.
 Found:             the title block prints the newest revision and Project properties lists them, but nothing in the app makes one
                    (Core `AddRevision` has no caller). A drawing cannot leave with a revision other than one typed on each page.

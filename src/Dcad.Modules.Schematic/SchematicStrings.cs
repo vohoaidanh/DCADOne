@@ -1851,4 +1851,6 @@ public static class SchematicStrings
     public static string TableLayoutDefault => Get(nameof(TableLayoutDefault));
 
     public static string SettingSignalNames => Get(nameof(SettingSignalNames));
+
+    public static string SettingKeepWiresApart => Get(nameof(SettingKeepWiresApart));
 }

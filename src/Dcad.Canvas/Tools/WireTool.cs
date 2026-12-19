@@ -215,7 +215,8 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
         if (_via.Count == 0)
         {
             var leavingCursor = pin?.Leaving ?? WireRouter.Toward(cursor, _startPosition);
-            return [.. WireRouter.Route(_startPosition, _startLeaving, cursor, leavingCursor)];
+            var routed = WirePreview.Routed(_startPosition, _startLeaving, cursor, leavingCursor);
+            return [.. pin is null ? routed.Points : WirePreview.New(context, routed)];
         }
 
         return [_startPosition, .. ProfileTo(cursor), cursor];

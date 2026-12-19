@@ -70,6 +70,7 @@ Only *General* exists. The pages of [settings.md](settings.md) are built as `ISe
 | | Grid step of new pages · Bước lưới trang mới | `DefaultGridStepMm` | 1, 2.5, 5, 10 | 2.5 |
 | | Snap to pins / wire ends / wires · Bắt chân / đầu dây / dây | `SnapPin`, `SnapEndpoint`, `SnapSegment` | bool | on |
 | | Snap distance · Khoảng bắt | `SnapRadiusPx` | 4–20 px | 8 |
+| ST-05 Drawing defaults | Keep automatic wires apart · Tách các dây tự động nằm đè lên nhau (CR-47) | `KeepWiresApart`* | bool | on |
 | ST-05 Drawing defaults | Pin numbers, Wire numbers, Wire colours, Cross-references · Số chân, Số dây, Màu dây, Tham chiếu chéo | `ShowPinNumbers`*, `ShowWireNumbers`, `ShowWireColours`, `ShowCrossReferences` | bool | on |
 | | *Project settings…* button (tag format, cross-reference format, text heights: PR-03) | — | — | — |
 | ST-06 Wire tool | Keep drawing after a wire · Vẽ tiếp sau mỗi dây | `WireContinuous` | bool | on |

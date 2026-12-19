@@ -55,7 +55,7 @@ public sealed class MoveTool : ITool
         }
 
         context.State.ToolPreview = [start, worldPoint];
-        context.State.Moving = SheetMove.Preview(context.Scene, sheet, moving, delta);
+        context.State.Moving = SheetMove.Preview(context.Scene, sheet, moving, delta, context.Document.Settings.Drawing.KeepWiresApart);
     }
 
     public void PointerUp(ToolContext context, Point2 worldPoint)

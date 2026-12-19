@@ -42,6 +42,9 @@ public sealed record DrawingSettings
     /// <summary>The CSA and colour are drawn beside the number, as "0.5 RD" (WR-17).</summary>
     public bool ShowWireSpecs { get; init; }
 
+    /// <summary>CR-47: automatic wires that would lie on another wire are drawn beside it.</summary>
+    public bool KeepWiresApart { get; init; } = true;
+
     /// <summary>The contact image under a coil lists the part's spare contacts too, as <c>21-22 —</c> (MD-04, D-52).</summary>
     public bool ShowSpareContacts { get; init; } = true;
 

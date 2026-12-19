@@ -36,7 +36,7 @@ Drawn to [16-drawing-standard.md](../16-drawing-standard.md), with function type
 
 Batch (a) **built 2026-12-19**, before the gate (owner: go on): 61 parts - ATO, MINI, MICRO2, MAXI, MIDI and MEGA fuses and an
 ATO-footprint breaker; what each was checked against is in [library/README.md](../../library/README.md). No fusible link part.
-The gate of P comes before batch (b).
+The gate of P passed 2026-12-19 (owner); batch (b) may start.
 
 The 48 parts in `tests/TestLibrary` are in the new format already and serve as the starting point, not as the answer: each is
 checked against a datasheet (pins, functions, values) before it enters `library/`. A part nobody can check stays out.
@@ -55,10 +55,11 @@ Order: d (title block gallery) → e (Placeholder) → f (updates) → g (page l
 - Performance on a vehicle-sized project (D8, D9, V4 in [open-questions.md](../open-questions.md)): measure open, pan, one edit and a
   10 000-row table; change code only where a budget is missed.
 
-### Proposed 2026-12-19, each waits for the owner ([decisions.md](decisions.md))
-- CR-47 *Automatic wires keep apart* and CR-48 *Revisions are made in dcad*: before F7. CR-47 changes how every drawing looks, so it
-  comes before the owner's last run.
-- CR-49 *Ready for a second workspace and for plugins*: after F7, before U4.
+### Added 2026-12-19 ([decisions.md](decisions.md))
+- CR-47 *Automatic wires keep apart*: approved and **built 2026-12-19**. It changes how every drawing looks, so it comes before the
+  owner's last run.
+- CR-48 *Revisions are made in dcad*: approved 2026-12-19, before F7.
+- CR-49 *Ready for a second workspace and for plugins*: Proposed; after F7, before U4.
 
 ### F7 - Sign-off (S9). Needs the owner
 1. The S9 script is rewritten for today's app: Insert instead of Quick insert, devices with no part, the symbol editor apart

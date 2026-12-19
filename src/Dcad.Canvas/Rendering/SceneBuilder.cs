@@ -42,9 +42,9 @@ public static class SceneBuilder
             BuildSymbol(symbol, document, catalog, symbols, generator, connected, drawnHere, items, pinWorldPositions);
         }
 
-        foreach (var (_, graphic) in sheet.WireGraphics)
+        foreach (var route in Routes(sheet, pinWorldPositions, items, document.Settings.Drawing.KeepWiresApart))
         {
-            BuildWire(graphic, pinWorldPositions, items, document);
+            BuildWire(route, items, document);
         }
 
         foreach (var (_, label) in sheet.Labels.Where(_ => document.Settings.Drawing.ShowSignalNames)) // CR-32: signal names on or off
@@ -532,22 +532,38 @@ public static class SceneBuilder
         return new Point2(world.X + gap, ahead.Y > world.Y ? world.Y - gap - height : world.Y + gap);
     }
 
-    private static void BuildWire(
-        WireGraphic graphic,
+    /// <summary>The path of every wire drawing of the page whose ends are there: routed, or as it was shaped, and then kept apart (CR-47).</summary>
+    private static IEnumerable<(WireGraphic Graphic, SpreadWire Wire)> Routes(
+        Sheet sheet,
         Dictionary<(SymbolInstanceId, LocalPinRef), (Point2 Position, Direction Leaving)> pinWorldPositions,
         List<RenderItem> items,
-        ProjectDocument document)
+        bool keepApart)
     {
-        if (!TryAnchorPoint(graphic.Start, pinWorldPositions, out var start, out var leaving)
-            || !TryAnchorPoint(graphic.End, pinWorldPositions, out var end, out var leavingEnd))
+        var graphics = new List<WireGraphic>();
+        var wires = new List<SpreadWire>();
+        foreach (var (_, graphic) in sheet.WireGraphics)
         {
-            return;
+            if (TryAnchorPoint(graphic.Start, pinWorldPositions, out var start, out var leaving)
+                && TryAnchorPoint(graphic.End, pinWorldPositions, out var end, out var leavingEnd))
+            {
+                var isAuto = graphic.Routing == WireRouting.Auto;
+                graphics.Add(graphic);
+                wires.Add(new SpreadWire(isAuto ? WireRouter.Route(start, leaving, end, leavingEnd) : [start, .. graphic.Vertices, end], leaving, leavingEnd, isAuto));
+            }
         }
 
-        IReadOnlyList<Point2> points = graphic.Routing == WireRouting.Auto
-            ? WireRouter.Route(start, leaving, end, leavingEnd)
-            : [start, .. graphic.Vertices, end];
+        if (!keepApart)
+        {
+            return graphics.Zip(wires);
+        }
 
+        var bodies = items.OfType<SymbolRefRenderItem>().Select(s => s.Bounds).ToList();
+        return graphics.Zip(wires.Zip(WireSpreader.Spread(wires, bodies), (wire, points) => wire with { Points = points }));
+    }
+
+    private static void BuildWire((WireGraphic Graphic, SpreadWire Wire) route, List<RenderItem> items, ProjectDocument document)
+    {
+        var (graphic, (points, leaving, leavingEnd, _)) = route;
         var drawing = document.Settings.Drawing;
         document.Wires.TryGetValue(graphic.WireId, out var wire);
         var (colour, stripe) = drawing.ShowWireColours && wire is not null ? WireColours(wire.Color, document) : (null, null);

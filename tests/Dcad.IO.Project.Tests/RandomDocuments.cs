@@ -333,6 +333,7 @@ internal sealed class RandomDocuments(int seed)
         ShowPinNumbers = Bool(),
         ShowWireNumbers = Bool(),
         ShowSignalNames = Bool(),
+        KeepWiresApart = Bool(),
         ShowWireColours = Bool(),
         ShowWireSpecs = Bool(),
         GroundSymbol = GroundStyle.All[_r.Next(GroundStyle.All.Count)],

@@ -851,6 +851,7 @@
   <data name="NetworkNoBusPins" xml:space="preserve"><value>{0} has no {1} pin.</value></data>
   <data name="TableLayoutDefault" xml:space="preserve"><value>Default layout</value></data>
   <data name="SettingSignalNames" xml:space="preserve"><value>Signal names</value></data>
+  <data name="SettingKeepWiresApart" xml:space="preserve"><value>Keep automatic wires apart</value></data>
   <data name="PlotFrameDialogTitle" xml:space="preserve"><value>Plot frame</value></data>
   <data name="PlotFrameSearchHint" xml:space="preserve"><value>Search frames</value></data>
   <data name="PlotFrameWhereProject" xml:space="preserve"><value>This project</value></data>

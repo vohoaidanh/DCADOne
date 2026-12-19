@@ -198,6 +198,9 @@ public static class WireRouter
         return Math.Sign((ux * vx) + (uy * vy));
     }
 
+    /// <summary>Whether a path keeps the rules between its ends: it leaves and arrives by a stub, never goes back on itself and never meets itself.</summary>
+    internal static bool IsValid(ReadOnlySpan<Point2> path, Direction leaving, Direction leavingTo) => IsValid(path, Vector(leaving), Vector(leavingTo));
+
     private static bool IsValid(ReadOnlySpan<Point2> path, Point2 out1, Point2 out2)
     {
         if (path.Length < 2)

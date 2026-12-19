@@ -36,13 +36,18 @@ public static class SheetMove
     }
 
     /// <summary>The move drawn at <paramref name="delta"/>: nothing here touches the document.</summary>
-    public static MoveGhost Preview(Scene scene, Sheet sheet, IReadOnlySet<EntityRef> moved, Point2 delta)
+    /// <param name="scene">The page as it is drawn now.</param>
+    /// <param name="sheet">The page.</param>
+    /// <param name="moved">What moves (<see cref="Targets"/>).</param>
+    /// <param name="delta">How far.</param>
+    /// <param name="keepApart">The project keeps automatic wires apart (<see cref="DrawingSettings.KeepWiresApart"/>).</param>
+    public static MoveGhost Preview(Scene scene, Sheet sheet, IReadOnlySet<EntityRef> moved, Point2 delta, bool keepApart = false)
     {
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(sheet);
         ArgumentNullException.ThrowIfNull(moved);
         var symbols = new List<GhostSymbol>();
-        var wires = new List<IReadOnlyList<Point2>>();
+        var wires = new Dictionary<WireGraphicId, SpreadWire>();
         var boxes = new List<Rect2>();
         foreach (var item in scene.Items)
         {
@@ -54,7 +59,8 @@ public static class SheetMove
                 case WireRenderItem { Graphic: { } id } wire when sheet.WireGraphics.TryGetValue(id, out var graphic):
                     if (Follow(wire, graphic, moved, delta) is { } followed)
                     {
-                        wires.Add(followed.Points);
+                        var isAuto = followed.WentAuto || graphic.Routing == WireRouting.Auto;
+                        wires[id] = new SpreadWire(followed.Points, wire.StartLeaving, wire.EndLeaving, Moves: isAuto && keepApart);
                     }
 
                     break;
@@ -65,7 +71,8 @@ public static class SheetMove
             }
         }
 
-        return new MoveGhost(symbols, wires, boxes);
+        var paths = WirePreview.Changed(scene, sheet, wires, owner => moved.Contains(owner) ? delta : Point2.Origin);
+        return new MoveGhost(symbols, [.. paths.Values], boxes);
     }
 
     /// <summary>

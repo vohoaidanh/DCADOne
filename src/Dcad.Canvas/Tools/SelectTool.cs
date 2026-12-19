@@ -293,9 +293,16 @@ public sealed class SelectTool : ITool
         var target = pin?.Position ?? context.State.Snap?.WorldPoint ?? point;
         var targetLeaving = pin?.Leaving ?? WireRouter.Toward(target, fixedEnd);
         _reshaped = (pin is { } hit && GrabbedGraphic(context) is { Routing: WireRouting.Manual } ? KeptShape(hit) : null)
-            ?? WireRouter.Route(fixedEnd, leaving, target, targetLeaving);
+            ?? Rerouted(context, WirePreview.Routed(fixedEnd, leaving, target, targetLeaving), pin is not null);
         context.State.Moving = new MoveGhost([], [_reshaped], []);
     }
+
+    /// <summary>Over a pin the path the wire will have there (CR-47); anywhere else the plain route to the pointer.</summary>
+    private IReadOnlyList<Point2> Rerouted(ToolContext context, SpreadWire routed, bool isOnPin) =>
+        isOnPin && context.Document.Settings.Drawing.KeepWiresApart
+        && GrabbedGraphic(context) is { } graphic && context.Document.Sheets.TryGetValue(context.SheetId, out var sheet)
+            ? WirePreview.Changed(context.Scene, sheet, new Dictionary<WireGraphicId, SpreadWire> { [graphic.Id] = routed }, shift: null)[graphic.Id]
+            : routed.Points;
 
     private WireGraphic? GrabbedGraphic(ToolContext context) =>
         _handle.Wire.Graphic is { } id && context.Document.Sheets.TryGetValue(context.SheetId, out var sheet) && sheet.WireGraphics.TryGetValue(id, out var graphic)
@@ -470,7 +477,7 @@ public sealed class SelectTool : ITool
         _delta = delta;
         if (context.Document.Sheets.TryGetValue(context.SheetId, out var sheet))
         {
-            context.State.Moving = SheetMove.Preview(context.Scene, sheet, _moving, delta);
+            context.State.Moving = SheetMove.Preview(context.Scene, sheet, _moving, delta, context.Document.Settings.Drawing.KeepWiresApart);
         }
     }
 

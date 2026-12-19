@@ -22,6 +22,9 @@ user files to keep ([CR-04](../ui/decisions.md#4-change-requests)).
 - **`Ext` on `WireGraphic` and `SignalLabel`** (CORE-A2), written only when not empty. `TextNote`, `CavityAssignment` and
   `SheetTemplate` get theirs with the steps that need them.
 
+- **Amended 2026-12-19 (CR-47).** The path of an Auto wire depends on the page, not on its two ends alone: after routing,
+  `WireSpreader` moves inner runs off other wires. Still a pure function of the document, computed when drawn and never stored.
+
 ## Consequences
 - A file that stores no vertices draws by the router, so a drawing written before this may run differently from before.
   CR-04 accepts that. The bundled sample is such a file, and is meant to look routed.
