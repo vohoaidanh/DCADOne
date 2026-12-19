@@ -16,6 +16,18 @@ public static class LibraryStrings
     /// <summary>The module's resources (the ribbon's labels are looked up in them per language).</summary>
     internal static ResourceManager ResourceManager => Resources;
 
+    public static string UpdateHint => Get(nameof(UpdateHint));
+
+    public static string UpdateColItem => Get(nameof(UpdateColItem));
+
+    public static string UpdateColLibrary => Get(nameof(UpdateColLibrary));
+
+    public static string UpdateColRevision => Get(nameof(UpdateColRevision));
+
+    public static string UpdateColChanges => Get(nameof(UpdateColChanges));
+
+    public static string PurgeHint => Get(nameof(PurgeHint));
+
     public static string PromoteHint => Get(nameof(PromoteHint));
 
     public static string PromoteTo => Get(nameof(PromoteTo));

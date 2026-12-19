@@ -9,7 +9,8 @@ namespace Dcad.Architecture.Tests;
 /// <summary>
 /// S7 DP-G4: what a module tells the user comes from its .resx (en, vi). No message (<c>Report(</c>), question
 /// (<c>Ask(</c>, its prompt), editor message, typed-command prompt (<c>Asking</c>, <c>WithProjectAsking</c>) or undo
-/// step name (<c>new Transaction(</c>) in <c>Dcad.Modules.*</c> is a string literal, or an interpolated string with a
+/// step name (<c>new Transaction(</c>), error shown (<c>Error = </c>) or design rule text (<c>new DrcIssue(</c>) in <c>Dcad.Modules.*</c>,
+/// the shell and the bundled plugins is a string literal, or an interpolated string with a
 /// letter outside its holes; the command name prefix ("FIND: ") is added by <c>SchematicStrings.Said</c>.
 /// </summary>
 public sealed partial class NoUserLiteralsTests
@@ -23,6 +24,9 @@ public sealed partial class NoUserLiteralsTests
         ("EditorMessage", new Regex(@"new EditorMessage\(\s*" + Text.Trim(), RegexOptions.Compiled)),
         ("Asking", new Regex(@"\bAsking\(\s*""[^""]*""\s*,\s*\[[^\]]*\]\s*,\s*" + Text.Trim(), RegexOptions.Compiled)),
         ("WithProjectAsking", new Regex(@"\bWithProjectAsking\(\s*""[^""]*""\s*,\s*\w+\s*=>\s*" + Text.Trim(), RegexOptions.Compiled)),
+        ("ReportChoice", new Regex(@"\bReport\([^;""]*\?\s*(\$?)""([^""]* [^""]*)""", RegexOptions.Compiled)),
+        ("Error", new Regex(@"\b\w*Error\s*=\s*" + Text.Trim(), RegexOptions.Compiled)),
+        ("DrcIssue", new Regex(@"new DrcIssue\([^;""]*""[^""]*""\s*,\s*" + Text.Trim(), RegexOptions.Compiled)),
         ("Transaction", new Regex(@"new Transaction\(\s*" + Text.Trim(), RegexOptions.Compiled)),
     ];
 
@@ -30,9 +34,9 @@ public sealed partial class NoUserLiteralsTests
     public void Modules_SayNothingToTheUserInALiteral()
     {
         var found = new List<string>();
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(RepoLayout.Root, "src"), "*.cs", SearchOption.AllDirectories)
+        foreach (var file in Directory.EnumerateFiles(RepoLayout.Root, "*.cs", SearchOption.AllDirectories)
             .Where(f => Path.GetRelativePath(RepoLayout.Root, f).Replace('\\', '/') is var path
-                && path.StartsWith("src/Dcad.Modules.", StringComparison.Ordinal) && !path.Contains("/obj/", StringComparison.Ordinal)
+                && (path.StartsWith("src/Dcad.Modules.", StringComparison.Ordinal) || path.StartsWith("src/Dcad.App/", StringComparison.Ordinal) || path.StartsWith("plugins/", StringComparison.Ordinal)) && !path.Contains("/obj/", StringComparison.Ordinal)
                 && !path.Contains("/bin/", StringComparison.Ordinal) && !path.EndsWith(".g.cs", StringComparison.Ordinal)))
         {
             var source = File.ReadAllText(file);

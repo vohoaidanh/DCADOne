@@ -236,14 +236,14 @@ public static class PageCommands
             {
                 if (!p.RotateSelection())
                 {
-                    host.Report(p.SelectionIsLocked ? "ROTATE: the selected symbols are locked." : "ROTATE: select symbols first.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Format(p.SelectionIsLocked ? SchematicStrings.SymbolsAreLocked : SchematicStrings.SelectSymbolsFirst, "ROTATE"), MessageSeverity.Warning);
                 }
             }) with { Hotkey = "R" },
             OnPage("MIRROR", ["MI"], (host, p) =>
             {
                 if (!p.MirrorSelection())
                 {
-                    host.Report(p.SelectionIsLocked ? "MIRROR: the selected symbols are locked." : "MIRROR: select symbols first.", MessageSeverity.Warning);
+                    host.Report(SchematicStrings.Format(p.SelectionIsLocked ? SchematicStrings.SymbolsAreLocked : SchematicStrings.SelectSymbolsFirst, "MIRROR"), MessageSeverity.Warning);
                 }
             }) with { Hotkey = "M" },
             OnPage("PLACEAGAIN", [], (host, p) =>

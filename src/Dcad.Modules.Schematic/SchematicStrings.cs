@@ -14,6 +14,34 @@ public static class SchematicStrings
     private static readonly ResourceManager Resources = new("Dcad.Modules.Schematic.Resources.SchematicStrings", typeof(SchematicStrings).Assembly);
 
     /// <summary>Workspace selector (SH-04).</summary>
+    public static string SymbolsAreLocked => Get(nameof(SymbolsAreLocked));
+
+    public static string PageNumberTooLow => Get(nameof(PageNumberTooLow));
+
+    public static string PageNumberExists => Get(nameof(PageNumberExists));
+
+    public static string PageZoneGrid => Get(nameof(PageZoneGrid));
+
+    public static string ProjectNameEmpty => Get(nameof(ProjectNameEmpty));
+
+    public static string TableNoProject => Get(nameof(TableNoProject));
+
+    public static string TableNoDevice => Get(nameof(TableNoDevice));
+
+    public static string TableNoDeviceTagged => Get(nameof(TableNoDeviceTagged));
+
+    public static string TableInvalidValue => Get(nameof(TableInvalidValue));
+
+    public static string TableRowErrors => Get(nameof(TableRowErrors));
+
+    public static string TableClipboard => Get(nameof(TableClipboard));
+
+    public static string UndoWireColour => Get(nameof(UndoWireColour));
+
+    public static string UndoEditWire => Get(nameof(UndoEditWire));
+
+    public static string UndoPasteWires => Get(nameof(UndoPasteWires));
+
     public static string PlotFrameUpdates => Get(nameof(PlotFrameUpdates));
 
     public static string PlotFrameUpdateAll => Get(nameof(PlotFrameUpdateAll));

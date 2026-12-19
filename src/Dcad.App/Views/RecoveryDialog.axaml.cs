@@ -14,7 +14,7 @@ namespace Dcad.App.Views;
 /// <summary>Recover / Discard / Later prompt for an autosave left by a crash (M5-T12), shown by <see cref="AvaloniaProjectDialogService"/>.</summary>
 public sealed partial class RecoveryDialog : Window
 {
-    private static readonly CompositeFormat MessageFormat = CompositeFormat.Parse(Strings.RecoveryMessage);
+    private static CompositeFormat MessageFormat => CompositeFormat.Parse(Strings.RecoveryMessage);
 
     public RecoveryDialog()
         : this(string.Empty, DateTimeOffset.Now)

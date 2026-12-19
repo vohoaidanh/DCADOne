@@ -14,7 +14,7 @@ namespace Dcad.App.Views;
 /// shown by <see cref="Services.AvaloniaProjectDialogService"/>. Closes with true only for Replace.</summary>
 public sealed partial class ReplaceProjectDialog : Window
 {
-    private static readonly CompositeFormat MessageFormat = CompositeFormat.Parse(Strings.ReplaceProjectMessage);
+    private static CompositeFormat MessageFormat => CompositeFormat.Parse(Strings.ReplaceProjectMessage);
 
     public ReplaceProjectDialog()
         : this(string.Empty, string.Empty)

@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cav="using:Dcad.Canvas.Avalonia"
         xmlns:u="using:Dcad.Modules.Library.Upkeep"
         xmlns:loc="using:Dcad.Modules.Library"
         x:Class="Dcad.Modules.Library.Upkeep.PurgeDialog"
@@ -8,22 +9,26 @@
         Width="520" Height="420" MinWidth="400" MinHeight="260"
         WindowStartupLocation="CenterOwner">
   <!-- LB-35: the project's own parts and symbols nothing uses, all checked; one step removes them. -->
-  <Grid Margin="12" RowDefinitions="*,Auto,Auto" RowSpacing="8">
-    <ListBox ItemsSource="{Binding Rows}">
-      <ListBox.ItemTemplate>
-        <DataTemplate x:DataType="u:PurgeRow">
-          <Grid ColumnDefinitions="28,*,90">
-            <CheckBox IsChecked="{Binding IsChecked}" />
-            <TextBlock Grid.Column="1" Text="{Binding Id}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-            <TextBlock Grid.Column="2" Text="{Binding Kind}" VerticalAlignment="Center" Opacity="0.7" />
-          </Grid>
-        </DataTemplate>
-      </ListBox.ItemTemplate>
-    </ListBox>
-    <TextBlock Grid.Row="1" Text="{Binding Error}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
-    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}" IsDefault="True" Classes="accent" />
-      <Button Content="{x:Static loc:LibraryStrings.Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
-    </StackPanel>
-  </Grid>
+  <cav:DialogFrame Title="{x:Static loc:LibraryStrings.PurgeTitle}" Error="{Binding Error}" Scrolls="False">
+    <cav:DialogFrame.Footer>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Classes="primary" Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}" IsDefault="True" />
+        <Button Content="{x:Static loc:LibraryStrings.Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+      </StackPanel>
+    </cav:DialogFrame.Footer>
+    <DockPanel>
+      <TextBlock DockPanel.Dock="Top" Classes="muted" Text="{x:Static loc:LibraryStrings.PurgeHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+      <ListBox ItemsSource="{Binding Rows}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="u:PurgeRow">
+            <Grid ColumnDefinitions="28,*,90">
+              <CheckBox IsChecked="{Binding IsChecked}" />
+              <TextBlock Grid.Column="1" Text="{Binding Id}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="2" Text="{Binding Kind}" VerticalAlignment="Center" Opacity="0.7" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </cav:DialogFrame>
 </Window>

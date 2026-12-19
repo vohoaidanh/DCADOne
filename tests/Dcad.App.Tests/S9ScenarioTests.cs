@@ -2,90 +2,94 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Collections.Immutable;
 using Avalonia.Headless.XUnit;
-using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Dcad.App.Output;
 using Dcad.App.Parts;
-using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.Canvas.Rendering;
 using Dcad.Canvas.Tools;
 using Dcad.Core;
 using Dcad.Core.Commands;
-using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
-using Dcad.Engine;
 using Dcad.IO.Project;
 using Dcad.Modules.Library.PartEditor.Editing;
 using Dcad.Modules.Library.PartEditor.Editor;
 using Dcad.Modules.Library.PartEditor.Views;
+using Dcad.Modules.Library.PlotFrames;
+using Dcad.Modules.Library.PlotFrames.Creation;
+using Dcad.Modules.Library.Sources;
+using Dcad.Modules.Library.Upkeep;
 using Dcad.Modules.Schematic.Devices;
+using Dcad.Modules.Schematic.Navigation;
 using Dcad.Modules.Schematic.Pages;
-using Dcad.Plugins.DrcBasic;
 using Dcad.Sdk.Drc;
+using Dcad.Sdk.Ui;
 using Dock.Model.Core;
 
 namespace Dcad.App.Tests;
 
 /// <summary>
-/// S9 (acceptance.md §S9), run by the agent through the shell before the owner's run: a library of one's own, a part with
-/// a symbol drawn in the editor, a connector, a page drawn with the fast tools, checks, outputs, a package and a reopen.
-/// Each step names its line of the scenario; what the owner judges by eye (the look of the PDF, the language of every
-/// caption) stays with the owner's run.
+/// S9 (acceptance.md §S9), run by the agent before the owner's run: the whole job in the app's own window on empty settings, every dialog
+/// the real one, once in English and once in Vietnamese. Each step names its line of the scenario. What is on screen is read for words of
+/// the other language (<see cref="WholeAppRun"/>); the look of the PDF stays with the owner.
 /// </summary>
-public sealed class S9ScenarioTests : IDisposable
+[Collection(nameof(AppLanguage))]
+public sealed class S9ScenarioTests
 {
     private const Dcad.Drawing.ToolModifiers None = Dcad.Drawing.ToolModifiers.None;
 
-    private readonly string _folder = Directory.CreateTempSubdirectory("dcad-s9-").FullName;
-
-    public void Dispose()
+    [AvaloniaTheory]
+    [InlineData("en")]
+    [InlineData("vi")]
+    public void S9_TheSchematicWorkspace_DoesAWholeJob(string language)
     {
-        try
-        {
-            Directory.Delete(_folder, recursive: true);
-        }
-        catch (IOException)
-        {
-        }
-    }
+        using var app = new WholeAppRun(language, "scenario");
+        var (shell, library) = (app.Shell, app.Library);
+        WholeAppRun.Wait(library.ReloadAsync());
+        app.Look("first start");
 
-    /// <summary>Answers each New component dialog with the next answer.</summary>
-    private sealed class Answers : Dcad.App.Services.IDialogService
-    {
-        public Queue<Action<NewPartViewModel>> Next { get; } = new();
-
-        public Task ShowAsync(object dialog)
-        {
-            if (dialog is NewPartDialog { DataContext: NewPartViewModel viewModel } && Next.TryDequeue(out var answer))
-            {
-                answer(viewModel);
-                Assert.True(viewModel.CreateCommand.CanExecute(null), viewModel.StartError ?? viewModel.IdError);
-                viewModel.CreateCommand.Execute(null);
-            }
-
-            return Task.CompletedTask;
-        }
-    }
-
-    [AvaloniaFact]
-    public async Task S9_TheSchematicWorkspace_DoesAWholeJob()
-    {
-        var settings = new AppSettingsStore(Path.Combine(_folder, "settings", "settings.json"));
-        using var library = new LibraryService(settings, Path.Combine(RepoRoot(), "library"), Path.Combine(_folder, "my"), deleteFile: File.Delete);
-        var answers = new Answers();
-        var shell = new MainWindowViewModel(settings, dialogs: answers, libraryService: library);
-
-        // 1. My library exists; a new library "ACME" in a new folder.
+        // 1. My library exists; Settings > Libraries > New library "ACME" in a new folder.
         Assert.Contains(library.Sources, s => s.Id == LibraryService.DefaultUserId);
-        var acmeFolder = Path.Combine(_folder, "acme");
-        Assert.True(library.CreateSource(acmeFolder, "acme", "ACME").Succeeded);
+        app.Answers.Enqueue(dialog =>
+        {
+            var sources = Assert.IsType<SourcesViewModel>(dialog.GetVisualDescendants().OfType<SourcesView>().Single().DataContext);
+            sources.StartCreateCommand.Execute(null);
+            sources.NewName = "ACME";
+            sources.NewId = "acme";
+            sources.NewFolder = Path.Combine(app.Folder, "acme");
+            sources.CreateCommand.Execute(null);
+            Assert.False(sources.IsError, sources.Message);
+            return Task.CompletedTask;
+        });
+        app.Run("LIBSOURCES");
+        Assert.Contains(library.Sources, s => s.Id == "acme");
 
-        // 2, 3. The valve (P9, ADR 0023 §2 - a part has no drawing): its symbol drawn in the symbol editor, two pins and the
-        // tag; then the part made from that symbol, saved to ACME.
-        shell.CommandLine.Invoke("NEWSYMBOL user.sym/valve");
-        Dispatcher.UIThread.RunJobs();
+        // 2. The company's plot frame: A3 with the ISO title block, kept in ACME, used by new projects.
+        app.Answer<NewPlotFrameViewModel>(d =>
+        {
+            d.SelectedStart = d.Starts.Single(s => s is { IsBlank: true, Frame.Format.Paper: "A3" });
+            d.NextCommand.Execute(null);
+            d.SelectedTitleBlock = d.TitleBlocks.Single(t => t.Block?.Id == StandardTitleBlock.Id);
+            d.NextCommand.Execute(null);
+            d.Name = "ACME A3";
+            d.Target = d.Targets.Single(t => t.SourceId == "acme");
+            d.CreateCommand.Execute(null);
+            Assert.Null(d.Error);
+        });
+        app.Run("NEWPLOTFRAME");
+        app.Look("plot frame editor");
+        app.Run("PLOTFRAMES");
+        var frames = Assert.IsType<PlotFramesViewModel>(app.Window.GetVisualDescendants().OfType<PlotFramesView>().Single().DataContext);
+        frames.Selected = frames.Cards.Single(c => c.Id == "acme/acme-a3");
+        frames.UseForNewProjectsCommand.Execute(null);
+        app.Look("plot frames");
+
+        // 3. The valve (P9, ADR 0023 §2 - a part has no drawing): its symbol drawn in the symbol editor, two pins and the tag; then the part
+        // made from that symbol, saved to ACME.
+        app.Run("NEWSYMBOL user.sym/valve");
         var drawing = EditorOf(shell, "user.sym/valve", "View:library.symbol:");
         drawing.SetTool(Dcad.Drawing.DrawTools.Rectangle);
         Press(drawing, -5, -2.5);
@@ -95,144 +99,265 @@ public sealed class S9ScenarioTests : IDisposable
         Press(drawing, 10, 0);
         drawing.KeyPressed("K", None);
         Press(drawing, -5, 5);
+        app.Look("symbol editor");
         drawing.ConfirmSave = _ => Task.FromResult(true);
-        Assert.True(await drawing.SaveAsync(), Said(drawing));
-        await library.ReloadAsync();
+        Assert.True(WholeAppRun.Wait(drawing.SaveAsync()), Said(drawing));
+        WholeAppRun.Wait(library.ReloadAsync());
 
-        answers.Next.Enqueue(d =>
+        app.Answer<NewPartViewModel>(d =>
         {
             d.Maker = "ACME";
             d.PartNumber = "SV-12";
             d.Starts.Single(s => s.Start.Id == "symbol").IsSelected = true;
             d.SelectedSymbol = d.Symbols.Single(s => s.Value == "user.sym/valve");
             d.SelectedTarget = d.Targets.Single(t => t.Value == "acme");
+            Create(d);
         });
-        shell.CommandLine.Invoke("NEWPART");
-        Dispatcher.UIThread.RunJobs();
+        app.Run("NEWPART");
         var valve = EditorOf(shell, "acme/sv-12");
         Assert.Equal(["1", "2"], valve.Pins.Select(p => p.Pin));
+        app.Look("part editor");
         valve.ConfirmSave = _ => Task.FromResult(true);
-        Assert.True(await valve.SaveAsync(), Said(valve));
+        Assert.True(WholeAppRun.Wait(valve.SaveAsync()), Said(valve));
 
-        // 4. NEWCONNECTOR 2 x 6, saved to ACME.
-        answers.Next.Enqueue(d =>
+        // 4. A connector of 2 x 6, saved to ACME.
+        app.Answer<NewPartViewModel>(d =>
         {
             d.Maker = "ACME";
             d.PartNumber = "ECU-12";
             Assert.Equal("connector", d.Start!.Start.Id);
             d.SelectedTarget = d.Targets.Single(t => t.Value == "acme");
+            Create(d);
         });
-        shell.CommandLine.Invoke("NEWCONNECTOR");
-        Dispatcher.UIThread.RunJobs();
+        app.Run("NEWCONNECTOR");
         var connector = EditorOf(shell, "acme/ecu-12");
         Assert.Equal(12, connector.Pins.Count);
         connector.ConfirmSave = _ => Task.FromResult(true);
-        Assert.True(await connector.SaveAsync(), Said(connector));
-        await library.ReloadAsync();
+        Assert.True(WholeAppRun.Wait(connector.SaveAsync()), Said(connector));
+        WholeAppRun.Wait(library.ReloadAsync());
         Assert.True(library.Catalog.TryGetPart(PartId.Parse("acme/sv-12"), out _));
         Assert.True(library.Catalog.TryGetPart(PartId.Parse("acme/ecu-12"), out _));
 
-        // 5. A new project; two fuses of 20 A, a relay coil and its contact, a lamp, the valve, a switch; wired.
-        var store = new DocumentStore(ProjectDocument.Create("S9", DateTimeOffset.UnixEpoch), new CommandContext(library.Catalog));
-        var sheet = SheetId.New();
-        Assert.True(store.Execute(new AddSheet(new Sheet { Id = sheet, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
-        shell.Session.Store = store;
-        var page = SchematicPages.For(shell.Host).Open(sheet)!;
+        // 5. A new project opens on page 1 in the company's frame; two fuses of 20 A, a relay coil and its contact, a lamp, the valve, a
+        // switch; wired; a third fuse into a wire.
+        app.NewProjectFolder = Path.Combine(app.Folder, "S9.dcad");
+        WholeAppRun.Wait(shell.Session.NewProjectCommand.ExecuteAsync(null));
+        WholeAppRun.Settle();
+        var store = shell.Session.Store!;
+        var pages = SchematicPages.For(shell.Host);
+        var page = pages.Active!;
+        var sheet = page.SheetId;
+        Assert.Equal("acme/acme-a3", store.Current.Sheets[sheet].PlotFrameId);
+        app.Look("new project");
 
         page.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20");
-        Click(page, 60, 60);
-        Click(page, 60, 140);
+        Click(page, 60, 80);
+        Click(page, 60, 160);
         page.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/relay-coil"));
-        Click(page, 120, 60); // K1, a device with no part yet (ADR 0023 §3)
+        Click(page, 120, 80); // K1, a device with no part yet (ADR 0023 §3)
         page.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/contact-no"));
         var contactOptions = page.PlacementOptions!.Symbol!;
         contactOptions.SelectedDevice = contactOptions.DeviceChoices.Single(c => c.Adds && c.Label.StartsWith("K1", StringComparison.Ordinal)); // same tag, same device
-        Click(page, 120, 140);
+        Click(page, 120, 160);
         page.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/lamp"));
-        Click(page, 200, 60);
-        shell.CommandLine.Invoke("PLACEPART acme/sv-12");
-        Click(page, 200, 140);
+        Click(page, 200, 80);
+        app.Run("PLACEPART acme/sv-12");
+        app.Look("placing a part");
+        Click(page, 200, 160);
         page.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/switch-toggle"));
-        Click(page, 280, 60);
+        Click(page, 280, 160);
         page.UseSelect();
-
-        var tags = store.Current.Devices.Values.Select(d => d.Tag).Order().ToList();
-        Assert.Equal(6, tags.Count); // F1, F2, K1, E1, the valve, S1
+        Assert.Equal(6, store.Current.Devices.Count); // F1, F2, K1, the lamp, the valve, S1
         Assert.Equal(7, store.Current.Sheets[sheet].Symbols.Count); // the relay twice
 
-        var f1 = Device(store, "F1");
         var lamp = store.Current.Devices.Values.Single(d => d.Tag.StartsWith('E'));
-        Wire(page, store, f1, lamp);
-        var f2 = Device(store, "F2");
+        Wire(page, store, Device(store, "F1"), lamp);
         var valveDevice = store.Current.Devices.Values.Single(d => DeviceParts.MainId(d) == PartId.Parse("acme/sv-12"));
-        Wire(page, store, f2, valveDevice);
+        Wire(page, store, Device(store, "F2"), valveDevice);
         Assert.Equal(2, store.Current.Wires.Count);
 
-        // a third fuse into the wire F1 - lamp
         var path = page.Scene.Items.OfType<WireRenderItem>().First().Points;
         var longest = Enumerable.Range(0, path.Count - 1).MaxBy(i => Math.Abs(path[i + 1].X - path[i].X) + Math.Abs(path[i + 1].Y - path[i].Y));
         var middle = new Point2((path[longest].X + path[longest + 1].X) / 2, (path[longest].Y + path[longest + 1].Y) / 2);
         page.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"), "20");
         var at = PointerFor(page, middle);
-        page.PointerMove(at);
-        page.PointerDown(at);
-        page.PointerUp(at);
+        Click(page, at.X, at.Y);
         page.UseSelect();
         Assert.Equal(3, store.Current.Wires.Count);
 
         // 6. RETAG the page; F2 edits a tag and a value.
-        var retag = new RetagViewModel(store, [], sheet, (_, _) => { }) { Scope = RetagScope.Page };
-        retag.RenumberCommand.Execute(null);
-        Assert.Null(retag.Error);
+        app.Answer<RetagViewModel>(d =>
+        {
+            d.Scope = RetagScope.Page;
+            d.RenumberCommand.Execute(null);
+            Assert.Null(d.Error);
+        });
+        app.Run("RETAG");
         var fuse = Device(store, "F1");
         page.State.ReplaceSelection([EntityRef.Of(store.Current.Sheets[sheet].Symbols.Values.First(s => s.DeviceId == fuse.Id).Id)]);
-        shell.CommandLine.Invoke("EDITTEXT");
+        app.Run("EDITTEXT");
         var box = page.InPlaceEdit!;
+        app.Look("edit in place");
         box.Fields[0].Text = "F10";
         box.Fields[2].Text = "15";
         Assert.True(box.Apply(), box.Error);
         Assert.Equal("15 A", DeviceProperties.Display(store.Current, library.Catalog, store.Current.Devices[fuse.Id])); // its function's value
 
-        // 7. GENERICPARTS lists the devices still generic.
-        shell.CommandLine.Invoke("GENERICPARTS");
+        // 7. Assign a catalog fuse to F10; GENERICPARTS selects the devices that still have no part.
+        shell.Host.Selection.SelectEntities(new SelectionTarget { Devices = ImmutableHashSet.Create(fuse.Id) });
+        app.Answer<CatalogSelectionViewModel>(d =>
+        {
+            d.SelectedRow = d.Rows.First(r => r.Key is PartId { Value: "generic/ato-fuse-15a" });
+            d.AcceptCommand.Execute(null);
+        });
+        app.Answer<ChangePartViewModel>(d => d.ApplyCommand.Execute(null));
+        app.Run("CHANGEPART");
+        WholeAppRun.Wait(app.Shown);
+        Assert.Equal(PartId.Parse("generic/ato-fuse-15a"), DeviceParts.MainId(store.Current.Devices[fuse.Id]));
+        app.Run("GENERICPARTS");
+        Assert.DoesNotContain(fuse.Id, shell.Host.Selection.Devices);
+        Assert.NotEmpty(shell.Host.Selection.Devices);
 
-        // 9. DRC: no error.
-        var document = store.Current;
-        var issues = DrcRunner.Run(new DrcContext(document, DerivedModel.For(document, library.Catalog), library.Catalog), BasicDrcRules.All);
-        Assert.Empty(issues.Where(i => i.Severity == DrcSeverity.Error).Select(i => $"{i.RuleId}: {i.Message}"));
+        // 8. Page 2 with a lamp, wired to the switch of page 1; a cover, a contents page and a device list.
+        app.Answer<NewPageViewModel>(d =>
+        {
+            d.Description = "Lights";
+            d.CreateCommand.Execute(null);
+            Assert.Null(d.Error);
+        });
+        app.Run("NEWPAGE");
+        WholeAppRun.Wait(app.Shown);
+        var second = pages.Active!;
+        Assert.NotEqual(sheet, second.SheetId);
+        second.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/lamp"));
+        Click(second, 120, 120);
+        second.UseSelect();
+        var farLamp = store.Current.Sheets[second.SheetId].Symbols.Values.Single().DeviceId;
+        page = pages.Open(sheet)!;
+        page.UseWire();
+        var from = FreePin(page, store, Device(store, "S1"));
+        page.PointerDown(from);
+        page.PointerUp(from);
+        page.PointerMove(new Point2(from.X + 30, from.Y));
+        app.Run("OFFSHEET");
+        shell.CommandLine.InputText = string.Empty;
+        shell.CommandLine.SubmitCommand.Execute(null); // Enter: it goes on on another page
+        second = pages.Open(second.SheetId)!;
+        second.PointerDown(FreePin(second, store, store.Current.Devices[farLamp]));
+        second.UseSelect();
+        Assert.Equal(4, store.Current.Wires.Count);
+        Assert.Contains(second.Scene.Items.OfType<CrossReferenceRenderItem>(), t => t.Text.StartsWith("1.", StringComparison.Ordinal));
+        app.Look("second page");
+        foreach (var generated in new[] { "NEWCOVER", "NEWCONTENTS", "NEWDEVICELIST" })
+        {
+            app.Run(generated);
+            app.Look(generated);
+        }
 
-        // 10. The PDF of every page, the tables in Excel.
-        var pdf = Path.Combine(_folder, "s9.pdf");
-        var export = new ExportPdfViewModel(document, library.Catalog, sheet, pdf, print: false, (_, _) => { });
-        await export.ExportCommand.ExecuteAsync(null);
-        Assert.Null(export.Error);
+        Assert.Equal(5, store.Current.Sheets.Count);
+
+        // 9. The valve gets a third pin in the library; the project takes it when asked, in one step.
+        shell.Host.OpenView("library.part", PartEditorOpening.KeyOf("acme", PartId.Parse("acme/sv-12"))); // the library's tab, still open
+        WholeAppRun.Settle();
+        Assert.True(valve.Session.Apply(PinEdits.AddPins(valve.Pins[0].Port, ["3"])));
+        valve.ConfirmSave = _ => Task.FromResult(true);
+        Assert.True(WholeAppRun.Wait(valve.SaveAsync()), Said(valve));
+        WholeAppRun.Wait(library.ReloadAsync());
+        app.Answer<UpdateFromLibraryViewModel>(d =>
+        {
+            Assert.Contains(d.Rows, r => r.Id == "acme/sv-12");
+            d.UpdateCommand.Execute(null);
+            Assert.Null(d.Error);
+        });
+        app.Run("UPDATEPARTS");
+        WholeAppRun.Wait(app.Shown);
+        int ValvePins() => PartPins.Fixed(store.Current.LocalParts[PartId.Parse("acme/sv-12")]).Count();
+        Assert.Equal(3, ValvePins());
+        app.Run("UNDO");
+        Assert.Equal(2, ValvePins());
+        app.Run("REDO");
+        Assert.Equal(3, ValvePins());
+
+        // 10. DRC: no error. 11. Revision A is released; a change after it is seen.
+        app.Run("DRC");
+        app.Look("DRC");
+        Assert.DoesNotContain(shell.Drc.Issues, i => i.Issue.Severity == DrcSeverity.Error);
+        app.Answer<ReleaseViewModel>(d =>
+        {
+            d.Author = "A. Nguyen";
+            d.Text = "First issue";
+            d.ReleaseCommand.Execute(null);
+            Assert.Null(d.Failure);
+        });
+        app.Run("RELEASE");
+        WholeAppRun.Wait(app.Shown);
+        Assert.Equal("A", Assert.Single(store.Current.Revisions).Rev);
+        Assert.All(store.Current.Wires.Values, w => Assert.True(w.NumberLocked));
+        app.Look("released");
+
+        // 12. The PDF of every page, the tables in Excel.
+        var pdf = Path.Combine(app.Folder, "s9.pdf");
+        app.AnswerAsync<ExportPdfViewModel>(async d =>
+        {
+            d.FilePath = pdf;
+            d.OpenWhenDone = false;
+            await d.ExportCommand.ExecuteAsync(null);
+            Assert.Null(d.Error);
+        });
+        app.Run("EXPORTPDF");
+        WholeAppRun.Wait(app.Shown);
         Assert.True(new FileInfo(pdf).Length > 0);
-        var tables = new ExportTablesViewModel(document, library.Catalog, [new Dcad.Plugins.Excel.ExcelReportRenderer()], _folder, (_, _) => { }, null, now: () => DateTimeOffset.UnixEpoch);
-        await tables.ExportCommand.ExecuteAsync(null);
-        Assert.Null(tables.Error);
-
-        // 11. ACME as a package; the source removed, the package imported: the project still shows the same parts.
-        var package = Path.Combine(_folder, "acme.dcadlib");
-        await using (var output = File.Create(package))
+        app.AnswerAsync<ExportTablesViewModel>(async d =>
         {
-            Assert.True(library.ExportPackage("acme", output, _ => true).Succeeded);
-        }
+            d.OpenWhenDone = false;
+            await d.ExportCommand.ExecuteAsync(null);
+            Assert.Null(d.Error);
+        });
+        app.Run("EXPORTTABLES");
+        WholeAppRun.Wait(app.Shown);
+        Assert.NotEmpty(Directory.GetFiles(app.Folder, "*.xlsx", SearchOption.AllDirectories));
 
+        // 13. ACME as a package; the source removed, the package imported: the project still shows the same parts.
+        var package = Path.Combine(app.Folder, "acme.dcadlib");
+        app.Answer<ExportPackageViewModel>(d =>
+        {
+            using var output = File.Create(package);
+            Assert.True(d.Export(output), d.Error);
+        });
+        app.Run("LIBEXPORT acme");
         Assert.True(library.RemoveSource("acme").Succeeded);
-        Assert.True(DeviceParts.TryMain(store.Current, library.Catalog, valveDevice, out _)); // the project's own copy
-        await using (var input = File.OpenRead(package))
+        Assert.True(DeviceParts.TryMain(store.Current, library.Catalog, store.Current.Devices[valveDevice.Id], out _)); // the project's own copy
+        app.Answer<ImportPackageViewModel>(d =>
         {
-            Assert.True(library.ImportPackage(input, Path.Combine(_folder, "acme-imported"), replace: false).Succeeded);
-        }
-
-        await library.ReloadAsync();
+            using var input = File.OpenRead(package);
+            Assert.True(d.Load(input), d.Error);
+            d.TargetFolder = Path.Combine(app.Folder, "acme-imported");
+            d.ImportCommand.Execute(null);
+            Assert.Null(d.Error);
+        });
+        app.Run("LIBIMPORT");
+        WholeAppRun.Wait(library.ReloadAsync());
         Assert.True(library.Catalog.TryGetPart(PartId.Parse("acme/sv-12"), out _));
+        Assert.Contains(library.PlotFrames, f => f.Id == "acme/acme-a3");
 
-        // 12. Save and reopen: identical.
-        var folder = Path.Combine(_folder, "S9.dcad");
-        new ProjectStorage().Create(folder, store.Current);
-        var reopened = ProjectStorage.Load(folder).Document;
-        Assert.Equal(ProjectFormat.Serialize(store.Current), ProjectFormat.Serialize(reopened));
+        // 14. Save, open again: identical.
+        WholeAppRun.Wait(shell.Session.SaveProjectCommand.ExecuteAsync(null));
+        var saved = ProjectFormat.Serialize(store.Current);
+        WholeAppRun.Wait(shell.Session.OpenRecentCommand.ExecuteAsync(app.NewProjectFolder));
+        WholeAppRun.Settle();
+        Assert.NotSame(store, shell.Session.Store);
+        Assert.Equal(saved, ProjectFormat.Serialize(shell.Session.Store!.Current));
+        app.Look("opened again");
+        app.ReadOutput("the whole run", 0);
+
+        Assert.DoesNotContain(shell.CommandLine.Log.Lines, l => l.IsError);
+        Assert.True(!app.Wrong.Any(), string.Join(Environment.NewLine, app.Wrong));
+    }
+
+    private static void Create(NewPartViewModel dialog)
+    {
+        Assert.True(dialog.CreateCommand.CanExecute(null), dialog.StartError ?? dialog.IdError);
+        dialog.CreateCommand.Execute(null);
     }
 
     private static string Said(PartEditorViewModel editor) =>
@@ -240,12 +365,13 @@ public sealed class S9ScenarioTests : IDisposable
 
     private static Device Device(DocumentStore store, string tag) => store.Current.Devices.Values.Single(d => d.Tag == tag);
 
+    private static Point2 FreePin(SheetEditorViewModel page, DocumentStore store, Device device) => page.Scene.Items.OfType<PinMarkerRenderItem>()
+        .First(m => !m.Connected && store.Current.Sheets[page.SheetId].Symbols.TryGetValue(new SymbolInstanceId(m.Owner.Id), out var s) && s.DeviceId == device.Id).Position;
+
     /// <summary>A wire from the first free pin of <paramref name="from"/> to the first free pin of <paramref name="to"/>.</summary>
     private static void Wire(SheetEditorViewModel page, DocumentStore store, Device from, Device to)
     {
-        PinMarkerRenderItem FreePin(Device device) => page.Scene.Items.OfType<PinMarkerRenderItem>()
-            .First(m => !m.Connected && store.Current.Sheets[page.SheetId].Symbols.TryGetValue(new SymbolInstanceId(m.Owner.Id), out var s) && s.DeviceId == device.Id);
-        var (a, b) = (FreePin(from).Position, FreePin(to).Position);
+        var (a, b) = (FreePin(page, store, from), FreePin(page, store, to));
         page.UseWire();
         page.PointerDown(a);
         page.PointerUp(a);
@@ -294,16 +420,5 @@ public sealed class S9ScenarioTests : IDisposable
                 yield return child;
             }
         }
-    }
-
-    private static string RepoRoot()
-    {
-        var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (root is not null && !Directory.Exists(Path.Combine(root.FullName, "library", "symbols")))
-        {
-            root = root.Parent;
-        }
-
-        return root!.FullName;
     }
 }

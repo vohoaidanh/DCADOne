@@ -17,21 +17,21 @@
       </StackPanel>
     </cav:DialogFrame.Footer>
     <StackPanel Spacing="10">
-      <Grid ColumnDefinitions="110,80,Auto,*">
+      <Grid ColumnDefinitions="136,80,Auto,*">
         <TextBlock Text="{x:Static loc:Strings.ReleaseIndex}" VerticalAlignment="Center" />
         <TextBox Grid.Column="1" Text="{Binding Index}" />
         <TextBlock Grid.Column="2" Text="{x:Static loc:Strings.ReleaseDate}" VerticalAlignment="Center" Margin="16,0,8,0" />
         <TextBox Grid.Column="3" Text="{Binding DateText}" PlaceholderText="2026-12-31" />
       </Grid>
-      <Grid ColumnDefinitions="110,*">
+      <Grid ColumnDefinitions="136,*">
         <TextBlock Text="{x:Static loc:Strings.ReleaseAuthor}" VerticalAlignment="Center" />
         <TextBox Grid.Column="1" Text="{Binding Author}" />
       </Grid>
-      <Grid ColumnDefinitions="110,*">
+      <Grid ColumnDefinitions="136,*">
         <TextBlock Text="{x:Static loc:Strings.ReleaseText}" VerticalAlignment="Top" Margin="0,5,0,0" />
         <TextBox x:Name="WhatChanged" Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
       </Grid>
-      <Grid ColumnDefinitions="110,*">
+      <Grid ColumnDefinitions="136,*">
         <TextBlock Text="{x:Static loc:Strings.ReleaseCheck}" VerticalAlignment="Top" />
         <StackPanel Grid.Column="1" Spacing="4">
           <TextBlock Text="{Binding CheckText}" TextWrapping="Wrap" />

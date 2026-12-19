@@ -70,8 +70,9 @@ Order: d (title block gallery) → e (Placeholder) → f (updates) → g (page l
 
 ### F7 - Sign-off (S9). Needs the owner
 1. The S9 script is rewritten for today's app: Insert instead of Quick insert, devices with no part, the symbol editor apart
-   from the part editor. `S9ScenarioTests` follows it.
-2. The agent runs it with the app started on empty settings, in Vietnamese and in English, and fixes what it finds.
+   from the part editor. `S9ScenarioTests` follows it. **Done 2026-12-19.**
+2. The agent runs it with the app started on empty settings, in Vietnamese and in English, and fixes what it finds. **Done 2026-12-19**
+   ([decisions.md](decisions.md), "F7, the agent's run").
 3. The owner runs it once. The open rows of S7 and S8 are checked in the same run; U2 and U3 rows it covers are closed with it.
 4. After the sign-off: U4 (harness).
 

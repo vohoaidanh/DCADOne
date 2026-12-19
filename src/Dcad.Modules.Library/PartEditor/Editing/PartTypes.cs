@@ -79,7 +79,7 @@ internal sealed class RelayType : IPartStart
 
     public ProductGroupId? Category => ProductGroupId.Relay;
 
-    public IReadOnlyList<StartOption> Options { get; } =
+    public IReadOnlyList<StartOption> Options =>
     [
         new(ContactsKey, LibraryStrings.TypeOptionContacts, "changeover",
             [new OptionChoice("changeover", LibraryStrings.TypeContactsChangeover), new OptionChoice("make", LibraryStrings.TypeContactsMake)]),
@@ -121,11 +121,11 @@ internal sealed class RelayType : IPartStart
 }
 
 /// <summary>A fuse, a lamp, a motor or a switch: two pins 1 / 2 drawn by the bundled symbol, with its link.</summary>
-internal sealed class TwoPinType(string id, string label, ProductGroupId category, PortKind kind, SymbolRef symbol, InternalLinkKind link) : IPartStart
+internal sealed class TwoPinType(string id, Func<string> label, ProductGroupId category, PortKind kind, SymbolRef symbol, InternalLinkKind link) : IPartStart
 {
     public string Id => id;
 
-    public string Label => label;
+    public string Label => label();
 
     public ProductGroupId? Category => category;
 
@@ -142,7 +142,7 @@ internal sealed class ConnectorType : IPartStart
 
     public ProductGroupId? Category => ProductGroupId.InlineConnector;
 
-    public IReadOnlyList<StartOption> Options { get; } =
+    public IReadOnlyList<StartOption> Options =>
     [
         new("rows", LibraryStrings.TypeOptionRows, "2"),
         new("columns", LibraryStrings.TypeOptionColumns, "6"),

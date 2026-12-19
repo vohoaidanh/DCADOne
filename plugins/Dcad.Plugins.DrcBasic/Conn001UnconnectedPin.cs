@@ -36,7 +36,7 @@ public sealed class Conn001UnconnectedPin : IDrcRule
                 var pinRef = new PinRef(device.Id, pin);
                 if (context.Derived.Nets.TryGetByPin(pinRef) is null)
                 {
-                    yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.conn001", $"Pin '{pinRef}' has no wire.")
+                    yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.conn001", DrcText.Of("conn001", DrcText.Pin(context.Document, pinRef)))
                     {
                         Subjects = ValueList.From([$"device:{device.Id}:pin:{pin}"]),
                     };

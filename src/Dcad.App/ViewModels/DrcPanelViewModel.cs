@@ -43,7 +43,7 @@ public sealed record DrcIssueItem(DrcIssue Issue)
 /// </summary>
 public sealed partial class DrcPanelViewModel : ObservableObject
 {
-    private static readonly CompositeFormat SummaryFormat = CompositeFormat.Parse(Strings.DrcSummary);
+    private static CompositeFormat SummaryFormat => CompositeFormat.Parse(Strings.DrcSummary);
 
     private readonly IUiHost _host;
     private readonly IReadOnlyList<IDrcRule> _rules;

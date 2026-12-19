@@ -20,7 +20,7 @@ public sealed class Data003WireColorUnknown : IDrcRule
             var codes = wire.Color.Split('/', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
             foreach (var code in codes.Where(c => !doc.ColorTable.ContainsKey(c)))
             {
-                yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.data003", $"Wire color '{code}' is not in the project color table.")
+                yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.data003", DrcText.Of("data003", code))
                 {
                     Subjects = ValueList.From([$"wire:{wire.Id}"]),
                 };

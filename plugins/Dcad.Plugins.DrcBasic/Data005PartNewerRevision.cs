@@ -19,7 +19,7 @@ public sealed class Data005PartNewerRevision : IDrcRule
             if (context.Catalog.TryGetPart(part.Id, out var latest) && latest.Revision > part.Revision)
             {
                 yield return new DrcIssue(Id, DrcSeverity.Info, "drc.data005",
-                    $"Part '{part.Id}' is at revision {part.Revision}; library '{part.SourceLibrary}' has revision {latest.Revision}.")
+                    DrcText.Of("data005", part.Id, part.Revision, part.SourceLibrary, latest.Revision))
                 {
                     Subjects = ValueList.From([$"part:{part.Id}"]),
                 };

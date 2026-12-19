@@ -538,7 +538,7 @@ public sealed class SchematicRibbonCommandsTests
         vm.Number = 1;
         vm.CreateCommand.Execute(null);
         Assert.NotNull(vm.Error);
-        Assert.Contains("already exists", vm.Error);
+        Assert.Contains("there already", vm.Error);
 
         // Valid creation
         vm.Number = 2;

@@ -158,7 +158,7 @@ public sealed partial class DeviceGridView : UserControl, IDisposable
         // by another process (COMException on Windows) or time out (X11), so report it instead.
         catch (Exception ex) when (ex is ExternalException or InvalidOperationException or TimeoutException)
         {
-            viewModel.LastError = $"Cannot read the clipboard: {ex.Message}";
+            viewModel.LastError = SchematicStrings.Format(SchematicStrings.TableClipboard, ex.Message);
             return;
         }
 

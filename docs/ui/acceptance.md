@@ -97,27 +97,38 @@ Each step's Given / When / Then table is in its item file; the owner runs those 
 | S5 | — | merged into S4 by CR-14 (D-89: the symbol editor is the component editor's symbol mode, K-07) | — | |
 | S6 | LB-30…LB-36 | [library.md §E](schematic/items/library.md) rows S6: update with a removed pin, promote, export / import | ✅ | Owner 2026-11-15: "tạm Ok" (S2b, S4, S6 and R accepted together after a run on the trial drawing) |
 | R | D-91…D-100 (CR-16) | the Library page, New component and the component editor redone ([decisions.md CR-16](decisions.md)); shots docs/ui/shots/S4R | ✅ | Owner 2026-11-15: "tạm Ok" (S2b, S4, S6 and R accepted together after a run on the trial drawing) |
-| S7 | DP-G1…G4, DP-01…DP-08 | [productivity.md §C](schematic/items/productivity.md): insert into a wire, auto-connect, renumber tags, Vietnamese messages, settings pages, every ribbon item works | ☐ | |
+| S7 | DP-G1…G4, DP-01…DP-08 | [productivity.md §C](schematic/items/productivity.md): insert into a wire, auto-connect, renumber tags, Vietnamese messages, settings pages, every ribbon item works | ☐ | Agent 2026-12-19: every ribbon item runs, in English and in Vietnamese (`RibbonSweepTests`); the rest with the S9 run |
 | S8 | RP-01…RP-09 | [outputs.md](schematic/items/outputs.md) acceptance: print, PDF range B&W, tables to Excel, wires fill, renumber, CLI | ☐ | |
 | P | ADR 0023, CR-38 ([parts-work-plan.md](parts-work-plan.md) P1…P10) | parts, functions and devices the EPLAN way: a relay drawn coil first then its contact added to K1 (same tag), a part assigned afterwards (Assign part…); a part made on Library ▸ Parts from its product group (pins, function blocks, values; no drawing - the editor previews the symbols); a symbol drawn in the symbol editor and used by a new part; product groups and function types edited as tables; `machine-24v` opens, prints and its tables export as before | ☑ 2026-12-19 | Passed (owner: "đã kiểm tra, tạo linh kiện... ok"). Built 2026-12-13; the agent's run: `MachineScenarioTests` (part-first and symbol-first), `S9ScenarioTests`, `HeadlampScenarioTests`. The bundled parts are rebuilt in P11, after this gate |
 
 ### S9 Final scenario (Schematic sign-off; U4 starts after it)
 
-Run on a machine with no dcad settings (first start), UI in Vietnamese from step 2 on.
+Rewritten 2026-12-19 for today's app (Insert instead of Quick insert, devices with no part, the symbol editor apart from the part
+editor, plot frames, revisions). Run on a machine with no dcad settings (first start), UI in Vietnamese from step 2 on.
+**Agent's run 2026-12-19:** every step in the app's own window, once in English and once in Vietnamese (`S9ScenarioTests`), and every
+ribbon item pressed once with a device and once with a wire selected (`RibbonSweepTests`); what it found is fixed
+([decisions.md](decisions.md), "F7, the agent's run"). What only the owner can judge is marked 👁.
 
 1. Start: *My library* exists. Settings ▸ Libraries ▸ *New library…* "ACME" in a new folder.
-2. `NEWSYMBOL` "Solenoid valve" (two pins), draw the body, save to ACME.
-3. `NEWPART` from that symbol: maker ACME, number SV-12, a load link, power 20 W; save to ACME.
-4. `NEWCONNECTOR` 2 × 6 for an ECU connector part; save to ACME.
-5. New project. Page 1: `I` "fuse", value 20, place two; take *Relay coil*, place coil and contact; a lamp; the ACME valve
-   from the Parts tab; a switch. Wire them (W, drag from pin, chain mode once); place a third fuse **into** a wire.
-6. `RETAG` the page. Edit one tag and one value with F2.
-7. *Assign part…* a catalog fuse to F1; `GENERICPARTS` shows the devices still generic.
-8. In the part editor add a pin to SV-12 and save; in the project *Update from library…*; undo and redo it.
-9. Run DRC: no error.
-10. `Ctrl+P`: the PDF opens, all pages, Vietnamese captions. Export tables to Excel: device list, wire list, BOM are right.
-11. Export ACME as `.dcadlib`, remove the source, import the package: the project still opens and shows the same parts.
-12. Save, close, reopen: identical. Switch the UI to English: no Vietnamese text is left, and the reverse.
+2. *New plot frame*: A3, the ISO 7200 title block, name "ACME A3", kept in ACME. On Library ▸ Plot frames, ⋯ ▸ *Use for new projects*.
+   👁 Drag another title block from the gallery onto it with the mouse; double-click it.
+3. *New symbol* "valve" (two pins, the tag), saved. *New part* from that symbol: maker ACME, number SV-12, saved to ACME.
+4. *New connector* 2 × 6, maker ACME, number ECU-12, saved to ACME.
+5. New project: page 1 is there, in the frame ACME A3. Insert ▸ Symbol: two fuses of 20 A; a relay coil, then its contact on the same
+   tag (*K1 · add …*); a lamp; a switch. Insert ▸ Part: the ACME valve. Wire them (W; 👁 drag from a pin; chain mode once); place a
+   third fuse **into** a wire.
+6. *Renumber tags* for the page. Edit one tag and one value with F2.
+7. *Assign part…*: a catalog fuse to F10; *Devices with no real part* selects the others.
+8. New page 2 with a lamp, wired to the switch on page 1 (off-page); the arrows name each other's page and zone. *Cover page*,
+   *Contents page*, *Device list page*.
+9. In the library, add a pin to SV-12 and save; in the project *Update from library…*; undo and redo it.
+10. *Run DRC*: no error, and every message reads well.
+11. *Release revision* A; the wire numbers are locked; change something: the status bar says the project has changed since A.
+12. *Print*: 👁 the PDF opens, all pages, sharp, captions in the print language. *Export tables* to Excel: 👁 device list, wire list, BOM.
+13. Export ACME as `.dcadlib`, remove the source, import the package: the project still shows the same parts.
+14. Save, close, reopen: identical. 👁 Switch the UI to English and back: no text of the other language is left.
+
+In the same run 👁: the open rows of S3, S7 and S8 above, and those of U2 and U3 the run passes by.
 
 Owner sign-off: ☐  Date: ______  Notes: ______
 

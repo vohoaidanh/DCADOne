@@ -18,6 +18,18 @@ public static class Strings
 {
     private static readonly ResourceManager Resources = new("Dcad.App.Resources.Strings", typeof(Strings).Assembly);
 
+    public static string UndoSetField => Get(nameof(UndoSetField));
+
+    public static string UnknownCommand => Get(nameof(UnknownCommand));
+
+    public static string CommandCancelled => Get(nameof(CommandCancelled));
+
+    public static string ViewUnknown => Get(nameof(ViewUnknown));
+
+    public static string ViewNeedsItem => Get(nameof(ViewNeedsItem));
+
+    public static string AutosaveFailed => Get(nameof(AutosaveFailed));
+
     public static string MenuViewThemeLight => Get(nameof(MenuViewThemeLight));
 
     public static string MenuViewThemeDark => Get(nameof(MenuViewThemeDark));

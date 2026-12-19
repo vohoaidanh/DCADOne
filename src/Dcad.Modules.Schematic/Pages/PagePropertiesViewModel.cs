@@ -175,9 +175,9 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
 
         if (tmpl is not null)
         {
-            Orientation = tmpl.Format.Orientation.ToString();
+            Orientation = tmpl.Format.Orientation == PaperOrientation.Landscape ? SchematicStrings.PageLandscape : SchematicStrings.PagePortrait;
             Dimensions = string.Format(CultureInfo.InvariantCulture, "{0} × {1} mm ({2})", tmpl.Format.WidthMm, tmpl.Format.HeightMm, tmpl.Format.Paper);
-            ZoneGrid = string.Format(CultureInfo.InvariantCulture, "{0} cols × {1} rows", tmpl.Format.Grid.Columns, tmpl.Format.Grid.Rows);
+            ZoneGrid = SchematicStrings.Format(SchematicStrings.PageZoneGrid, tmpl.Format.Grid.Columns, tmpl.Format.Grid.Rows);
         }
         else
         {
@@ -194,13 +194,13 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
 
         if (Number < 1)
         {
-            Error = "Page number must be at least 1.";
+            Error = SchematicStrings.PageNumberTooLow;
             return;
         }
 
         if (_store.Current.Sheets.Values.Any(s => s.Id != _sheetId && s.Number == Number))
         {
-            Error = string.Format(CultureInfo.InvariantCulture, "Page number {0} is already in use by another page.", Number);
+            Error = SchematicStrings.Format(SchematicStrings.PageNumberExists, Number);
             return;
         }
 

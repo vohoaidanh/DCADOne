@@ -15,7 +15,7 @@
   <data name="DevicesTitle" xml:space="preserve"><value>Thiết bị</value></data>
   <data name="DeviceColumnTag" xml:space="preserve"><value>Tag</value></data>
   <data name="DeviceColumnDescription" xml:space="preserve"><value>Mô tả</value></data>
-  <data name="DeviceColumnPart" xml:space="preserve"><value>Part</value></data>
+  <data name="DeviceColumnPart" xml:space="preserve"><value>Linh kiện</value></data>
   <data name="DeviceColumnLocation" xml:space="preserve"><value>Vị trí</value></data>
   <data name="DeviceColumnParent" xml:space="preserve"><value>Thiết bị cha</value></data>
   <data name="DeviceColumnError" xml:space="preserve"><value>Lỗi</value></data>
@@ -940,4 +940,18 @@
   <data name="PlotFrameUpdates" xml:space="preserve"><value>{0} khung bản vẽ của dự án này khác bản trong thư viện.</value></data>
   <data name="PlotFrameUpdateAll" xml:space="preserve"><value>Cập nhật hết</value></data>
   <data name="UndoPlotFrameUpdates" xml:space="preserve"><value>Cập nhật {0} khung bản vẽ từ thư viện</value></data>
+  <data name="SymbolsAreLocked" xml:space="preserve"><value>{0}: các ký hiệu đang chọn đã bị khoá.</value></data>
+  <data name="PageNumberTooLow" xml:space="preserve"><value>Số trang phải từ 1 trở lên.</value></data>
+  <data name="PageNumberExists" xml:space="preserve"><value>Đã có trang {0}.</value></data>
+  <data name="PageZoneGrid" xml:space="preserve"><value>{0} cột × {1} hàng</value></data>
+  <data name="ProjectNameEmpty" xml:space="preserve"><value>Dự án cần có tên.</value></data>
+  <data name="TableNoProject" xml:space="preserve"><value>Chưa mở dự án nào.</value></data>
+  <data name="TableNoDevice" xml:space="preserve"><value>Thiết bị không còn nữa.</value></data>
+  <data name="TableNoDeviceTagged" xml:space="preserve"><value>Không có thiết bị '{0}'.</value></data>
+  <data name="TableInvalidValue" xml:space="preserve"><value>Giá trị này không dùng được.</value></data>
+  <data name="TableRowErrors" xml:space="preserve"><value>Dòng {0} ({1}): {2}</value></data>
+  <data name="TableClipboard" xml:space="preserve"><value>Không đọc được bộ nhớ tạm: {0}</value></data>
+  <data name="UndoWireColour" xml:space="preserve"><value>Màu dây {0}</value></data>
+  <data name="UndoEditWire" xml:space="preserve"><value>Sửa dây {0}</value></data>
+  <data name="UndoPasteWires" xml:space="preserve"><value>Dán vào {0} dây</value></data>
 </root>

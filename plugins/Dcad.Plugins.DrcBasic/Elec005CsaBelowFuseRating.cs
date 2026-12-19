@@ -45,7 +45,7 @@ public sealed class Elec005CsaBelowFuseRating : IDrcRule
                 if (isProtectedNet && ampacity < link.RatingA)
                 {
                     yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.elec005",
-                        $"Wire '{wire.Number}' ({wire.CsaMm2} mm2, ~{ampacity} A) is below the rating of fuse '{link.DeviceTag}' ({link.RatingA} A) found upstream.")
+                        DrcText.Of("elec005", wire.Number, wire.CsaMm2, ampacity, link.DeviceTag, link.RatingA))
                     {
                         Subjects = ValueList.From([$"wire:{wire.Id}"]),
                     };

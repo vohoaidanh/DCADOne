@@ -274,4 +274,10 @@
   <data name="LibraryVocabularyTwice" xml:space="preserve"><value>'{0}' is defined twice.</value></data>
   <data name="LibraryFileUnreadable" xml:space="preserve"><value>{0} could not be read, so it is not written over; fix or remove it first.</value></data>
   <data name="PropertiesGoBack" xml:space="preserve"><value>Back to {0}</value></data>
+  <data name="UnknownCommand" xml:space="preserve"><value>Unknown command: {0}</value></data>
+  <data name="CommandCancelled" xml:space="preserve"><value>Cancelled.</value></data>
+  <data name="ViewUnknown" xml:space="preserve"><value>There is no view '{0}'.</value></data>
+  <data name="ViewNeedsItem" xml:space="preserve"><value>The view '{0}' needs an item to show.</value></data>
+  <data name="AutosaveFailed" xml:space="preserve"><value>Autosave failed: {0}</value></data>
+  <data name="UndoSetField" xml:space="preserve"><value>Set {0}</value></data>
 </root>

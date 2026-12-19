@@ -348,7 +348,7 @@ Mọi số dây được khoá, nên đánh lại số không làm đổi số �
   <data name="SR_SYM_07" xml:space="preserve"><value>Đặt lại chữ</value></data>
   <data name="SR_SYM_07_Help" xml:space="preserve"><value>Đưa chữ tên và mô tả của ký hiệu về vị trí mặc định.</value></data>
   <data name="RibbonGroup_symtools_device" xml:space="preserve"><value>Thiết bị</value></data>
-  <data name="SR_SYM_08" xml:space="preserve"><value>Thuộc tính thiết bị</value></data>
+  <data name="SR_SYM_08" xml:space="preserve"><value>Thuộc tính</value></data>
   <data name="SR_SYM_08_Help" xml:space="preserve"><value>Mở hộp thoại thuộc tính của thiết bị đang chọn: tên, linh kiện, vị trí, các ký hiệu và kết nối.</value></data>
   <data name="SR_SYM_09" xml:space="preserve"><value>Mọi vị trí</value></data>
   <data name="SR_SYM_09_Help" xml:space="preserve"><value>Liệt kê mọi chỗ thiết bị đang chọn được vẽ (trang và ô); nhấp một dòng để đến đó.</value></data>

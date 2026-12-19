@@ -182,7 +182,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
     [ObservableProperty]
     private string? _languageChangeNotice;
 
-    private static readonly System.Text.CompositeFormat ContributionFailedFormat = System.Text.CompositeFormat.Parse(Strings.ContributionFailed);
+    private static System.Text.CompositeFormat ContributionFailedFormat => System.Text.CompositeFormat.Parse(Strings.ContributionFailed);
 
     private readonly IReadOnlyList<DocumentType> _documentTypes;
 
@@ -1213,13 +1213,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         ArgumentNullException.ThrowIfNull(viewId);
         if (_documentTypes.FirstOrDefault(v => v.Id == viewId) is not { } view)
         {
-            CommandLine.Report($"No view '{viewId}'.", MessageSeverity.Warning);
+            CommandLine.Report(Strings.Format(Strings.ViewUnknown, viewId), MessageSeverity.Warning);
             return;
         }
 
         if (view.IsPerItem && key is null)
         {
-            CommandLine.Report($"View '{viewId}' needs an item to show.", MessageSeverity.Warning);
+            CommandLine.Report(Strings.Format(Strings.ViewNeedsItem, viewId), MessageSeverity.Warning);
             return;
         }
 

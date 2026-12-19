@@ -17,7 +17,7 @@ public sealed class Elec002SignalConflict : IDrcRule
         foreach (var net in context.Derived.Nets.All.Where(n => n.SignalConflict))
         {
             yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.elec002",
-                $"Wires {string.Join(", ", net.WireIds)} disagree on the signal name of one net.")
+                DrcText.Of("elec002", string.Join(", ", net.WireIds.Select(w => context.Document.Wires.TryGetValue(w, out var wire) ? wire.Number : "?"))))
             {
                 Subjects = ValueList.From(net.WireIds.Select(w => $"wire:{w}")),
             };

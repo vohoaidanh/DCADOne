@@ -2,11 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Globalization;
 using Dcad.Core.Collections;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Engine.CrossReferences;
 using Dcad.Sdk.Drc;
+using Dcad.Sdk.Reports;
 
 namespace Dcad.Plugins.DrcBasic;
 
@@ -50,7 +52,7 @@ public sealed class Elec006IoSymbolKindMismatch : IDrcRule
 
                 var zone = template is null ? "?" : CrossReferenceBuilder.ComputeZone(template, symbol.Position);
                 yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.elec006",
-                    $"{device.Tag} · {channel.Name} is {channel.Kind}, drawn by {function.Symbol} ({sheet.Number}.{zone}).")
+                    DrcText.Of("elec006", device.Tag, channel.Name, ReportText.KindName(channel.Kind, CultureInfo.CurrentUICulture), function.Symbol, sheet.Number, zone))
                 {
                     Subjects = ValueList.From([$"symbol:{symbol.Id}", $"device:{device.Id}"]),
                 };

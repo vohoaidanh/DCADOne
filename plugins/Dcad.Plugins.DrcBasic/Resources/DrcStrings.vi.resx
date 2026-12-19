@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="bus001" xml:space="preserve"><value>Mạng '{0}' có {1} điện trở đầu cuối 120 Ω; CAN cần đúng hai.</value></data>
+  <data name="bus002" xml:space="preserve"><value>Mạng '{0}' tại thiết bị '{1}' chưa đi dây xoắn đôi hoặc cặp trong cáp.</value></data>
+  <data name="bus003" xml:space="preserve"><value>Chân {0} được đặt là {1} nhưng không thuộc mạng nào.</value></data>
+  <data name="conn001" xml:space="preserve"><value>Chân {0} chưa nối dây.</value></data>
+  <data name="conn002" xml:space="preserve"><value>Chân {0} có {1} dây; nên dùng mối nối.</value></data>
+  <data name="conn003" xml:space="preserve"><value>Dây '{0}' nối tới {1}, một chân không tồn tại.</value></data>
+  <data name="data001device" xml:space="preserve"><value>Tên thiết bị '{0}' bị dùng nhiều lần.</value></data>
+  <data name="data001wire" xml:space="preserve"><value>Số dây '{0}' bị dùng nhiều lần.</value></data>
+  <data name="data002" xml:space="preserve"><value>Thiết bị '{0}' chưa vẽ trên trang nào.</value></data>
+  <data name="data003" xml:space="preserve"><value>Màu dây '{0}' không có trong bảng màu của dự án.</value></data>
+  <data name="data004" xml:space="preserve"><value>Thiết bị '{0}' ở vị trí '{1}', dự án không có vị trí này.</value></data>
+  <data name="data005" xml:space="preserve"><value>Linh kiện '{0}' đang ở bản {1}; thư viện '{2}' có bản {3}.</value></data>
+  <data name="data006" xml:space="preserve"><value>{0} · {1} được vẽ hai lần ({2}).</value></data>
+  <data name="data007" xml:space="preserve"><value>Thiết bị '{0}' chưa có vị trí.</value></data>
+  <data name="data008" xml:space="preserve"><value>Thiết bị '{0}' chưa gán linh kiện.</value></data>
+  <data name="data009" xml:space="preserve"><value>Thiết bị '{0}' thiếu {1} của linh kiện '{2}'; hãy đổi linh kiện hoặc cập nhật từ thư viện.</value></data>
+  <data name="data010" xml:space="preserve"><value>Trang {0}: khung tên thiếu {1}.</value></data>
+  <data name="elec001" xml:space="preserve"><value>Dây '{0}' có tiết diện {1} mm², nhỏ hơn {2} mm² khuyến nghị cho chân {3}.</value></data>
+  <data name="elec002" xml:space="preserve"><value>Các dây {0} cùng một mạng điện nhưng khác tên tín hiệu.</value></data>
+  <data name="elec003" xml:space="preserve"><value>Thiết bị '{0}' chân {1}: tải {2} A, vượt {3} A của kênh.</value></data>
+  <data name="elec004" xml:space="preserve"><value>Thiết bị '{0}' chân {1} là {2}, nhưng đầu kia của tải cũng nối tới một chân {3}.</value></data>
+  <data name="elec005" xml:space="preserve"><value>Dây '{0}' ({1} mm², khoảng {2} A) chịu dòng nhỏ hơn cầu chì '{3}' phía trước ({4} A).</value></data>
+  <data name="elec006" xml:space="preserve"><value>{0} · {1} là {2}, lại vẽ bằng {3} ({4}.{5}).</value></data>
+</root>

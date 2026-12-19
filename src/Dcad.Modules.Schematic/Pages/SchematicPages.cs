@@ -375,7 +375,7 @@ public sealed class SchematicPages
         {
             Id = SheetId.New(),
             Number = number,
-            Title = "Cover",
+            Title = TitleBlockCaptions.For(store.Current.Settings.Print.Language).Text("KindCover"),
             Kind = SheetKind.Cover,
             PlotFrameId = plotFrameId,
         };

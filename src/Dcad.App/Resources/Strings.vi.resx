@@ -274,4 +274,10 @@
   <data name="LibraryVocabularyTwice" xml:space="preserve"><value>'{0}' được định nghĩa hai lần.</value></data>
   <data name="LibraryFileUnreadable" xml:space="preserve"><value>Không đọc được {0}, nên không ghi đè lên nó; hãy sửa hoặc gỡ tệp đó trước.</value></data>
   <data name="PropertiesGoBack" xml:space="preserve"><value>Trở về {0}</value></data>
+  <data name="UnknownCommand" xml:space="preserve"><value>Không có lệnh: {0}</value></data>
+  <data name="CommandCancelled" xml:space="preserve"><value>Đã huỷ.</value></data>
+  <data name="ViewUnknown" xml:space="preserve"><value>Không có trang '{0}'.</value></data>
+  <data name="ViewNeedsItem" xml:space="preserve"><value>Trang '{0}' cần một mục để hiển thị.</value></data>
+  <data name="AutosaveFailed" xml:space="preserve"><value>Tự động lưu không được: {0}</value></data>
+  <data name="UndoSetField" xml:space="preserve"><value>Đặt {0}</value></data>
 </root>

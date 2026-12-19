@@ -724,4 +724,10 @@
   <data name="PromoteNoLibrary" xml:space="preserve"><value>Chưa có thư viện nào của bạn ghi được. Hãy tạo hoặc thêm một thư viện trong Cài đặt ▸ Thư viện.</value></data>
   <data name="PromoteTaken" xml:space="preserve"><value>{0} đã có mã này</value></data>
   <data name="PromoteUnknown" xml:space="preserve"><value>'{0}' không phải linh kiện hay ký hiệu tạo trong dự án này.</value></data>
+  <data name="UpdateHint" xml:space="preserve"><value>Bản trong thư viện mới hơn bản trong dự án này. Chân bị bỏ mà đang dùng thì phải chọn cách xử lý trước khi cập nhật.</value></data>
+  <data name="UpdateColItem" xml:space="preserve"><value>Linh kiện, ký hiệu</value></data>
+  <data name="UpdateColLibrary" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="UpdateColRevision" xml:space="preserve"><value>Bản</value></data>
+  <data name="UpdateColChanges" xml:space="preserve"><value>Thay đổi</value></data>
+  <data name="PurgeHint" xml:space="preserve"><value>Có trong dự án nhưng không còn dùng ở đâu.</value></data>
 </root>

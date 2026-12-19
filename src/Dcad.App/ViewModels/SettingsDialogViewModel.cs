@@ -16,7 +16,7 @@ namespace Dcad.App.ViewModels;
 /// </summary>
 public sealed partial class SettingsDialogViewModel : ObservableObject, IDisposable
 {
-    private static readonly System.Text.CompositeFormat ResetFailedFormat = System.Text.CompositeFormat.Parse(Strings.SettingsResetFailed);
+    private static System.Text.CompositeFormat ResetFailedFormat => System.Text.CompositeFormat.Parse(Strings.SettingsResetFailed);
     private readonly IUiHost _host;
     private readonly Func<string, Func<object>, object> _contentOrError;
     private readonly Action<string> _report;

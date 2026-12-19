@@ -275,7 +275,7 @@ public sealed partial class PropertiesViewModel : ObservableObject
         var edit = Safely(() => field.Write(store.Current, value)) ?? PropertyEdit.None;
         if (edit.Error is null && edit.Commands.Count > 0)
         {
-            var result = store.Execute(new Transaction($"Set {field.Label}", edit.Commands));
+            var result = store.Execute(new Transaction(Strings.Format(Strings.UndoSetField, field.Label), edit.Commands));
             Error = result.Succeeded ? null : $"{field.Label}: {string.Join("; ", result.Errors.Select(e => e.Message))}";
             if (result.Succeeded && edit.Applied is { } applied)
             {

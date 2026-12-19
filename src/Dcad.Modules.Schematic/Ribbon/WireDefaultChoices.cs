@@ -53,7 +53,7 @@ public static class WireDefaultEdits
         }
 
         SchematicPages.For(host).WireDefaults.LastColor = code;
-        ApplyToSelectedWires(host, "WIRECOLOR", $"Wire colour {code}", w => w with { Color = code });
+        ApplyToSelectedWires(host, "WIRECOLOR", SchematicStrings.Format(SchematicStrings.UndoWireColour, code), w => w with { Color = code });
         return true;
     }
 

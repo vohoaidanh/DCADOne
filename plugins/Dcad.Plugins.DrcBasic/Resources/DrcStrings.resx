@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="bus001" xml:space="preserve"><value>Network '{0}' has {1} termination(s) of 120 Ω; CAN needs exactly two.</value></data>
+  <data name="bus002" xml:space="preserve"><value>Network '{0}' at device '{1}' is not wired as a twisted pair or a cable pair.</value></data>
+  <data name="bus003" xml:space="preserve"><value>Pin {0} is set to {1} but belongs to no network.</value></data>
+  <data name="conn001" xml:space="preserve"><value>Pin {0} has no wire.</value></data>
+  <data name="conn002" xml:space="preserve"><value>Pin {0} has {1} wires; consider a splice.</value></data>
+  <data name="conn003" xml:space="preserve"><value>Wire '{0}' ends on {1}, a pin that does not exist.</value></data>
+  <data name="data001device" xml:space="preserve"><value>The device tag '{0}' is used more than once.</value></data>
+  <data name="data001wire" xml:space="preserve"><value>The wire number '{0}' is used more than once.</value></data>
+  <data name="data002" xml:space="preserve"><value>Device '{0}' is drawn on no page.</value></data>
+  <data name="data003" xml:space="preserve"><value>The wire colour '{0}' is not in the project's colour table.</value></data>
+  <data name="data004" xml:space="preserve"><value>Device '{0}' is at '{1}', a location the project does not have.</value></data>
+  <data name="data005" xml:space="preserve"><value>Part '{0}' is at revision {1}; the library '{2}' has revision {3}.</value></data>
+  <data name="data006" xml:space="preserve"><value>{0} · {1} is drawn twice ({2}).</value></data>
+  <data name="data007" xml:space="preserve"><value>Device '{0}' has no location.</value></data>
+  <data name="data008" xml:space="preserve"><value>Device '{0}' has no part yet.</value></data>
+  <data name="data009" xml:space="preserve"><value>Device '{0}' lacks {1} of its part '{2}'; change the part or update the parts.</value></data>
+  <data name="data010" xml:space="preserve"><value>Page {0}: the title block has no {1}.</value></data>
+  <data name="elec001" xml:space="preserve"><value>Wire '{0}' is {1} mm², below the {2} mm² recommended for pin {3}.</value></data>
+  <data name="elec002" xml:space="preserve"><value>Wires {0} are one net but have different signal names.</value></data>
+  <data name="elec003" xml:space="preserve"><value>Device '{0}' pin {1}: the load takes {2} A, more than the {3} A of the channel.</value></data>
+  <data name="elec004" xml:space="preserve"><value>Device '{0}' pin {1} is {2}, but the other side of its load also reaches a {3} pin.</value></data>
+  <data name="elec005" xml:space="preserve"><value>Wire '{0}' ({1} mm², about {2} A) carries less than fuse '{3}' before it ({4} A).</value></data>
+  <data name="elec006" xml:space="preserve"><value>{0} · {1} is {2}, drawn by {3} ({4}.{5}).</value></data>
+</root>

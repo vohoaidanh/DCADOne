@@ -33,7 +33,7 @@ public sealed class Bus002CanPairNotTwisted : IDrcRule
                 if (!pairedByTwist && !pairedByCable)
                 {
                     yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.bus002",
-                        $"Network '{network.Name}' member on device '{member.Device}' is not wired as a twisted pair or cable pair.")
+                        DrcText.Of("bus002", network.Name, context.Document.Devices.TryGetValue(member.Device, out var at) ? at.Tag : "?"))
                     {
                         Subjects = ValueList.From([$"network:{network.Id}"]),
                     };

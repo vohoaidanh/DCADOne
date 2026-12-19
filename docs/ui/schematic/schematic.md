@@ -256,7 +256,7 @@ are defined in [shell.md](../shell/shell.md#shared-ribbon-tabs-and-groups-all-wo
 | SR-SYM-04 | Arrange | Lock position | Khoá vị trí |  | toggle | U3.5 | Locked items move only when unlocked. | SE-16 |
 | SR-SYM-05 | Symbol | Variant `coil ▾` | Biến thể |  | combo | U3.2 | SetSymbolVariant: coil / contact NO / NC / changeover. | SY-22 |
 | SR-SYM-07 | Symbol | Reset texts | Đặt lại chữ |  | small | U3.2 | Tag / description back to their default anchors. | SY-12 |
-| SR-SYM-08 | Device | Device properties | Thuộc tính thiết bị |  | large | U2.5 | As Devices ▸ Device properties. |  |
+| SR-SYM-08 | Device | Device properties | Thuộc tính |  | large | U2.5 | As Devices ▸ Device properties. |  |
 | SR-SYM-09 | Device | Show all locations | Mọi vị trí |  | small | U3.8 | As Devices ▸ Show all locations. | XR-07 |
 | SR-SYM-10 | Device | Go to related | Tới phần liên quan |  | small | U3.8 | Coil ↔ contacts. |  |
 

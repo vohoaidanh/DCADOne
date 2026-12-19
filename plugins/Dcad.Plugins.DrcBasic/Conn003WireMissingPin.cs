@@ -25,7 +25,7 @@ public sealed class Conn003WireMissingPin : IDrcRule
                 var pin = wire.End(end);
                 if (!PinExists(doc, context.Catalog, pin))
                 {
-                    yield return new DrcIssue(Id, DrcSeverity.Error, "drc.conn003", $"Wire '{wire.Number}' end {end} references unknown pin '{pin}'.")
+                    yield return new DrcIssue(Id, DrcSeverity.Error, "drc.conn003", DrcText.Of("conn003", wire.Number, DrcText.Pin(doc, pin)))
                     {
                         Subjects = ValueList.From([$"wire:{wire.Id}"]),
                     };

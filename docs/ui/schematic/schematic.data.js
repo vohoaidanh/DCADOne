@@ -204,7 +204,7 @@ ctxTabs: [
    { id:'SR-SYM-05', en:'Variant', vi:'Biến thể', icon:'variant', size:'C', value:'coil ▾', step:'U3.2', spec:'SY-22', does:'SetSymbolVariant: coil / contact NO / NC / changeover.' },
    { id:'SR-SYM-07', en:'Reset texts', vi:'Đặt lại chữ', icon:'reset-texts', size:'S', step:'U3.2', spec:'SY-12', does:'Tag / description back to their default anchors.' } ]},
   { id:'device', en:'Device', vi:'Thiết bị', items:[
-   { id:'SR-SYM-08', en:'Device properties', vi:'Thuộc tính thiết bị', icon:'device-properties', size:'L', step:'U2.5', does:'As Devices ▸ Device properties.' },
+   { id:'SR-SYM-08', en:'Device properties', vi:'Thuộc tính', icon:'device-properties', size:'L', step:'U2.5', does:'As Devices ▸ Device properties.' },
    { id:'SR-SYM-09', en:'Show all locations', vi:'Mọi vị trí', icon:'show-all-locations', size:'S', step:'U3.8', spec:'XR-07', does:'As Devices ▸ Show all locations.' },
    { id:'SR-SYM-10', en:'Go to related', vi:'Tới phần liên quan', icon:'go-to-related', size:'S', step:'U3.8', does:'Coil ↔ contacts.' } ]} ]},
  { id:'texttools', en:'Text Tools', vi:'Công cụ chữ', caption:'Text', kinds:['text','label'], groups:[

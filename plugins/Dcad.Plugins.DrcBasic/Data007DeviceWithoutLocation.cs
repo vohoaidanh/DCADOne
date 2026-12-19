@@ -20,7 +20,7 @@ public sealed class Data007DeviceWithoutLocation : IDrcRule
         ArgumentNullException.ThrowIfNull(context);
         foreach (var device in context.Document.Devices.Values.Where(d => string.IsNullOrWhiteSpace(d.Location)).OrderBy(d => d.Tag, StringComparer.Ordinal))
         {
-            yield return new DrcIssue(Id, DrcSeverity.Info, "drc.data007", $"Device '{device.Tag}' has no location.")
+            yield return new DrcIssue(Id, DrcSeverity.Info, "drc.data007", DrcText.Of("data007", device.Tag))
             {
                 Subjects = ValueList.From([$"device:{device.Id}"]),
             };

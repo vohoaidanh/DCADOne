@@ -105,7 +105,7 @@ public sealed class WireListViewModelTests
         Assert.Equal(("1.5", "BK"), (list.Rows[0].Csa, list.Rows[0].Color));
         Assert.Equal(("0.75", "YE"), (list.Rows[1].Csa, list.Rows[1].Color));
         Assert.Equal("0.5", list.Rows[2].Csa); // past the pasted lines: untouched
-        Assert.Equal("Paste into 2 wires", store.UndoDescription);
+        Assert.Equal("Paste into 2 wire(s)", store.UndoDescription);
 
         // From the Number column the From / To cells are skipped, and numbers may trade places within one paste.
         Assert.Empty(list.Paste(0, WireColumn.Number, "10\tx\ty\t2.5\n2"));

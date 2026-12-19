@@ -156,7 +156,7 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
         ArgumentNullException.ThrowIfNull(clipboardText);
         if (_attachedStore is not { } store)
         {
-            return Report(["No open project."]);
+            return Report([SchematicStrings.TableNoProject]);
         }
 
         var errors = new List<string>();
@@ -185,15 +185,15 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
             var cells = lines[i].Split('\t');
             var cellErrors = new List<string>();
             var draft = original;
-            draft = ApplyCell(draft, cells, TagColumn, "Tag", skipIfBlank: true, cellErrors, ApplyTag);
-            draft = ApplyCell(draft, cells, DescriptionColumn, "Description", skipIfBlank: false, cellErrors, ApplyDescription);
-            draft = ApplyCell(draft, cells, PartColumn, "Part", skipIfBlank: true, cellErrors, ApplyPart);
-            draft = ApplyCell(draft, cells, LocationColumn, "Location", skipIfBlank: false, cellErrors, ApplyLocation);
-            draft = ApplyCell(draft, cells, ParentColumn, "Parent", skipIfBlank: false, cellErrors, (d, v) => ApplyParent(d, v));
+            draft = ApplyCell(draft, cells, TagColumn, SchematicStrings.DeviceColumnTag, skipIfBlank: true, cellErrors, ApplyTag);
+            draft = ApplyCell(draft, cells, DescriptionColumn, SchematicStrings.DeviceColumnDescription, skipIfBlank: false, cellErrors, ApplyDescription);
+            draft = ApplyCell(draft, cells, PartColumn, SchematicStrings.DeviceColumnPart, skipIfBlank: true, cellErrors, ApplyPart);
+            draft = ApplyCell(draft, cells, LocationColumn, SchematicStrings.DeviceColumnLocation, skipIfBlank: false, cellErrors, ApplyLocation);
+            draft = ApplyCell(draft, cells, ParentColumn, SchematicStrings.DeviceColumnParent, skipIfBlank: false, cellErrors, (d, v) => ApplyParent(d, v));
 
             if (cellErrors.Count > 0)
             {
-                errors.Add($"Row {rowIndex + 1} ({original.Tag}): {string.Join(", ", cellErrors)}");
+                errors.Add(SchematicStrings.Format(SchematicStrings.TableRowErrors, rowIndex + 1, original.Tag, string.Join(", ", cellErrors)));
             }
             else if (draft != original)
             {
@@ -262,7 +262,7 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
         var trimmed = tagText.Trim();
         if (!_idByTag.TryGetValue(trimmed, out var parentId))
         {
-            return (null, $"No device with tag '{trimmed}'.");
+            return (null, SchematicStrings.Format(SchematicStrings.TableNoDeviceTagged, trimmed));
         }
 
         return parentId == device.Id
@@ -275,20 +275,20 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
     {
         if (_attachedStore is not { } store)
         {
-            error = "No open project.";
+            error = SchematicStrings.TableNoProject;
             return false;
         }
 
         if (!store.Current.Devices.TryGetValue(id, out var device))
         {
-            error = "Device not found.";
+            error = SchematicStrings.TableNoDevice;
             return false;
         }
 
         var (updated, mutateError) = mutate(device);
         if (updated is null)
         {
-            error = mutateError ?? "Invalid value.";
+            error = mutateError ?? SchematicStrings.TableInvalidValue;
             return false;
         }
 

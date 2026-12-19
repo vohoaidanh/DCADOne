@@ -18,7 +18,7 @@ public sealed class PageDocumentKind : IDocumentKind, IHostAttachable
 {
     public const string KindId = "schematic.page";
 
-    private static readonly CompositeFormat StatusFormat = CompositeFormat.Parse(SchematicStrings.StatusPage);
+    private static CompositeFormat StatusFormat => CompositeFormat.Parse(SchematicStrings.StatusPage);
 
     public string Id => KindId;
 

@@ -22,7 +22,7 @@ public sealed class Bus001CanTerminationCount : IDrcRule
             foreach (var issue in Networks.Check(context.Document, network).Where(i => i.Kind == NetworkIssueKind.TerminationCount))
             {
                 yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.bus001",
-                    $"Network '{network.Name}' has {issue.Count} 120 ohm termination(s); CAN requires exactly two.")
+                    DrcText.Of("bus001", network.Name, issue.Count))
                 {
                     Subjects = ValueList.From([$"network:{network.Id}"]),
                 };

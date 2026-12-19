@@ -37,7 +37,7 @@ public sealed class Bus003NetworkMemberMissing : IDrcRule
                 if (!memberPins.Contains(pinRef))
                 {
                     yield return new DrcIssue(Id, DrcSeverity.Info, "drc.bus003",
-                        $"Pin '{pinRef}' is configured as {k} but is not a member of any defined network.")
+                        DrcText.Of("bus003", DrcText.Pin(context.Document, pinRef), k))
                     {
                         Subjects = ValueList.From([$"device:{device.Id}:pin:{pin}"]),
                     };

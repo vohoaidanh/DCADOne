@@ -203,7 +203,7 @@ public sealed partial class ProjectPropertiesViewModel : ObservableObject
         Error = null;
         if (string.IsNullOrWhiteSpace(Name))
         {
-            Error = "Project name cannot be empty.";
+            Error = SchematicStrings.ProjectNameEmpty;
             return;
         }
 

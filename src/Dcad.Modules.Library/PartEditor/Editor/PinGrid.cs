@@ -24,7 +24,7 @@ public static class PinCells
     public const string Csa = "csa";
 
     /// <summary>The pin functions offered by a function cell, by their stored names.</summary>
-    public static IReadOnlyList<FieldChoice> Functions { get; } =
+    public static IReadOnlyList<FieldChoice> Functions =>
         [.. Enum.GetValues<PinRole>().Select(f => new FieldChoice(f.ToString(), PinSection.PinFunctionName(f)))];
 
     public static IPartEdit? Edit(Part part, LocalPinRef pin, string cell, string value)

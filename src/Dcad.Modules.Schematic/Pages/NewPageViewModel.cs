@@ -4,6 +4,7 @@
 
 using System.Collections.ObjectModel;
 using System.Globalization;
+using Avalonia.Data.Converters;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.Core;
@@ -12,6 +13,7 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Project;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
+using Dcad.Sdk.Library;
 
 namespace Dcad.Modules.Schematic.Pages;
 
@@ -20,6 +22,12 @@ public enum PageInsertPosition
     AtEnd,
     AfterCurrent,
     BeforeCurrent,
+}
+
+/// <summary>The page dialogs' list of types, by name in the UI's language (<see cref="FrameFieldNames"/>).</summary>
+public static class PageKindNames
+{
+    public static IValueConverter Converter { get; } = new FuncValueConverter<SheetKind, string>(FrameFieldNames.Of);
 }
 
 /// <summary>
@@ -110,13 +118,13 @@ public sealed partial class NewPageViewModel : ObservableObject
         Error = null;
         if (Number < 1)
         {
-            Error = "Page number must be at least 1.";
+            Error = SchematicStrings.PageNumberTooLow;
             return;
         }
 
         if (_store.Current.Sheets.Values.Any(s => s.Number == Number))
         {
-            Error = string.Format(CultureInfo.InvariantCulture, "Page number {0} already exists.", Number);
+            Error = SchematicStrings.Format(SchematicStrings.PageNumberExists, Number);
             return;
         }
 

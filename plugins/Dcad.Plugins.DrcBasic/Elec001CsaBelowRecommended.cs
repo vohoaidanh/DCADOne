@@ -26,7 +26,7 @@ public sealed class Elec001CsaBelowRecommended : IDrcRule
                 if (recommended is { } min && wire.CsaMm2 < min)
                 {
                     yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.elec001",
-                        $"Wire '{wire.Number}' is {wire.CsaMm2} mm2, below the {min} mm2 recommended for pin '{pin}'.")
+                        DrcText.Of("elec001", wire.Number, wire.CsaMm2, min, DrcText.Pin(doc, pin)))
                     {
                         Subjects = ValueList.From([$"wire:{wire.Id}"]),
                     };

@@ -67,8 +67,8 @@ public interface IShellViews
 /// </summary>
 public sealed class UiHost : IUiHost, IUiSelection
 {
-    private static readonly CompositeFormat HandlerFailedFormat = CompositeFormat.Parse(Strings.HostEventHandlerFailed);
-    private static readonly CompositeFormat DialogFailedFormat = CompositeFormat.Parse(Strings.HostDialogFailed);
+    private static CompositeFormat HandlerFailedFormat => CompositeFormat.Parse(Strings.HostEventHandlerFailed);
+    private static CompositeFormat DialogFailedFormat => CompositeFormat.Parse(Strings.HostDialogFailed);
     private readonly ProjectSessionViewModel _session;
     private readonly SelectionModel _selection;
     private readonly CommandLineViewModel _commandLine;

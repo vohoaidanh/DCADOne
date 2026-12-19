@@ -940,4 +940,18 @@
   <data name="PlotFrameUpdates" xml:space="preserve"><value>{0} plot frame(s) of this project are not as in the library.</value></data>
   <data name="PlotFrameUpdateAll" xml:space="preserve"><value>Update all</value></data>
   <data name="UndoPlotFrameUpdates" xml:space="preserve"><value>Update {0} plot frame(s) from the library</value></data>
+  <data name="SymbolsAreLocked" xml:space="preserve"><value>{0}: the selected symbols are locked.</value></data>
+  <data name="PageNumberTooLow" xml:space="preserve"><value>The page number must be at least 1.</value></data>
+  <data name="PageNumberExists" xml:space="preserve"><value>Page {0} is there already.</value></data>
+  <data name="PageZoneGrid" xml:space="preserve"><value>{0} columns × {1} rows</value></data>
+  <data name="ProjectNameEmpty" xml:space="preserve"><value>The project needs a name.</value></data>
+  <data name="TableNoProject" xml:space="preserve"><value>No project is open.</value></data>
+  <data name="TableNoDevice" xml:space="preserve"><value>The device is gone.</value></data>
+  <data name="TableNoDeviceTagged" xml:space="preserve"><value>There is no device '{0}'.</value></data>
+  <data name="TableInvalidValue" xml:space="preserve"><value>This value cannot be used.</value></data>
+  <data name="TableRowErrors" xml:space="preserve"><value>Row {0} ({1}): {2}</value></data>
+  <data name="TableClipboard" xml:space="preserve"><value>Cannot read the clipboard: {0}</value></data>
+  <data name="UndoWireColour" xml:space="preserve"><value>Wire colour {0}</value></data>
+  <data name="UndoEditWire" xml:space="preserve"><value>Edit wire {0}</value></data>
+  <data name="UndoPasteWires" xml:space="preserve"><value>Paste into {0} wire(s)</value></data>
 </root>

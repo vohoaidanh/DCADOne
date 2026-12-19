@@ -724,4 +724,10 @@
   <data name="PromoteNoLibrary" xml:space="preserve"><value>No library of yours can be written to. Make or add one in Settings ▸ Libraries.</value></data>
   <data name="PromoteTaken" xml:space="preserve"><value>{0} has this id already</value></data>
   <data name="PromoteUnknown" xml:space="preserve"><value>'{0}' is not a part or symbol made in this project.</value></data>
+  <data name="UpdateHint" xml:space="preserve"><value>Newer in the libraries than in this project. A removed pin that is used needs a choice before the update.</value></data>
+  <data name="UpdateColItem" xml:space="preserve"><value>Part or symbol</value></data>
+  <data name="UpdateColLibrary" xml:space="preserve"><value>Library</value></data>
+  <data name="UpdateColRevision" xml:space="preserve"><value>Revision</value></data>
+  <data name="UpdateColChanges" xml:space="preserve"><value>Changes</value></data>
+  <data name="PurgeHint" xml:space="preserve"><value>In this project, but used by nothing.</value></data>
 </root>

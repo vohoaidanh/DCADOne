@@ -131,7 +131,7 @@ public sealed partial class WireListViewModel : ObservableObject, IDisposable, I
     }
 
     /// <summary>RP-06: one cell typed - one command, or refused with the reason on the row.</summary>
-    public bool Edit(WireId wire, WireColumn column, string text) => Apply([(wire, column, text)], $"Edit wire {NumberOf(wire)}");
+    public bool Edit(WireId wire, WireColumn column, string text) => Apply([(wire, column, text)], SchematicStrings.Format(SchematicStrings.UndoEditWire, NumberOf(wire)));
 
     /// <summary>RP-06 *Fill* (Ctrl+Enter): <paramref name="text"/> in <paramref name="column"/> of every wire of
     /// <paramref name="wires"/>, as one step ("Edit n wires"); nothing when any of them refuses it.</summary>
@@ -177,7 +177,7 @@ public sealed partial class WireListViewModel : ObservableObject, IDisposable, I
         var errors = new List<string>();
         if (cells.Count > 0)
         {
-            Apply(cells, $"Paste into {cells.Select(c => c.Item1).Distinct().Count()} wires", errors);
+            Apply(cells, SchematicStrings.Format(SchematicStrings.UndoPasteWires, cells.Select(c => c.Item1).Distinct().Count()), errors);
         }
 
         return errors;

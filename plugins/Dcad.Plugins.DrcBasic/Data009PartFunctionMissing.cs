@@ -33,7 +33,7 @@ public sealed class Data009PartFunctionMissing : IDrcRule
             if (missing.Count > 0)
             {
                 yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.data009",
-                    $"Device '{device.Tag}' lacks function(s) {string.Join(", ", missing)} of its part '{part.Id}'; change the part or update parts.")
+                    DrcText.Of("data009", device.Tag, string.Join(", ", missing), part.Id))
                 {
                     Subjects = ValueList.From([$"device:{device.Id}"]),
                 };

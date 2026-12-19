@@ -17,7 +17,7 @@ public sealed class Data004DeviceLocationUnknown : IDrcRule
         var doc = context.Document;
         foreach (var device in doc.Devices.Values.Where(d => d.Location is { Length: > 0 } code && !doc.Locations.ContainsKey(code)))
         {
-            yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.data004", $"Device '{device.Tag}' has unknown location '{device.Location}'.")
+            yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.data004", DrcText.Of("data004", device.Tag, device.Location))
             {
                 Subjects = ValueList.From([$"device:{device.Id}"]),
             };

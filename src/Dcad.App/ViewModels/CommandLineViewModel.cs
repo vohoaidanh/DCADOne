@@ -22,7 +22,7 @@ namespace Dcad.App.ViewModels;
 /// </summary>
 public sealed partial class CommandLineViewModel : ObservableObject
 {
-    private static readonly System.Text.CompositeFormat CommandFailedFormat = System.Text.CompositeFormat.Parse(Strings.CommandFailed);
+    private static System.Text.CompositeFormat CommandFailedFormat => System.Text.CompositeFormat.Parse(Strings.CommandFailed);
     private readonly CommandRegistry _registry = new();
     private readonly List<string> _submittedHistory = [];
     private ICommandSession? _activeSession;
@@ -187,7 +187,7 @@ public sealed partial class CommandLineViewModel : ObservableObject
         ActivePrompt = null;
         ActiveCommandName = null;
         ActiveChoiceKeys = null;
-        Echo("Cancelled.");
+        Echo(Strings.CommandCancelled);
     }
 
     /// <summary>
@@ -203,7 +203,7 @@ public sealed partial class CommandLineViewModel : ObservableObject
         var (token, argument) = SplitFirstToken(input);
         if (!_registry.TryResolve(token, out var descriptor) || descriptor is null)
         {
-            Report($"Unknown command: {token}", MessageSeverity.Warning);
+            Report(Strings.Format(Strings.UnknownCommand, token), MessageSeverity.Warning);
             return;
         }
 

@@ -21,7 +21,7 @@ public sealed class Data008DeviceWithoutPart : IDrcRule
         ArgumentNullException.ThrowIfNull(context);
         foreach (var device in context.Document.Devices.Values.Where(d => DeviceParts.LacksPart(d) && !ConnectionDevices.Is(d)).OrderBy(d => d.Tag, StringComparer.Ordinal))
         {
-            yield return new DrcIssue(Id, DrcSeverity.Info, "drc.data008", $"Device '{device.Tag}' has no part yet.")
+            yield return new DrcIssue(Id, DrcSeverity.Info, "drc.data008", DrcText.Of("data008", device.Tag))
             {
                 Subjects = ValueList.From([$"device:{device.Id}"]),
             };

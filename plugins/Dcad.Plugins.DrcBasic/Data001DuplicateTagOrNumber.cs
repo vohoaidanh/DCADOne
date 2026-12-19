@@ -19,7 +19,7 @@ public sealed class Data001DuplicateTagOrNumber : IDrcRule
         {
             foreach (var device in group)
             {
-                yield return new DrcIssue(Id, DrcSeverity.Error, "drc.data001", $"Device tag '{group.Key}' is used more than once.")
+                yield return new DrcIssue(Id, DrcSeverity.Error, "drc.data001", DrcText.Of("data001device", group.Key))
                 {
                     Subjects = ValueList.From([$"device:{device.Id}"]),
                 };
@@ -30,7 +30,7 @@ public sealed class Data001DuplicateTagOrNumber : IDrcRule
         {
             foreach (var wire in group)
             {
-                yield return new DrcIssue(Id, DrcSeverity.Error, "drc.data001", $"Wire number '{group.Key}' is used more than once.")
+                yield return new DrcIssue(Id, DrcSeverity.Error, "drc.data001", DrcText.Of("data001wire", group.Key))
                 {
                     Subjects = ValueList.From([$"wire:{wire.Id}"]),
                 };

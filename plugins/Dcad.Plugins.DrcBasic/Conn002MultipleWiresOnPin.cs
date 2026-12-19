@@ -32,7 +32,7 @@ public sealed class Conn002MultipleWiresOnPin : IDrcRule
                 continue;
             }
 
-            yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.conn002", $"Pin '{pin}' has {count} wires; consider a splice.")
+            yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.conn002", DrcText.Of("conn002", DrcText.Pin(context.Document, pin), count))
             {
                 Subjects = ValueList.From([$"device:{device.Id}:pin:{pin.Local}"]),
             };

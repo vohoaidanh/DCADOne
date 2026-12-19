@@ -39,8 +39,8 @@ public sealed class Data010PageFieldMissing : IDrcRule
                 && (f.DateOf is null || FrameFields.ValueOf(doc, sheet, FrameFields.Find(f.DateOf)!).Length > 0)).ToList();
             if (missing.Count > 0)
             {
-                var names = string.Join(", ", missing.Select(f => FrameFieldNames.InLanguage(f, CultureInfo.InvariantCulture)));
-                yield return new DrcIssue(Id, DrcSeverity.Info, "drc.data010", $"Page {sheet.Number}: the title block has no {names}.")
+                var names = string.Join(", ", missing.Select(f => FrameFieldNames.Of(f)));
+                yield return new DrcIssue(Id, DrcSeverity.Info, "drc.data010", DrcText.Of("data010", sheet.Number, names))
                 {
                     Subjects = ValueList.From([$"sheet:{sheet.Id}"]),
                 };

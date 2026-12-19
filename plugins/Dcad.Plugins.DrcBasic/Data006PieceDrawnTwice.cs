@@ -27,7 +27,7 @@ public sealed class Data006PieceDrawnTwice : IDrcRule
             {
                 var name = piece.Role ?? $"{piece.Pin!.Value.Port}:{piece.Pin!.Value.Pin}";
                 var where = string.Join(", ", piece.Placements.Select(p => p.Location.ToString()));
-                yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.data006", $"{tag} · {name} is drawn twice ({where}).")
+                yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.data006", DrcText.Of("data006", tag, name, where))
                 {
                     Subjects = ValueList.From(piece.Placements.Select(p => $"symbol:{p.Symbol}")),
                 };

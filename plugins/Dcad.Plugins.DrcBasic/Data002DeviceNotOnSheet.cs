@@ -18,7 +18,7 @@ public sealed class Data002DeviceNotOnSheet : IDrcRule
         var placed = doc.Sheets.Values.SelectMany(s => s.Symbols.Values).Select(s => s.DeviceId).ToHashSet();
         foreach (var device in doc.Devices.Values.Where(d => !placed.Contains(d.Id)))
         {
-            yield return new DrcIssue(Id, DrcSeverity.Info, "drc.data002", $"Device '{device.Tag}' is not placed on any sheet.")
+            yield return new DrcIssue(Id, DrcSeverity.Info, "drc.data002", DrcText.Of("data002", device.Tag))
             {
                 Subjects = ValueList.From([$"device:{device.Id}"]),
             };

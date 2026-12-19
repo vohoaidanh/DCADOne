@@ -19,7 +19,7 @@ public sealed record PageMenuEntry(string Label, string? Keys, string CommandLin
 /// </summary>
 public static class PageContextMenu
 {
-    private static readonly CompositeFormat RepeatFormat = CompositeFormat.Parse(SchematicStrings.ContextRepeat);
+    private static CompositeFormat RepeatFormat => CompositeFormat.Parse(SchematicStrings.ContextRepeat);
 
     public static IReadOnlyList<PageMenuEntry> Entries(IUiHost host, SheetEditorViewModel? page)
     {

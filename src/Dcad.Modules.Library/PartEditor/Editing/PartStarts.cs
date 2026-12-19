@@ -61,10 +61,10 @@ public static class PartStarts
     public static IReadOnlyList<IPartStart> All { get; } =
     [
         new RelayType(),
-        new TwoPinType("fuse", LibraryStrings.TypeFuse, ProductGroupId.Fuse, PortKind.Blade, PartTypes.Fuse, InternalLinkKind.Fuse),
-        new TwoPinType("lamp", LibraryStrings.TypeLamp, ProductGroupId.Lamp, PortKind.Connector, PartTypes.Lamp, InternalLinkKind.Load),
-        new TwoPinType("motor", LibraryStrings.TypeMotor, ProductGroupId.Motor, PortKind.Connector, PartTypes.Motor, InternalLinkKind.Load),
-        new TwoPinType("switch", LibraryStrings.TypeSwitch, ProductGroupId.Switch, PortKind.Connector, PartTypes.Switch, InternalLinkKind.ContactNO),
+        new TwoPinType("fuse", () => LibraryStrings.TypeFuse, ProductGroupId.Fuse, PortKind.Blade, PartTypes.Fuse, InternalLinkKind.Fuse),
+        new TwoPinType("lamp", () => LibraryStrings.TypeLamp, ProductGroupId.Lamp, PortKind.Connector, PartTypes.Lamp, InternalLinkKind.Load),
+        new TwoPinType("motor", () => LibraryStrings.TypeMotor, ProductGroupId.Motor, PortKind.Connector, PartTypes.Motor, InternalLinkKind.Load),
+        new TwoPinType("switch", () => LibraryStrings.TypeSwitch, ProductGroupId.Switch, PortKind.Connector, PartTypes.Switch, InternalLinkKind.ContactNO),
         new ConnectorType(),
         new ModuleType(),
         new Blank(),

@@ -1728,6 +1728,21 @@ Built:             `RELEASE` is the shell's (Output ▸ Release revision, SR-OUT
                    locked before it is not known (undo does restore them).
 Affected:          M6-T6, PR-01, CR-46 (Revision and Date of issue then fill themselves in).
 
+### F7, the agent's run    2026-12-19 (schematic-finish-plan.md F7, step 2)
+Run:               the rewritten S9 scenario ([acceptance.md](acceptance.md)) in the app's own window, every dialog the real one, and every
+                   ribbon item pressed once with a device and once with a wire selected; each in English and in Vietnamese
+                   (`S9ScenarioTests`, `RibbonSweepTests` over `WholeAppRun`, which reads the window, the dialogs and the Output panel for
+                   texts of the other language by comparing them with the resource files).
+Found and fixed:   1. Every design rule message was English only and named a pin by its GUID. The rules' texts are in
+                      `plugins/Dcad.Plugins.DrcBasic/Resources/DrcStrings*.resx`; a pin reads `K1.P.85`.
+                   2. Page types, the paper's orientation and the zone grid in the page dialogs; the messages of an unknown or cancelled
+                      command, of the Devices table, of the page and project dialogs, of ROTATE / MIRROR; three undo names.
+                   3. Labels cut or overlapping in Vietnamese: *Release revision*, the Symbol tools tab, the pin table.
+                   4. Update from library, Purge, Export and Import package had neither the dialog frame (D-111) nor column heads.
+                   `NoUserLiteralsTests` now also reads the shell, the plugins, `Error = "…"`, a choice of two literals and `new DrcIssue(`.
+Left:              the messages of the document validator (Core, about a hundred) are English; a user meets one only when a command is
+                   refused. They need a key and arguments each, as the undo names got in S7 (D-106). Not started.
+
 ### CR-49  Ready for a second workspace and for plugins    Status: Proposed 2026-12-19
 Raised:            2026-12-19, as CR-47. Comes after the Schematic sign-off (S9), before U4 (harness).
 Found:             1. The registry takes `Tools` and `Representations` and nothing reads them; of an `EntityKinds` entry only its existence

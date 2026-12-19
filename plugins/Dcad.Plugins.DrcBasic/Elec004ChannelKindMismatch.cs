@@ -2,12 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Globalization;
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Engine.Connectivity;
 using Dcad.Sdk.Drc;
+using Dcad.Sdk.Reports;
 
 namespace Dcad.Plugins.DrcBasic;
 
@@ -42,7 +44,7 @@ public sealed class Elec004ChannelKindMismatch : IDrcRule
                 if (FarEndHasFunction(doc, context.Catalog, nets, device.Id, channel.Pins[0], channel.Load, function))
                 {
                     yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.elec004",
-                        $"Device '{device.Tag}' pin '{channel.Pins[0]}' is {channel.Kind}, but the load far end also reaches a {function} pin.")
+                        DrcText.Of("elec004", device.Tag, channel.Pins[0], ReportText.KindName(channel.Kind, CultureInfo.CurrentUICulture), function))
                     {
                         Subjects = ValueList.From([$"device:{device.Id}:function:{channel.Function}"]),
                     };

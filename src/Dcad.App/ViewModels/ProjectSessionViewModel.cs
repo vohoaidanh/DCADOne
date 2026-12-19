@@ -149,7 +149,7 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {
-            LastError = $"Autosave failed: {ex.Message}";
+            LastError = Localization.Strings.Format(Localization.Strings.AutosaveFailed, ex.Message);
             if (ReferenceEquals(_lastAutosaved, document))
             {
                 _lastAutosaved = null; // not written: the next timer tick tries this state again

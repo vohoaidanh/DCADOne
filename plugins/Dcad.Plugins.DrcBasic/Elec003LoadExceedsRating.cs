@@ -21,7 +21,7 @@ public sealed class Elec003LoadExceedsRating : IDrcRule
         foreach (var row in IoList.Build(context.Document, context.Catalog).Where(r => r.Status == IoStatus.OverRating))
         {
             yield return new DrcIssue(Id, DrcSeverity.Warning, "drc.elec003",
-                $"Device '{row.DeviceTag}' pin '{row.Pin}' load current {row.LoadCurrentA} A exceeds the channel rating of {row.RatingA} A.")
+                DrcText.Of("elec003", row.DeviceTag, row.PinText, row.LoadCurrentA, row.RatingA))
             {
                 Subjects = ValueList.From([$"device:{row.Device}:io:{row.Pin}"]),
             };
