@@ -1606,3 +1606,48 @@ Decided here:      the picture does not say what its funnel counts. It shows or 
                    filter, the search text). A folded group stays folded through an edit; a search opens every group it finds in.
                    A device drawn in part keeps its own dot (a green ring with a centre); the picture has two states only.
 Affected:          SC-NAV-01, SC-NAV-02, D-63 (look only).
+
+### CR-46  The title block decides the fields; Page properties show them    Status: Proposed 2026-12-19
+Raised:            2026-12-19, owner: a wireframe of a Page properties panel to be judged, then "có thể linh hoạt các trường hiển thị và
+                   khung tên ... chọn các trường hiển thị tuỳ ý thay vì mọi khung tên đều phải có số lượng trường giống nhau".
+Found:             1. A title block is drawn elements with `{expressions}` (CR-35), so it can already print any set of fields, but the Page
+                      section of Properties is seven fixed rows: a frame that prints a serial number gives no row to type it in, and a
+                      frame without *Checked by* still asks for it. `TitleBlock.Fields` (meant for this) is stored and read by nothing.
+                   2. The shipped block is called ISO 7200 and has no approval person and no document type, which ISO 7200 requires.
+                   3. It prints made-up words where a value is missing ('DCAD', 'AUTOMOTIVE', 'PROJECT', '001'), and today's date when the
+                      page has no date of issue and the project no revision, so one drawing printed twice has two dates.
+                   4. A page value left empty prints the project's, and nothing in Properties says so.
+                   5. A long text is shrunk to its cell without a word, down to letters nobody can read.
+Decision:          ([mockup](schematic/page-properties.html))
+                   1. **Fields are worked out, never listed twice.** The fields of a page are those the expressions of its plot frame name
+                      (title blocks and the frame's own texts). Any number, any choice, another set per frame.
+                   2. **One catalogue of standard fields** (Core): name, whose it is, kind (text, date, choice), its expressions. Whose:
+                      *page*; *project*; *project, the page may have its own* (drawing number, revision, date of issue, drawn by, approved by);
+                      *automatic* (page of pages). Project, company and customer are the project's only: one set of drawings, one customer.
+                   3. **Fields of one's own**: `TitleBlock.Fields` becomes a list of definitions (key, name by language, whose, kind, choices)
+                      for the fields the catalogue does not have. The definition goes with the block into the frame and the project, so a
+                      company's frame brings its own rows with it.
+                   4. **The title block editor has a Fields list**: every field by group, ticked when the block prints it. A tick takes the
+                      field in hand and a click puts its caption and value as texts; clearing it removes them, the lines stay. This is the
+                      Placeholder picker of CR-36 e, which it replaces. Missing ISO 7200 fields are a note, never a refusal.
+                   5. **Page properties** show: Page (number, title, type - always), then the groups the frame has: Document, Project (read only,
+                      *Project properties…*), Sign-off (name and date on one row), Own fields; Plot frame (summary, *Change…*, *Open*).
+                      A value from the project is muted italic; typing makes it the page's own, ↺ goes back. A value the frame
+                      does not print is kept and listed under *Not in this frame*: changing a frame loses nothing.
+                      The Page properties dialog shows the same fields (D-109: one list, two places).
+                   6. **The standard block**, drawn again at 180 x 40: adds approved by, document type and a date for each sign-off. A missing
+                      value prints nothing. The date of issue is the page's, else the newest revision's, else empty.
+                   7. **Too long** is said under the field when the letters would print under 1.8 mm (the smallest of ISO 3098), worked out
+                      from the cell, not by counting characters.
+                   8. **Apply to pages…**: ticked values to all pages or a range (`PageRanges`), one undo step.
+                   9. **DRC**: a page whose frame prints a field that has no value (warning, one per page), for the whole set at once.
+Not taken from the wireframe: `=` / `+` / `&` (IEC 81346 structure is the automation plugin's, ADR 0014); project name and customer per page;
+                   a revision typed per page as the usual way; a title block, paper, margins or language chosen per page (the frame's
+                   and the print's); `{{…}}` (dcad writes `{…}`); a search box (about twelve rows); counting characters.
+Data:              page values stay in `Sheet.TitleBlock`, project values in `ProjectMeta.Properties`; only `TitleBlock.Fields` changes its
+                   form, in place (CR-04). A project keeps its own copy of its frames (CR-35 decision 5): it prints the old block
+                   until the frame is updated, which its notice offers.
+Order:             a) the catalogue, the fields of a frame, the standard block drawn again, no made-up words or dates; b) Page properties
+                   and the dialog from the fields, inherited values, too long; c) the Fields list and own fields in the editor (takes the
+                   place of CR-36 e); d) Apply to pages, the DRC rule.
+Affected:          SC-PROP (page section), PG-04, TB-05, TB-06, TB-07, CR-36 e, ISO 7200 block `dcad/iso7200`.

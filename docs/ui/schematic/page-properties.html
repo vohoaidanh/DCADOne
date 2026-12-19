@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dcad Page properties and title block fields (CR-46)</title>
+<!-- dcad UI specification · CR-46 proposal: the title block decides which fields there are, the Page properties column shows
+     exactly those. Interactive mockup with sample data. Canonical for layout once the owner approves it. -->
+<style>
+:root { --chrome:#f4f6f8; --surface:#fff; --line:#d6dce4; --line2:#e8ecf1; --ink:#16202c; --ink2:#4a5868; --ink3:#7a8796;
+  --accent:#005a9e; --soft:#eff6ff; --prim:#2563eb; --primline:#bfdbfe; --warn:#b45309; --warnsoft:#fffbeb; --warnline:#fde68a; }
+* { box-sizing:border-box; }
+body { margin:0; font:12px/1.4 Inter,"Segoe UI",system-ui,sans-serif; color:var(--ink); background:#e9edf2; }
+header { background:#0b2a45; color:#e8eff6; padding:10px 18px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+header b { font-size:14px; } header span { color:#9fb4c8; }
+main { display:grid; grid-template-columns:250px minmax(0,1fr) 340px; gap:12px; padding:12px; align-items:start; }
+@media (max-width:1150px) { main { grid-template-columns:1fr; } }
+.pane { background:var(--surface); border:1px solid var(--line); border-radius:4px; overflow:hidden; }
+.ph { background:var(--chrome); border-bottom:1px solid var(--line); padding:7px 12px; font-weight:600; display:flex; justify-content:space-between; gap:8px; }
+.ph small { font-weight:400; color:var(--ink3); }
+button { font:inherit; color:var(--ink2); background:var(--surface); border:1px solid var(--line); border-radius:4px; padding:3px 9px; cursor:pointer; }
+button { white-space:nowrap; }
+button:hover { border-color:var(--primline); }
+button.on { background:var(--soft); border-color:var(--prim); color:var(--prim); }
+button.link { border:0; background:none; color:var(--accent); padding:0; }
+.blocks { display:flex; gap:6px; padding:10px 12px; flex-wrap:wrap; border-bottom:1px solid var(--line2); }
+.grp { padding:8px 12px 2px; font-weight:600; font-size:11px; color:var(--ink3); }
+.fld { display:flex; align-items:center; gap:7px; padding:3px 12px; }
+.fld:hover { background:var(--chrome); }
+.fld span { flex:1; } .fld em { font-style:normal; color:var(--ink3); font-size:11px; }
+.canvas { background:#d4d9e0; padding:26px 20px; }
+.canvas svg { display:block; width:100%; background:#fff; }
+.msg { padding:9px 14px; border-top:1px solid var(--line2); color:var(--ink2); }
+.msg.warn { background:var(--warnsoft); color:var(--warn); }
+.pp .top { padding:10px 12px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.pp .top b { display:block; font-size:13px; } .pp .top small { color:var(--ink3); }
+.sec { border-bottom:1px solid var(--line); }
+.sec > h4 { margin:0; padding:7px 12px; font-size:12px; cursor:pointer; display:flex; gap:6px; align-items:center; }
+.sec > h4 i { font-style:normal; font-size:9px; width:10px; } .sec > h4 small { margin-left:auto; font-weight:400; color:var(--ink2); }
+.sec .body { padding:0 12px 8px; } .sec.shut .body { display:none; }
+.row { display:grid; grid-template-columns:104px minmax(0,1fr) 18px; gap:6px; align-items:center; min-height:29px; }
+.row.sign .two { display:grid; grid-template-columns:minmax(0,1fr) 92px; gap:5px; }
+.row label { color:var(--ink2); }
+.row input, .row select { width:100%; font:inherit; height:25px; border:1px solid var(--line); border-radius:4px; padding:0 7px; background:#fff; color:var(--ink); }
+.row input.inh { color:var(--ink3); font-style:italic; background:var(--chrome); }
+.row input.own { border-color:var(--prim); }
+.row .ro { color:var(--ink3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.row .act { border:0; background:none; padding:0; color:var(--prim); font-size:14px; }
+.small { grid-column:2 / 4; color:var(--warn); font-size:11px; margin-top:-2px; }
+.hint { color:var(--ink3); font-size:11px; padding:2px 0 4px; }
+</style>
+</head>
+<body>
+<header><b>CR-46 · Page properties follow the title block</b>
+<span>Tick a field on the left: it goes into a free cell of the block and its row appears on the right. Edit on the right: the block follows.</span></header>
+<main>
+  <section class="pane"><div class="ph">Fields <small>title block editor</small></div><div id="fields"></div>
+    <div class="fld" style="padding:8px 12px"><button id="add">+ Field of your own…</button></div></section>
+  <section class="pane"><div class="ph">Title block <small id="count"></small></div>
+    <div class="blocks" id="blocks"></div><div class="canvas" id="canvas"></div><div id="msgs"></div></section>
+  <section class="pane pp"><div class="top"><div><small id="pg">Page 4 of 12</small><b id="ttl"></b></div><button id="apply">Apply to pages…</button></div><div id="props"></div></section>
+</main>
+<script>
+// scope: page = the page's own; both = the project's unless the page has its own; project = the project's only; auto = worked out.
+const F = {
+  title:    {n:'Title', g:'Page', scope:'page', iso:1},
+  type:     {n:'Document type', g:'Page', scope:'page', iso:1, choices:['Schematic','Overview','Cover','Contents','Graphic']},
+  page:     {n:'Page', g:'Page', scope:'auto', iso:1},
+  number:   {n:'Drawing number', g:'Document', scope:'both', iso:1},
+  revision: {n:'Revision', g:'Document', scope:'both'},
+  issued:   {n:'Date of issue', g:'Document', scope:'both', iso:1},
+  company:  {n:'Company', g:'Project', scope:'project', iso:1},
+  project:  {n:'Project', g:'Project', scope:'project'},
+  customer: {n:'Customer', g:'Project', scope:'project'},
+  vehicle:  {n:'Vehicle', g:'Project', scope:'project'},
+  drawn:    {n:'Drawn by', g:'Sign-off', scope:'both', date:1, iso:1},
+  checked:  {n:'Checked by', g:'Sign-off', scope:'page', date:1},
+  approved: {n:'Approved by', g:'Sign-off', scope:'both', date:1, iso:1},
+  model:    {n:'Machine model', g:'Own fields', scope:'both', own:1},
+  serial:   {n:'Serial no. from', g:'Own fields', scope:'both', own:1},
+  wiring:   {n:'Wiring standard', g:'Own fields', scope:'page', own:1},
+};
+const project = {number:'DWG-2026-042', revision:'B', issued:'2026-12-19', company:'Example Machinery', project:'15T Telehandler', customer:'Internal R&D',
+  vehicle:'TH-15', drawn:'A. Nguyen', approved:'', model:'TH15-24V', serial:'TH15-0001'};
+const pageV = {title:'Hydraulic Power Unit', type:'Schematic', wiring:'ISO 6722'};
+const dates = {drawn:'2026-12-10', checked:'', approved:''};
+// cells in mm, y down: [x, y, w, h, field, letter height]
+const B = {
+  'Standard · 180 × 40': {w:180,h:40,c:[[0,0,62,10,'drawn',2.6],[0,10,62,10,'checked',2.6],[0,20,62,10,'approved',2.6],[0,30,31,10,'type',2.6],[31,30,31,10,'issued',2.6],
+    [62,0,73,10,'project',3.2],[62,10,73,20,'title',4.5],[62,30,73,10,'customer',2.6],[135,0,45,10,'company',3.2],[135,10,45,10,'number',3.2],[135,20,18,20,'revision',4.5],[153,20,27,20,'page',3.2]]},
+  'Compact · 120 × 20': {w:120,h:20,c:[[0,0,60,20,'title',4.0],[60,0,38,10,'number',2.6],[98,0,22,10,'revision',2.6],[60,10,38,10,'drawn',2.6],[98,10,22,10,'page',2.6]]},
+  'Company example · 180 × 50': {w:180,h:50,c:[[0,0,45,20,'company',3.2],[0,20,45,10,'model',2.6],[0,30,45,10,'serial',2.6],[0,40,45,10,'wiring',2.6],
+    [45,0,80,10,'project',3.2],[45,10,80,20,'title',4.5],[45,30,40,10,'customer',2.6],[85,30,40,10,'vehicle',2.6],[45,40,80,10,null,2.6],
+    [125,0,55,10,'number',3.2],[125,10,27,10,'revision',3.2],[152,10,28,10,'page',2.6],[125,20,55,10,'drawn',2.6],[125,30,55,10,'checked',2.6],[125,40,55,10,'approved',2.6]]},
+};
+let block = Object.keys(B)[0], shut = new Set(['frame','other']), note = '';
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cells = () => B[block].c, has = k => cells().some(c => c[4] === k);
+const value = k => k === 'page' ? '4 / 12' : (pageV[k] ?? '') !== '' ? pageV[k] : (project[k] ?? '');
+const PX = 4.6, MIN = 1.8;
+const ctx = document.createElement('canvas').getContext('2d');
+function letters(c) {                       // the height the text is printed with: shrunk to its cell
+  ctx.font = '100px Arial'; const room = c[2] - 3 - (F[c[4]].date ? 15 : 0), w = ctx.measureText(value(c[4])).width * c[5] / 100;
+  return w > room ? c[5] * room / w : c[5];
+}
+function drawFields() {
+  let h = '', g = '';
+  for (const [k, f] of Object.entries(F)) {
+    if (f.g !== g) h += `<div class="grp">${g = f.g}</div>`;
+    h += `<label class="fld"><input type="checkbox" data-f="${k}" ${has(k) ? 'checked' : ''}><span>${f.n}</span><em>${{page:'page',both:'project ▸ page',project:'project',auto:'automatic'}[f.scope]}</em></label>`;
+  }
+  $('fields').innerHTML = h;
+}
+function drawBlock() {
+  const b = B[block]; let s = `<svg viewBox="-1 -1 ${b.w + 2} ${b.h + 2}" style="max-width:${b.w * PX}px;margin:auto" font-family="Arial">`;
+  for (const c of b.c) {
+    s += `<rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" fill="none" stroke="#16202c" stroke-width=".25"/>`;
+    if (!c[4]) { s += `<text x="${c[0] + c[2] / 2}" y="${c[1] + c[3] / 2 + 1}" font-size="2.2" fill="#9aa5b1" text-anchor="middle">free cell</text>`; continue; }
+    const f = F[c[4]], size = letters(c), small = size < MIN;
+    s += `<text x="${c[0] + 1.5}" y="${c[1] + 2.9}" font-size="1.8" fill="#5b6773">${esc(f.n)}</text>`;
+    s += `<text x="${c[0] + 1.5}" y="${c[1] + c[3] - 2}" font-size="${size}" fill="${small ? '#b45309' : '#111'}">${esc(value(c[4]))}</text>`;
+    if (f.date) s += `<text x="${c[0] + c[2] - 1.5}" y="${c[1] + c[3] - 2}" font-size="2.4" fill="#111" text-anchor="end">${esc(dates[c[4]] || '')}</text>`;
+  }
+  $('canvas').innerHTML = s + `<rect x="0" y="0" width="${b.w}" height="${b.h}" fill="none" stroke="#16202c" stroke-width=".7"/></svg>`;
+  $('blocks').innerHTML = Object.keys(B).map(n => `<button data-b="${esc(n)}" class="${n === block ? 'on' : ''}">${esc(n)}</button>`).join('');
+  $('count').textContent = `${b.c.filter(c => c[4]).length} fields`;
+  const lacks = Object.entries(F).filter(([k, f]) => f.iso && !has(k)).map(([, f]) => f.n);
+  $('msgs').innerHTML = (note ? `<div class="msg warn">${esc(note)}</div>` : '') +
+    (lacks.length ? `<div class="msg">ISO 7200 also asks for: ${lacks.join(', ')}. A note only: a block of your own may leave them out.</div>` : '<div class="msg">Has every field ISO 7200 asks for.</div>');
+}
+function row(k) {
+  const f = F[k], own = (pageV[k] ?? '') !== '';
+  if (f.scope === 'project' || f.scope === 'auto') return `<div class="row"><label>${f.n}</label><div class="ro">${esc(value(k)) || '—'}</div></div>`;
+  const inherited = f.scope === 'both' && !own;
+  let ed = f.choices ? `<select data-v="${k}">${f.choices.map(o => `<option ${o === value(k) ? 'selected' : ''}>${o}</option>`).join('')}</select>`
+    : `<input data-v="${k}" value="${esc(value(k))}" class="${inherited ? 'inh' : f.scope === 'both' ? 'own' : ''}" title="${inherited ? 'From the project. Type to give this page its own.' : ''}">`;
+  if (f.date) ed = `<div class="two">${ed}<input data-d="${k}" value="${esc(dates[k])}" placeholder="YYYY-MM-DD"></div>`;
+  const c = cells().find(x => x[4] === k), size = c ? letters(c) : 9;
+  return `<div class="row ${f.date ? 'sign' : ''}"><label>${f.n}</label>${ed}${f.scope === 'both' && own ? `<button class="act" data-r="${k}" title="Back to the project's value">↺</button>` : '<span></span>'}
+    ${size < MIN ? `<div class="small">Printed ${size.toFixed(1)} mm high: too small to read. Shorten it.</div>` : ''}</div>`;
+}
+function sec(id, name, body, sum = '') {
+  return `<div class="sec ${shut.has(id) ? 'shut' : ''}"><h4 data-s="${id}"><i>${shut.has(id) ? '▶' : '▼'}</i>${name}<small>${sum}</small></h4><div class="body">${body}</div></div>`;
+}
+function drawProps() {
+  const shown = g => Object.keys(F).filter(k => F[k].g === g && has(k));
+  const part = (id, name, g, extra = '') => { const ks = g.flatMap(shown); return ks.length ? sec(id, name, ks.map(row).join('') + extra) : ''; };
+  const kept = Object.keys(pageV).filter(k => pageV[k] !== '' && !has(k) && k !== 'title' && k !== 'type');
+  // The number, the title and the type belong to the page whatever its title block shows.
+  const pageRows = `<div class="row"><label>Page number</label><input value="4"></div>${row('title')}${row('type')}`;
+  $('props').innerHTML = sec('page', 'Page', pageRows) + part('doc', 'Document', ['Document']) +
+    part('proj', 'Project', ['Project'], '<button class="link">Project properties…</button>') + part('sign', 'Sign-off', ['Sign-off']) + part('own', 'Own fields', ['Own fields']) +
+    sec('frame', 'Plot frame', '<div class="row"><label>Frame</label><div class="ro">A3 landscape</div></div><button>Change…</button> <button>Open ↗</button>', 'A3 · Landscape') +
+    (kept.length ? sec('other', `Not in this frame (${kept.length})`, '<div class="hint">Kept with the page, not printed.</div>' + kept.map(row).join('')) : '');
+  $('ttl').textContent = value('title') || 'Untitled';
+}
+const all = () => { drawFields(); drawBlock(); drawProps(); };
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-b],[data-r],[data-s]');
+  if (e.target.id === 'add') { note = 'A dialog asks for the name (English, Vietnamese), whose field it is (project, page, project with the page\'s own) and the kind (text, date, choice).'; return drawBlock(); }
+  if (e.target.id === 'apply') { note = 'A dialog lists the values that differ from the other pages, each with a tick, and asks: all pages, or a range such as 2-5, 8. One undo step.'; return drawBlock(); }
+  if (!t) return;
+  note = '';
+  if (t.dataset.b) block = t.dataset.b;
+  if (t.dataset.r) pageV[t.dataset.r] = '';
+  if (t.dataset.s) shut.has(t.dataset.s) ? shut.delete(t.dataset.s) : shut.add(t.dataset.s);
+  all();
+});
+document.addEventListener('change', e => {
+  const d = e.target.dataset; note = '';
+  if (d.f) {
+    const at = cells().find(c => c[4] === d.f), free = cells().find(c => !c[4]);
+    if (at) at[4] = null; else if (free) free[4] = d.f; else note = 'No free cell in this block: clear one, or draw one in the editor and put the field there.';
+  } else if (d.v) { const v = e.target.value.trim(); pageV[d.v] = F[d.v].scope === 'both' && v === project[d.v] ? '' : v; }
+  else if (d.d) dates[d.d] = e.target.value.trim();
+  else return;
+  all();
+});
+all();
+</script>
+</body>
+</html>
