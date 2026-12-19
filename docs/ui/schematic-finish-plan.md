@@ -36,7 +36,9 @@ Drawn to [16-drawing-standard.md](../16-drawing-standard.md), with function type
 
 Batch (a) **built 2026-12-19**, before the gate (owner: go on): 61 parts - ATO, MINI, MICRO2, MAXI, MIDI and MEGA fuses and an
 ATO-footprint breaker; what each was checked against is in [library/README.md](../../library/README.md). No fusible link part.
-The gate of P passed 2026-12-19 (owner); batch (b) may start.
+The gate of P passed 2026-12-19 (owner). Batch (b), relays, **waits for datasheets**: those of TE (V23234), Panasonic (CM) and
+Littelfuse (ISO micro) could not be opened from here on 2026-12-19, and a part nobody checked stays out. Needed per relay: terminals,
+coil voltage, contact current of NO and NC at 12 V and 24 V, the suppression and the polarity of 85 / 86.
 
 The 48 parts in `tests/TestLibrary` are in the new format already and serve as the starting point, not as the answer: each is
 checked against a datasheet (pins, functions, values) before it enters `library/`. A part nobody can check stays out.
