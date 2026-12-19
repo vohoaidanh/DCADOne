@@ -126,7 +126,7 @@ public static class PartStarts
         public Part Create(PartStartInput input)
         {
             var symbol = input.Symbol ?? throw new ArgumentException("A symbol is needed.", nameof(input));
-            var kind = input.Category == ProductGroupId.Fuse || input.Category == ProductGroupId.Relay ? PortKind.Blade : PortKind.Connector;
+            var kind = input.Category.IsWithin(ProductGroupId.Fuse) || input.Category.IsWithin(ProductGroupId.Relay) ? PortKind.Blade : PortKind.Connector;
             return Base(input) with
             {
                 ConnectionPoints = [new PortDef { Id = "P", Kind = kind, Pins = ValueList.From(symbol.Pins.Select(p => new PinDef { Id = p.Id })) }],

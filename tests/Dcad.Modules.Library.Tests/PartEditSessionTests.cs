@@ -186,6 +186,19 @@ public sealed class PartEditSessionTests
     [Fact]
     public void AnEmptySlug_GivesNoId() => Assert.Null(PartStarts.IdFor("ACME", " / "));
 
+    [Theory]
+    [InlineData("electrical/protection/fuse-ato", PortKind.Blade)]
+    [InlineData("electrical/relays/mini", PortKind.Blade)]
+    [InlineData("electrical/lighting", PortKind.Connector)]
+    public void FromASymbol_AGroupUnderFusesOrRelays_HasBladesToo(string group, PortKind kind)
+    {
+        var symbol = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/fuse"), Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left)] };
+
+        var part = PartStarts.All.Single(s => s.Id == "symbol").Create(new PartStartInput("ACME", "F-20", ProductGroupId.Parse(group), Symbol: symbol));
+
+        Assert.Equal(kind, Assert.Single(part.ConnectionPoints).Kind);
+    }
+
     [Fact]
     public void FromASymbol_APortP_APinPerSymbolPin_AndAnIdentityMap()
     {
