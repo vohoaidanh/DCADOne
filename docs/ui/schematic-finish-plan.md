@@ -51,9 +51,14 @@ Order: d (title block gallery) → e (Placeholder) → f (updates) → g (page l
 ### F6 - Small open ends. Small
 - SR-LIB-10 and SR-DEV-17: bind *Promote to library* to the action the Library page has.
 - SR-PAGE-13: a *Device list* page, generated like the Contents page (CR-35 step 8), never stored.
-- Pasting into another project a device whose part is only in the first project (SE-10): check today's behaviour; carry the part along.
+- Pasting into another project a device whose part is only in the first project (SE-10): **built 2026-12-19**, with shapes and wire groups.
 - Performance on a vehicle-sized project (D8, D9, V4 in [open-questions.md](../open-questions.md)): measure open, pan, one edit and a
   10 000-row table; change code only where a budget is missed.
+
+### Proposed 2026-12-19, each waits for the owner ([decisions.md](decisions.md))
+- CR-47 *Automatic wires keep apart* and CR-48 *Revisions are made in dcad*: before F7. CR-47 changes how every drawing looks, so it
+  comes before the owner's last run.
+- CR-49 *Ready for a second workspace and for plugins*: after F7, before U4.
 
 ### F7 - Sign-off (S9). Needs the owner
 1. The S9 script is rewritten for today's app: Insert instead of Quick insert, devices with no part, the symbol editor apart

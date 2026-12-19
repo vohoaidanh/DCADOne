@@ -99,6 +99,8 @@ for automotive electrical schematics and wiring harness design.
    CR-46 (2026-12-19, built): the title block decides the fields - which fields a page has and what their values are come only from Core
    `FrameFields` (`Of(frame)`, `ValueOf`, `WithPageValue`; never read `Sheet.TitleBlock` or a frame's text yourself), names from Sdk
    `FrameFieldNames`; rows of a page `Pages.PageFields`; a company's own field is defined in `TitleBlock.OwnFields`.
+   SE-10 mended 2026-12-19: what a piece of another project needs comes only through Core `BringDefinitions`; a shape is moved only by `PrimitiveMove.MovedBy`.
+   CR-47 (automatic wires keep apart), CR-48 (revisions), CR-49 (plugins, splitting the large view models) are Proposed: not to be built before the owner approves.
    **Step P (2026-12-05, branch `feat/parts-model`, ADR 0023, CR-38, plan `docs/ui/parts-work-plan.md`): parts, functions and
    devices the EPLAN way** - function types and product groups as library data, parts with function templates and no
    drawing, devices that store their functions and may have no part, no stand-in parts; funnel first (one class per

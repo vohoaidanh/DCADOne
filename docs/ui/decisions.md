@@ -1659,3 +1659,56 @@ Built:             2026-12-19. Core `FrameField` / `FrameFields` (the catalogue,
                    Own fields the project fills in are offered, empty, among the custom values of Project properties, by their key.
                    The Fields list is the title block editor's; a plot frame's own texts still take their fields from the *Insert* list.
 Affected:          SC-PROP (page section), PG-04, TB-05, TB-06, TB-07, CR-36 e, ISO 7200 block `dcad/iso7200`.
+
+### CR-47  Automatic wires keep apart    Status: Proposed 2026-12-19
+Raised:            2026-12-19, review of the workspace asked for by the owner; the owner agreed to the order.
+Found:             the router looks at one wire at a time (routing.md, *Not here*), so wires run on top of each other and read as joined.
+                   On `machine-24v` 19 of 53 wires share a run with a wire they have no pin in common with. A reader cannot
+                   tell there which wire goes where; dcad itself connects nothing by it (ADR 0001).
+Elsewhere:         EPLAN: the symbols and the T-nodes are lined up by hand, and the lines follow from them. QElectroTech: the
+                   conductor is pulled aside by hand, as our grips do (WR-10). Capital was not looked up.
+Decision:          1. After the Auto wires of a page are routed, a run that lies on another wire's run moves to the nearest free line beside it,
+                      one pin grid step (2.5 mm) at a time. Only inner runs move: a stub stays on its pin.
+                   2. Two wires on one pin share their stub and nothing more.
+                   3. Manual wires never move; the others keep clear of them.
+                   4. Worked out when the page is drawn, never stored, in a fixed order, so screen and PDF match.
+                   5. When there is no free line within 15 mm the wire stays where it was.
+                   6. Setting *Keep automatic wires apart* per project (Drawing), on by default.
+Seen by the user:  pages drawn before look different: wires that lay on each other stand side by side. A wire pulled into shape stays.
+                   Adding a wire can move another automatic wire by a step.
+Not in it:         going around symbol bodies (WR-05; one wire of 53 crosses one), fewer crossings, parallel wires (WR-22).
+Order:             a) the spreading in `Dcad.Canvas.Routing`, test-first, with a budget for 500 wires on a page; b) the page, the PDF and
+                   the previews of the wire and move tools; c) the setting, the snapshots, a sheet before / after for the owner.
+Affected:          WR-02, WR-08, routing.md, ADR 0017 (the path of an Auto wire depends on the page, not only on its ends).
+
+### CR-48  Revisions are made in dcad    Status: Proposed 2026-12-19
+Raised:            2026-12-19, as CR-47. Brings the schematic half of M6-T6 forward.
+Found:             the title block prints the newest revision and Project properties lists them, but nothing in the app makes one
+                   (Core `AddRevision` has no caller). A drawing cannot leave with a revision other than one typed on each page.
+Elsewhere:         EPLAN: a revision is generated for the project with a name, a person and a comment; finished pages are write-protected and
+                   later changes are marked.
+Decision:          1. Output ▸ *Release revision…* (`RELEASE`): the next index offered (A → B, 1 → 2), date, author, description.
+                   2. It shows the DRC result first. Errors do not stop it, but ask once more.
+                   3. One undo step: the revision is added and every wire number locked, so a renumber never changes a released number.
+                   4. Project properties ▸ Revisions: the text of the newest can be corrected and the newest taken back; older ones are read only.
+                   5. After a change the status bar says *Changed since B*. The revision keeps a fingerprint of the drawing for it
+                      (a field in project.json, in place: CR-04).
+Not in it:         write-protected pages, marks on what changed, comparing two revisions, releasing a harness (U4).
+Order:             a) Core: the next index, the fingerprint, take back; b) the command and its dialog; c) Project properties and the status bar.
+Affected:          M6-T6, PR-01, CR-46 (Revision and Date of issue then fill themselves in).
+
+### CR-49  Ready for a second workspace and for plugins    Status: Proposed 2026-12-19
+Raised:            2026-12-19, as CR-47. Comes after the Schematic sign-off (S9), before U4 (harness).
+Found:             1. The registry takes `Tools` and `Representations` and nothing reads them; of an `EntityKinds` entry only its existence
+                      is checked. So a plugin cannot draw on a page, bring a tool, or show properties and a menu for what it adds.
+                   2. `ReportBuilder.Build` is a fixed list of six; a plugin can add a file format, not a table.
+                   3. `SheetEditorViewModel` (3 files), `SchematicPages` and `MainWindowViewModel` have 2000 lines and more. The first holds what
+                      every canvas needs (selection, snapping, running a tool, pan and zoom) together with what only schematic needs.
+Decision:          1. What every canvas needs becomes one class the Schematic and the Harness pages both use; the schematic part stays.
+                      `SchematicPages` splits by task: pages, going back and forth, placing, dialogs.
+                   2. The page, the PDF and the command line draw a plugin's items; a plugin's tool runs by its command; its things have
+                      properties and a menu. A report is a contribution, and the six built-in ones register the same way.
+                   3. Proof: the sample plugin of the tests adds an item, a tool and a report, with no reference to the App.
+Not in it:         loading plugins from a folder (ADR 0007 stage 2); network kinds as data (FlexRay when a project needs it).
+Risk:              moving code breaks behaviour. Each slice moves one thing, changes no test but its names, and ends with the full suite.
+Affected:          docs/15-extensibility.md, REP-14, REP-15, ADR 0016.
