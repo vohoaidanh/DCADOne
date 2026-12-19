@@ -22,5 +22,14 @@
   <Thickness x:Key="ShEditorPadding">6,3</Thickness>
   <!-- The inside of the left and right columns: their content keeps clear of the column edges and the scroll bar. -->
   <Thickness x:Key="ShPanelPadding">10,8,14,8</Thickness>
+  <!-- CR-45: the opposite of ShPanelPadding - a navigator whose lines run from edge to edge takes the padding back. -->
+  <Thickness x:Key="ShPanelBleed">-10,-8,-14,-8</Thickness>
+  <Thickness x:Key="ShNavBarPadding">10,8</Thickness>
+  <x:Double x:Key="ShNavGroupHeight">28</x:Double>
+  <x:Double x:Key="ShNavPieceHeight">23</x:Double>
+  <x:Double x:Key="ShNavFieldHeight">30</x:Double>
+  <StreamGeometry x:Key="ShSearchShape">M 2,6 A 4,4 0 1 1 10,6 A 4,4 0 1 1 2,6 M 9,9 L 13.5,13.5</StreamGeometry>
+  <StreamGeometry x:Key="ShFilterShape">M 1.5,2.5 L 13.5,2.5 L 9,8 L 9,13 L 6,11.5 L 6,8 Z</StreamGeometry>
+  <StreamGeometry x:Key="ShWarnShape">M 8,2 L 14.5,13.5 L 1.5,13.5 Z M 8,6.2 L 8,9.8 M 8,11.3 L 8,12</StreamGeometry>
   <CornerRadius x:Key="ShFrameCornerRadius">4</CornerRadius>
 </ResourceDictionary>

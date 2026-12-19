@@ -3,11 +3,17 @@
              xmlns:nav="using:Dcad.Modules.Schematic.Navigation"
              xmlns:loc="using:Dcad.Modules.Schematic"
              x:Class="Dcad.Modules.Schematic.Navigation.ProjectTabView"
-             x:DataType="nav:ProjectTabViewModel">
+             x:DataType="nav:ProjectTabViewModel"
+             Margin="{DynamicResource ShPanelBleed}">
   <!-- The Project navigator (SC-NAV-01, CR-10): the project's pages; devices are in the Devices navigator. -->
-  <Grid RowDefinitions="Auto,*" Margin="4" RowSpacing="4">
-    <TextBlock Classes="muted caption" Grid.Row="0" Text="{x:Static loc:SchematicStrings.ProjectSheetsHeader}" FontWeight="SemiBold" Margin="4,4,0,0" />
-    <ListBox Grid.Row="1" Background="Transparent" x:Name="SheetList" ItemsSource="{Binding Sheets}" SelectedItem="{Binding SelectedSheet, Mode=TwoWay}">
+  <Grid RowDefinitions="Auto,*">
+    <Border Classes="navBar">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="navTitle" Text="{x:Static loc:SchematicStrings.ProjectSheetsHeader}" />
+        <TextBlock Classes="navNote" Grid.Column="1" Text="{Binding Sheets.Count}" Margin="0,0,4,0" />
+      </Grid>
+    </Border>
+    <ListBox Grid.Row="1" Classes="nav" Margin="0,3,0,0" x:Name="SheetList" ItemsSource="{Binding Sheets}" SelectedItem="{Binding SelectedSheet, Mode=TwoWay}">
       <ListBox.ContextMenu>
         <ContextMenu>
           <MenuItem Header="{x:Static loc:SchematicStrings.ProjectOpenPage}" Command="{Binding OpenSheetCommand}" CommandParameter="{Binding SelectedSheet}" />
@@ -19,6 +25,16 @@
           <MenuItem Header="{x:Static loc:SchematicStrings.ProjectPageProperties}" Command="{Binding PagePropertiesCommand}" CommandParameter="{Binding SelectedSheet}" />
         </ContextMenu>
       </ListBox.ContextMenu>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="nav:SheetItem">
+          <Border Classes="navRow">
+            <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+              <TextBlock Classes="navTag" Text="{Binding Number}" MinWidth="24" />
+              <TextBlock Classes="navNote" Grid.Column="1" Text="{Binding Title}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" />
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
     </ListBox>
   </Grid>
 </UserControl>

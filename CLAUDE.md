@@ -94,6 +94,8 @@ for automotive electrical schematics and wiring harness design.
    pane (CR-43; the last = the arranging state), one toolbar, table first, bottom bar. A symbol's prefix, variant and standard come only from Core `TagPrefixes` / `SymbolFacts`.
    CR-44 (2026-12-18, built): symbol groups are made, renamed (typed in the tree) and moved by the right-click menu of the left pane
    (Library `Browser/Arranging/GroupMenu`); add a group action there, never a toolbar button.
+   CR-45 (2026-12-19, built): the left column's look - navigators use the `nav*` / `segments` classes of ShellStyles; the Devices
+   navigator's segments are `DesignTabViewModel.Views`.
    **Step P (2026-12-05, branch `feat/parts-model`, ADR 0023, CR-38, plan `docs/ui/parts-work-plan.md`): parts, functions and
    devices the EPLAN way** - function types and product groups as library data, parts with function templates and no
    drawing, devices that store their functions and may have no part, no stand-in parts; funnel first (one class per

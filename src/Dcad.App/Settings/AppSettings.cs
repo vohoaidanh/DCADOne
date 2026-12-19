@@ -92,7 +92,7 @@ public sealed record AppSettings
     /// <summary>The document tabs open in each recent project and the one in front, by project folder (SH-18).</summary>
     public IReadOnlyDictionary<string, ProjectTabSet> ProjectTabs { get; init; } = NoProjectTabs;
 
-    public const double DefaultLeftColumnWidth = 260;
+    public const double DefaultLeftColumnWidth = 320;
 
     public const double MinLeftColumnWidth = 200;
     public const double MaxLeftColumnWidth = 480;

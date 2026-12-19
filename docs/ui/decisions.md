@@ -1591,3 +1591,18 @@ Built:             Right click on a symbol group: *New group inside*, *Rename* (
                    *Add group*, *Rename group*, *Move to group…* and *Reset to default* left the toolbar; the last two are in the
                    context menu of a symbol in the list. The inspector's form for a new group is gone.
 Affected:          CR-42 b, symbol-groups.md section 3a (outside Arrange groups can be changed too), library.md LB-04.
+
+### CR-45  The left column drawn after the owner's picture    Status: Requested by the owner 2026-12-19, built
+Raised:            2026-12-19, owner: sent a picture of the Devices navigator and asked for the left column to look like it.
+Built:             a) Devices: search with a glass, grouping, a funnel; the filters and *Signals* as joined segments on one line; groups
+                      with a line between them, a triangle that folds them and their count; rows with the dot, tag, description, what is
+                      free, and an open triangle for open pins. Lines run from edge to edge of the column.
+                   b) Project: the same head and rows (number, title).
+                   c) The tabs of the side columns are framed plates. The classes (`navBar`, `segments`, `navGroup`, `navHead`, `navRow`, ...)
+                      are in ShellStyles: a new navigator uses them.
+                   d) Short words (*Unplaced*, *Page*); the tooltip says the whole. The column is 320 wide by default (was 260),
+                      so that the segments stand on one line; a width already saved stays, and they wrap in a narrower column.
+Decided here:      the picture does not say what its funnel counts. It shows or hides the segments and counts what narrows the list (the
+                   filter, the search text). A folded group stays folded through an edit; a search opens every group it finds in.
+                   A device drawn in part keeps its own dot (a green ring with a centre); the picture has two states only.
+Affected:          SC-NAV-01, SC-NAV-02, D-63 (look only).

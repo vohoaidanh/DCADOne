@@ -139,9 +139,9 @@
   <data name="ContextGoToOtherEnd" xml:space="preserve"><value>Tới đầu kia của dây</value></data>
   <data name="DesignTabTitle" xml:space="preserve"><value>Thiết bị</value></data>
   <data name="DesignFilterAll" xml:space="preserve"><value>Tất cả</value></data>
-  <data name="DesignFilterNotPlaced" xml:space="preserve"><value>Chưa đặt hết</value></data>
+  <data name="DesignFilterNotPlaced" xml:space="preserve"><value>Chưa đặt</value></data>
   <data name="DesignFilterOpenPins" xml:space="preserve"><value>Chân hở</value></data>
-  <data name="DesignFilterThisPage" xml:space="preserve"><value>Trang này</value></data>
+  <data name="DesignFilterThisPage" xml:space="preserve"><value>Trang</value></data>
   <data name="DesignGroupNone" xml:space="preserve"><value>Không nhóm</value></data>
   <data name="DesignFunctionFree" xml:space="preserve"><value>— trống</value></data>
   <data name="DesignFreeCount" xml:space="preserve"><value>còn {0} trống</value></data>
@@ -183,7 +183,7 @@
   <data name="ToolOptionValue" xml:space="preserve"><value>Giá trị</value></data>
   <data name="ToolOptionRemaining" xml:space="preserve"><value>Đặt tiếp các ký hiệu còn lại</value></data>
   <data name="ValueInvalid" xml:space="preserve"><value>'{0}' không phải giá trị. Dùng số, có thể kèm p, n, u, m, k, M hoặc G (4.7k).</value></data>
-  <data name="DesignFilterNoRealPart" xml:space="preserve"><value>Chưa có linh kiện</value></data>
+  <data name="DesignFilterNoRealPart" xml:space="preserve"><value>Thiếu LK</value></data>
   <data name="DeviceNoRealPart" xml:space="preserve"><value>Chưa gán linh kiện thật</value></data>
   <data name="ContextAssignPart" xml:space="preserve"><value>Gán linh kiện</value></data>
   <data name="GenericPartsNone" xml:space="preserve"><value>GENERICPARTS: mọi thiết bị đều có linh kiện thật.</value></data>
@@ -205,9 +205,16 @@
   <data name="HintWireRouting" xml:space="preserve"><value>Auto: đường dây tự đi theo khi di chuyển ký hiệu. Manual: giữ các điểm gấp bạn đã vẽ; chọn Auto để đi lại tự động.</value></data>
   <data name="HintDeviceLocation" xml:space="preserve"><value>Vị trí lắp thiết bị trên xe (Devices > Locations).</value></data>
   <data name="HintDeviceParent" xml:space="preserve"><value>Thiết bị chứa thiết bị này: rơ-le trong hộp cầu chì, module trong vỏ ECU.</value></data>
-  <data name="DevicesFilterHint" xml:space="preserve"><value>Lọc: tag, mô tả, linh kiện…</value></data>
+  <data name="DevicesFilterHint" xml:space="preserve"><value>Lọc: tag, mô tả…</value></data>
   <data name="DevicesGroupBy" xml:space="preserve"><value>Nhóm theo</value></data>
   <data name="DevicesSignals" xml:space="preserve"><value>Tín hiệu</value></data>
+  <data name="DevicesFilterTip" xml:space="preserve"><value>Tag, mô tả hoặc linh kiện</value></data>
+  <data name="DevicesFunnelTip" xml:space="preserve"><value>Hiện hoặc ẩn bộ lọc. Con số cho biết đang có mấy điều kiện thu hẹp danh sách: bộ lọc và chữ tìm.</value></data>
+  <data name="DesignFilterAllTip" xml:space="preserve"><value>Mọi thiết bị của dự án</value></data>
+  <data name="DesignFilterNotPlacedTip" xml:space="preserve"><value>Chưa đặt hết: chưa vẽ ở đâu, hoặc còn phần chưa vẽ</value></data>
+  <data name="DesignFilterOpenPinsTip" xml:space="preserve"><value>Thiết bị có chân chưa nối dây</value></data>
+  <data name="DesignFilterThisPageTip" xml:space="preserve"><value>Thiết bị vẽ trên trang này</value></data>
+  <data name="DevicesSignalsTip" xml:space="preserve"><value>Các tín hiệu của dự án thay cho thiết bị</value></data>
   <data name="DesignGroupOther" xml:space="preserve"><value>Khác</value></data>
   <data name="DesignSignalSummary" xml:space="preserve"><value>{0} ({1} dây, {2} chân)</value></data>
   <data name="DevicesPlace" xml:space="preserve"><value>Đặt</value></data>

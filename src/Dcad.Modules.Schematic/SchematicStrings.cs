@@ -382,6 +382,20 @@ public static class SchematicStrings
 
     public static string DesignFilterNoRealPart => Get(nameof(DesignFilterNoRealPart));
 
+    public static string DevicesFilterTip => Get(nameof(DevicesFilterTip));
+
+    public static string DevicesFunnelTip => Get(nameof(DevicesFunnelTip));
+
+    public static string DesignFilterAllTip => Get(nameof(DesignFilterAllTip));
+
+    public static string DesignFilterNotPlacedTip => Get(nameof(DesignFilterNotPlacedTip));
+
+    public static string DesignFilterOpenPinsTip => Get(nameof(DesignFilterOpenPinsTip));
+
+    public static string DesignFilterThisPageTip => Get(nameof(DesignFilterThisPageTip));
+
+    public static string DevicesSignalsTip => Get(nameof(DevicesSignalsTip));
+
     public static string DeviceNoRealPart => Get(nameof(DeviceNoRealPart));
 
     public static string ContextAssignPart => Get(nameof(ContextAssignPart));

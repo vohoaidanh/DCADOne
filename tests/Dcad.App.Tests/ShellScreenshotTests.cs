@@ -94,6 +94,57 @@ public sealed class ShellScreenshotTests
         }
     }
 
+    /// <summary>CR-45: the left column's navigators, light and dark: Devices with one device opened, then Project.</summary>
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TheNavigators_AreCaptured(bool dark)
+    {
+        var root = RepoRoot();
+        var output = Environment.GetEnvironmentVariable("DCAD_UI_SCREENSHOTS") == "1"
+            ? Path.Combine(root, "docs", "ui", "shots", "CR45")
+            : Path.Combine(Path.GetTempPath(), "dcad-screenshots-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(output);
+        var temp = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString());
+        var project = Path.Combine(temp, "headlamp.dcad");
+        CopyFolder(Path.Combine(root, "samples", "headlamp.dcad"), project);
+
+        var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(temp, "settings.json")));
+        var application = Avalonia.Application.Current!;
+        var window = new MainWindow { DataContext = shell, Width = 1000, Height = 900 };
+        var theme = dark ? "dark" : "light";
+        try
+        {
+            (dark ? shell.SetThemeDarkCommand : shell.SetThemeLightCommand).Execute(null);
+            window.Show();
+            shell.Session.OpenRecentCommand.Execute(project);
+            shell.ShowNavTabCommand.Execute(shell.NavTabs.Single(t => t.Id == "schematic.design"));
+            Dispatcher.UIThread.RunJobs();
+            var view = Assert.Single(window.GetVisualDescendants().OfType<DesignTabView>());
+            var devices = Assert.IsType<DesignTabViewModel>(view.DataContext);
+            Save(window, Path.Combine(output, $"devices-{theme}.png"));
+
+            // The segments stand on one line in a column of the default width.
+            var segments = view.GetVisualDescendants().OfType<ListBox>().Single(l => l.Classes.Contains("segments"));
+            Assert.Single(segments.GetVisualDescendants().OfType<ListBoxItem>().Select(i => i.Bounds.Y).Distinct());
+
+            var relay = devices.Groups.SelectMany(g => g.Devices).Single(d => d.Tag == "K1");
+            devices.SelectedDevice = relay;
+            relay.IsExpanded = true;
+            devices.Groups[0].IsExpanded = false;
+            devices.SearchText = "r";
+            Save(window, Path.Combine(output, $"devices-open-{theme}.png"));
+
+            shell.ShowNavTabCommand.Execute(shell.NavTabs.Single(t => t.Id == "schematic.project"));
+            Save(window, Path.Combine(output, $"project-{theme}.png"));
+        }
+        finally
+        {
+            window.Close();
+            application.RequestedThemeVariant = ThemeVariant.Default;
+        }
+    }
+
     [AvaloniaFact]
     public void TheNewProjectDialog_IsCaptured()
     {

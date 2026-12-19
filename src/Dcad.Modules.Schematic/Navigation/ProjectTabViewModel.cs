@@ -164,7 +164,7 @@ public sealed partial class ProjectTabViewModel : ObservableObject
         var document = _attachedStore?.Current;
         Replace(Sheets, document?.Sheets.Values
             .OrderBy(s => s.Number)
-            .Select(s => new SheetItem(s.Id, string.IsNullOrWhiteSpace(s.Title) ? $"{s.Number}" : $"{s.Number}  {s.Title}")) ?? []);
+            .Select(s => new SheetItem(s.Id, s.Number, s.Title)) ?? []);
 
         // Replacing the items drops the list box's selection; show the shared one again.
         Mirror(_host.Selection.Devices, _host.Selection.Sheet);

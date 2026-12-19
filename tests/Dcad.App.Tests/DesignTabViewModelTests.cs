@@ -176,4 +176,42 @@ public sealed class DesignTabViewModelTests
         Assert.Equal(TestParts.Relay.Id, DeviceParts.MainId(k2));
         Assert.Equal("=CABIN", k2.Location);
     }
+
+    [Fact]
+    public void TheSegments_ChooseAFilterOrTheSignals_AndTheFunnelCountsWhatNarrows()
+    {
+        var vm = new DesignTabViewModel(ShellTestExtensions.Host(NewSession(out _)));
+        Assert.Equal(DesignFilter.All, vm.SelectedView!.Filter);
+        Assert.False(vm.IsFiltered);
+
+        vm.SelectedView = vm.Views.Single(v => v.Filter is null);
+        Assert.True(vm.ShowsSignals);
+
+        vm.SelectedView = vm.Views.Single(v => v.Filter == DesignFilter.OpenPins); // a filter leaves the signals
+        Assert.False(vm.ShowsSignals);
+        Assert.Equal(DesignFilter.OpenPins, vm.Filter);
+
+        vm.SearchText = "K";
+        Assert.Equal(2, vm.FilterCount);
+        vm.SelectedView = null; // a list box with no row chosen changes nothing
+        Assert.Equal(DesignFilter.OpenPins, vm.Filter);
+    }
+
+    [Fact]
+    public void AFoldedGroup_StaysFoldedThroughAnEdit_AndASearchShowsWhatItFinds()
+    {
+        var host = ShellTestExtensions.Host(NewSession(out var store));
+        store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = "K1", Parts = DeviceParts.Only(TestParts.Relay.Id), Location = "=CABIN" }));
+        var vm = new DesignTabViewModel(host) { Grouping = DesignGrouping.Location };
+        vm.Groups.Single().IsExpanded = false;
+
+        store.Execute(new AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", Parts = DeviceParts.Only(TestParts.Lamp.Id), Location = "=FRONT" }));
+        Assert.False(vm.Groups.Single(g => g.Title == "=CABIN").IsExpanded);
+        Assert.True(vm.Groups.Single(g => g.Title == "=FRONT").IsExpanded);
+
+        vm.SearchText = "K1";
+        Assert.True(vm.Groups.Single().IsExpanded);
+        vm.SearchText = string.Empty;
+        Assert.False(vm.Groups.Single(g => g.Title == "=CABIN").IsExpanded);
+    }
 }

@@ -7,7 +7,9 @@ using Dcad.Core;
 namespace Dcad.Modules.Schematic.Navigation;
 
 /// <summary>A sheet in the project tree.</summary>
-public sealed record SheetItem(SheetId Id, string Label)
+public sealed record SheetItem(SheetId Id, int Number, string? Title)
 {
+    public string Label => string.IsNullOrWhiteSpace(Title) ? $"{Number}" : $"{Number}  {Title}";
+
     public override string ToString() => Label;
 }

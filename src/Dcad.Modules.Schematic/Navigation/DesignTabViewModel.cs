@@ -56,12 +56,12 @@ public static class DesignGroupingText
     };
 }
 
-/// <summary>The words of the Design tab's filter list.</summary>
+/// <summary>CR-45: one segment of the Devices navigator - the devices by a filter, or (no filter) the derived signals.</summary>
+public sealed record DesignView(DesignFilter? Filter, string Label, string Tip);
+
+/// <summary>The words of the Devices navigator's segments.</summary>
 public static class DesignFilterText
 {
-    public static readonly Avalonia.Data.Converters.IValueConverter Converter =
-        new Avalonia.Data.Converters.FuncValueConverter<DesignFilter, string>(filter => Of(filter));
-
     public static string Of(DesignFilter filter) => filter switch
     {
         DesignFilter.NotPlaced => SchematicStrings.DesignFilterNotPlaced,
@@ -69,6 +69,15 @@ public static class DesignFilterText
         DesignFilter.ThisPage => SchematicStrings.DesignFilterThisPage,
         DesignFilter.NoRealPart => SchematicStrings.DesignFilterNoRealPart,
         _ => SchematicStrings.DesignFilterAll,
+    };
+
+    public static string TipOf(DesignFilter filter) => filter switch
+    {
+        DesignFilter.NotPlaced => SchematicStrings.DesignFilterNotPlacedTip,
+        DesignFilter.OpenPins => SchematicStrings.DesignFilterOpenPinsTip,
+        DesignFilter.ThisPage => SchematicStrings.DesignFilterThisPageTip,
+        DesignFilter.NoRealPart => SchematicStrings.DeviceNoRealPart,
+        _ => SchematicStrings.DesignFilterAllTip,
     };
 }
 
@@ -155,6 +164,8 @@ public sealed partial class DesignDeviceNode : ObservableObject
         : FreePins == 1 ? SchematicStrings.DesignFreePin
         : FreePins > 1 ? DesignTabViewModel.Fill(SchematicStrings.DesignFreePins, FreePins) : string.Empty;
 
+    public bool HasFreeText => FreeText.Length > 0;
+
     /// <summary>The part, the status detail, and for a generic device that no real part is assigned.</summary>
     public string Tip => string.Join(" · ", new[] { PartText, StatusDetail, IsGeneric ? SchematicStrings.DeviceNoRealPart : null }
         .Where(t => !string.IsNullOrEmpty(t)));
@@ -198,21 +209,31 @@ public sealed record DesignSignalNode(
 public sealed partial class DesignTabViewModel : ObservableObject
 {
     private readonly IUiHost _host;
+
+    /// <summary>The groups the user folded, by title: a rebuild makes new rows.</summary>
+    private readonly HashSet<string> _folded = new(StringComparer.Ordinal);
     private DocumentStore? _attachedStore;
     private IReadOnlyDictionary<DeviceId, IReadOnlyList<FunctionPlacement>> _functions = new Dictionary<DeviceId, IReadOnlyList<FunctionPlacement>>();
     private bool _mirroring;
 
-    /// <summary>The Signals list is shown instead of the devices (the *Signals* chip).</summary>
+    /// <summary>The Signals list is shown instead of the devices (the *Signals* segment).</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedView))]
     private bool _showsSignals;
 
     [ObservableProperty]
     private DesignGrouping _grouping = DesignGrouping.Category;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedView), nameof(FilterCount), nameof(IsFiltered))]
     private DesignFilter _filter = DesignFilter.All;
 
+    /// <summary>The funnel: the segments are shown. What they filter stays on while they are not, and the funnel counts it.</summary>
     [ObservableProperty]
+    private bool _showsFilters = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FilterCount), nameof(IsFiltered))]
     private string _searchText = string.Empty;
 
     [ObservableProperty]
@@ -228,8 +249,36 @@ public sealed partial class DesignTabViewModel : ObservableObject
     public IReadOnlyList<DesignGrouping> GroupingOptions { get; } =
         [DesignGrouping.Category, DesignGrouping.Location, DesignGrouping.None];
 
-    public IReadOnlyList<DesignFilter> FilterOptions { get; } =
-        [DesignFilter.All, DesignFilter.NotPlaced, DesignFilter.OpenPins, DesignFilter.ThisPage, DesignFilter.NoRealPart];
+    /// <summary>CR-45: the segments - the filters of the devices, then the signals.</summary>
+    public IReadOnlyList<DesignView> Views { get; } =
+    [
+        .. new[] { DesignFilter.All, DesignFilter.NotPlaced, DesignFilter.OpenPins, DesignFilter.ThisPage, DesignFilter.NoRealPart }
+            .Select(f => new DesignView(f, DesignFilterText.Of(f), DesignFilterText.TipOf(f))),
+        new DesignView(null, SchematicStrings.DevicesSignals, SchematicStrings.DevicesSignalsTip),
+    ];
+
+    public DesignView? SelectedView
+    {
+        get => Views.First(v => ShowsSignals ? v.Filter is null : v.Filter == Filter);
+        set
+        {
+            if (value?.Filter is { } filter)
+            {
+                SetFilter(filter);
+            }
+            else if (value is not null)
+            {
+                ShowsSignals = true;
+            }
+        }
+    }
+
+    /// <summary>How many things narrow the list: the filter and the search text.</summary>
+    public int FilterCount => (Filter == DesignFilter.All ? 0 : 1) + (IsSearching ? 1 : 0);
+
+    public bool IsFiltered => FilterCount > 0;
+
+    private bool IsSearching => !string.IsNullOrWhiteSpace(SearchText);
 
     public DesignTabViewModel(IUiHost host)
     {
@@ -393,7 +442,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
 
         var query = doc.Devices.Values.AsEnumerable();
 
-        if (!string.IsNullOrWhiteSpace(SearchText))
+        if (IsSearching)
         {
             var search = SearchText.Trim();
             query = query.Where(d =>
@@ -459,11 +508,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
 
             foreach (var g in groups)
             {
-                Groups.Add(new DesignGroupNode
-                {
-                    Title = g.Key,
-                    Devices = new ObservableCollection<DesignDeviceNode>(g.Select(BuildDeviceNode)),
-                });
+                AddGroup(g.Key, g.Select(BuildDeviceNode));
             }
         }
         else if (Grouping == DesignGrouping.Location)
@@ -474,21 +519,36 @@ public sealed partial class DesignTabViewModel : ObservableObject
 
             foreach (var g in groups)
             {
-                Groups.Add(new DesignGroupNode
-                {
-                    Title = g.Key,
-                    Devices = new ObservableCollection<DesignDeviceNode>(g.Select(BuildDeviceNode)),
-                });
+                AddGroup(g.Key, g.Select(BuildDeviceNode));
             }
         }
         else
         {
-            Groups.Add(new DesignGroupNode
-            {
-                Title = SchematicStrings.DesignGroupNone,
-                Devices = new ObservableCollection<DesignDeviceNode>(filteredDevices.Select(BuildDeviceNode)),
-            });
+            AddGroup(SchematicStrings.DesignGroupNone, filteredDevices.Select(BuildDeviceNode));
         }
+    }
+
+    /// <summary>A folded group stays folded through a rebuild; a search shows every group it finds something in.</summary>
+    private void AddGroup(string title, IEnumerable<DesignDeviceNode> devices)
+    {
+        var group = new DesignGroupNode
+        {
+            Title = title,
+            Devices = new ObservableCollection<DesignDeviceNode>(devices),
+            IsExpanded = IsSearching || !_folded.Contains(title),
+        };
+        group.PropertyChanged += (_, _) =>
+        {
+            if (group.IsExpanded)
+            {
+                _folded.Remove(title);
+            }
+            else
+            {
+                _folded.Add(title);
+            }
+        };
+        Groups.Add(group);
     }
 
     /// <summary>Fills the one placeholder of a translated string (the module's way; no CompositeFormat per string).</summary>
@@ -564,7 +624,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
         var derived = DerivedModel.For(doc, catalog);
         var query = derived.Nets.All.AsEnumerable();
 
-        if (!string.IsNullOrWhiteSpace(SearchText))
+        if (IsSearching)
         {
             var search = SearchText.Trim();
             query = query.Where(n =>

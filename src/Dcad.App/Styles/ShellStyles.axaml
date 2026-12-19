@@ -186,6 +186,13 @@
     <Setter Property="FontSize" Value="11.5" />
     <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
   </Style>
+  <!-- CR-45: the tabs of the side columns; the chosen one is a small framed plate. -->
+  <Style Selector="Button.phtab">
+    <Setter Property="Padding" Value="10,3" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
+  </Style>
   <Style Selector="Button.otab">
     <Setter Property="Padding" Value="9,3" />
     <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
@@ -195,6 +202,181 @@
     <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ShAccentBrush}" />
     <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="Button.phtab.on">
+    <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryLineBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShAccentBrush}" />
+  </Style>
+
+  <!-- CR-45: the navigators of the left column (Project, Devices): filter bar, joined segments, group headers that fold,
+       rows and their pieces. -->
+  <Style Selector="Border.navBar">
+    <Setter Property="Padding" Value="{DynamicResource ShNavBarPadding}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="Border.navBar TextBox, Border.navBar ComboBox, Border.navBar ToggleButton">
+    <Setter Property="MinHeight" Value="{DynamicResource ShNavFieldHeight}" />
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+  <Style Selector="Border.navBar TextBox, Border.navBar ComboBox">
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+  </Style>
+  <Style Selector="Border.navBar TextBox">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ToggleButton.navFilter">
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="ToggleButton.navFilter /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.navFilter:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
+  </Style>
+  <Style Selector="ToggleButton.navFilter.on /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.navFilter.on:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryLineBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShPrimaryBrush}" />
+  </Style>
+  <Style Selector="Path.navGlyph">
+    <Setter Property="Stroke" Value="{Binding $self.(TextElement.Foreground)}" />
+    <Setter Property="StrokeThickness" Value="1.3" />
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Path.navGlyph.faint">
+    <Setter Property="Stroke" Value="{DynamicResource ShInk3Brush}" />
+  </Style>
+  <Style Selector="Path.navGlyph.warn">
+    <Setter Property="Stroke" Value="{DynamicResource ShWarnBrush}" />
+  </Style>
+  <Style Selector="ListBox.segments">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="0,0,1,1" />
+  </Style>
+  <Style Selector="ListBox.segments ListBoxItem">
+    <Setter Property="Padding" Value="7,4" />
+    <Setter Property="Margin" Value="0,0,-1,-1" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ShSurfaceBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeCaption}" />
+  </Style>
+  <Style Selector="ListBox.segments ListBoxItem:nth-child(1)">
+    <Setter Property="CornerRadius" Value="4,0,0,4" />
+  </Style>
+  <Style Selector="ListBox.segments ListBoxItem:nth-last-child(1)">
+    <Setter Property="CornerRadius" Value="0,4,4,0" />
+  </Style>
+  <Style Selector="ListBox.segments ListBoxItem:selected">
+    <Setter Property="ZIndex" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryBrush}" />
+  </Style>
+  <Style Selector="ListBox.segments ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShPrimaryBrush}" />
+  </Style>
+  <Style Selector="Border.navGroup">
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="0,3" />
+  </Style>
+  <Style Selector="ToggleButton.navHead">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="headBorder" Background="Transparent" Height="{DynamicResource ShNavGroupHeight}" Padding="10,0,14,0">
+          <Grid ColumnDefinitions="18,*">
+            <Path Name="headChevron" Data="M 0,0 L 5,4 L 0,8 Z" Fill="{DynamicResource ShInk2Brush}" Width="5" Height="8"
+                  HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,0,0,0" RenderTransformOrigin="50%,50%" />
+            <ContentPresenter Name="headContent" Grid.Column="1" Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Focusable" Value="False" />
+  </Style>
+  <Style Selector="ToggleButton.navHead:checked /template/ Path#headChevron">
+    <Setter Property="RenderTransform" Value="rotate(90deg)" />
+  </Style>
+  <Style Selector="ToggleButton.navHead:pointerover /template/ Border#headBorder">
+    <Setter Property="Background" Value="{DynamicResource ShChromeBrush}" />
+  </Style>
+  <Style Selector="TextBlock.navTitle">
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInkBrush}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="TextBlock.navNote">
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.navTag">
+    <Setter Property="FontFamily" Value="{DynamicResource ShMonoFont}" />
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInkBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.navRow">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Height" Value="{DynamicResource ShRowMinHeight}" />
+    <Setter Property="Padding" Value="10,0,14,0" />
+  </Style>
+  <Style Selector="Border.navRow.piece">
+    <Setter Property="Height" Value="{DynamicResource ShNavPieceHeight}" />
+    <Setter Property="Padding" Value="50,0,14,0" />
+  </Style>
+  <Style Selector="Border.navRow:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ShChromeBrush}" />
+  </Style>
+  <Style Selector="Border.navRow.sel">
+    <Setter Property="Background" Value="{DynamicResource ShAccentSoftBrush}" />
+  </Style>
+  <Style Selector="Border.navRow.free">
+    <Setter Property="Cursor" Value="SizeAll" />
+  </Style>
+  <Style Selector="Border.navRow.free TextBlock.name">
+    <Setter Property="FontStyle" Value="Italic" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
+  </Style>
+  <Style Selector="ToggleButton.navChevron">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="22" />
+    <Setter Property="Focusable" Value="False" />
+  </Style>
+  <Style Selector="ToggleButton.navChevron /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.navChevron:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ToggleButton.navChevron:checked Path">
+    <Setter Property="RenderTransform" Value="rotate(90deg)" />
+  </Style>
+  <Style Selector="ListBox.nav">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.nav ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+  <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShAccentSoftBrush}" />
+  </Style>
+  <Style Selector="ListBox.nav ListBoxItem:selected Border.navRow:pointerover">
+    <Setter Property="Background" Value="Transparent" />
   </Style>
 
   <!-- List rows of the command input (SH-14) and the palette (SH-15); the selected row is accent-soft. -->
