@@ -37,8 +37,9 @@ public sealed record TitleBlock
     /// <summary>What the block draws, in order.</summary>
     public ValueList<FrameElement> Elements { get; init; } = [];
 
-    /// <summary>The names of the fields a page fills in for this block (the Properties dialog offers them).</summary>
-    public ValueList<string> Fields { get; init; } = [];
+    /// <summary>CR-46: what dcad does not know of the fields this block prints - their names, whose value it is, how it is typed. Which
+    /// fields it prints is read off its texts (<see cref="FrameFields.Of(TitleBlock)"/>).</summary>
+    public ValueList<FrameField> OwnFields { get; init; } = [];
 }
 
 /// <summary>

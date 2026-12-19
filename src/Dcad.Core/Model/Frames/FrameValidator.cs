@@ -30,6 +30,13 @@ public static partial class FrameValidator
     [GeneratedRegex(@"^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*$")]
     private static partial Regex LibraryIdPattern();
 
+    /// <summary>An own field's key: it stands in an expression, so no braces, bars, quotes or spaces.</summary>
+    [GeneratedRegex(@"^[A-Za-z][A-Za-z0-9_.-]{0,63}$")]
+    private static partial Regex FieldKeyPattern();
+
+    /// <summary>CR-46: whether a title block may define a field with this key (well formed, and not one dcad has).</summary>
+    public static bool IsOwnFieldKey(string? key) => key is not null && FieldKeyPattern().IsMatch(key) && FrameFields.Find(key) is null;
+
     public static bool IsLibraryId(string? id) => id is not null && LibraryIdPattern().IsMatch(id);
 
     /// <param name="frame">The frame to check.</param>
@@ -138,6 +145,16 @@ public static partial class FrameValidator
         }
 
         CheckElements(name, block.Elements, block.WidthMm, block.HeightMm, add);
+        foreach (var field in block.OwnFields.Where(f => !IsOwnFieldKey(f.Key) || f.IsStandard || f.Owner is FieldOwner.Automatic))
+        {
+            add("FRAME_FIELD_INVALID", $"{name}: '{field.Key}' cannot be a field of its own (letters, digits, '_', '-' and '.', and no name dcad uses).");
+        }
+
+        foreach (var key in block.OwnFields.GroupBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key))
+        {
+            add("FRAME_FIELD_INVALID", $"{name} defines the field '{key}' twice.");
+        }
+
         return true;
     }
 

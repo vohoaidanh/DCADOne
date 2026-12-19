@@ -73,10 +73,10 @@ public sealed class PlotFrameModelTests
     {
         var small = StandardTitleBlock.Create(175, 35);
 
-        Assert.Equal(1 + 9 + 20, small.Elements.Count); // the frame, nine lines, a caption and a value per cell
+        Assert.Equal(1 + 11 + 24 + 3, small.Elements.Count); // the frame, eleven lines, a caption and a value per cell, three dates
         Assert.Empty(FrameValidator.Validate(PlotFrameDefaults.Shipped[PlotFrameDefaults.A4PortraitId]));
         var company = small.Elements.OfType<TextElement>().Single(t => t.Id == "caption-LegalOwner");
-        Assert.True(company.X < 5 && company.Y > 30, "the company is top left, as a form");
+        Assert.True(company.X > 130 && company.Y > 30, "the company is top right");
     }
 
     [Fact]

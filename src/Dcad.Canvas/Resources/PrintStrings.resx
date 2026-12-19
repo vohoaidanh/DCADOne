@@ -11,6 +11,9 @@
   <data name="Title" xml:space="preserve"><value>TITLE / DESCRIPTION</value></data>
   <data name="DrawnBy" xml:space="preserve"><value>DRAWN BY</value></data>
   <data name="CheckedBy" xml:space="preserve"><value>CHECKED BY</value></data>
+  <data name="ApprovedBy" xml:space="preserve"><value>APPROVED BY</value></data>
+  <data name="DocumentType" xml:space="preserve"><value>DOCUMENT TYPE</value></data>
+  <data name="DateOfIssue" xml:space="preserve"><value>DATE OF ISSUE</value></data>
   <data name="DocumentNumber" xml:space="preserve"><value>DOC NO</value></data>
   <data name="Customer" xml:space="preserve"><value>CUSTOMER</value></data>
   <data name="Sheet" xml:space="preserve"><value>SHEET</value></data>

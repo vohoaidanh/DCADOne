@@ -156,7 +156,13 @@ public sealed class LibraryPlotFrameTests
         foreach (var file in Directory.EnumerateFiles(Path.Combine(Repo.Library, "plotframes"), "*.json", SearchOption.AllDirectories))
         {
             var bytes = File.ReadAllBytes(file);
-            var canonical = PlotFrameFile.Write(PlotFrameFile.Read(bytes, file));
+            var frame = PlotFrameFile.Read(bytes, file);
+            var canonical = PlotFrameFile.Write(frame with
+            {
+                // The shipped frames place the standard title block as it is now, in their own size.
+                TitleBlocks = [.. frame.TitleBlocks.Select(p => p.Block.Id == StandardTitleBlock.Id
+                    ? p with { Block = StandardTitleBlock.Create(p.Block.WidthMm, p.Block.HeightMm) } : p)],
+            });
             if (Repo.UpdateGolden)
             {
                 File.WriteAllBytes(file, canonical);

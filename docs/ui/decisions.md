@@ -1607,7 +1607,7 @@ Decided here:      the picture does not say what its funnel counts. It shows or 
                    A device drawn in part keeps its own dot (a green ring with a centre); the picture has two states only.
 Affected:          SC-NAV-01, SC-NAV-02, D-63 (look only).
 
-### CR-46  The title block decides the fields; Page properties show them    Status: Proposed 2026-12-19
+### CR-46  The title block decides the fields; Page properties show them    Status: Approved 2026-12-19 (owner: "Duyệt"), being built
 Raised:            2026-12-19, owner: a wireframe of a Page properties panel to be judged, then "có thể linh hoạt các trường hiển thị và
                    khung tên ... chọn các trường hiển thị tuỳ ý thay vì mọi khung tên đều phải có số lượng trường giống nhau".
 Found:             1. A title block is drawn elements with `{expressions}` (CR-35), so it can already print any set of fields, but the Page

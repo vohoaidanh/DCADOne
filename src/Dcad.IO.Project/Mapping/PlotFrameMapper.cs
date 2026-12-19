@@ -88,7 +88,7 @@ internal static class PlotFrameMapper
         WidthMm = b.WidthMm,
         HeightMm = b.HeightMm,
         Elements = Map.List(b.Elements, ElementToDto),
-        Fields = Map.List(b.Fields, f => f),
+        OwnFields = Map.List(b.OwnFields, FieldToDto),
     };
 
     public static TitleBlock BlockFromDto(TitleBlockDto b) => new()
@@ -98,7 +98,25 @@ internal static class PlotFrameMapper
         WidthMm = b.WidthMm,
         HeightMm = b.HeightMm,
         Elements = Map.List(b.Elements, ElementFromDto),
-        Fields = Map.List(b.Fields, f => f),
+        OwnFields = Map.List(b.OwnFields, FieldFromDto),
+    };
+
+    private static FrameFieldDto FieldToDto(FrameField f) => new()
+    {
+        Key = f.Key,
+        Names = Map.Strings(f.Names),
+        Owner = Map.Value(f.Owner, FieldOwner.Page),
+        Kind = Map.Value(f.Kind, FrameFieldKind.Text),
+        Choices = Map.List(f.Choices, c => c),
+    };
+
+    private static FrameField FieldFromDto(FrameFieldDto f) => new()
+    {
+        Key = f.Key,
+        Names = Map.Strings(f.Names),
+        Owner = f.Owner ?? FieldOwner.Page,
+        Kind = f.Kind ?? FrameFieldKind.Text,
+        Choices = Map.List(f.Choices, c => c),
     };
 
     public static FrameElementDto ElementToDto(FrameElement element)

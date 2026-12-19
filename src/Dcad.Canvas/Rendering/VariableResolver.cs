@@ -57,17 +57,30 @@ public static partial class VariableResolver
 
     private static bool TryResolve(string name, ProjectDocument? document, Sheet? sheet, DateTimeOffset? now, out string value)
     {
-        // Check Sheet.TitleBlock first (case-insensitive)
+        // Check Sheet.TitleBlock first (case-insensitive). A blank value is none: the standard meaning below answers then.
+        var blank = false;
         if (sheet is not null)
         {
             foreach (var (k, v) in sheet.TitleBlock)
             {
                 if (string.Equals(k, name, StringComparison.OrdinalIgnoreCase))
                 {
-                    value = v;
-                    return true;
+                    if (!string.IsNullOrWhiteSpace(v))
+                    {
+                        value = v;
+                        return true;
+                    }
+
+                    blank = true;
                 }
             }
+        }
+
+        // CR-46: the fields of plot frames - the page's value, else the project's - are Core's to answer.
+        if ((document is not null || sheet is not null) && FrameFields.ByVariable(name) is { Owner: not FieldOwner.Automatic } field)
+        {
+            value = FrameFields.ValueOf(document, sheet, field);
+            return true;
         }
 
         // Standard known variable mappings (TB-06)
@@ -99,14 +112,6 @@ public static partial class VariableResolver
                 if (sheet is not null)
                 {
                     value = sheet.Number.ToString(CultureInfo.InvariantCulture);
-                    return true;
-                }
-                break;
-            case "sheet.title":
-            case "sheet.description":
-                if (sheet is not null)
-                {
-                    value = sheet.Title;
                     return true;
                 }
                 break;
@@ -162,37 +167,9 @@ public static partial class VariableResolver
                 }
                 value = string.Empty;
                 return true;
-            case "company":
-                value = ResolveMetaProp(document, "company", "Company") ?? ResolveSheetTB(sheet, "Company", "company") ?? string.Empty;
-                return true;
-            case "customer":
-            case "cust.":
-                value = ResolveMetaProp(document, "customer", "Customer") ?? ResolveSheetTB(sheet, "Customer", "customer") ?? string.Empty;
-                return true;
-            case "vehicle":
-                value = ResolveMetaProp(document, "vehicle", "Vehicle") ?? string.Empty;
-                return true;
             case "proj.no":
             case "project.number":
                 value = ResolveMetaProp(document, "number", "Project.Number", "proj.no") ?? string.Empty;
-                return true;
-            case "approvedby":
-            case "approved.by":
-                value = ResolveMetaProp(document, "approvedBy", "ApprovedBy") ?? ResolveSheetTB(sheet, "ApprovedBy") ?? string.Empty;
-                return true;
-            case "sheet.type":
-                value = sheet is not null ? sheet.Kind.ToString() : string.Empty;
-                return true;
-            case "sheet.drawnby":
-            case "drawnby":
-                value = ResolveSheetTB(sheet, "CreatedBy", "DrawnBy", "drawnby") ?? string.Empty;
-                return true;
-            case "sheet.checkedby":
-            case "checkedby":
-                value = ResolveSheetTB(sheet, "CheckedBy", "checkedby") ?? string.Empty;
-                return true;
-            case "sheet.date":
-                value = ResolveSheetTB(sheet, "DateOfIssue", "Date", "date") ?? string.Empty;
                 return true;
         }
 
@@ -233,7 +210,7 @@ public static partial class VariableResolver
         }
 
         value = string.Empty;
-        return false;
+        return blank;
     }
 
     private static string? ResolveMetaProp(ProjectDocument? document, params string[] keys)
@@ -246,24 +223,6 @@ public static partial class VariableResolver
         foreach (var key in keys)
         {
             if (document.Meta.Properties.TryGetValue(key, out var val))
-            {
-                return val;
-            }
-        }
-
-        return null;
-    }
-
-    private static string? ResolveSheetTB(Sheet? sheet, params string[] keys)
-    {
-        if (sheet is null)
-        {
-            return null;
-        }
-
-        foreach (var key in keys)
-        {
-            if (sheet.TitleBlock.TryGetValue(key, out var val))
             {
                 return val;
             }

@@ -27,7 +27,7 @@ public sealed class ProjectCommandsTests
         Assert.Equal(4, doc.PlotFrames.Count);
         var a3 = doc.PlotFrames[PlotFrameDefaults.A3LandscapeId];
         Assert.Equal((420.0, 297.0, 8, 6), (a3.Format.WidthMm, a3.Format.HeightMm, a3.Format.Grid.Columns, a3.Format.Grid.Rows));
-        Assert.Equal(11, a3.TitleBlocks[0].Block.Fields.Count);
+        Assert.Empty(FrameFields.MissingOfIso(FrameFields.Of(a3)));
         Assert.Equal(ProjectDocument.CurrentFormatVersion, doc.Meta.FormatVersion);
         Assert.Equal("en", doc.Settings.Print.Language);
         AssertValid(doc);

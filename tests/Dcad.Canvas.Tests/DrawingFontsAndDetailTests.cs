@@ -113,7 +113,7 @@ public sealed class DrawingFontsAndDetailTests
 
         static Sheet WithTitle(string value) => Sheet with
         {
-            TitleBlock = ValueDictionary.Create([new KeyValuePair<string, string>(StandardTitleBlock.Fields[0], value)]),
+            TitleBlock = ValueDictionary.Create([new KeyValuePair<string, string>(FrameFields.LegalOwner, value)]),
         };
     }
 

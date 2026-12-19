@@ -150,4 +150,26 @@ public sealed class VariableResolverTests
 
         Assert.Equal("Hyperion Dynamics | Apex Racing | PRJ-9000 | EV-01 | Chief Inspector | BP-800V", resolved);
     }
+
+    [Fact]
+    public void TheStandardTitleBlock_PrintsNoMadeUpWord_AndNoDateNobodyGave()
+    {
+        var document = ProjectDocument.Create("Headlamps", DateTimeOffset.UnixEpoch);
+        var sheet = NewSheet(1, 1);
+        var content = new Dcad.Canvas.Rendering.Frames.FrameContent(document, sheet, TitleBlockCaptions.For("vi"), new DateTimeOffset(2026, 12, 19, 0, 0, 0, TimeSpan.Zero));
+
+        var printed = StandardTitleBlock.Create().Elements.OfType<TextElement>().Where(t => !t.Id.StartsWith("caption-", StringComparison.Ordinal))
+            .Select(t => content.Evaluate(t.Text)).Where(t => t.Length > 0);
+
+        Assert.Equal(["Sơ đồ", "Headlamps", "Trang 1 / 0"], printed); // the type in the drawing's language, the project, the page
+    }
+
+    [Fact]
+    public void EveryExpressionOffered_IsKnown()
+    {
+        var document = CreateTestDocument();
+        var content = new Dcad.Canvas.Rendering.Frames.FrameContent(document, document.Sheets.Values.First(), TitleBlockCaptions.For("en"));
+        Assert.All(Dcad.Canvas.Rendering.Frames.FrameContent.Suggestions, e => Assert.DoesNotContain("?{", content.Evaluate(e), StringComparison.Ordinal));
+        Assert.All(FrameFields.Standard, f => Assert.DoesNotContain("?{", content.Evaluate(f.Expression), StringComparison.Ordinal));
+    }
 }

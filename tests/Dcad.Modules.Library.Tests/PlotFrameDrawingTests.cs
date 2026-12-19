@@ -271,7 +271,7 @@ public sealed class PlotFrameDrawingTests
         text.Value = "Drawn by ";
         text.Commit();
         var insert = editor.Element.Fields.Single(f => f.Key == "insert");
-        Assert.Contains("{Sheet.DrawnBy}", insert.Choices);
+        Assert.Contains("{CreatedBy}", insert.Choices);
         insert.Value = "{Sheet.DrawnBy}"; // a choice commits when it is chosen
 
         Assert.Equal("Drawn by {Sheet.DrawnBy}", Assert.IsType<TextElement>(session.State.Elements.Single(e => e.Id == id)).Text);

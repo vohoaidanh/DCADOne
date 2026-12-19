@@ -11,6 +11,9 @@
   <data name="Title" xml:space="preserve"><value>TÊN / MÔ TẢ</value></data>
   <data name="DrawnBy" xml:space="preserve"><value>NGƯỜI VẼ</value></data>
   <data name="CheckedBy" xml:space="preserve"><value>NGƯỜI KIỂM TRA</value></data>
+  <data name="ApprovedBy" xml:space="preserve"><value>NGƯỜI DUYỆT</value></data>
+  <data name="DocumentType" xml:space="preserve"><value>LOẠI TÀI LIỆU</value></data>
+  <data name="DateOfIssue" xml:space="preserve"><value>NGÀY PHÁT HÀNH</value></data>
   <data name="DocumentNumber" xml:space="preserve"><value>SỐ TÀI LIỆU</value></data>
   <data name="Customer" xml:space="preserve"><value>KHÁCH HÀNG</value></data>
   <data name="Sheet" xml:space="preserve"><value>TRANG</value></data>

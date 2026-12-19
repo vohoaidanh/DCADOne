@@ -25,8 +25,6 @@ public static class PlotFrameDefaults
     /// <summary>TB-10: the cover page frame - the project's name, description and data, the revision history and the title block.</summary>
     public const string DcadA3CoverId = "dcad/a3-cover";
 
-    public static ValueList<string> Iso7200Fields => StandardTitleBlock.Fields;
-
     public static ValueDictionary<string, PlotFrame> All { get; } = ValueDictionary.FromValues(
         [
             Make(A4LandscapeId, "A4", PaperOrientation.Landscape, 297, 210, 6, 4),

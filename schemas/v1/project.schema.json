@@ -495,6 +495,52 @@
           }
         },
         "fields": {
+          "description": "Files before CR-46: read and left out.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ownFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/frameField"
+          }
+        }
+      }
+    },
+    "frameField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "names": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "owner": {
+          "enum": [
+            "page",
+            "project",
+            "projectThenPage",
+            "automatic"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "text",
+            "date",
+            "choice"
+          ]
+        },
+        "choices": {
           "type": "array",
           "items": {
             "type": "string"

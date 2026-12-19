@@ -29,8 +29,10 @@ public sealed partial class FrameContent(ProjectDocument? document, Sheet sheet,
     /// </summary>
     public static IReadOnlyList<string> Suggestions { get; } =
     [
-        "{Project.Name}", "{Project.Number}", "{Project.Description}", "{Company}", "{Customer}", "{Vehicle}", "{Author}",
-        "{Sheet.Title}", "{Sheet.Number}", "{page}", "{Sheet.Count}", "{Date}", "{Sheet.DrawnBy}", "{Sheet.CheckedBy}", "{ApprovedBy}",
+        "{ProjectName}", "{Project.Description}", "{Company}", "{Customer}", "{Vehicle}",
+        "{Sheet.Title}", "{Sheet.Type}", "{Sheet.Number}", "{page}", "{Sheet.Count}",
+        "{DocumentNumber}", "{Revision}", "{DateOfIssue}", "{Date}",
+        "{CreatedBy}", "{CreatedDate}", "{CheckedBy}", "{CheckedDate}", "{ApprovedBy}", "{ApprovedDate}",
         "{Revision[1].Rev}", "{Revision[1].Date}", "{Revision[1].Author}", "{Revision[1].Description}",
     ];
 
@@ -75,6 +77,12 @@ public sealed partial class FrameContent(ProjectDocument? document, Sheet sheet,
         if (name.Equals("page", StringComparison.OrdinalIgnoreCase))
         {
             return Captions.Page(Sheet.Number, Document?.Sheets.Count ?? 1);
+        }
+
+        // The type of the page in the drawing's language, unless the page was given words of its own.
+        if (FrameFields.ByVariable(name)?.Key == FrameFields.DocumentType && !Sheet.TitleBlock.ContainsKey(FrameFields.DocumentType))
+        {
+            return Captions.Text("Kind" + Sheet.Kind);
         }
 
         if (name.StartsWith("caption.", StringComparison.OrdinalIgnoreCase))

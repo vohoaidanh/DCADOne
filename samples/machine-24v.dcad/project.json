@@ -192,34 +192,38 @@
               },
               {
                 "kind": "line",
-                "x1": 40,
+                "x1": 62,
                 "y1": 0,
-                "x2": 40,
+                "x2": 62,
                 "y2": 40,
                 "id": "line-1"
               },
               {
                 "kind": "line",
-                "x1": 125,
+                "x1": 135,
                 "y1": 0,
-                "x2": 125,
+                "x2": 135,
                 "y2": 40,
                 "id": "line-2"
               },
               {
                 "kind": "line",
                 "x1": 0,
-                "y1": 15,
-                "x2": 40,
-                "y2": 15,
+                "y1": 30,
+                "x2": 62,
+                "y2": 30,
+                "pen": {
+                  "widthMm": 0.25,
+                  "role": "light"
+                },
                 "id": "line-3"
               },
               {
                 "kind": "line",
-                "x1": 20,
-                "y1": 0,
-                "x2": 20,
-                "y2": 15,
+                "x1": 0,
+                "y1": 20,
+                "x2": 62,
+                "y2": 20,
                 "pen": {
                   "widthMm": 0.25,
                   "role": "light"
@@ -228,246 +232,320 @@
               },
               {
                 "kind": "line",
-                "x1": 40,
-                "y1": 28,
-                "x2": 125,
-                "y2": 28,
+                "x1": 0,
+                "y1": 10,
+                "x2": 62,
+                "y2": 10,
                 "id": "line-5"
               },
               {
                 "kind": "line",
-                "x1": 40,
-                "y1": 13,
-                "x2": 125,
-                "y2": 13,
-                "id": "line-6"
-              },
-              {
-                "kind": "line",
-                "x1": 82.5,
+                "x1": 31,
                 "y1": 0,
-                "x2": 82.5,
-                "y2": 13,
+                "x2": 31,
+                "y2": 10,
                 "pen": {
                   "widthMm": 0.25,
                   "role": "light"
                 },
+                "id": "line-6"
+              },
+              {
+                "kind": "line",
+                "x1": 62,
+                "y1": 30,
+                "x2": 135,
+                "y2": 30,
                 "id": "line-7"
               },
               {
                 "kind": "line",
-                "x1": 125,
-                "y1": 28,
-                "x2": 180,
-                "y2": 28,
+                "x1": 62,
+                "y1": 10,
+                "x2": 135,
+                "y2": 10,
                 "id": "line-8"
               },
               {
                 "kind": "line",
-                "x1": 125,
-                "y1": 16,
+                "x1": 135,
+                "y1": 30,
                 "x2": 180,
-                "y2": 16,
+                "y2": 30,
                 "id": "line-9"
               },
               {
+                "kind": "line",
+                "x1": 135,
+                "y1": 20,
+                "x2": 180,
+                "y2": 20,
+                "id": "line-10"
+              },
+              {
+                "kind": "line",
+                "x1": 153,
+                "y1": 0,
+                "x2": 153,
+                "y2": 20,
+                "pen": {
+                  "widthMm": 0.25,
+                  "role": "light"
+                },
+                "id": "line-11"
+              },
+              {
                 "kind": "text",
                 "x": 1.5,
                 "y": 38.5,
-                "text": "{caption.LegalOwner}",
-                "heightMm": 1.6,
-                "maxWidthMm": 37,
-                "role": "caption",
-                "id": "caption-LegalOwner"
-              },
-              {
-                "kind": "text",
-                "x": 1.5,
-                "y": 36.7,
-                "text": "{LegalOwner|Company|'DCAD'}",
-                "heightMm": 3.2,
-                "maxWidthMm": 37,
-                "id": "value-LegalOwner"
-              },
-              {
-                "kind": "text",
-                "x": 1.5,
-                "y": 13.5,
-                "text": "{caption.Revision}",
-                "heightMm": 1.6,
-                "maxWidthMm": 17,
-                "role": "caption",
-                "id": "caption-Revision"
-              },
-              {
-                "kind": "text",
-                "x": 1.5,
-                "y": 11.7,
-                "text": "{Revision|Rev.Index|'—'}",
-                "maxWidthMm": 17,
-                "id": "value-Revision"
-              },
-              {
-                "kind": "text",
-                "x": 21.5,
-                "y": 13.5,
-                "text": "{caption.Date}",
-                "heightMm": 1.6,
-                "maxWidthMm": 17,
-                "role": "caption",
-                "id": "caption-Date"
-              },
-              {
-                "kind": "text",
-                "x": 21.5,
-                "y": 11.7,
-                "text": "{DateOfIssue|Rev.Date|Date}",
-                "maxWidthMm": 17,
-                "id": "value-Date"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 38.5,
-                "text": "{caption.Project}",
-                "heightMm": 1.6,
-                "maxWidthMm": 82,
-                "role": "caption",
-                "id": "caption-Project"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 36.7,
-                "text": "{ProjectName|Project.Name|'PROJECT'}",
-                "heightMm": 3.2,
-                "maxWidthMm": 82,
-                "id": "value-Project"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 26.5,
-                "text": "{caption.Title}",
-                "heightMm": 1.6,
-                "maxWidthMm": 82,
-                "role": "caption",
-                "id": "caption-Title"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 24.7,
-                "text": "{Sheet.Title|Title|caption.DefaultTitle}",
-                "heightMm": 3.2,
-                "maxWidthMm": 82,
-                "id": "value-Title"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 11.5,
                 "text": "{caption.DrawnBy}",
-                "heightMm": 1.6,
-                "maxWidthMm": 39.5,
+                "heightMm": 1.8,
+                "maxWidthMm": 59,
                 "role": "caption",
                 "id": "caption-DrawnBy"
               },
               {
                 "kind": "text",
-                "x": 41.5,
-                "y": 9.7,
-                "text": "{CreatedBy|Sheet.DrawnBy|Project.Author}",
-                "maxWidthMm": 39.5,
+                "x": 1.5,
+                "y": 35.9,
+                "text": "{CreatedBy}",
+                "maxWidthMm": 40.5,
                 "id": "value-DrawnBy"
               },
               {
                 "kind": "text",
-                "x": 84,
-                "y": 11.5,
+                "x": 60.5,
+                "y": 35.9,
+                "text": "{CreatedDate}",
+                "anchor": "topRight",
+                "heightMm": 2.4,
+                "maxWidthMm": 17,
+                "id": "date-DrawnBy"
+              },
+              {
+                "kind": "text",
+                "x": 1.5,
+                "y": 28.5,
                 "text": "{caption.CheckedBy}",
-                "heightMm": 1.6,
-                "maxWidthMm": 39.5,
+                "heightMm": 1.8,
+                "maxWidthMm": 59,
                 "role": "caption",
                 "id": "caption-CheckedBy"
               },
               {
                 "kind": "text",
-                "x": 84,
-                "y": 9.7,
-                "text": "{CheckedBy|Sheet.CheckedBy}",
-                "maxWidthMm": 39.5,
+                "x": 1.5,
+                "y": 25.9,
+                "text": "{CheckedBy}",
+                "maxWidthMm": 40.5,
                 "id": "value-CheckedBy"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 38.5,
-                "text": "{caption.DocumentNumber}",
-                "heightMm": 1.6,
-                "maxWidthMm": 52,
+                "x": 60.5,
+                "y": 25.9,
+                "text": "{CheckedDate}",
+                "anchor": "topRight",
+                "heightMm": 2.4,
+                "maxWidthMm": 17,
+                "id": "date-CheckedBy"
+              },
+              {
+                "kind": "text",
+                "x": 1.5,
+                "y": 18.5,
+                "text": "{caption.ApprovedBy}",
+                "heightMm": 1.8,
+                "maxWidthMm": 59,
                 "role": "caption",
-                "id": "caption-DocumentNumber"
+                "id": "caption-ApprovedBy"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 36.7,
-                "text": "{DocumentNumber|Project.Number|'001'}",
+                "x": 1.5,
+                "y": 15.9,
+                "text": "{ApprovedBy}",
+                "maxWidthMm": 40.5,
+                "id": "value-ApprovedBy"
+              },
+              {
+                "kind": "text",
+                "x": 60.5,
+                "y": 15.9,
+                "text": "{ApprovedDate}",
+                "anchor": "topRight",
+                "heightMm": 2.4,
+                "maxWidthMm": 17,
+                "id": "date-ApprovedBy"
+              },
+              {
+                "kind": "text",
+                "x": 1.5,
+                "y": 8.5,
+                "text": "{caption.DocumentType}",
+                "heightMm": 1.8,
+                "maxWidthMm": 28,
+                "role": "caption",
+                "id": "caption-DocumentType"
+              },
+              {
+                "kind": "text",
+                "x": 1.5,
+                "y": 5.9,
+                "text": "{Sheet.Type}",
+                "maxWidthMm": 28,
+                "id": "value-DocumentType"
+              },
+              {
+                "kind": "text",
+                "x": 32.5,
+                "y": 8.5,
+                "text": "{caption.DateOfIssue}",
+                "heightMm": 1.8,
+                "maxWidthMm": 28,
+                "role": "caption",
+                "id": "caption-DateOfIssue"
+              },
+              {
+                "kind": "text",
+                "x": 32.5,
+                "y": 5.9,
+                "text": "{DateOfIssue}",
+                "maxWidthMm": 28,
+                "id": "value-DateOfIssue"
+              },
+              {
+                "kind": "text",
+                "x": 63.5,
+                "y": 38.5,
+                "text": "{caption.Project}",
+                "heightMm": 1.8,
+                "maxWidthMm": 70,
+                "role": "caption",
+                "id": "caption-Project"
+              },
+              {
+                "kind": "text",
+                "x": 63.5,
+                "y": 35.9,
+                "text": "{ProjectName}",
                 "heightMm": 3.2,
-                "maxWidthMm": 52,
-                "id": "value-DocumentNumber"
+                "maxWidthMm": 70,
+                "id": "value-Project"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 26.5,
+                "x": 63.5,
+                "y": 28.5,
+                "text": "{caption.Title}",
+                "heightMm": 1.8,
+                "maxWidthMm": 70,
+                "role": "caption",
+                "id": "caption-Title"
+              },
+              {
+                "kind": "text",
+                "x": 63.5,
+                "y": 21.25,
+                "text": "{Sheet.Title}",
+                "heightMm": 4.5,
+                "maxWidthMm": 70,
+                "id": "value-Title"
+              },
+              {
+                "kind": "text",
+                "x": 63.5,
+                "y": 8.5,
                 "text": "{caption.Customer}",
-                "heightMm": 1.6,
-                "maxWidthMm": 52,
+                "heightMm": 1.8,
+                "maxWidthMm": 70,
                 "role": "caption",
                 "id": "caption-Customer"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 24.7,
-                "text": "{Customer|'AUTOMOTIVE'}",
-                "maxWidthMm": 52,
+                "x": 63.5,
+                "y": 5.9,
+                "text": "{Customer}",
+                "maxWidthMm": 70,
                 "id": "value-Customer"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 14.5,
+                "x": 136.5,
+                "y": 38.5,
+                "text": "{caption.LegalOwner}",
+                "heightMm": 1.8,
+                "maxWidthMm": 42,
+                "role": "caption",
+                "id": "caption-LegalOwner"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 35.9,
+                "text": "{LegalOwner}",
+                "heightMm": 3.2,
+                "maxWidthMm": 42,
+                "id": "value-LegalOwner"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 28.5,
+                "text": "{caption.DocumentNumber}",
+                "heightMm": 1.8,
+                "maxWidthMm": 42,
+                "role": "caption",
+                "id": "caption-DocumentNumber"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 25.9,
+                "text": "{DocumentNumber}",
+                "heightMm": 3.2,
+                "maxWidthMm": 42,
+                "id": "value-DocumentNumber"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 18.5,
+                "text": "{caption.Revision}",
+                "heightMm": 1.8,
+                "maxWidthMm": 15,
+                "role": "caption",
+                "id": "caption-Revision"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 11.25,
+                "text": "{Revision}",
+                "heightMm": 4.5,
+                "maxWidthMm": 15,
+                "id": "value-Revision"
+              },
+              {
+                "kind": "text",
+                "x": 154.5,
+                "y": 18.5,
                 "text": "{caption.Sheet}",
-                "heightMm": 1.6,
-                "maxWidthMm": 52,
+                "heightMm": 1.8,
+                "maxWidthMm": 24,
                 "role": "caption",
                 "id": "caption-Sheet"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 12.7,
+                "x": 154.5,
+                "y": 10.6,
                 "text": "{page}",
                 "heightMm": 3.2,
-                "maxWidthMm": 52,
+                "maxWidthMm": 24,
                 "id": "value-Sheet"
               }
-            ],
-            "fields": [
-              "LegalOwner",
-              "Title",
-              "DocumentNumber",
-              "Revision",
-              "SheetNumber",
-              "DateOfIssue",
-              "CreatedBy",
-              "CheckedBy",
-              "ApprovedBy",
-              "Language",
-              "DocumentType"
             ]
           }
         }
@@ -506,34 +584,38 @@
               },
               {
                 "kind": "line",
-                "x1": 40,
+                "x1": 62,
                 "y1": 0,
-                "x2": 40,
+                "x2": 62,
                 "y2": 40,
                 "id": "line-1"
               },
               {
                 "kind": "line",
-                "x1": 125,
+                "x1": 135,
                 "y1": 0,
-                "x2": 125,
+                "x2": 135,
                 "y2": 40,
                 "id": "line-2"
               },
               {
                 "kind": "line",
                 "x1": 0,
-                "y1": 15,
-                "x2": 40,
-                "y2": 15,
+                "y1": 30,
+                "x2": 62,
+                "y2": 30,
+                "pen": {
+                  "widthMm": 0.25,
+                  "role": "light"
+                },
                 "id": "line-3"
               },
               {
                 "kind": "line",
-                "x1": 20,
-                "y1": 0,
-                "x2": 20,
-                "y2": 15,
+                "x1": 0,
+                "y1": 20,
+                "x2": 62,
+                "y2": 20,
                 "pen": {
                   "widthMm": 0.25,
                   "role": "light"
@@ -542,246 +624,320 @@
               },
               {
                 "kind": "line",
-                "x1": 40,
-                "y1": 28,
-                "x2": 125,
-                "y2": 28,
+                "x1": 0,
+                "y1": 10,
+                "x2": 62,
+                "y2": 10,
                 "id": "line-5"
               },
               {
                 "kind": "line",
-                "x1": 40,
-                "y1": 13,
-                "x2": 125,
-                "y2": 13,
-                "id": "line-6"
-              },
-              {
-                "kind": "line",
-                "x1": 82.5,
+                "x1": 31,
                 "y1": 0,
-                "x2": 82.5,
-                "y2": 13,
+                "x2": 31,
+                "y2": 10,
                 "pen": {
                   "widthMm": 0.25,
                   "role": "light"
                 },
+                "id": "line-6"
+              },
+              {
+                "kind": "line",
+                "x1": 62,
+                "y1": 30,
+                "x2": 135,
+                "y2": 30,
                 "id": "line-7"
               },
               {
                 "kind": "line",
-                "x1": 125,
-                "y1": 28,
-                "x2": 180,
-                "y2": 28,
+                "x1": 62,
+                "y1": 10,
+                "x2": 135,
+                "y2": 10,
                 "id": "line-8"
               },
               {
                 "kind": "line",
-                "x1": 125,
-                "y1": 16,
+                "x1": 135,
+                "y1": 30,
                 "x2": 180,
-                "y2": 16,
+                "y2": 30,
                 "id": "line-9"
               },
               {
+                "kind": "line",
+                "x1": 135,
+                "y1": 20,
+                "x2": 180,
+                "y2": 20,
+                "id": "line-10"
+              },
+              {
+                "kind": "line",
+                "x1": 153,
+                "y1": 0,
+                "x2": 153,
+                "y2": 20,
+                "pen": {
+                  "widthMm": 0.25,
+                  "role": "light"
+                },
+                "id": "line-11"
+              },
+              {
                 "kind": "text",
                 "x": 1.5,
                 "y": 38.5,
-                "text": "{caption.LegalOwner}",
-                "heightMm": 1.6,
-                "maxWidthMm": 37,
-                "role": "caption",
-                "id": "caption-LegalOwner"
-              },
-              {
-                "kind": "text",
-                "x": 1.5,
-                "y": 36.7,
-                "text": "{LegalOwner|Company|'DCAD'}",
-                "heightMm": 3.2,
-                "maxWidthMm": 37,
-                "id": "value-LegalOwner"
-              },
-              {
-                "kind": "text",
-                "x": 1.5,
-                "y": 13.5,
-                "text": "{caption.Revision}",
-                "heightMm": 1.6,
-                "maxWidthMm": 17,
-                "role": "caption",
-                "id": "caption-Revision"
-              },
-              {
-                "kind": "text",
-                "x": 1.5,
-                "y": 11.7,
-                "text": "{Revision|Rev.Index|'—'}",
-                "maxWidthMm": 17,
-                "id": "value-Revision"
-              },
-              {
-                "kind": "text",
-                "x": 21.5,
-                "y": 13.5,
-                "text": "{caption.Date}",
-                "heightMm": 1.6,
-                "maxWidthMm": 17,
-                "role": "caption",
-                "id": "caption-Date"
-              },
-              {
-                "kind": "text",
-                "x": 21.5,
-                "y": 11.7,
-                "text": "{DateOfIssue|Rev.Date|Date}",
-                "maxWidthMm": 17,
-                "id": "value-Date"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 38.5,
-                "text": "{caption.Project}",
-                "heightMm": 1.6,
-                "maxWidthMm": 82,
-                "role": "caption",
-                "id": "caption-Project"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 36.7,
-                "text": "{ProjectName|Project.Name|'PROJECT'}",
-                "heightMm": 3.2,
-                "maxWidthMm": 82,
-                "id": "value-Project"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 26.5,
-                "text": "{caption.Title}",
-                "heightMm": 1.6,
-                "maxWidthMm": 82,
-                "role": "caption",
-                "id": "caption-Title"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 24.7,
-                "text": "{Sheet.Title|Title|caption.DefaultTitle}",
-                "heightMm": 3.2,
-                "maxWidthMm": 82,
-                "id": "value-Title"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 11.5,
                 "text": "{caption.DrawnBy}",
-                "heightMm": 1.6,
-                "maxWidthMm": 39.5,
+                "heightMm": 1.8,
+                "maxWidthMm": 59,
                 "role": "caption",
                 "id": "caption-DrawnBy"
               },
               {
                 "kind": "text",
-                "x": 41.5,
-                "y": 9.7,
-                "text": "{CreatedBy|Sheet.DrawnBy|Project.Author}",
-                "maxWidthMm": 39.5,
+                "x": 1.5,
+                "y": 35.9,
+                "text": "{CreatedBy}",
+                "maxWidthMm": 40.5,
                 "id": "value-DrawnBy"
               },
               {
                 "kind": "text",
-                "x": 84,
-                "y": 11.5,
+                "x": 60.5,
+                "y": 35.9,
+                "text": "{CreatedDate}",
+                "anchor": "topRight",
+                "heightMm": 2.4,
+                "maxWidthMm": 17,
+                "id": "date-DrawnBy"
+              },
+              {
+                "kind": "text",
+                "x": 1.5,
+                "y": 28.5,
                 "text": "{caption.CheckedBy}",
-                "heightMm": 1.6,
-                "maxWidthMm": 39.5,
+                "heightMm": 1.8,
+                "maxWidthMm": 59,
                 "role": "caption",
                 "id": "caption-CheckedBy"
               },
               {
                 "kind": "text",
-                "x": 84,
-                "y": 9.7,
-                "text": "{CheckedBy|Sheet.CheckedBy}",
-                "maxWidthMm": 39.5,
+                "x": 1.5,
+                "y": 25.9,
+                "text": "{CheckedBy}",
+                "maxWidthMm": 40.5,
                 "id": "value-CheckedBy"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 38.5,
-                "text": "{caption.DocumentNumber}",
-                "heightMm": 1.6,
-                "maxWidthMm": 52,
+                "x": 60.5,
+                "y": 25.9,
+                "text": "{CheckedDate}",
+                "anchor": "topRight",
+                "heightMm": 2.4,
+                "maxWidthMm": 17,
+                "id": "date-CheckedBy"
+              },
+              {
+                "kind": "text",
+                "x": 1.5,
+                "y": 18.5,
+                "text": "{caption.ApprovedBy}",
+                "heightMm": 1.8,
+                "maxWidthMm": 59,
                 "role": "caption",
-                "id": "caption-DocumentNumber"
+                "id": "caption-ApprovedBy"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 36.7,
-                "text": "{DocumentNumber|Project.Number|'001'}",
+                "x": 1.5,
+                "y": 15.9,
+                "text": "{ApprovedBy}",
+                "maxWidthMm": 40.5,
+                "id": "value-ApprovedBy"
+              },
+              {
+                "kind": "text",
+                "x": 60.5,
+                "y": 15.9,
+                "text": "{ApprovedDate}",
+                "anchor": "topRight",
+                "heightMm": 2.4,
+                "maxWidthMm": 17,
+                "id": "date-ApprovedBy"
+              },
+              {
+                "kind": "text",
+                "x": 1.5,
+                "y": 8.5,
+                "text": "{caption.DocumentType}",
+                "heightMm": 1.8,
+                "maxWidthMm": 28,
+                "role": "caption",
+                "id": "caption-DocumentType"
+              },
+              {
+                "kind": "text",
+                "x": 1.5,
+                "y": 5.9,
+                "text": "{Sheet.Type}",
+                "maxWidthMm": 28,
+                "id": "value-DocumentType"
+              },
+              {
+                "kind": "text",
+                "x": 32.5,
+                "y": 8.5,
+                "text": "{caption.DateOfIssue}",
+                "heightMm": 1.8,
+                "maxWidthMm": 28,
+                "role": "caption",
+                "id": "caption-DateOfIssue"
+              },
+              {
+                "kind": "text",
+                "x": 32.5,
+                "y": 5.9,
+                "text": "{DateOfIssue}",
+                "maxWidthMm": 28,
+                "id": "value-DateOfIssue"
+              },
+              {
+                "kind": "text",
+                "x": 63.5,
+                "y": 38.5,
+                "text": "{caption.Project}",
+                "heightMm": 1.8,
+                "maxWidthMm": 70,
+                "role": "caption",
+                "id": "caption-Project"
+              },
+              {
+                "kind": "text",
+                "x": 63.5,
+                "y": 35.9,
+                "text": "{ProjectName}",
                 "heightMm": 3.2,
-                "maxWidthMm": 52,
-                "id": "value-DocumentNumber"
+                "maxWidthMm": 70,
+                "id": "value-Project"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 26.5,
+                "x": 63.5,
+                "y": 28.5,
+                "text": "{caption.Title}",
+                "heightMm": 1.8,
+                "maxWidthMm": 70,
+                "role": "caption",
+                "id": "caption-Title"
+              },
+              {
+                "kind": "text",
+                "x": 63.5,
+                "y": 21.25,
+                "text": "{Sheet.Title}",
+                "heightMm": 4.5,
+                "maxWidthMm": 70,
+                "id": "value-Title"
+              },
+              {
+                "kind": "text",
+                "x": 63.5,
+                "y": 8.5,
                 "text": "{caption.Customer}",
-                "heightMm": 1.6,
-                "maxWidthMm": 52,
+                "heightMm": 1.8,
+                "maxWidthMm": 70,
                 "role": "caption",
                 "id": "caption-Customer"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 24.7,
-                "text": "{Customer|'AUTOMOTIVE'}",
-                "maxWidthMm": 52,
+                "x": 63.5,
+                "y": 5.9,
+                "text": "{Customer}",
+                "maxWidthMm": 70,
                 "id": "value-Customer"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 14.5,
+                "x": 136.5,
+                "y": 38.5,
+                "text": "{caption.LegalOwner}",
+                "heightMm": 1.8,
+                "maxWidthMm": 42,
+                "role": "caption",
+                "id": "caption-LegalOwner"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 35.9,
+                "text": "{LegalOwner}",
+                "heightMm": 3.2,
+                "maxWidthMm": 42,
+                "id": "value-LegalOwner"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 28.5,
+                "text": "{caption.DocumentNumber}",
+                "heightMm": 1.8,
+                "maxWidthMm": 42,
+                "role": "caption",
+                "id": "caption-DocumentNumber"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 25.9,
+                "text": "{DocumentNumber}",
+                "heightMm": 3.2,
+                "maxWidthMm": 42,
+                "id": "value-DocumentNumber"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 18.5,
+                "text": "{caption.Revision}",
+                "heightMm": 1.8,
+                "maxWidthMm": 15,
+                "role": "caption",
+                "id": "caption-Revision"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 11.25,
+                "text": "{Revision}",
+                "heightMm": 4.5,
+                "maxWidthMm": 15,
+                "id": "value-Revision"
+              },
+              {
+                "kind": "text",
+                "x": 154.5,
+                "y": 18.5,
                 "text": "{caption.Sheet}",
-                "heightMm": 1.6,
-                "maxWidthMm": 52,
+                "heightMm": 1.8,
+                "maxWidthMm": 24,
                 "role": "caption",
                 "id": "caption-Sheet"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 12.7,
+                "x": 154.5,
+                "y": 10.6,
                 "text": "{page}",
                 "heightMm": 3.2,
-                "maxWidthMm": 52,
+                "maxWidthMm": 24,
                 "id": "value-Sheet"
               }
-            ],
-            "fields": [
-              "LegalOwner",
-              "Title",
-              "DocumentNumber",
-              "Revision",
-              "SheetNumber",
-              "DateOfIssue",
-              "CreatedBy",
-              "CheckedBy",
-              "ApprovedBy",
-              "Language",
-              "DocumentType"
             ]
           }
         }
@@ -820,34 +976,38 @@
               },
               {
                 "kind": "line",
-                "x1": 40,
+                "x1": 62,
                 "y1": 0,
-                "x2": 40,
+                "x2": 62,
                 "y2": 40,
                 "id": "line-1"
               },
               {
                 "kind": "line",
-                "x1": 125,
+                "x1": 135,
                 "y1": 0,
-                "x2": 125,
+                "x2": 135,
                 "y2": 40,
                 "id": "line-2"
               },
               {
                 "kind": "line",
                 "x1": 0,
-                "y1": 15,
-                "x2": 40,
-                "y2": 15,
+                "y1": 30,
+                "x2": 62,
+                "y2": 30,
+                "pen": {
+                  "widthMm": 0.25,
+                  "role": "light"
+                },
                 "id": "line-3"
               },
               {
                 "kind": "line",
-                "x1": 20,
-                "y1": 0,
-                "x2": 20,
-                "y2": 15,
+                "x1": 0,
+                "y1": 20,
+                "x2": 62,
+                "y2": 20,
                 "pen": {
                   "widthMm": 0.25,
                   "role": "light"
@@ -856,246 +1016,320 @@
               },
               {
                 "kind": "line",
-                "x1": 40,
-                "y1": 28,
-                "x2": 125,
-                "y2": 28,
+                "x1": 0,
+                "y1": 10,
+                "x2": 62,
+                "y2": 10,
                 "id": "line-5"
               },
               {
                 "kind": "line",
-                "x1": 40,
-                "y1": 13,
-                "x2": 125,
-                "y2": 13,
-                "id": "line-6"
-              },
-              {
-                "kind": "line",
-                "x1": 82.5,
+                "x1": 31,
                 "y1": 0,
-                "x2": 82.5,
-                "y2": 13,
+                "x2": 31,
+                "y2": 10,
                 "pen": {
                   "widthMm": 0.25,
                   "role": "light"
                 },
+                "id": "line-6"
+              },
+              {
+                "kind": "line",
+                "x1": 62,
+                "y1": 30,
+                "x2": 135,
+                "y2": 30,
                 "id": "line-7"
               },
               {
                 "kind": "line",
-                "x1": 125,
-                "y1": 28,
-                "x2": 180,
-                "y2": 28,
+                "x1": 62,
+                "y1": 10,
+                "x2": 135,
+                "y2": 10,
                 "id": "line-8"
               },
               {
                 "kind": "line",
-                "x1": 125,
-                "y1": 16,
+                "x1": 135,
+                "y1": 30,
                 "x2": 180,
-                "y2": 16,
+                "y2": 30,
                 "id": "line-9"
               },
               {
+                "kind": "line",
+                "x1": 135,
+                "y1": 20,
+                "x2": 180,
+                "y2": 20,
+                "id": "line-10"
+              },
+              {
+                "kind": "line",
+                "x1": 153,
+                "y1": 0,
+                "x2": 153,
+                "y2": 20,
+                "pen": {
+                  "widthMm": 0.25,
+                  "role": "light"
+                },
+                "id": "line-11"
+              },
+              {
                 "kind": "text",
                 "x": 1.5,
                 "y": 38.5,
-                "text": "{caption.LegalOwner}",
-                "heightMm": 1.6,
-                "maxWidthMm": 37,
-                "role": "caption",
-                "id": "caption-LegalOwner"
-              },
-              {
-                "kind": "text",
-                "x": 1.5,
-                "y": 36.7,
-                "text": "{LegalOwner|Company|'DCAD'}",
-                "heightMm": 3.2,
-                "maxWidthMm": 37,
-                "id": "value-LegalOwner"
-              },
-              {
-                "kind": "text",
-                "x": 1.5,
-                "y": 13.5,
-                "text": "{caption.Revision}",
-                "heightMm": 1.6,
-                "maxWidthMm": 17,
-                "role": "caption",
-                "id": "caption-Revision"
-              },
-              {
-                "kind": "text",
-                "x": 1.5,
-                "y": 11.7,
-                "text": "{Revision|Rev.Index|'—'}",
-                "maxWidthMm": 17,
-                "id": "value-Revision"
-              },
-              {
-                "kind": "text",
-                "x": 21.5,
-                "y": 13.5,
-                "text": "{caption.Date}",
-                "heightMm": 1.6,
-                "maxWidthMm": 17,
-                "role": "caption",
-                "id": "caption-Date"
-              },
-              {
-                "kind": "text",
-                "x": 21.5,
-                "y": 11.7,
-                "text": "{DateOfIssue|Rev.Date|Date}",
-                "maxWidthMm": 17,
-                "id": "value-Date"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 38.5,
-                "text": "{caption.Project}",
-                "heightMm": 1.6,
-                "maxWidthMm": 82,
-                "role": "caption",
-                "id": "caption-Project"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 36.7,
-                "text": "{ProjectName|Project.Name|'PROJECT'}",
-                "heightMm": 3.2,
-                "maxWidthMm": 82,
-                "id": "value-Project"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 26.5,
-                "text": "{caption.Title}",
-                "heightMm": 1.6,
-                "maxWidthMm": 82,
-                "role": "caption",
-                "id": "caption-Title"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 24.7,
-                "text": "{Sheet.Title|Title|caption.DefaultTitle}",
-                "heightMm": 3.2,
-                "maxWidthMm": 82,
-                "id": "value-Title"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 11.5,
                 "text": "{caption.DrawnBy}",
-                "heightMm": 1.6,
-                "maxWidthMm": 39.5,
+                "heightMm": 1.8,
+                "maxWidthMm": 59,
                 "role": "caption",
                 "id": "caption-DrawnBy"
               },
               {
                 "kind": "text",
-                "x": 41.5,
-                "y": 9.7,
-                "text": "{CreatedBy|Sheet.DrawnBy|Project.Author}",
-                "maxWidthMm": 39.5,
+                "x": 1.5,
+                "y": 35.9,
+                "text": "{CreatedBy}",
+                "maxWidthMm": 40.5,
                 "id": "value-DrawnBy"
               },
               {
                 "kind": "text",
-                "x": 84,
-                "y": 11.5,
+                "x": 60.5,
+                "y": 35.9,
+                "text": "{CreatedDate}",
+                "anchor": "topRight",
+                "heightMm": 2.4,
+                "maxWidthMm": 17,
+                "id": "date-DrawnBy"
+              },
+              {
+                "kind": "text",
+                "x": 1.5,
+                "y": 28.5,
                 "text": "{caption.CheckedBy}",
-                "heightMm": 1.6,
-                "maxWidthMm": 39.5,
+                "heightMm": 1.8,
+                "maxWidthMm": 59,
                 "role": "caption",
                 "id": "caption-CheckedBy"
               },
               {
                 "kind": "text",
-                "x": 84,
-                "y": 9.7,
-                "text": "{CheckedBy|Sheet.CheckedBy}",
-                "maxWidthMm": 39.5,
+                "x": 1.5,
+                "y": 25.9,
+                "text": "{CheckedBy}",
+                "maxWidthMm": 40.5,
                 "id": "value-CheckedBy"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 38.5,
-                "text": "{caption.DocumentNumber}",
-                "heightMm": 1.6,
-                "maxWidthMm": 52,
+                "x": 60.5,
+                "y": 25.9,
+                "text": "{CheckedDate}",
+                "anchor": "topRight",
+                "heightMm": 2.4,
+                "maxWidthMm": 17,
+                "id": "date-CheckedBy"
+              },
+              {
+                "kind": "text",
+                "x": 1.5,
+                "y": 18.5,
+                "text": "{caption.ApprovedBy}",
+                "heightMm": 1.8,
+                "maxWidthMm": 59,
                 "role": "caption",
-                "id": "caption-DocumentNumber"
+                "id": "caption-ApprovedBy"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 36.7,
-                "text": "{DocumentNumber|Project.Number|'001'}",
+                "x": 1.5,
+                "y": 15.9,
+                "text": "{ApprovedBy}",
+                "maxWidthMm": 40.5,
+                "id": "value-ApprovedBy"
+              },
+              {
+                "kind": "text",
+                "x": 60.5,
+                "y": 15.9,
+                "text": "{ApprovedDate}",
+                "anchor": "topRight",
+                "heightMm": 2.4,
+                "maxWidthMm": 17,
+                "id": "date-ApprovedBy"
+              },
+              {
+                "kind": "text",
+                "x": 1.5,
+                "y": 8.5,
+                "text": "{caption.DocumentType}",
+                "heightMm": 1.8,
+                "maxWidthMm": 28,
+                "role": "caption",
+                "id": "caption-DocumentType"
+              },
+              {
+                "kind": "text",
+                "x": 1.5,
+                "y": 5.9,
+                "text": "{Sheet.Type}",
+                "maxWidthMm": 28,
+                "id": "value-DocumentType"
+              },
+              {
+                "kind": "text",
+                "x": 32.5,
+                "y": 8.5,
+                "text": "{caption.DateOfIssue}",
+                "heightMm": 1.8,
+                "maxWidthMm": 28,
+                "role": "caption",
+                "id": "caption-DateOfIssue"
+              },
+              {
+                "kind": "text",
+                "x": 32.5,
+                "y": 5.9,
+                "text": "{DateOfIssue}",
+                "maxWidthMm": 28,
+                "id": "value-DateOfIssue"
+              },
+              {
+                "kind": "text",
+                "x": 63.5,
+                "y": 38.5,
+                "text": "{caption.Project}",
+                "heightMm": 1.8,
+                "maxWidthMm": 70,
+                "role": "caption",
+                "id": "caption-Project"
+              },
+              {
+                "kind": "text",
+                "x": 63.5,
+                "y": 35.9,
+                "text": "{ProjectName}",
                 "heightMm": 3.2,
-                "maxWidthMm": 52,
-                "id": "value-DocumentNumber"
+                "maxWidthMm": 70,
+                "id": "value-Project"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 26.5,
+                "x": 63.5,
+                "y": 28.5,
+                "text": "{caption.Title}",
+                "heightMm": 1.8,
+                "maxWidthMm": 70,
+                "role": "caption",
+                "id": "caption-Title"
+              },
+              {
+                "kind": "text",
+                "x": 63.5,
+                "y": 21.25,
+                "text": "{Sheet.Title}",
+                "heightMm": 4.5,
+                "maxWidthMm": 70,
+                "id": "value-Title"
+              },
+              {
+                "kind": "text",
+                "x": 63.5,
+                "y": 8.5,
                 "text": "{caption.Customer}",
-                "heightMm": 1.6,
-                "maxWidthMm": 52,
+                "heightMm": 1.8,
+                "maxWidthMm": 70,
                 "role": "caption",
                 "id": "caption-Customer"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 24.7,
-                "text": "{Customer|'AUTOMOTIVE'}",
-                "maxWidthMm": 52,
+                "x": 63.5,
+                "y": 5.9,
+                "text": "{Customer}",
+                "maxWidthMm": 70,
                 "id": "value-Customer"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 14.5,
+                "x": 136.5,
+                "y": 38.5,
+                "text": "{caption.LegalOwner}",
+                "heightMm": 1.8,
+                "maxWidthMm": 42,
+                "role": "caption",
+                "id": "caption-LegalOwner"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 35.9,
+                "text": "{LegalOwner}",
+                "heightMm": 3.2,
+                "maxWidthMm": 42,
+                "id": "value-LegalOwner"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 28.5,
+                "text": "{caption.DocumentNumber}",
+                "heightMm": 1.8,
+                "maxWidthMm": 42,
+                "role": "caption",
+                "id": "caption-DocumentNumber"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 25.9,
+                "text": "{DocumentNumber}",
+                "heightMm": 3.2,
+                "maxWidthMm": 42,
+                "id": "value-DocumentNumber"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 18.5,
+                "text": "{caption.Revision}",
+                "heightMm": 1.8,
+                "maxWidthMm": 15,
+                "role": "caption",
+                "id": "caption-Revision"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 11.25,
+                "text": "{Revision}",
+                "heightMm": 4.5,
+                "maxWidthMm": 15,
+                "id": "value-Revision"
+              },
+              {
+                "kind": "text",
+                "x": 154.5,
+                "y": 18.5,
                 "text": "{caption.Sheet}",
-                "heightMm": 1.6,
-                "maxWidthMm": 52,
+                "heightMm": 1.8,
+                "maxWidthMm": 24,
                 "role": "caption",
                 "id": "caption-Sheet"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 12.7,
+                "x": 154.5,
+                "y": 10.6,
                 "text": "{page}",
                 "heightMm": 3.2,
-                "maxWidthMm": 52,
+                "maxWidthMm": 24,
                 "id": "value-Sheet"
               }
-            ],
-            "fields": [
-              "LegalOwner",
-              "Title",
-              "DocumentNumber",
-              "Revision",
-              "SheetNumber",
-              "DateOfIssue",
-              "CreatedBy",
-              "CheckedBy",
-              "ApprovedBy",
-              "Language",
-              "DocumentType"
             ]
           }
         }
@@ -1134,34 +1368,38 @@
               },
               {
                 "kind": "line",
-                "x1": 40,
+                "x1": 62,
                 "y1": 0,
-                "x2": 40,
+                "x2": 62,
                 "y2": 40,
                 "id": "line-1"
               },
               {
                 "kind": "line",
-                "x1": 125,
+                "x1": 135,
                 "y1": 0,
-                "x2": 125,
+                "x2": 135,
                 "y2": 40,
                 "id": "line-2"
               },
               {
                 "kind": "line",
                 "x1": 0,
-                "y1": 15,
-                "x2": 40,
-                "y2": 15,
+                "y1": 30,
+                "x2": 62,
+                "y2": 30,
+                "pen": {
+                  "widthMm": 0.25,
+                  "role": "light"
+                },
                 "id": "line-3"
               },
               {
                 "kind": "line",
-                "x1": 20,
-                "y1": 0,
-                "x2": 20,
-                "y2": 15,
+                "x1": 0,
+                "y1": 20,
+                "x2": 62,
+                "y2": 20,
                 "pen": {
                   "widthMm": 0.25,
                   "role": "light"
@@ -1170,246 +1408,320 @@
               },
               {
                 "kind": "line",
-                "x1": 40,
-                "y1": 28,
-                "x2": 125,
-                "y2": 28,
+                "x1": 0,
+                "y1": 10,
+                "x2": 62,
+                "y2": 10,
                 "id": "line-5"
               },
               {
                 "kind": "line",
-                "x1": 40,
-                "y1": 13,
-                "x2": 125,
-                "y2": 13,
-                "id": "line-6"
-              },
-              {
-                "kind": "line",
-                "x1": 82.5,
+                "x1": 31,
                 "y1": 0,
-                "x2": 82.5,
-                "y2": 13,
+                "x2": 31,
+                "y2": 10,
                 "pen": {
                   "widthMm": 0.25,
                   "role": "light"
                 },
+                "id": "line-6"
+              },
+              {
+                "kind": "line",
+                "x1": 62,
+                "y1": 30,
+                "x2": 135,
+                "y2": 30,
                 "id": "line-7"
               },
               {
                 "kind": "line",
-                "x1": 125,
-                "y1": 28,
-                "x2": 180,
-                "y2": 28,
+                "x1": 62,
+                "y1": 10,
+                "x2": 135,
+                "y2": 10,
                 "id": "line-8"
               },
               {
                 "kind": "line",
-                "x1": 125,
-                "y1": 16,
+                "x1": 135,
+                "y1": 30,
                 "x2": 180,
-                "y2": 16,
+                "y2": 30,
                 "id": "line-9"
               },
               {
+                "kind": "line",
+                "x1": 135,
+                "y1": 20,
+                "x2": 180,
+                "y2": 20,
+                "id": "line-10"
+              },
+              {
+                "kind": "line",
+                "x1": 153,
+                "y1": 0,
+                "x2": 153,
+                "y2": 20,
+                "pen": {
+                  "widthMm": 0.25,
+                  "role": "light"
+                },
+                "id": "line-11"
+              },
+              {
                 "kind": "text",
                 "x": 1.5,
                 "y": 38.5,
-                "text": "{caption.LegalOwner}",
-                "heightMm": 1.6,
-                "maxWidthMm": 37,
-                "role": "caption",
-                "id": "caption-LegalOwner"
-              },
-              {
-                "kind": "text",
-                "x": 1.5,
-                "y": 36.7,
-                "text": "{LegalOwner|Company|'DCAD'}",
-                "heightMm": 3.2,
-                "maxWidthMm": 37,
-                "id": "value-LegalOwner"
-              },
-              {
-                "kind": "text",
-                "x": 1.5,
-                "y": 13.5,
-                "text": "{caption.Revision}",
-                "heightMm": 1.6,
-                "maxWidthMm": 17,
-                "role": "caption",
-                "id": "caption-Revision"
-              },
-              {
-                "kind": "text",
-                "x": 1.5,
-                "y": 11.7,
-                "text": "{Revision|Rev.Index|'—'}",
-                "maxWidthMm": 17,
-                "id": "value-Revision"
-              },
-              {
-                "kind": "text",
-                "x": 21.5,
-                "y": 13.5,
-                "text": "{caption.Date}",
-                "heightMm": 1.6,
-                "maxWidthMm": 17,
-                "role": "caption",
-                "id": "caption-Date"
-              },
-              {
-                "kind": "text",
-                "x": 21.5,
-                "y": 11.7,
-                "text": "{DateOfIssue|Rev.Date|Date}",
-                "maxWidthMm": 17,
-                "id": "value-Date"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 38.5,
-                "text": "{caption.Project}",
-                "heightMm": 1.6,
-                "maxWidthMm": 82,
-                "role": "caption",
-                "id": "caption-Project"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 36.7,
-                "text": "{ProjectName|Project.Name|'PROJECT'}",
-                "heightMm": 3.2,
-                "maxWidthMm": 82,
-                "id": "value-Project"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 26.5,
-                "text": "{caption.Title}",
-                "heightMm": 1.6,
-                "maxWidthMm": 82,
-                "role": "caption",
-                "id": "caption-Title"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 24.7,
-                "text": "{Sheet.Title|Title|caption.DefaultTitle}",
-                "heightMm": 3.2,
-                "maxWidthMm": 82,
-                "id": "value-Title"
-              },
-              {
-                "kind": "text",
-                "x": 41.5,
-                "y": 11.5,
                 "text": "{caption.DrawnBy}",
-                "heightMm": 1.6,
-                "maxWidthMm": 39.5,
+                "heightMm": 1.8,
+                "maxWidthMm": 59,
                 "role": "caption",
                 "id": "caption-DrawnBy"
               },
               {
                 "kind": "text",
-                "x": 41.5,
-                "y": 9.7,
-                "text": "{CreatedBy|Sheet.DrawnBy|Project.Author}",
-                "maxWidthMm": 39.5,
+                "x": 1.5,
+                "y": 35.9,
+                "text": "{CreatedBy}",
+                "maxWidthMm": 40.5,
                 "id": "value-DrawnBy"
               },
               {
                 "kind": "text",
-                "x": 84,
-                "y": 11.5,
+                "x": 60.5,
+                "y": 35.9,
+                "text": "{CreatedDate}",
+                "anchor": "topRight",
+                "heightMm": 2.4,
+                "maxWidthMm": 17,
+                "id": "date-DrawnBy"
+              },
+              {
+                "kind": "text",
+                "x": 1.5,
+                "y": 28.5,
                 "text": "{caption.CheckedBy}",
-                "heightMm": 1.6,
-                "maxWidthMm": 39.5,
+                "heightMm": 1.8,
+                "maxWidthMm": 59,
                 "role": "caption",
                 "id": "caption-CheckedBy"
               },
               {
                 "kind": "text",
-                "x": 84,
-                "y": 9.7,
-                "text": "{CheckedBy|Sheet.CheckedBy}",
-                "maxWidthMm": 39.5,
+                "x": 1.5,
+                "y": 25.9,
+                "text": "{CheckedBy}",
+                "maxWidthMm": 40.5,
                 "id": "value-CheckedBy"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 38.5,
-                "text": "{caption.DocumentNumber}",
-                "heightMm": 1.6,
-                "maxWidthMm": 52,
+                "x": 60.5,
+                "y": 25.9,
+                "text": "{CheckedDate}",
+                "anchor": "topRight",
+                "heightMm": 2.4,
+                "maxWidthMm": 17,
+                "id": "date-CheckedBy"
+              },
+              {
+                "kind": "text",
+                "x": 1.5,
+                "y": 18.5,
+                "text": "{caption.ApprovedBy}",
+                "heightMm": 1.8,
+                "maxWidthMm": 59,
                 "role": "caption",
-                "id": "caption-DocumentNumber"
+                "id": "caption-ApprovedBy"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 36.7,
-                "text": "{DocumentNumber|Project.Number|'001'}",
+                "x": 1.5,
+                "y": 15.9,
+                "text": "{ApprovedBy}",
+                "maxWidthMm": 40.5,
+                "id": "value-ApprovedBy"
+              },
+              {
+                "kind": "text",
+                "x": 60.5,
+                "y": 15.9,
+                "text": "{ApprovedDate}",
+                "anchor": "topRight",
+                "heightMm": 2.4,
+                "maxWidthMm": 17,
+                "id": "date-ApprovedBy"
+              },
+              {
+                "kind": "text",
+                "x": 1.5,
+                "y": 8.5,
+                "text": "{caption.DocumentType}",
+                "heightMm": 1.8,
+                "maxWidthMm": 28,
+                "role": "caption",
+                "id": "caption-DocumentType"
+              },
+              {
+                "kind": "text",
+                "x": 1.5,
+                "y": 5.9,
+                "text": "{Sheet.Type}",
+                "maxWidthMm": 28,
+                "id": "value-DocumentType"
+              },
+              {
+                "kind": "text",
+                "x": 32.5,
+                "y": 8.5,
+                "text": "{caption.DateOfIssue}",
+                "heightMm": 1.8,
+                "maxWidthMm": 28,
+                "role": "caption",
+                "id": "caption-DateOfIssue"
+              },
+              {
+                "kind": "text",
+                "x": 32.5,
+                "y": 5.9,
+                "text": "{DateOfIssue}",
+                "maxWidthMm": 28,
+                "id": "value-DateOfIssue"
+              },
+              {
+                "kind": "text",
+                "x": 63.5,
+                "y": 38.5,
+                "text": "{caption.Project}",
+                "heightMm": 1.8,
+                "maxWidthMm": 70,
+                "role": "caption",
+                "id": "caption-Project"
+              },
+              {
+                "kind": "text",
+                "x": 63.5,
+                "y": 35.9,
+                "text": "{ProjectName}",
                 "heightMm": 3.2,
-                "maxWidthMm": 52,
-                "id": "value-DocumentNumber"
+                "maxWidthMm": 70,
+                "id": "value-Project"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 26.5,
+                "x": 63.5,
+                "y": 28.5,
+                "text": "{caption.Title}",
+                "heightMm": 1.8,
+                "maxWidthMm": 70,
+                "role": "caption",
+                "id": "caption-Title"
+              },
+              {
+                "kind": "text",
+                "x": 63.5,
+                "y": 21.25,
+                "text": "{Sheet.Title}",
+                "heightMm": 4.5,
+                "maxWidthMm": 70,
+                "id": "value-Title"
+              },
+              {
+                "kind": "text",
+                "x": 63.5,
+                "y": 8.5,
                 "text": "{caption.Customer}",
-                "heightMm": 1.6,
-                "maxWidthMm": 52,
+                "heightMm": 1.8,
+                "maxWidthMm": 70,
                 "role": "caption",
                 "id": "caption-Customer"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 24.7,
-                "text": "{Customer|'AUTOMOTIVE'}",
-                "maxWidthMm": 52,
+                "x": 63.5,
+                "y": 5.9,
+                "text": "{Customer}",
+                "maxWidthMm": 70,
                 "id": "value-Customer"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 14.5,
+                "x": 136.5,
+                "y": 38.5,
+                "text": "{caption.LegalOwner}",
+                "heightMm": 1.8,
+                "maxWidthMm": 42,
+                "role": "caption",
+                "id": "caption-LegalOwner"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 35.9,
+                "text": "{LegalOwner}",
+                "heightMm": 3.2,
+                "maxWidthMm": 42,
+                "id": "value-LegalOwner"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 28.5,
+                "text": "{caption.DocumentNumber}",
+                "heightMm": 1.8,
+                "maxWidthMm": 42,
+                "role": "caption",
+                "id": "caption-DocumentNumber"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 25.9,
+                "text": "{DocumentNumber}",
+                "heightMm": 3.2,
+                "maxWidthMm": 42,
+                "id": "value-DocumentNumber"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 18.5,
+                "text": "{caption.Revision}",
+                "heightMm": 1.8,
+                "maxWidthMm": 15,
+                "role": "caption",
+                "id": "caption-Revision"
+              },
+              {
+                "kind": "text",
+                "x": 136.5,
+                "y": 11.25,
+                "text": "{Revision}",
+                "heightMm": 4.5,
+                "maxWidthMm": 15,
+                "id": "value-Revision"
+              },
+              {
+                "kind": "text",
+                "x": 154.5,
+                "y": 18.5,
                 "text": "{caption.Sheet}",
-                "heightMm": 1.6,
-                "maxWidthMm": 52,
+                "heightMm": 1.8,
+                "maxWidthMm": 24,
                 "role": "caption",
                 "id": "caption-Sheet"
               },
               {
                 "kind": "text",
-                "x": 126.5,
-                "y": 12.7,
+                "x": 154.5,
+                "y": 10.6,
                 "text": "{page}",
                 "heightMm": 3.2,
-                "maxWidthMm": 52,
+                "maxWidthMm": 24,
                 "id": "value-Sheet"
               }
-            ],
-            "fields": [
-              "LegalOwner",
-              "Title",
-              "DocumentNumber",
-              "Revision",
-              "SheetNumber",
-              "DateOfIssue",
-              "CreatedBy",
-              "CheckedBy",
-              "ApprovedBy",
-              "Language",
-              "DocumentType"
             ]
           }
         }

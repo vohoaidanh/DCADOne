@@ -94,7 +94,14 @@ internal sealed class RandomDocuments(int seed)
         WidthMm = Number(),
         HeightMm = Number(),
         Elements = RandomElements(),
-        Fields = List(3, Text),
+        OwnFields = List(3, () => new FrameField
+        {
+            Key = Key(),
+            Names = ValueDictionary.Create([new KeyValuePair<string, string>("en", Text())]),
+            Owner = FieldOwner.ProjectThenPage,
+            Kind = FrameFieldKind.Choice,
+            Choices = List(3, Text),
+        }),
     };
 
     private ValueList<FrameElement> RandomElements() => ValueList.From(new FrameElement[]

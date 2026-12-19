@@ -17,6 +17,40 @@ namespace Dcad.Canvas.Tests;
 /// <summary>M4-T5: renderer (docs/03-architecture.md section 4).</summary>
 public sealed class RendererTests
 {
+    /// <summary>CR-46: the standard title block with every field ISO 7200 asks for, close enough to read.</summary>
+    [Theory]
+    [InlineData(PlotFrameDefaults.A3LandscapeId)]
+    [InlineData(PlotFrameDefaults.A4PortraitId)]
+    public Task TheStandardTitleBlock_MatchesSnapshot(string frameId)
+    {
+        var doc = Empty().Run(new AddSheet(NewSheet(1, 1) with
+        {
+            Title = "Bơm thủy lực và van điện từ",
+            TitleBlock = Dcad.Core.Collections.ValueDictionary.Create([
+                new KeyValuePair<string, string>(FrameFields.CreatedBy, "A. Nguyen"),
+                new(FrameFields.CreatedDate, "2026-12-10"),
+                new(FrameFields.CheckedBy, "B. Tran"),
+            ]),
+        }));
+        doc = doc with
+        {
+            Meta = doc.Meta with { Name = "15T Telehandler", Properties = Dcad.Core.Collections.ValueDictionary.Create([
+                new KeyValuePair<string, string>("company", "Example Machinery"), new("customer", "Internal R&D"), new("number", "DWG-2026-042")]) },
+            Revisions = [new Revision("B", new DateTimeOffset(2026, 12, 19, 0, 0, 0, TimeSpan.Zero), "An", "x")],
+        };
+        var frame = PlotFrameDefaults.Shipped[frameId];
+        var block = frame.BoundsOf(frame.TitleBlocks[0]);
+
+        using var bitmap = new SKBitmap(1120, 270);
+        using var canvas = new SKCanvas(bitmap);
+        canvas.Clear(SKColors.White);
+        Renderer.DrawFrame(canvas, new Viewport(new Point2((block.MinX + block.MaxX) / 2, (block.MinY + block.MaxY) / 2), 6, 1120, 270), frame, doc.Sheets[S(1)], document: doc);
+        canvas.Flush();
+        using var image = SKImage.FromBitmap(bitmap);
+        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+        return Verify(new MemoryStream(data.ToArray()), extension: "png").UseParameters(frameId);
+    }
+
     [Fact]
     public Task DrawFrameAndBase_SampleSheet_MatchesSnapshot()
     {

@@ -129,7 +129,24 @@ internal sealed class TitleBlockDto
 
     public List<FrameElementDto>? Elements { get; set; }
 
+    /// <summary>Read and left out: the names of fields that files before CR-46 list. Nothing used them.</summary>
     public List<string>? Fields { get; set; }
+
+    public List<FrameFieldDto>? OwnFields { get; set; }
+}
+
+/// <summary>A field a title block defines (<see cref="FrameField"/>).</summary>
+internal sealed class FrameFieldDto
+{
+    public required string Key { get; set; }
+
+    public SortedDictionary<string, string>? Names { get; set; }
+
+    public FieldOwner? Owner { get; set; }
+
+    public FrameFieldKind? Kind { get; set; }
+
+    public List<string>? Choices { get; set; }
 }
 
 internal sealed class TitleBlockPlacementDto
