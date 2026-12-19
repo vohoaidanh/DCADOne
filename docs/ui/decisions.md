@@ -1607,7 +1607,7 @@ Decided here:      the picture does not say what its funnel counts. It shows or 
                    A device drawn in part keeps its own dot (a green ring with a centre); the picture has two states only.
 Affected:          SC-NAV-01, SC-NAV-02, D-63 (look only).
 
-### CR-46  The title block decides the fields; Page properties show them    Status: Approved 2026-12-19 (owner: "Duyệt"), being built
+### CR-46  The title block decides the fields; Page properties show them    Status: Approved 2026-12-19 (owner: "Duyệt"), built
 Raised:            2026-12-19, owner: a wireframe of a Page properties panel to be judged, then "có thể linh hoạt các trường hiển thị và
                    khung tên ... chọn các trường hiển thị tuỳ ý thay vì mọi khung tên đều phải có số lượng trường giống nhau".
 Found:             1. A title block is drawn elements with `{expressions}` (CR-35), so it can already print any set of fields, but the Page
@@ -1650,4 +1650,12 @@ Data:              page values stay in `Sheet.TitleBlock`, project values in `Pr
 Order:             a) the catalogue, the fields of a frame, the standard block drawn again, no made-up words or dates; b) Page properties
                    and the dialog from the fields, inherited values, too long; c) the Fields list and own fields in the editor (takes the
                    place of CR-36 e); d) Apply to pages, the DRC rule.
+Built:             2026-12-19. Core `FrameField` / `FrameFields` (the catalogue, the fields of a frame, a field's value: the one place),
+                   `TitleBlock.OwnFields`; Canvas `FrameTextFit`; Sdk `FrameFieldNames`, `PropertyField.Fallback` / `Beside` / `Warning`,
+                   `PropertySection.Links` / `Summary`; Schematic `Pages.PageFields` (the column and the dialog list the same rows),
+                   `PAGEVALUES`; Library `TitleBlocks/TitleBlockFields*`; DRC DATA010.
+                   Differs from the decision: DATA010 is Info, not Warning (a drawing in work lacks signatures on every page, as devices
+                   lack a location: DATA007). A project's value stands in the empty box as its muted hint instead of as text to edit.
+                   Own fields the project fills in are offered, empty, among the custom values of Project properties, by their key.
+                   The Fields list is the title block editor's; a plot frame's own texts still take their fields from the *Insert* list.
 Affected:          SC-PROP (page section), PG-04, TB-05, TB-06, TB-07, CR-36 e, ISO 7200 block `dcad/iso7200`.

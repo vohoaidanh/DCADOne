@@ -173,6 +173,7 @@ public static class PageCommands
             WithProject("DUPSHEET", pages => pages.DuplicatePage()) with { Aliases = ["DUPP", "DUPLICATEPAGE"] },
             WithProject("DELETEPAGE", pages => pages.DeletePage()) with { Aliases = ["DELPAGE"] },
             WithProject("PAGEPROPERTIES", pages => _ = pages.ShowPagePropertiesAsync()),
+            WithProject("PAGEVALUES", pages => _ = pages.ShowApplyPageValuesAsync()), // CR-46
             // CR-36 a: the Plot frame dialog; PLOTFRAME <id> starts on that frame.
             WithProjectArguments("PLOTFRAME", (pages, id) => _ = pages.ShowPlotFrameDialogAsync(id.Length == 0 ? null : id)) with { ValuesFrom = ProjectFrames },
             WithProject("PROJECTPROPERTIES", pages => _ = pages.ShowProjectPropertiesAsync()) with { Aliases = ["PRJPROP"] },

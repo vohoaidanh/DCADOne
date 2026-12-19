@@ -412,6 +412,54 @@ public static class PlotFrameStrings
 
     public static string StructureTitle => Get(nameof(StructureTitle));
 
+    public static string FieldsTitle => Get(nameof(FieldsTitle));
+
+    public static string FieldAddOwn => Get(nameof(FieldAddOwn));
+
+    public static string FieldNameEn => Get(nameof(FieldNameEn));
+
+    public static string FieldNameVi => Get(nameof(FieldNameVi));
+
+    public static string FieldChoicesHint => Get(nameof(FieldChoicesHint));
+
+    public static string FieldKeep => Get(nameof(FieldKeep));
+
+    public static string FieldCancel => Get(nameof(FieldCancel));
+
+    public static string FieldChange => Get(nameof(FieldChange));
+
+    public static string FieldNeedsName => Get(nameof(FieldNeedsName));
+
+    public static string FieldNeedsChoices => Get(nameof(FieldNeedsChoices));
+
+    public static string FieldOwnerTip => Get(nameof(FieldOwnerTip));
+
+    public static string FieldOwnerPage => Get(nameof(FieldOwnerPage));
+
+    public static string FieldOwnerProject => Get(nameof(FieldOwnerProject));
+
+    public static string FieldOwnerBoth => Get(nameof(FieldOwnerBoth));
+
+    public static string FieldOwnerAutomatic => Get(nameof(FieldOwnerAutomatic));
+
+    public static string FieldKindText => Get(nameof(FieldKindText));
+
+    public static string FieldKindDate => Get(nameof(FieldKindDate));
+
+    public static string FieldKindChoice => Get(nameof(FieldKindChoice));
+
+    public static string FieldsIsoNote => Get(nameof(FieldsIsoNote));
+
+    public static string FieldShared => Get(nameof(FieldShared));
+
+    public static string FieldPlacePrompt => Get(nameof(FieldPlacePrompt));
+
+    public static string EditPlaceField => Get(nameof(EditPlaceField));
+
+    public static string EditRemoveField => Get(nameof(EditRemoveField));
+
+    public static string EditDefineField => Get(nameof(EditDefineField));
+
     public static string StructureElements => Get(nameof(StructureElements));
 
     public static string StructureAsInLibrary => Get(nameof(StructureAsInLibrary));

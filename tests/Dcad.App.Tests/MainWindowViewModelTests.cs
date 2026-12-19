@@ -232,7 +232,7 @@ public sealed class MainWindowViewModelTests
         Assert.True(viewModel.IsOrthoEnabled);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public async Task UndoRedoCommands_CanExecuteTracksTheOpenProjectsHistory()
     {
         var dialogs = new FakeProjectDialogService { NewProjectFolder = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString()) };

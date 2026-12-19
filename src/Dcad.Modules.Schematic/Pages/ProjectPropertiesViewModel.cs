@@ -118,6 +118,15 @@ public sealed partial class ProjectPropertiesViewModel : ObservableObject
             }
         }
 
+        // CR-46: the fields the project's plot frames define and the project fills in: offered empty, so nobody has to know their keys.
+        foreach (var field in doc.PlotFrames.Values.SelectMany(FrameFields.Of).Where(f => !f.IsStandard && f.Owner is not FieldOwner.Page).DistinctBy(f => f.Key, StringComparer.OrdinalIgnoreCase))
+        {
+            if (!CustomProperties.Any(p => string.Equals(p.Key, field.Key, StringComparison.OrdinalIgnoreCase)))
+            {
+                CustomProperties.Add(new CustomPropertyRow(field.Key, string.Empty));
+            }
+        }
+
         // Revisions
         Revisions = new ReadOnlyCollection<Revision>(doc.Revisions.ToList());
 

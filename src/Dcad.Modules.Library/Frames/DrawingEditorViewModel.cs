@@ -144,7 +144,16 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
     public bool HasSelection => Drawing.Selection.Count > 0;
 
     /// <summary>What the next press does, or why the last change was not made.</summary>
-    public string Hint => Drawing.Note is { Length: > 0 } note ? note : Drawing.Prompt;
+    public string Hint => HandPrompt ?? (Drawing.Note is { Length: > 0 } note ? note : Drawing.Prompt);
+
+    /// <summary>CR-46: the Fields list of a title block; null where there is none.</summary>
+    public virtual TitleBlocks.TitleBlockFieldsViewModel? FieldList => null;
+
+    /// <summary>What the next press does while the editor holds something of its own (<see cref="PlaceInHand"/>); null = nothing held.</summary>
+    protected virtual string? HandPrompt => null;
+
+    /// <summary>The text tool was pressed at <paramref name="at"/>: puts what the editor holds there; false when it holds nothing.</summary>
+    protected virtual bool PlaceInHand(Point2 at) => false;
 
     public void Undo() => _session.Undo();
 
@@ -307,6 +316,11 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
     /// <summary>A text tool's press: a text "Text" goes there, selected, so its words are typed in the Properties column.</summary>
     private void OnTextRequested(object? sender, Point2 at)
     {
+        if (PlaceInHand(at))
+        {
+            return;
+        }
+
         if (Drawing.Add(new TextPrimitive(at, PlotFrameStrings.NewText, 2.5), DrawingStrings.ShapeText) is { } id)
         {
             Drawing.Select([id]);

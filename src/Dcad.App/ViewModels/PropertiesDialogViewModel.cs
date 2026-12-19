@@ -188,7 +188,7 @@ public sealed partial class PropertiesDialogViewModel : ObservableObject
     /// <summary>A refused edit: the ones before it stay applied; it and the ones after it still wait, its page is shown.</summary>
     private bool Stop(PropertyFieldViewModel field)
     {
-        SelectedPage = Pages.FirstOrDefault(p => p.Fields.Contains(field)) ?? SelectedPage;
+        SelectedPage = Pages.FirstOrDefault(p => p.Fields.SelectMany(f => f.WithBeside).Contains(field)) ?? SelectedPage;
         HasChanges = _pending.Count > 0;
         return false;
     }

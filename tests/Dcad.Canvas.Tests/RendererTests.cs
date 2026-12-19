@@ -34,8 +34,12 @@ public sealed class RendererTests
         }));
         doc = doc with
         {
-            Meta = doc.Meta with { Name = "15T Telehandler", Properties = Dcad.Core.Collections.ValueDictionary.Create([
-                new KeyValuePair<string, string>("company", "Example Machinery"), new("customer", "Internal R&D"), new("number", "DWG-2026-042")]) },
+            Meta = doc.Meta with
+            {
+                Name = "15T Telehandler",
+                Properties = Dcad.Core.Collections.ValueDictionary.Create([
+                new KeyValuePair<string, string>("company", "Example Machinery"), new("customer", "Internal R&D"), new("number", "DWG-2026-042")])
+            },
             Revisions = [new Revision("B", new DateTimeOffset(2026, 12, 19, 0, 0, 0, TimeSpan.Zero), "An", "x")],
         };
         var frame = PlotFrameDefaults.Shipped[frameId];

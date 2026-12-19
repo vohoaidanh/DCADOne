@@ -126,7 +126,7 @@ public sealed partial class DrcPanelViewModel : ObservableObject
         }
 
         var targets = Targets(store.Current, item.Issue.Subjects);
-        if (targets.Devices.Count == 0 && targets.Wires.Count == 0)
+        if (targets.Devices.Count == 0 && targets.Wires.Count == 0 && targets.Sheet is null)
         {
             Notice = Strings.DrcNothingToShow;
             return false;
@@ -138,7 +138,7 @@ public sealed partial class DrcPanelViewModel : ObservableObject
     }
 
     /// <summary>
-    /// The devices and wires an issue is about, from its subject strings ("device:{id}", "device:{id}:pin:...",
+    /// The devices, the wires and the page an issue is about, from its subject strings ("device:{id}", "device:{id}:pin:...",
     /// "device:{id}:io:...", "wire:{id}", "part:{part id}" = every device of that part). Subjects that no longer
     /// exist, and kinds with no drawing (networks), are skipped.
     /// </summary>
@@ -148,6 +148,7 @@ public sealed partial class DrcPanelViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(subjects);
         var devices = ImmutableHashSet.CreateBuilder<DeviceId>();
         var wires = ImmutableHashSet.CreateBuilder<WireId>();
+        SheetId? sheet = null;
         foreach (var subject in subjects)
         {
             if (subject.StartsWith("part:", StringComparison.Ordinal))
@@ -165,10 +166,14 @@ public sealed partial class DrcPanelViewModel : ObservableObject
                 {
                     wires.Add(new WireId(entity.Id));
                 }
+                else if (entity.Kind == EntityKind.Sheet && document.Sheets.ContainsKey(new SheetId(entity.Id)))
+                {
+                    sheet = new SheetId(entity.Id); // a page itself (DATA010): its properties are shown
+                }
             }
         }
 
-        return new SelectionTarget { Devices = devices.ToImmutable(), Wires = wires.ToImmutable() };
+        return new SelectionTarget { Devices = devices.ToImmutable(), Wires = wires.ToImmutable(), Sheet = sheet };
     }
 
     private void Attach(DocumentStore? store)

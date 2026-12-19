@@ -1119,6 +1119,23 @@ public sealed class SchematicPages
         }
     }
 
+    /// <summary>CR-46: *Apply to pages…* for the page selected (its properties are shown), else the active one.</summary>
+    public async Task ShowApplyPageValuesAsync()
+    {
+        if (_host.Store is not { } store)
+        {
+            return;
+        }
+
+        if ((_host.Selection.Sheet ?? Active?.SheetId) is not { } page || !store.Current.Sheets.ContainsKey(page))
+        {
+            _host.Report(SchematicStrings.Format(SchematicStrings.OpenPageFirst, "PAGEVALUES"), MessageSeverity.Warning);
+            return;
+        }
+
+        await _host.ShowDialogAsync(new ApplyPageValuesDialog { DataContext = new ApplyPageValuesViewModel(store, page) }).ConfigureAwait(true);
+    }
+
     /// <summary>CR-36 a: the *Plot frame* dialog for the active page (or, with no page open, for all pages); <paramref name="chosen"/> is
     /// the frame it starts on. An id nobody holds is reported.</summary>
     public async Task ShowPlotFrameDialogAsync(string? chosen = null)

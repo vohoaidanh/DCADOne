@@ -235,8 +235,6 @@
   <data name="FeText_Help" xml:space="preserve"><value>Nhấp chỗ đặt chữ; gõ nội dung trong cột Thuộc tính.</value></data>
   <data name="FeTitleBlock" xml:space="preserve"><value>Khung tên</value></data>
   <data name="FeTitleBlock_Help" xml:space="preserve"><value>Đưa một khung tên từ thư viện vào khung bản vẽ này.</value></data>
-  <data name="FePlaceholder" xml:space="preserve"><value>Trường dữ liệu</value></data>
-  <data name="FePlaceholder_Help" xml:space="preserve"><value>Đặt một dòng chữ lấy dữ liệu từ dự án, trang hoặc lần sửa đổi.</value></data>
   <data name="FeCopyStep" xml:space="preserve"><value>Chép theo bước</value></data>
   <data name="FeCopyStep_Help" xml:space="preserve"><value>Chép phần đang chọn thành nhiều bản, mỗi bản lệch một bước - như các hàng của bảng.</value></data>
   <data name="FeAlign" xml:space="preserve"><value>Căn hàng</value></data>
@@ -255,4 +253,28 @@
   <data name="FeFit_Help" xml:space="preserve"><value>Hiện toàn bộ trang.</value></data>
   <data name="FeExpressions" xml:space="preserve"><value>Hiện biểu thức</value></data>
   <data name="FeExpressions_Help" xml:space="preserve"><value>Hiện các {biểu thức} của chữ thay cho giá trị của chúng.</value></data>
+  <data name="FieldsTitle" xml:space="preserve"><value>Trường</value></data>
+  <data name="FieldAddOwn" xml:space="preserve"><value>+ Trường riêng…</value></data>
+  <data name="FieldNameEn" xml:space="preserve"><value>Tên (tiếng Anh)</value></data>
+  <data name="FieldNameVi" xml:space="preserve"><value>Tên (tiếng Việt)</value></data>
+  <data name="FieldChoicesHint" xml:space="preserve"><value>Các lựa chọn: A, B, C</value></data>
+  <data name="FieldKeep" xml:space="preserve"><value>Giữ</value></data>
+  <data name="FieldCancel" xml:space="preserve"><value>Huỷ</value></data>
+  <data name="FieldChange" xml:space="preserve"><value>Sửa trường này</value></data>
+  <data name="FieldNeedsName" xml:space="preserve"><value>Hãy đặt tên tiếng Anh cho trường.</value></data>
+  <data name="FieldNeedsChoices" xml:space="preserve"><value>Hãy nhập các lựa chọn, cách nhau bằng dấu phẩy.</value></data>
+  <data name="FieldOwnerTip" xml:space="preserve"><value>Giá trị thuộc về đâu</value></data>
+  <data name="FieldOwnerPage" xml:space="preserve"><value>trang</value></data>
+  <data name="FieldOwnerProject" xml:space="preserve"><value>dự án</value></data>
+  <data name="FieldOwnerBoth" xml:space="preserve"><value>dự án ▸ trang</value></data>
+  <data name="FieldOwnerAutomatic" xml:space="preserve"><value>tự động</value></data>
+  <data name="FieldKindText" xml:space="preserve"><value>Chữ</value></data>
+  <data name="FieldKindDate" xml:space="preserve"><value>Ngày</value></data>
+  <data name="FieldKindChoice" xml:space="preserve"><value>Chọn trong danh sách</value></data>
+  <data name="FieldsIsoNote" xml:space="preserve"><value>ISO 7200 còn yêu cầu: {0}.</value></data>
+  <data name="FieldShared" xml:space="preserve"><value>Dòng chữ "{0}" còn in trường khác. Hãy sửa trong thuộc tính của nó.</value></data>
+  <data name="FieldPlacePrompt" xml:space="preserve"><value>{0}: bấm vào chỗ cần đặt</value></data>
+  <data name="EditPlaceField" xml:space="preserve"><value>In trường {0}</value></data>
+  <data name="EditRemoveField" xml:space="preserve"><value>Bỏ in trường {0}</value></data>
+  <data name="EditDefineField" xml:space="preserve"><value>Trường {0}</value></data>
 </root>

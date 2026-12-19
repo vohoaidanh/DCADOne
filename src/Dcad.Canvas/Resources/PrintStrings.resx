@@ -34,4 +34,11 @@
   <data name="KindFormboard" xml:space="preserve"><value>Formboard</value></data>
   <data name="ContentsMore" xml:space="preserve"><value>{0} more page(s) - add a Contents page to list them</value></data>
   <data name="ProjectAuthor" xml:space="preserve"><value>AUTHOR</value></data>
+  <data name="CreatedBy" xml:space="preserve"><value>DRAWN BY</value></data>
+  <data name="ProjectName" xml:space="preserve"><value>PROJECT</value></data>
+  <data name="SheetNumber" xml:space="preserve"><value>SHEET</value></data>
+  <data name="ProjectDescription" xml:space="preserve"><value>PROJECT DESCRIPTION</value></data>
+  <data name="CreatedDate" xml:space="preserve"><value>DATE DRAWN</value></data>
+  <data name="CheckedDate" xml:space="preserve"><value>DATE CHECKED</value></data>
+  <data name="ApprovedDate" xml:space="preserve"><value>DATE APPROVED</value></data>
 </root>

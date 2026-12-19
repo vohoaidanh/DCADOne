@@ -12,7 +12,7 @@
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="CornerRadius" Value="3" />
       <Setter Property="Padding" Value="6,4" />
-      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
     <Style Selector="ToggleButton.propHeader /template/ ContentPresenter, ToggleButton.propHeader:checked /template/ ContentPresenter, ToggleButton.propHeader:pointerover /template/ ContentPresenter, ToggleButton.propHeader:pressed /template/ ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource ShChrome2Brush}" />
@@ -66,14 +66,28 @@
             <!-- CR-25: a section folds by its header; its rows are compact, the label column fixed, read-only values as text. -->
             <StackPanel Margin="0,0,0,6">
               <ToggleButton Classes="propHeader" IsChecked="{Binding IsExpanded}" HorizontalAlignment="Stretch">
-                <StackPanel Orientation="Horizontal" Spacing="6">
+                <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="6">
                   <TextBlock Classes="chevron" Text="›" />
-                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                </StackPanel>
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="SemiBold" />
+                  <TextBlock Classes="muted small" Grid.Column="2" Text="{Binding Summary}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </Grid>
               </ToggleButton>
-              <Panel IsVisible="{Binding IsExpanded}" Margin="0,2,0,0">
+              <StackPanel IsVisible="{Binding IsExpanded}" Margin="0,2,0,0">
                 <views:PropertyFieldList DataContext="{Binding Fields}" />
-              </Panel>
+                <!-- CR-46: where the section's values are kept or changed. -->
+                <ItemsControl ItemsSource="{Binding Links}" IsVisible="{Binding Links.Count}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" Spacing="6" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PropertyActionViewModel">
+                      <Button Classes="small" Content="{Binding Label}" Command="{Binding Run}" Margin="0,3" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
             </StackPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>

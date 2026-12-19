@@ -257,4 +257,5 @@
   <data name="SettingsLanguage" xml:space="preserve"><value>Ngôn ngữ (áp dụng khi mở lại)</value></data>
   <data name="LibraryVocabularyTwice" xml:space="preserve"><value>'{0}' được định nghĩa hai lần.</value></data>
   <data name="LibraryFileUnreadable" xml:space="preserve"><value>Không đọc được {0}, nên không ghi đè lên nó; hãy sửa hoặc gỡ tệp đó trước.</value></data>
+  <data name="PropertiesGoBack" xml:space="preserve"><value>Trở về {0}</value></data>
 </root>

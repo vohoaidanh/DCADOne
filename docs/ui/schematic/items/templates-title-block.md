@@ -53,6 +53,10 @@ definitions live with `PlotFrameDefaults`.
 **Ref.** Q (folio size), E (plot frame). **Layer.** Canvas. **Core.** ADR (header on/off flags).
 **Check.** A3: columns 1–10 top and bottom, rows A–F left and right.
 
+> **CR-46 (2026-12-19)** replaces the layout of TB-05, the fallback words of TB-06 and the fixed fields of TB-07: the standard block
+> has every field ISO 7200 asks for and prints nothing for a missing value; a page's fields are the ones its frame prints
+> ([decisions.md](../../decisions.md), [mockup](../page-properties.html)).
+
 ### TB-04 Title block cell model
 **Behaviour.** A title block is a structured grid of **cells** located in the bottom-right corner of the inner drawing border:
 - Each cell has a bounding rectangle, an optional caption (small uppercase muted text, e.g. `PROJECT`, `TITLE`, `DRAWN BY`, `SHEET`), dynamic content (variable expression `{...}` or static text), font size, alignment (left/center/right, top/middle/bottom), and auto-shrink to fit on text overflow.

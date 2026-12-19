@@ -17,6 +17,7 @@ using Dcad.Core.Model;
 using Dcad.Modules.Schematic.Devices;
 using Dcad.Modules.Schematic.Navigation;
 using Dcad.Modules.Schematic.Pages;
+using Dcad.Sdk.Library;
 
 namespace Dcad.App.Tests;
 
@@ -495,10 +496,10 @@ public sealed class SelectionAndPropertiesTests
 
         Assert.Equal(string.Empty, s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSheet, Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetTitle).Value);
         s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSheet, Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetTitle).Value = "Main Power Circuit";
-        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSheet, Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetDrawnBy).Value = "Engineer X";
-        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSheet, Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetCheckedBy).Value = "Lead Y";
-        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSheet, Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetDate).Value = "2026-11-08";
-        s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSheet, Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetRevision).Value = "B";
+        s.Field(FrameFieldNames.Of(FieldGroup.SignOff), FrameFieldNames.Of(FrameFields.Find(FrameFields.CreatedBy)!)).Value = "Engineer X";
+        s.Field(FrameFieldNames.Of(FieldGroup.SignOff), FrameFieldNames.Of(FrameFields.Find(FrameFields.CheckedBy)!)).Value = "Lead Y";
+        s.Field(FrameFieldNames.Of(FieldGroup.Document), FrameFieldNames.Of(FrameFields.Find(FrameFields.DateOfIssue)!)).Value = "2026-11-08";
+        s.Field(FrameFieldNames.Of(FieldGroup.Document), FrameFieldNames.Of(FrameFields.Find(FrameFields.Revision)!)).Value = "B";
 
         var sheet = s.Store.Current.Sheets[s.Editor1.SheetId];
         Assert.Equal("Main Power Circuit", sheet.Title);
@@ -506,6 +507,69 @@ public sealed class SelectionAndPropertiesTests
         Assert.Equal("Lead Y", sheet.TitleBlock["CheckedBy"]);
         Assert.Equal("2026-11-08", sheet.TitleBlock["DateOfIssue"]);
         Assert.Equal("B", sheet.TitleBlock["Revision"]);
+    }
+
+    /// <summary>CR-46: the page's rows are the fields of its plot frame; a project's value shows muted until the page has its own.</summary>
+    [Fact]
+    public void CR46_ThePagesRows_FollowItsPlotFrame_AndAProjectsValueCanBeComeBackTo()
+    {
+        var s = NewSetup();
+        var id = s.Editor1.SheetId;
+        var signOff = FrameFieldNames.Of(FieldGroup.SignOff);
+        string Name(string key) => FrameFieldNames.Of(FrameFields.Find(key)!);
+        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Project.UpdateMeta(s.Store.Current.Meta with { Author = "An" })).Succeeded);
+        s.Pages.SelectedSheet = s.Pages.Sheets.Single(x => x.Id == id);
+
+        var drawn = s.Field(signOff, Name(FrameFields.CreatedBy));
+        Assert.Equal((string.Empty, "An", false), (drawn.Value, drawn.Placeholder, drawn.CanGoBack));
+        drawn.Value = "Binh";
+        drawn.Beside!.Value = "2026-12-10";
+        Assert.True(drawn.CanGoBack);
+        Assert.Equal("2026-12-10", s.Store.Current.Sheets[id].TitleBlock[FrameFields.CreatedDate]);
+        drawn.GoBackCommand.Execute(null);
+        Assert.False(s.Store.Current.Sheets[id].TitleBlock.ContainsKey(FrameFields.CreatedBy));
+        Assert.Null(s.Properties.Error);
+
+        // A frame that prints a title and a field of its own: other rows, and the date signed is kept aside.
+        var frame = s.Store.Current.PlotFrames[s.Store.Current.Sheets[id].PlotFrameId];
+        var serial = new FrameField { Key = "Serial", Names = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, string>("en", "Serial no. from")]), Owner = FieldOwner.ProjectThenPage };
+        var block = new TitleBlock
+        {
+            Id = "acme/title",
+            WidthMm = 60,
+            HeightMm = 20,
+            OwnFields = [serial],
+            Elements = [new TextElement { Id = "title", X = 1, Y = 15, Text = "{Sheet.Title}", MaxWidthMm = 30 }, new TextElement { Id = "serial", X = 1, Y = 5, Text = serial.Expression }],
+        };
+        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Project.SetPlotFrame(frame with { TitleBlocks = [new TitleBlockPlacement { Block = block }] })).Succeeded);
+
+        Assert.DoesNotContain(s.Properties.Sections, x => x.Title == signOff);
+        Assert.Equal(["Serial no. from"], s.Properties.Sections.Single(x => x.Title == FrameFieldNames.Of(FieldGroup.Own)).Fields.Select(f => f.Label));
+        var kept = s.Properties.Sections.Single(x => x.Title.StartsWith(Dcad.Modules.Schematic.SchematicStrings.PageFieldsKept, StringComparison.Ordinal));
+        Assert.Equal([Name(FrameFields.CreatedDate)], kept.Fields.Select(f => f.Label));
+        Assert.False(kept.IsExpanded);
+
+        var title = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSheet, Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetTitle);
+        title.Value = "Pump";
+        Assert.Null(title.WarningText);
+        title.Value = "Hydraulic power unit, main pump, solenoid valves and pressure switches";
+        Assert.NotNull(title.WarningText);
+    }
+
+    [Fact]
+    public void CR46_APagesNumberAndType_AreEditedInTheColumn_AndANumberInUseIsRefused()
+    {
+        var s = NewSetup();
+        var id = s.Editor1.SheetId;
+        s.Pages.SelectedSheet = s.Pages.Sheets.Single(x => x.Id == id);
+        var page = Dcad.Modules.Schematic.SchematicStrings.PropertiesSheet;
+
+        s.Field(page, Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetNumber).Value = "2";
+        Assert.NotNull(s.Properties.Error);
+        Assert.Equal(1, s.Store.Current.Sheets[id].Number);
+        s.Field(page, Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetNumber).Value = "7";
+        s.Field(page, Dcad.Modules.Schematic.SchematicStrings.PageTypeField).Value = FrameFieldNames.Of(SheetKind.Overview);
+        Assert.Equal((7, SheetKind.Overview), (s.Store.Current.Sheets[id].Number, s.Store.Current.Sheets[id].Kind));
     }
 
     // CR-25: property editors told by the field (D-110), folding sections, the title block on screen

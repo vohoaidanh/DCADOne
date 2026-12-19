@@ -60,6 +60,19 @@ public sealed class PropertyField(
     /// writes an empty value (also over a mixed selection).</summary>
     public bool Clearable { get; init; }
 
+    /// <summary>CR-46: the value that counts while this one is empty (the project's, for a page's field): shown muted in the empty
+    /// editor, and a button takes the own value away again. Null, or an empty text = none.</summary>
+    public Func<ProjectDocument, string?>? Fallback { get; init; }
+
+    /// <summary>CR-46: what an empty editor shows when there is no <see cref="Fallback"/> ("YYYY-MM-DD").</summary>
+    public string? Example { get; init; }
+
+    /// <summary>CR-46: something wrong with the value that does not stop it ("printed too small to read"), said under the editor.</summary>
+    public Func<ProjectDocument, string?>? Warning { get; init; }
+
+    /// <summary>CR-46: a second text on the same row, with no label of its own on screen (the date beside who signed).</summary>
+    public PropertyField? Beside { get; init; }
+
     /// <summary>CR-28: what the field is for and how to use it, said beside its label (an info mark with a tooltip).</summary>
     public string? Hint { get; init; }
 
@@ -83,7 +96,17 @@ public sealed class PropertyField(
 public sealed record ColourSwatch(string Value, uint Rgb, string Label);
 
 /// <summary>A titled group of fields in the Properties column.</summary>
-public sealed record PropertySection(string Title, IReadOnlyList<PropertyField> Fields);
+public sealed record PropertySection(string Title, IReadOnlyList<PropertyField> Fields)
+{
+    /// <summary>CR-46: links under the fields, each running a command by name (*Project properties…*).</summary>
+    public IReadOnlyList<PropertyAction> Links { get; init; } = [];
+
+    /// <summary>CR-46: the section in a few words, at the right of its header ("A3 · Landscape").</summary>
+    public Func<ProjectDocument, string?>? Summary { get; init; }
+
+    /// <summary>CR-46: folded until it is opened.</summary>
+    public bool StartsFolded { get; init; }
+}
 
 /// <summary>D-109: a page of the Properties dialog that is not a list of fields (a device's connections): its title and how
 /// to make its content (an Avalonia control in the app). A content whose data context is an <see cref="IPropertyPageContent"/>

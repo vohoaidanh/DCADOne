@@ -3,6 +3,7 @@
              xmlns:canvas="using:Dcad.Canvas.Avalonia"
              xmlns:f="using:Dcad.Modules.Library.Frames"
              xmlns:t="using:Dcad.Modules.Library.PlotFrames"
+             xmlns:tb="using:Dcad.Modules.Library.TitleBlocks"
              x:Class="Dcad.Modules.Library.Frames.DrawingEditorView"
              x:DataType="f:DrawingEditorViewModel">
   <!-- CR-35: the editor of drawn elements - a plot frame, a title block. What it edits as it prints on the left; on the right the
@@ -40,12 +41,17 @@
         </ItemsControl>
       </StackPanel>
     </DataTemplate>
+    <DataTemplate DataType="tb:TitleBlockFieldsViewModel">
+      <tb:TitleBlockFieldsView />
+    </DataTemplate>
   </UserControl.DataTemplates>
   <!-- CR-36 c: Structure on the left (headings, title blocks, elements - a line selects its item), the page in the middle, Properties
        on the right. The tools, the modify commands and Save are the contextual ribbon tab FRAME EDITOR (FrameEditorRibbon); Undo and
        Redo are the shell's (IEditHistory). -->
-  <Grid ColumnDefinitions="220,Auto,*,Auto,340">
+  <Grid ColumnDefinitions="260,Auto,*,Auto,340">
     <DockPanel Grid.Column="0" Margin="8,8,4,8">
+      <!-- CR-46: the fields of a title block, over its structure: a tick takes a field in hand, the next click puts it on the block. -->
+      <ContentControl DockPanel.Dock="Top" Content="{Binding FieldList}" IsVisible="{Binding FieldList, Converter={x:Static ObjectConverters.IsNotNull}}" MaxHeight="560" />
       <TextBlock DockPanel.Dock="Top" Classes="sectionTitle" Margin="4,0,0,6" Text="{x:Static t:PlotFrameStrings.StructureTitle}" />
       <ListBox ItemsSource="{Binding Structure}" SelectedItem="{Binding SelectedStructure}">
         <ListBox.ItemTemplate>

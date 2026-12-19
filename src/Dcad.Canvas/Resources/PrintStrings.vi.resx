@@ -34,4 +34,11 @@
   <data name="KindFormboard" xml:space="preserve"><value>Bàn gá</value></data>
   <data name="ContentsMore" xml:space="preserve"><value>Còn {0} trang - thêm một trang Mục lục để liệt kê</value></data>
   <data name="ProjectAuthor" xml:space="preserve"><value>TÁC GIẢ</value></data>
+  <data name="CreatedBy" xml:space="preserve"><value>NGƯỜI VẼ</value></data>
+  <data name="ProjectName" xml:space="preserve"><value>DỰ ÁN</value></data>
+  <data name="SheetNumber" xml:space="preserve"><value>TRANG</value></data>
+  <data name="ProjectDescription" xml:space="preserve"><value>MÔ TẢ DỰ ÁN</value></data>
+  <data name="CreatedDate" xml:space="preserve"><value>NGÀY VẼ</value></data>
+  <data name="CheckedDate" xml:space="preserve"><value>NGÀY KIỂM TRA</value></data>
+  <data name="ApprovedDate" xml:space="preserve"><value>NGÀY DUYỆT</value></data>
 </root>

@@ -257,4 +257,5 @@
   <data name="SettingsLanguage" xml:space="preserve"><value>Language (applies at restart)</value></data>
   <data name="LibraryVocabularyTwice" xml:space="preserve"><value>'{0}' is defined twice.</value></data>
   <data name="LibraryFileUnreadable" xml:space="preserve"><value>{0} could not be read, so it is not written over; fix or remove it first.</value></data>
+  <data name="PropertiesGoBack" xml:space="preserve"><value>Back to {0}</value></data>
 </root>

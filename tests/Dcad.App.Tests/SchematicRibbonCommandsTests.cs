@@ -426,8 +426,12 @@ public sealed class SchematicRibbonCommandsTests
         vm.Number = 5;
         vm.Description = "Power Supply Unit";
         vm.SelectedKind = SheetKind.Graphic;
-        vm.DrawnBy = "Engineer A";
-        vm.CheckedBy = "Lead B";
+        vm.Rows.Single(r => r.Field.Key == FrameFields.CreatedBy).Value = "Engineer A";
+        vm.Rows.Single(r => r.Field.Key == FrameFields.CreatedBy).Date!.Value = "2026-12-10";
+        vm.SelectedPlotFrameId = PlotFrameDefaults.A3LandscapePlainId; // a frame that prints nothing: what was typed stays with the page
+        Assert.Equal([FrameFields.CreatedBy], vm.Rows.Select(r => r.Field.Key));
+        vm.SelectedPlotFrameId = PlotFrameDefaults.A3LandscapeId;
+        vm.Rows.Single(r => r.Field.Key == FrameFields.CheckedBy).Value = "Lead B";
         vm.DefaultWireCsa = "1.5";
         vm.DefaultWireColor = "RD";
 
@@ -444,7 +448,44 @@ public sealed class SchematicRibbonCommandsTests
         Assert.Equal(SheetKind.Graphic, updated.Kind);
         Assert.Equal("Engineer A", updated.TitleBlock["CreatedBy"]);
         Assert.Equal("Lead B", updated.TitleBlock["CheckedBy"]);
+        Assert.Equal("2026-12-10", updated.TitleBlock["CreatedDate"]);
         Assert.Contains("csa=1.5;color=RD", updated.Ext["dcad.ui.wireDefaults"]);
+    }
+
+    /// <summary>CR-46: a page's values given to others in one step; only the ones ticked, and only to the pages named.</summary>
+    [AvaloniaFact]
+    public void ApplyToPages_GivesTheTickedValues_ToTheNamedPages_InOneStep()
+    {
+        var s = NewSetup();
+        var first = s.Store.Current.Sheets[s.Sheet];
+        Sheet Other(int number) => new() { Id = SheetId.New(), Number = number, Title = "Other", PlotFrameId = first.PlotFrameId };
+        var (second, third) = (Other(first.Number + 1), Other(first.Number + 2));
+        Assert.True(s.Store.Execute(new AddSheet(second)).Succeeded);
+        Assert.True(s.Store.Execute(new AddSheet(third)).Succeeded);
+        var checkedBy = FrameFields.Find(FrameFields.CheckedBy)!;
+        Assert.True(s.Store.Execute(new UpdateSheet(FrameFields.WithPageValue(FrameFields.WithPageValue(first, checkedBy, "Lead B"), FrameFields.Find(FrameFields.Revision)!, "C"))).Succeeded);
+
+        var vm = new Dcad.Modules.Schematic.Pages.ApplyPageValuesViewModel(s.Store, s.Sheet);
+        Assert.Equal([FrameFields.Revision, FrameFields.CheckedBy], vm.Rows.Select(r => r.Field.Key)); // what differs, no title
+        vm.ApplyCommand.Execute(null);
+        Assert.NotNull(vm.Error); // nothing ticked
+
+        vm.Rows.Single(r => r.Field.Key == FrameFields.CheckedBy).IsTaken = true;
+        vm.RangeText = "99";
+        Assert.True(vm.IsPageRange);
+        vm.ApplyCommand.Execute(null);
+        Assert.NotNull(vm.Error);
+
+        vm.RangeText = $"{second.Number}";
+        vm.ApplyCommand.Execute(null);
+        Assert.Null(vm.Error);
+        Assert.Equal("Lead B", FrameFields.PageValue(s.Store.Current.Sheets[second.Id], checkedBy));
+        Assert.Empty(s.Store.Current.Sheets[third.Id].TitleBlock);
+        Assert.Equal("Other", s.Store.Current.Sheets[second.Id].Title);
+        Assert.False(s.Store.Current.Sheets[second.Id].TitleBlock.ContainsKey(FrameFields.Revision));
+        s.Store.Undo();
+        Assert.Empty(s.Store.Current.Sheets[second.Id].TitleBlock);
+        _ = new Dcad.Modules.Schematic.Pages.ApplyPageValuesDialog { DataContext = vm };
     }
 
     /// <summary>TB-12: a smaller frame that leaves content outside its drawing area says so first; Keep changes the frame only,

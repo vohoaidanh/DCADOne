@@ -504,7 +504,7 @@ public sealed class ShellLayoutTests
             shell.SlideOutPropertiesCommand.Execute(null);
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
             var title = window.GetVisualDescendants().OfType<PropertiesPaneView>().Single()
-                .GetVisualDescendants().OfType<TextBox>().First(t => t.IsEffectivelyVisible && !t.IsReadOnly);
+                .GetVisualDescendants().OfType<TextBox>().First(t => t.IsEffectivelyVisible && t.DataContext is PropertyFieldViewModel { Label: var label } && label == Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetTitle);
             Assert.True(title.Focus());
             title.Text = "Lights";
 

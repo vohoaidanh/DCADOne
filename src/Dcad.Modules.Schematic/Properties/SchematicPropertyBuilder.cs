@@ -105,7 +105,7 @@ internal sealed partial class SchematicPropertyBuilder
             && selection.Sheet is { } sheet && document.Sheets.ContainsKey(sheet)
             && (_host.ActiveDocument?.Kind ?? PageDocumentKind.KindId) == PageDocumentKind.KindId) // CR-25: not over a table
         {
-            sections.Add(SheetSection(sheet));
+            sections.AddRange(PageSections(document, sheet));
         }
 
         var preview = PreviewOf(document, devices, symbols);
@@ -168,7 +168,8 @@ internal sealed partial class SchematicPropertyBuilder
         var spliceChanged = _spliceShown is { } shown && !e.Changes.Wires.IsEmpty && e.After.Wires.Values.Count(w => w.Touches(shown.Splice)) != shown.Lines;
         var partChanged = e.Changes.Devices.Modified.Any(id => !DeviceParts.SameParts(e.Before.Devices[id], e.After.Devices[id])
             && (_selection.Devices.Contains(id) || _symbols.Count > 0));
-        return spliceChanged || partChanged || _symbols.Any(id => DrawnDifferently(e.Before, e.After, id));
+        var pageChanged = _pageShown is { } page && RowsOf(e.After, page.Page) != page.Rows; // CR-46: another frame, or a value taken away
+        return spliceChanged || partChanged || pageChanged || _symbols.Any(id => DrawnDifferently(e.Before, e.After, id));
     }
 
     private bool DrawnDifferently(ProjectDocument before, ProjectDocument after, SymbolInstanceId id)

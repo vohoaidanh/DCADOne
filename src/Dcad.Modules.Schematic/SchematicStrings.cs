@@ -605,14 +605,6 @@ public static class SchematicStrings
 
     public static string UiTitleBlock => Get(nameof(UiTitleBlock));
 
-    public static string UiDrawnByColon => Get(nameof(UiDrawnByColon));
-
-    public static string UiCheckedByColon => Get(nameof(UiCheckedByColon));
-
-    public static string UiDateOfIssueColon => Get(nameof(UiDateOfIssueColon));
-
-    public static string UiRevisionColon => Get(nameof(UiRevisionColon));
-
     public static string UiDefaults => Get(nameof(UiDefaults));
 
     public static string UiWireCsaColon => Get(nameof(UiWireCsaColon));
@@ -780,17 +772,49 @@ public static class SchematicStrings
 
     public static string PropertiesShapeKind => Get(nameof(PropertiesShapeKind));
 
+    public static string PageNumberInUse => Get(nameof(PageNumberInUse));
+
+    public static string PageNumberWhole => Get(nameof(PageNumberWhole));
+
+    public static string PageFieldTooSmall => Get(nameof(PageFieldTooSmall));
+
+    public static string PageFieldsKept => Get(nameof(PageFieldsKept));
+
+    public static string PageFieldsKeptHint => Get(nameof(PageFieldsKeptHint));
+
+    public static string PageProjectProperties => Get(nameof(PageProjectProperties));
+
+    public static string PageFrameChange => Get(nameof(PageFrameChange));
+
+    public static string PageFrameOpen => Get(nameof(PageFrameOpen));
+
+    public static string PageTypeField => Get(nameof(PageTypeField));
+
+    public static string PagePaperSummary => Get(nameof(PagePaperSummary));
+
+    public static string PageLandscape => Get(nameof(PageLandscape));
+
+    public static string PagePortrait => Get(nameof(PagePortrait));
+
+    public static string PageValuesTitle => Get(nameof(PageValuesTitle));
+
+    public static string PageValuesFrom => Get(nameof(PageValuesFrom));
+
+    public static string PageValuesLink => Get(nameof(PageValuesLink));
+
+    public static string PageValuesNoneTaken => Get(nameof(PageValuesNoneTaken));
+
+    public static string PageValuesAllSame => Get(nameof(PageValuesAllSame));
+
+    public static string PageValueOfProject => Get(nameof(PageValueOfProject));
+
+    public static string PageValueEmpty => Get(nameof(PageValueEmpty));
+
+    public static string UndoApplyPageValues => Get(nameof(UndoApplyPageValues));
+
     public static string PropertiesSheet => Get(nameof(PropertiesSheet));
 
-    public static string PropertiesSheetCheckedBy => Get(nameof(PropertiesSheetCheckedBy));
-
-    public static string PropertiesSheetDate => Get(nameof(PropertiesSheetDate));
-
-    public static string PropertiesSheetDrawnBy => Get(nameof(PropertiesSheetDrawnBy));
-
     public static string PropertiesSheetNumber => Get(nameof(PropertiesSheetNumber));
-
-    public static string PropertiesSheetRevision => Get(nameof(PropertiesSheetRevision));
 
     public static string PropertiesPlotFrame => Get(nameof(PropertiesPlotFrame));
 

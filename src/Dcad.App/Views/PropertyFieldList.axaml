@@ -52,7 +52,8 @@
   <ItemsControl ItemsSource="{Binding}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:PropertyFieldViewModel">
-          <Grid ColumnDefinitions="118,*,Auto" Margin="0,1" MinHeight="26">
+          <StackPanel>
+          <Grid ColumnDefinitions="118,*,Auto,Auto" Margin="0,1" MinHeight="26">
             <!-- CR-28: the label, and an info mark whose tooltip says what the field is for. -->
           <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" ToolTip.Tip="{Binding Hint}">
             <TextBlock Classes="propLabel" Text="{Binding Label}" MaxWidth="96" />
@@ -131,7 +132,16 @@
                 </Flyout>
               </Button.Flyout>
             </Button>
+            <!-- CR-46: the date beside who signed; back to the project's value; what is wrong with the value. -->
+            <TextBox Grid.Column="2" Classes="prop" Width="82" Padding="4,3" Margin="4,0,0,0" IsVisible="{Binding HasBeside}"
+                     Text="{Binding Beside.Value, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" PlaceholderText="{Binding Beside.Placeholder}"
+                     ToolTip.Tip="{Binding Beside.Label}" AutomationProperties.Name="{Binding Beside.Label}" />
+            <Button Grid.Column="3" Classes="flat" Content="↺" Padding="4,0" Margin="2,0,0,0" VerticalAlignment="Center" IsVisible="{Binding CanGoBack}"
+                    Command="{Binding GoBackCommand}" ToolTip.Tip="{Binding GoBackTip}" AutomationProperties.Name="{Binding GoBackTip}" />
           </Grid>
+          <TextBlock Classes="caption" Text="{Binding WarningText}" Foreground="{DynamicResource ShWarnInkBrush}" TextWrapping="Wrap" Margin="118,0,0,3"
+                     IsVisible="{Binding WarningText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
   </ItemsControl>

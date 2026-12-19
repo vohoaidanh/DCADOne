@@ -235,8 +235,6 @@
   <data name="FeText_Help" xml:space="preserve"><value>Click where the text goes; type its words in Properties.</value></data>
   <data name="FeTitleBlock" xml:space="preserve"><value>Title block</value></data>
   <data name="FeTitleBlock_Help" xml:space="preserve"><value>Put a title block from the library into this plot frame.</value></data>
-  <data name="FePlaceholder" xml:space="preserve"><value>Placeholder</value></data>
-  <data name="FePlaceholder_Help" xml:space="preserve"><value>Place a text filled from the project, the page or a revision.</value></data>
   <data name="FeCopyStep" xml:space="preserve"><value>Copy with step</value></data>
   <data name="FeCopyStep_Help" xml:space="preserve"><value>Copies of the selection, each a step further - the rows of a table.</value></data>
   <data name="FeAlign" xml:space="preserve"><value>Align</value></data>
@@ -255,4 +253,28 @@
   <data name="FeFit_Help" xml:space="preserve"><value>Show the whole page.</value></data>
   <data name="FeExpressions" xml:space="preserve"><value>Show expressions</value></data>
   <data name="FeExpressions_Help" xml:space="preserve"><value>Show the {expressions} of the texts instead of the values they give.</value></data>
+  <data name="FieldsTitle" xml:space="preserve"><value>Fields</value></data>
+  <data name="FieldAddOwn" xml:space="preserve"><value>+ Field of your own…</value></data>
+  <data name="FieldNameEn" xml:space="preserve"><value>Name (English)</value></data>
+  <data name="FieldNameVi" xml:space="preserve"><value>Name (Vietnamese)</value></data>
+  <data name="FieldChoicesHint" xml:space="preserve"><value>Choices: A, B, C</value></data>
+  <data name="FieldKeep" xml:space="preserve"><value>Keep</value></data>
+  <data name="FieldCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="FieldChange" xml:space="preserve"><value>Change this field</value></data>
+  <data name="FieldNeedsName" xml:space="preserve"><value>Give the field an English name.</value></data>
+  <data name="FieldNeedsChoices" xml:space="preserve"><value>Type the choices, with commas between them.</value></data>
+  <data name="FieldOwnerTip" xml:space="preserve"><value>Whose value it is</value></data>
+  <data name="FieldOwnerPage" xml:space="preserve"><value>page</value></data>
+  <data name="FieldOwnerProject" xml:space="preserve"><value>project</value></data>
+  <data name="FieldOwnerBoth" xml:space="preserve"><value>project ▸ page</value></data>
+  <data name="FieldOwnerAutomatic" xml:space="preserve"><value>automatic</value></data>
+  <data name="FieldKindText" xml:space="preserve"><value>Text</value></data>
+  <data name="FieldKindDate" xml:space="preserve"><value>Date</value></data>
+  <data name="FieldKindChoice" xml:space="preserve"><value>Choice from a list</value></data>
+  <data name="FieldsIsoNote" xml:space="preserve"><value>ISO 7200 also asks for: {0}.</value></data>
+  <data name="FieldShared" xml:space="preserve"><value>The text "{0}" prints another field too. Change it in its properties.</value></data>
+  <data name="FieldPlacePrompt" xml:space="preserve"><value>{0}: click where it goes</value></data>
+  <data name="EditPlaceField" xml:space="preserve"><value>Print {0}</value></data>
+  <data name="EditRemoveField" xml:space="preserve"><value>Do not print {0}</value></data>
+  <data name="EditDefineField" xml:space="preserve"><value>Field {0}</value></data>
 </root>

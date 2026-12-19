@@ -12,6 +12,7 @@ using Dcad.Core.Commands;
 using Dcad.Core.Commands.Project;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
+using Dcad.Sdk.Library;
 
 namespace Dcad.Modules.Schematic.Pages;
 
@@ -25,6 +26,7 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
     private readonly IReadOnlyList<PlotFrame> _library;
     private readonly SheetId _sheetId;
     private readonly Sheet _sheet;
+    private Sheet _draft;
 
     [ObservableProperty]
     private int _number;
@@ -46,18 +48,6 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
 
     [ObservableProperty]
     private string _zoneGrid = string.Empty;
-
-    [ObservableProperty]
-    private string _drawnBy = string.Empty;
-
-    [ObservableProperty]
-    private string _checkedBy = string.Empty;
-
-    [ObservableProperty]
-    private string _issueDate = string.Empty;
-
-    [ObservableProperty]
-    private string _revision = string.Empty;
 
     [ObservableProperty]
     private string _defaultWireCsa = string.Empty;
@@ -91,17 +81,12 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
         _library = [.. libraryPlotFrames ?? []];
         _sheetId = sheetId;
         _sheet = store.Current.Sheets[sheetId];
+        _draft = _sheet;
 
         _number = _sheet.Number;
         _selectedKind = _sheet.Kind;
         _description = _sheet.Title;
         _selectedPlotFrameId = _sheet.PlotFrameId;
-
-        // Title block values
-        _drawnBy = _sheet.TitleBlock.TryGetValue("CreatedBy", out var db) ? db : string.Empty;
-        _checkedBy = _sheet.TitleBlock.TryGetValue("CheckedBy", out var cb) ? cb : string.Empty;
-        _issueDate = _sheet.TitleBlock.TryGetValue("DateOfIssue", out var idt) ? idt : string.Empty;
-        _revision = _sheet.TitleBlock.TryGetValue("Revision", out var rev) ? rev : string.Empty;
 
         // Folio defaults
         if (_sheet.Ext.TryGetValue("dcad.ui.wireDefaults", out var wdJson))
@@ -129,7 +114,25 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
         AvailablePlotFrames = new ReadOnlyCollection<string>([.. PagePlotFrames.Ids(store.Current, _library)]);
 
         UpdatePlotFrameInfo();
+        UpdateRows();
     }
+
+    /// <summary>CR-46: the fields the chosen frame prints, then the ones the page holds besides.</summary>
+    public ObservableCollection<PageFieldRow> Rows { get; } = [];
+
+    /// <summary>The rows of the chosen frame; what was typed under another frame stays.</summary>
+    private void UpdateRows()
+    {
+        _draft = WithTyped(_draft);
+        Rows.Clear();
+        foreach (var row in PageFields.Of(_store.Current, _draft, PagePlotFrames.Find(SelectedPlotFrameId, _store.Current, _library)))
+        {
+            Rows.Add(new PageFieldRow(row, _store.Current, _draft));
+        }
+    }
+
+    private Sheet WithTyped(Sheet sheet) => Rows.SelectMany(r => r.Date is null ? [r] : new[] { r, r.Date })
+        .Where(r => !r.IsReadOnly).Aggregate(sheet, (s, r) => FrameFields.WithPageValue(s, r.Field, r.Value));
 
     public IReadOnlyList<SheetKind> Kinds { get; } =
     [
@@ -147,6 +150,7 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
     partial void OnSelectedPlotFrameIdChanged(string value)
     {
         UpdatePlotFrameInfo();
+        UpdateRows();
         FrameWarning = string.Empty;
         _fit = null;
     }
@@ -228,13 +232,6 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
             commands.Add(new SetPlotFrame(frame with { SourceLibrary = null }));
         }
 
-        // Title block
-        var tb = _sheet.TitleBlock;
-        tb = UpdateTitleBlockKey(tb, "CreatedBy", DrawnBy);
-        tb = UpdateTitleBlockKey(tb, "CheckedBy", CheckedBy);
-        tb = UpdateTitleBlockKey(tb, "DateOfIssue", IssueDate);
-        tb = UpdateTitleBlockKey(tb, "Revision", Revision);
-
         // Ext folio defaults
         var ext = _sheet.Ext;
         if (!string.IsNullOrWhiteSpace(DefaultWireCsa) || !string.IsNullOrWhiteSpace(DefaultWireColor))
@@ -253,7 +250,7 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
             Kind = SelectedKind,
             Title = Description.Trim(),
             PlotFrameId = SelectedPlotFrameId,
-            TitleBlock = tb,
+            TitleBlock = WithTyped(_draft).TitleBlock,
             Ext = ext,
         };
 
@@ -273,13 +270,45 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
 
         Applied?.Invoke(this, EventArgs.Empty);
     }
-
-    private static ValueDictionary<string, string> UpdateTitleBlockKey(ValueDictionary<string, string> tb, string key, string value)
-    {
-        var trimmed = value.Trim();
-        return string.IsNullOrEmpty(trimmed)
-            ? (tb.ContainsKey(key) ? tb.Remove(key) : tb)
-            : tb.SetItem(key, trimmed);
-    }
 }
 
+/// <summary>CR-46: one field in the Page properties dialog; empty = the project's value counts, shown muted in the box.</summary>
+public sealed partial class PageFieldRow : ObservableObject
+{
+    [ObservableProperty]
+    private string _value;
+
+    public PageFieldRow(PageField row, ProjectDocument document, Sheet sheet)
+        : this((row ?? throw new ArgumentNullException(nameof(row))).Field, document, sheet, row.IsPrinted && !row.IsEditable(sheet))
+    {
+        Date = row.Date is null ? null : new PageFieldRow(row.Date, document, sheet, false);
+        Note = row.IsPrinted ? null : SchematicStrings.PageFieldsKeptHint;
+    }
+
+    private PageFieldRow(FrameField field, ProjectDocument document, Sheet sheet, bool readOnly)
+    {
+        Field = field;
+        Label = FrameFieldNames.Of(field);
+        IsReadOnly = readOnly;
+        _value = readOnly ? FrameFields.ValueOf(document, sheet, field) : FrameFields.PageValue(sheet, field);
+        var project = field.Owner == FieldOwner.Page ? string.Empty : FrameFields.ProjectValue(document, field);
+        Placeholder = project.Length > 0 ? project : field.Kind == FrameFieldKind.Date ? "YYYY-MM-DD" : null;
+    }
+
+    public FrameField Field { get; }
+
+    public string Label { get; }
+
+    public string? Placeholder { get; }
+
+    /// <summary>The project's value: changed in Project properties.</summary>
+    public bool IsReadOnly { get; }
+
+    /// <summary>The day of a sign-off, on the same row.</summary>
+    public PageFieldRow? Date { get; }
+
+    public bool HasDate => Date is not null;
+
+    /// <summary>Why the row is here although the frame does not print it.</summary>
+    public string? Note { get; }
+}

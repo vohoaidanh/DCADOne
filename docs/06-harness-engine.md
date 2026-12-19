@@ -110,6 +110,7 @@ Layout and print rules for these reports: [13-shop-documents.md](13-shop-documen
 | `DATA006` | Warning | A piece of a device is drawn twice: a role placed by two symbols, or a pin shown by two symbols (MD-06, `Dcad.Engine.Devices.DeviceFunctions`) |
 | `DATA008` | Info | A device has no part yet (drawn from symbols, ADR 0023 §3); splices, ground points and inline connectors never have one (P7) |
 | `DATA009` | Warning | The device's part has a function the device lacks (the part changed after the device took it); Change part or Update parts repairs it (P7) |
+| `DATA010` | Info | A page's plot frame prints fields that have no value, the page's or the project's; one per page, the day of a sign-off only once somebody signed (CR-46) |
 | `ELEC001` | Warning | Wire CSA below `RecommendedCsaMm2` of either pin |
 | `ELEC002` | Warning | Signal name conflict within one net |
 | `ELEC003` | Warning | Load current exceeds ECU output channel rating (device function `loadCurrent` / load part) |

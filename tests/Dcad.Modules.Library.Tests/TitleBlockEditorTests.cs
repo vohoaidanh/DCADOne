@@ -131,6 +131,94 @@ public sealed class TitleBlockEditorTests
 
         Assert.Equal(PlotFrameStrings.NewText + "{Project.Name}", Assert.IsType<TextElement>(Assert.Single(editor.Block.Elements)).Text);
     }
+
+    private static TitleBlockFieldRow Row(TitleBlockEditorViewModel editor, string key) => editor.FieldList.Rows.Single(r => r.Field?.Key == key);
+
+    /// <summary>CR-46: any block prints any fields; which ones is read off its texts.</summary>
+    [Fact]
+    public void ATick_TakesAFieldInHand_TheNextClickPutsItInTheCell_AndClearingTakesItOff()
+    {
+        var (host, library) = Host();
+        library.TitleBlockList.Clear();
+        library.TitleBlockList.Add(new TitleBlock
+        {
+            Id = "acme/title-a",
+            SourceLibrary = "user.local",
+            WidthMm = 100,
+            HeightMm = 20,
+            Elements = [new LineElement { Id = "upright", X1 = 40, Y1 = 0, X2 = 40, Y2 = 20 }],
+        });
+        var editor = Editor(host, TitleBlockEditorOpening.Key("user.local", "acme/title-a"));
+        Assert.True(editor.FieldList.HasIsoNote);
+        Assert.False(Row(editor, FrameFields.CheckedBy).IsPrinted);
+
+        editor.FieldList.ToggleCommand.Execute(Row(editor, FrameFields.CheckedBy));
+        Assert.Contains("click", editor.Hint, StringComparison.Ordinal);
+        editor.Drawing.Press(new Point2(5, 18), ToolModifiers.None, Near);
+
+        Assert.True(editor.IsSelecting);
+        Assert.True(Row(editor, FrameFields.CheckedBy).IsPrinted);
+        var texts = editor.Block.Elements.OfType<TextElement>().ToList();
+        Assert.Equal(["{caption.CheckedBy}", "{CheckedBy}"], texts.Select(t => t.Text));
+        Assert.All(texts, t => Assert.Equal(40 - 5 - 1.5, t.MaxWidthMm)); // to the upright
+        editor.Undo();
+        Assert.Single(editor.Block.Elements); // one step
+        editor.Redo();
+
+        editor.FieldList.ToggleCommand.Execute(Row(editor, FrameFields.CheckedBy));
+        Assert.Equal(["upright"], editor.Block.Elements.Select(e => e.Id));
+
+        editor.FieldList.ToggleCommand.Execute(Row(editor, FrameFields.Title));
+        editor.Drawing.Escape();
+        Assert.Null(editor.FieldList.InHand);
+        Assert.False(Row(editor, FrameFields.Title).IsPrinted);
+    }
+
+    [Fact]
+    public void AFieldOfOnesOwn_IsDefined_PutOnTheBlock_AndItsTextsFollowWhoseItIs()
+    {
+        var (host, _) = Host();
+        var editor = Editor(host, TitleBlockEditorOpening.Key("user.local", "acme/title-a"));
+        var list = editor.FieldList;
+        list.OpenFormCommand.Execute(null);
+        list.KeepOwnCommand.Execute(null);
+        Assert.NotNull(list.FormError);
+
+        list.OwnName = "Số máy (từ)";
+        list.KeepOwnCommand.Execute(null);
+        editor.Drawing.Press(new Point2(10, 30), ToolModifiers.None, Near);
+        var field = Assert.Single(editor.Block.OwnFields);
+        Assert.Equal(("SoMayTu", FieldOwner.ProjectThenPage), (field.Key, field.Owner));
+        Assert.Equal("SoMayTu", Assert.Single(FrameFields.Of(editor.Block)).Key);
+        Assert.Empty(FrameValidator.Validate(editor.Block, forLibrary: true));
+
+        list.OpenFormCommand.Execute(Row(editor, "SoMayTu"));
+        list.OwnOwner = list.Owners.Single(o => o.Value == FieldOwner.Page);
+        list.KeepOwnCommand.Execute(null);
+        Assert.Equal(FieldOwner.Page, Assert.Single(FrameFields.Of(editor.Block)).Owner);
+        Assert.Contains(editor.Block.Elements.OfType<TextElement>(), t => t.Text == "{Sheet.Custom.SoMayTu}");
+    }
+
+    [Fact]
+    public void AFieldInATextWithAnother_IsNotTakenOff_AndTheEditorSaysWhy()
+    {
+        var (host, library) = Host();
+        library.TitleBlockList.Add(new TitleBlock
+        {
+            Id = "acme/both",
+            SourceLibrary = "user.local",
+            WidthMm = 100,
+            HeightMm = 20,
+            Elements = [new TextElement { Id = "both", X = 1, Y = 10, Text = "{DocumentNumber} / {Revision}" }],
+        });
+        var editor = Editor(host, TitleBlockEditorOpening.Key("user.local", "acme/both"));
+
+        editor.FieldList.ToggleCommand.Execute(Row(editor, FrameFields.Revision));
+
+        Assert.Single(editor.Block.Elements);
+        Assert.Contains("{DocumentNumber}", editor.Message, StringComparison.Ordinal);
+        Assert.True(Row(editor, FrameFields.Revision).IsPrinted);
+    }
 }
 
 /// <summary>CR-35 step 7: the Title blocks tab of the page of plot frames - its cards, search, and the actions on a card.</summary>

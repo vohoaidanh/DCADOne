@@ -61,19 +61,19 @@
       <!-- Title Block Tab -->
       <TabItem Header="{x:Static loc:SchematicStrings.UiTitleBlock}">
         <ScrollViewer Margin="8">
-          <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,4">
-            <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiDrawnByColon}" VerticalAlignment="Center" Margin="0,4" />
-            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding DrawnBy}" Margin="0,4" />
-
-            <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiCheckedByColon}" VerticalAlignment="Center" Margin="0,4" />
-            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding CheckedBy}" Margin="0,4" />
-
-            <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiDateOfIssueColon}" VerticalAlignment="Center" Margin="0,4" />
-            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding IssueDate}" Margin="0,4" />
-
-            <TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static loc:SchematicStrings.UiRevisionColon}" VerticalAlignment="Center" Margin="0,4" />
-            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Revision}" Margin="0,4" />
-          </Grid>
+          <ItemsControl ItemsSource="{Binding Rows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PageFieldRow">
+                <Grid ColumnDefinitions="140,*,Auto" Margin="0,4">
+                  <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <TextBox Grid.Column="1" Text="{Binding Value}" PlaceholderText="{Binding Placeholder}" IsReadOnly="{Binding IsReadOnly}" IsEnabled="{Binding !IsReadOnly}"
+                           ToolTip.Tip="{Binding Note}" />
+                  <TextBox Grid.Column="2" Width="120" Margin="8,0,0,0" IsVisible="{Binding HasDate}" Text="{Binding Date.Value}" PlaceholderText="{Binding Date.Placeholder}"
+                           ToolTip.Tip="{Binding Date.Label}" AutomationProperties.Name="{Binding Date.Label}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
         </ScrollViewer>
       </TabItem>
 

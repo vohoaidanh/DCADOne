@@ -22,7 +22,7 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
     private bool _refreshing;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Checked), nameof(ShownValue))]
+    [NotifyPropertyChangedFor(nameof(Checked), nameof(ShownValue), nameof(CanGoBack))]
     private string? _value;
 
     /// <summary>D-110: the values offered while typing (refreshed with the document).</summary>
@@ -34,7 +34,7 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
     private string? _unitText;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Placeholder))]
+    [NotifyPropertyChangedFor(nameof(Placeholder), nameof(CanGoBack))]
     private bool _isMixed;
 
     internal PropertyFieldViewModel(PropertyField field, Action<PropertyFieldViewModel, string>? commit)
@@ -42,7 +42,31 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(field);
         _field = field;
         _commit = field.Write is null ? null : commit;
+        Beside = field.Beside is null ? null : new PropertyFieldViewModel(field.Beside, commit);
     }
+
+    /// <summary>CR-46: the second text of the row (a date beside who signed); null = none.</summary>
+    public PropertyFieldViewModel? Beside { get; }
+
+    public bool HasBeside => Beside is not null;
+
+    /// <summary>The row's fields: this one and <see cref="Beside"/>.</summary>
+    internal IEnumerable<PropertyFieldViewModel> WithBeside => Beside is null ? [this] : [this, Beside];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Placeholder), nameof(CanGoBack), nameof(GoBackTip))]
+    private string? _fallbackText;
+
+    [ObservableProperty]
+    private string? _warningText;
+
+    /// <summary>CR-46: the field has a value of its own over the one it falls back to.</summary>
+    public bool CanGoBack => IsEditable && !IsMixed && !string.IsNullOrEmpty(Value) && !string.IsNullOrEmpty(FallbackText);
+
+    public string GoBackTip => Strings.Format(Strings.PropertiesGoBack, FallbackText ?? string.Empty);
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void GoBack() => Value = string.Empty;
 
     public string Label => _field.Label;
 
@@ -117,8 +141,8 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
 
     public bool IsEditable => _field.Write is not null;
 
-    /// <summary>Shown in an empty editor when the selected entities differ.</summary>
-    public string? Placeholder => IsMixed ? Strings.PropertiesMixed : null;
+    /// <summary>Shown in an empty editor: that the selected entities differ, the value that counts instead (CR-46), or an example.</summary>
+    public string? Placeholder => IsMixed ? Strings.PropertiesMixed : string.IsNullOrEmpty(FallbackText) ? _field.Example : FallbackText;
 
     internal PropertyEdit Write(ProjectDocument document, string value) =>
         _field.Write?.Invoke(document, value) ?? PropertyEdit.Invalid($"{Label} is read-only.");
@@ -164,6 +188,9 @@ public sealed partial class PropertyFieldViewModel : ObservableObject
         }
 
         UnitText = _field.Unit?.Invoke(document);
+        FallbackText = _field.Fallback?.Invoke(document);
+        WarningText = _field.Warning?.Invoke(document);
+        Beside?.Refresh(document);
         var values = _field.Read(document).Distinct(StringComparer.Ordinal).ToList();
         IsMixed = values.Count > 1;
         Value = values.Count == 1 ? values[0] : IsChoice ? null : string.Empty;

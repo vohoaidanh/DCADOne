@@ -3,12 +3,15 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Globalization;
+using Dcad.Canvas.Rendering.Frames;
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Pages;
+using Dcad.Sdk.Library;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Schematic.Properties;
@@ -232,47 +235,108 @@ internal sealed partial class SchematicPropertyBuilder
         _ => p.GetType().Name,
     };
 
-    // Sheet
+    // Page (CR-46): what is the page's own, then the fields its plot frame prints, by group, and what it holds besides.
 
-    private static PropertySection SheetSection(SheetId id)
+    private static readonly SheetKind[] Kinds = [SheetKind.Schematic, SheetKind.Overview, SheetKind.Cover, SheetKind.Contents, SheetKind.Graphic];
+
+    /// <summary>The page shown and the rows it was given; another frame, or an edited one, gives others.</summary>
+    private (SheetId Page, string Rows)? _pageShown;
+
+    private static string RowsOf(ProjectDocument document, SheetId id) => document.Sheets.TryGetValue(id, out var sheet)
+        ? string.Join('\n', PageFields.Of(document, sheet, FrameOf(document, sheet)).Select(r => $"{r.Field.Key}|{r.Date?.Key}|{r.IsPrinted}|{r.IsEditable(sheet)}|{FrameFieldNames.Of(r.Field)}|{string.Join(',', r.Field.Choices)}"))
+        : string.Empty;
+
+    private static PlotFrame? FrameOf(ProjectDocument document, Sheet sheet) => document.PlotFrames.GetValueOrDefault(sheet.PlotFrameId);
+
+    private IEnumerable<PropertySection> PageSections(ProjectDocument document, SheetId id)
     {
-        IReadOnlyList<string> Read(ProjectDocument d, Func<Sheet, string> value) =>
-            d.Sheets.TryGetValue(id, out var sheet) ? [value(sheet)] : [];
+        _pageShown = (id, RowsOf(document, id));
+        var sheet = document.Sheets[id];
+        yield return PageSection(id);
 
-        PropertyEdit UpdateTbField(ProjectDocument d, string fieldKey, string val)
+        var rows = PageFields.Of(document, sheet, FrameOf(document, sheet));
+        foreach (var group in new[] { FieldGroup.Document, FieldGroup.Project, FieldGroup.SignOff, FieldGroup.Own })
         {
-            if (!d.Sheets.TryGetValue(id, out var sheet))
+            var fields = rows.Where(r => r.IsPrinted && r.Field.Group == group).Select(r => PageRow(id, r, r.IsEditable(sheet))).ToList();
+            if (fields.Count > 0)
             {
-                return PropertyEdit.None;
+                yield return new PropertySection(FrameFieldNames.Of(group), fields)
+                {
+                    Links = group == FieldGroup.Project ? [new PropertyAction(SchematicStrings.PageProjectProperties, "PROJECTPROPERTIES")] : [],
+                };
             }
-
-            var current = sheet.TitleBlock.TryGetValue(fieldKey, out var cur) ? cur : string.Empty;
-            if (string.Equals(current, val.Trim(), StringComparison.Ordinal))
-            {
-                return PropertyEdit.None;
-            }
-
-            var updatedSheet = sheet with
-            {
-                TitleBlock = sheet.TitleBlock.SetItem(fieldKey, val.Trim()),
-            };
-            return PropertyEdit.Of([new UpdateSheet(updatedSheet)]);
         }
 
+        yield return new PropertySection(SchematicStrings.PropertiesPlotFrame, [Field(SchematicStrings.PropertiesPlotFrame, d => OfPage(d, id, s => s.PlotFrameId))])
+        {
+            Links = [new PropertyAction(SchematicStrings.PageFrameChange, "PLOTFRAME"), new PropertyAction(SchematicStrings.PageFrameOpen, "EDITPLOTFRAME " + sheet.PlotFrameId)],
+            Summary = d => d.Sheets.TryGetValue(id, out var s) && FrameOf(d, s)?.Format is { } format
+                ? SchematicStrings.Format(SchematicStrings.PagePaperSummary, format.Paper, format.Orientation == PaperOrientation.Portrait ? SchematicStrings.PagePortrait : SchematicStrings.PageLandscape)
+                : null,
+            StartsFolded = true,
+        };
+
+        var kept = rows.Where(r => !r.IsPrinted).Select(r => PageRow(id, r, editable: true, SchematicStrings.PageFieldsKeptHint)).ToList();
+        if (kept.Count > 0)
+        {
+            yield return new PropertySection($"{SchematicStrings.PageFieldsKept} ({kept.Count})", kept) { StartsFolded = true };
+        }
+    }
+
+    private static IReadOnlyList<string> OfPage(ProjectDocument document, SheetId id, Func<Sheet, string> value) =>
+        document.Sheets.TryGetValue(id, out var sheet) ? [value(sheet)] : [];
+
+    private static PropertyEdit EditPage(ProjectDocument document, SheetId id, Func<Sheet, Sheet> change) =>
+        document.Sheets.TryGetValue(id, out var sheet) && change(sheet) is var changed && changed != sheet ? PropertyEdit.Of([new UpdateSheet(changed)]) : PropertyEdit.None;
+
+    private static PropertySection PageSection(SheetId id)
+    {
+        var title = FrameFields.Find(FrameFields.Title)!;
         return new PropertySection(SchematicStrings.PropertiesSheet,
         [
-            Field(SchematicStrings.PropertiesSheetNumber, d => Read(d, s => s.Number.ToString(CultureInfo.InvariantCulture))),
-            Field(SchematicStrings.PropertiesSheetTitle, d => Read(d, s => s.Title),
-                (d, v) => d.Sheets.TryGetValue(id, out var sheet) && sheet.Title != v.Trim() ? PropertyEdit.Of([new RenameSheet(id, v.Trim())]) : PropertyEdit.None),
-            Field(SchematicStrings.PropertiesPlotFrame, d => Read(d, s => s.PlotFrameId)),
-            Field(SchematicStrings.PropertiesSheetDrawnBy, d => Read(d, s => s.TitleBlock.TryGetValue("CreatedBy", out var v) ? v : string.Empty),
-                (d, v) => UpdateTbField(d, "CreatedBy", v)),
-            Field(SchematicStrings.PropertiesSheetCheckedBy, d => Read(d, s => s.TitleBlock.TryGetValue("CheckedBy", out var v) ? v : string.Empty),
-                (d, v) => UpdateTbField(d, "CheckedBy", v)),
-            Field(SchematicStrings.PropertiesSheetDate, d => Read(d, s => s.TitleBlock.TryGetValue("DateOfIssue", out var v) ? v : string.Empty),
-                (d, v) => UpdateTbField(d, "DateOfIssue", v)),
-            Field(SchematicStrings.PropertiesSheetRevision, d => Read(d, s => s.TitleBlock.TryGetValue("Revision", out var v) ? v : string.Empty),
-                (d, v) => UpdateTbField(d, "Revision", v)),
-        ]);
+            Field(SchematicStrings.PropertiesSheetNumber, d => OfPage(d, id, s => s.Number.ToString(CultureInfo.InvariantCulture)), (d, v) =>
+                !int.TryParse(v.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var number) || number < 1 ? PropertyEdit.Invalid(SchematicStrings.PageNumberWhole)
+                : d.Sheets.Values.Any(s => s.Id != id && s.Number == number) ? PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PageNumberInUse, number))
+                : EditPage(d, id, s => s with { Number = number })),
+            new PropertyField(SchematicStrings.PropertiesSheetTitle, d => OfPage(d, id, s => s.Title),
+                (d, v) => d.Sheets.TryGetValue(id, out var sheet) && sheet.Title != v.Trim() ? PropertyEdit.Of([new RenameSheet(id, v.Trim())]) : PropertyEdit.None)
+            {
+                Warning = d => TooSmall(d, id, title),
+            },
+            Field(SchematicStrings.PageTypeField, d => OfPage(d, id, s => FrameFieldNames.Of(s.Kind)),
+                (d, v) => EditPage(d, id, s => Kinds.FirstOrDefault(k => FrameFieldNames.Of(k) == v, s.Kind) is var kind ? s with { Kind = kind } : s),
+                [.. Kinds.Select(k => FrameFieldNames.Of(k))]),
+        ])
+        {
+            Links = [new PropertyAction(SchematicStrings.PageValuesLink, "PAGEVALUES")],
+        };
+    }
+
+    private static string? TooSmall(ProjectDocument document, SheetId id, FrameField field) =>
+        document.Sheets.TryGetValue(id, out var sheet) && FrameOf(document, sheet) is { } frame && FrameTextFit.TooSmall(frame, document, sheet, field) is { } height
+            ? SchematicStrings.Format(SchematicStrings.PageFieldTooSmall, height.ToString("0.0", CultureInfo.InvariantCulture)) : null;
+
+    private static PropertyField PageRow(SheetId id, PageField row, bool editable, string? hint = null)
+    {
+        var field = row.Field;
+        var label = FrameFieldNames.Of(field);
+        if (!editable)
+        {
+            return Field(label, d => OfPage(d, id, s => FrameFields.ValueOf(d, s, field)));
+        }
+
+        PropertyField Text(FrameField f, string name, PropertyField? beside = null) => new(name,
+            d => OfPage(d, id, s => FrameFields.PageValue(s, f)),
+            (d, v) => EditPage(d, id, s => FrameFields.WithPageValue(s, f, v)))
+        {
+            Fallback = f.Owner == FieldOwner.Page ? null : d => FrameFields.ProjectValue(d, f),
+            Example = f.Kind == FrameFieldKind.Date ? "YYYY-MM-DD" : null,
+            Suggestions = f.Kind == FrameFieldKind.Choice ? _ => f.Choices : null,
+            Warning = d => TooSmall(d, id, f),
+            Beside = beside,
+            Hint = hint,
+        };
+
+        return Text(field, label, row.Date is { } date ? Text(date, FrameFieldNames.Of(date)) : null);
     }
 }

@@ -36,6 +36,9 @@ public sealed partial class FrameContent(ProjectDocument? document, Sheet sheet,
         "{Revision[1].Rev}", "{Revision[1].Date}", "{Revision[1].Author}", "{Revision[1].Description}",
     ];
 
+    /// <summary>CR-46: the fields the frame drawn defines itself: their captions are their names.</summary>
+    public IReadOnlyList<FrameField> OwnFields { get; init; } = [];
+
     public ProjectDocument? Document { get; } = document;
 
     public Sheet Sheet { get; } = sheet ?? throw new ArgumentNullException(nameof(sheet));
@@ -87,7 +90,8 @@ public sealed partial class FrameContent(ProjectDocument? document, Sheet sheet,
 
         if (name.StartsWith("caption.", StringComparison.OrdinalIgnoreCase))
         {
-            return Captions.Text(name["caption.".Length..]);
+            var key = name["caption.".Length..];
+            return OwnFields.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.OrdinalIgnoreCase))?.NameFor(Captions.Language).ToUpperInvariant() ?? Captions.Text(key);
         }
 
         return RevisionPattern().Match(name) is { Success: true } match ? RevisionField(int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture), match.Groups[2].Value) : null;

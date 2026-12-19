@@ -97,7 +97,7 @@ public sealed record AppSettings
     public const double MinLeftColumnWidth = 200;
     public const double MaxLeftColumnWidth = 480;
 
-    public const double DefaultRightColumnWidth = 300;
+    public const double DefaultRightColumnWidth = 340;
 
     public const double MinRightColumnWidth = 240;
     public const double MaxRightColumnWidth = 480;

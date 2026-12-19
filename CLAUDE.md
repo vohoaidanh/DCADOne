@@ -96,6 +96,9 @@ for automotive electrical schematics and wiring harness design.
    (Library `Browser/Arranging/GroupMenu`); add a group action there, never a toolbar button.
    CR-45 (2026-12-19, built): the left column's look - navigators use the `nav*` / `segments` classes of ShellStyles; the Devices
    navigator's segments are `DesignTabViewModel.Views`.
+   CR-46 (2026-12-19, built): the title block decides the fields - which fields a page has and what their values are come only from Core
+   `FrameFields` (`Of(frame)`, `ValueOf`, `WithPageValue`; never read `Sheet.TitleBlock` or a frame's text yourself), names from Sdk
+   `FrameFieldNames`; rows of a page `Pages.PageFields`; a company's own field is defined in `TitleBlock.OwnFields`.
    **Step P (2026-12-05, branch `feat/parts-model`, ADR 0023, CR-38, plan `docs/ui/parts-work-plan.md`): parts, functions and
    devices the EPLAN way** - function types and product groups as library data, parts with function templates and no
    drawing, devices that store their functions and may have no part, no stand-in parts; funnel first (one class per

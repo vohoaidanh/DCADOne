@@ -285,10 +285,6 @@
   <data name="UiDimensionsColon" xml:space="preserve"><value>Kích thước:</value></data>
   <data name="UiZoneGridColon" xml:space="preserve"><value>Lưới vùng:</value></data>
   <data name="UiTitleBlock" xml:space="preserve"><value>Khung tên</value></data>
-  <data name="UiDrawnByColon" xml:space="preserve"><value>Người vẽ:</value></data>
-  <data name="UiCheckedByColon" xml:space="preserve"><value>Người kiểm:</value></data>
-  <data name="UiDateOfIssueColon" xml:space="preserve"><value>Ngày phát hành:</value></data>
-  <data name="UiRevisionColon" xml:space="preserve"><value>Phiên bản:</value></data>
   <data name="UiDefaults" xml:space="preserve"><value>Mặc định</value></data>
   <data name="UiWireCsaColon" xml:space="preserve"><value>Tiết diện dây (mm²):</value></data>
   <data name="UiWireColourColon" xml:space="preserve"><value>Màu dây:</value></data>
@@ -372,12 +368,28 @@
   <data name="PropertiesRoutingAuto" xml:space="preserve"><value>Tự động</value></data>
   <data name="PropertiesRoutingManual" xml:space="preserve"><value>Thủ công</value></data>
   <data name="PropertiesShapeKind" xml:space="preserve"><value>Loại</value></data>
+  <data name="PageNumberInUse" xml:space="preserve"><value>Đã có trang {0}.</value></data>
+  <data name="PageNumberWhole" xml:space="preserve"><value>Số trang là số nguyên từ 1.</value></data>
+  <data name="PageFieldTooSmall" xml:space="preserve"><value>In ra chỉ cao {0} mm: quá nhỏ để đọc. Hãy rút ngắn.</value></data>
+  <data name="PageFieldsKept" xml:space="preserve"><value>Khung này không in</value></data>
+  <data name="PageFieldsKeptHint" xml:space="preserve"><value>Vẫn giữ cùng trang. Khung bản vẽ này không in trường này.</value></data>
+  <data name="PageProjectProperties" xml:space="preserve"><value>Thuộc tính dự án…</value></data>
+  <data name="PageFrameChange" xml:space="preserve"><value>Đổi…</value></data>
+  <data name="PageFrameOpen" xml:space="preserve"><value>Mở</value></data>
+  <data name="PageTypeField" xml:space="preserve"><value>Loại</value></data>
+  <data name="PagePaperSummary" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="PageLandscape" xml:space="preserve"><value>Ngang</value></data>
+  <data name="PagePortrait" xml:space="preserve"><value>Dọc</value></data>
+  <data name="PageValuesTitle" xml:space="preserve"><value>Áp dụng cho các trang</value></data>
+  <data name="PageValuesFrom" xml:space="preserve"><value>Đưa giá trị của trang {0} sang trang khác</value></data>
+  <data name="PageValuesLink" xml:space="preserve"><value>Áp dụng cho các trang…</value></data>
+  <data name="PageValuesNoneTaken" xml:space="preserve"><value>Hãy chọn giá trị cần đưa sang.</value></data>
+  <data name="PageValuesAllSame" xml:space="preserve"><value>Các trang khác đã có cùng giá trị.</value></data>
+  <data name="PageValueOfProject" xml:space="preserve"><value>{0} (của dự án)</value></data>
+  <data name="PageValueEmpty" xml:space="preserve"><value>(trống)</value></data>
+  <data name="UndoApplyPageValues" xml:space="preserve"><value>Áp dụng cho các trang: {0}</value></data>
   <data name="PropertiesSheet" xml:space="preserve"><value>Trang</value></data>
-  <data name="PropertiesSheetCheckedBy" xml:space="preserve"><value>Người kiểm tra</value></data>
-  <data name="PropertiesSheetDate" xml:space="preserve"><value>Ngày lập</value></data>
-  <data name="PropertiesSheetDrawnBy" xml:space="preserve"><value>Người vẽ</value></data>
   <data name="PropertiesSheetNumber" xml:space="preserve"><value>Số trang</value></data>
-  <data name="PropertiesSheetRevision" xml:space="preserve"><value>Phiên bản</value></data>
   <data name="PropertiesPlotFrame" xml:space="preserve"><value>Khung bản vẽ</value></data>
   <data name="PropertiesSheetTitle" xml:space="preserve"><value>Tiêu đề</value></data>
   <data name="PropertiesSpliceDetail" xml:space="preserve"><value>Mối nối · {0} dây</value></data>

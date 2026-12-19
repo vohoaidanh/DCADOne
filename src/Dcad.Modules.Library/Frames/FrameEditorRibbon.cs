@@ -14,7 +14,8 @@ namespace Dcad.Modules.Library.Frames;
 /// <summary>
 /// CR-36 c: the contextual ribbon tab of the plot frame and title block editors (caption FRAME EDITOR), shown while one of them is the
 /// active document. Every item runs <c>FRAMEEDIT &lt;action&gt;</c> (<see cref="DrawingEditorViewModel.Actions"/>) on the active editor -
-/// the same path as typing it; Align is a combo of its six ways. Title block, Placeholder and Show expressions come with slices d and e.
+/// the same path as typing it; Align is a combo of its six ways. Title block and Show expressions come with slices d and e;
+/// the fields a block prints are its Fields list (CR-46).
 /// </summary>
 public sealed class FrameEditorRibbon : IRibbonContribution
 {
@@ -52,7 +53,6 @@ public sealed class FrameEditorRibbon : IRibbonContribution
             new RibbonGroupSpec("library.frame.insert", "FeGroupInsert", 3,
             [
                 Later("FE-TITLEBLOCK", "title-block", RibbonItemKind.Large, "FeTitleBlock", "CR-36 d"),
-                Later("FE-PLACEHOLDER", "edit-text", RibbonItemKind.Large, "FePlaceholder", "CR-36 e"),
             ]),
             new RibbonGroupSpec("library.frame.modify", "FeGroupModify", 4,
             [

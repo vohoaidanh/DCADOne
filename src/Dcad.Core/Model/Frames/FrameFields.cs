@@ -83,6 +83,19 @@ public static partial class FrameFields
     /// <summary>The standard field whose page value (or the project's behind it) <paramref name="variable"/> gives; null for any other.</summary>
     public static FrameField? ByVariable(string variable) => ByPageVariable.GetValueOrDefault(variable);
 
+    /// <summary>The standard field a page's value under <paramref name="key"/> belongs to (an old key too); null for an own one.</summary>
+    public static FrameField? OfPageKey(string key) =>
+        Find(key) ?? Standard.FirstOrDefault(f => PageKeys(f).Contains(key, StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>Whether <paramref name="text"/> prints the value of <paramref name="field"/>.</summary>
+    public static bool Prints(string? text, FrameField field)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        return VariablesIn(text).Any(v => field.IsStandard
+            ? (ByPageVariable.GetValueOrDefault(v) ?? ByProjectVariable.GetValueOrDefault(v))?.Key == field.Key
+            : string.Equals(OwnKey(v).Key, field.Key, StringComparison.OrdinalIgnoreCase));
+    }
+
     /// <summary>The standard field with this key; null for an own one.</summary>
     public static FrameField? Find(string key) => Standard.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.OrdinalIgnoreCase));
 

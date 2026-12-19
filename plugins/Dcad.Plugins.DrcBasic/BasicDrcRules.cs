@@ -24,6 +24,7 @@ public static class BasicDrcRules
         new Data007DeviceWithoutLocation(),
         new Data008DeviceWithoutPart(),
         new Data009PartFunctionMissing(),
+        new Data010PageFieldMissing(),
         new Elec001CsaBelowRecommended(),
         new Elec002SignalConflict(),
         new Elec003LoadExceedsRating(),

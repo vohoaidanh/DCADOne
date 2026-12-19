@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Tiêu đề</value></data>
+  <data name="DocumentType" xml:space="preserve"><value>Loại tài liệu</value></data>
+  <data name="SheetNumber" xml:space="preserve"><value>Trang</value></data>
+  <data name="DocumentNumber" xml:space="preserve"><value>Số bản vẽ</value></data>
+  <data name="Revision" xml:space="preserve"><value>Phiên bản</value></data>
+  <data name="DateOfIssue" xml:space="preserve"><value>Ngày phát hành</value></data>
+  <data name="LegalOwner" xml:space="preserve"><value>Công ty</value></data>
+  <data name="ProjectName" xml:space="preserve"><value>Dự án</value></data>
+  <data name="ProjectDescription" xml:space="preserve"><value>Mô tả dự án</value></data>
+  <data name="Customer" xml:space="preserve"><value>Khách hàng</value></data>
+  <data name="Vehicle" xml:space="preserve"><value>Xe</value></data>
+  <data name="CreatedBy" xml:space="preserve"><value>Người vẽ</value></data>
+  <data name="CreatedDate" xml:space="preserve"><value>Ngày vẽ</value></data>
+  <data name="CheckedBy" xml:space="preserve"><value>Người kiểm tra</value></data>
+  <data name="CheckedDate" xml:space="preserve"><value>Ngày kiểm tra</value></data>
+  <data name="ApprovedBy" xml:space="preserve"><value>Người duyệt</value></data>
+  <data name="ApprovedDate" xml:space="preserve"><value>Ngày duyệt</value></data>
+  <data name="GroupPage" xml:space="preserve"><value>Trang</value></data>
+  <data name="GroupDocument" xml:space="preserve"><value>Tài liệu</value></data>
+  <data name="GroupProject" xml:space="preserve"><value>Dự án</value></data>
+  <data name="GroupSignOff" xml:space="preserve"><value>Ký duyệt</value></data>
+  <data name="GroupOwn" xml:space="preserve"><value>Trường riêng</value></data>
+  <data name="KindSchematic" xml:space="preserve"><value>Sơ đồ</value></data>
+  <data name="KindOverview" xml:space="preserve"><value>Tổng quan</value></data>
+  <data name="KindCover" xml:space="preserve"><value>Trang bìa</value></data>
+  <data name="KindContents" xml:space="preserve"><value>Mục lục</value></data>
+  <data name="KindGraphic" xml:space="preserve"><value>Hình vẽ</value></data>
+  <data name="KindFormboard" xml:space="preserve"><value>Bàn gá</value></data>
+</root>

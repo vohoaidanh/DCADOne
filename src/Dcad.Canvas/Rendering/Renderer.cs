@@ -151,7 +151,8 @@ public static class Renderer
 
         // CR-35: the title blocks and the other elements of the plot frame are data, drawn by their painters.
         var captions = opts.Captions ?? TitleBlockCaptions.For(document?.Settings.Print.Language);
-        using var context = new FramePaintContext(canvas, viewport, opts, new FrameContent(document, sheet, captions), showText);
+        var content = new FrameContent(document, sheet, captions) { OwnFields = [.. frame.TitleBlocks.SelectMany(p => p.Block.OwnFields)] };
+        using var context = new FramePaintContext(canvas, viewport, opts, content, showText);
         FrameElementPainters.PaintFrame(context, frame);
     }
 

@@ -94,6 +94,95 @@ public sealed class ShellScreenshotTests
         }
     }
 
+    /// <summary>CR-46: the title block editor with its Fields list, and the form of a field of one's own.</summary>
+    [AvaloniaFact]
+    public void TheTitleBlockFields_AreCaptured()
+    {
+        var root = RepoRoot();
+        var output = Environment.GetEnvironmentVariable("DCAD_UI_SCREENSHOTS") == "1"
+            ? Path.Combine(root, "docs", "ui", "shots", "CR46")
+            : Path.Combine(Path.GetTempPath(), "dcad-screenshots-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(output);
+        var temp = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString());
+        var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(temp, "settings.json")));
+        var serial = new Dcad.Core.Model.FrameField
+        {
+            Key = "Serial",
+            Names = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, string>("en", "Serial no. from")]),
+            Owner = Dcad.Core.Model.FieldOwner.ProjectThenPage,
+        };
+        var block = Dcad.Core.Model.StandardTitleBlock.Create() with { Id = "acme/title", OwnFields = [serial] };
+        var session = new Dcad.Modules.Library.TitleBlocks.TitleBlockEditSession(block, new Dcad.Modules.Library.PlotFrames.PlotFrameTarget("acme", "My library"));
+        var editor = new Dcad.Modules.Library.TitleBlocks.TitleBlockEditorViewModel(shell.Host, session);
+        var window = new Window { Width = 1400, Height = 860, Content = new Dcad.Modules.Library.Frames.DrawingEditorView { DataContext = editor } };
+        try
+        {
+            window.Show();
+            var customer = editor.FieldList.Rows.Single(r => r.Field?.Key == Dcad.Core.Model.FrameFields.Customer);
+            editor.FieldList.ToggleCommand.Execute(customer);
+            editor.FieldList.ToggleCommand.Execute(editor.FieldList.Rows.Single(r => r.Field?.Key == "Serial"));
+            editor.Drawing.Press(new Point2(63.5, 8.5), Dcad.Drawing.ToolModifiers.None, 0.5);
+            Save(window, Path.Combine(output, "title-block-fields.png"));
+            editor.FieldList.OpenFormCommand.Execute(null);
+            Save(window, Path.Combine(output, "title-block-own-field.png"));
+            Assert.Contains(window.GetVisualDescendants().OfType<CheckBox>(), c => c.IsChecked == true);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>CR-46: a page's properties - the fields its plot frame prints - in the column and in the dialog.</summary>
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PageProperties_AreCaptured(bool dark)
+    {
+        var root = RepoRoot();
+        var output = Environment.GetEnvironmentVariable("DCAD_UI_SCREENSHOTS") == "1"
+            ? Path.Combine(root, "docs", "ui", "shots", "CR46")
+            : Path.Combine(Path.GetTempPath(), "dcad-screenshots-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(output);
+        var temp = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString());
+        var project = Path.Combine(temp, "machine-24v.dcad");
+        CopyFolder(Path.Combine(root, "samples", "machine-24v.dcad"), project);
+
+        var shell = new MainWindowViewModel(new AppSettingsStore(Path.Combine(temp, "settings.json")));
+        var application = Avalonia.Application.Current!;
+        var window = new MainWindow { DataContext = shell, Width = 1280, Height = 900 };
+        var theme = dark ? "dark" : "light";
+        try
+        {
+            (dark ? shell.SetThemeDarkCommand : shell.SetThemeLightCommand).Execute(null);
+            window.Show();
+            shell.Session.OpenRecentCommand.Execute(project);
+            var store = shell.Session.Store!;
+            var sheet = store.Current.Sheets.Values.OrderBy(s => s.Number).First();
+            Assert.True(store.Execute(new Dcad.Core.Commands.Sheets.UpdateSheet(sheet with
+            {
+                Title = "Hydraulic power unit, main pump, solenoid valves and all the pressure switches of the boom and the outriggers",
+                TitleBlock = Dcad.Core.Collections.ValueDictionary.Create([
+                    new KeyValuePair<string, string>("CreatedBy", "A. Nguyen"), new("CreatedDate", "2026-12-10"), new("DocumentNumber", "DWG-2026-042-E"), new("Zone", "Boom")]),
+            })).Succeeded);
+            shell.ShowNavTabCommand.Execute(shell.NavTabs.Single(t => t.Id == "schematic.project"));
+            shell.ProjectTab.SelectedSheet = shell.ProjectTab.Sheets.First();
+            Save(window, Path.Combine(output, $"page-column-{theme}.png"));
+            Assert.Contains(shell.Properties.Sections, s => s.Title == Dcad.Sdk.Library.FrameFieldNames.Of(Dcad.Core.Model.FieldGroup.SignOff));
+
+            var dialog = new PagePropertiesDialog { DataContext = new PagePropertiesViewModel(store, sheet.Id, shell.Library.PlotFrames), Width = 740, Height = 620 };
+            dialog.Show();
+            dialog.GetVisualDescendants().OfType<TabControl>().First().SelectedIndex = 1;
+            Save(dialog, Path.Combine(output, $"page-dialog-{theme}.png"));
+            dialog.Close();
+        }
+        finally
+        {
+            window.Close();
+            application.RequestedThemeVariant = ThemeVariant.Default;
+        }
+    }
+
     /// <summary>CR-45: the left column's navigators, light and dark: Devices with one device opened, then Project.</summary>
     [AvaloniaTheory]
     [InlineData(false)]

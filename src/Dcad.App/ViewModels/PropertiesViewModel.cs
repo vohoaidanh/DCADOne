@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.Input;
 using Dcad.App.Localization;
 using Dcad.App.Selection;
 using Dcad.Core.Commands;
+using Dcad.Core.Model;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.App.ViewModels;
@@ -19,16 +20,29 @@ namespace Dcad.App.ViewModels;
 public sealed partial class PropertySectionViewModel : ObservableObject
 {
     private static readonly HashSet<string> Folded = new(StringComparer.Ordinal);
+    private static readonly HashSet<string> Opened = new(StringComparer.Ordinal); // of the sections that start folded (CR-46)
+    private readonly PropertySection _section;
+
+    [ObservableProperty]
+    private string? _summary;
 
     [ObservableProperty]
     private bool _isExpanded;
 
-    public PropertySectionViewModel(string title, IReadOnlyList<PropertyFieldViewModel> fields)
+    public PropertySectionViewModel(PropertySection section, IReadOnlyList<PropertyFieldViewModel> fields, IReadOnlyList<PropertyActionViewModel> links)
     {
-        Title = title;
+        ArgumentNullException.ThrowIfNull(section);
+        _section = section;
+        Title = section.Title;
         Fields = fields;
-        _isExpanded = !Folded.Contains(Key);
+        Links = links;
+        _isExpanded = section.StartsFolded ? Opened.Contains(Key) : !Folded.Contains(Key);
     }
+
+    /// <summary>CR-46: the commands under the fields.</summary>
+    public IReadOnlyList<PropertyActionViewModel> Links { get; }
+
+    internal void RefreshSummary(ProjectDocument document) => Summary = _section.Summary?.Invoke(document);
 
     public string Title { get; }
 
@@ -41,10 +55,12 @@ public sealed partial class PropertySectionViewModel : ObservableObject
         if (value)
         {
             Folded.Remove(Key);
+            Opened.Add(Key);
         }
         else
         {
             Folded.Add(Key);
+            Opened.Remove(Key);
         }
     }
 }
@@ -169,10 +185,17 @@ public sealed partial class PropertiesViewModel : ObservableObject
             Safely(() => field.Refresh(store.Current));
         }
 
+        foreach (var section in Sections)
+        {
+            Safely(() => section.RefreshSummary(store.Current));
+        }
+
         // The header says a wire's number, ends and spec: it changes with the document too.
         SelectionSummary = _contents.Select(c => Safely(() => c.Header?.Invoke(store.Current))).FirstOrDefault(h => h is not null);
         SelectionDetail = _contents.Select(c => Safely(() => c.Detail?.Invoke(store.Current))).FirstOrDefault(h => h is not null);
     }
+
+    private PropertyActionViewModel ActionOf(PropertyAction action) => new(action.Label, new RelayCommand(() => _host.RunCommand(action.Command)));
 
     private void Rebuild()
     {
@@ -198,13 +221,12 @@ public sealed partial class PropertiesViewModel : ObservableObject
                 _contents.Add(content);
                 foreach (var section in content.Sections)
                 {
-                    Sections.Add(new PropertySectionViewModel(section.Title, [.. section.Fields.Select(f => new PropertyFieldViewModel(f, Commit))]));
+                    Sections.Add(new PropertySectionViewModel(section, [.. section.Fields.Select(f => new PropertyFieldViewModel(f, Commit))], [.. section.Links.Select(ActionOf)]));
                 }
 
                 foreach (var action in content.Actions)
                 {
-                    var command = action.Command;
-                    Actions.Add(new PropertyActionViewModel(action.Label, new RelayCommand(() => _host.RunCommand(command))));
+                    Actions.Add(ActionOf(action));
                 }
 
                 IsMixedSelection |= content.IsMixed;

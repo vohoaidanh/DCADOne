@@ -4,6 +4,7 @@
 
 using Dcad.Core;
 using Dcad.Core.Model;
+using Dcad.Drawing;
 using Dcad.Modules.Library.Frames;
 using Dcad.Modules.Library.PlotFrames;
 using Dcad.Sdk.Ui;
@@ -31,7 +32,47 @@ public sealed class TitleBlockEditorViewModel : DrawingEditorViewModel
         _extent = TitleBlockPage.Extent(session.State);
         PreviewDocument = host.Store?.Current ?? Dcad.Canvas.Avalonia.PlotFrameThumbnail.Sample();
         PreviewSheet = new Sheet { Id = SheetId.New(), Number = 1, Title = PlotFrameStrings.SampleSheetTitle, PlotFrameId = session.State.Id };
+        FieldList = new TitleBlockFieldsViewModel(session, TakeField, text => Message = text);
+        Drawing.Changed += (_, _) =>
+        {
+            if (Drawing.Tool?.Id != DrawTools.Text)
+            {
+                FieldList.InHand = null; // Esc, or another tool
+            }
+        };
         RefreshStructure();
+    }
+
+    /// <summary>CR-46: the fields the block can print, ticked when it does.</summary>
+    public override TitleBlockFieldsViewModel FieldList { get; }
+
+    protected override string? HandPrompt =>
+        FieldList?.InHand is { } held ? PlotFrameStrings.Format(PlotFrameStrings.FieldPlacePrompt, Dcad.Sdk.Library.FrameFieldNames.Of(held)) : null;
+
+    protected override bool PlaceInHand(Point2 at)
+    {
+        if (FieldList.InHand is not { } field)
+        {
+            return false;
+        }
+
+        FieldList.InHand = null;
+        Session.Apply(TitleBlockFieldEdits.Place(field, at));
+        Drawing.SetTool(null);
+        return true;
+    }
+
+    /// <summary>A field in hand goes to the next click, which is the text tool's; null lets go.</summary>
+    private void TakeField(FrameField? field)
+    {
+        Drawing.SetTool(null);
+        if (field is not null)
+        {
+            Drawing.SetTool(DrawTools.Text);
+        }
+
+        FieldList.InHand = field;
+        OnPropertyChanged(nameof(Hint));
     }
 
     public TitleBlockEditSession Session { get; }
@@ -106,6 +147,7 @@ public sealed class TitleBlockEditorViewModel : DrawingEditorViewModel
 
     protected override void OnStateChanged()
     {
+        FieldList.Refresh();
         var extent = TitleBlockPage.Extent(Session.State);
         if (extent != _extent)
         {

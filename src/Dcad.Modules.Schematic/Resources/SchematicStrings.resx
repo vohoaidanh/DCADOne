@@ -285,10 +285,6 @@
   <data name="UiDimensionsColon" xml:space="preserve"><value>Dimensions:</value></data>
   <data name="UiZoneGridColon" xml:space="preserve"><value>Zone grid:</value></data>
   <data name="UiTitleBlock" xml:space="preserve"><value>Title block</value></data>
-  <data name="UiDrawnByColon" xml:space="preserve"><value>Drawn by:</value></data>
-  <data name="UiCheckedByColon" xml:space="preserve"><value>Checked by:</value></data>
-  <data name="UiDateOfIssueColon" xml:space="preserve"><value>Date of issue:</value></data>
-  <data name="UiRevisionColon" xml:space="preserve"><value>Revision:</value></data>
   <data name="UiDefaults" xml:space="preserve"><value>Defaults</value></data>
   <data name="UiWireCsaColon" xml:space="preserve"><value>Wire CSA (mm²):</value></data>
   <data name="UiWireColourColon" xml:space="preserve"><value>Wire colour:</value></data>
@@ -372,12 +368,28 @@
   <data name="PropertiesRoutingAuto" xml:space="preserve"><value>Auto</value></data>
   <data name="PropertiesRoutingManual" xml:space="preserve"><value>Manual</value></data>
   <data name="PropertiesShapeKind" xml:space="preserve"><value>Kind</value></data>
-  <data name="PropertiesSheet" xml:space="preserve"><value>Sheet</value></data>
-  <data name="PropertiesSheetCheckedBy" xml:space="preserve"><value>Checked by</value></data>
-  <data name="PropertiesSheetDate" xml:space="preserve"><value>Date</value></data>
-  <data name="PropertiesSheetDrawnBy" xml:space="preserve"><value>Drawn by</value></data>
+  <data name="PageNumberInUse" xml:space="preserve"><value>Page {0} exists already.</value></data>
+  <data name="PageNumberWhole" xml:space="preserve"><value>A page number is a whole number from 1.</value></data>
+  <data name="PageFieldTooSmall" xml:space="preserve"><value>Printed {0} mm high: too small to read. Shorten it.</value></data>
+  <data name="PageFieldsKept" xml:space="preserve"><value>Not in this frame</value></data>
+  <data name="PageFieldsKeptHint" xml:space="preserve"><value>Kept with the page. This plot frame does not print it.</value></data>
+  <data name="PageProjectProperties" xml:space="preserve"><value>Project properties…</value></data>
+  <data name="PageFrameChange" xml:space="preserve"><value>Change…</value></data>
+  <data name="PageFrameOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="PageTypeField" xml:space="preserve"><value>Type</value></data>
+  <data name="PagePaperSummary" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="PageLandscape" xml:space="preserve"><value>Landscape</value></data>
+  <data name="PagePortrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="PageValuesTitle" xml:space="preserve"><value>Apply to pages</value></data>
+  <data name="PageValuesFrom" xml:space="preserve"><value>Give values of page {0} to other pages</value></data>
+  <data name="PageValuesLink" xml:space="preserve"><value>Apply to pages…</value></data>
+  <data name="PageValuesNoneTaken" xml:space="preserve"><value>Tick the values to give.</value></data>
+  <data name="PageValuesAllSame" xml:space="preserve"><value>Every other page has the same values already.</value></data>
+  <data name="PageValueOfProject" xml:space="preserve"><value>{0} (the project's)</value></data>
+  <data name="PageValueEmpty" xml:space="preserve"><value>(empty)</value></data>
+  <data name="UndoApplyPageValues" xml:space="preserve"><value>Apply to pages: {0}</value></data>
+  <data name="PropertiesSheet" xml:space="preserve"><value>Page</value></data>
   <data name="PropertiesSheetNumber" xml:space="preserve"><value>Number</value></data>
-  <data name="PropertiesSheetRevision" xml:space="preserve"><value>Revision</value></data>
   <data name="PropertiesPlotFrame" xml:space="preserve"><value>Plot frame</value></data>
   <data name="PropertiesSheetTitle" xml:space="preserve"><value>Title</value></data>
   <data name="PropertiesSpliceDetail" xml:space="preserve"><value>Splice · {0} wires</value></data>

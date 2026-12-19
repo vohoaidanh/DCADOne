@@ -225,4 +225,34 @@ public sealed class DataRulesTests
         Assert.Equal([$"device:{D(2)}"], issue.Subjects);
         Assert.Contains(full.Functions.Keys.First(), issue.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Data010_ThePageSaysOnceWhatItsTitleBlockLacks_AndADayOnlyOnceSomebodySigned()
+    {
+        var frame = PlotFrameDefaults.All[PlotFrameDefaults.A3LandscapeId] with
+        {
+            TitleBlocks = [new TitleBlockPlacement { Block = new TitleBlock { Id = "t", WidthMm = 50, HeightMm = 20, Elements = [new TextElement { Id = "a", X = 1, Y = 1, Text = "{CheckedBy} {CheckedDate} {Sheet.Title} {Customer}" }] } }],
+        };
+        Sheet Page(int n, params (string, string)[] values) => new()
+        {
+            Id = SheetId.New(),
+            Number = n,
+            Title = "x",
+            PlotFrameId = frame.Id,
+            TitleBlock = ValueDictionary.Create(values.Select(v => new KeyValuePair<string, string>(v.Item1, v.Item2))),
+        };
+        var pages = new[] { Page(1), Page(2, ("CheckedBy", "An")), Page(3, ("CheckedBy", "An"), ("CheckedDate", "2026-12-19")) };
+        var doc = Empty();
+        doc = doc with
+        {
+            PlotFrames = ValueDictionary.FromValues([frame], f => f.Id),
+            Sheets = ValueDictionary.FromValues(pages, s => s.Id),
+            Meta = doc.Meta with { Properties = ValueDictionary.Create([new KeyValuePair<string, string>("customer", "Fleet")]) },
+        };
+
+        var issues = Check(doc, "DATA010").ToList();
+
+        Assert.Equal(["Page 1: the title block has no Checked by.", "Page 2: the title block has no Date checked."], issues.Select(i => i.Message));
+        Assert.Equal([$"sheet:{pages[0].Id}"], issues[0].Subjects);
+    }
 }

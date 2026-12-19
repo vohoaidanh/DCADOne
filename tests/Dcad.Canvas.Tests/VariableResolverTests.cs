@@ -171,5 +171,6 @@ public sealed class VariableResolverTests
         var content = new Dcad.Canvas.Rendering.Frames.FrameContent(document, document.Sheets.Values.First(), TitleBlockCaptions.For("en"));
         Assert.All(Dcad.Canvas.Rendering.Frames.FrameContent.Suggestions, e => Assert.DoesNotContain("?{", content.Evaluate(e), StringComparison.Ordinal));
         Assert.All(FrameFields.Standard, f => Assert.DoesNotContain("?{", content.Evaluate(f.Expression), StringComparison.Ordinal));
+        Assert.All(FrameFields.Standard, f => Assert.NotEqual(f.Key, content.Evaluate("{caption." + f.Key + "}"))); // each has a caption to print
     }
 }
