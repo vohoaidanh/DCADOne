@@ -90,4 +90,51 @@ public sealed class UpkeepTests
         Assert.Contains(library.SavedParts, s => s.Source == "user.local" && s.Part.Id == Spare);
         Assert.Equal("user.local", store.Current.LocalParts[Spare].SourceLibrary);
     }
+
+    [Fact]
+    public void ThePromoteDialog_ListsWhatWasMadeInTheProject_AndCopiesTheCheckedOnes_InOneStep()
+    {
+        var (host, store, library) = Project();
+        var dialog = new PromoteViewModel(host);
+        Assert.Equal(["acme/spare", "acme/used"], dialog.Rows.Select(r => r.Id));
+        Assert.Equal("user.local", dialog.Target?.Id); // the read-only libraries are not offered
+        Assert.Equal(LibraryStrings.Format(LibraryStrings.PromoteRun, 2), dialog.RunLabel);
+        var closed = false;
+        dialog.Closed += (_, _) => closed = true;
+        var steps = store.UndoSteps.Count;
+
+        dialog.PromoteCommand.Execute(null);
+
+        Assert.True(closed);
+        Assert.Equal([Spare, Used], library.SavedParts.Where(s => s.Source == "user.local").Select(s => s.Part.Id));
+        Assert.All(store.Current.LocalParts.Values, p => Assert.Equal("user.local", p.SourceLibrary));
+        Assert.Equal(steps + 1, store.UndoSteps.Count);
+        Assert.Empty(Promotion.Candidates(store.Current).Parts); // nothing is left to promote
+    }
+
+    [Fact]
+    public void ThePromoteDialog_StartsWithThePartsOfTheSelectedDevices_AndLeavesOutAnIdTheLibraryHas()
+    {
+        var (host, _, library) = Project();
+        var selected = new PromoteViewModel(host, [Used.Value]);
+        Assert.Equal([Used.Value], selected.Rows.Where(r => r.IsChecked).Select(r => r.Id));
+
+        library.Holders[Used] = ["user.local"];
+        var taken = new PromoteViewModel(host, [Used.Value]);
+        Assert.False(taken.Rows.Single(r => r.Id == Used.Value).CanGo);
+        Assert.False(taken.PromoteCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Promote_SaysWhenThereIsNothingToPromote_OrTheIdIsNotTheProjects()
+    {
+        var (host, store, library) = Project();
+        await PromoteViewModel.RunAsync(host, "acme/relay-xyz");
+        Assert.Contains(LibraryStrings.Format(LibraryStrings.PromoteUnknown, "acme/relay-xyz"), host.Reports);
+
+        Assert.Null(Promotion.Save(host, "user.local", [.. store.Current.LocalParts.Values], [], "all").Error);
+        await PromoteViewModel.RunAsync(host);
+        Assert.Contains(LibraryStrings.PromoteNothing, host.Reports);
+        Assert.Equal(2, library.SavedParts.Count);
+    }
 }

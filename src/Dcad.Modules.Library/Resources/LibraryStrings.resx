@@ -715,4 +715,13 @@
   <data name="MenuMoveSymbolHere" xml:space="preserve"><value>Move symbol "{0}" here</value></data>
   <data name="ArrangeGroupRenamed" xml:space="preserve"><value>Group {0} renamed to {1}.</value></data>
   <data name="VocabularyStartsIn" xml:space="preserve"><value>Starts in group</value></data>
+  <data name="PromoteHint" xml:space="preserve"><value>Parts and symbols made in this project. The library gets a copy; the project goes on using its own, which now names the library.</value></data>
+  <data name="PromoteTo" xml:space="preserve"><value>Library</value></data>
+  <data name="PromoteRun" xml:space="preserve"><value>Promote {0}</value></data>
+  <data name="PromoteMany" xml:space="preserve"><value>Promote {0} item(s) to a library</value></data>
+  <data name="PromoteDone" xml:space="preserve"><value>{0} item(s) copied to {1}.</value></data>
+  <data name="PromoteNothing" xml:space="preserve"><value>Nothing to promote: every part and symbol of this project comes from a library.</value></data>
+  <data name="PromoteNoLibrary" xml:space="preserve"><value>No library of yours can be written to. Make or add one in Settings ▸ Libraries.</value></data>
+  <data name="PromoteTaken" xml:space="preserve"><value>{0} has this id already</value></data>
+  <data name="PromoteUnknown" xml:space="preserve"><value>'{0}' is not a part or symbol made in this project.</value></data>
 </root>

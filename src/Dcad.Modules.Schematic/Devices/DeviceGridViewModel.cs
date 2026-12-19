@@ -399,13 +399,16 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
             return;
         }
 
-        if (_isShown)
-        {
-            Refresh();
-        }
-        else
+        if (!_isShown)
         {
             _stale = true;
+            return;
+        }
+
+        RefreshRows();
+        if (DeviceStatus.MayChange(e)) // a text typed into a cell changes none, and they cost a walk over every wire and symbol
+        {
+            UpdateStatuses();
         }
     }
 
@@ -473,10 +476,9 @@ public sealed partial class DeviceGridViewModel : ObservableObject, IDisposable,
 
             if (existing.Remove(device.Id, out var row))
             {
-                var current = Rows.IndexOf(row);
-                if (current != index)
+                if (index >= Rows.Count || !ReferenceEquals(Rows[index], row)) // looked for only when it moved: the rows are many
                 {
-                    Rows.Move(current, index);
+                    Rows.Move(Rows.IndexOf(row), index);
                 }
             }
             else

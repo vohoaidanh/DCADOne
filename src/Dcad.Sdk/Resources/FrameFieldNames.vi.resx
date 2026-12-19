@@ -32,4 +32,5 @@
   <data name="KindContents" xml:space="preserve"><value>Mục lục</value></data>
   <data name="KindGraphic" xml:space="preserve"><value>Hình vẽ</value></data>
   <data name="KindFormboard" xml:space="preserve"><value>Bàn gá</value></data>
+  <data name="KindDeviceList" xml:space="preserve"><value>Danh sách thiết bị</value></data>
 </root>

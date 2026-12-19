@@ -127,6 +127,9 @@ table) in a layout defined by the template (TB-10). Read-only; refreshes automat
 several Contents pages if long. It is derived on render, never stored.
 **Layer.** Canvas. **Core.** none beyond PG-02. **Check.** Add a page; the contents list grows.
 
+**Device list page** (SR-PAGE-13, built 2026-12-19): the same, for the project's devices - tag, description, value, part number, maker,
+location, pages - in the order and with the texts of the device list report. `NEWDEVICELIST`.
+
 ### PG-16 Page count variables
 **Behaviour.** `{Sheet.Number}`, `{Sheet.Count}`, `{Sheet.Description}`, `{Sheet.Type}`,
 `{Sheet.Modified}` are available to title blocks (TB-06).

@@ -21,6 +21,19 @@
     "number": {
       "type": "integer"
     },
+    "kind": {
+      "enum": [
+        "overview",
+        "cover",
+        "contents",
+        "graphic",
+        "formboard",
+        "devicelist"
+      ]
+    },
+    "harness": {
+      "$ref": "common.schema.json#/definitions/uuid"
+    },
     "title": {
       "type": "string"
     },

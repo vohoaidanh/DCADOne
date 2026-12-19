@@ -140,6 +140,7 @@ public sealed partial class PagePropertiesViewModel : ObservableObject
         SheetKind.Overview,
         SheetKind.Cover,
         SheetKind.Contents,
+        SheetKind.DeviceList,
         SheetKind.Graphic,
     ];
 

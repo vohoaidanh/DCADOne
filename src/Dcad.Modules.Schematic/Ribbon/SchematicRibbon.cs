@@ -88,6 +88,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-PAGE-10"] = "PAGEPROPERTIES",
         ["SR-PAGE-11"] = "NEWCOVER",
         ["SR-PAGE-12"] = "NEWCONTENTS",
+        ["SR-PAGE-13"] = "NEWDEVICELIST",
 
         // Devices
         ["SR-DEV-01"] = "DEVICEPROPERTIES",
@@ -106,6 +107,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-DEV-14"] = "COLORTABLE",
         ["SR-DEV-15"] = "PROJECTPROPERTIES",
         ["SR-DEV-16"] = "UPDATEPARTS",
+        ["SR-DEV-17"] = "PROMOTE",
         ["SR-DEV-18"] = "RETAG",
 
         // Check
@@ -134,6 +136,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-LIB-07"] = "EDITPART",
         ["SR-LIB-08"] = "PURGEPARTS",
         ["SR-LIB-09"] = "UPDATEPARTS",
+        ["SR-LIB-10"] = "PROMOTE",
         ["SR-LIB-11"] = "LIBEXPORT",
         ["SR-LIB-12"] = "LIBIMPORT",
         ["SR-LIB-05"] = "LIBSOURCES",

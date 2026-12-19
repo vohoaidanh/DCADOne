@@ -69,6 +69,7 @@
   const renumber = H(
     'Give the wires new numbers: choose the scope (selection, page, project), start and step. Locked numbers are kept.',
     'Đánh số lại dây: chọn phạm vi (đang chọn, trang, dự án), số bắt đầu và bước nhảy. Số đã khoá được giữ nguyên.');
+  const promote = H('Copy parts and symbols made in this project to a library of yours, so other projects can use them.', 'Chép các linh kiện và ký hiệu tạo trong dự án này sang thư viện của bạn, để dự án khác dùng được.');
   const updateParts = H(
     'List the parts and symbols of the project that have a newer version in the library, show what changed and update the ones you pick.',
     'Liệt kê linh kiện và ký hiệu trong dự án có bản mới hơn trong thư viện, cho xem thay đổi và cập nhật những cái bạn chọn.');
@@ -176,6 +177,7 @@
     'SR-PAGE-10': pageProperties,
     'SR-PAGE-11': H('Add a cover page; its content comes from the project properties.', 'Thêm trang bìa; nội dung lấy từ thông tin dự án.'),
     'SR-PAGE-12': H('Add a contents page listing the pages; it updates itself.', 'Thêm trang mục lục liệt kê các trang; tự cập nhật.'),
+    'SR-PAGE-13': H('Add a page listing every device with its part, location and pages; it updates itself.', 'Thêm trang liệt kê mọi thiết bị kèm linh kiện, vị trí và trang vẽ; tự cập nhật.'),
 
     // Devices
     'SR-DEV-01': deviceProperties,
@@ -201,6 +203,7 @@
     'SR-DEV-15': H('Company, customer, project number, vehicle and revisions; they fill the title blocks.',
       'Công ty, khách hàng, số dự án, xe và các lần sửa đổi; dùng để điền khung tên.'),
     'SR-DEV-16': updateParts,
+    'SR-DEV-17': promote,
     'SR-DEV-18': H('Renumber device tags by their position on the page (left to right, top to bottom): selection, page or project. One undo step.',
       'Đánh số lại tên thiết bị theo vị trí trên trang (trái sang phải, trên xuống dưới): phần đang chọn, trang hoặc dự án. Một bước hoàn tác.'),
 
@@ -241,6 +244,7 @@
     'SR-LIB-07': H('Open the part of the selected device in the component editor.', 'Mở linh kiện của thiết bị đang chọn trong trình soạn linh kiện.'),
     'SR-LIB-08': H('Remove the parts and symbols the project carries but nothing uses.', 'Xoá các linh kiện và ký hiệu có trong dự án nhưng không còn dùng.'),
     'SR-LIB-09': updateParts,
+    'SR-LIB-10': promote,
     'SR-LIB-11': H('Save a library as one .dcadlib file to give to someone.', 'Lưu một thư viện thành một tệp .dcadlib để gửi cho người khác.'),
     'SR-LIB-12': H('Check and install a .dcadlib file as a library.', 'Kiểm tra và cài một tệp .dcadlib thành thư viện.'),
 

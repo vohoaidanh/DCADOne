@@ -13,5 +13,8 @@ public enum SheetKind
     Contents = 3,
     Graphic = 4,
     Formboard = 5,
+
+    /// <summary>SR-PAGE-13: the project's devices, drawn by dcad (derived, as Contents).</summary>
+    DeviceList = 6,
 }
 

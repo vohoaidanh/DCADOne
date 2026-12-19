@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Canvas.Rendering;
+using Dcad.Core;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Model;
 using static Dcad.Canvas.Tests.Fixture;
@@ -78,5 +79,62 @@ public sealed class GeneratedPagesTests
 
         Assert.Contains(cover.Elements.OfType<TextElement>(), t => t.Text == "{Project.Name}");
         Assert.Empty(FrameValidator.Validate(cover));
+    }
+
+    private static ProjectDocument WithDevices(int count, params int[] lists)
+    {
+        var document = Empty();
+        foreach (var n in lists)
+        {
+            document = document.Run(new AddSheet(NewSheet(n, n) with { Kind = SheetKind.DeviceList }));
+        }
+
+        for (var i = 1; i <= count; i++)
+        {
+            document = document.Run(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = DeviceId.New(), Tag = "E" + i, Description = "Lamp " + i, Location = "Cab", Parts = DeviceParts.Only(TestParts.Lamp.Id) }));
+        }
+
+        return document;
+    }
+
+    /// <summary>SR-PAGE-13: the devices in natural order with part and location, from the report the Devices table exports.</summary>
+    [Fact]
+    public void ADeviceListPage_ListsEveryDevice_AndGrowsWithTheProject()
+    {
+        var document = WithDevices(11, 1);
+
+        var texts = Texts(document, 1);
+        Assert.Contains("Device list", texts);
+        Assert.True(texts.IndexOf("E2") < texts.IndexOf("E11")); // E2 before E11
+        Assert.Contains("Lamp 11", texts);
+        Assert.Contains(TestParts.Lamp.Mpn, texts);
+        Assert.Contains("Cab", texts);
+        Assert.DoesNotContain("E12", texts);
+
+        document = document.Run(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = DeviceId.New(), Tag = "E12", Parts = DeviceParts.Only(TestParts.Lamp.Id) }));
+        Assert.Contains("E12", Texts(document, 1));
+    }
+
+    [Fact]
+    public void ALongDeviceList_FlowsOverTheNextPage_AndSaysWhatIsNotListed()
+    {
+        var perPage = GeneratedPages.RowsPerPage(PlotFrameDefaults.All[PlotFrameDefaults.A3LandscapeId]);
+        var document = WithDevices((2 * perPage) + 3, 1, 2);
+
+        Assert.Contains("E" + perPage, Texts(document, 1));
+        Assert.DoesNotContain("E" + (perPage + 1), Texts(document, 1));
+        Assert.Contains("E" + (perPage + 1), Texts(document, 2));
+        Assert.Contains("3 more device(s) - add a Device list page to list them", Texts(document, 2));
+    }
+
+    [Fact]
+    public void ATextTooLongForItsColumn_IsCut_SoItNeverRunsIntoTheNext()
+    {
+        var document = Empty().Run(new AddSheet(NewSheet(1, 1) with { Kind = SheetKind.DeviceList }));
+        document = document.Run(new Dcad.Core.Commands.Devices.AddDevice(new Device { Id = DeviceId.New(), Tag = "E1", Description = new string('W', 200), Parts = DeviceParts.Only(TestParts.Lamp.Id) }));
+
+        var cell = Assert.Single(Texts(document, 1), t => t.StartsWith("WWW", StringComparison.Ordinal));
+        Assert.EndsWith("\u2026", cell, StringComparison.Ordinal);
+        Assert.InRange(cell.Length, 5, 80);
     }
 }

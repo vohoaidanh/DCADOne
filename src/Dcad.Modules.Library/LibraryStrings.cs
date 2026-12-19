@@ -16,6 +16,24 @@ public static class LibraryStrings
     /// <summary>The module's resources (the ribbon's labels are looked up in them per language).</summary>
     internal static ResourceManager ResourceManager => Resources;
 
+    public static string PromoteHint => Get(nameof(PromoteHint));
+
+    public static string PromoteTo => Get(nameof(PromoteTo));
+
+    public static string PromoteRun => Get(nameof(PromoteRun));
+
+    public static string PromoteMany => Get(nameof(PromoteMany));
+
+    public static string PromoteDone => Get(nameof(PromoteDone));
+
+    public static string PromoteNothing => Get(nameof(PromoteNothing));
+
+    public static string PromoteNoLibrary => Get(nameof(PromoteNoLibrary));
+
+    public static string PromoteTaken => Get(nameof(PromoteTaken));
+
+    public static string PromoteUnknown => Get(nameof(PromoteUnknown));
+
     public static string SourcesTitle => Get(nameof(SourcesTitle));
 
     public static string SourcesHint => Get(nameof(SourcesHint));

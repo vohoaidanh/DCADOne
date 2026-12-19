@@ -6,7 +6,7 @@
 list, wire list and bill of materials a purchaser or a harness shop can open in Excel.
 
 **Not in S8** (stay in M6 / later): Excel import (M6-T3), Release and revisions (M6-T6), ECU pinout, I/O list and
-Networks grids (M6-T8), a device list drawn on a page (SR-PAGE-13), direct output to a printer driver, clickable
+Networks grids (M6-T8), direct output to a printer driver, clickable
 cross-references inside the PDF.
 
 ---

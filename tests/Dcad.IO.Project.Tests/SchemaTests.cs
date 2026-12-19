@@ -3,6 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Text;
+using Dcad.Core;
+using Dcad.Core.Model;
 using Dcad.IO.Project.Library;
 using NJsonSchema;
 
@@ -120,5 +122,21 @@ public sealed class SchemaTests
             var kind => throw new ArgumentOutOfRangeException(nameof(path), kind, path),
         };
         return JsonSchema.FromFileAsync(Path.Combine(Repo.Schemas, name + ".schema.json"), TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Every kind of page is written, read back, and allowed by the schema (a formboard's harness is the validator's business).</summary>
+    [Fact]
+    public async Task EveryKindOfPage_IsWritten_ReadBack_AndMatchesTheSchema()
+    {
+        var kinds = Enum.GetValues<SheetKind>().Where(k => k != SheetKind.Formboard).ToList();
+        var sheets = kinds.Select((kind, i) => new Sheet { Id = SheetId.New(), Number = i + 1, Kind = kind, PlotFrameId = PlotFrameDefaults.A3LandscapeId });
+        var files = ProjectFormat.Serialize(ProjectDocument.Create("Pages", DateTimeOffset.UnixEpoch) with { Sheets = Dcad.Core.Collections.ValueDictionary.FromValues(sheets, s => s.Id) });
+
+        foreach (var (path, bytes) in files)
+        {
+            await AssertValid(path, bytes);
+        }
+
+        Assert.Equal(kinds, ProjectFormat.Deserialize(files).Document.Sheets.Values.OrderBy(s => s.Number).Select(s => s.Kind));
     }
 }

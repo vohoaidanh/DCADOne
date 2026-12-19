@@ -33,6 +33,15 @@
   <data name="KindGraphic" xml:space="preserve"><value>Graphic</value></data>
   <data name="KindFormboard" xml:space="preserve"><value>Formboard</value></data>
   <data name="ContentsMore" xml:space="preserve"><value>{0} more page(s) - add a Contents page to list them</value></data>
+  <data name="KindDeviceList" xml:space="preserve"><value>Device list</value></data>
+  <data name="DeviceListTitle" xml:space="preserve"><value>Device list</value></data>
+  <data name="DeviceListMore" xml:space="preserve"><value>{0} more device(s) - add a Device list page to list them</value></data>
+  <data name="DeviceTag" xml:space="preserve"><value>TAG</value></data>
+  <data name="DeviceValue" xml:space="preserve"><value>VALUE</value></data>
+  <data name="DevicePart" xml:space="preserve"><value>PART NUMBER</value></data>
+  <data name="DeviceMaker" xml:space="preserve"><value>MAKER</value></data>
+  <data name="DeviceLocation" xml:space="preserve"><value>LOCATION</value></data>
+  <data name="DevicePages" xml:space="preserve"><value>PAGE</value></data>
   <data name="ProjectAuthor" xml:space="preserve"><value>AUTHOR</value></data>
   <data name="CreatedBy" xml:space="preserve"><value>DRAWN BY</value></data>
   <data name="ProjectName" xml:space="preserve"><value>PROJECT</value></data>

@@ -11,7 +11,7 @@ This file gives the order of what is left. What each piece does stays in its own
 | Library content | `library/` has 60 symbols and **no part**; 58 symbols to draw | P11, [symbol-groups.md §4](schematic/items/symbol-groups.md) | **yes**: a first start offers no part to assign |
 | Finding | *Recent*, *Favourites*, *In this project* in the Insert dialog | CR-40 slice d | no |
 | Plot frames | nothing (F5 built 2026-12-19) | CR-36 | no |
-| Ribbon items that run nothing | SR-INS-15 *Image* (stays off, the logo is left out); SR-PAGE-13 *Device list page*; SR-LIB-10 and SR-DEV-17 *Promote to library*; SR-WT-10 *Assign to harness* (stays off until U4.2) | [schematic.md §4](schematic/schematic.md) | no |
+| Ribbon items that run nothing | SR-INS-15 *Image* (stays off, the logo is left out); SR-WT-10 *Assign to harness* (stays off until U4.2) | [schematic.md §4](schematic/schematic.md) | no |
 | Acceptance | gates S7, S8, P and S9 open; the U2 and U3 rows mostly unchecked; the S9 script is older than CR-37 and ADR 0023 (it uses Quick insert and a part editor with its own symbol) | [acceptance.md](acceptance.md) | **yes** |
 
 ## 2. Order
@@ -52,12 +52,15 @@ Order: d (title block gallery) → e (Placeholder) → f (updates) → g (page l
 **Done when** a company frame is made, used by a new project, changed in the library and updated in the project
 (`ShellScreenshotTests.ACompanyFrame_IsMade_Used_ChangedInTheLibrary_AndUpdatedInTheProject` does it in the whole shell, with a library on disk).
 
-### F6 - Small open ends. Small
-- SR-LIB-10 and SR-DEV-17: bind *Promote to library* to the action the Library page has.
-- SR-PAGE-13: a *Device list* page, generated like the Contents page (CR-35 step 8), never stored.
+### F6 - Small open ends. Small. **Built 2026-12-19**
+- SR-LIB-10 and SR-DEV-17: *Promote to library* (`PROMOTE [<id>]`) lists the parts and symbols made in the project, those of the selected
+  devices checked when there are any; the Library page's action saves through the same `Upkeep.Promotion`.
+- SR-PAGE-13: a *Device list* page (`NEWDEVICELIST`, `SheetKind.DeviceList`), drawn by `GeneratedPages` from the report the Devices
+  table exports, never stored. The page file's `kind` and `harness` were missing from the published schema; they are in it now.
 - Pasting into another project a device whose part is only in the first project (SE-10): **built 2026-12-19**, with shapes and wire groups.
 - Performance on a vehicle-sized project (D8, D9, V4 in [open-questions.md](../open-questions.md)): measure open, pan, one edit and a
-  10 000-row table; change code only where a budget is missed.
+  10 000-row table; change code only where a budget is missed. Measured by `VehicleSizedProjectTests`; the numbers are in
+  open-questions.md (D8, D9, V4). Only the Devices table was changed (it looked for every row in every other one on each edit).
 
 ### Added 2026-12-19 ([decisions.md](decisions.md))
 - CR-47 *Automatic wires keep apart*: approved and **built 2026-12-19**. It changes how every drawing looks, so it comes before the

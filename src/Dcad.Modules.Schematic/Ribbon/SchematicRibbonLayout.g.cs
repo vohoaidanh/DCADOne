@@ -149,7 +149,7 @@ internal static class SchematicRibbonLayout
             [
                 new("SR-PAGE-11", null, "cover-page", RibbonItemKind.Small, "SR_PAGE_11") { AvailableIn = "U3.7" },
                 new("SR-PAGE-12", null, "contents-page", RibbonItemKind.Small, "SR_PAGE_12") { AvailableIn = "U3.7" },
-                new("SR-PAGE-13", null, "device-list-page", RibbonItemKind.Small, "SR_PAGE_13") { AvailableIn = "M6" },
+                new("SR-PAGE-13", null, "device-list-page", RibbonItemKind.Small, "SR_PAGE_13") { AvailableIn = "S9" },
             ]),
             ]),
         new("devices", "RibbonTab_devices", 50, SchematicModule.WorkspaceId,

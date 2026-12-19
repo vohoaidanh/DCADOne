@@ -89,7 +89,7 @@ ribbon: [
   { id:'gen', en:'Generate', vi:'Tạo trang', items:[
    { id:'SR-PAGE-11', en:'Cover page', vi:'Trang bìa', icon:'cover-page', size:'S', step:'U3.7', spec:'PG-14', does:'Insert a Cover page (derived content).' },
    { id:'SR-PAGE-12', en:'Contents page', vi:'Trang mục lục', icon:'contents-page', size:'S', step:'U3.7', spec:'PG-15', does:'Insert a Contents page (derived).' },
-   { id:'SR-PAGE-13', en:'Device list page', vi:'Trang danh sách thiết bị', icon:'device-list-page', size:'S', step:'M6', does:'Report page.' } ]} ]},
+   { id:'SR-PAGE-13', en:'Device list page', vi:'Trang danh sách thiết bị', icon:'device-list-page', size:'S', step:'S9', spec:'PG-15', does:'Insert a Device list page (derived).' } ]} ]},
  { id:'devices', en:'Devices', vi:'Thiết bị', groups:[
   { id:'device', en:'Device', vi:'Thiết bị', items:[
    { id:'SR-DEV-01', en:'Device properties', vi:'Thuộc tính thiết bị', icon:'device-properties', size:'L', step:'U2.5', spec:'DL-01', does:'Properties of the device; full dialog DL-01 from U3.10.' },

@@ -196,6 +196,7 @@ internal static class SheetMapper
         "contents" => SheetKind.Contents,
         "graphic" => SheetKind.Graphic,
         "formboard" => SheetKind.Formboard,
+        "devicelist" => SheetKind.DeviceList,
         _ => SheetKind.Schematic,
     };
 }

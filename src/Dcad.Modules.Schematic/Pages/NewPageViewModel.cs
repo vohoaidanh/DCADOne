@@ -80,6 +80,7 @@ public sealed partial class NewPageViewModel : ObservableObject
         SheetKind.Overview,
         SheetKind.Cover,
         SheetKind.Contents,
+        SheetKind.DeviceList,
         SheetKind.Graphic,
     ];
 

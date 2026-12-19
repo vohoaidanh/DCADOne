@@ -550,44 +550,9 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             },
             LibraryStrings.PromoteTitle);
 
-    /// <summary>
-    /// LB-31: the part (and the symbols it maps that only the project holds) saved to the library, then one project step
-    /// "Promote {0}" naming that library as the source of the project copies. Null when done, else what went wrong.
-    /// </summary>
-    private string? Promote(CopyTarget target, Part part, bool symbols)
-    {
-        if (_store is not { } store)
-        {
-            return LibraryStrings.NoProject;
-        }
-
-        var drawnBy = SymbolResolver.References(store.Current, _host.Library.Catalog, part).ToHashSet();
-        var own = store.Current.LocalSymbols.Values.Where(s => s.SourceLibrary is null && drawnBy.Contains(s.Id)).ToList();
-        using (_host.Library.DeferReload())
-        {
-            foreach (var symbol in own)
-            {
-                var savedSymbol = _host.Library.SaveSymbol(target.Id, symbol);
-                if (!savedSymbol.Succeeded)
-                {
-                    return savedSymbol.Error;
-                }
-            }
-
-            var saved = _host.Library.SavePart(target.Id, part);
-            if (!saved.Succeeded)
-            {
-                return saved.Error;
-            }
-        }
-
-        IDocumentCommand[] commands =
-        [
-            .. own.Select(s => (IDocumentCommand)new AddLocalSymbol(s with { SourceLibrary = target.Id })),
-            store.Current.LocalParts.ContainsKey(part.Id) ? new UpdateLocalPart(part with { SourceLibrary = target.Id }) : new AddLocalPart(part with { SourceLibrary = target.Id }),
-        ];
-        return Errors(store.Execute(new Transaction(LibraryStrings.Format(LibraryStrings.PromoteStep, part.Id.Value), commands)));
-    }
+    /// <summary>LB-31: one part (and the symbols only the project holds that draw it); null when done, else what went wrong.</summary>
+    private string? Promote(CopyTarget target, Part part, bool symbols) =>
+        Upkeep.Promotion.Save(_host, target.Id, [part with { SourceLibrary = null }], [], LibraryStrings.Format(LibraryStrings.PromoteStep, part.Id.Value)).Error;
 
     private void OpenCopy(LibraryEntry entry, bool duplicate) =>
         Copy = new CopyViewModel(

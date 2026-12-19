@@ -237,7 +237,7 @@ internal sealed partial class SchematicPropertyBuilder
 
     // Page (CR-46): what is the page's own, then the fields its plot frame prints, by group, and what it holds besides.
 
-    private static readonly SheetKind[] Kinds = [SheetKind.Schematic, SheetKind.Overview, SheetKind.Cover, SheetKind.Contents, SheetKind.Graphic];
+    private static readonly SheetKind[] Kinds = [SheetKind.Schematic, SheetKind.Overview, SheetKind.Cover, SheetKind.Contents, SheetKind.DeviceList, SheetKind.Graphic];
 
     /// <summary>The page shown and the rows it was given; another frame, or an edited one, gives others.</summary>
     private (SheetId Page, string Rows)? _pageShown;

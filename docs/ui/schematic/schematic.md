@@ -131,7 +131,7 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-PAGE-10 | Setup | Title block | Khung tên |  | small | U3.7 | Edit page title-block values. | TB-07 |
 | SR-PAGE-11 | Generate | Cover page | Trang bìa |  | small | U3.7 | Insert a Cover page (derived content). | PG-14 |
 | SR-PAGE-12 | Generate | Contents page | Trang mục lục |  | small | U3.7 | Insert a Contents page (derived). | PG-15 |
-| SR-PAGE-13 | Generate | Device list page | Trang danh sách thiết bị |  | small | M6 | Report page. |  |
+| SR-PAGE-13 | Generate | Device list page | Trang danh sách thiết bị |  | small | S9 | Insert a Device list page (derived). | PG-15 |
 
 #### Devices · Thiết bị
 

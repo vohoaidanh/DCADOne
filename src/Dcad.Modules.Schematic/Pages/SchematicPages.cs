@@ -4,6 +4,7 @@
 
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
+using Dcad.Canvas.Rendering;
 using Dcad.Canvas.Tools;
 using Dcad.Core;
 using Dcad.Core.Collections;
@@ -395,30 +396,29 @@ public sealed class SchematicPages
         Open(sheet.Id);
     }
 
-    /// <summary>PG-15: Creates a Contents page and opens it.</summary>
-    public void CreateContentsPage()
+    /// <summary>PG-15, SR-PAGE-13: a page dcad draws by itself (Contents, Device list), last in the project, opened.</summary>
+    public void CreateGeneratedPage(SheetKind kind, string commandName)
     {
         if (_host.Store is not { } store)
         {
-            _host.Report(SchematicStrings.Said("NEWCONTENTS", SchematicStrings.MsgNeedProject), MessageSeverity.Warning);
+            _host.Report(SchematicStrings.Said(commandName, SchematicStrings.MsgNeedProject), MessageSeverity.Warning);
             return;
         }
 
-        var number = store.Current.Sheets.Values.Select(s => s.Number).DefaultIfEmpty(0).Max() + 1;
-        var plotFrameId = store.Current.Settings.DefaultPlotFrameId;
+        var document = store.Current;
         var sheet = new Sheet
         {
             Id = SheetId.New(),
-            Number = number,
-            Title = "Contents",
-            Kind = SheetKind.Contents,
-            PlotFrameId = plotFrameId,
+            Number = document.Sheets.Values.Select(s => s.Number).DefaultIfEmpty(0).Max() + 1,
+            Title = TitleBlockCaptions.For(document.Settings.Print.Language).Text("Kind" + kind), // the drawing's language: it is printed
+            Kind = kind,
+            PlotFrameId = document.Settings.DefaultPlotFrameId,
         };
 
         var result = store.Execute(new AddSheet(sheet));
         if (!result.Succeeded)
         {
-            _host.Report(SchematicStrings.Said("NEWCONTENTS", string.Join("; ", result.Errors.Select(e => e.Message))), MessageSeverity.Error);
+            _host.Report(SchematicStrings.Said(commandName, string.Join("; ", result.Errors.Select(e => e.Message))), MessageSeverity.Error);
             return;
         }
 

@@ -715,4 +715,13 @@
   <data name="MenuMoveSymbolHere" xml:space="preserve"><value>Chuyển ký hiệu "{0}" vào đây</value></data>
   <data name="ArrangeGroupRenamed" xml:space="preserve"><value>Đã đổi tên nhóm {0} thành {1}.</value></data>
   <data name="VocabularyStartsIn" xml:space="preserve"><value>Nhóm khởi đầu</value></data>
+  <data name="PromoteHint" xml:space="preserve"><value>Linh kiện và ký hiệu tạo trong dự án này. Thư viện nhận một bản sao; dự án vẫn dùng bản của mình và ghi nhận thư viện đó là nguồn.</value></data>
+  <data name="PromoteTo" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="PromoteRun" xml:space="preserve"><value>Đưa lên {0} mục</value></data>
+  <data name="PromoteMany" xml:space="preserve"><value>Đưa {0} mục lên thư viện</value></data>
+  <data name="PromoteDone" xml:space="preserve"><value>Đã chép {0} mục sang {1}.</value></data>
+  <data name="PromoteNothing" xml:space="preserve"><value>Không có gì để đưa lên: mọi linh kiện và ký hiệu của dự án đều lấy từ thư viện.</value></data>
+  <data name="PromoteNoLibrary" xml:space="preserve"><value>Chưa có thư viện nào của bạn ghi được. Hãy tạo hoặc thêm một thư viện trong Cài đặt ▸ Thư viện.</value></data>
+  <data name="PromoteTaken" xml:space="preserve"><value>{0} đã có mã này</value></data>
+  <data name="PromoteUnknown" xml:space="preserve"><value>'{0}' không phải linh kiện hay ký hiệu tạo trong dự án này.</value></data>
 </root>

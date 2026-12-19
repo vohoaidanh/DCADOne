@@ -324,6 +324,9 @@ or that the user selects in the Library Manager. Dialog = LB-09 with the title *
 viện* and the target list without "This project". After `SavePart` succeeds the project copy gets `SourceLibrary` =
 the target's id and the stored revision (`UpdateLocalPart`, one step "Promote {n} item(s)").
 
+Built 2026-12-19 as one dialog for everything the project made (`Upkeep/PromoteDialog`); a row whose id the chosen library has
+cannot be ticked and says so.
+
 ### LB-32 Export package
 `LIBEXPORT` (SR-LIB-11): a save dialog for a `.dcadlib` (zip of a library folder, 14 §2). Source = the source
 selected in the Library Manager, or *This project* (the project library written as a library with id

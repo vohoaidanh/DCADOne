@@ -32,4 +32,5 @@
   <data name="KindContents" xml:space="preserve"><value>Contents</value></data>
   <data name="KindGraphic" xml:space="preserve"><value>Graphic</value></data>
   <data name="KindFormboard" xml:space="preserve"><value>Formboard</value></data>
+  <data name="KindDeviceList" xml:space="preserve"><value>Device list</value></data>
 </root>

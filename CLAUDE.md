@@ -109,6 +109,8 @@ for automotive electrical schematics and wiring harness design.
    CR-36 d…g (2026-12-19, built = F5): title blocks are put on a plot frame from the gallery (`PlotFrames/Editor/TitleBlockGallery*`; where one goes = `TitleBlockPlacing`), a
    placed one opens in its editor (`TitleBlockEditorOpening.OpenPlaced`; a frame's own copy is saved back into the open frame); what a save of a block does to the frames that
    use it = `TitleBlocks/TitleBlockUse`; whether a frame or block is not as in the library = Sdk `PlotFrameCatalog.NewerThan` / `NewerBlock`, never a comparison of your own.
+   F6 (2026-12-19, built): `SheetKind.DeviceList` (`NEWDEVICELIST`) is drawn by Canvas `GeneratedPages` like Contents - add a page dcad draws by itself there; parts and
+   symbols of the project go to a library only through Library `Upkeep.Promotion` (`PROMOTE`); `VehicleSizedProjectTests` measures the app on 3 000 devices / 10 000 rows. Next: F7.
    **Step P (2026-12-05, branch `feat/parts-model`, ADR 0023, CR-38, plan `docs/ui/parts-work-plan.md`): parts, functions and
    devices the EPLAN way** - function types and product groups as library data, parts with function templates and no
    drawing, devices that store their functions and may have no part, no stand-in parts; funnel first (one class per

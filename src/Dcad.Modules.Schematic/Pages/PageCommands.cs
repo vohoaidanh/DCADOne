@@ -436,7 +436,8 @@ public static class PageCommands
                     }
                 }) with { Aliases = ["GP", "G"], ValuesFrom = PageValues },
             WithProject("NEWCOVER", pages => pages.CreateCoverPage()) with { Aliases = ["COVERPAGE"] },
-            WithProject("NEWCONTENTS", pages => pages.CreateContentsPage()) with { Aliases = ["CONTENTSPAGE"] },
+            WithProject("NEWCONTENTS", pages => pages.CreateGeneratedPage(SheetKind.Contents, "NEWCONTENTS")) with { Aliases = ["CONTENTSPAGE"] },
+            WithProject("NEWDEVICELIST", pages => pages.CreateGeneratedPage(SheetKind.DeviceList, "NEWDEVICELIST")) with { Aliases = ["DEVICELISTPAGE"] },
             WithProject("LOCATIONS", pages => _ = pages.ShowLocationsDialogAsync()) with { Aliases = ["LOC", "LOCATIONSMANAGER"] },
             WithProject("COLORTABLE", pages => _ = pages.ShowWireColoursDialogAsync()) with { Aliases = ["COLOURTABLE", "COLORTBL", "COLORS"] },
             WithProject("NAVIGATEBACK", pages => pages.NavigateBack()) with { Aliases = ["BACK"] },

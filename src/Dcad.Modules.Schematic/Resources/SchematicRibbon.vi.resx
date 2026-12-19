@@ -152,6 +152,7 @@
   <data name="SR_PAGE_12" xml:space="preserve"><value>Trang mục lục</value></data>
   <data name="SR_PAGE_12_Help" xml:space="preserve"><value>Thêm trang mục lục liệt kê các trang; tự cập nhật.</value></data>
   <data name="SR_PAGE_13" xml:space="preserve"><value>Trang danh sách thiết bị</value></data>
+  <data name="SR_PAGE_13_Help" xml:space="preserve"><value>Thêm trang liệt kê mọi thiết bị kèm linh kiện, vị trí và trang vẽ; tự cập nhật.</value></data>
   <data name="RibbonTab_devices" xml:space="preserve"><value>Thiết bị</value></data>
   <data name="RibbonGroup_devices_device" xml:space="preserve"><value>Thiết bị</value></data>
   <data name="SR_DEV_01" xml:space="preserve"><value>Thuộc tính thiết bị</value></data>
@@ -195,6 +196,7 @@
   <data name="SR_DEV_16" xml:space="preserve"><value>Cập nhật từ thư viện</value></data>
   <data name="SR_DEV_16_Help" xml:space="preserve"><value>Liệt kê linh kiện và ký hiệu trong dự án có bản mới hơn trong thư viện, cho xem thay đổi và cập nhật những cái bạn chọn.</value></data>
   <data name="SR_DEV_17" xml:space="preserve"><value>Đưa lên thư viện</value></data>
+  <data name="SR_DEV_17_Help" xml:space="preserve"><value>Chép các linh kiện và ký hiệu tạo trong dự án này sang thư viện của bạn, để dự án khác dùng được.</value></data>
   <data name="SR_DEV_18" xml:space="preserve"><value>Đánh lại mã hiệu</value></data>
   <data name="SR_DEV_18_Help" xml:space="preserve"><value>Đánh số lại tên thiết bị theo vị trí trên trang (trái sang phải, trên xuống dưới): phần đang chọn, trang hoặc dự án. Một bước hoàn tác.</value></data>
   <data name="RibbonTab_check" xml:space="preserve"><value>Kiểm tra</value></data>
@@ -252,6 +254,7 @@
   <data name="SR_LIB_09" xml:space="preserve"><value>Cập nhật từ thư viện</value></data>
   <data name="SR_LIB_09_Help" xml:space="preserve"><value>Liệt kê linh kiện và ký hiệu trong dự án có bản mới hơn trong thư viện, cho xem thay đổi và cập nhật những cái bạn chọn.</value></data>
   <data name="SR_LIB_10" xml:space="preserve"><value>Đưa lên thư viện</value></data>
+  <data name="SR_LIB_10_Help" xml:space="preserve"><value>Chép các linh kiện và ký hiệu tạo trong dự án này sang thư viện của bạn, để dự án khác dùng được.</value></data>
   <data name="SR_LIB_08" xml:space="preserve"><value>Dọn mục không dùng</value></data>
   <data name="SR_LIB_08_Help" xml:space="preserve"><value>Xoá các linh kiện và ký hiệu có trong dự án nhưng không còn dùng.</value></data>
   <data name="RibbonGroup_library_libx" xml:space="preserve"><value>Trao đổi</value></data>

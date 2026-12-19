@@ -12,6 +12,7 @@ using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic.Pages;
 using Dcad.Modules.Schematic.Ribbon;
 using Dcad.Sdk.Ui;
 
@@ -748,5 +749,22 @@ public sealed class SchematicRibbonCommandsTests
         Assert.Equal("PAGEPROPERTIES", s.Shell.Ribbon.FindItem("SR-PAGE-10")?.CommandName);
         Assert.Equal("NEWCOVER", s.Shell.Ribbon.FindItem("SR-PAGE-11")?.CommandName);
         Assert.Equal("NEWCONTENTS", s.Shell.Ribbon.FindItem("SR-PAGE-12")?.CommandName);
+    }
+
+    /// <summary>F6: the ribbon items that ran nothing.</summary>
+    [AvaloniaFact]
+    public void TheDeviceListPage_AndPromote_AreOnTheRibbon_AndTheListPageOpens()
+    {
+        var s = NewSetup();
+        Assert.Equal("NEWDEVICELIST", s.Shell.Ribbon.FindItem("SR-PAGE-13")?.CommandName);
+        Assert.Equal("PROMOTE", s.Shell.Ribbon.FindItem("SR-DEV-17")?.CommandName);
+        Assert.Equal("PROMOTE", s.Shell.Ribbon.FindItem("SR-LIB-10")?.CommandName);
+
+        s.Shell.CommandLine.Invoke("NEWDEVICELIST");
+
+        var page = Assert.Single(s.Store.Current.Sheets.Values, p => p.Kind == SheetKind.DeviceList);
+        Assert.Equal("Device list", page.Title);
+        Assert.Equal(page.Id, SchematicPages.For(s.Shell.Host).Active?.SheetId);
+        Assert.NotEmpty(SchematicPages.For(s.Shell.Host).Active!.Scene.Items);
     }
 }

@@ -67,6 +67,7 @@ public sealed class LibraryModule : IDcadPlugin
         // S6 (LB-30): the project's parts and symbols brought up to their library.
         registry.Commands.Add(new LibraryCommand("UPDATEPARTS", [], host => _ = Upkeep.UpdateFromLibraryViewModel.RunAsync(host)));
         registry.Commands.Add(new LibraryCommand("PURGEPARTS", [], host => _ = Upkeep.PurgeViewModel.RunAsync(host)));
+        registry.Commands.Add(new LibraryCommand("PROMOTE", [], (host, id) => _ = Upkeep.PromoteViewModel.RunAsync(host, id))); // LB-31
         registry.Commands.Add(new LibraryCommand("LIBEXPORT", [], (host, source) => _ = Upkeep.ExportPackageViewModel.RunAsync(host, source)));
         registry.Commands.Add(new LibraryCommand("LIBIMPORT", [], host => _ = Upkeep.ImportPackageViewModel.RunAsync(host)));
         registry.Commands.Add(new LibraryCommand("WHEREUSED", [], (host, id) => Upkeep.PurgeViewModel.WhereUsed(host, id)));

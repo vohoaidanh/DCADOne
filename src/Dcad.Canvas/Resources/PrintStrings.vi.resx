@@ -33,6 +33,15 @@
   <data name="KindGraphic" xml:space="preserve"><value>Hình vẽ</value></data>
   <data name="KindFormboard" xml:space="preserve"><value>Bàn gá</value></data>
   <data name="ContentsMore" xml:space="preserve"><value>Còn {0} trang - thêm một trang Mục lục để liệt kê</value></data>
+  <data name="KindDeviceList" xml:space="preserve"><value>Danh sách thiết bị</value></data>
+  <data name="DeviceListTitle" xml:space="preserve"><value>Danh sách thiết bị</value></data>
+  <data name="DeviceListMore" xml:space="preserve"><value>Còn {0} thiết bị - thêm một trang Danh sách thiết bị để liệt kê</value></data>
+  <data name="DeviceTag" xml:space="preserve"><value>TÊN</value></data>
+  <data name="DeviceValue" xml:space="preserve"><value>TRỊ SỐ</value></data>
+  <data name="DevicePart" xml:space="preserve"><value>MÃ LINH KIỆN</value></data>
+  <data name="DeviceMaker" xml:space="preserve"><value>HÃNG</value></data>
+  <data name="DeviceLocation" xml:space="preserve"><value>VỊ TRÍ</value></data>
+  <data name="DevicePages" xml:space="preserve"><value>TRANG</value></data>
   <data name="ProjectAuthor" xml:space="preserve"><value>TÁC GIẢ</value></data>
   <data name="CreatedBy" xml:space="preserve"><value>NGƯỜI VẼ</value></data>
   <data name="ProjectName" xml:space="preserve"><value>DỰ ÁN</value></data>

@@ -193,6 +193,49 @@ public sealed class ShellScreenshotTests
         }
     }
 
+    /// <summary>F6: a Device list page of the trial machine, and Promote to library for a part made in the project.</summary>
+    [AvaloniaFact]
+    public void TheDeviceListPage_AndThePromoteDialog_AreCaptured()
+    {
+        var root = RepoRoot();
+        var output = Environment.GetEnvironmentVariable("DCAD_UI_SCREENSHOTS") == "1"
+            ? Path.Combine(root, "docs", "ui", "shots", "F6")
+            : Path.Combine(Path.GetTempPath(), "dcad-screenshots-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(output);
+        var temp = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString());
+        var project = Path.Combine(temp, "machine-24v.dcad");
+        CopyFolder(Path.Combine(root, "samples", "machine-24v.dcad"), project);
+        var settings = new AppSettingsStore(Path.Combine(temp, "settings.json"));
+        using var library = new LibraryService(settings, defaultUserRoot: Path.Combine(temp, "user-library"), deleteFile: File.Delete);
+        var shell = new MainWindowViewModel(settings, libraryService: library);
+        Assert.Null(shell.Library.CreateSource(Path.Combine(temp, "library"), "acme.library", "ACME").Error);
+        var window = new MainWindow { DataContext = shell, Width = 1500, Height = 940 };
+        try
+        {
+            window.Show();
+            shell.Session.OpenRecentCommand.Execute(project);
+            shell.CommandLine.Invoke("NEWDEVICELIST");
+            Save(window, Path.Combine(output, "device-list-page.png"));
+            Assert.Contains(SchematicPages.For(shell.Host).Active!.Scene.Items.OfType<Dcad.Canvas.Rendering.TextRenderItem>(), t => t.Text == "Device list");
+
+            var store = shell.Session.Store!;
+            var part = store.Current.LocalParts.Values.First() with { Id = PartId.Parse("project/valve-block"), Description = "Valve block, own design", SourceLibrary = null };
+            Assert.True(store.Execute(new Dcad.Core.Commands.Parts.AddLocalPart(part)).Succeeded);
+            var promote = new Dcad.Modules.Library.Upkeep.PromoteViewModel(shell.Host);
+            var dialog = new Dcad.Modules.Library.Upkeep.PromoteDialog { DataContext = promote };
+            dialog.Show();
+            Save(dialog, Path.Combine(output, "promote.png"));
+            promote.PromoteCommand.Execute(null);
+            Assert.False(dialog.IsVisible);
+            Assert.Equal("acme.library", shell.Library.SourceOf(part.Id)); // on disk, and read again
+            Assert.Equal("acme.library", store.Current.LocalParts[part.Id].SourceLibrary);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     /// <summary>CR-46: the title block editor with its Fields list, and the form of a field of one's own.</summary>
     [AvaloniaFact]
     public void TheTitleBlockFields_AreCaptured()

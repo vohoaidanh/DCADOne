@@ -152,6 +152,7 @@
   <data name="SR_PAGE_12" xml:space="preserve"><value>Contents page</value></data>
   <data name="SR_PAGE_12_Help" xml:space="preserve"><value>Add a contents page listing the pages; it updates itself.</value></data>
   <data name="SR_PAGE_13" xml:space="preserve"><value>Device list page</value></data>
+  <data name="SR_PAGE_13_Help" xml:space="preserve"><value>Add a page listing every device with its part, location and pages; it updates itself.</value></data>
   <data name="RibbonTab_devices" xml:space="preserve"><value>Devices</value></data>
   <data name="RibbonGroup_devices_device" xml:space="preserve"><value>Device</value></data>
   <data name="SR_DEV_01" xml:space="preserve"><value>Device properties</value></data>
@@ -195,6 +196,7 @@
   <data name="SR_DEV_16" xml:space="preserve"><value>Update from library</value></data>
   <data name="SR_DEV_16_Help" xml:space="preserve"><value>List the parts and symbols of the project that have a newer version in the library, show what changed and update the ones you pick.</value></data>
   <data name="SR_DEV_17" xml:space="preserve"><value>Promote to library</value></data>
+  <data name="SR_DEV_17_Help" xml:space="preserve"><value>Copy parts and symbols made in this project to a library of yours, so other projects can use them.</value></data>
   <data name="SR_DEV_18" xml:space="preserve"><value>Renumber tags</value></data>
   <data name="SR_DEV_18_Help" xml:space="preserve"><value>Renumber device tags by their position on the page (left to right, top to bottom): selection, page or project. One undo step.</value></data>
   <data name="RibbonTab_check" xml:space="preserve"><value>Check</value></data>
@@ -252,6 +254,7 @@
   <data name="SR_LIB_09" xml:space="preserve"><value>Update from library</value></data>
   <data name="SR_LIB_09_Help" xml:space="preserve"><value>List the parts and symbols of the project that have a newer version in the library, show what changed and update the ones you pick.</value></data>
   <data name="SR_LIB_10" xml:space="preserve"><value>Promote to library</value></data>
+  <data name="SR_LIB_10_Help" xml:space="preserve"><value>Copy parts and symbols made in this project to a library of yours, so other projects can use them.</value></data>
   <data name="SR_LIB_08" xml:space="preserve"><value>Purge unused</value></data>
   <data name="SR_LIB_08_Help" xml:space="preserve"><value>Remove the parts and symbols the project carries but nothing uses.</value></data>
   <data name="RibbonGroup_library_libx" xml:space="preserve"><value>Exchange</value></data>
