@@ -23,6 +23,17 @@ public sealed class FrameDrawing(FrameEditSession session)
     /// block), so they never meet an element's id and keep their name when another placement goes.</summary>
     public const string PlacementPrefix = "titleblock:";
 
+    /// <summary>CR-36 d: the library title block in hand - what the tool <see cref="TitleBlockTool.ToolId"/> places; null for none.</summary>
+    public TitleBlock? InHand { get; set; }
+
+    /// <summary>The block in hand was put somewhere.</summary>
+    public event EventHandler<TitleBlockPlacement>? BlockPlaced;
+
+    public override IDrawTool? CreateTool(string id) =>
+        id == TitleBlockTool.ToolId && InHand is { } block && !Session.IsReadOnly
+            ? new TitleBlockTool(() => Session.State, block, placement => BlockPlaced?.Invoke(this, placement))
+            : base.CreateTool(id);
+
     /// <summary>The id is a title block placement's, not an element's.</summary>
     public static bool IsPlacement(string id) => id is not null && id.StartsWith(PlacementPrefix, StringComparison.Ordinal);
 

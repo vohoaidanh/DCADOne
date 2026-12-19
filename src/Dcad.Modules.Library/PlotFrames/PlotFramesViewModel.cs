@@ -22,6 +22,9 @@ public enum PlotFrameFilter
     Project,
     Library,
     BuiltIn,
+
+    /// <summary>CR-36 f: the project's copies that are not as in the library.</summary>
+    Outdated,
 }
 
 /// <summary>What a delete asks about.</summary>
@@ -32,8 +35,8 @@ public enum PlotFrameDeleteScope
 }
 
 /// <summary>
-/// CR-34 T3: the page of frames (<c>PLOTFRAMES</c>) - every frame of the open project, the libraries and dcad as cards, with search
-/// and filters, and New, Duplicate, Edit, Delete, Set as default, Import and Export. The decisions are in
+/// CR-34 T3 / CR-36 g: the page of frames (<c>PLOTFRAMES</c>) - every frame of the open project, the libraries and dcad as a list with
+/// pictures, search and filters, the chosen one large beside it with what can be done to it. The decisions are in
 /// <see cref="PlotFrameCatalog"/> and <see cref="PlotFrameOperations"/>; this keeps what is shown and what is chosen. It follows the
 /// libraries and the open project, so what changes elsewhere shows here.
 /// </summary>
@@ -49,7 +52,7 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
     private string _search = string.Empty;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsAll), nameof(IsProjectOnly), nameof(IsLibraryOnly), nameof(IsBuiltInOnly))]
+    [NotifyPropertyChangedFor(nameof(IsAll), nameof(IsProjectOnly), nameof(IsLibraryOnly), nameof(IsBuiltInOnly), nameof(IsOutdatedOnly))]
     private PlotFrameFilter _filter;
 
     [ObservableProperty]
@@ -75,7 +78,7 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
         _language = language ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         _host.Library.Changed += OnSourcesChanged;
         _host.StoreChanged += OnStoreChanged;
-        TitleBlocks = new TitleBlocks.TitleBlocksViewModel(host);
+        TitleBlocks = new TitleBlocks.TitleBlocksViewModel(host, _language);
         Attach(_host.Store);
         Refresh();
     }
@@ -108,6 +111,17 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
 
     public bool IsBuiltInOnly => Filter == PlotFrameFilter.BuiltIn;
 
+    public bool IsOutdatedOnly => Filter == PlotFrameFilter.Outdated;
+
+    /// <summary>CR-36 f: how many frames of the project an update would change.</summary>
+    public int UpdateCount => _updates.Count;
+
+    public bool HasUpdates => _updates.Count > 0;
+
+    public string UpdatesText => PlotFrameStrings.Format(PlotFrameStrings.ProjectUpdates, _updates.Count);
+
+    private IReadOnlyList<PlotFrame> _updates = [];
+
     public bool HasMessage => !string.IsNullOrEmpty(Message);
 
     public bool HasPendingDelete => PendingDelete is not null;
@@ -121,6 +135,11 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
     public bool CanEdit => Selected is { } card && EditTarget(card.Entry) is not null;
 
     public bool CanDeleteFromLibrary => Selected is { Entry: { InLibrary: true, SourceId: { } source } } && WritableSourceIds().Contains(source);
+
+    /// <summary>"Delete from My library": the menu says what it touches.</summary>
+    public string DeleteLabel => CanDeleteFromLibrary ? PlotFrameStrings.Format(PlotFrameStrings.ActionDeleteFrom, Selected!.SourceName) : PlotFrameStrings.ActionDeleteFromLibrary;
+
+    public bool CanUse => _host.Store is not null && HasSelection;
 
     public bool CanRemoveFromProject => Selected is { Entry.InProject: true };
 
@@ -167,7 +186,14 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
 
         _stale = false;
         var keep = Selected?.Id;
-        var entries = PlotFrameCatalog.Build(_host.Store?.Current, _host.Library.PlotFrames, _language);
+        var entries = PlotFrameCatalog.Build(_host.Store?.Current, _host.Library.PlotFrames, _language, _host.Library.TitleBlocks);
+        _updates = [.. entries.Select(e => e.Newer).OfType<PlotFrame>()];
+        if (_updates.Count == 0 && Filter == PlotFrameFilter.Outdated)
+        {
+            Filter = PlotFrameFilter.All; // nothing left to review; this fills the list again
+            return;
+        }
+
         var shown = PlotFrameCatalog.Search(entries.Where(Passes), Search, _language);
         var preview = PlotFrameCardViewModel.PreviewData(_host);
         var sourceNames = _host.Library.Sources.ToDictionary(s => s.Id, s => s.Name, StringComparer.Ordinal);
@@ -182,9 +208,12 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
             Cards.Add(new PlotFrameCardViewModel(entry, preview, _language, entry.SourceId is { } id && sourceNames.TryGetValue(id, out var name) ? name : entry.SourceId, entry.Id == NewProjectFrame));
         }
 
-        Selected = Cards.FirstOrDefault(c => c.Id == keep);
+        Selected = Cards.FirstOrDefault(c => c.Id == keep) ?? Cards.FirstOrDefault();
         PendingDelete = null;
         OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(UpdateCount));
+        OnPropertyChanged(nameof(HasUpdates));
+        OnPropertyChanged(nameof(UpdatesText));
         NotifyActions();
     }
 
@@ -247,6 +276,30 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
     [RelayCommand]
     private void ShowBuiltIn() => Filter = PlotFrameFilter.BuiltIn;
 
+    /// <summary>CR-36 f: lists the frames an update would change, each to be looked at.</summary>
+    [RelayCommand]
+    private void Review() => Filter = PlotFrameFilter.Outdated;
+
+    /// <summary>CR-36 f: every frame of the project as its library has it, as one undo step.</summary>
+    [RelayCommand]
+    private void UpdateAll()
+    {
+        if (_host.Store is { } store && _updates is { Count: > 0 and var count } updates)
+        {
+            Done(PlotFrameCatalog.Update(store, updates, PlotFrameStrings.Format(PlotFrameStrings.UndoUpdateFrames, count)), PlotFrameStrings.Format(PlotFrameStrings.UpdatedAll, count));
+        }
+    }
+
+    /// <summary>CR-36 g: the Schematic module's Plot frame dialog with this frame chosen (by command name, D-70).</summary>
+    [RelayCommand]
+    private void Use()
+    {
+        if (Selected is { } card && CanUse)
+        {
+            _host.RunCommand("PLOTFRAME " + card.Id);
+        }
+    }
+
     /// <summary>CR-36 b: a new frame in three steps; the editor opens on it.</summary>
     [RelayCommand]
     private async Task NewAsync()
@@ -268,21 +321,14 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
         Refresh();
     }
 
-    [RelayCommand(CanExecute = nameof(CanEdit))]
+    /// <summary>Opens the editor; a frame that cannot be changed where it is opens read-only, which says so (CR-36 g).</summary>
+    [RelayCommand]
     private void Design()
     {
-        if (Selected is not { } card)
+        if (Selected is { } card)
         {
-            return;
+            PlotFrameEditorOpening.Open(_host, EditTarget(card.Entry) ?? new PlotFrameTarget(card.Entry.SourceId ?? PlotFrameEditorOpening.ShippedSource, card.Where), card.Id);
         }
-
-        if (EditTarget(card.Entry) is not { } target)
-        {
-            Say(PlotFrameStrings.EditBuiltIn, error: true);
-            return;
-        }
-
-        PlotFrameEditorOpening.Open(_host, target, card.Id);
     }
 
     [RelayCommand]
@@ -364,18 +410,25 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
         PlotFrameFilter.Project => entry.InProject,
         PlotFrameFilter.Library => entry.InLibrary,
         PlotFrameFilter.BuiltIn => entry.IsShipped && !entry.InLibrary,
+        PlotFrameFilter.Outdated => entry.ProjectCopyDiffers,
         _ => true,
     };
 
-    /// <summary>Where an edit of the frame is saved: its writable library, else the project's own copy; null when it can be neither.</summary>
+    /// <summary>Where an edit of the frame is saved - the copy that is shown: the project's (its editor can save to the library too), else
+    /// its writable library's; null when it can be neither.</summary>
     private PlotFrameTarget? EditTarget(PlotFrameEntry entry)
     {
+        if (entry.InProject)
+        {
+            return new PlotFrameTarget(null, PlotFrameStrings.FormThisProject);
+        }
+
         if (entry is { InLibrary: true, SourceId: { } source } && _host.Library.Sources.FirstOrDefault(s => s.Id == source) is { ReadOnly: false } writable)
         {
             return new PlotFrameTarget(source, writable.Name);
         }
 
-        return entry.InProject ? new PlotFrameTarget(null, PlotFrameStrings.FormThisProject) : null;
+        return null;
     }
 
     private PlotFrameTarget? FirstTarget() => PlotFrameOperations.Targets(_host) is [var first, ..] ? first : null;
@@ -417,9 +470,10 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
         OnPropertyChanged(nameof(CanSetDefault));
         OnPropertyChanged(nameof(CanUseForNewProjects));
         OnPropertyChanged(nameof(CanUseLibraryVersion));
+        OnPropertyChanged(nameof(DeleteLabel));
+        OnPropertyChanged(nameof(CanUse));
         OnPropertyChanged(nameof(CanImport));
         OnPropertyChanged(nameof(ExportFileName));
-        DesignCommand.NotifyCanExecuteChanged();
     }
 
     private void OnSourcesChanged(object? sender, EventArgs e) => Refresh();

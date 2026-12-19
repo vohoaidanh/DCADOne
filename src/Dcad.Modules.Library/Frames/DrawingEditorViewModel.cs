@@ -13,6 +13,7 @@ using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Drawing;
 using Dcad.Modules.Library.PlotFrames;
+using Dcad.Modules.Library.PlotFrames.Editor;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Library.Frames;
@@ -50,6 +51,19 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
     [ObservableProperty]
     private StructureNode? _selectedStructure;
 
+    /// <summary>CR-36 e: the canvas shows the texts as they are written (<c>{Project.Name}</c>) instead of their values.</summary>
+    [ObservableProperty]
+    private bool _showExpressions;
+
+    /// <summary>CR-36 f: Save also does what <see cref="AlsoSaveText"/> says.</summary>
+    [ObservableProperty]
+    private bool _alsoSave;
+
+    /// <summary>What else a save can do (the plot frames a title block is in, the library's copy of a project's frame); empty for nothing.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAlsoSave))]
+    private string _alsoSaveText = string.Empty;
+
     protected DrawingEditorViewModel(IEditSession session, IDrawingTarget drawing, IReadOnlyList<SectionViewModel> sections)
     {
         _session = session ?? throw new ArgumentNullException(nameof(session));
@@ -69,7 +83,7 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
     /// <summary>The actions of <see cref="Run"/>: the ribbon and the typed <c>FRAMEEDIT &lt;action&gt;</c> name them.</summary>
     public static IReadOnlyList<string> Actions { get; } =
     [
-        "select", .. DrawTools.Ids, "delete", "copystep", "front", "back", "lock", "unlock", "fit", "save",
+        "select", .. DrawTools.Ids, "delete", "copystep", "front", "back", "lock", "unlock", "fit", "save", "titleblock", "expressions",
         .. Enum.GetNames<DrawingAlign>().Select(a => "align" + a.ToLowerInvariant()),
     ];
 
@@ -111,6 +125,11 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
     /// <summary>What the view keeps fitted in the window, in mm.</summary>
     public abstract Rect2 Extent { get; }
 
+    /// <summary>CR-36 g: why nothing can be changed here, and what to do; empty for an editor that can save.</summary>
+    public string ReadOnlyNote => IsReadOnly ? PlotFrameStrings.Format(PlotFrameStrings.ReadOnlyNote, TargetLabel) : string.Empty;
+
+    public bool HasAlsoSave => AlsoSaveText.Length > 0;
+
     public bool IsReadOnly => _session.IsReadOnly;
 
     public bool IsDirty => _session.IsDirty;
@@ -149,11 +168,37 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
     /// <summary>CR-46: the Fields list of a title block; null where there is none.</summary>
     public virtual TitleBlocks.TitleBlockFieldsViewModel? FieldList => null;
 
+    /// <summary>CR-36 d: the library's title blocks to put on a plot frame; null where none is placed.</summary>
+    public virtual TitleBlockGalleryViewModel? BlockGallery => null;
+
     /// <summary>What the next press does while the editor holds something of its own (<see cref="PlaceInHand"/>); null = nothing held.</summary>
     protected virtual string? HandPrompt => null;
 
     /// <summary>The text tool was pressed at <paramref name="at"/>: puts what the editor holds there; false when it holds nothing.</summary>
     protected virtual bool PlaceInHand(Point2 at) => false;
+
+    /// <summary>CR-36 d: a double click at <paramref name="at"/> opens what is there in its own editor (a placed title block); false when
+    /// there is nothing to open.</summary>
+    public virtual bool OpenAt(Point2 at) => false;
+
+    /// <summary>Opens an item of the Structure list in its own editor, as <see cref="OpenAt"/>.</summary>
+    public virtual bool OpenItem(string itemId) => false;
+
+    /// <summary>CR-36 d: a library title block (by id) is dragged over the page; false when it cannot be put here.</summary>
+    public virtual bool DragOver(string? blockId, Point2 at) => false;
+
+    /// <summary>The dragged title block was dropped.</summary>
+    public virtual bool Drop(string? blockId, Point2 at) => false;
+
+    /// <summary>The drag went elsewhere.</summary>
+    public virtual void DragLeft()
+    {
+    }
+
+    /// <summary>The view came on screen (again): what is read from the libraries may have changed meanwhile.</summary>
+    public virtual void OnShown()
+    {
+    }
 
     public void Undo() => _session.Undo();
 
@@ -211,6 +256,20 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
             case "fit":
                 RequestFit();
                 return true;
+            case "titleblock":
+                if (BlockGallery is { } gallery)
+                {
+                    gallery.IsOpen = !gallery.IsOpen;
+                }
+                else
+                {
+                    Message = PlotFrameStrings.GalleryOnlyFrames;
+                }
+
+                return true;
+            case "expressions":
+                ShowExpressions = !ShowExpressions;
+                return true;
             case "save":
                 _ = SaveAsync();
                 return true;
@@ -249,6 +308,18 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
     protected virtual void OnStateChanged()
     {
     }
+
+    /// <summary>The text of <see cref="AlsoSaveText"/> as the libraries are now; empty when a save does nothing more.</summary>
+    protected virtual string AlsoSaveLabel() => string.Empty;
+
+    /// <summary>Reads <see cref="AlsoSaveLabel"/> again (an editor calls it once its own fields are set, when it is shown and after a save).</summary>
+    protected void RefreshAlsoSave() => AlsoSaveText = AlsoSaveLabel();
+
+    /// <summary>Makes a copy that can be changed and opens it (the read-only line's button).</summary>
+    protected abstract Task DuplicateItemAsync();
+
+    [RelayCommand]
+    private Task DuplicateAsync() => DuplicateItemAsync();
 
     protected void RequestFit() => FitRequested?.Invoke(this, EventArgs.Empty);
 

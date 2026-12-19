@@ -15,6 +15,9 @@ namespace Dcad.Modules.Library.PlotFrames.Editor;
 /// </summary>
 public static class PlotFrameEditorOpening
 {
+    /// <summary>The place of a frame that only dcad itself has: it opens read-only (CR-36 g).</summary>
+    public const string ShippedSource = "(dcad)";
+
     public static string Key(PlotFrameTarget target, string frameId)
     {
         ArgumentNullException.ThrowIfNull(target);
@@ -39,7 +42,8 @@ public static class PlotFrameEditorOpening
         host.OpenView(PlotFrameEditorDocumentKind.KindId, Key(target, frameId));
     }
 
-    /// <summary>The command <c>EDITPLOTFRAME &lt;id&gt;</c>: the project's copy when it has one, else the first library that can be written to.</summary>
+    /// <summary>The command <c>EDITPLOTFRAME &lt;id&gt;</c>: the project's copy when it has one, else the first library that can be
+    /// written to, else where it is, read-only.</summary>
     public static void OpenById(IUiHost host, string? frameId)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -54,9 +58,14 @@ public static class PlotFrameEditorOpening
         var target = host.Store?.Current.PlotFrames.ContainsKey(id) == true
             ? targets.FirstOrDefault(t => t.IsProject)
             : targets.FirstOrDefault(t => !t.IsProject && host.Library.SourcesHavingPlotFrame(id).Contains(t.SourceId!));
+        if (target is null && (host.Library.SourcesHavingPlotFrame(id) is [var source, ..] ? source : PlotFrameDefaults.Shipped.ContainsKey(id) ? ShippedSource : null) is { } readOnly)
+        {
+            target = new PlotFrameTarget(readOnly, readOnly);
+        }
+
         if (target is null)
         {
-            host.Report(PlotFrameStrings.EditBuiltIn, MessageSeverity.Warning);
+            host.Report(PlotFrameStrings.Format(PlotFrameStrings.NoSuchPlotFrame, id), MessageSeverity.Warning);
             return;
         }
 
@@ -71,11 +80,13 @@ public static class PlotFrameEditorOpening
         var targets = PlotFrameOperations.Targets(host);
         var target = targets.FirstOrDefault(t => t.SourceId == sourceId);
         var readOnly = target is null;
-        target ??= new PlotFrameTarget(sourceId, sourceId ?? PlotFrameStrings.FormThisProject);
+        target ??= new PlotFrameTarget(sourceId, sourceId is null ? PlotFrameStrings.FormThisProject
+            : sourceId == ShippedSource ? PlotFrameStrings.WhereShipped
+            : host.Library.Sources.FirstOrDefault(s => s.Id == sourceId)?.Name ?? sourceId);
         var held = sourceId is null
             ? host.Store?.Current.PlotFrames.GetValueOrDefault(id)
             : host.Library.PlotFrames.FirstOrDefault(t => t.Id == id && t.SourceLibrary == sourceId);
-        var isNew = held is null;
+        var isNew = held is null && !readOnly;
         var frame = held ?? PlotFrameDefaults.Shipped.GetValueOrDefault(id) ?? PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapeId] with { Id = id };
         return new FrameEditSession(frame with { SourceLibrary = null }, target, readOnly, isNew);
     }

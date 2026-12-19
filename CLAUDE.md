@@ -77,7 +77,7 @@ for automotive electrical schematics and wiring harness design.
    CR-37 (2026-12-05, built): one Insert dialog with Part / Symbol tabs (`CatalogTab`, `SchematicPages.InsertAsync`; the ribbon's
    Insert and the Insert key run `PLACEPART`; Quick insert DP-01 removed by the owner);
    Place device / New device on the Devices ribbon tab; *Assign part…* for several devices (`Devices.PartAssignment`, whose `Fits` is
-   the one compatibility rule of Change part and Assign part). CR-36 d…g are next unless the owner says otherwise.
+   the one compatibility rule of Change part and Assign part). CR-36 d…g are built (2026-12-19).
    CR-39 (2026-12-18, built): the Insert dialog's look - `CatalogCategory` tree, table columns per tab (`CatalogColumns`, rows from
    `CatalogRows`), filter, `SymbolPreview.IsDetailed`, rotation into the hand; a symbol's Standard / Variant are derived, never stored.
    CR-40 (2026-12-18, approved; `items/symbol-groups.md`, slices a…f before P11): where a symbol is listed is library data - `symbol-groups.json` of each
@@ -106,6 +106,9 @@ for automotive electrical schematics and wiring harness design.
    entered by hand from a datasheet that `library/README.md` names (a test checks it); a part nobody checked stays out. CR-48 (2026-12-19, built): revisions are made by `RELEASE`, the shell's
    (`Dcad.App/Output/Release*`, `RevisionWatch` = status bar); Core `ReleaseRevision` / `CorrectRevision` / `TakeBackRevision`; whether a project has changed since = IO
    `ProjectFingerprint`, never a comparison of your own. CR-49 (plugins, splitting the large view models) is Proposed: not to be built before the owner approves.
+   CR-36 d…g (2026-12-19, built = F5): title blocks are put on a plot frame from the gallery (`PlotFrames/Editor/TitleBlockGallery*`; where one goes = `TitleBlockPlacing`), a
+   placed one opens in its editor (`TitleBlockEditorOpening.OpenPlaced`; a frame's own copy is saved back into the open frame); what a save of a block does to the frames that
+   use it = `TitleBlocks/TitleBlockUse`; whether a frame or block is not as in the library = Sdk `PlotFrameCatalog.NewerThan` / `NewerBlock`, never a comparison of your own.
    **Step P (2026-12-05, branch `feat/parts-model`, ADR 0023, CR-38, plan `docs/ui/parts-work-plan.md`): parts, functions and
    devices the EPLAN way** - function types and product groups as library data, parts with function templates and no
    drawing, devices that store their functions and may have no part, no stand-in parts; funnel first (one class per

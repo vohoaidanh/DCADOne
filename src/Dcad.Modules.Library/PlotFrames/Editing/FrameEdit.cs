@@ -6,6 +6,7 @@ using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Model;
 using Dcad.Modules.Library.Frames;
+using Dcad.Sdk.Library;
 
 namespace Dcad.Modules.Library.PlotFrames.Editing;
 
@@ -95,6 +96,27 @@ public static class FrameEdits
         });
     }
 
+    /// <summary>CR-36 d: a title block put where the user dropped it (<see cref="TitleBlockPlacing"/>).</summary>
+    public static IFrameEdit AddTitleBlock(TitleBlockPlacement placement)
+    {
+        ArgumentNullException.ThrowIfNull(placement);
+        var copy = placement with { Block = placement.Block with { SourceLibrary = null } };
+        return new FrameEdit(PlotFrameStrings.Format(PlotFrameStrings.StepAddTitleBlock, copy.Block.Id), frame => frame with { TitleBlocks = [.. frame.TitleBlocks, copy] });
+    }
+
+    /// <summary>CR-36 d: every placement of one of the blocks <paramref name="ids"/> draws <paramref name="block"/> from now on (it was edited);
+    /// where it sits stays.</summary>
+    public static IFrameEdit ReplaceTitleBlock(IReadOnlyCollection<string> ids, TitleBlock block)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        ArgumentNullException.ThrowIfNull(block);
+        var copy = block with { SourceLibrary = null };
+        return new FrameEdit(PlotFrameStrings.Format(PlotFrameStrings.StepEditTitleBlock, copy.Id), frame => frame with
+        {
+            TitleBlocks = [.. frame.TitleBlocks.Select(p => ids.Contains(p.Block.Id) ? p with { Block = copy } : p)],
+        });
+    }
+
     /// <summary>The placements at <paramref name="indexes"/> taken away.</summary>
     public static IFrameEdit RemoveTitleBlocks(string description, IReadOnlyCollection<int> indexes) =>
         new FrameEdit(description, frame => frame with { TitleBlocks = [.. frame.TitleBlocks.Where((_, i) => !indexes.Contains(i))] });
@@ -119,7 +141,7 @@ public static class FrameEdits
         ArgumentNullException.ThrowIfNull(library);
         return new FrameEdit(PlotFrameStrings.StepUpdateTitleBlocks, frame => frame with
         {
-            TitleBlocks = [.. frame.TitleBlocks.Select((p, i) => (index is null || index == i) && Current(library, p.Block) is { } newer ? p with { Block = newer } : p)],
+            TitleBlocks = [.. frame.TitleBlocks.Select((p, i) => (index is null || index == i) && PlotFrameCatalog.NewerBlock(p.Block, library) is { } newer ? p with { Block = newer } : p)],
         });
     }
 
@@ -128,7 +150,7 @@ public static class FrameEdits
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(library);
-        return [.. frame.TitleBlocks.Select((p, i) => (p, i)).Where(x => Current(library, x.p.Block) is not null).Select(x => x.i)];
+        return [.. frame.TitleBlocks.Select((p, i) => (p, i)).Where(x => PlotFrameCatalog.NewerBlock(x.p.Block, library) is not null).Select(x => x.i)];
     }
 
     /// <summary>The frame with the placement at <paramref name="index"/> changed; the frame itself for an index it lacks.</summary>
@@ -144,10 +166,6 @@ public static class FrameEdits
         var box = frame.BoundsOf(placement);
         return frame.PlacedAt(placement, new Point2(box.MinX + by.X, box.MinY + by.Y));
     }
-
-    /// <summary>The library's copy of a block when it differs from <paramref name="copy"/>; null when it is the same or not there.</summary>
-    private static TitleBlock? Current(IReadOnlyList<TitleBlock> library, TitleBlock copy) =>
-        library.FirstOrDefault(b => b.Id == copy.Id) is { } held && held with { SourceLibrary = null } is var plain && plain != copy ? plain : null;
 
     /// <summary>The elements of a plot frame and their named edits.</summary>
     public static ElementList<PlotFrame> Elements { get; } = new(f => f.Elements, (f, elements) => f with { Elements = elements });

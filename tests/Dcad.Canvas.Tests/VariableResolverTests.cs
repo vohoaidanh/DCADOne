@@ -164,6 +164,17 @@ public sealed class VariableResolverTests
         Assert.Equal(["Sơ đồ", "Headlamps", "Trang 1 / 0"], printed); // the type in the drawing's language, the project, the page
     }
 
+    /// <summary>CR-36 e: the frame editors' Show expressions.</summary>
+    [Fact]
+    public void ShowExpressions_LeavesEveryTextAsItIsWritten()
+    {
+        var document = CreateTestDocument();
+        var content = new Dcad.Canvas.Rendering.Frames.FrameContent(document, document.Sheets.Values.First(), TitleBlockCaptions.For("en")) { ShowExpressions = true };
+
+        Assert.Equal("{Project.Name} / {page|'?'}", content.Evaluate("{Project.Name} / {page|'?'}"));
+        Assert.Equal(string.Empty, content.Evaluate(null));
+    }
+
     [Fact]
     public void EveryExpressionOffered_IsKnown()
     {

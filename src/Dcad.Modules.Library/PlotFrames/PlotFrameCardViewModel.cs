@@ -16,10 +16,12 @@ namespace Dcad.Modules.Library.PlotFrames;
 public sealed class PlotFrameCardViewModel : ObservableObject, IDisposable
 {
     private const int ThumbnailWidth = 300;
+    private const int PreviewWidth = 1000;
 
     private readonly ProjectDocument? _preview;
     private readonly string _language;
     private Bitmap? _thumbnail;
+    private Bitmap? _largePreview;
 
     public PlotFrameCardViewModel(PlotFrameEntry entry, ProjectDocument? previewData, string language, string? sourceName, bool isNewProjectDefault = false)
     {
@@ -59,16 +61,29 @@ public sealed class PlotFrameCardViewModel : ObservableObject, IDisposable
 
     public bool IsInLibrary => Entry.InLibrary;
 
-    public bool IsBuiltInOnly => Entry.IsShipped && !Entry.InLibrary;
+    /// <summary>A library's frame the project has not taken.</summary>
+    public bool IsLibraryOnly => Entry.InLibrary && !Entry.InProject;
 
     public bool HasRevisionTable => Entry.HasRevisionTable;
 
     public bool IsOutdated => Entry.ProjectCopyDiffers;
 
-    public string LibraryPill => SourceName.Length == 0 ? PlotFrameStrings.PillLibrary : $"{PlotFrameStrings.PillLibrary}: {SourceName}";
+    /// <summary>CR-36 g: the one place whose frame is shown: this project's copy, else the library's, else dcad's.</summary>
+    public string Where => IsInProject ? PlotFrameStrings.WhereProject : IsInLibrary ? SourceName : PlotFrameStrings.WhereShipped;
+
+    /// <summary>"Also in My library" for a project's copy; empty otherwise.</summary>
+    public string AlsoIn => IsInProject && IsInLibrary ? PlotFrameStrings.Format(PlotFrameStrings.AlsoIn, SourceName) : string.Empty;
+
+    /// <summary>The names of its title blocks.</summary>
+    public string TitleBlocksLine => Entry.Frame.TitleBlocks.Count == 0
+        ? PlotFrameStrings.DetailNoTitleBlocks
+        : PlotFrameStrings.Format(PlotFrameStrings.DetailTitleBlocks, string.Join(", ", Entry.Frame.TitleBlocks.Select(p => string.IsNullOrWhiteSpace(p.Block.Description) ? p.Block.Id : p.Block.Description)));
 
     /// <summary>The frame drawn with the project's data (or a sample); made when the card is first shown.</summary>
     public Bitmap Thumbnail => _thumbnail ??= PlotFrameThumbnail.Render(Entry.Frame, _preview, ThumbnailWidth, _language);
+
+    /// <summary>The same picture large enough to read; made when the frame is chosen.</summary>
+    public Bitmap LargePreview => _largePreview ??= PlotFrameThumbnail.Render(Entry.Frame, _preview, PreviewWidth, _language);
 
     /// <summary>What a picture of a frame shows its blocks with: the open project when it has revisions to show, else a sample.</summary>
     public static ProjectDocument? PreviewData(IUiHost host)
@@ -81,5 +96,7 @@ public sealed class PlotFrameCardViewModel : ObservableObject, IDisposable
     {
         _thumbnail?.Dispose();
         _thumbnail = null;
+        _largePreview?.Dispose();
+        _largePreview = null;
     }
 }

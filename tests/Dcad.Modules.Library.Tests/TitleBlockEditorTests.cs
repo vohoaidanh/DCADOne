@@ -110,7 +110,7 @@ public sealed class TitleBlockEditorTests
         TitleBlockEditorOpening.OpenById(host, "acme/none");
         TitleBlockEditorOpening.New(host, "acme/title-a");
         TitleBlockEditorOpening.New(host, "acme/title-b");
-        TitleBlockEditorOpening.New(host, "Not An Id");
+        TitleBlockEditorOpening.New(host, "acme/Not An Id");
 
         Assert.Equal([$"{KindId}:user.local|{StandardTitleBlock.Id}", $"{KindId}:user.local|acme/title-b"], host.Opened);
         Assert.Contains(PlotFrameStrings.Format(PlotFrameStrings.NoSuchTitleBlock, "acme/none"), host.Reports);

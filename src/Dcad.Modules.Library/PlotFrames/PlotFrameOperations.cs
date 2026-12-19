@@ -118,13 +118,9 @@ public static class PlotFrameOperations
             return PlotFrameStrings.NoProject;
         }
 
-        if (PlotFrameCatalog.Current(entry.Id, host.Library.PlotFrames) is not { } held)
-        {
-            return PlotFrameStrings.Format(PlotFrameStrings.NothingToDelete, entry.Id);
-        }
-
-        var result = store.Execute(new SetPlotFrame(held with { SourceLibrary = null }));
-        return result.Succeeded ? null : string.Join("; ", result.Errors.Select(e => e.Message));
+        return entry.Newer is { } newer
+            ? PlotFrameCatalog.Update(store, [newer], PlotFrameStrings.Format(PlotFrameStrings.UndoUpdateFrames, 1))
+            : PlotFrameStrings.Format(PlotFrameStrings.NothingToUpdate, entry.Id);
     }
 
     /// <summary>Reads a frame file and saves it to <paramref name="target"/>; refused when that library has the id already.</summary>

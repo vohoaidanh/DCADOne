@@ -15,10 +15,12 @@ using Dcad.Sdk.Ui;
 namespace Dcad.Modules.Library.TitleBlocks;
 
 /// <summary>One library title block as a card of the Title blocks tab: its picture, id, size, library and how many plot frames place it.</summary>
-public sealed class TitleBlockCardViewModel(TitleBlock block, string sourceName, int placedBy, bool writable) : ObservableObject, IDisposable
+public sealed class TitleBlockCardViewModel(TitleBlock block, string sourceName, IReadOnlyList<string> placedBy, bool writable) : ObservableObject, IDisposable
 {
     private const int ThumbnailWidth = 300;
+    private const int PreviewWidth = 1000;
     private Bitmap? _thumbnail;
+    private Bitmap? _largePreview;
 
     public TitleBlock Block { get; } = block ?? throw new ArgumentNullException(nameof(block));
 
@@ -26,13 +28,20 @@ public sealed class TitleBlockCardViewModel(TitleBlock block, string sourceName,
 
     public string Description => Block.Description;
 
+    /// <summary>What it is listed under: its description, else its id.</summary>
+    public string Name => string.IsNullOrWhiteSpace(Block.Description) ? Block.Id : Block.Description;
+
+    /// <summary>The names of the plot frames (of the libraries and the project) that place it.</summary>
+    public IReadOnlyList<string> PlacedBy { get; } = placedBy;
+
     public string SourceId => Block.SourceLibrary ?? string.Empty;
 
-    public string LibraryPill => $"{PlotFrameStrings.PillLibrary}: {sourceName}";
+    /// <summary>The name of the library it is in.</summary>
+    public string Where { get; } = sourceName;
 
     public string SizeLine => PlotFrameStrings.Format(PlotFrameStrings.BlockSize, Block.WidthMm, Block.HeightMm);
 
-    public string UsedText => placedBy > 0 ? PlotFrameStrings.Format(PlotFrameStrings.PlacedByFrames, placedBy) : PlotFrameStrings.NotPlaced;
+    public string UsedText => PlacedBy.Count > 0 ? PlotFrameStrings.Format(PlotFrameStrings.PlacedByFrames, PlacedBy.Count) : PlotFrameStrings.NotPlaced;
 
     /// <summary>The block's library can be written to (it can be deleted there).</summary>
     public bool IsWritable { get; } = writable;
@@ -40,10 +49,27 @@ public sealed class TitleBlockCardViewModel(TitleBlock block, string sourceName,
     /// <summary>The block on a page its own size, with a sample's data; made when the card is first shown.</summary>
     public Bitmap Thumbnail => _thumbnail ??= PlotFrameThumbnail.Render(TitleBlockPage.For(Block), null, ThumbnailWidth);
 
+    /// <summary>The same picture large enough to read; made when the block is chosen.</summary>
+    public Bitmap LargePreview => _largePreview ??= PlotFrameThumbnail.Render(TitleBlockPage.For(Block), null, PreviewWidth);
+
+    /// <summary>"Used by: A3 machine, A4 machine"; that no plot frame places it otherwise.</summary>
+    public string UsedByLine => PlacedBy.Count > 0 ? PlotFrameStrings.Format(PlotFrameStrings.DetailUsedBy, string.Join(", ", PlacedBy)) : PlotFrameStrings.NotPlaced;
+
+    /// <summary>The block's id or description holds <paramref name="search"/> (any case; nothing typed = every block).</summary>
+    public static bool Matches(TitleBlock block, string? search)
+    {
+        ArgumentNullException.ThrowIfNull(block);
+        return search?.Trim() is not { Length: > 0 } term
+            || block.Id.Contains(term, StringComparison.CurrentCultureIgnoreCase)
+            || block.Description.Contains(term, StringComparison.CurrentCultureIgnoreCase);
+    }
+
     public void Dispose()
     {
         _thumbnail?.Dispose();
         _thumbnail = null;
+        _largePreview?.Dispose();
+        _largePreview = null;
     }
 }
 
@@ -55,11 +81,12 @@ public sealed class TitleBlockCardViewModel(TitleBlock block, string sourceName,
 public sealed partial class TitleBlocksViewModel : ObservableObject, IDisposable
 {
     private readonly IUiHost _host;
+    private readonly string _language;
     private bool _isShown;
     private bool _stale = true;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(CanDelete))]
+    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(CanDelete), nameof(DeleteLabel))]
     private TitleBlockCardViewModel? _selected;
 
     [ObservableProperty]
@@ -79,8 +106,9 @@ public sealed partial class TitleBlocksViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(HasPendingDelete), nameof(DeleteQuestion))]
     private TitleBlockCardViewModel? _pendingDelete;
 
-    public TitleBlocksViewModel(IUiHost host)
+    public TitleBlocksViewModel(IUiHost host, string? language = null)
     {
+        _language = language ?? System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         _host = host ?? throw new ArgumentNullException(nameof(host));
         _host.Library.Changed += OnLibraryChanged;
     }
@@ -90,6 +118,9 @@ public sealed partial class TitleBlocksViewModel : ObservableObject, IDisposable
     public bool HasSelection => Selected is not null;
 
     public bool CanDelete => Selected is { IsWritable: true };
+
+    /// <summary>"Delete from My library": the menu says what it touches.</summary>
+    public string DeleteLabel => Selected is { IsWritable: true } card ? PlotFrameStrings.Format(PlotFrameStrings.ActionDeleteFrom, SourceName(card.SourceId)) : PlotFrameStrings.ActionDeleteFromLibrary;
 
     public bool HasMessage => !string.IsNullOrEmpty(Message);
 
@@ -131,13 +162,13 @@ public sealed partial class TitleBlocksViewModel : ObservableObject, IDisposable
         }
 
         Cards.Clear();
-        foreach (var block in _host.Library.TitleBlocks.Where(Matches))
+        foreach (var block in _host.Library.TitleBlocks.Where(b => TitleBlockCardViewModel.Matches(b, Search)))
         {
-            var placedBy = frames.Count(f => f.TitleBlocks.Any(p => p.Block.Id == block.Id));
+            List<string> placedBy = [.. frames.Where(f => f.TitleBlocks.Any(p => p.Block.Id == block.Id)).Select(f => f.NameFor(_language)).Distinct(StringComparer.Ordinal)];
             Cards.Add(new TitleBlockCardViewModel(block, SourceName(block.SourceLibrary), placedBy, block.SourceLibrary is { } source && writable.Contains(source)));
         }
 
-        Selected = Cards.FirstOrDefault(c => (c.Id, c.SourceId) == keep);
+        Selected = Cards.FirstOrDefault(c => (c.Id, c.SourceId) == keep) ?? Cards.FirstOrDefault();
         PendingDelete = null;
         OnPropertyChanged(nameof(IsEmpty));
     }
@@ -173,34 +204,15 @@ public sealed partial class TitleBlocksViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>A copy of the selected block, <c>&lt;id&gt;-copy</c>, saved in the first writable library and opened.</summary>
+    /// <summary>A copy of the selected block, saved in the first writable library and opened.</summary>
     [RelayCommand]
     private void Duplicate()
     {
-        if (Selected is not { } card)
+        if (Selected is { } card)
         {
-            return;
+            Message = TitleBlockEditorOpening.Duplicate(_host, card.Block);
+            MessageIsError = Message is not null;
         }
-
-        var writable = PlotFrameCatalog.WritableSources(_host.Library.Sources);
-        if (writable.Count == 0)
-        {
-            Say(PlotFrameStrings.NoWritableLibrary, error: true);
-            return;
-        }
-
-        var target = writable[0];
-
-        var id = FreeId(card.Id + "-copy");
-        var saved = _host.Library.SaveTitleBlock(target.Id, card.Block with { Id = id, SourceLibrary = null });
-        if (!saved.Succeeded)
-        {
-            Say(saved.Error ?? PlotFrameStrings.NoWritableLibrary, error: true);
-            return;
-        }
-
-        Say(PlotFrameStrings.Format(PlotFrameStrings.DuplicatedTitleBlock, id, target.Name), error: false);
-        _host.OpenView(TitleBlockEditorDocumentKind.KindId, TitleBlockEditorOpening.Key(target.Id, id));
     }
 
     [RelayCommand]
@@ -234,22 +246,6 @@ public sealed partial class TitleBlocksViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void CancelDelete() => PendingDelete = null;
-
-    private bool Matches(TitleBlock block) =>
-        Search.Trim() is not { Length: > 0 } term
-        || block.Id.Contains(term, StringComparison.OrdinalIgnoreCase)
-        || block.Description.Contains(term, StringComparison.OrdinalIgnoreCase);
-
-    private string FreeId(string wanted)
-    {
-        var id = wanted;
-        for (var n = 2; _host.Library.SourcesHavingTitleBlock(id).Count > 0; n++)
-        {
-            id = wanted + "-" + n.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        }
-
-        return id;
-    }
 
     private string SourceName(string? sourceId) => _host.Library.Sources.FirstOrDefault(s => s.Id == sourceId)?.Name ?? sourceId ?? string.Empty;
 

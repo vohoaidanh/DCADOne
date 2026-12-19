@@ -21,8 +21,15 @@
         <Button Content="{x:Static loc:SchematicStrings.UiCancel}" Click="OnCancel" IsCancel="True" />
       </StackPanel>
     </cav:DialogFrame.Footer>
-    <Grid ColumnDefinitions="340,*" ColumnSpacing="16">
-      <DockPanel>
+    <Grid ColumnDefinitions="340,*" RowDefinitions="Auto,*" ColumnSpacing="16">
+      <!-- CR-36 f: the project's frames that are not as in the library, said once; nothing changes before it is asked for. -->
+      <Border Grid.ColumnSpan="2" Classes="notice warn" Margin="0,0,0,12" IsVisible="{Binding HasUpdates}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="{x:Static loc:SchematicStrings.PlotFrameUpdateAll}" Command="{Binding UpdateAllCommand}" Margin="12,0,0,0" />
+          <TextBlock Text="{Binding UpdatesText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+      <DockPanel Grid.Row="1">
         <TextBox DockPanel.Dock="Top" Margin="0,0,0,8" PlaceholderText="{x:Static loc:SchematicStrings.PlotFrameSearchHint}" Text="{Binding Search}" />
         <ListBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}">
           <ListBox.ItemTemplate>
@@ -47,7 +54,7 @@
           </ListBox.ItemTemplate>
         </ListBox>
       </DockPanel>
-      <DockPanel Grid.Column="1">
+      <DockPanel Grid.Row="1" Grid.Column="1">
         <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
           <Border Classes="notice warn" IsVisible="{Binding HasWarning}">
             <TextBlock Text="{Binding Warning}" TextWrapping="Wrap" />

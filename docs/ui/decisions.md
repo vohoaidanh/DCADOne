@@ -1384,6 +1384,29 @@ Slice c built:     (2026-12-01) the plot frame and title block editors have a co
                    the library / own copy), Elements (a text shows its words, a locked one a lock); a line selects its item and a selection
                    on the canvas chooses its line; a heading clears the selection. The rows of tool and modify buttons and the in-document
                    Undo / Redo / Save are gone (Undo / Redo are the shell's, D-80); the tool prompt is shown beside the title.
+Slice d built:     (2026-12-19) *Title block* on the ribbon (`FRAMEEDIT titleblock`) opens the gallery on the left of a plot frame
+                   (`PlotFrames/Editor/TitleBlockGallery*`): a card is clicked and then its place, or dragged there. Where it goes is
+                   `Editing/TitleBlockPlacing` alone: inside the drawing area, against the nearest corner, snapped to borders and
+                   neighbours, beside the blocks already there and never over them. The raw id drop-down in Properties is gone. A
+                   double click on a placed block (or on its line of the Structure list, or *Edit title block…*) opens it: one a
+                   library of the user's holds opens there; any other is edited as the frame's own copy, saved back into the open frame
+                   as one step of its editor. Such a copy of a library block takes an id of its own (`acme/a3-iso7200`), so an update
+                   from the library never overwrites it.
+Slice e built:     (2026-12-19) *Show expressions* (`FRAMEEDIT expressions`, `RenderOptions.ShowExpressions`). The Placeholder picker is the
+                   Fields list of CR-46 for a title block; a plot frame's own texts keep the *Insert* list.
+Slice f built:     (2026-12-19) a title block's Save also updates the library plot frames that place it (`TitleBlocks/TitleBlockUse`), a tick
+                   beside the title, on by default; a frame it no longer fits is left and named; an open frame changes in its editor and
+                   is written only when it had nothing else unsaved. A project is never changed behind its back: the plot frame page and
+                   the *Plot frame* dialog say once how many of its frames are not as in the library, with *Update all* (one undo step;
+                   the page also lists them, *Review*). `PlotFrameCatalog.NewerThan` / `NewerBlock` / `Updates` is the one comparison. A
+                   project's copy of a library frame can be saved to that library too: a tick, off by default, which says when the library
+                   holds a different version.
+Slice g built:     (2026-12-19) the plot frame page and its Title blocks tab are a list with pictures and the chosen one large beside it: one
+                   badge for where it is, its title blocks, who uses it; *Design*, *Use…* (the dialog, `PLOTFRAME <id>`) and a ⋯ menu whose
+                   words say what each action touches. *Design* opens the copy that is shown. What cannot be changed where it is opens read-only
+                   with one line and *Duplicate*. A new title block may be given a plain name.
+                   Not built: the sample / project switch of the View group (the open project's values are always shown); a company logo
+                   (CR-35 step 3, put off by the owner).
 
 ### CR-37  Part, device, symbol on screen: one way in, a device that says what it lacks    Status: Approved 2026-12-05 (owner: "Ok, làm theo ý bạn")
 Raised:            2026-12-05, owner: Insert ▸ Symbol seems to do what Insert ▸ Part does; *Device* is hard to understand; "is the way we

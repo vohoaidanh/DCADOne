@@ -66,6 +66,10 @@ public sealed class CadCanvasControl : Control
     public static readonly StyledProperty<bool> SmoothZoomProperty =
         AvaloniaProperty.Register<CadCanvasControl, bool>(nameof(SmoothZoom));
 
+    /// <summary>CR-36 e: a plot frame's texts as they are written (<see cref="RenderOptions.ShowExpressions"/>).</summary>
+    public static readonly StyledProperty<bool> ShowExpressionsProperty =
+        AvaloniaProperty.Register<CadCanvasControl, bool>(nameof(ShowExpressions));
+
     /// <summary>ST-04 *Grid style: Lines* (<see cref="RenderOptions.GridLines"/>).</summary>
     public static readonly StyledProperty<bool> GridLinesProperty =
         AvaloniaProperty.Register<CadCanvasControl, bool>(nameof(GridLines));
@@ -91,7 +95,7 @@ public sealed class CadCanvasControl : Control
 
     static CadCanvasControl()
     {
-        AffectsRender<CadCanvasControl>(SceneProperty, ViewportProperty, PlotFrameProperty, SheetProperty, DocumentProperty, GridStepMmProperty, IsBoardProperty, GridLinesProperty, ShowCrosshairProperty);
+        AffectsRender<CadCanvasControl>(SceneProperty, ViewportProperty, PlotFrameProperty, SheetProperty, DocumentProperty, GridStepMmProperty, IsBoardProperty, GridLinesProperty, ShowExpressionsProperty, ShowCrosshairProperty);
         BoundsProperty.Changed.AddClassHandler<CadCanvasControl>((control, _) => control.OnBoundsChanged());
         InteractionStateProperty.Changed.AddClassHandler<CadCanvasControl>((control, e) => control.OnInteractionStateChanged(e));
         ViewportProperty.Changed.AddClassHandler<CadCanvasControl>((control, e) => control.OnViewportChanged(e));
@@ -143,6 +147,12 @@ public sealed class CadCanvasControl : Control
     }
 
     /// <summary>The step of the grid drawn on the paper, or null for no grid (CV-04).</summary>
+    public bool ShowExpressions
+    {
+        get => GetValue(ShowExpressionsProperty);
+        set => SetValue(ShowExpressionsProperty, value);
+    }
+
     public bool IsBoard
     {
         get => GetValue(IsBoardProperty);
@@ -226,7 +236,7 @@ public sealed class CadCanvasControl : Control
         base.Render(context);
         context.Custom(new CadDrawOperation(
             new Rect(Bounds.Size), Scene, Viewport, PlotFrame, Sheet, InteractionState?.Snapshot() ?? InteractionFrame.Empty, _baseLayer,
-            (ActualThemeVariant == ThemeVariant.Dark ? RenderOptions.Dark : RenderOptions.Default) with { GridStepMm = GridStepMm, Board = IsBoard, GridLines = GridLines }, Document));
+            (ActualThemeVariant == ThemeVariant.Dark ? RenderOptions.Dark : RenderOptions.Default) with { GridStepMm = GridStepMm, Board = IsBoard, GridLines = GridLines, ShowExpressions = ShowExpressions }, Document));
         if (ShowCrosshair && _crosshairAt is { } at)
         {
             var pen = new Pen(new SolidColorBrush(ActualThemeVariant == ThemeVariant.Dark ? Color.FromArgb(110, 200, 200, 200) : Color.FromArgb(110, 60, 60, 60)), 1);

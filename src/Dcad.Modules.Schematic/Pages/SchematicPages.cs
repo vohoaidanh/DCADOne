@@ -1154,7 +1154,7 @@ public sealed class SchematicPages
 
         var page = Active?.SheetId;
         var sources = _host.Library.Sources.ToDictionary(s => s.Id, s => s.Name, StringComparer.Ordinal);
-        var viewModel = new PlotFrameDialogViewModel(store, library, sources, page, chosen: string.IsNullOrWhiteSpace(chosen) ? null : chosen.Trim());
+        var viewModel = new PlotFrameDialogViewModel(store, library, sources, page, chosen: string.IsNullOrWhiteSpace(chosen) ? null : chosen.Trim(), titleBlocks: _host.Library.TitleBlocks);
         var frameBefore = page is { } id ? store.Current.Sheets[id].PlotFrameId : null;
         await _host.ShowDialogAsync(new PlotFrameDialog { DataContext = viewModel }).ConfigureAwait(true);
         if (Active is { } active && active.SheetId == page && store.Current.Sheets.TryGetValue(active.SheetId, out var after) && after.PlotFrameId != frameBefore)

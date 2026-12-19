@@ -7,6 +7,8 @@ using Dcad.Core.Model;
 using Dcad.Drawing;
 using Dcad.Modules.Library.Frames;
 using Dcad.Modules.Library.PlotFrames;
+using Dcad.Modules.Library.PlotFrames.Editing;
+using Dcad.Modules.Library.PlotFrames.Editor;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Library.TitleBlocks;
@@ -40,6 +42,8 @@ public sealed class TitleBlockEditorViewModel : DrawingEditorViewModel
                 FieldList.InHand = null; // Esc, or another tool
             }
         };
+        AlsoSave = true; // CR-36, owner: checked by default
+        RefreshAlsoSave();
         RefreshStructure();
     }
 
@@ -114,6 +118,11 @@ public sealed class TitleBlockEditorViewModel : DrawingEditorViewModel
             return Refused(problem.Message);
         }
 
+        if (Session.Home is { } home)
+        {
+            return SaveIntoFrame(home, block);
+        }
+
         if (Session.Target.SourceId is not { } source)
         {
             return Refused(PlotFrameStrings.NoWritableLibrary);
@@ -127,6 +136,60 @@ public sealed class TitleBlockEditorViewModel : DrawingEditorViewModel
 
         Session.MarkSaved();
         _host.Report(PlotFrameStrings.Format(PlotFrameStrings.SavedTitleBlock, block.Id, Session.Target.Label), MessageSeverity.Success);
+        var updated = TitleBlockUse.Update(_host, block, libraryFrames: !HasAlsoSave || AlsoSave);
+        if (updated.Text.Length > 0)
+        {
+            _host.Report(updated.Text, updated.Skipped.Count > 0 ? MessageSeverity.Warning : MessageSeverity.Success);
+        }
+
+        if (updated.Skipped.Count > 0)
+        {
+            Message = updated.Text;
+        }
+
+        RefreshAlsoSave();
+        return Task.FromResult(true);
+    }
+
+    public override void OnShown() => RefreshAlsoSave();
+
+    /// <summary>CR-36 g: a copy in the first library that can be written to, opened.</summary>
+    protected override Task DuplicateItemAsync()
+    {
+        Message = TitleBlockEditorOpening.Duplicate(_host, Session.State);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>CR-36 f: the library frames that place the block take the saved one in the same save, unless the user says no.</summary>
+    protected override string AlsoSaveLabel() =>
+        Session.Home is null && !IsReadOnly && TitleBlockUse.LibraryFrames(_host, Session.State.Id).Count is > 0 and var count
+            ? PlotFrameStrings.Format(PlotFrameStrings.AlsoUpdateFrames, count)
+            : string.Empty;
+
+    /// <summary>CR-36 d: a plot frame's own copy goes back into that frame, as one step of its editor.</summary>
+    private Task<bool> SaveIntoFrame(TitleBlockHome home, TitleBlock block)
+    {
+        var frameId = PlotFrameEditorOpening.ParseKey(home.FrameKey)?.FrameId ?? home.FrameKey;
+        if (FrameEditors.Find(_host, PlotFrameEditorDocumentKind.KindId, home.FrameKey) is not PlotFrameEditorViewModel editor)
+        {
+            return Refused(PlotFrameStrings.Format(PlotFrameStrings.FrameClosed, frameId));
+        }
+
+        string[] ids = [home.PlacedId, block.Id];
+        if (editor.Frame.TitleBlocks.All(p => !ids.Contains(p.Block.Id)))
+        {
+            return Refused(PlotFrameStrings.Format(PlotFrameStrings.FrameLostBlock, editor.Title));
+        }
+
+        var edit = FrameEdits.ReplaceTitleBlock(ids, block);
+        if (FrameValidator.Validate(edit.Apply(editor.Frame)) is [var problem, ..])
+        {
+            return Refused(problem.Message);
+        }
+
+        editor.Session.Apply(edit);
+        Session.MarkSaved();
+        _host.Report(PlotFrameStrings.Format(PlotFrameStrings.SavedIntoFrame, editor.Title), MessageSeverity.Success);
         return Task.FromResult(true);
     }
 

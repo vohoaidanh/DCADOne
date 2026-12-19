@@ -14,6 +14,12 @@ public static class SchematicStrings
     private static readonly ResourceManager Resources = new("Dcad.Modules.Schematic.Resources.SchematicStrings", typeof(SchematicStrings).Assembly);
 
     /// <summary>Workspace selector (SH-04).</summary>
+    public static string PlotFrameUpdates => Get(nameof(PlotFrameUpdates));
+
+    public static string PlotFrameUpdateAll => Get(nameof(PlotFrameUpdateAll));
+
+    public static string UndoPlotFrameUpdates => Get(nameof(UndoPlotFrameUpdates));
+
     public static string WorkspaceTitle => Get(nameof(WorkspaceTitle));
 
     /// <summary>The Wires table (SC-DOC-03): tab title and column headers.</summary>

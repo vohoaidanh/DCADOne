@@ -5,6 +5,8 @@
 using Dcad.Core.Model;
 using Dcad.Modules.Library.Frames;
 using Dcad.Modules.Library.PlotFrames;
+using Dcad.Modules.Library.PlotFrames.Editing;
+using Dcad.Modules.Library.PlotFrames.Editor;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Library.TitleBlocks;
@@ -39,9 +41,7 @@ public static class TitleBlockEditorOpening
         }
 
         var id = blockId.Trim();
-        var holders = host.Library.SourcesHavingTitleBlock(id);
-        var writable = PlotFrameOperations.Targets(host).Where(t => !t.IsProject).Select(t => t.SourceId!).ToHashSet(StringComparer.Ordinal);
-        var source = holders.FirstOrDefault(writable.Contains) ?? (holders.Count > 0 ? holders[0] : null);
+        var source = WritableHolder(host, id) ?? (host.Library.SourcesHavingTitleBlock(id) is [var first, ..] ? first : null);
         if (source is null)
         {
             host.Report(PlotFrameStrings.Format(PlotFrameStrings.NoSuchTitleBlock, id), MessageSeverity.Warning);
@@ -51,11 +51,80 @@ public static class TitleBlockEditorOpening
         host.OpenView(TitleBlockEditorDocumentKind.KindId, Key(source, id));
     }
 
+    /// <summary>
+    /// CR-36 d: a title block placed on the plot frame of <paramref name="frame"/>. One a library of the user's holds opens there (its
+    /// Save updates the frames that use it); any other - drawn for this frame, or shipped with dcad - is edited as the frame's own copy,
+    /// under an id of its own, so an update from the library never overwrites it.
+    /// </summary>
+    public static void OpenPlaced(IUiHost host, FrameEditSession frame, TitleBlock block)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(frame);
+        ArgumentNullException.ThrowIfNull(block);
+        if (frame.IsReadOnly || WritableHolder(host, block.Id) is not null)
+        {
+            OpenById(host, block.Id);
+            return;
+        }
+
+        var key = HomePrefix + PlotFrameEditorOpening.Key(frame.Target, frame.State.Id) + "|" + OwnId(host, frame.State, block);
+        host.OpenView(TitleBlockEditorDocumentKind.KindId, key);
+    }
+
+    /// <summary>The tab's plot frame is the project's, so the tab goes with the project.</summary>
+    public static bool IsOfProject(string? key) => key is not null && key.StartsWith(HomePrefix + "|", StringComparison.Ordinal);
+
+    /// <summary>The id a frame's own copy of a block has: the block's when no library holds it, else one made from the frame's id
+    /// (<c>acme/a3</c> and <c>dcad/iso7200</c> give <c>acme/a3-iso7200</c>).</summary>
+    public static string OwnId(IUiHost host, PlotFrame frame, TitleBlock block)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(frame);
+        ArgumentNullException.ThrowIfNull(block);
+        if (host.Library.TitleBlocks.All(b => b.Id != block.Id))
+        {
+            return block.Id;
+        }
+
+        var own = (frame.Id + "-" + block.Id[(block.Id.LastIndexOf('/') + 1)..]).ToLowerInvariant();
+        return own.Contains('/', StringComparison.Ordinal) ? own : "mine/" + own;
+    }
+
+    private const string HomePrefix = "@";
+
+    private static string? WritableHolder(IUiHost host, string blockId)
+    {
+        var writable = PlotFrameOperations.Targets(host).Where(t => !t.IsProject).Select(t => t.SourceId!).ToHashSet(StringComparer.Ordinal);
+        return host.Library.SourcesHavingTitleBlock(blockId).FirstOrDefault(writable.Contains);
+    }
+
+    /// <summary>The session on a plot frame's own copy; the frame's tab must be open.</summary>
+    private static TitleBlockEditSession PlacedSession(IUiHost host, string key)
+    {
+        var cut = key.LastIndexOf('|');
+        var (frameKey, ownId) = (key[HomePrefix.Length..cut], key[(cut + 1)..]);
+        var frame = FrameEditors.Find(host, PlotFrameEditorDocumentKind.KindId, frameKey) as PlotFrameEditorViewModel;
+        var placed = frame?.Frame.TitleBlocks.Select(p => p.Block).FirstOrDefault(b => b.Id == ownId || OwnId(host, frame.Frame, b) == ownId);
+        var label = PlotFrameStrings.Format(PlotFrameStrings.InPlotFrame, frame?.Title ?? PlotFrameEditorOpening.ParseKey(frameKey)?.FrameId ?? frameKey);
+        var standard = StandardTitleBlock.Create();
+        var block = (placed ?? new TitleBlock { Id = ownId, WidthMm = standard.WidthMm, HeightMm = standard.HeightMm }) with { Id = ownId, SourceLibrary = null };
+        return new TitleBlockEditSession(block, new PlotFrameTarget(null, label), readOnly: placed is null || frame!.IsReadOnly)
+        {
+            Home = new TitleBlockHome(frameKey, placed?.Id ?? ownId),
+        };
+    }
+
     /// <summary>The command <c>NEWTITLEBLOCK &lt;namespace/name&gt;</c>: a new block in the first writable library, opened in the editor.</summary>
     public static void New(IUiHost host, string? blockId)
     {
         ArgumentNullException.ThrowIfNull(host);
         var id = blockId?.Trim() ?? string.Empty;
+        if (!id.Contains('/', StringComparison.Ordinal))
+        {
+            // A plain name: the id is made from it and the library's namespace, as a new plot frame's is (CR-36 b).
+            id = PlotFrames.Creation.NewPlotFrameViewModel.SuggestId(id, PlotFrameOperations.Targets(host).FirstOrDefault(t => !t.IsProject), id);
+        }
+
         if (!FrameValidator.IsLibraryId(id))
         {
             host.Report(PlotFrameStrings.NeedANewTitleBlockId, MessageSeverity.Warning);
@@ -77,6 +146,35 @@ public static class TitleBlockEditorOpening
         host.OpenView(TitleBlockEditorDocumentKind.KindId, Key(source, id));
     }
 
+    /// <summary>A copy of <paramref name="block"/>, <c>&lt;id&gt;-copy</c>, saved in the first library that can be written to and opened;
+    /// null when done, else why not.</summary>
+    public static string? Duplicate(IUiHost host, TitleBlock block)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(block);
+        if (PlotFrameOperations.Targets(host).FirstOrDefault(t => !t.IsProject) is not { SourceId: { } source } target)
+        {
+            return PlotFrameStrings.NoWritableLibrary;
+        }
+
+        var wanted = block.Id + "-copy";
+        var id = wanted;
+        for (var n = 2; host.Library.SourcesHavingTitleBlock(id).Count > 0; n++)
+        {
+            id = wanted + "-" + n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        var saved = host.Library.SaveTitleBlock(source, block with { Id = id, SourceLibrary = null });
+        if (!saved.Succeeded)
+        {
+            return saved.Error ?? PlotFrameStrings.NoWritableLibrary;
+        }
+
+        host.Report(PlotFrameStrings.Format(PlotFrameStrings.DuplicatedTitleBlock, id, target.Label), MessageSeverity.Success);
+        host.OpenView(TitleBlockEditorDocumentKind.KindId, Key(source, id));
+        return null;
+    }
+
     /// <summary>
     /// The session a tab starts with: the block as its library holds it (read-only when that library cannot be written to), or a new
     /// one - the standard block's size, nothing drawn - when it is not there yet (it is then dirty, so it can be saved).
@@ -84,6 +182,11 @@ public static class TitleBlockEditorOpening
     public static TitleBlockEditSession Session(IUiHost host, string? key)
     {
         ArgumentNullException.ThrowIfNull(host);
+        if (key is not null && key.StartsWith(HomePrefix, StringComparison.Ordinal))
+        {
+            return PlacedSession(host, key);
+        }
+
         var (sourceId, id) = ParseKey(key) ?? (string.Empty, "new/title-block");
         var writable = PlotFrameOperations.Targets(host).FirstOrDefault(t => t.SourceId == sourceId);
         var label = host.Library.Sources.FirstOrDefault(s => s.Id == sourceId)?.Name ?? sourceId;
@@ -113,7 +216,7 @@ internal sealed class TitleBlockEditorDocumentKind : IDocumentKind
 
     public IReadOnlyList<string>? RibbonTabs => LibraryRibbonTabs.Editor;
 
-    public bool ClosesWithProject(string? key) => false;
+    public bool ClosesWithProject(string? key) => TitleBlockEditorOpening.IsOfProject(key);
 
     public object CreateContent(IUiHost host, string? key)
     {

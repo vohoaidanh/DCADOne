@@ -155,4 +155,25 @@ public sealed class PlotFrameDialogTests
         Assert.False(vm.HasActivePage);
         Assert.Equal(PlotFrameScope.AllPages, vm.Scope);
     }
+
+    /// <summary>CR-36 f: the dialog says once that frames of the project are not as in the library, and updates them in one step.</summary>
+    [AvaloniaFact]
+    public void FramesThatAreNotAsInTheLibrary_AreSaid_AndUpdatedInOneStep()
+    {
+        var s = NewSetup();
+        Assert.False(Dialog(s, s.Page1, [CompanyFrame()]).HasUpdates);
+        Assert.True(s.Store.Execute(new Dcad.Core.Commands.Project.SetPlotFrame(CompanyFrame() with { SourceLibrary = null, Description = "older" })).Succeeded);
+        var vm = Dialog(s, s.Page1, [CompanyFrame()], chosen: "acme/a3");
+        Assert.True(vm.HasUpdates);
+        Assert.True(vm.Selected!.IsNewerInLibrary);
+        var steps = s.Store.UndoSteps.Count;
+
+        vm.UpdateAllCommand.Execute(null);
+
+        Assert.False(vm.HasUpdates);
+        Assert.Equal("acme/a3", vm.Selected?.Id);
+        Assert.False(vm.Selected!.IsNewerInLibrary);
+        Assert.Equal(string.Empty, s.Store.Current.PlotFrames["acme/a3"].Description);
+        Assert.Equal(steps + 1, s.Store.UndoSteps.Count);
+    }
 }

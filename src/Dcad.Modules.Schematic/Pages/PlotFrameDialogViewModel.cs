@@ -90,7 +90,9 @@ public sealed partial class PlotFrameDialogViewModel : ObservableObject
     private const int PreviewWidth = 640;
 
     private readonly DocumentStore _store;
-    private readonly IReadOnlyList<PlotFrameEntry> _entries;
+    private readonly IReadOnlyList<PlotFrame> _library;
+    private readonly IReadOnlyList<TitleBlock> _titleBlocks;
+    private IReadOnlyList<PlotFrameEntry> _entries = [];
     private readonly IReadOnlyDictionary<string, string> _sourceNames;
     private readonly SheetId? _page;
     private readonly string _language;
@@ -132,6 +134,7 @@ public sealed partial class PlotFrameDialogViewModel : ObservableObject
     /// <param name="language">The language of the frames' names; the UI language when null.</param>
     /// <param name="chosen">The frame chosen at the start; the active page's when null.</param>
     /// <param name="render">Draws a frame (with a page's values, or null for a sample page) at a width; a bitmap by default.</param>
+    /// <param name="titleBlocks">The libraries' title blocks: a frame only the project has is out of date when one of its blocks is.</param>
     public PlotFrameDialogViewModel(
         DocumentStore store,
         IEnumerable<PlotFrame> library,
@@ -139,7 +142,8 @@ public sealed partial class PlotFrameDialogViewModel : ObservableObject
         SheetId? page,
         string? language = null,
         string? chosen = null,
-        Func<PlotFrame, Sheet?, int, object?>? render = null)
+        Func<PlotFrame, Sheet?, int, object?>? render = null,
+        IReadOnlyList<TitleBlock>? titleBlocks = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(library);
@@ -149,9 +153,10 @@ public sealed partial class PlotFrameDialogViewModel : ObservableObject
         _page = page is { } p && store.Current.Sheets.ContainsKey(p) ? p : null;
         _language = language ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         _render = render ?? ((frame, sheet, width) => PlotFrameThumbnail.Render(frame, store.Current, width, _language, sheet));
-        _entries = PlotFrameCatalog.Build(store.Current, library, _language);
+        _library = [.. library];
+        _titleBlocks = titleBlocks ?? [];
         _scope = _page is null ? PlotFrameScope.AllPages : PlotFrameScope.ThisPage;
-        Refill();
+        Read();
         var start = chosen ?? (_page is { } at ? store.Current.Sheets[at].PlotFrameId : store.Current.Settings.DefaultPlotFrameId);
         Selected = Options.FirstOrDefault(o => o.Id == start) ?? Options.FirstOrDefault();
     }
@@ -208,6 +213,13 @@ public sealed partial class PlotFrameDialogViewModel : ObservableObject
             }
         }
     }
+
+    /// <summary>CR-36 f: frames of the project are not as the libraries have them; said above the list, with one button.</summary>
+    public bool HasUpdates => Updates.Count > 0;
+
+    public string UpdatesText => SchematicStrings.Format(SchematicStrings.PlotFrameUpdates, Updates.Count);
+
+    private List<PlotFrame> Updates => [.. _entries.Select(e => e.Newer).OfType<PlotFrame>()];
 
     public bool HasWarning => Warning.Length > 0;
 
@@ -276,6 +288,22 @@ public sealed partial class PlotFrameDialogViewModel : ObservableObject
         }
 
         Commit(change, moveInside: false);
+    }
+
+    /// <summary>CR-36 f: every frame of the project as its library has it, one undo step; the dialog goes on with the new ones.</summary>
+    [RelayCommand]
+    private void UpdateAll()
+    {
+        var updates = Updates;
+        if (PlotFrameCatalog.Update(_store, updates, SchematicStrings.Format(SchematicStrings.UndoPlotFrameUpdates, updates.Count)) is { } failed)
+        {
+            Error = failed;
+            return;
+        }
+
+        var keep = Selected?.Id;
+        Read();
+        Selected = Options.FirstOrDefault(o => o.Id == keep) ?? Options.FirstOrDefault();
     }
 
     /// <summary>TB-12: changes the frame and moves each page's content inside where it fits - one step.</summary>
@@ -350,6 +378,14 @@ public sealed partial class PlotFrameDialogViewModel : ObservableObject
         Warning = string.Empty;
         CanMoveInside = false;
         Error = null;
+    }
+
+    private void Read()
+    {
+        _entries = PlotFrameCatalog.Build(_store.Current, _library, _language, _titleBlocks);
+        Refill();
+        OnPropertyChanged(nameof(HasUpdates));
+        OnPropertyChanged(nameof(UpdatesText));
     }
 
     private void Refill()

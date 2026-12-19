@@ -4,18 +4,11 @@
              xmlns:b="using:Dcad.Modules.Library.TitleBlocks"
              x:Class="Dcad.Modules.Library.PlotFrames.PlotFramesView"
              x:DataType="t:PlotFramesViewModel">
-  <!-- CR-34 T3 / CR-35 step 7: the page of plot frames, two tabs - Plot frames (cards with a picture of each frame, search and
-       filters, the actions on the selected card) and Title blocks (TitleBlocksView). Thin: every decision is in PlotFramesViewModel /
-       PlotFrameOperations and TitleBlocksViewModel. -->
+  <!-- CR-34 T3 / CR-36 g: the page of plot frames, two tabs - Plot frames (the list with pictures on the left, the chosen one large on the
+       right with what can be done to it) and Title blocks (TitleBlocksView, the same layout). Thin: every decision is in
+       PlotFramesViewModel / PlotFrameOperations and TitleBlocksViewModel. -->
   <UserControl.Styles>
     <StyleInclude Source="avares://Dcad.Modules.Library/Styles/StudioStyles.axaml" />
-    <Style Selector="Border.notice">
-      <Setter Property="Background" Value="{DynamicResource ShWarnSoftBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource ShWarnLineBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="10,7" />
-    </Style>
     <Style Selector="TextBlock.message">
       <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
     </Style>
@@ -31,31 +24,28 @@
             <DockPanel>
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
                 <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionImport}" Click="OnImport" IsEnabled="{Binding CanImport}" />
-                <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionExport}" Click="OnExport" IsEnabled="{Binding HasSelection}" />
                 <Button Classes="primary" Content="{x:Static t:PlotFrameStrings.ActionNew}" Command="{Binding NewCommand}" />
               </StackPanel>
-              <TextBlock Classes="title" Text="{x:Static t:PlotFrameStrings.Title}" VerticalAlignment="Center" />
+              <WrapPanel>
+                <TextBox Width="240" Margin="0,0,10,0" PlaceholderText="{x:Static t:PlotFrameStrings.SearchHint}" Text="{Binding Search}" />
+                <Button Classes="chip" Margin="0,0,6,0" Classes.on="{Binding IsAll}" Content="{x:Static t:PlotFrameStrings.ChipAll}" Command="{Binding ShowAllCommand}" />
+                <Button Classes="chip" Margin="0,0,6,0" Classes.on="{Binding IsProjectOnly}" Content="{x:Static t:PlotFrameStrings.ChipProject}" Command="{Binding ShowProjectCommand}" />
+                <Button Classes="chip" Margin="0,0,6,0" Classes.on="{Binding IsLibraryOnly}" Content="{x:Static t:PlotFrameStrings.ChipLibrary}" Command="{Binding ShowLibraryCommand}" />
+                <Button Classes="chip" Margin="0,0,6,0" Classes.on="{Binding IsBuiltInOnly}" Content="{x:Static t:PlotFrameStrings.ChipShipped}" Command="{Binding ShowBuiltInCommand}" />
+                <Button Classes="chip warn" Classes.on="{Binding IsOutdatedOnly}" Content="{x:Static t:PlotFrameStrings.ChipOutdated}" Command="{Binding ReviewCommand}" IsVisible="{Binding HasUpdates}" />
+              </WrapPanel>
             </DockPanel>
-            <DockPanel>
-              <TextBox DockPanel.Dock="Right" Width="240" PlaceholderText="{x:Static t:PlotFrameStrings.SearchHint}" Text="{Binding Search}" />
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <Button Classes="chip" Classes.on="{Binding IsAll}" Content="{x:Static t:PlotFrameStrings.ChipAll}" Command="{Binding ShowAllCommand}" />
-                <Button Classes="chip" Classes.on="{Binding IsProjectOnly}" Content="{x:Static t:PlotFrameStrings.ChipProject}" Command="{Binding ShowProjectCommand}" />
-                <Button Classes="chip" Classes.on="{Binding IsLibraryOnly}" Content="{x:Static t:PlotFrameStrings.ChipLibrary}" Command="{Binding ShowLibraryCommand}" />
-                <Button Classes="chip" Classes.on="{Binding IsBuiltInOnly}" Content="{x:Static t:PlotFrameStrings.ChipShipped}" Command="{Binding ShowBuiltInCommand}" />
-              </StackPanel>
-            </DockPanel>
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button Classes="strong" Content="{x:Static t:PlotFrameStrings.ActionDesign}" Command="{Binding DesignCommand}" />
-              <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionDuplicate}" Command="{Binding DuplicateCommand}" IsEnabled="{Binding HasSelection}" />
-              <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionSetDefault}" Command="{Binding SetDefaultCommand}" IsEnabled="{Binding CanSetDefault}" />
-              <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionNewProjectDefault}" Command="{Binding UseForNewProjectsCommand}" IsEnabled="{Binding CanUseForNewProjects}"
-                      ToolTip.Tip="{x:Static t:PlotFrameStrings.ActionNewProjectDefaultTip}" />
-              <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionUseLibrary}" Command="{Binding UseLibraryVersionCommand}" IsVisible="{Binding CanUseLibraryVersion}" />
-              <Button Classes="ghost" Content="{x:Static t:PlotFrameStrings.ActionRemoveProject}" Command="{Binding RemoveFromProjectCommand}" IsEnabled="{Binding CanRemoveFromProject}" />
-              <Button Classes="ghost" Content="{x:Static t:PlotFrameStrings.ActionDelete}" Command="{Binding DeleteFromLibraryCommand}" IsEnabled="{Binding CanDeleteFromLibrary}" />
-            </StackPanel>
-            <Border Classes="notice" IsVisible="{Binding HasPendingDelete}">
+            <!-- CR-36 f: said once, for the whole project; nothing changes before it is asked for. -->
+            <Border Classes="notice warn" IsVisible="{Binding HasUpdates}">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+                  <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionReview}" Command="{Binding ReviewCommand}" IsVisible="{Binding !IsOutdatedOnly}" />
+                  <Button Classes="strong" Content="{x:Static t:PlotFrameStrings.ActionUpdateAll}" Command="{Binding UpdateAllCommand}" />
+                </StackPanel>
+                <TextBlock Text="{Binding UpdatesText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              </DockPanel>
+            </Border>
+            <Border Classes="notice warn" IsVisible="{Binding HasPendingDelete}">
               <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
                   <Button Classes="strong" Content="{x:Static t:PlotFrameStrings.DeleteConfirm}" Command="{Binding ConfirmDeleteCommand}" />
@@ -67,53 +57,89 @@
             <TextBlock Classes="message" Classes.error="{Binding MessageIsError}" Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding HasMessage}" />
           </StackPanel>
           <TextBlock DockPanel.Dock="Top" Classes="sub" Text="{x:Static t:PlotFrameStrings.Empty}" IsVisible="{Binding IsEmpty}" />
-          <ListBox x:Name="CardList" ItemsSource="{Binding Cards}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0">
-            <ListBox.ItemsPanel>
-              <ItemsPanelTemplate>
-                <WrapPanel />
-              </ItemsPanelTemplate>
-            </ListBox.ItemsPanel>
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="t:PlotFrameCardViewModel">
-                <Border Classes="card" Width="270" Padding="10">
-                  <StackPanel Spacing="6">
-                    <Border Classes="board" Height="170">
-                      <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+          <Grid ColumnDefinitions="360,*" ColumnSpacing="16">
+            <Border Classes="card" Padding="4">
+              <ListBox x:Name="CardList" ItemsSource="{Binding Cards}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="t:PlotFrameCardViewModel">
+                    <Grid ColumnDefinitions="104,*" ColumnSpacing="10" Margin="0,4">
+                      <Border Classes="board" VerticalAlignment="Top">
+                        <Image Source="{Binding Thumbnail}" Stretch="Uniform" MaxHeight="76" />
+                      </Border>
+                      <StackPanel Grid.Column="1" Spacing="3">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="sub" Text="{Binding PaperLine}" TextTrimming="CharacterEllipsis" />
+                        <WrapPanel>
+                          <Border Classes="pill" Classes.project="{Binding IsInProject}" Classes.user="{Binding IsLibraryOnly}" Margin="0,0,4,2">
+                            <TextBlock Text="{Binding Where}" />
+                          </Border>
+                          <Border Classes="pill primary" Margin="0,0,4,2" IsVisible="{Binding IsDefault}">
+                            <TextBlock Text="{x:Static t:PlotFrameStrings.PillDefault}" />
+                          </Border>
+                          <Border Classes="pill warn" Margin="0,0,4,2" IsVisible="{Binding IsOutdated}">
+                            <TextBlock Text="{x:Static t:PlotFrameStrings.ChipOutdated}" />
+                          </Border>
+                        </WrapPanel>
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
+            <Border Grid.Column="1" Classes="card" Padding="16" IsVisible="{Binding HasSelection}">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,12" DataContext="{Binding Selected}" x:DataType="t:PlotFrameCardViewModel">
+                  <TextBlock Classes="title" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="sub mono" Text="{Binding Id}" />
+                  <TextBlock Classes="sub" Text="{Binding Description}" TextWrapping="Wrap" IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <WrapPanel Margin="0,4,0,0">
+                    <Border Classes="pill" Classes.project="{Binding IsInProject}" Classes.user="{Binding IsLibraryOnly}" Margin="0,0,6,4">
+                      <TextBlock Text="{Binding Where}" />
                     </Border>
-                    <TextBlock Classes="title" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Classes="sub mono" Text="{Binding Id}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Classes="sub" Text="{Binding PaperLine}" />
-                    <TextBlock Classes="sub" Text="{Binding Description}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
-                               IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    <WrapPanel>
-                      <Border Classes="pill primary" Margin="0,0,4,4" IsVisible="{Binding IsDefault}">
-                        <TextBlock Text="{x:Static t:PlotFrameStrings.PillDefault}" />
-                      </Border>
-                      <Border Classes="pill" Margin="0,0,4,4" IsVisible="{Binding IsNewProjectDefault}">
-                        <TextBlock Text="{x:Static t:PlotFrameStrings.PillNewProjects}" />
-                      </Border>
-                      <Border Classes="pill project" Margin="0,0,4,4" IsVisible="{Binding IsInProject}">
-                        <TextBlock Text="{x:Static t:PlotFrameStrings.PillProject}" />
-                      </Border>
-                      <Border Classes="pill user" Margin="0,0,4,4" IsVisible="{Binding IsInLibrary}">
-                        <TextBlock Text="{Binding LibraryPill}" />
-                      </Border>
-                      <Border Classes="pill" Margin="0,0,4,4" IsVisible="{Binding IsBuiltInOnly}">
-                        <TextBlock Text="{x:Static t:PlotFrameStrings.PillShipped}" />
-                      </Border>
-                      <Border Classes="pill ok" Margin="0,0,4,4" IsVisible="{Binding HasRevisionTable}">
-                        <TextBlock Text="{x:Static t:PlotFrameStrings.PillRevisions}" />
-                      </Border>
-                      <Border Classes="pill warn" Margin="0,0,4,4" IsVisible="{Binding IsOutdated}">
-                        <TextBlock Text="{x:Static t:PlotFrameStrings.PillOutdated}" />
-                      </Border>
-                    </WrapPanel>
-                    <TextBlock Classes="sub" Text="{Binding UsedText}" />
-                  </StackPanel>
+                    <Border Classes="pill primary" Margin="0,0,6,4" IsVisible="{Binding IsDefault}">
+                      <TextBlock Text="{x:Static t:PlotFrameStrings.PillDefault}" />
+                    </Border>
+                    <Border Classes="pill" Margin="0,0,6,4" IsVisible="{Binding IsNewProjectDefault}">
+                      <TextBlock Text="{x:Static t:PlotFrameStrings.PillNewProjects}" />
+                    </Border>
+                    <Border Classes="pill ok" Margin="0,0,6,4" IsVisible="{Binding HasRevisionTable}">
+                      <TextBlock Text="{x:Static t:PlotFrameStrings.PillRevisions}" />
+                    </Border>
+                    <Border Classes="pill warn" Margin="0,0,6,4" IsVisible="{Binding IsOutdated}">
+                      <TextBlock Text="{x:Static t:PlotFrameStrings.ChipOutdated}" />
+                    </Border>
+                  </WrapPanel>
+                  <TextBlock Classes="sub" Text="{Binding PaperLine}" />
+                  <TextBlock Classes="sub" Text="{Binding TitleBlocksLine}" TextWrapping="Wrap" />
+                  <TextBlock Classes="sub" Text="{Binding UsedText}" />
+                  <TextBlock Classes="sub" Text="{Binding AlsoIn}" IsVisible="{Binding AlsoIn, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+                  <Button Classes="strong" Content="{x:Static t:PlotFrameStrings.ActionDesign}" Command="{Binding DesignCommand}" />
+                  <Button Classes="outline" Content="{x:Static t:PlotFrameStrings.ActionUse}" Command="{Binding UseCommand}" IsEnabled="{Binding CanUse}" ToolTip.Tip="{x:Static t:PlotFrameStrings.ActionUseTip}" />
+                  <Button Classes="outline" Content="⋯" ToolTip.Tip="{x:Static t:PlotFrameStrings.ActionMore}" AutomationProperties.Name="{x:Static t:PlotFrameStrings.ActionMore}">
+                    <Button.Flyout>
+                      <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                        <MenuItem Header="{x:Static t:PlotFrameStrings.ActionDuplicate}" Command="{Binding DuplicateCommand}" />
+                        <MenuItem Header="{x:Static t:PlotFrameStrings.ActionExport}" Click="OnExport" />
+                        <Separator />
+                        <MenuItem Header="{x:Static t:PlotFrameStrings.ActionSetDefault}" Command="{Binding SetDefaultCommand}" IsEnabled="{Binding CanSetDefault}" />
+                        <MenuItem Header="{x:Static t:PlotFrameStrings.ActionNewProjectDefault}" Command="{Binding UseForNewProjectsCommand}" IsEnabled="{Binding CanUseForNewProjects}"
+                                  ToolTip.Tip="{x:Static t:PlotFrameStrings.ActionNewProjectDefaultTip}" />
+                        <MenuItem Header="{x:Static t:PlotFrameStrings.ActionUseLibrary}" Command="{Binding UseLibraryVersionCommand}" IsEnabled="{Binding CanUseLibraryVersion}" />
+                        <Separator />
+                        <MenuItem Header="{x:Static t:PlotFrameStrings.ActionRemoveProject}" Command="{Binding RemoveFromProjectCommand}" IsEnabled="{Binding CanRemoveFromProject}" />
+                        <MenuItem Header="{Binding DeleteLabel}" Command="{Binding DeleteFromLibraryCommand}" IsEnabled="{Binding CanDeleteFromLibrary}" />
+                      </MenuFlyout>
+                    </Button.Flyout>
+                  </Button>
+                </StackPanel>
+                <Border Classes="board" Padding="8">
+                  <Image Source="{Binding Selected.LargePreview}" Stretch="Uniform" />
                 </Border>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
+              </DockPanel>
+            </Border>
+          </Grid>
         </DockPanel>
       </TabItem>
       <TabItem Header="{x:Static t:PlotFrameStrings.TabTitleBlocks}">

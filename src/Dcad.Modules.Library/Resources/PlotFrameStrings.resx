@@ -13,20 +13,16 @@
   <data name="ActionNew" xml:space="preserve"><value>New plot frame</value></data>
   <data name="ActionDuplicate" xml:space="preserve"><value>Duplicate</value></data>
   <data name="ActionDelete" xml:space="preserve"><value>Delete</value></data>
-  <data name="ActionSetDefault" xml:space="preserve"><value>Set as default</value></data>
-  <data name="ActionUseLibrary" xml:space="preserve"><value>Use the newest version here</value></data>
+  <data name="ActionSetDefault" xml:space="preserve"><value>Set as this project's default</value></data>
+  <data name="ActionUseLibrary" xml:space="preserve"><value>Update this project's copy from the library</value></data>
   <data name="ActionImport" xml:space="preserve"><value>Import…</value></data>
   <data name="ActionExport" xml:space="preserve"><value>Export…</value></data>
-  <data name="PillProject" xml:space="preserve"><value>Project</value></data>
-  <data name="PillLibrary" xml:space="preserve"><value>Library</value></data>
-  <data name="PillShipped" xml:space="preserve"><value>Built in</value></data>
   <data name="ActionNewProjectDefault" xml:space="preserve"><value>Use for new projects</value></data>
   <data name="ActionNewProjectDefaultTip" xml:space="preserve"><value>Every new project starts with this frame as its default for new pages.</value></data>
   <data name="PillNewProjects" xml:space="preserve"><value>New projects</value></data>
   <data name="NewProjectDefaultDone" xml:space="preserve"><value>New projects now start with {0}.</value></data>
   <data name="PillDefault" xml:space="preserve"><value>Default</value></data>
   <data name="PillRevisions" xml:space="preserve"><value>Revision history</value></data>
-  <data name="PillOutdated" xml:space="preserve"><value>Project copy differs</value></data>
   <data name="UsedPages" xml:space="preserve"><value>Used on {0} page(s)</value></data>
   <data name="NotUsed" xml:space="preserve"><value>Not used by a page</value></data>
   <data name="PaperLine" xml:space="preserve"><value>{0} {1} · {2} × {3} mm</value></data>
@@ -47,7 +43,6 @@
   <data name="UseLibraryDone" xml:space="preserve"><value>{0} in this project is now the newest version.</value></data>
   <data name="Saved" xml:space="preserve"><value>Plot frame {0} saved to {1}.</value></data>
   <data name="SavedProject" xml:space="preserve"><value>Plot frame {0} saved in this project.</value></data>
-  <data name="EditBuiltIn" xml:space="preserve"><value>A built-in plot frame cannot be edited; duplicate it and edit the copy.</value></data>
   <data name="NoWritableLibrary" xml:space="preserve"><value>No library can be written to. Add one in Settings ▸ Libraries.</value></data>
   <data name="Exported" xml:space="preserve"><value>Plot frame {0} exported to {1}.</value></data>
   <data name="Imported" xml:space="preserve"><value>Plot frame {0} imported into {1}.</value></data>
@@ -76,7 +71,7 @@
   <data name="FormIdEmpty" xml:space="preserve"><value>Give the plot frame an id.</value></data>
   <data name="FormIdInvalid" xml:space="preserve"><value>The id is lower case, namespace/name (for example acme/a3-revisions).</value></data>
   <data name="FormRevisionRowsInvalid" xml:space="preserve"><value>The revision history needs at least one row.</value></data>
-  <data name="ActionRemoveProject" xml:space="preserve"><value>Remove from project</value></data>
+  <data name="ActionRemoveProject" xml:space="preserve"><value>Remove from this project</value></data>
   <data name="UndoDefault" xml:space="preserve"><value>Default plot frame {0}</value></data>
   <data name="ActionDesign" xml:space="preserve"><value>Design…</value></data>
   <data name="EditorTitle" xml:space="preserve"><value>Plot frame editor</value></data>
@@ -135,11 +130,10 @@
   <data name="SectionSize" xml:space="preserve"><value>Size</value></data>
   <data name="SavedTitleBlock" xml:space="preserve"><value>Title block {0} saved to {1}.</value></data>
   <data name="NeedATitleBlockId" xml:space="preserve"><value>Say which title block: EDITTITLEBLOCK &lt;id&gt;.</value></data>
-  <data name="NeedANewTitleBlockId" xml:space="preserve"><value>Say the id of the new title block: NEWTITLEBLOCK &lt;namespace/name&gt;.</value></data>
+  <data name="NeedANewTitleBlockId" xml:space="preserve"><value>Say the name of the new title block, or its id (namespace/name).</value></data>
   <data name="TitleBlockExists" xml:space="preserve"><value>Title block {0} already exists; EDITTITLEBLOCK {0} opens it.</value></data>
   <data name="NoSuchTitleBlock" xml:space="preserve"><value>No library holds title block {0}.</value></data>
   <data name="SectionTitleBlocks" xml:space="preserve"><value>Title blocks</value></data>
-  <data name="FieldAddTitleBlock" xml:space="preserve"><value>Add</value></data>
   <data name="FieldBlock" xml:space="preserve"><value>Title block</value></data>
   <data name="FieldCorner" xml:space="preserve"><value>Corner</value></data>
   <data name="FieldOffsetX" xml:space="preserve"><value>Offset X</value></data>
@@ -159,7 +153,7 @@
   <data name="TabPlotFrames" xml:space="preserve"><value>Plot frames</value></data>
   <data name="TabTitleBlocks" xml:space="preserve"><value>Title blocks</value></data>
   <data name="TitleBlocksEmpty" xml:space="preserve"><value>No title block matches. Create one, or add a library that holds some.</value></data>
-  <data name="NewTitleBlockHint" xml:space="preserve"><value>namespace/name of a new title block</value></data>
+  <data name="NewTitleBlockHint" xml:space="preserve"><value>Name of a new title block</value></data>
   <data name="ActionCreate" xml:space="preserve"><value>Create</value></data>
   <data name="BlockSize" xml:space="preserve"><value>{0} x {1} mm</value></data>
   <data name="PlacedByFrames" xml:space="preserve"><value>Placed by {0} plot frame(s)</value></data>
@@ -277,4 +271,44 @@
   <data name="EditPlaceField" xml:space="preserve"><value>Print {0}</value></data>
   <data name="EditRemoveField" xml:space="preserve"><value>Do not print {0}</value></data>
   <data name="EditDefineField" xml:space="preserve"><value>Field {0}</value></data>
+  <data name="TitleBlockPlacePrompt" xml:space="preserve"><value>{0} · click where it goes: it snaps to the corners and beside the blocks already there · Esc lets go</value></data>
+  <data name="TitleBlockTooBig" xml:space="preserve"><value>{0} is larger than the drawing area of this plot frame</value></data>
+  <data name="StepEditTitleBlock" xml:space="preserve"><value>Edit title block {0}</value></data>
+  <data name="UndoUpdateFrames" xml:space="preserve"><value>Update {0} plot frame(s) from the library</value></data>
+  <data name="NothingToUpdate" xml:space="preserve"><value>'{0}' is already as in the library.</value></data>
+  <data name="GalleryTitle" xml:space="preserve"><value>Title blocks of the libraries</value></data>
+  <data name="GalleryHint" xml:space="preserve"><value>Click one, then click its place on the page - or drag it there.</value></data>
+  <data name="GalleryEmpty" xml:space="preserve"><value>The libraries hold no title block that matches.</value></data>
+  <data name="GalleryOnlyFrames" xml:space="preserve"><value>Title blocks are placed on a plot frame; this is the editor of one title block.</value></data>
+  <data name="ActionEditTitleBlock" xml:space="preserve"><value>Edit title block…</value></data>
+  <data name="InPlotFrame" xml:space="preserve"><value>in plot frame {0}</value></data>
+  <data name="FrameClosed" xml:space="preserve"><value>The plot frame '{0}' is closed. Open it again, then save.</value></data>
+  <data name="FrameLostBlock" xml:space="preserve"><value>The plot frame '{0}' no longer has this title block.</value></data>
+  <data name="SavedIntoFrame" xml:space="preserve"><value>Title block put into the plot frame '{0}' - save the plot frame to keep it.</value></data>
+  <data name="AlsoUpdateFrames" xml:space="preserve"><value>Also update the {0} library plot frame(s) that use it</value></data>
+  <data name="AlsoSaveToLibrary" xml:space="preserve"><value>Also save to {0}</value></data>
+  <data name="FramesUpdated" xml:space="preserve"><value>{0} plot frame(s) updated.</value></data>
+  <data name="FramesOpenUpdated" xml:space="preserve"><value>{0} open plot frame(s) changed - save them to keep it.</value></data>
+  <data name="FramesNotUpdated" xml:space="preserve"><value>Not updated: {0}.</value></data>
+  <data name="LibraryFrameOpen" xml:space="preserve"><value>The same plot frame is open from {0} with changes not saved. Save or close it first.</value></data>
+  <data name="ProjectUpdates" xml:space="preserve"><value>{0} plot frame(s) of this project are not as in the library.</value></data>
+  <data name="ActionReview" xml:space="preserve"><value>Review</value></data>
+  <data name="ActionUpdateAll" xml:space="preserve"><value>Update all</value></data>
+  <data name="UpdatedAll" xml:space="preserve"><value>{0} plot frame(s) of this project updated from the library. Undo takes it back.</value></data>
+  <data name="ChipOutdated" xml:space="preserve"><value>Not as in the library</value></data>
+  <data name="ActionUse" xml:space="preserve"><value>Use…</value></data>
+  <data name="ActionUseTip" xml:space="preserve"><value>Choose the pages that take this plot frame</value></data>
+  <data name="ActionMore" xml:space="preserve"><value>More</value></data>
+  <data name="ActionDeleteFrom" xml:space="preserve"><value>Delete from {0}</value></data>
+  <data name="ActionDeleteFromLibrary" xml:space="preserve"><value>Delete from the library</value></data>
+  <data name="WhereProject" xml:space="preserve"><value>This project</value></data>
+  <data name="WhereShipped" xml:space="preserve"><value>Shipped with dcad</value></data>
+  <data name="AlsoIn" xml:space="preserve"><value>Also in {0}</value></data>
+  <data name="DetailTitleBlocks" xml:space="preserve"><value>Title blocks: {0}</value></data>
+  <data name="DetailNoTitleBlocks" xml:space="preserve"><value>No title block</value></data>
+  <data name="DetailUsedBy" xml:space="preserve"><value>Used by: {0}</value></data>
+  <data name="ReadOnlyNote" xml:space="preserve"><value>{0}: read only. Duplicate it to change the copy.</value></data>
+  <data name="NoSuchPlotFrame" xml:space="preserve"><value>There is no plot frame '{0}'.</value></data>
+  <data name="SearchTitleBlocksHint" xml:space="preserve"><value>Search title blocks</value></data>
+  <data name="AlsoSaveReplaces" xml:space="preserve"><value>Also save to {0}, replacing a different version there</value></data>
 </root>

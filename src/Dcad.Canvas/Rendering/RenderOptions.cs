@@ -50,6 +50,9 @@ public sealed record RenderOptions
     /// so the screen and the paper read the same.</summary>
     public TitleBlockCaptions? Captions { get; init; }
 
+    /// <summary>CR-36 e: the texts of a plot frame as they are written (<c>{Project.Name}</c>) instead of their values; the frame editors only.</summary>
+    public bool ShowExpressions { get; init; }
+
     /// <summary>RP-01 *Black and white*: no colour anywhere - wires are drawn in the line colour whatever their own
     /// (their colour code text still says it), a sheet graphic's own colours become black lines and grey fills. Use with
     /// <see cref="DrawingStyle.Monochrome"/>.</summary>

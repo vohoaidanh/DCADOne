@@ -937,4 +937,7 @@
   <data name="ListFavouritesEmpty" xml:space="preserve"><value>Click the star of a row (Ctrl+D) to keep it here.</value></data>
   <data name="ListProjectEmpty" xml:space="preserve"><value>The project has none yet.</value></data>
   <data name="FavouriteTip" xml:space="preserve"><value>Add to / remove from favourites (Ctrl+D)</value></data>
+  <data name="PlotFrameUpdates" xml:space="preserve"><value>{0} plot frame(s) of this project are not as in the library.</value></data>
+  <data name="PlotFrameUpdateAll" xml:space="preserve"><value>Update all</value></data>
+  <data name="UndoPlotFrameUpdates" xml:space="preserve"><value>Update {0} plot frame(s) from the library</value></data>
 </root>

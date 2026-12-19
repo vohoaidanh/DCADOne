@@ -222,7 +222,7 @@ public sealed class PlotFrameDrawingTests
         var updateAll = frameSection.Fields.Single(f => f.Key == "updateAll");
         Assert.False(updateAll.IsEnabled); // nothing differs from the library
 
-        frameSection.Fields.Single(f => f.Key == "add").Value = history.Id;
+        session.Apply(FrameEdits.AddTitleBlock(history));
 
         var added = session.State.TitleBlocks[^1];
         Assert.Equal((history.Id, StandardTitleBlock.Create().HeightMm), (added.Block.Id, added.OffsetYMm)); // on top of the ISO block

@@ -15,6 +15,7 @@ using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.App.Views;
 using Dcad.Core;
+using Dcad.Core.Commands;
 using Dcad.Modules.Schematic.Navigation;
 using Dcad.Modules.Schematic.Pages;
 
@@ -91,6 +92,104 @@ public sealed class ShellScreenshotTests
         {
             window.Close();
             application.RequestedThemeVariant = ThemeVariant.Default; // the theme is app-wide: leave it as other tests expect
+        }
+    }
+
+    /// <summary>
+    /// CR-36 d…g, in the whole shell with a library on disk: a company frame is made, a title block put on it from the gallery, the frame
+    /// used by a project, the block changed in the library, and the project brought up to date.
+    /// </summary>
+    [AvaloniaFact]
+    public void ACompanyFrame_IsMade_Used_ChangedInTheLibrary_AndUpdatedInTheProject()
+    {
+        var output = Environment.GetEnvironmentVariable("DCAD_UI_SCREENSHOTS") == "1"
+            ? Path.Combine(RepoRoot(), "docs", "ui", "shots", "CR36")
+            : Path.Combine(Path.GetTempPath(), "dcad-screenshots-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(output);
+        var temp = Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString());
+        var settings = new AppSettingsStore(Path.Combine(temp, "settings.json"));
+        using var library = new LibraryService(settings, defaultUserRoot: Path.Combine(temp, "user-library"), deleteFile: File.Delete);
+        var shell = new MainWindowViewModel(settings, libraryService: library);
+        Assert.Null(shell.Library.CreateSource(Path.Combine(temp, "library"), "acme.library", "ACME").Error);
+        Assert.True(shell.Library.SaveTitleBlock("acme.library", Dcad.Core.Model.StandardTitleBlock.Create() with { Id = "acme/title", Description = "ACME title block" }).Succeeded);
+        var blank = Dcad.Core.Model.PlotFrameDefaults.Shipped[Dcad.Core.Model.PlotFrameDefaults.DcadA3LandscapePlainId] with
+        {
+            Id = "acme/a3",
+            Names = Dcad.Core.Collections.ValueDictionary.Create([new KeyValuePair<string, string>("en", "ACME A3")]),
+        };
+        Assert.True(shell.Library.SavePlotFrame("acme.library", blank).Succeeded);
+        var store = new DocumentStore(Dcad.Core.Model.ProjectDocument.Create("Excavator", DateTimeOffset.UtcNow), new CommandContext(shell.Library.Catalog));
+        shell.Session.Store = store;
+        var page = new Dcad.Core.Model.Sheet { Id = Dcad.Core.SheetId.New(), Number = 1, Title = "Power supply", PlotFrameId = Dcad.Core.Model.PlotFrameDefaults.A3LandscapeId };
+        Assert.True(store.Execute(new Dcad.Core.Commands.Sheets.AddSheet(page)).Succeeded);
+        var window = new MainWindow { DataContext = shell, Width = 1500, Height = 940 };
+        try
+        {
+            window.Show();
+
+            // Made: the block goes from the gallery onto the frame, and the frame is saved.
+            shell.CommandLine.Invoke("EDITPLOTFRAME acme/a3");
+            Save(window, Path.Combine(output, "frame-editor-start.png"));
+            var frame = Assert.IsType<Dcad.Modules.Library.PlotFrames.Editor.PlotFrameEditorViewModel>(
+                window.GetVisualDescendants().OfType<Dcad.Modules.Library.Frames.DrawingEditorView>().Single().DataContext);
+            shell.CommandLine.Invoke("FRAMEEDIT titleblock");
+            frame.BlockGallery.Take(frame.BlockGallery.Cards.Single(c => c.Id == "acme/title"));
+            frame.Drawing.Move(new Point2(330, 30), Dcad.Drawing.ToolModifiers.None, 1);
+            Save(window, Path.Combine(output, "frame-editor-gallery.png"));
+            frame.Drawing.Press(new Point2(330, 30), Dcad.Drawing.ToolModifiers.None, 1);
+            shell.CommandLine.Invoke("FRAMEEDIT expressions");
+            Save(window, Path.Combine(output, "frame-editor-expressions.png"));
+            Assert.True(shell.Ribbon.FindItem("FE-EXPRESSIONS")?.IsChecked);
+            shell.CommandLine.Invoke("FRAMEEDIT save");
+            Assert.Equal("acme/title", shell.Library.PlotFrames.Single(f => f.Id == "acme/a3").TitleBlocks.Single().Block.Id);
+
+            // Used by the project.
+            Assert.Null(PlotFrameChange.Plan(store, shell.Library.PlotFrames.Single(f => f.Id == "acme/a3"), [page.Id]).Apply(store, "use", moveInside: false, alsoForNewPages: true));
+
+            // Changed in the library: a double click on the block opens it there; its save reaches the library's frame.
+            Assert.True(frame.OpenAt(new Point2(330, 30)));
+            Dispatcher.UIThread.RunJobs();
+            var block = Assert.IsType<Dcad.Modules.Library.TitleBlocks.TitleBlockEditorViewModel>(
+                window.GetVisualDescendants().OfType<Dcad.Modules.Library.Frames.DrawingEditorView>().Single(v => v.IsEffectivelyVisible).DataContext);
+            block.Session.Apply(Dcad.Modules.Library.TitleBlocks.TitleBlockEdits.Description("ACME title block, rev 2"));
+            Save(window, Path.Combine(output, "title-block-editor.png"));
+            shell.CommandLine.Invoke("FRAMEEDIT save");
+            Assert.Equal("ACME title block, rev 2", shell.Library.PlotFrames.Single(f => f.Id == "acme/a3").TitleBlocks.Single().Block.Description);
+            Assert.Equal("ACME title block, rev 2", frame.Frame.TitleBlocks.Single().Block.Description);
+            Assert.False(frame.IsDirty);
+            Assert.Equal("ACME title block", store.Current.PlotFrames["acme/a3"].TitleBlocks.Single().Block.Description); // the project waits to be asked
+
+            // Updated in the project.
+            shell.CommandLine.Invoke("PLOTFRAMES");
+            Dispatcher.UIThread.RunJobs();
+            var frames = Assert.IsType<Dcad.Modules.Library.PlotFrames.PlotFramesViewModel>(window.GetVisualDescendants().OfType<Dcad.Modules.Library.PlotFrames.PlotFramesView>().Single().DataContext);
+            frames.Selected = frames.Cards.Single(c => c.Id == "acme/a3");
+            Assert.Equal(1, frames.UpdateCount);
+            Save(window, Path.Combine(output, "plot-frames.png"));
+            var more = window.GetVisualDescendants().OfType<Button>().Single(b => b.IsEffectivelyVisible && b.Flyout is MenuFlyout { Placement: PlacementMode.BottomEdgeAlignedLeft } && b.Content is "⋯");
+            more.Flyout!.ShowAt(more);
+            Dispatcher.UIThread.RunJobs();
+            var items = ((MenuFlyout)more.Flyout).Items.OfType<MenuItem>().ToList();
+            Assert.Contains(items, i => i.Header is "Delete from ACME" && i.Command is not null && i.IsEnabled); // the menu reads the page, not the list
+            Save(window, Path.Combine(output, "plot-frames-menu.png"));
+            more.Flyout.Hide();
+            var dialog = new PlotFrameDialog { DataContext = new PlotFrameDialogViewModel(store, shell.Library.PlotFrames, new Dictionary<string, string> { ["acme.library"] = "ACME" }, page.Id, "en", titleBlocks: shell.Library.TitleBlocks) };
+            dialog.Show();
+            Save(dialog, Path.Combine(output, "plot-frame-dialog.png"));
+            dialog.Close();
+            frames.UpdateAllCommand.Execute(null);
+            Assert.Equal("ACME title block, rev 2", store.Current.PlotFrames["acme/a3"].TitleBlocks.Single().Block.Description);
+            Assert.False(frames.HasUpdates);
+            frames.SelectedTab = 1;
+            Save(window, Path.Combine(output, "title-blocks.png"));
+
+            // A shipped frame opens to be looked at.
+            shell.CommandLine.Invoke("EDITPLOTFRAME dcad/a3-cover");
+            Save(window, Path.Combine(output, "frame-read-only.png"));
+        }
+        finally
+        {
+            window.Close();
         }
     }
 

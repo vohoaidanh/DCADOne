@@ -13,20 +13,16 @@
   <data name="ActionNew" xml:space="preserve"><value>Khung bản vẽ mới</value></data>
   <data name="ActionDuplicate" xml:space="preserve"><value>Nhân đôi</value></data>
   <data name="ActionDelete" xml:space="preserve"><value>Xoá</value></data>
-  <data name="ActionSetDefault" xml:space="preserve"><value>Đặt làm mặc định</value></data>
-  <data name="ActionUseLibrary" xml:space="preserve"><value>Dùng bản mới nhất trong dự án</value></data>
+  <data name="ActionSetDefault" xml:space="preserve"><value>Đặt làm mặc định của dự án này</value></data>
+  <data name="ActionUseLibrary" xml:space="preserve"><value>Cập nhật bản trong dự án từ thư viện</value></data>
   <data name="ActionImport" xml:space="preserve"><value>Nhập…</value></data>
   <data name="ActionExport" xml:space="preserve"><value>Xuất…</value></data>
-  <data name="PillProject" xml:space="preserve"><value>Dự án</value></data>
-  <data name="PillLibrary" xml:space="preserve"><value>Thư viện</value></data>
-  <data name="PillShipped" xml:space="preserve"><value>Dựng sẵn</value></data>
   <data name="ActionNewProjectDefault" xml:space="preserve"><value>Dùng cho dự án mới</value></data>
   <data name="ActionNewProjectDefaultTip" xml:space="preserve"><value>Mọi dự án mới bắt đầu với khung này làm mặc định cho trang mới.</value></data>
   <data name="PillNewProjects" xml:space="preserve"><value>Dự án mới</value></data>
   <data name="NewProjectDefaultDone" xml:space="preserve"><value>Dự án mới giờ bắt đầu với {0}.</value></data>
   <data name="PillDefault" xml:space="preserve"><value>Mặc định</value></data>
   <data name="PillRevisions" xml:space="preserve"><value>Lịch sử sửa đổi</value></data>
-  <data name="PillOutdated" xml:space="preserve"><value>Bản trong dự án khác</value></data>
   <data name="UsedPages" xml:space="preserve"><value>Dùng ở {0} trang</value></data>
   <data name="NotUsed" xml:space="preserve"><value>Chưa trang nào dùng</value></data>
   <data name="PaperLine" xml:space="preserve"><value>{0} {1} · {2} × {3} mm</value></data>
@@ -47,7 +43,6 @@
   <data name="UseLibraryDone" xml:space="preserve"><value>{0} trong dự án giờ là bản mới nhất.</value></data>
   <data name="Saved" xml:space="preserve"><value>Đã lưu khung bản vẽ {0} vào {1}.</value></data>
   <data name="SavedProject" xml:space="preserve"><value>Đã lưu khung bản vẽ {0} trong dự án.</value></data>
-  <data name="EditBuiltIn" xml:space="preserve"><value>Khung bản vẽ dựng sẵn không sửa được; hãy nhân đôi rồi sửa bản sao.</value></data>
   <data name="NoWritableLibrary" xml:space="preserve"><value>Không có thư viện nào ghi được. Hãy thêm một thư viện ở Cài đặt ▸ Thư viện.</value></data>
   <data name="Exported" xml:space="preserve"><value>Đã xuất khung bản vẽ {0} ra {1}.</value></data>
   <data name="Imported" xml:space="preserve"><value>Đã nhập khung bản vẽ {0} vào {1}.</value></data>
@@ -76,7 +71,7 @@
   <data name="FormIdEmpty" xml:space="preserve"><value>Hãy đặt mã cho khung bản vẽ.</value></data>
   <data name="FormIdInvalid" xml:space="preserve"><value>Mã gồm chữ thường, dạng namespace/tên (ví dụ acme/a3-revisions).</value></data>
   <data name="FormRevisionRowsInvalid" xml:space="preserve"><value>Lịch sử sửa đổi cần ít nhất một dòng.</value></data>
-  <data name="ActionRemoveProject" xml:space="preserve"><value>Bỏ khỏi dự án</value></data>
+  <data name="ActionRemoveProject" xml:space="preserve"><value>Bỏ khỏi dự án này</value></data>
   <data name="UndoDefault" xml:space="preserve"><value>Khung bản vẽ mặc định {0}</value></data>
   <data name="ActionDesign" xml:space="preserve"><value>Thiết kế…</value></data>
   <data name="EditorTitle" xml:space="preserve"><value>Trình sửa khung bản vẽ</value></data>
@@ -135,11 +130,10 @@
   <data name="SectionSize" xml:space="preserve"><value>Kích thước</value></data>
   <data name="SavedTitleBlock" xml:space="preserve"><value>Đã lưu khung tên {0} vào {1}.</value></data>
   <data name="NeedATitleBlockId" xml:space="preserve"><value>Hãy nói khung tên nào: EDITTITLEBLOCK &lt;mã&gt;.</value></data>
-  <data name="NeedANewTitleBlockId" xml:space="preserve"><value>Hãy nói mã của khung tên mới: NEWTITLEBLOCK &lt;namespace/tên&gt;.</value></data>
+  <data name="NeedANewTitleBlockId" xml:space="preserve"><value>Hãy cho biết tên khung tên mới, hoặc mã của nó (namespace/tên).</value></data>
   <data name="TitleBlockExists" xml:space="preserve"><value>Khung tên {0} đã có; EDITTITLEBLOCK {0} sẽ mở nó.</value></data>
   <data name="NoSuchTitleBlock" xml:space="preserve"><value>Không thư viện nào có khung tên {0}.</value></data>
   <data name="SectionTitleBlocks" xml:space="preserve"><value>Khung tên</value></data>
-  <data name="FieldAddTitleBlock" xml:space="preserve"><value>Thêm</value></data>
   <data name="FieldBlock" xml:space="preserve"><value>Khung tên</value></data>
   <data name="FieldCorner" xml:space="preserve"><value>Góc</value></data>
   <data name="FieldOffsetX" xml:space="preserve"><value>Lệch X</value></data>
@@ -159,7 +153,7 @@
   <data name="TabPlotFrames" xml:space="preserve"><value>Khung bản vẽ (Plot frame)</value></data>
   <data name="TabTitleBlocks" xml:space="preserve"><value>Khung tên</value></data>
   <data name="TitleBlocksEmpty" xml:space="preserve"><value>Không có khung tên nào khớp. Hãy tạo mới, hoặc thêm một thư viện có khung tên.</value></data>
-  <data name="NewTitleBlockHint" xml:space="preserve"><value>namespace/tên của khung tên mới</value></data>
+  <data name="NewTitleBlockHint" xml:space="preserve"><value>Tên khung tên mới</value></data>
   <data name="ActionCreate" xml:space="preserve"><value>Tạo</value></data>
   <data name="BlockSize" xml:space="preserve"><value>{0} x {1} mm</value></data>
   <data name="PlacedByFrames" xml:space="preserve"><value>Được {0} khung bản vẽ dùng</value></data>
@@ -277,4 +271,44 @@
   <data name="EditPlaceField" xml:space="preserve"><value>In trường {0}</value></data>
   <data name="EditRemoveField" xml:space="preserve"><value>Bỏ in trường {0}</value></data>
   <data name="EditDefineField" xml:space="preserve"><value>Trường {0}</value></data>
+  <data name="TitleBlockPlacePrompt" xml:space="preserve"><value>{0} · bấm vào chỗ đặt: tự bắt vào góc và cạnh các khung tên đã có · Esc để bỏ</value></data>
+  <data name="TitleBlockTooBig" xml:space="preserve"><value>{0} lớn hơn vùng vẽ của khung bản vẽ này</value></data>
+  <data name="StepEditTitleBlock" xml:space="preserve"><value>Sửa khung tên {0}</value></data>
+  <data name="UndoUpdateFrames" xml:space="preserve"><value>Cập nhật {0} khung bản vẽ từ thư viện</value></data>
+  <data name="NothingToUpdate" xml:space="preserve"><value>'{0}' đã giống bản trong thư viện.</value></data>
+  <data name="GalleryTitle" xml:space="preserve"><value>Khung tên trong thư viện</value></data>
+  <data name="GalleryHint" xml:space="preserve"><value>Bấm chọn rồi bấm vào chỗ đặt trên trang, hoặc kéo thả vào trang.</value></data>
+  <data name="GalleryEmpty" xml:space="preserve"><value>Thư viện không có khung tên nào khớp.</value></data>
+  <data name="GalleryOnlyFrames" xml:space="preserve"><value>Khung tên được đặt trên khung bản vẽ; đây là trang sửa một khung tên.</value></data>
+  <data name="ActionEditTitleBlock" xml:space="preserve"><value>Sửa khung tên…</value></data>
+  <data name="InPlotFrame" xml:space="preserve"><value>trong khung bản vẽ {0}</value></data>
+  <data name="FrameClosed" xml:space="preserve"><value>Khung bản vẽ '{0}' đã đóng. Hãy mở lại rồi lưu.</value></data>
+  <data name="FrameLostBlock" xml:space="preserve"><value>Khung bản vẽ '{0}' không còn khung tên này.</value></data>
+  <data name="SavedIntoFrame" xml:space="preserve"><value>Đã đưa khung tên vào khung bản vẽ '{0}' - hãy lưu khung bản vẽ để giữ lại.</value></data>
+  <data name="AlsoUpdateFrames" xml:space="preserve"><value>Cập nhật luôn {0} khung bản vẽ trong thư viện đang dùng nó</value></data>
+  <data name="AlsoSaveToLibrary" xml:space="preserve"><value>Lưu luôn vào {0}</value></data>
+  <data name="FramesUpdated" xml:space="preserve"><value>Đã cập nhật {0} khung bản vẽ.</value></data>
+  <data name="FramesOpenUpdated" xml:space="preserve"><value>{0} khung bản vẽ đang mở đã đổi theo - hãy lưu để giữ lại.</value></data>
+  <data name="FramesNotUpdated" xml:space="preserve"><value>Chưa cập nhật: {0}.</value></data>
+  <data name="LibraryFrameOpen" xml:space="preserve"><value>Khung bản vẽ này đang mở từ {0} và có thay đổi chưa lưu. Hãy lưu hoặc đóng trang đó trước.</value></data>
+  <data name="ProjectUpdates" xml:space="preserve"><value>{0} khung bản vẽ của dự án này khác bản trong thư viện.</value></data>
+  <data name="ActionReview" xml:space="preserve"><value>Xem lại</value></data>
+  <data name="ActionUpdateAll" xml:space="preserve"><value>Cập nhật hết</value></data>
+  <data name="UpdatedAll" xml:space="preserve"><value>Đã cập nhật {0} khung bản vẽ của dự án từ thư viện. Hoàn tác được.</value></data>
+  <data name="ChipOutdated" xml:space="preserve"><value>Khác thư viện</value></data>
+  <data name="ActionUse" xml:space="preserve"><value>Áp dụng…</value></data>
+  <data name="ActionUseTip" xml:space="preserve"><value>Chọn các trang dùng khung bản vẽ này</value></data>
+  <data name="ActionMore" xml:space="preserve"><value>Thêm</value></data>
+  <data name="ActionDeleteFrom" xml:space="preserve"><value>Xoá khỏi {0}</value></data>
+  <data name="ActionDeleteFromLibrary" xml:space="preserve"><value>Xoá khỏi thư viện</value></data>
+  <data name="WhereProject" xml:space="preserve"><value>Dự án này</value></data>
+  <data name="WhereShipped" xml:space="preserve"><value>Có sẵn trong dcad</value></data>
+  <data name="AlsoIn" xml:space="preserve"><value>Cũng có trong {0}</value></data>
+  <data name="DetailTitleBlocks" xml:space="preserve"><value>Khung tên: {0}</value></data>
+  <data name="DetailNoTitleBlocks" xml:space="preserve"><value>Không có khung tên</value></data>
+  <data name="DetailUsedBy" xml:space="preserve"><value>Đang dùng bởi: {0}</value></data>
+  <data name="ReadOnlyNote" xml:space="preserve"><value>{0}: chỉ đọc. Hãy nhân đôi rồi sửa bản sao.</value></data>
+  <data name="NoSuchPlotFrame" xml:space="preserve"><value>Không có khung bản vẽ '{0}'.</value></data>
+  <data name="SearchTitleBlocksHint" xml:space="preserve"><value>Tìm khung tên</value></data>
+  <data name="AlsoSaveReplaces" xml:space="preserve"><value>Lưu luôn vào {0}, thay cho bản khác đang có ở đó</value></data>
 </root>

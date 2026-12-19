@@ -4,17 +4,10 @@
              xmlns:b="using:Dcad.Modules.Library.TitleBlocks"
              x:Class="Dcad.Modules.Library.TitleBlocks.TitleBlocksView"
              x:DataType="b:TitleBlocksViewModel">
-  <!-- CR-35 step 7: the Title blocks tab - a card per library title block, a search, and the actions on the selected card.
-       Thin: every decision is in TitleBlocksViewModel. -->
+  <!-- CR-35 step 7 / CR-36 g: the Title blocks tab - the libraries' title blocks on the left, the chosen one large on the right with the
+       plot frames that use it and what can be done to it. Thin: every decision is in TitleBlocksViewModel. -->
   <UserControl.Styles>
     <StyleInclude Source="avares://Dcad.Modules.Library/Styles/StudioStyles.axaml" />
-    <Style Selector="Border.notice">
-      <Setter Property="Background" Value="{DynamicResource ShWarnSoftBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource ShWarnLineBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="10,7" />
-    </Style>
     <Style Selector="TextBlock.message">
       <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
     </Style>
@@ -29,14 +22,9 @@
           <TextBox Width="240" PlaceholderText="{x:Static p:PlotFrameStrings.NewTitleBlockHint}" Text="{Binding NewId}" />
           <Button Classes="primary" Content="{x:Static p:PlotFrameStrings.ActionCreate}" Command="{Binding CreateCommand}" />
         </StackPanel>
-        <TextBox Width="240" HorizontalAlignment="Left" PlaceholderText="{x:Static p:PlotFrameStrings.SearchHint}" Text="{Binding Search}" />
+        <TextBox Width="240" HorizontalAlignment="Left" PlaceholderText="{x:Static p:PlotFrameStrings.SearchTitleBlocksHint}" Text="{Binding Search}" />
       </DockPanel>
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button Classes="strong" Content="{x:Static p:PlotFrameStrings.ActionDesign}" Command="{Binding DesignCommand}" IsEnabled="{Binding HasSelection}" />
-        <Button Classes="outline" Content="{x:Static p:PlotFrameStrings.ActionDuplicate}" Command="{Binding DuplicateCommand}" IsEnabled="{Binding HasSelection}" />
-        <Button Classes="ghost" Content="{x:Static p:PlotFrameStrings.ActionDelete}" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanDelete}" />
-      </StackPanel>
-      <Border Classes="notice" IsVisible="{Binding HasPendingDelete}">
+      <Border Classes="notice warn" IsVisible="{Binding HasPendingDelete}">
         <DockPanel>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
             <Button Classes="strong" Content="{x:Static p:PlotFrameStrings.DeleteConfirm}" Command="{Binding ConfirmDeleteCommand}" />
@@ -48,33 +36,57 @@
       <TextBlock Classes="message" Classes.error="{Binding MessageIsError}" Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding HasMessage}" />
     </StackPanel>
     <TextBlock DockPanel.Dock="Top" Classes="sub" Text="{x:Static p:PlotFrameStrings.TitleBlocksEmpty}" IsVisible="{Binding IsEmpty}" />
-    <ListBox x:Name="CardList" ItemsSource="{Binding Cards}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0">
-      <ListBox.ItemsPanel>
-        <ItemsPanelTemplate>
-          <WrapPanel />
-        </ItemsPanelTemplate>
-      </ListBox.ItemsPanel>
-      <ListBox.ItemTemplate>
-        <DataTemplate x:DataType="b:TitleBlockCardViewModel">
-          <Border Classes="card" Width="270" Padding="10">
-            <StackPanel Spacing="6">
-              <Border Classes="board" Height="110">
-                <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
-              </Border>
-              <TextBlock Classes="title mono" Text="{Binding Id}" TextTrimming="CharacterEllipsis" />
-              <TextBlock Classes="sub" Text="{Binding SizeLine}" />
-              <TextBlock Classes="sub" Text="{Binding Description}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
-                         IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-              <WrapPanel>
-                <Border Classes="pill user" Margin="0,0,4,4">
-                  <TextBlock Text="{Binding LibraryPill}" />
+    <Grid ColumnDefinitions="360,*" ColumnSpacing="16">
+      <Border Classes="card" Padding="4">
+        <ListBox x:Name="CardList" ItemsSource="{Binding Cards}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="b:TitleBlockCardViewModel">
+              <StackPanel Spacing="3" Margin="0,4">
+                <Border Classes="board" Height="64">
+                  <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
                 </Border>
-              </WrapPanel>
-              <TextBlock Classes="sub" Text="{Binding UsedText}" />
-            </StackPanel>
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <DockPanel>
+                  <Border DockPanel.Dock="Right" Classes="pill" Classes.user="{Binding IsWritable}">
+                    <TextBlock Text="{Binding Where}" />
+                  </Border>
+                  <TextBlock Classes="sub" Text="{Binding SizeLine}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+      <Border Grid.Column="1" Classes="card" Padding="16" IsVisible="{Binding HasSelection}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,12" DataContext="{Binding Selected}" x:DataType="b:TitleBlockCardViewModel">
+            <TextBlock Classes="title" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="sub mono" Text="{Binding Id}" />
+            <WrapPanel Margin="0,4,0,0">
+              <Border Classes="pill" Classes.user="{Binding IsWritable}">
+                <TextBlock Text="{Binding Where}" />
+              </Border>
+            </WrapPanel>
+            <TextBlock Classes="sub" Text="{Binding SizeLine}" />
+            <TextBlock Classes="sub" Text="{Binding UsedByLine}" TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+            <Button Classes="strong" Content="{x:Static p:PlotFrameStrings.ActionDesign}" Command="{Binding DesignCommand}" />
+            <Button Classes="outline" Content="⋯" ToolTip.Tip="{x:Static p:PlotFrameStrings.ActionMore}" AutomationProperties.Name="{x:Static p:PlotFrameStrings.ActionMore}">
+              <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                  <MenuItem Header="{x:Static p:PlotFrameStrings.ActionDuplicate}" Command="{Binding DuplicateCommand}" />
+                  <Separator />
+                  <MenuItem Header="{Binding DeleteLabel}" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanDelete}" />
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+          </StackPanel>
+          <Border Classes="board" Padding="8">
+            <Image Source="{Binding Selected.LargePreview}" Stretch="Uniform" />
           </Border>
-        </DataTemplate>
-      </ListBox.ItemTemplate>
-    </ListBox>
+        </DockPanel>
+      </Border>
+    </Grid>
   </DockPanel>
 </UserControl>

@@ -39,6 +39,9 @@ public sealed partial class FrameContent(ProjectDocument? document, Sheet sheet,
     /// <summary>CR-46: the fields the frame drawn defines itself: their captions are their names.</summary>
     public IReadOnlyList<FrameField> OwnFields { get; init; } = [];
 
+    /// <summary>CR-36 e: texts stay as they are written, expressions and all.</summary>
+    public bool ShowExpressions { get; init; }
+
     public ProjectDocument? Document { get; } = document;
 
     public Sheet Sheet { get; } = sheet ?? throw new ArgumentNullException(nameof(sheet));
@@ -48,8 +51,8 @@ public sealed partial class FrameContent(ProjectDocument? document, Sheet sheet,
     [GeneratedRegex(@"^Revision\[(\d{1,4})\]\.(Rev|Date|Author|Description)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex RevisionPattern();
 
-    /// <summary>The text of <paramref name="expression"/>.</summary>
-    public string Evaluate(string? expression) => VariableResolver.Resolve(expression, Document, Sheet, now, Lookup);
+    /// <summary>The text of <paramref name="expression"/> (or the expression itself, <see cref="ShowExpressions"/>).</summary>
+    public string Evaluate(string? expression) => ShowExpressions ? expression ?? string.Empty : VariableResolver.Resolve(expression, Document, Sheet, now, Lookup);
 
     private string? Lookup(string name)
     {

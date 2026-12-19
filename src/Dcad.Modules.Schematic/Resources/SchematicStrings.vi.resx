@@ -937,4 +937,7 @@
   <data name="ListFavouritesEmpty" xml:space="preserve"><value>Bấm ngôi sao của một dòng (Ctrl+D) để giữ nó ở đây.</value></data>
   <data name="ListProjectEmpty" xml:space="preserve"><value>Dự án chưa có mục nào.</value></data>
   <data name="FavouriteTip" xml:space="preserve"><value>Thêm vào / bỏ khỏi yêu thích (Ctrl+D)</value></data>
+  <data name="PlotFrameUpdates" xml:space="preserve"><value>{0} khung bản vẽ của dự án này khác bản trong thư viện.</value></data>
+  <data name="PlotFrameUpdateAll" xml:space="preserve"><value>Cập nhật hết</value></data>
+  <data name="UndoPlotFrameUpdates" xml:space="preserve"><value>Cập nhật {0} khung bản vẽ từ thư viện</value></data>
 </root>

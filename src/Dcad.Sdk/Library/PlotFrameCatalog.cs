@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Core.Commands;
+using Dcad.Core.Commands.Project;
 using Dcad.Core.Model;
 
 namespace Dcad.Sdk.Library;
@@ -38,10 +40,13 @@ public enum PlotFrameRemovalBlock
 /// <param name="SourceId">The library source that supplies it (the highest-priority one holding it), or null.</param>
 /// <param name="PagesUsing">How many pages of the open project use it.</param>
 /// <param name="IsDefault">The project's default for new pages.</param>
-/// <param name="ProjectCopyDiffers">The project holds a copy that is not the library's, nor - for a frame only dcad ships - dcad's as it
-/// is now: a later change has not reached it (<see cref="PlotFrameCatalog.Current"/> is what it would become).</param>
-public sealed record PlotFrameEntry(PlotFrame Frame, PlotFrameOrigin Origins, string? SourceId, int PagesUsing, bool IsDefault, bool ProjectCopyDiffers)
+/// <param name="Newer">What the project's copy would become when it is brought up to date (<see cref="PlotFrameCatalog.NewerThan"/>);
+/// null when it is as the library has it, or the project has none.</param>
+public sealed record PlotFrameEntry(PlotFrame Frame, PlotFrameOrigin Origins, string? SourceId, int PagesUsing, bool IsDefault, PlotFrame? Newer)
 {
+    /// <summary>The project holds a copy that is not as the library has it: a later change has not reached it.</summary>
+    public bool ProjectCopyDiffers => Newer is not null;
+
     public string Id => Frame.Id;
 
     public bool InProject => Origins.HasFlag(PlotFrameOrigin.Project);
@@ -51,7 +56,8 @@ public sealed record PlotFrameEntry(PlotFrame Frame, PlotFrameOrigin Origins, st
     public bool IsShipped => Origins.HasFlag(PlotFrameOrigin.Shipped);
 
     /// <summary>The frame has a revision history table.</summary>
-    public bool HasRevisionTable => Frame.TitleBlocks.Any(p => RevisionHistoryBlock.IsRevisionHistory(p.Block.Id));
+    public bool HasRevisionTable => Frame.TitleBlocks.Any(p => RevisionHistoryBlock.IsRevisionHistory(p.Block.Id)
+        || p.Block.Elements.OfType<TextElement>().Any(t => t.Text.Contains("{Revision[", StringComparison.OrdinalIgnoreCase)));
 }
 
 /// <summary>
@@ -61,7 +67,11 @@ public sealed record PlotFrameEntry(PlotFrame Frame, PlotFrameOrigin Origins, st
 public static class PlotFrameCatalog
 {
     /// <summary>Every frame once, the project's default first, then by name in <paramref name="language"/>.</summary>
-    public static IReadOnlyList<PlotFrameEntry> Build(ProjectDocument? project, IEnumerable<PlotFrame> library, string? language)
+    /// <param name="project">The open project, if any.</param>
+    /// <param name="library">The libraries' frames.</param>
+    /// <param name="language">The language of the names.</param>
+    /// <param name="titleBlocks">The libraries' title blocks: a frame only the project has is out of date when one of its blocks is.</param>
+    public static IReadOnlyList<PlotFrameEntry> Build(ProjectDocument? project, IEnumerable<PlotFrame> library, string? language, IReadOnlyList<TitleBlock>? titleBlocks = null)
     {
         ArgumentNullException.ThrowIfNull(library);
         var fromLibrary = library.GroupBy(t => t.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal); // the highest-priority copy of each
@@ -90,25 +100,80 @@ public static class PlotFrameCatalog
             }
 
             var applies = own ?? held ?? shipped!;
-            var differs = own is not null && Versions(id, held).ToList() is { Count: > 0 } versions && !versions.Contains(own with { SourceLibrary = null });
             entries.Add(new PlotFrameEntry(
                 applies,
                 origins,
                 held?.SourceLibrary,
                 project?.Sheets.Values.Count(s => s.PlotFrameId == id) ?? 0,
                 project?.Settings.DefaultPlotFrameId == id,
-                differs));
+                own is null ? null : NewerThan(own, held, titleBlocks ?? [])));
         }
 
         return [.. entries.OrderByDescending(e => e.IsDefault).ThenBy(e => e.Frame.NameFor(language), StringComparer.CurrentCultureIgnoreCase).ThenBy(e => e.Id, StringComparer.Ordinal)];
     }
 
-    /// <summary>The frame a project's copy is brought up to date with: the library's, else dcad's own; null when only the project has it.</summary>
-    public static PlotFrame? Current(string id, IEnumerable<PlotFrame> library)
+    /// <summary>
+    /// What a project's copy becomes when it is brought up to date, null when it is already: the library's frame of that id, else dcad's
+    /// own; a frame only the project has keeps all but its title blocks, which take the library's copy (CR-36 f).
+    /// </summary>
+    /// <param name="own">The project's copy.</param>
+    /// <param name="held">The library's frame of the same id, if any.</param>
+    /// <param name="titleBlocks">The libraries' title blocks.</param>
+    public static PlotFrame? NewerThan(PlotFrame own, PlotFrame? held, IReadOnlyList<TitleBlock> titleBlocks)
     {
-        ArgumentNullException.ThrowIfNull(library);
-        return Versions(id, library.FirstOrDefault(t => t.Id == id)).FirstOrDefault();
+        ArgumentNullException.ThrowIfNull(own);
+        ArgumentNullException.ThrowIfNull(titleBlocks);
+        var plain = own with { SourceLibrary = null };
+        if (Versions(own.Id, held).ToList() is { Count: > 0 } versions)
+        {
+            return versions.Contains(plain) ? null : versions[0];
+        }
+
+        var updated = plain with { TitleBlocks = [.. plain.TitleBlocks.Select(p => NewerBlock(p.Block, titleBlocks) is { } newer ? p with { Block = newer } : p)] };
+        return updated == plain ? null : updated;
     }
+
+    /// <summary>
+    /// The library's copy of a title block placed in a frame when it differs, else null. The standard block dcad draws at another size
+    /// (an A4 frame's is lower) is the same block, not an older one.
+    /// </summary>
+    public static TitleBlock? NewerBlock(TitleBlock copy, IReadOnlyList<TitleBlock> library)
+    {
+        ArgumentNullException.ThrowIfNull(copy);
+        ArgumentNullException.ThrowIfNull(library);
+        if (library.FirstOrDefault(b => b.Id == copy.Id) is not { } found)
+        {
+            return null;
+        }
+
+        var held = found with { SourceLibrary = null };
+        var plain = copy with { SourceLibrary = null };
+        return held == plain || (IsStandard(held) && IsStandard(plain)) ? null : held;
+    }
+
+    /// <summary>CR-36 f: the project's frames as they would be after an update, one per frame that is out of date.</summary>
+    public static IReadOnlyList<PlotFrame> Updates(ProjectDocument project, IReadOnlyList<PlotFrame> library, IReadOnlyList<TitleBlock> titleBlocks)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(library);
+        return [.. project.PlotFrames.Values.Select(own => NewerThan(own, library.FirstOrDefault(f => f.Id == own.Id), titleBlocks)).OfType<PlotFrame>()];
+    }
+
+    /// <summary>Puts the updated frames into the project as one undo step named <paramref name="description"/>; null when done, else why not.</summary>
+    public static string? Update(DocumentStore store, IReadOnlyList<PlotFrame> updates, string description)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(updates);
+        if (updates.Count == 0)
+        {
+            return null;
+        }
+
+        var result = store.Execute(new Transaction(description, [.. updates.Select(f => new SetPlotFrame(f with { SourceLibrary = null }))]));
+        return result.Succeeded ? null : string.Join("; ", result.Errors.Select(e => e.Message));
+    }
+
+    private static bool IsStandard(TitleBlock block) => block.Id == StandardTitleBlock.Id && block == StandardTitleBlock.Create(block.WidthMm, block.HeightMm);
 
     /// <summary>What a copy may be without being out of date. A new project starts with <see cref="PlotFrameDefaults.All"/>, whose A4 has a
     /// taller title block than the one shipped under the same id, so either is dcad's.</summary>

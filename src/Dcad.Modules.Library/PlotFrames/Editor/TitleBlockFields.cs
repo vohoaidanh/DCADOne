@@ -21,25 +21,23 @@ public static class TitleBlockFields
         (PlacementCorner.TopRight, () => PlotFrameStrings.CornerTopRight), (PlacementCorner.TopLeft, () => PlotFrameStrings.CornerTopLeft),
     ];
 
-    /// <summary>The frame's own section: add a block, update them all.</summary>
+    /// <summary>The frame's own section: update the blocks (one is added from the gallery, CR-36 d).</summary>
     public static EditorSection<PlotFrame> Frame(Func<IReadOnlyList<TitleBlock>> library)
     {
         ArgumentNullException.ThrowIfNull(library);
         return new EditorSection<PlotFrame>("titleBlocks", () => PlotFrameStrings.SectionTitleBlocks,
         [
-            new("add", () => PlotFrameStrings.FieldAddTitleBlock, FieldKind.Choice, _ => string.Empty,
-                (_, id) => FieldWrites.Of(library().FirstOrDefault(b => b.Id == id) is { } block ? FrameEdits.AddTitleBlock(block) : null),
-                Choices: () => [.. library().Select(b => b.Id)]),
             EditorFields.Action<PlotFrame>("updateAll", () => PlotFrameStrings.ActionUpdateAllFromLibrary,
                 _ => FrameEdits.UpdateTitleBlocks(library()), f => FrameEdits.Outdated(f, library()).Count > 0),
         ]);
     }
 
     /// <summary>The section of the placement an item id names; null when the frame has none by that id.</summary>
-    public static EditorSection<PlotFrame>? Placement(PlotFrame frame, string id, Func<IReadOnlyList<TitleBlock>> library)
+    public static EditorSection<PlotFrame>? Placement(PlotFrame frame, string id, Func<IReadOnlyList<TitleBlock>> library, Action<string> open)
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(library);
+        ArgumentNullException.ThrowIfNull(open);
         if (FrameDrawing.PlacementIndex(frame, id) < 0)
         {
             return null;
@@ -50,6 +48,11 @@ public static class TitleBlockFields
         return new EditorSection<PlotFrame>("titleBlock", () => PlotFrameStrings.SectionTitleBlock,
         [
             EditorFields.ReadOnly<PlotFrame>("block", () => PlotFrameStrings.FieldBlock, f => Of(f) is { } p ? Describe(p.Block) : string.Empty),
+            EditorFields.Action<PlotFrame>("edit", () => PlotFrameStrings.ActionEditTitleBlock, _ =>
+            {
+                open(id);
+                return null; // nothing of the frame changes before the block is saved
+            }),
             new("corner", () => PlotFrameStrings.FieldCorner, FieldKind.Choice, f => Of(f) is { } p ? Corners.First(c => c.Corner == p.Corner).Name() : string.Empty,
                 (f, text) => FieldWrites.Of(Corners.FirstOrDefault(c => c.Name() == text) is { Name: not null } c && Index(f) >= 0 ? FrameEdits.TitleBlockCorner(Index(f), c.Corner, text) : null),
                 Choices: () => [.. Corners.Select(c => c.Name())]),

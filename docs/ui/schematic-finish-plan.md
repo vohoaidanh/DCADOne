@@ -10,7 +10,7 @@ This file gives the order of what is left. What each piece does stays in its own
 |---|---|---|---|
 | Library content | `library/` has 60 symbols and **no part**; 58 symbols to draw | P11, [symbol-groups.md §4](schematic/items/symbol-groups.md) | **yes**: a first start offers no part to assign |
 | Finding | *Recent*, *Favourites*, *In this project* in the Insert dialog | CR-40 slice d | no |
-| Plot frames | title block gallery, Placeholder tool, library updates, the page's new layout | CR-36 slices d…g | no; *Title block*, *Placeholder*, *Show expressions* are greyed on the ribbon until then |
+| Plot frames | nothing (F5 built 2026-12-19) | CR-36 | no |
 | Ribbon items that run nothing | SR-INS-15 *Image* (stays off, the logo is left out); SR-PAGE-13 *Device list page*; SR-LIB-10 and SR-DEV-17 *Promote to library*; SR-WT-10 *Assign to harness* (stays off until U4.2) | [schematic.md §4](schematic/schematic.md) | no |
 | Acceptance | gates S7, S8, P and S9 open; the U2 and U3 rows mostly unchecked; the S9 script is older than CR-37 and ADR 0023 (it uses Quick insert and a part editor with its own symbol) | [acceptance.md](acceptance.md) | **yes** |
 
@@ -47,9 +47,10 @@ checked against a datasheet (pins, functions, values) before it enters `library/
 
 ### F4 - Supply rails. Left out by the owner, 2026-12-18 (see §3)
 
-### F5 - Plot frames finished (CR-36 d…g). Large
+### F5 - Plot frames finished (CR-36 d…g). Large. **Built 2026-12-19**, waits for the owner's look
 Order: d (title block gallery) → e (Placeholder) → f (updates) → g (page layout).
-**Done when** a company frame is made, used by a new project, changed in the library and updated in the project.
+**Done when** a company frame is made, used by a new project, changed in the library and updated in the project
+(`ShellScreenshotTests.ACompanyFrame_IsMade_Used_ChangedInTheLibrary_AndUpdatedInTheProject` does it in the whole shell, with a library on disk).
 
 ### F6 - Small open ends. Small
 - SR-LIB-10 and SR-DEV-17: bind *Promote to library* to the action the Library page has.

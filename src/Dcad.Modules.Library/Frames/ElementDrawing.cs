@@ -59,6 +59,9 @@ public class ElementDrawing<T> : IDrawingTarget
 
     public IReadOnlyList<string> Tools => Session.IsReadOnly ? [] : ElementTools;
 
+    /// <summary>The kit's tool, or one of the host's own (a title block in hand).</summary>
+    public virtual IDrawTool? CreateTool(string id) => Tools.Contains(id) ? DrawTools.Create(id, Grid) : null;
+
     public DrawingReview Review(DrawingEdit edit)
     {
         ArgumentNullException.ThrowIfNull(edit);

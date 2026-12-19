@@ -30,11 +30,10 @@ internal sealed class TestHost(ILibraryService library) : IUiHost, IUiSelection
         remove { }
     }
 
-    public event EventHandler<DocumentRef>? DocumentClosed
-    {
-        add { }
-        remove { }
-    }
+    public event EventHandler<DocumentRef>? DocumentClosed;
+
+    /// <summary>A tab closes, as the shell says it.</summary>
+    public void Close(string kind, string? key) => DocumentClosed?.Invoke(this, new DocumentRef(kind, key));
 
     public event EventHandler? DrawingModesChanged
     {

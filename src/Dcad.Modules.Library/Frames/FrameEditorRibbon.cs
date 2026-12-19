@@ -14,8 +14,7 @@ namespace Dcad.Modules.Library.Frames;
 /// <summary>
 /// CR-36 c: the contextual ribbon tab of the plot frame and title block editors (caption FRAME EDITOR), shown while one of them is the
 /// active document. Every item runs <c>FRAMEEDIT &lt;action&gt;</c> (<see cref="DrawingEditorViewModel.Actions"/>) on the active editor -
-/// the same path as typing it; Align is a combo of its six ways. Title block and Show expressions come with slices d and e;
-/// the fields a block prints are its Fields list (CR-46).
+/// the same path as typing it; Align is a combo of its six ways. The fields a block prints are its Fields list (CR-46).
 /// </summary>
 public sealed class FrameEditorRibbon : IRibbonContribution
 {
@@ -23,14 +22,13 @@ public sealed class FrameEditorRibbon : IRibbonContribution
 
     public const string AlignItemId = "FE-ALIGN";
 
+    public const string ExpressionsItemId = "FE-EXPRESSIONS";
+
     private static readonly IReadOnlyList<string> Contexts =
         [RibbonContexts.Document(PlotFrameEditorDocumentKind.KindId), RibbonContexts.Document(TitleBlockEditorDocumentKind.KindId)];
 
     private static RibbonItemSpec Item(string id, string action, string icon, RibbonItemKind kind, string label, string? shortcut = null) =>
         new(id, $"{FrameEditCommand.Name} {action}", icon, kind, label) { Shortcut = shortcut, AvailableIn = "CR-36" };
-
-    private static RibbonItemSpec Later(string id, string icon, RibbonItemKind kind, string label, string step) =>
-        new(id, null, icon, kind, label) { AvailableIn = step };
 
     public IReadOnlyList<RibbonTabSpec> Tabs { get; } =
     [
@@ -52,7 +50,7 @@ public sealed class FrameEditorRibbon : IRibbonContribution
             ]),
             new RibbonGroupSpec("library.frame.insert", "FeGroupInsert", 3,
             [
-                Later("FE-TITLEBLOCK", "title-block", RibbonItemKind.Large, "FeTitleBlock", "CR-36 d"),
+                Item("FE-TITLEBLOCK", "titleblock", "title-block", RibbonItemKind.Large, "FeTitleBlock"),
             ]),
             new RibbonGroupSpec("library.frame.modify", "FeGroupModify", 4,
             [
@@ -67,7 +65,7 @@ public sealed class FrameEditorRibbon : IRibbonContribution
             new RibbonGroupSpec("library.frame.view", "FeGroupView", 5,
             [
                 Item("FE-FIT", "fit", "fit-page", RibbonItemKind.Small, "FeFit"),
-                Later("FE-EXPRESSIONS", "text", RibbonItemKind.Small, "FeExpressions", "CR-36 e"),
+                Item(ExpressionsItemId, "expressions", "text", RibbonItemKind.Toggle, "FeExpressions"),
             ]),
         ], Contexts) { CaptionKey = "FeCaption" },
     ];
@@ -77,6 +75,54 @@ public sealed class FrameEditorRibbon : IRibbonContribution
     public string? Label(string labelKey, CultureInfo culture) => RibbonLabels.Find(PlotFrameStrings.ResourceManager, labelKey, culture);
 
     public IRibbonChoices? Choices(string itemId, IUiHost host) => itemId == AlignItemId ? new AlignChoices(host) : null;
+
+    public IRibbonToggle? Toggle(string itemId, IUiHost host) => itemId == ExpressionsItemId ? new ExpressionsToggle(host) : null;
+
+    /// <summary>Pressed while the active editor shows expressions.</summary>
+    private sealed class ExpressionsToggle : IRibbonToggle
+    {
+        private readonly IUiHost _host;
+        private DrawingEditorViewModel? _editor;
+
+        public ExpressionsToggle(IUiHost host)
+        {
+            _host = host;
+            host.ActiveDocumentChanged += (_, _) => Follow();
+            FrameEditors.OnRegistered(host, Follow); // a tab may be active before its editor is made
+        }
+
+        public event EventHandler? Changed;
+
+        public bool IsOn => FrameEditors.Active(_host)?.ShowExpressions == true;
+
+        private void Follow()
+        {
+            var active = FrameEditors.Active(_host);
+            if (!ReferenceEquals(active, _editor))
+            {
+                if (_editor is not null)
+                {
+                    _editor.PropertyChanged -= OnEditorChanged;
+                }
+
+                _editor = active;
+                if (_editor is not null)
+                {
+                    _editor.PropertyChanged += OnEditorChanged;
+                }
+            }
+
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void OnEditorChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(DrawingEditorViewModel.ShowExpressions))
+            {
+                Changed?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
 
     /// <summary>The six ways to align, run on the active editor.</summary>
     private sealed class AlignChoices(IUiHost host) : IRibbonChoices
@@ -111,19 +157,49 @@ public sealed class FrameEditorRibbon : IRibbonContribution
 /// <summary>CR-36 c: the frame editors that are open, by host, so a typed command reaches the active one.</summary>
 internal static class FrameEditors
 {
-    private static readonly ConditionalWeakTable<IUiHost, Dictionary<string, WeakReference<DrawingEditorViewModel>>> Open = new();
+    private static readonly ConditionalWeakTable<IUiHost, OpenEditors> Open = new();
 
-    public static void Register(IUiHost host, string kind, string? key, DrawingEditorViewModel editor) =>
-        Open.GetOrCreateValue(host)[kind + "|" + key] = new WeakReference<DrawingEditorViewModel>(editor);
+    /// <summary>The editors of one host, and who wants to know of a new one.</summary>
+    private sealed class OpenEditors
+    {
+        public Dictionary<string, WeakReference<DrawingEditorViewModel>> ByTab { get; } = new(StringComparer.Ordinal);
+
+        public Action? Registered { get; set; }
+    }
+
+    public static void Register(IUiHost host, string kind, string? key, DrawingEditorViewModel editor)
+    {
+        var open = Open.GetValue(host, Follow);
+        open.ByTab[kind + "|" + key] = new WeakReference<DrawingEditorViewModel>(editor);
+        open.Registered?.Invoke();
+    }
+
+    /// <summary>Calls <paramref name="then"/> whenever an editor is opened.</summary>
+    public static void OnRegistered(IUiHost host, Action then) => Open.GetValue(host, Follow).Registered += then;
+
+    /// <summary>The editor of an open tab, else null.</summary>
+    public static DrawingEditorViewModel? Find(IUiHost host, string kind, string? key) =>
+        Open.TryGetValue(host, out var open) && open.ByTab.TryGetValue(kind + "|" + key, out var weak) && weak.TryGetTarget(out var editor) ? editor : null;
+
+    /// <summary>The plot frame editors of the open tabs.</summary>
+    public static IReadOnlyList<PlotFrames.Editor.PlotFrameEditorViewModel> PlotFrames(IUiHost host) =>
+        Open.TryGetValue(host, out var open)
+            ? [.. open.ByTab.Values.Select(w => w.TryGetTarget(out var editor) ? editor : null).OfType<PlotFrames.Editor.PlotFrameEditorViewModel>()]
+            : [];
+
+    /// <summary>A closed tab's editor is forgotten at once, so nothing is ever put into a frame nobody sees.</summary>
+    private static OpenEditors Follow(IUiHost host)
+    {
+        var open = new OpenEditors();
+        host.DocumentClosed += (_, closed) => open.ByTab.Remove(closed.Kind + "|" + closed.Key);
+        return open;
+    }
 
     /// <summary>The editor of the active document when it is a plot frame or title block editor, else null.</summary>
     public static DrawingEditorViewModel? Active(IUiHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
-        return host.ActiveDocument is { Kind: PlotFrameEditorDocumentKind.KindId or TitleBlockEditorDocumentKind.KindId } active
-            && Open.TryGetValue(host, out var open) && open.TryGetValue(active.Kind + "|" + active.Key, out var weak) && weak.TryGetTarget(out var editor)
-            ? editor
-            : null;
+        return host.ActiveDocument is { Kind: PlotFrameEditorDocumentKind.KindId or TitleBlockEditorDocumentKind.KindId } active ? Find(host, active.Kind, active.Key) : null;
     }
 }
 

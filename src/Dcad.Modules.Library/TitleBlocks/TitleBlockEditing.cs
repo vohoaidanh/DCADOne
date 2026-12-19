@@ -21,7 +21,16 @@ public sealed class TitleBlockEditSession(TitleBlock block, PlotFrameTarget targ
     : EditSession<TitleBlock>(block, readOnly, isNew)
 {
     public PlotFrameTarget Target { get; } = target ?? throw new ArgumentNullException(nameof(target));
+
+    /// <summary>CR-36 d: the block is a plot frame's own copy: it is saved into that frame, not into a library. Null for a library block.</summary>
+    public TitleBlockHome? Home { get; init; }
 }
+
+/// <summary>
+/// CR-36 d: the open plot frame editor a placed title block is edited for. <paramref name="FrameKey"/> is that editor's tab key,
+/// <paramref name="PlacedId"/> the id the frame has the block under now.
+/// </summary>
+public sealed record TitleBlockHome(string FrameKey, string PlacedId);
 
 /// <summary>The named edits of a title block: its size, its description and its drawn elements.</summary>
 public static class TitleBlockEdits

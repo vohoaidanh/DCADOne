@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:t="using:Dcad.Modules.Library.PlotFrames"
+             xmlns:e="using:Dcad.Modules.Library.PlotFrames.Editor"
+             xmlns:b="using:Dcad.Modules.Library.TitleBlocks"
+             x:Class="Dcad.Modules.Library.PlotFrames.Editor.TitleBlockGalleryView"
+             x:DataType="e:TitleBlockGalleryViewModel">
+  <!-- CR-36 d: the title blocks of the libraries as pictures; click one and then the page, or drag it there. -->
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Classes="sectionTitle" Margin="4,0,0,2" Text="{x:Static t:PlotFrameStrings.GalleryTitle}" />
+    <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="4,0,4,6" Text="{x:Static t:PlotFrameStrings.GalleryHint}" TextWrapping="Wrap" />
+    <TextBox DockPanel.Dock="Top" Margin="4,0,4,6" PlaceholderText="{x:Static t:PlotFrameStrings.SearchTitleBlocksHint}" Text="{Binding Search}" />
+    <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="4,0,4,6" Text="{x:Static t:PlotFrameStrings.GalleryEmpty}" TextWrapping="Wrap" IsVisible="{Binding IsEmpty}" />
+    <ListBox x:Name="CardList" ItemsSource="{Binding Cards}" Background="Transparent" BorderThickness="0">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="b:TitleBlockCardViewModel">
+          <StackPanel Spacing="3" Margin="0,4" Background="Transparent">
+            <Border Classes="board" Height="64">
+              <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+            </Border>
+            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="hint" Text="{Binding SizeLine}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</UserControl>

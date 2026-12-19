@@ -7,6 +7,10 @@
 > polyline, rectangle, circle, arc, text with `{expressions}`, image), designed in an editor like EPLAN's. The cell / table block
 > model of CR-34 T1 is replaced; TB-04 reads "title block = drawn elements", TB-11 (editor) is no longer deferred. See
 > [decisions.md CR-35](../../decisions.md). Below, "template" is the old wording.
+>
+> **CR-36 (built 2026-12-19):** how frames and title blocks are used, made, designed and updated is in
+> [decisions.md CR-36](../../decisions.md): the *Plot frame* dialog, *New plot frame* in three steps, the editors with their ribbon tab and
+> title block gallery, one-hop updates from a title block to the library's frames and from the library to the project.
 
 Current state (M5): `PlotFrame` has id, paper, orientation, width/height, zone columns/rows and a list
 of title-block field *names*. The renderer draws only the page border; nothing is written in the title block.

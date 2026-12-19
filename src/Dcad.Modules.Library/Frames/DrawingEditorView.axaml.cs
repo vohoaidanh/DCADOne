@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Dcad.Canvas.Avalonia;
 using Dcad.Core;
+using Dcad.Modules.Library.PlotFrames.Editor;
 
 namespace Dcad.Modules.Library.Frames;
 
@@ -16,11 +17,39 @@ public sealed partial class DrawingEditorView : UserControl, IDisposable
 {
     private DrawingEditorViewModel? _viewModel;
     private DrawingCanvasBinding? _binding;
+    private bool _wasSelecting;
 
     public DrawingEditorView()
     {
         InitializeComponent();
         Canvas.ViewportSized += (_, _) => Fit();
+        Canvas.CadPointerPressed += (_, e) =>
+        {
+            if (e.ClickCount == 1)
+            {
+                _wasSelecting = _viewModel?.IsSelecting == true; // heard before the drawing takes the press
+            }
+        };
+        Canvas.DoubleTapped += (_, e) =>
+        {
+            if (_wasSelecting && _viewModel?.IsSelecting == true) // not the double click that put a title block down or ended a line
+            {
+                _viewModel.OpenAt(WorldAt(e.GetPosition(Canvas)));
+            }
+        };
+        StructureList.DoubleTapped += (_, e) =>
+        {
+            if (RowDrag.RowAt<StructureNode>(e) is { ItemId: { } id })
+            {
+                _viewModel?.OpenItem(id);
+            }
+        };
+        DragDrop.SetAllowDrop(Canvas, true);
+        Canvas.AddHandler(DragDrop.DragOverEvent, (_, e) =>
+            e.DragEffects = _viewModel?.DragOver(TitleBlockGalleryView.BlockIdOf(e.DataTransfer.TryGetText()), WorldAt(e.GetPosition(Canvas))) == true ? DragDropEffects.Copy : DragDropEffects.None);
+        Canvas.AddHandler(DragDrop.DragLeaveEvent, (_, _) => _viewModel?.DragLeft());
+        Canvas.AddHandler(DragDrop.DropEvent, (_, e) =>
+            e.DragEffects = _viewModel?.Drop(TitleBlockGalleryView.BlockIdOf(e.DataTransfer.TryGetText()), WorldAt(e.GetPosition(Canvas))) == true ? DragDropEffects.Copy : DragDropEffects.None);
     }
 
     public void Dispose()
@@ -42,6 +71,8 @@ public sealed partial class DrawingEditorView : UserControl, IDisposable
         {
             _binding = new DrawingCanvasBinding(Canvas, _viewModel.Drawing, _viewModel.Interaction);
         }
+
+        _viewModel?.OnShown(); // the libraries may have changed while the tab was away
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -62,6 +93,8 @@ public sealed partial class DrawingEditorView : UserControl, IDisposable
             Fit();
         }
     }
+
+    private Point2 WorldAt(Avalonia.Point at) => Canvas.Viewport.ScreenToWorld(new Point2(at.X, at.Y));
 
     private void OnFitRequested(object? sender, EventArgs e) => Fit();
 

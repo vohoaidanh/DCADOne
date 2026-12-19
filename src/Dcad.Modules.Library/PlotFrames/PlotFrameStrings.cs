@@ -18,6 +18,86 @@ public static class PlotFrameStrings
 
     public static string Title => Get(nameof(Title));
 
+    public static string AlsoSaveReplaces => Get(nameof(AlsoSaveReplaces));
+
+    public static string SearchTitleBlocksHint => Get(nameof(SearchTitleBlocksHint));
+
+    public static string ProjectUpdates => Get(nameof(ProjectUpdates));
+
+    public static string ActionReview => Get(nameof(ActionReview));
+
+    public static string ActionUpdateAll => Get(nameof(ActionUpdateAll));
+
+    public static string UpdatedAll => Get(nameof(UpdatedAll));
+
+    public static string ChipOutdated => Get(nameof(ChipOutdated));
+
+    public static string ActionUse => Get(nameof(ActionUse));
+
+    public static string ActionUseTip => Get(nameof(ActionUseTip));
+
+    public static string ActionMore => Get(nameof(ActionMore));
+
+    public static string ActionDeleteFrom => Get(nameof(ActionDeleteFrom));
+
+    public static string ActionDeleteFromLibrary => Get(nameof(ActionDeleteFromLibrary));
+
+    public static string WhereProject => Get(nameof(WhereProject));
+
+    public static string WhereShipped => Get(nameof(WhereShipped));
+
+    public static string AlsoIn => Get(nameof(AlsoIn));
+
+    public static string DetailTitleBlocks => Get(nameof(DetailTitleBlocks));
+
+    public static string DetailNoTitleBlocks => Get(nameof(DetailNoTitleBlocks));
+
+    public static string DetailUsedBy => Get(nameof(DetailUsedBy));
+
+    public static string ReadOnlyNote => Get(nameof(ReadOnlyNote));
+
+    public static string NoSuchPlotFrame => Get(nameof(NoSuchPlotFrame));
+
+    public static string LibraryFrameOpen => Get(nameof(LibraryFrameOpen));
+
+    public static string AlsoUpdateFrames => Get(nameof(AlsoUpdateFrames));
+
+    public static string AlsoSaveToLibrary => Get(nameof(AlsoSaveToLibrary));
+
+    public static string FramesUpdated => Get(nameof(FramesUpdated));
+
+    public static string FramesOpenUpdated => Get(nameof(FramesOpenUpdated));
+
+    public static string FramesNotUpdated => Get(nameof(FramesNotUpdated));
+
+    public static string TitleBlockPlacePrompt => Get(nameof(TitleBlockPlacePrompt));
+
+    public static string TitleBlockTooBig => Get(nameof(TitleBlockTooBig));
+
+    public static string StepEditTitleBlock => Get(nameof(StepEditTitleBlock));
+
+    public static string UndoUpdateFrames => Get(nameof(UndoUpdateFrames));
+
+    public static string NothingToUpdate => Get(nameof(NothingToUpdate));
+
+    public static string GalleryTitle => Get(nameof(GalleryTitle));
+
+    public static string GalleryHint => Get(nameof(GalleryHint));
+
+    public static string GalleryEmpty => Get(nameof(GalleryEmpty));
+
+    public static string GalleryOnlyFrames => Get(nameof(GalleryOnlyFrames));
+
+    public static string ActionEditTitleBlock => Get(nameof(ActionEditTitleBlock));
+
+    public static string InPlotFrame => Get(nameof(InPlotFrame));
+
+    public static string FrameClosed => Get(nameof(FrameClosed));
+
+    public static string FrameLostBlock => Get(nameof(FrameLostBlock));
+
+    public static string SavedIntoFrame => Get(nameof(SavedIntoFrame));
+
     public static string ActionDesign => Get(nameof(ActionDesign));
 
     public static string EditorTitle => Get(nameof(EditorTitle));
@@ -79,8 +159,6 @@ public static class PlotFrameStrings
     public static string DuplicatedTitleBlock => Get(nameof(DuplicatedTitleBlock));
 
     public static string SectionTitleBlocks => Get(nameof(SectionTitleBlocks));
-
-    public static string FieldAddTitleBlock => Get(nameof(FieldAddTitleBlock));
 
     public static string FieldBlock => Get(nameof(FieldBlock));
 
@@ -250,17 +328,9 @@ public static class PlotFrameStrings
 
     public static string ActionExport => Get(nameof(ActionExport));
 
-    public static string PillProject => Get(nameof(PillProject));
-
-    public static string PillLibrary => Get(nameof(PillLibrary));
-
-    public static string PillShipped => Get(nameof(PillShipped));
-
     public static string PillDefault => Get(nameof(PillDefault));
 
     public static string PillRevisions => Get(nameof(PillRevisions));
-
-    public static string PillOutdated => Get(nameof(PillOutdated));
 
     public static string UsedPages => Get(nameof(UsedPages));
 
@@ -301,8 +371,6 @@ public static class PlotFrameStrings
     public static string Saved => Get(nameof(Saved));
 
     public static string SavedProject => Get(nameof(SavedProject));
-
-    public static string EditBuiltIn => Get(nameof(EditBuiltIn));
 
     public static string Exported => Get(nameof(Exported));
 
