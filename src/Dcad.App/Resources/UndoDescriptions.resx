@@ -29,6 +29,7 @@
   <data name="MoveNode" xml:space="preserve"><value>Move node</value></data>
   <data name="PlaceConnectorOnNode" xml:space="preserve"><value>Place connector on node</value></data>
   <data name="SetSegmentLength" xml:space="preserve"><value>Set segment length</value></data>
+  <data name="BringDefinitions" xml:space="preserve"><value>Bring definitions</value></data>
   <data name="AddLocalPart" xml:space="preserve"><value>Add part {0}</value></data>
   <data name="AddLocalSymbol" xml:space="preserve"><value>Add symbol {0}</value></data>
   <data name="RemoveLocalPart" xml:space="preserve"><value>Remove part {0}</value></data>

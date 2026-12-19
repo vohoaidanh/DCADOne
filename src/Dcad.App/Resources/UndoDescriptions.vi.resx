@@ -29,6 +29,7 @@
   <data name="MoveNode" xml:space="preserve"><value>Di chuyển nút</value></data>
   <data name="PlaceConnectorOnNode" xml:space="preserve"><value>Đặt đầu nối lên nút</value></data>
   <data name="SetSegmentLength" xml:space="preserve"><value>Đặt chiều dài đoạn</value></data>
+  <data name="BringDefinitions" xml:space="preserve"><value>Mang theo định nghĩa</value></data>
   <data name="AddLocalPart" xml:space="preserve"><value>Thêm linh kiện {0}</value></data>
   <data name="AddLocalSymbol" xml:space="preserve"><value>Thêm ký hiệu {0}</value></data>
   <data name="RemoveLocalPart" xml:space="preserve"><value>Bỏ linh kiện {0}</value></data>

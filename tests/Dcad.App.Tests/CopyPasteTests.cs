@@ -14,8 +14,11 @@ using Dcad.Canvas.Avalonia;
 using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
+using Dcad.Core.Commands.Parts;
+using Dcad.Core.Commands.Project;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
 using Dcad.Modules.Schematic.Pages;
 
@@ -230,5 +233,96 @@ public sealed class CopyPasteTests
         {
             window.Close();
         }
+    }
+
+    /// <summary>The project of <see cref="NewProject"/> with a line and a rectangle drawn on its page.</summary>
+    private static (Project P, SheetGraphicId Line, SheetGraphicId Box) WithShapes()
+    {
+        var p = NewProject();
+        var (line, box) = (SheetGraphicId.New(), SheetGraphicId.New());
+        Assert.True(p.Store.Execute(new Transaction("Shapes",
+        [
+            new AddSheetGraphic(Page, new SheetGraphic { Id = line, Primitive = new LinePrimitive(new Point2(40, 60), new Point2(160, 60)) }),
+            new AddSheetGraphic(Page, new SheetGraphic { Id = box, Primitive = new RectanglePrimitive(new Point2(40, 80), new Point2(160, 120)) }),
+        ])).Succeeded);
+        return (p, line, box);
+    }
+
+    [AvaloniaFact]
+    public void AShapeIsCopied_WithSymbolsAndAlone()
+    {
+        var (p, line, box) = WithShapes();
+        p.Editor.State.ReplaceSelection([EntityRef.Of(p.S1), EntityRef.Of(box)]);
+        Assert.True(p.Editor.PasteNow(p.Editor.CopySelection()!, [new Point2(0, -50)]));
+
+        var copy = p.Store.Current.Sheets[Page].Graphics.Values.Single(g => g.Id != line && g.Id != box);
+        Assert.Equal(new RectanglePrimitive(new Point2(40, 30), new Point2(160, 70)), copy.Primitive);
+        Assert.Contains(EntityRef.Of(copy.Id), p.Editor.State.Selected);
+
+        p.Editor.State.ReplaceSelection([EntityRef.Of(line)]);
+        Assert.True(p.Editor.PasteNow(p.Editor.CopySelection()!, [new Point2(10, 10)]));
+        Assert.Equal(4, p.Store.Current.Sheets[Page].Graphics.Count);
+    }
+
+    [AvaloniaFact]
+    public void Cut_TakesTheShapeOffThePage()
+    {
+        var (p, line, box) = WithShapes();
+        p.Editor.State.ReplaceSelection([EntityRef.Of(line)]);
+
+        p.Shell.Host.RunCommand("CUT");
+
+        Assert.Equal([box], p.Store.Current.Sheets[Page].Graphics.Keys);
+        Assert.Single(SchematicPages.For(p.Shell.Host).Clipboard!.Shapes);
+    }
+
+    [AvaloniaFact]
+    public void PastedWires_AreTwistedAndShieldedAmongThemselves_NotWithTheOriginals()
+    {
+        var p = NewProject();
+        var first = p.Store.Current.Wires[p.Wire] with { TwistGroup = "CAN", ShieldGroup = "SH1" };
+        var second = first with { Id = WireId.New(), Number = "7", A = first.A with { Pin = "1" }, B = first.B with { Pin = "2" } };
+        Assert.True(p.Store.Execute(new Transaction("Pair",
+        [
+            new UpdateWire(first),
+            new AddWire(second),
+            new AddWireGraphic(Page, new WireGraphic { Id = WireGraphicId.New(), WireId = second.Id, Start = new PinGraphicAnchor(p.S1, new("X1", "1")), End = new PinGraphicAnchor(p.S2, new("X1", "2")) }),
+        ])).Succeeded);
+        Select(p, p.S1, p.S2);
+
+        Assert.True(p.Editor.PasteNow(p.Editor.CopySelection()!, [new Point2(0, -50), new Point2(0, -100)]));
+
+        var groups = p.Store.Current.Wires.Values.GroupBy(w => (w.TwistGroup, w.ShieldGroup)).ToDictionary(g => g.Key, g => g.Count());
+        Assert.Equal(new Dictionary<(string?, string?), int> { [("CAN", "SH1")] = 2, [("T1", "SH2")] = 2, [("T2", "SH3")] = 2 }, groups);
+    }
+
+    [AvaloniaFact]
+    public void PastedIntoAnotherProject_ItsPartAndLocationComeAlong_InTheSameStep()
+    {
+        var p = NewProject();
+        var own = TestParts.Lamp with { Id = PartId.Parse("acme/only-here") };
+        var e1 = p.Store.Current.Sheets[Page].Symbols[p.S1].DeviceId;
+        Assert.True(p.Store.Execute(new Transaction("Own part",
+        [
+            new AddLocalPart(own),
+            new AddLocation(new Location("bay-7", "Bay 7")),
+            new UpdateDevice(p.Store.Current.Devices[e1] with { Parts = DeviceParts.Only(own.Id), Location = "bay-7" }),
+        ])).Succeeded);
+        Select(p, p.S1, p.S2);
+        var copy = p.Editor.CopySelection()!;
+
+        var other = new DocumentStore(ProjectDocument.Create("Other", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
+        var page = SheetId.New();
+        Assert.True(other.Execute(new AddSheet(new Sheet { Id = page, Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
+        var before = other.Current;
+        var result = other.Execute(copy.Paste(before, TestParts.Catalog, page, new Point2(0, 0)).Command);
+
+        Assert.True(result.Succeeded, string.Join("; ", result.Errors.Select(e => e.Message)));
+        Assert.Equal(own, other.Current.LocalParts[own.Id]);
+        Assert.Equal("Bay 7", other.Current.Locations["bay-7"].Name);
+        Assert.Equal(["E1", "E2"], other.Current.Devices.Values.Select(d => d.Tag).Order()); // the prefix of the part that came along
+        Assert.Single(other.Current.Wires);
+        other.Undo();
+        Assert.Equal(before, other.Current);
     }
 }

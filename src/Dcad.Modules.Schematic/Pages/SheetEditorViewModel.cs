@@ -915,7 +915,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         ]));
     }
 
-    /// <summary>COPY (SE-10): what is selected here - symbols with their devices, the wires drawn between them, texts and labels - as
+    /// <summary>COPY (SE-10): what is selected here - symbols with their devices, the wires drawn between them, texts, labels and shapes - as
     /// a clipboard; null when nothing selected can be copied.</summary>
     public SheetClipboard? CopySelection()
     {

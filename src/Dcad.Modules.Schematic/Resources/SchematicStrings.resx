@@ -700,7 +700,7 @@
   <data name="MsgCancelled" xml:space="preserve"><value>cancelled.</value></data>
   <data name="MsgNeedProject" xml:space="preserve"><value>open or create a project first.</value></data>
   <data name="MsgStartWireOnPin" xml:space="preserve"><value>start a wire on a pin first.</value></data>
-  <data name="MsgSelectItems" xml:space="preserve"><value>select symbols, texts or labels first.</value></data>
+  <data name="MsgSelectItems" xml:space="preserve"><value>select symbols, texts, labels or shapes first.</value></data>
   <data name="MsgPlaceDeviceFirst" xml:space="preserve"><value>place a device first.</value></data>
   <data name="PromptFind" xml:space="preserve"><value>Find (a tag, wire number, text or signal):</value></data>
   <data name="MsgNothingSelected" xml:space="preserve"><value>nothing selected.</value></data>

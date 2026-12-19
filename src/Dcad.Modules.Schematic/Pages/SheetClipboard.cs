@@ -8,6 +8,7 @@ using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
+using Dcad.Core.Commands.Project;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Library;
@@ -27,21 +28,24 @@ public sealed record PasteResult(IDocumentCommand Command, IReadOnlyList<EntityR
 
 /// <summary>
 /// The internal clipboard of the drawing (SE-10): the selected symbols with their devices, the wires drawn between them,
-/// the selected labels and texts. Pasting makes it all new - new devices with the next tags, new wires with the next
-/// numbers, nothing linked to the originals - so it works on another page or in another project. <see cref="Origin"/> is
-/// the point the pointer holds while it is placed.
+/// the selected labels, texts and shapes. Pasting makes it all new - new devices with the next tags, new wires with the next
+/// numbers, nothing linked to the originals - so it works on another page or in another project, which gets the parts,
+/// locations and colours it lacks (<see cref="Definitions"/>). <see cref="Origin"/> is the point the pointer holds while it
+/// is placed.
 /// </summary>
 public sealed record SheetClipboard(
     IReadOnlyList<CopiedSymbol> Symbols,
     IReadOnlyList<CopiedWire> Wires,
     IReadOnlyList<SignalLabel> Labels,
     IReadOnlyList<TextNote> Texts,
+    IReadOnlyList<SheetGraphic> Shapes,
     IReadOnlyList<Rect2> Boxes,
-    Point2 Origin)
+    Point2 Origin,
+    BringDefinitions Definitions)
 {
-    /// <summary>What the clipboard holds from the page it was copied on: the symbols, labels and texts (a wire goes with its symbols).</summary>
+    /// <summary>What the clipboard holds from the page it was copied on: the symbols, labels, texts and shapes (a wire goes with its symbols).</summary>
     public IReadOnlyList<EntityRef> Held =>
-        [.. Symbols.Select(s => EntityRef.Of(s.Symbol.Id)), .. Labels.Select(l => EntityRef.Of(l.Id)), .. Texts.Select(t => EntityRef.Of(t.Id))];
+        [.. Symbols.Select(s => EntityRef.Of(s.Symbol.Id)), .. Labels.Select(l => EntityRef.Of(l.Id)), .. Texts.Select(t => EntityRef.Of(t.Id)), .. Shapes.Select(s => EntityRef.Of(s.Id))];
 
     /// <summary>The clipboard of what is selected on <paramref name="sheet"/>, or null when nothing there can be copied. Its centre is
     /// on the page's own grid (<paramref name="gridStepMm"/>), the one the paste snaps to.</summary>
@@ -83,19 +87,21 @@ public sealed record SheetClipboard(
         var labels = selected.Where(o => o.Kind == EntityKind.Label).Select(o => new SignalLabelId(o.Id)).Where(sheet.Labels.ContainsKey)
             .Select(id => sheet.Labels[id] with { AttachedWireId = sheet.Labels[id].AttachedWireId is { } w && copiedWires.Contains(w) ? w : null }).ToList();
         var texts = selected.Where(o => o.Kind == EntityKind.Text).Select(o => new TextNoteId(o.Id)).Where(sheet.Texts.ContainsKey).Select(id => sheet.Texts[id]).ToList();
-        if (symbols.Count == 0 && labels.Count == 0 && texts.Count == 0)
+        var shapes = selected.Where(o => o.Kind == EntityKind.SheetGraphic).Select(o => new SheetGraphicId(o.Id)).Where(sheet.Graphics.ContainsKey).Select(id => sheet.Graphics[id]).ToList();
+        if (symbols.Count == 0 && labels.Count == 0 && texts.Count == 0 && shapes.Count == 0)
         {
             return null;
         }
 
-        var held = new HashSet<EntityRef>(labels.Select(l => EntityRef.Of(l.Id)).Concat(texts.Select(t => EntityRef.Of(t.Id))));
+        var held = new HashSet<EntityRef>(labels.Select(l => EntityRef.Of(l.Id)).Concat(texts.Select(t => EntityRef.Of(t.Id))).Concat(shapes.Select(s => EntityRef.Of(s.Id))));
         var boxes = scene.Items.Where(i => i is not SymbolRefRenderItem && held.Contains(i.Owner))
             .Select(i => new Rect2(i.Bounds.MinX, i.Bounds.MinY, i.Bounds.MaxX, i.Bounds.MaxY)).ToList();
         var extent = symbols.Select(s => looks[EntityRef.Of(s.Symbol.Id)].Bounds).Concat(boxes).Concat(wires.SelectMany(w => w.Path).Select(p => new Rect2(p.X, p.Y, p.X, p.Y)))
             .Aggregate((Rect2?)null, (all, one) => all is { } known ? known.Union(one) : one);
         double OnGrid(double mm) => Math.Round(mm / gridStepMm, MidpointRounding.AwayFromZero) * gridStepMm;
         var centre = extent is { } box ? new Point2(OnGrid((box.MinX + box.MaxX) / 2), OnGrid((box.MinY + box.MaxY) / 2)) : Point2.Origin;
-        return new SheetClipboard(symbols, wires, labels, texts, boxes, centre);
+        var definitions = BringDefinitions.Of(document, symbols.Select(s => s.Device).DistinctBy(d => d.Id), wires.Select(w => w.Wire).DistinctBy(w => w.Id), symbols.Select(s => s.Symbol));
+        return new SheetClipboard(symbols, wires, labels, texts, shapes, boxes, centre, definitions);
     }
 
     /// <summary>The one undo step that pastes this onto <paramref name="sheet"/>, every item moved by <paramref name="delta"/>.</summary>
@@ -110,7 +116,10 @@ public sealed record SheetClipboard(
         ArgumentNullException.ThrowIfNull(deltas);
         var tags = document.Devices.Values.Select(d => d.Tag).ToList();
         var highest = document.Wires.Values.Select(w => int.TryParse(w.Number, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 0).DefaultIfEmpty(0).Max();
-        var commands = new List<IDocumentCommand>();
+        var twists = document.Wires.Values.Select(w => w.TwistGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var shields = document.Wires.Values.Select(w => w.ShieldGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        document = Definitions.AddTo(document); // another project: read the copied devices with the parts that come along
+        var commands = new List<IDocumentCommand> { Definitions };
         var pasted = new List<EntityRef>();
         foreach (var delta in deltas)
         {
@@ -145,6 +154,8 @@ public sealed record SheetClipboard(
             }
 
             var wires = new Dictionary<WireId, WireId>();
+            var twistOf = GroupsOfTheirOwn(Wires.GroupBy(w => w.Wire.TwistGroup).Where(g => g.Count() > 1).Select(g => g.Key), twists, "T"); // one wire twists with nothing
+            var shieldOf = GroupsOfTheirOwn(Wires.Select(w => w.Wire.ShieldGroup), shields, "SH");
             foreach (var copied in Wires)
             {
                 var wire = copied.Wire with
@@ -156,6 +167,10 @@ public sealed record SheetClipboard(
                     B = copied.Wire.B with { Device = devices[copied.Wire.B.Device] },
                     CableId = null,
                     CoreId = null,
+                    TwistGroup = copied.Wire.TwistGroup is { } twist ? twistOf.GetValueOrDefault(twist) : null,
+                    ShieldGroup = copied.Wire.ShieldGroup is { } shield ? shieldOf.GetValueOrDefault(shield) : null,
+                    HarnessId = copied.Wire.HarnessId is { } harness && document.Harnesses.ContainsKey(harness) ? harness : null,
+                    RouteViaSegments = [], // the way of the original through its harness
                 };
                 wires[copied.Wire.Id] = wire.Id;
                 commands.Add(new AddWire(wire));
@@ -182,9 +197,30 @@ public sealed record SheetClipboard(
                 commands.Add(new AddText(sheet, added));
                 pasted.Add(EntityRef.Of(added.Id));
             }
+
+            foreach (var shape in Shapes)
+            {
+                var added = shape with { Id = SheetGraphicId.New(), Primitive = shape.Primitive.MovedBy(delta) };
+                commands.Add(new AddSheetGraphic(sheet, added));
+                pasted.Add(EntityRef.Of(added.Id));
+            }
         }
 
         return new PasteResult(new Transaction(deltas.Count == 1 ? "Paste" : $"Paste {deltas.Count} copies", commands), pasted);
+    }
+
+    /// <summary>The copies are twisted or shielded among themselves, never with the originals: each group gets a name that is
+    /// free (its own name where nothing has it), and <paramref name="taken"/> knows it from then on.</summary>
+    private static Dictionary<string, string> GroupsOfTheirOwn(IEnumerable<string?> groups, HashSet<string> taken, string prefix)
+    {
+        var own = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var group in groups.OfType<string>().Distinct(StringComparer.Ordinal))
+        {
+            own[group] = taken.Contains(group) ? WireNetEdits.NextGroup(taken, prefix) : group;
+            taken.Add(own[group]);
+        }
+
+        return own;
     }
 
     private static GraphicAnchor Moved(GraphicAnchor anchor, Dictionary<SymbolInstanceId, SymbolInstanceId> symbols, Point2 delta) => anchor switch

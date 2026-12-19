@@ -700,7 +700,7 @@
   <data name="MsgCancelled" xml:space="preserve"><value>đã huỷ.</value></data>
   <data name="MsgNeedProject" xml:space="preserve"><value>hãy mở hoặc tạo dự án trước.</value></data>
   <data name="MsgStartWireOnPin" xml:space="preserve"><value>hãy bắt đầu một dây từ một chân trước.</value></data>
-  <data name="MsgSelectItems" xml:space="preserve"><value>hãy chọn ký hiệu, văn bản hoặc nhãn trước.</value></data>
+  <data name="MsgSelectItems" xml:space="preserve"><value>hãy chọn ký hiệu, văn bản, nhãn hoặc hình vẽ trước.</value></data>
   <data name="MsgPlaceDeviceFirst" xml:space="preserve"><value>hãy đặt một thiết bị trước.</value></data>
   <data name="PromptFind" xml:space="preserve"><value>Tìm (tag, số dây, văn bản hoặc tín hiệu):</value></data>
   <data name="MsgNothingSelected" xml:space="preserve"><value>chưa chọn gì.</value></data>

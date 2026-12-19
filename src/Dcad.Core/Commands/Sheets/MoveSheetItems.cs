@@ -119,7 +119,7 @@ public sealed record MoveSheetItems(SheetId SheetId, ValueList<EntityRef> Items,
                         return CommandErrors.NotFound("SheetGraphic", sheetGraphic);
                     }
 
-                    moved = moved with { Graphics = moved.Graphics.Update(sheetGraphic, g => g with { Primitive = Moved(g.Primitive) }) };
+                    moved = moved with { Graphics = moved.Graphics.Update(sheetGraphic, g => g with { Primitive = g.Primitive.MovedBy(Delta) }) };
                     break;
                 default:
                     return CommandResult.Failure("MOVE_ITEM_UNSUPPORTED", $"A {item.Kind} cannot be moved on a sheet.", item.ToString());
@@ -138,22 +138,4 @@ public sealed record MoveSheetItems(SheetId SheetId, ValueList<EntityRef> Items,
 
     private GraphicAnchor Moved(GraphicAnchor anchor) =>
         anchor is OffSheetAnchor offSheet ? offSheet with { Position = offSheet.Position + Delta } : anchor;
-
-    private Primitive Moved(Primitive primitive)
-    {
-        var moved = primitive switch
-        {
-            LinePrimitive l => (Primitive)new LinePrimitive(l.From + Delta, l.To + Delta),
-            PolylinePrimitive pl => new PolylinePrimitive(ValueList.From(pl.Points.Select(p => p + Delta)), pl.Closed),
-            ArcPrimitive a => new ArcPrimitive(a.Center + Delta, a.Radius, a.StartAngleDeg, a.SweepAngleDeg),
-            CirclePrimitive c => new CirclePrimitive(c.Center + Delta, c.Radius),
-            RectanglePrimitive r => new RectanglePrimitive(r.Corner1 + Delta, r.Corner2 + Delta),
-            EllipsePrimitive e => new EllipsePrimitive(e.Center + Delta, e.RadiusX, e.RadiusY),
-            TextPrimitive t => new TextPrimitive(t.Position + Delta, t.Text, t.HeightMm, t.HAlign, t.VAlign, t.Rotation),
-            PathPrimitive p => p,
-            _ => primitive,
-        };
-
-        return primitive.Style is not null ? moved with { Style = primitive.Style } : moved;
-    }
 }

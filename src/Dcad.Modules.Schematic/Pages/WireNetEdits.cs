@@ -112,14 +112,7 @@ internal static class WireNetEdits
             return;
         }
 
-        var taken = host.Store!.Current.Wires.Values.Select(w => w.TwistGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        var number = 1;
-        while (taken.Contains(string.Create(CultureInfo.InvariantCulture, $"T{number}")))
-        {
-            number++;
-        }
-
-        var group = string.Create(CultureInfo.InvariantCulture, $"T{number}");
+        var group = NextGroup(host.Store!.Current.Wires.Values.Select(w => w.TwistGroup).OfType<string>().ToHashSet(StringComparer.Ordinal), "T");
         Run(host, "TWIST", new Transaction(SchematicStrings.UndoTwist, [.. selected.Select(IDocumentCommand (w) => new UpdateWire(w with { TwistGroup = group }))]));
     }
 
@@ -154,16 +147,20 @@ internal static class WireNetEdits
             : SchematicStrings.Format(SchematicStrings.ShieldDone, selected.Count, group));
     }
 
-    private static string NextShieldGroup(ProjectDocument document)
+    private static string NextShieldGroup(ProjectDocument document) =>
+        NextGroup(document.Wires.Values.Select(w => w.ShieldGroup).OfType<string>().ToHashSet(StringComparer.Ordinal), "SH");
+
+    /// <summary>The first of <paramref name="prefix"/>1, 2, 3… that is not among <paramref name="taken"/>: the name of a new twisted or shield group.</summary>
+    public static string NextGroup(IReadOnlySet<string> taken, string prefix)
     {
-        var taken = document.Wires.Values.Select(w => w.ShieldGroup).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        ArgumentNullException.ThrowIfNull(taken);
         var number = 1;
-        while (taken.Contains(string.Create(CultureInfo.InvariantCulture, $"SH{number}")))
+        while (taken.Contains(string.Create(CultureInfo.InvariantCulture, $"{prefix}{number}")))
         {
             number++;
         }
 
-        return string.Create(CultureInfo.InvariantCulture, $"SH{number}");
+        return string.Create(CultureInfo.InvariantCulture, $"{prefix}{number}");
     }
 
     /// <summary>SR-WT-03: the number of the one selected wire.</summary>
