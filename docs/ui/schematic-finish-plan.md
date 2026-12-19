@@ -37,7 +37,7 @@ Drawn to [16-drawing-standard.md](../16-drawing-standard.md), with function type
 Batch (a) **built 2026-12-19**, before the gate (owner: go on): 61 parts - ATO, MINI, MICRO2, MAXI, MIDI and MEGA fuses and an
 ATO-footprint breaker; what each was checked against is in [library/README.md](../../library/README.md). No fusible link part.
 The gate of P passed 2026-12-19 (owner). **Batches (b)…(g) built 2026-12-19, a first selection** (owner: real makers of off-highway and
-autonomous machines, a few parts per kind): 36 parts of 15 makers and 15 FLRY-B wires, each with its datasheet in
+autonomous machines, a few parts per kind): 36 parts of 14 makers and 15 FLRY-B wires, each with its datasheet in
 [library/README.md](../../library/README.md). Still without a part, for want of a readable datasheet: alternator, starter, ignition
 switch, safety relay, fusible link, radar, 3D camera, wireless emergency stop. A four-pair Ethernet port has no block yet (LiDAR).
 
