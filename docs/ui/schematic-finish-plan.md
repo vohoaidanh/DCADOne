@@ -58,7 +58,7 @@ Order: d (title block gallery) → e (Placeholder) → f (updates) → g (page l
 ### Added 2026-12-19 ([decisions.md](decisions.md))
 - CR-47 *Automatic wires keep apart*: approved and **built 2026-12-19**. It changes how every drawing looks, so it comes before the
   owner's last run.
-- CR-48 *Revisions are made in dcad*: approved 2026-12-19, before F7.
+- CR-48 *Revisions are made in dcad*: approved and **built 2026-12-19**.
 - CR-49 *Ready for a second workspace and for plugins*: Proposed; after F7, before U4.
 
 ### F7 - Sign-off (S9). Needs the owner
@@ -78,7 +78,7 @@ The other 31 symbols (CR-40 f) and more parts are content with no dependency. Th
 | Supply rails (KL.30 / 15 / 31 as a potential that joins nets by name) | left out by the owner, 2026-12-18; a supply on another page is still drawn with off-page arrows |
 | Logo / images (CR-35 step 3, CORE-B6, SR-INS-15) | left out by the owner, 2026-12-18 |
 | Macros (a saved piece of circuit) | the most useful next feature, EPLAN's *window macro*; needs a CR; copy and paste covers the need until then. First after the sign-off |
-| Release and revisions (M6-T6) | needed before drawings go to a workshop officially; its own milestone item |
+| Releasing a harness (the rest of M6-T6) | revisions of the project are built (CR-48); a harness has none before U4 |
 | Excel import (M6-T3, T8) | export is built; import touches nothing above |
 | High voltage | symbols and product groups of their own; its own CR |
 | Part lifecycle and families (CR-13) | deferred by the owner |

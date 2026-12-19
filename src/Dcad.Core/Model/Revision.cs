@@ -10,4 +10,8 @@ namespace Dcad.Core.Model;
 public sealed record Revision(string Rev, DateTimeOffset Date, string Author, string Description)
 {
     public ValueList<HarnessId> ReleasedHarnessIds { get; init; } = [];
+
+    /// <summary>CR-48: the fingerprint of the project as it was released, to tell later whether it has changed since; null when
+    /// the revision was entered without one. Revisions and the locks of wire numbers are not part of it.</summary>
+    public string? Fingerprint { get; init; }
 }

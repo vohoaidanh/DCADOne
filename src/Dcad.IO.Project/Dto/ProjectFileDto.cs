@@ -152,6 +152,8 @@ internal sealed class RevisionDto
     public string? Description { get; set; }
 
     public List<Guid>? ReleasedHarnesses { get; set; }
+
+    public string? Fingerprint { get; set; }
 }
 
 /// <summary>CR-34 / CR-35: a library plot frame file (<c>plotframes/&lt;namespace&gt;/&lt;name&gt;.json</c>): the plot frame in the same form the project file uses.</summary>

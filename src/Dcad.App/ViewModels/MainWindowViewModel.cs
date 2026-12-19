@@ -707,6 +707,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         }
     }
 
+    /// <summary>Status bar (CR-48): the newest revision, and whether the project has changed since.</summary>
+    public global::Dcad.App.Output.RevisionWatch Revision { get; } = new();
+
     /// <summary>Status bar (SH-13): the active document's field from its kind (<see cref="IDocumentKind.StatusText"/>,
     /// a page's "Page 2/5"), or empty.</summary>
     public string PageStatus
@@ -1436,6 +1439,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         }
     }
 
+    /// <summary>RELEASE (CR-48): the check first, so the dialog can show what it found and the DRC tab lists it.</summary>
+    async Task IShellCommands.ReleaseAsync()
+    {
+        if (Session.Store is not { } store)
+        {
+            return;
+        }
+
+        var summary = Drc.Run();
+        Output.Show(OutputViewModel.DrcTabId);
+        var viewModel = new global::Dcad.App.Output.ReleaseViewModel(store, [.. Drc.Issues.Select(i => i.Issue)], summary, DateTimeOffset.Now, (message, severity) => CommandLine.Report(message, severity));
+        await _dialogs.ShowAsync(new global::Dcad.App.Output.ReleaseDialog { DataContext = viewModel }).ConfigureAwait(true);
+    }
+
     /// <summary>The DRC command: runs the rules, shows the DRC list, and returns the summary for the command line.</summary>
     (string Summary, MessageSeverity Severity) IShellCommands.RunDrc()
     {
@@ -1576,6 +1593,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         }
 
         Selection.Attach(Session.Store);
+        Revision.Follow(Session.Store);
 
         if (_sheetsStore is { } previous)
         {

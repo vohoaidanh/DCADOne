@@ -802,6 +802,14 @@ public static class IconData
         ["redo"] = new([
             new("M16 6.5H9A5.5 5.5 0 0 0 9 17.5H16", null, IconRole.Blue, 2.4, 1, null, true, false),
             new("M20.5 6.5L16 2.9L16 10.1Z", IconRole.Blue, null, 0, 1, null, false, false)], 0, 0, 24),
+        ["release-revision"] = new([
+            new("M4 2.5H13L17 6.5V20.5H4Z", IconRole.Paper, IconRole.Ink, 1.5, 1, null, false, false),
+            new("M13 2.5V6.5H17", null, IconRole.Ink, 1.2, 1, null, false, false),
+            new("M4.75 16H16.25V19.75H4.75Z", IconRole.Blue, null, 0, 1, null, false, false),
+            new("M7 7L14 7", null, IconRole.Ink, 1.2, 1, null, false, false),
+            new("M7 10L12 10", null, IconRole.Ink, 1.2, 1, null, false, false),
+            new("M13 18A5 5 0 1 0 23 18A5 5 0 1 0 13 18Z", IconRole.Green, IconRole.White, 1.2, 1, null, false, false),
+            new("M15.6 18.2L17.4 20L20.6 16.4", null, IconRole.White, 1.6, 1, null, false, false)], 0, 0, 24),
         ["reload"] = new([
             new("M5 11A7 7 0 0 1 17.6 7", null, IconRole.Blue, 2.2, 1, null, true, false),
             new("M19.6 6.6L16.6 4.2L16.6 9Z", IconRole.Blue, null, 0, 1, null, false, false),

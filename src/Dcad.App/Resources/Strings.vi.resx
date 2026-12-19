@@ -239,6 +239,22 @@
   <data name="TablesWriteFailed" xml:space="preserve"><value>Không ghi được {0}: {1}</value></data>
   <data name="TablesOpenFailed" xml:space="preserve"><value>Đã ghi bảng nhưng không mở được: {0}</value></data>
   <data name="TablesWorking" xml:space="preserve"><value>Đang ghi bảng…</value></data>
+  <data name="ReleaseTitle" xml:space="preserve"><value>Phát hành phiên bản</value></data>
+  <data name="ReleaseIndex" xml:space="preserve"><value>Phiên bản</value></data>
+  <data name="ReleaseDate" xml:space="preserve"><value>Ngày</value></data>
+  <data name="ReleaseAuthor" xml:space="preserve"><value>Người làm</value></data>
+  <data name="ReleaseText" xml:space="preserve"><value>Nội dung thay đổi</value></data>
+  <data name="ReleaseCheck" xml:space="preserve"><value>Kiểm tra</value></data>
+  <data name="ReleaseAnyway" xml:space="preserve"><value>Vẫn phát hành khi còn {0} lỗi</value></data>
+  <data name="ReleaseLocks" xml:space="preserve"><value>Khung tên sẽ hiện phiên bản này. {0} số dây sẽ được khoá, đánh lại số không đổi được chúng.</value></data>
+  <data name="ReleaseRun" xml:space="preserve"><value>Phát hành</value></data>
+  <data name="ReleaseNoIndex" xml:space="preserve"><value>Nhập ký hiệu phiên bản, ví dụ B.</value></data>
+  <data name="ReleaseExists" xml:space="preserve"><value>Dự án đã có phiên bản {0}.</value></data>
+  <data name="ReleaseBadDate" xml:space="preserve"><value>Nhập ngày theo năm-tháng-ngày, ví dụ 2026-12-31.</value></data>
+  <data name="ReleaseDone" xml:space="preserve"><value>Đã phát hành phiên bản {0}.</value></data>
+  <data name="StatusRevision" xml:space="preserve"><value>Phiên bản {0}</value></data>
+  <data name="StatusChangedSince" xml:space="preserve"><value>Đã đổi so với {0}</value></data>
+  <data name="StatusRevisionTip" xml:space="preserve"><value>Phiên bản mới nhất của dự án. Xuất bản ▸ Phát hành phiên bản để tạo bản tiếp theo.</value></data>
   <data name="BackstageExportPdf" xml:space="preserve"><value>PDF</value></data>
   <data name="BackstageExportPdfNote" xml:space="preserve"><value>Mọi trang hoặc một khoảng trang, màu hoặc đen trắng, một tệp vector.</value></data>
   <data name="BackstageExportTables" xml:space="preserve"><value>Bảng (Excel / CSV)</value></data>

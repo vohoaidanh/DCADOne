@@ -39,6 +39,7 @@ internal static class ProjectFileMapper
             Author = Map.Text(r.Author),
             Description = Map.Text(r.Description),
             ReleasedHarnesses = Map.List(r.ReleasedHarnessIds, h => h.Value),
+            Fingerprint = r.Fingerprint,
         }),
     };
 
@@ -70,6 +71,7 @@ internal static class ProjectFileMapper
         Revisions = Map.List(dto.Revisions, r => new Revision(r.Rev, r.Date, r.Author ?? string.Empty, r.Description ?? string.Empty)
         {
             ReleasedHarnessIds = Map.List(r.ReleasedHarnesses, h => new HarnessId(h)),
+            Fingerprint = r.Fingerprint,
         }),
     };
 

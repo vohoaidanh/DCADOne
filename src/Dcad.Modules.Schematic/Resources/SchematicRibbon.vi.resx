@@ -272,6 +272,10 @@
   <data name="SR_OUT_04_Help" xml:space="preserve"><value>Mở bảng vật tư (BOM): các linh kiện của dự án và số lượng.</value></data>
   <data name="SR_OUT_05" xml:space="preserve"><value>Đánh lại số dây</value></data>
   <data name="SR_OUT_05_Help" xml:space="preserve"><value>Đánh số lại dây: chọn phạm vi (đang chọn, trang, dự án), số bắt đầu và bước nhảy. Số đã khoá được giữ nguyên.</value></data>
+  <data name="RibbonGroup_output_outrev" xml:space="preserve"><value>Phiên bản</value></data>
+  <data name="SR_OUT_06" xml:space="preserve"><value>Phát hành phiên bản</value></data>
+  <data name="SR_OUT_06_Help" xml:space="preserve"><value>Đặt phiên bản tiếp theo cho dự án: ký hiệu, ngày, người làm và nội dung thay đổi. Dự án được kiểm tra trước, và khung tên hiện phiên bản mới.
+Mọi số dây được khoá, nên đánh lại số không làm đổi số đã phát hành. Thanh trạng thái báo khi bản vẽ đã đổi so với bản phát hành.</value></data>
   <data name="RibbonTab_view" xml:space="preserve"><value>Xem</value></data>
   <data name="RibbonGroup_view_zoom" xml:space="preserve"><value>Thu phóng</value></data>
   <data name="SR_VIEW_01" xml:space="preserve"><value>Vừa trang</value></data>

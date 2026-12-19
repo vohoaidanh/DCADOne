@@ -11,7 +11,7 @@ namespace Dcad.App.Commands;
 
 /// <summary>
 /// The shell's own typed commands (docs/07-ui-ux.md section 4): UNDO / REDO, DRC, PROPERTIES, EXPORTPDF / PRINT (RP-01,
-/// RP-02: every page kind of the project, so the shell's), EXPORTTABLES (RP-05) - global, every workspace has them. NEWDEVICE and the drawing
+/// RP-02: every page kind of the project, so the shell's), EXPORTTABLES (RP-05), RELEASE (CR-48) - global, every workspace has them. NEWDEVICE and the drawing
 /// commands are the Schematic module's (its page commands).
 /// </summary>
 public static class CadCommands
@@ -71,6 +71,7 @@ public static class CadCommands
             Immediate("PROPERTIES", [], () => shell?.ShowProperties()),
             Immediate("EXPORTPDF", [], () => WithProject("EXPORTPDF", () => _ = shell!.ExportPdfAsync(print: false))),
             Immediate("PRINT", [], () => WithProject("PRINT", () => _ = shell!.ExportPdfAsync(print: true))),
+            Immediate("RELEASE", [], () => WithProject("RELEASE", () => _ = shell!.ReleaseAsync())),
             new("EXPORTTABLES", ["EXPORTEXCEL"], () => new ActionCommandSession(arguments =>
                 WithProject("EXPORTTABLES", () => _ = shell!.ExportTablesAsync(arguments.Trim().Length == 0 ? null : arguments.Trim().ToLowerInvariant())))),
         ];

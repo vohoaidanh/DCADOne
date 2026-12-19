@@ -537,6 +537,38 @@ public static class Strings
 
     public static string TablesWorking => Get(nameof(TablesWorking));
 
+    public static string ReleaseTitle => Get(nameof(ReleaseTitle));
+
+    public static string ReleaseIndex => Get(nameof(ReleaseIndex));
+
+    public static string ReleaseDate => Get(nameof(ReleaseDate));
+
+    public static string ReleaseAuthor => Get(nameof(ReleaseAuthor));
+
+    public static string ReleaseText => Get(nameof(ReleaseText));
+
+    public static string ReleaseCheck => Get(nameof(ReleaseCheck));
+
+    public static string ReleaseAnyway => Get(nameof(ReleaseAnyway));
+
+    public static string ReleaseLocks => Get(nameof(ReleaseLocks));
+
+    public static string ReleaseRun => Get(nameof(ReleaseRun));
+
+    public static string ReleaseNoIndex => Get(nameof(ReleaseNoIndex));
+
+    public static string ReleaseExists => Get(nameof(ReleaseExists));
+
+    public static string ReleaseBadDate => Get(nameof(ReleaseBadDate));
+
+    public static string ReleaseDone => Get(nameof(ReleaseDone));
+
+    public static string StatusRevision => Get(nameof(StatusRevision));
+
+    public static string StatusChangedSince => Get(nameof(StatusChangedSince));
+
+    public static string StatusRevisionTip => Get(nameof(StatusRevisionTip));
+
     /// <summary>A string with its {0}, {1}… filled in (numbers as the invariant culture writes them).</summary>
     public static string Format(string text, params object?[] values) => string.Format(CultureInfo.InvariantCulture, text, values);
 

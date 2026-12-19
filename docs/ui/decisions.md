@@ -1685,7 +1685,7 @@ Built:             `Routing.WireSpreader`, rules in routing.md. On `machine-24v`
                    counts as lying on it.
 Affected:          WR-02, WR-08, routing.md, ADR 0017 (the path of an Auto wire depends on the page, not only on its ends).
 
-### CR-48  Revisions are made in dcad    Status: Approved 2026-12-19
+### CR-48  Revisions are made in dcad    Status: Approved and built 2026-12-19
 Raised:            2026-12-19, as CR-47. Brings the schematic half of M6-T6 forward.
 Found:             the title block prints the newest revision and Project properties lists them, but nothing in the app makes one
                    (Core `AddRevision` has no caller). A drawing cannot leave with a revision other than one typed on each page.
@@ -1699,6 +1699,10 @@ Decision:          1. Output ▸ *Release revision…* (`RELEASE`): the next ind
                       (a field in project.json, in place: CR-04).
 Not in it:         write-protected pages, marks on what changed, comparing two revisions, releasing a harness (U4).
 Order:             a) Core: the next index, the fingerprint, take back; b) the command and its dialog; c) Project properties and the status bar.
+Built:             `RELEASE` is the shell's (Output ▸ Release revision, SR-OUT-06): `Output.ReleaseViewModel`, `Output.RevisionWatch` for the status
+                   bar, IO `ProjectFingerprint` (the hash of the project's files without its revisions and number locks), Core `ReleaseRevision`,
+                   `CorrectRevision`, `TakeBackRevision`, `RevisionIndex`. A revision taken back leaves the wire numbers locked: which were
+                   locked before it is not known (undo does restore them).
 Affected:          M6-T6, PR-01, CR-46 (Revision and Date of issue then fill themselves in).
 
 ### CR-49  Ready for a second workspace and for plugins    Status: Proposed 2026-12-19

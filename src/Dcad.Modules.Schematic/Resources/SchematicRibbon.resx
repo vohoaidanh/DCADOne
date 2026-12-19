@@ -272,6 +272,10 @@
   <data name="SR_OUT_04_Help" xml:space="preserve"><value>Open the bill of materials: the parts of the project with their quantities.</value></data>
   <data name="SR_OUT_05" xml:space="preserve"><value>Renumber wires</value></data>
   <data name="SR_OUT_05_Help" xml:space="preserve"><value>Give the wires new numbers: choose the scope (selection, page, project), start and step. Locked numbers are kept.</value></data>
+  <data name="RibbonGroup_output_outrev" xml:space="preserve"><value>Revisions</value></data>
+  <data name="SR_OUT_06" xml:space="preserve"><value>Release revision</value></data>
+  <data name="SR_OUT_06_Help" xml:space="preserve"><value>Give the project its next revision: index, date, author and what changed. It is checked first, and the title blocks show the new revision.
+Every wire number is locked, so a renumber never changes a released number. The status bar says when the drawing has changed since.</value></data>
   <data name="RibbonTab_view" xml:space="preserve"><value>View</value></data>
   <data name="RibbonGroup_view_zoom" xml:space="preserve"><value>Zoom</value></data>
   <data name="SR_VIEW_01" xml:space="preserve"><value>Fit page</value></data>

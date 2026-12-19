@@ -38,7 +38,7 @@ internal sealed class RandomDocuments(int seed)
             PlotFrames = ValueDictionary.FromValues(Many(2, Template).DistinctBy(t => t.Id), t => t.Id),
             Options = ValueDictionary.FromValues(Many(3, () => new VariantOption(Key(), Maybe(Text) ?? string.Empty)).DistinctBy(o => o.Code), o => o.Code),
             Configurations = ValueDictionary.FromValues(Many(2, () => new VariantConfiguration(Key()) { OptionCodes = List(3, Key) }).DistinctBy(c => c.Name), c => c.Name),
-            Revisions = List(3, () => new Revision(Text(), Date(), Maybe(Text) ?? string.Empty, Maybe(Text) ?? string.Empty) { ReleasedHarnessIds = List(2, () => new HarnessId(Id())) }),
+            Revisions = List(3, () => new Revision(Text(), Date(), Maybe(Text) ?? string.Empty, Maybe(Text) ?? string.Empty) { ReleasedHarnessIds = List(2, () => new HarnessId(Id())), Fingerprint = Maybe(Key) }),
             Devices = ValueDictionary.FromValues(Many(5, Device), d => d.Id),
             Wires = ValueDictionary.FromValues(Many(6, Wire), w => w.Id),
             Cables = ValueDictionary.FromValues(Many(2, Cable), c => c.Id),

@@ -407,6 +407,9 @@
     <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
+  <Style Selector="Border.sfield TextBlock.changed">
+    <Setter Property="Foreground" Value="{DynamicResource ShWarnBrush}" />
+  </Style>
   <Style Selector="Button.slit">
     <Setter Property="Padding" Value="3,0" />
     <Setter Property="FontFamily" Value="{DynamicResource ShMonoFont}" />

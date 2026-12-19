@@ -125,6 +125,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-OUT-03"] = "EXPORTTABLES",
         ["SR-OUT-04"] = "BOM",
         ["SR-OUT-05"] = "RENUMBER",
+        ["SR-OUT-06"] = "RELEASE",
         ["SR-CHECK-11"] = "GENERICPARTS",
         ["SR-LIB-01"] = "LIBRARY",
         ["SR-LIB-02"] = "NEWPART",

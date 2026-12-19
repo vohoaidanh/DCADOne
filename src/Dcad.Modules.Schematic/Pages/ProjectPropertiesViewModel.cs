@@ -42,6 +42,8 @@ public sealed partial class ProjectPropertiesViewModel : ObservableObject
         "company", "customer", "number", "vehicle", "approvedBy", "logo",
     };
 
+    private const string DateFormat = "yyyy-MM-dd";
+
     private readonly DocumentStore _store;
 
     [ObservableProperty]
@@ -89,6 +91,23 @@ public sealed partial class ProjectPropertiesViewModel : ObservableObject
     [ObservableProperty]
     private string? _error;
 
+    [ObservableProperty]
+    private string _newestIndex = string.Empty;
+
+    [ObservableProperty]
+    private string _newestDate = string.Empty;
+
+    [ObservableProperty]
+    private string _newestAuthor = string.Empty;
+
+    [ObservableProperty]
+    private string _newestText = string.Empty;
+
+    /// <summary>CR-48: the newest revision goes when the dialog is accepted.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanCorrect))]
+    private bool _isTakenBack;
+
     public ProjectPropertiesViewModel(DocumentStore store)
     {
         ArgumentNullException.ThrowIfNull(store);
@@ -127,8 +146,18 @@ public sealed partial class ProjectPropertiesViewModel : ObservableObject
             }
         }
 
-        // Revisions
-        Revisions = new ReadOnlyCollection<Revision>(doc.Revisions.ToList());
+        // Revisions (CR-48): the newest can be corrected or taken back, the older ones are read only, newest first.
+        Revisions = new ReadOnlyCollection<Revision>([.. doc.Revisions.Take(doc.Revisions.Count - 1).Reverse()]);
+        if (doc.Revisions.Count > 0)
+        {
+            var newest = doc.Revisions[^1];
+            HasRevision = true;
+            _newestIndex = newest.Rev;
+            _newestDate = newest.Date.ToString(DateFormat, CultureInfo.InvariantCulture);
+            _newestAuthor = newest.Author;
+            _newestText = newest.Description;
+            TakeBackText = SchematicStrings.Format(SchematicStrings.RevisionTakeBack, newest.Rev);
+        }
 
         // Statistics
         _pageCount = doc.Sheets.Count;
@@ -140,7 +169,16 @@ public sealed partial class ProjectPropertiesViewModel : ObservableObject
 
     public ObservableCollection<CustomPropertyRow> CustomProperties { get; } = [];
 
+    /// <summary>The revisions before the newest, newest first.</summary>
     public ReadOnlyCollection<Revision> Revisions { get; }
+
+    public bool HasRevision { get; }
+
+    public bool HasOlderRevisions => Revisions.Count > 0;
+
+    public bool CanCorrect => !IsTakenBack;
+
+    public string TakeBackText { get; } = string.Empty;
 
     public event EventHandler? Applied;
 
@@ -201,7 +239,32 @@ public sealed partial class ProjectPropertiesViewModel : ObservableObject
             Properties = ValueDictionary.Create(props),
         };
 
-        var result = _store.Execute(new UpdateMeta(updated));
+        List<IDocumentCommand> commands = [new UpdateMeta(updated)];
+        if (HasRevision && _store.Current.Revisions is { Count: > 0 } revisions)
+        {
+            var newest = revisions[^1];
+            if (IsTakenBack)
+            {
+                commands.Add(new TakeBackRevision(newest.Rev));
+            }
+            else if (!DateTime.TryParseExact(NewestDate.Trim(), DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
+            {
+                Error = SchematicStrings.RevisionBadDate;
+                return;
+            }
+            else
+            {
+                // The time of day of a revision made elsewhere stays while its day does.
+                var date = day == newest.Date.Date ? newest.Date : new DateTimeOffset(day, TimeSpan.Zero);
+                var corrected = new CorrectRevision(NewestIndex.Trim(), date, NewestAuthor.Trim(), NewestText.Trim());
+                if ((corrected.Rev, corrected.Date, corrected.Author, corrected.Text) != (newest.Rev, newest.Date, newest.Author, newest.Description))
+                {
+                    commands.Add(corrected);
+                }
+            }
+        }
+
+        var result = _store.Execute(commands.Count == 1 ? commands[0] : new Transaction(SchematicStrings.UiProjectPropertiesTitle, commands));
         if (!result.Succeeded)
         {
             Error = string.Join("; ", result.Errors.Select(e => e.Message));

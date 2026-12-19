@@ -1852,5 +1852,25 @@ public static class SchematicStrings
 
     public static string SettingSignalNames => Get(nameof(SettingSignalNames));
 
+    public static string RevisionNone => Get(nameof(RevisionNone));
+
+    public static string RevisionNewest => Get(nameof(RevisionNewest));
+
+    public static string RevisionOlder => Get(nameof(RevisionOlder));
+
+    public static string RevisionIndex => Get(nameof(RevisionIndex));
+
+    public static string RevisionDate => Get(nameof(RevisionDate));
+
+    public static string RevisionAuthor => Get(nameof(RevisionAuthor));
+
+    public static string RevisionText => Get(nameof(RevisionText));
+
+    public static string RevisionTakeBack => Get(nameof(RevisionTakeBack));
+
+    public static string RevisionTakeBackTip => Get(nameof(RevisionTakeBackTip));
+
+    public static string RevisionBadDate => Get(nameof(RevisionBadDate));
+
     public static string SettingKeepWiresApart => Get(nameof(SettingKeepWiresApart));
 }

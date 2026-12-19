@@ -257,6 +257,10 @@ internal static class SchematicRibbonLayout
                 new("SR-OUT-04", null, "bom", RibbonItemKind.Small, "SR_OUT_04") { AvailableIn = "S8" },
                 new("SR-OUT-05", null, "renumber-wires", RibbonItemKind.Small, "SR_OUT_05") { Shortcut = "RN", AvailableIn = "S8" },
             ]),
+            new("output.outrev", "RibbonGroup_output_outrev", 30,
+            [
+                new("SR-OUT-06", null, "release-revision", RibbonItemKind.Large, "SR_OUT_06") { AvailableIn = "S9" },
+            ]),
             ]),
         new("view", "RibbonTab_view", 90, SchematicModule.WorkspaceId,
             [

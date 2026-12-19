@@ -239,6 +239,22 @@
   <data name="TablesWriteFailed" xml:space="preserve"><value>Could not write {0}: {1}</value></data>
   <data name="TablesOpenFailed" xml:space="preserve"><value>The tables were written but could not be opened: {0}</value></data>
   <data name="TablesWorking" xml:space="preserve"><value>Writing the tables…</value></data>
+  <data name="ReleaseTitle" xml:space="preserve"><value>Release revision</value></data>
+  <data name="ReleaseIndex" xml:space="preserve"><value>Revision</value></data>
+  <data name="ReleaseDate" xml:space="preserve"><value>Date</value></data>
+  <data name="ReleaseAuthor" xml:space="preserve"><value>Author</value></data>
+  <data name="ReleaseText" xml:space="preserve"><value>What changed</value></data>
+  <data name="ReleaseCheck" xml:space="preserve"><value>Check</value></data>
+  <data name="ReleaseAnyway" xml:space="preserve"><value>Release with {0} error(s)</value></data>
+  <data name="ReleaseLocks" xml:space="preserve"><value>The title blocks show this revision. {0} wire number(s) will be locked, so a renumber cannot change them.</value></data>
+  <data name="ReleaseRun" xml:space="preserve"><value>Release</value></data>
+  <data name="ReleaseNoIndex" xml:space="preserve"><value>Give the revision an index, such as B.</value></data>
+  <data name="ReleaseExists" xml:space="preserve"><value>The project already has a revision {0}.</value></data>
+  <data name="ReleaseBadDate" xml:space="preserve"><value>Write the date as year-month-day, such as 2026-12-31.</value></data>
+  <data name="ReleaseDone" xml:space="preserve"><value>Revision {0} released.</value></data>
+  <data name="StatusRevision" xml:space="preserve"><value>Rev {0}</value></data>
+  <data name="StatusChangedSince" xml:space="preserve"><value>Changed since {0}</value></data>
+  <data name="StatusRevisionTip" xml:space="preserve"><value>The newest revision of the project. Output ▸ Release revision makes the next one.</value></data>
   <data name="BackstageExportPdf" xml:space="preserve"><value>PDF</value></data>
   <data name="BackstageExportPdfNote" xml:space="preserve"><value>Every page or a range, colour or black and white, one vector file.</value></data>
   <data name="BackstageExportTables" xml:space="preserve"><value>Tables (Excel / CSV)</value></data>

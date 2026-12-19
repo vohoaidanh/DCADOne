@@ -224,6 +224,7 @@
     'SR-OUT-03': exportTables,
     'SR-OUT-04': bom,
     'SR-OUT-05': renumber,
+    'SR-OUT-06': H('Give the project its next revision: index, date, author and what changed. It is checked first, and the title blocks show the new revision.\nEvery wire number is locked, so a renumber never changes a released number. The status bar says when the drawing has changed since.', 'Đặt phiên bản tiếp theo cho dự án: ký hiệu, ngày, người làm và nội dung thay đổi. Dự án được kiểm tra trước, và khung tên hiện phiên bản mới.\nMọi số dây được khoá, nên đánh lại số không làm đổi số đã phát hành. Thanh trạng thái báo khi bản vẽ đã đổi so với bản phát hành.'),
 
     // Library
     'SR-LIB-01': H('Open the Library Manager: every part and symbol of the project and the libraries, with search, filters and details.',

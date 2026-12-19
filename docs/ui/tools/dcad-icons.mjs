@@ -243,6 +243,7 @@ export const ICONS = {
   // outputs
   'export-pdf': [...page(), F(rect(4.75, 13, 14.5, 5.5), 'red'), S(line(7, 15.75, 17, 15.75), 'white', 1.6, { dash: [2.2, 1] })],
   'print': [FS(rect(7, 2.5, 10, 6, 0.6), 'paper', 'ink', 1.2), FS(rect(2.5, 8, 19, 9, 1.8), 'ink', 'ink', 1), F(circle(18, 11, 1), 'green'), FS(rect(6.5, 14, 11, 7.5, 0.6), 'paper', 'ink', 1.2), S(line(8.5, 17, 15.5, 17), 'blue', 1.3), S(line(8.5, 19.3, 13.5, 19.3), 'blue', 1.3)],
+  'release-revision': [...page(4, 2.5, 13, 18), ...titleStrip(4, 2.5, 13, 18), S(line(7, 7, 14, 7), 'ink', 1.2), S(line(7, 10, 12, 10), 'ink', 1.2), ...badge.check()],
   'export-tables': [...table(2.5, 3.5, 15, 15, 'blue'), ...badge.right()],
   'renumber-wires': [...[6, 12].flatMap(y => [wirePath(line(2, y, 14, y), 1.8), FS(rect(5, y - 3.8, 5, 3.4, 0.6), 'paper', 'ink', 1)]), ...badge.renumber()],
 

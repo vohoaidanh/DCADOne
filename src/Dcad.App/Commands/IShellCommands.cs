@@ -23,4 +23,7 @@ public interface IShellCommands
     /// <summary>EXPORTTABLES (RP-05): the Export tables dialog over the open project; <paramref name="only"/> = a report id
     /// ticks only that table (a table's *Export…*). Never throws (a failure is reported).</summary>
     Task ExportTablesAsync(string? only);
+
+    /// <summary>RELEASE (CR-48): checks the project and shows the Release revision dialog.</summary>
+    Task ReleaseAsync();
 }

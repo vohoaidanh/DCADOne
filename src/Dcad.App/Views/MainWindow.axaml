@@ -456,6 +456,11 @@
           <Border Classes="sfield" IsVisible="{Binding PageStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
             <TextBlock Text="{Binding PageStatus}" />
           </Border>
+          <!-- CR-48: the newest revision, or that the project has changed since it. -->
+          <Border Classes="sfield" IsVisible="{Binding Revision.Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                  ToolTip.Tip="{x:Static loc:Strings.StatusRevisionTip}">
+            <TextBlock Classes.changed="{Binding Revision.HasChanged}" Text="{Binding Revision.Status}" />
+          </Border>
           <Border Classes="sfield" IsVisible="{Binding LanguageChangeNotice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
             <TextBlock Text="{Binding LanguageChangeNotice}" Foreground="{DynamicResource ShWarnBrush}" />
           </Border>

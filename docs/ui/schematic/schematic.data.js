@@ -159,7 +159,9 @@ ribbon: [
   { id:'outtab', en:'Tables', vi:'Bảng', items:[
    { id:'SR-OUT-03', en:'Export tables', vi:'Xuất bảng', icon:'export-tables', size:'L', step:'S8', spec:'RP-05', does:'Device list, wire list and BOM to an Excel workbook or CSV files.' },
    { id:'SR-OUT-04', en:'BOM', vi:'Bảng vật tư', icon:'bom', size:'S', step:'S8', spec:'RP-04', does:'Open the bill of materials table.' },
-   { id:'SR-OUT-05', en:'Renumber wires', vi:'Đánh lại số dây', icon:'renumber-wires', size:'S', key:'RN', step:'S8', spec:'RP-07', does:'Same command as Wiring ▸ Renumber.' } ]} ]},
+   { id:'SR-OUT-05', en:'Renumber wires', vi:'Đánh lại số dây', icon:'renumber-wires', size:'S', key:'RN', step:'S8', spec:'RP-07', does:'Same command as Wiring ▸ Renumber.' } ]},
+  { id:'outrev', en:'Revisions', vi:'Phiên bản', items:[
+   { id:'SR-OUT-06', en:'Release revision', vi:'Phát hành phiên bản', icon:'release-revision', size:'L', step:'S9', spec:'CR-48', does:'Give the project its next revision (A, B, C…), check it first and lock the wire numbers.' } ]} ]},
  { id:'view', en:'View', vi:'Xem', groups:[
   { id:'zoom', en:'Zoom', vi:'Thu phóng', items:[
    { id:'SR-VIEW-01', en:'Fit page', vi:'Vừa trang', icon:'fit-page', size:'L', key:'Ctrl+9', step:'U3.1', spec:'CV-02', does:'Whole page in view.' },

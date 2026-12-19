@@ -50,6 +50,14 @@ public sealed class CommandLineViewModelTests
             return Task.CompletedTask;
         }
 
+        public int Releases { get; private set; }
+
+        public Task ReleaseAsync()
+        {
+            Releases++;
+            return Task.CompletedTask;
+        }
+
         public List<string?> TableExports { get; } = [];
 
         public Task ExportTablesAsync(string? only)
