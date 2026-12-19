@@ -131,7 +131,7 @@ public sealed partial class PlotFramesViewModel : ObservableObject, IVisibilityA
 
     public bool CanUseForNewProjects => Selected is { } card && card.Id != NewProjectFrame;
 
-    public bool CanUseLibraryVersion => _host.Store is not null && Selected is { Entry: { InProject: true, InLibrary: true, ProjectCopyDiffers: true } };
+    public bool CanUseLibraryVersion => _host.Store is not null && Selected is { Entry: { InProject: true, ProjectCopyDiffers: true } };
 
     public string DeleteQuestion => PendingDelete is not { } card ? string.Empty
         : _pendingScope == PlotFrameDeleteScope.Project

@@ -287,6 +287,22 @@ public sealed class PlotFramesTests
         Assert.Equal("newer", store.Current.PlotFrames["acme/a3-revisions"].Description);
     }
 
+    /// <summary>CR-46: a frame only dcad ships is brought up to date too - a project made before the title block was drawn again.</summary>
+    [Fact]
+    public void ACopyOfAShippedFrame_ThatIsOlder_IsFlagged_AndUpdated()
+    {
+        var (host, library, store) = Project();
+        Assert.All(PlotFrameCatalog.Build(store.Current, library.PlotFrames, "en"), e => Assert.False(e.ProjectCopyDiffers)); // a new project has nothing old
+        var now = store.Current.PlotFrames[PlotFrameDefaults.A3LandscapeId];
+        Assert.True(store.Execute(new Dcad.Core.Commands.Project.SetPlotFrame(now with { TitleBlocks = [] })).Succeeded);
+        var entry = PlotFrameCatalog.Build(store.Current, library.PlotFrames, "en").Single(e => e.Id == now.Id);
+        Assert.True(entry.ProjectCopyDiffers);
+
+        Assert.Null(PlotFrameOperations.UseLibraryVersion(host, entry));
+
+        Assert.Equal(now, store.Current.PlotFrames[now.Id]);
+    }
+
     [Fact]
     public void ExportThenImport_BringsATemplateBack_ButNotOverOneThatIsThere()
     {

@@ -38,7 +38,8 @@ public enum PlotFrameRemovalBlock
 /// <param name="SourceId">The library source that supplies it (the highest-priority one holding it), or null.</param>
 /// <param name="PagesUsing">How many pages of the open project use it.</param>
 /// <param name="IsDefault">The project's default for new pages.</param>
-/// <param name="ProjectCopyDiffers">The project holds a copy that is not the library's - a later change of the library has not reached it.</param>
+/// <param name="ProjectCopyDiffers">The project holds a copy that is not the library's, nor - for a frame only dcad ships - dcad's as it
+/// is now: a later change has not reached it (<see cref="PlotFrameCatalog.Current"/> is what it would become).</param>
 public sealed record PlotFrameEntry(PlotFrame Frame, PlotFrameOrigin Origins, string? SourceId, int PagesUsing, bool IsDefault, bool ProjectCopyDiffers)
 {
     public string Id => Frame.Id;
@@ -89,7 +90,7 @@ public static class PlotFrameCatalog
             }
 
             var applies = own ?? held ?? shipped!;
-            var differs = own is not null && held is not null && own with { SourceLibrary = null } != held with { SourceLibrary = null };
+            var differs = own is not null && Versions(id, held).ToList() is { Count: > 0 } versions && !versions.Contains(own with { SourceLibrary = null });
             entries.Add(new PlotFrameEntry(
                 applies,
                 origins,
@@ -101,6 +102,19 @@ public static class PlotFrameCatalog
 
         return [.. entries.OrderByDescending(e => e.IsDefault).ThenBy(e => e.Frame.NameFor(language), StringComparer.CurrentCultureIgnoreCase).ThenBy(e => e.Id, StringComparer.Ordinal)];
     }
+
+    /// <summary>The frame a project's copy is brought up to date with: the library's, else dcad's own; null when only the project has it.</summary>
+    public static PlotFrame? Current(string id, IEnumerable<PlotFrame> library)
+    {
+        ArgumentNullException.ThrowIfNull(library);
+        return Versions(id, library.FirstOrDefault(t => t.Id == id)).FirstOrDefault();
+    }
+
+    /// <summary>What a copy may be without being out of date. A new project starts with <see cref="PlotFrameDefaults.All"/>, whose A4 has a
+    /// taller title block than the one shipped under the same id, so either is dcad's.</summary>
+    private static IEnumerable<PlotFrame> Versions(string id, PlotFrame? held) =>
+        held is not null ? [held with { SourceLibrary = null }]
+        : new[] { PlotFrameDefaults.All.GetValueOrDefault(id), PlotFrameDefaults.Shipped.GetValueOrDefault(id) }.OfType<PlotFrame>();
 
     /// <summary>The entries whose id, name, description or paper contain every word of <paramref name="text"/> (any case).</summary>
     public static IEnumerable<PlotFrameEntry> Search(IEnumerable<PlotFrameEntry> entries, string? text, string? language)

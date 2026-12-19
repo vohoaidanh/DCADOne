@@ -14,7 +14,7 @@
   <data name="ActionDuplicate" xml:space="preserve"><value>Duplicate</value></data>
   <data name="ActionDelete" xml:space="preserve"><value>Delete</value></data>
   <data name="ActionSetDefault" xml:space="preserve"><value>Set as default</value></data>
-  <data name="ActionUseLibrary" xml:space="preserve"><value>Use the library version here</value></data>
+  <data name="ActionUseLibrary" xml:space="preserve"><value>Use the newest version here</value></data>
   <data name="ActionImport" xml:space="preserve"><value>Import…</value></data>
   <data name="ActionExport" xml:space="preserve"><value>Export…</value></data>
   <data name="PillProject" xml:space="preserve"><value>Project</value></data>
@@ -44,7 +44,7 @@
   <data name="NothingToDelete" xml:space="preserve"><value>{0} is only built in; there is nothing to delete.</value></data>
   <data name="NoProject" xml:space="preserve"><value>Open a project first.</value></data>
   <data name="DefaultDone" xml:space="preserve"><value>{0} is now the default for new pages.</value></data>
-  <data name="UseLibraryDone" xml:space="preserve"><value>{0} in this project is now the library version.</value></data>
+  <data name="UseLibraryDone" xml:space="preserve"><value>{0} in this project is now the newest version.</value></data>
   <data name="Saved" xml:space="preserve"><value>Plot frame {0} saved to {1}.</value></data>
   <data name="SavedProject" xml:space="preserve"><value>Plot frame {0} saved in this project.</value></data>
   <data name="EditBuiltIn" xml:space="preserve"><value>A built-in plot frame cannot be edited; duplicate it and edit the copy.</value></data>

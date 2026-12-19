@@ -14,7 +14,7 @@
   <data name="ActionDuplicate" xml:space="preserve"><value>Nhân đôi</value></data>
   <data name="ActionDelete" xml:space="preserve"><value>Xoá</value></data>
   <data name="ActionSetDefault" xml:space="preserve"><value>Đặt làm mặc định</value></data>
-  <data name="ActionUseLibrary" xml:space="preserve"><value>Dùng bản thư viện trong dự án</value></data>
+  <data name="ActionUseLibrary" xml:space="preserve"><value>Dùng bản mới nhất trong dự án</value></data>
   <data name="ActionImport" xml:space="preserve"><value>Nhập…</value></data>
   <data name="ActionExport" xml:space="preserve"><value>Xuất…</value></data>
   <data name="PillProject" xml:space="preserve"><value>Dự án</value></data>
@@ -44,7 +44,7 @@
   <data name="NothingToDelete" xml:space="preserve"><value>{0} chỉ là bản dựng sẵn; không có gì để xoá.</value></data>
   <data name="NoProject" xml:space="preserve"><value>Hãy mở một dự án trước.</value></data>
   <data name="DefaultDone" xml:space="preserve"><value>{0} giờ là mặc định cho trang mới.</value></data>
-  <data name="UseLibraryDone" xml:space="preserve"><value>{0} trong dự án giờ là bản của thư viện.</value></data>
+  <data name="UseLibraryDone" xml:space="preserve"><value>{0} trong dự án giờ là bản mới nhất.</value></data>
   <data name="Saved" xml:space="preserve"><value>Đã lưu khung bản vẽ {0} vào {1}.</value></data>
   <data name="SavedProject" xml:space="preserve"><value>Đã lưu khung bản vẽ {0} trong dự án.</value></data>
   <data name="EditBuiltIn" xml:space="preserve"><value>Khung bản vẽ dựng sẵn không sửa được; hãy nhân đôi rồi sửa bản sao.</value></data>

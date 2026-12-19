@@ -118,7 +118,7 @@ public static class PlotFrameOperations
             return PlotFrameStrings.NoProject;
         }
 
-        if (host.Library.PlotFrames.FirstOrDefault(t => t.Id == entry.Id) is not { } held)
+        if (PlotFrameCatalog.Current(entry.Id, host.Library.PlotFrames) is not { } held)
         {
             return PlotFrameStrings.Format(PlotFrameStrings.NothingToDelete, entry.Id);
         }

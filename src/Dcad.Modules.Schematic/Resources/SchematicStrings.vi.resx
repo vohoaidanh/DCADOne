@@ -857,7 +857,7 @@
   <data name="PlotFrameWhereLibrary" xml:space="preserve"><value>Thư viện: {0}</value></data>
   <data name="PlotFrameWhereShipped" xml:space="preserve"><value>Có sẵn trong dcad</value></data>
   <data name="PlotFrameCurrent" xml:space="preserve"><value>Trang này đang dùng</value></data>
-  <data name="PlotFrameNewerInLibrary" xml:space="preserve"><value>Thư viện có bản mới hơn</value></data>
+  <data name="PlotFrameNewerInLibrary" xml:space="preserve"><value>Có bản mới hơn</value></data>
   <data name="PlotFrameUsedBy" xml:space="preserve"><value>{0} trang đang dùng</value></data>
   <data name="PlotFramePaperLine" xml:space="preserve"><value>{0} · {1} × {2} mm · {3} × {4} ô lưới</value></data>
   <data name="PlotFrameApplyTo" xml:space="preserve"><value>Áp dụng cho</value></data>

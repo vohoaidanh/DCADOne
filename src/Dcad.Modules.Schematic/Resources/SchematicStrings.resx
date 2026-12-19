@@ -857,7 +857,7 @@
   <data name="PlotFrameWhereLibrary" xml:space="preserve"><value>Library: {0}</value></data>
   <data name="PlotFrameWhereShipped" xml:space="preserve"><value>Shipped with dcad</value></data>
   <data name="PlotFrameCurrent" xml:space="preserve"><value>On this page</value></data>
-  <data name="PlotFrameNewerInLibrary" xml:space="preserve"><value>Newer in library</value></data>
+  <data name="PlotFrameNewerInLibrary" xml:space="preserve"><value>Newer version</value></data>
   <data name="PlotFrameUsedBy" xml:space="preserve"><value>Used by {0} page(s)</value></data>
   <data name="PlotFramePaperLine" xml:space="preserve"><value>{0} · {1} × {2} mm · {3} × {4} zones</value></data>
   <data name="PlotFrameApplyTo" xml:space="preserve"><value>Apply to</value></data>
