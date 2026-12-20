@@ -1796,7 +1796,7 @@ Existing drawings: a channel drawn before as a small symbol stays as it is until
                    the new way at once, its pins further apart.
 Affected:          ADR 0023, docs/05-file-format.md, `items/device-functions.md` MD-14.
 
-### CR-52  Revision history in the title block; making parts and symbols in steps    Status: Approved 2026-12-20 (owner: "duyet")
+### CR-52  Revision history in the title block; making parts and symbols in steps    Status: Approved 2026-12-20 (owner: "duyet"), built the same day (a, b, c)
 Raised:            2026-12-20, owner: the revision history need not be a separate thing, it is part of the title block, at its left and joined to
                    it, typed by hand to note the changes; and making a new symbol or part is hard and its workflow confusing.
 Found:             1. The history was a block of its own above the title block, and only the newest row could be edited (CR-48).

@@ -24,40 +24,10 @@ public sealed class PartTypesTests
 
         Assert.Equal(PartId.Parse("hella/4ra-933-332"), relay.Id);
         Assert.Equal(["30", "85", "86", "87", "87a"], relay.ConnectionPoints.Single().Pins.Select(p => p.Id));
-        Assert.Equal([InternalLinkKind.Coil, InternalLinkKind.ContactNO, InternalLinkKind.ContactNC], relay.InternalLinks.Select(l => l.Kind));
+        Assert.Empty(relay.InternalLinks); // the coil and the contact give them (ADR 0023 §8)
         Assert.Equal([("coil", "dcad.iec/relay-coil"), ("contact", "dcad.iec/contact-changeover")], relay.Functions.Select(m => (m.Id, m.Drawn().Value)));
         Assert.Equal(new LocalPinRef("P", "87a"), relay.Functions[1].Points["12"]);
         Assert.Empty(PartValidator.Validate(relay).Errors);
-    }
-
-    [Fact]
-    public void D100_TheGalleryGroupsTheTypes_DrawsThem_AndThePreviewSaysWhatYouGet()
-    {
-        var library = Samples.Service();
-        library.AttributeDefs =
-        [
-            new AttributeDef("coilVoltage", AttributeKind.Text) { Required = true },
-            new AttributeDef("contactRating", AttributeKind.Text) { Required = true },
-        ];
-        var dialog = new NewPartViewModel(new TestHost(library));
-
-        Assert.Equal([LibraryStrings.GroupSwitching, LibraryStrings.GroupLoads, LibraryStrings.GroupWiring, LibraryStrings.GroupElectronics, LibraryStrings.GroupOtherWays],
-            dialog.StartGroups.Select(g => g.Title));
-        Assert.True(dialog.Starts.Single(s => s.Start.Id == "relay").HasThumbnail); // what it draws
-        Assert.False(dialog.Starts.Single(s => s.Start.Id == "module").HasThumbnail); // an empty drawing: its glyph
-        Assert.False(dialog.Starts.Single(s => s.Start.Id == "symbol").HasThumbnail); // nothing to draw before a symbol is chosen
-
-        dialog.SelectStartCommand.Execute(dialog.Starts.Single(s => s.Start.Id == "relay"));
-
-        Assert.True(dialog.Starts.Single(s => s.Start.Id == "relay").IsSelected);
-        Assert.Single(dialog.Starts, s => s.IsSelected);
-        Assert.True(dialog.HasPreview); // before Create, with no maker or number yet
-        Assert.Equal("coil  ·  contact", dialog.PreviewRoles);
-        Assert.Equal(LibraryStrings.Format(LibraryStrings.NewPartYouGet, 2, 5, 3) + "  ·  " + LibraryStrings.Format(LibraryStrings.NewPartToFill, 2), dialog.YouGet);
-
-        dialog.SelectStartCommand.Execute(dialog.Starts.Single(s => s.Start.Id == "symbol"));
-        Assert.False(dialog.HasPreview);
-        Assert.Equal(LibraryStrings.NewPartNoPreview, dialog.YouGet);
     }
 
     [Fact]
@@ -67,7 +37,6 @@ public sealed class PartTypesTests
 
         Assert.Equal(["30", "85", "86", "87"], relay.ConnectionPoints.Single().Pins.Select(p => p.Id));
         Assert.Equal("dcad.iec/contact-no", relay.Functions[1].Drawn().Value);
-        Assert.Equal(2, relay.InternalLinks.Count);
     }
 
     [Theory]
@@ -124,35 +93,5 @@ public sealed class PartTypesTests
         Assert.Null(editor.CurrentFunction);
         editor.PastePins("1\tKL30\tPower\n2\tGND\tGround\n3\tOUT1");
         Assert.Equal(3, editor.Pins.Count);
-    }
-
-    [Fact]
-    public void NewConnector_OpensTheDialogOnTheConnectorType_ItsGridOptionsAsked()
-    {
-        var dialog = new NewPartViewModel(new TestHost(Samples.Service()), startId: "connector");
-
-        Assert.Equal("connector", dialog.Start!.Start.Id);
-        Assert.Contains(dialog.Options, o => o.Option.Key == "rows");
-        Assert.Equal("blank", new NewPartViewModel(new TestHost(Samples.Service()), startId: "no-such-type").Start!.Start.Id);
-    }
-
-    [Fact]
-    public void TheDialog_AsksTheTypeFirst_ItsOptionsAndCategoryFollow_AndABadPatternBlocksCreate()
-    {
-        var host = new TestHost(Samples.Service());
-        var dialog = new NewPartViewModel(host) { Maker = "ACME", PartNumber = "X-12" };
-
-        dialog.Starts.Single(s => s.Start.Id == "relay").IsSelected = true;
-        Assert.Equal(ProductGroupId.Relay.Value, dialog.SelectedCategory!.Value);
-        Assert.Equal([RelayType.ContactsKey], dialog.Options.Select(o => o.Option.Key));
-
-        dialog.Starts.Single(s => s.Start.Id == "connector").IsSelected = true;
-        dialog.Options.Single(o => o.Option.Key == "pattern").Value = "X";
-        Assert.Equal(LibraryStrings.ConnectorPatternRepeats, dialog.StartError);
-        Assert.False(dialog.CreateCommand.CanExecute(null));
-
-        dialog.Options.Single(o => o.Option.Key == "pattern").Value = "{n}";
-        dialog.CreateCommand.Execute(null);
-        Assert.Equal(12, dialog.Draft!.Part.ConnectionPoints.Single().Pins.Count);
     }
 }

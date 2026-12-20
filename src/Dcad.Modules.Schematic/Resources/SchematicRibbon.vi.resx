@@ -243,9 +243,9 @@
   <data name="SR_LIB_06_Help" xml:space="preserve"><value>Đọc lại mọi thư mục thư viện (khi tệp bị đổi bên ngoài dcad).</value></data>
   <data name="RibbonGroup_library_libnew" xml:space="preserve"><value>Tạo mới</value></data>
   <data name="SR_LIB_02" xml:space="preserve"><value>Linh kiện mới</value></data>
-  <data name="SR_LIB_02_Help" xml:space="preserve"><value>Tạo linh kiện mới (từ trống, từ ký hiệu hoặc bản sao) trong trình soạn linh kiện.</value></data>
+  <data name="SR_LIB_02_Help" xml:space="preserve"><value>Tạo linh kiện mới theo ba bước: loại, hình và chân, mã hàng. Cũng có thể chép từ linh kiện có sẵn.</value></data>
   <data name="SR_LIB_03" xml:space="preserve"><value>Ký hiệu mới</value></data>
-  <data name="SR_LIB_03_Help" xml:space="preserve"><value>Vẽ ký hiệu mới trong trình soạn ký hiệu.</value></data>
+  <data name="SR_LIB_03_Help" xml:space="preserve"><value>Tạo ký hiệu mới: chọn nó vẽ cái gì và bắt đầu từ đâu, rồi vẽ trong trình soạn ký hiệu.</value></data>
   <data name="SR_LIB_04" xml:space="preserve"><value>Tạo giắc nhanh</value></data>
   <data name="SR_LIB_04_Help" xml:space="preserve"><value>Tạo linh kiện giắc từ số hàng, số cột và kiểu đánh số.</value></data>
   <data name="SR_LIB_07" xml:space="preserve"><value>Sửa linh kiện</value></data>

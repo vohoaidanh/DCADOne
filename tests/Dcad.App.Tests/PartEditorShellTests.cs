@@ -33,11 +33,14 @@ public sealed class PartEditorShellTests
             if (dialog is NewPartDialog { DataContext: NewPartViewModel viewModel })
             {
                 Asked++;
+                viewModel.ChooseKindCommand.Execute(viewModel.Kinds.Single(k => k.Start.Id == "fuse"));
+                viewModel.NextCommand.Execute(null);
+                viewModel.NextCommand.Execute(null);
                 viewModel.Maker = maker;
                 viewModel.PartNumber = number;
                 viewModel.SelectedCategory = viewModel.Categories.Single(c => c.Value == ProductGroupId.Fuse.Value);
                 viewModel.SelectedTarget = viewModel.Targets.Single(t => t.Value == LibraryIndex.ProjectId);
-                viewModel.CreateCommand.Execute(null);
+                viewModel.OpenEditorCommand.Execute(null);
             }
 
             return Task.CompletedTask;

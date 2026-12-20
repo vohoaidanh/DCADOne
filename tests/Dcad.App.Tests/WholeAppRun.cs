@@ -79,6 +79,9 @@ internal sealed partial class WholeAppRun : IDialogService, IProjectDialogServic
     /// <summary>The last dialog: done once it was answered.</summary>
     public Task Shown { get; private set; } = Task.CompletedTask;
 
+    /// <summary>The dialog being answered (<see cref="Look(Window, string)"/> reads it as it is then).</summary>
+    public Window? Dialog { get; private set; }
+
     /// <summary>The folder of the next New project.</summary>
     public string? NewProjectFolder { get; set; }
 
@@ -169,6 +172,7 @@ internal sealed partial class WholeAppRun : IDialogService, IProjectDialogServic
     {
         var window = Assert.IsAssignableFrom<Window>(dialog);
         Dialogs.Add(window.GetType().Name);
+        Dialog = window;
         window.Show();
         try
         {

@@ -2,186 +2,279 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:e="using:Dcad.Modules.Library.PartEditor.Editor"
         xmlns:loc="using:Dcad.Modules.Library"
-        xmlns:canvas="using:Dcad.Canvas.Avalonia"
+        xmlns:cav="using:Dcad.Canvas.Avalonia"
         x:Class="Dcad.Modules.Library.PartEditor.Views.NewPartDialog"
         x:DataType="e:NewPartViewModel"
         Title="{x:Static loc:LibraryStrings.NewPartTitle}"
-        Width="980" Height="640" MinWidth="760" MinHeight="520" CanResize="True"
+        Width="900" Height="660" MinWidth="760" MinHeight="520"
         WindowStartupLocation="CenterOwner">
-  <!-- PE-01, D-100, CR-17: left the type gallery (PartStarts.All under their headings, each with what it draws); right the
-       type's answers, then the part's maker, number, id, category and where it is saved, and a live preview with what the
-       part will have. One primary action. -->
+  <!-- PE-01, CR-52 c: three steps - what kind, its pieces with their drawings and pins, its number and library. Every decision is in
+       NewPartViewModel. -->
   <Window.Styles>
     <StyleInclude Source="avares://Dcad.Modules.Library/Styles/StudioStyles.axaml" />
-    <Style Selector="Button.type">
-      <Setter Property="Width" Value="104" />
-      <Setter Property="Height" Value="96" />
-      <Setter Property="Margin" Value="0,0,8,8" />
-      <Setter Property="Padding" Value="6" />
+    <Style Selector="Button.kind">
+      <Setter Property="Width" Value="132" />
+      <Setter Property="Height" Value="104" />
+      <Setter Property="Margin" Value="0,0,10,10" />
+      <Setter Property="Padding" Value="8" />
       <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Background" Value="{DynamicResource ShCardBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ShCardLineBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="VerticalContentAlignment" Value="Stretch" />
     </Style>
-    <Style Selector="Button.type:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource ShCardBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
-    </Style>
-    <Style Selector="Button.type.on">
-      <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryBrush}" />
-      <Setter Property="BorderThickness" Value="2" />
+    <Style Selector="Button.kind.on">
       <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
-    </Style>
-    <Style Selector="Button.type.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryBrush}" />
-      <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
     </Style>
-    <Style Selector="TextBlock.fieldLabel">
-      <Setter Property="FontSize" Value="11.5" />
+    <Style Selector="Button.kind.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryBrush}" />
+    </Style>
+    <Style Selector="Border.step">
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="14,5" />
+      <Setter Property="Background" Value="{DynamicResource ShNeutralSoftBrush}" />
+    </Style>
+    <Style Selector="Border.step TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
+    </Style>
+    <Style Selector="Border.step.on">
+      <Setter Property="Background" Value="{DynamicResource ShPrimaryBrush}" />
+    </Style>
+    <Style Selector="Border.step.on TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource ShPrimaryInkBrush}" />
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0,2" />
+      <Setter Property="Foreground" Value="{DynamicResource ShPrimaryBrush}" />
+    </Style>
+    <Style Selector="TextBlock.label">
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
       <Setter Property="Margin" Value="0,0,0,5" />
     </Style>
   </Window.Styles>
-  <DockPanel Background="{DynamicResource ShCardBrush}">
-    <Border DockPanel.Dock="Bottom" Padding="20,12" BorderBrush="{DynamicResource ShCardLineBrush}" BorderThickness="0,1,0,0"
-            Background="{DynamicResource ShPageBrush}">
-      <DockPanel>
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-          <Button Content="{x:Static loc:LibraryStrings.Cancel}" Click="OnCancel" IsCancel="True" Classes="outline" />
-          <Button Content="{x:Static loc:LibraryStrings.NewPartCreateAndPlace}" Command="{Binding CreateAndPlaceCommand}" Classes="strong"
-                  IsVisible="{Binding CanPlaceAfter}" ToolTip.Tip="{x:Static loc:LibraryStrings.NewPartCreateAndPlaceTip}" />
-          <Button Command="{Binding CreateCommand}" IsDefault="True" Classes="primary" Padding="18,6">
-            <TextBlock><Run Text="{x:Static loc:LibraryStrings.NewPartCreate}" /><Run Text="  →" /></TextBlock>
-          </Button>
-        </StackPanel>
-        <TextBlock Text="{x:Static loc:LibraryStrings.NewPartNoTarget}" IsVisible="{Binding !HasTargets}" Foreground="{DynamicResource ShWarnInkBrush}"
-                   TextWrapping="Wrap" VerticalAlignment="Center" />
-      </DockPanel>
-    </Border>
-    <Grid ColumnDefinitions="380,*">
-      <!-- The type gallery. -->
-      <Border Background="{DynamicResource ShPageBrush}" BorderBrush="{DynamicResource ShCardLineBrush}" BorderThickness="0,0,1,0">
-        <ScrollViewer Padding="20,16,10,12">
-          <StackPanel Spacing="4">
-            <TextBlock Text="{x:Static loc:LibraryStrings.NewPartTypeHeader}" Classes="caption" Margin="0,0,0,8" />
-            <ItemsControl ItemsSource="{Binding StartGroups}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="e:StartGroup">
-                  <StackPanel Margin="0,4,0,6">
-                    <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="12" Margin="0,0,0,8" />
-                    <ItemsControl ItemsSource="{Binding Choices}">
-                      <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                          <WrapPanel />
-                        </ItemsPanelTemplate>
-                      </ItemsControl.ItemsPanel>
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="e:StartChoice">
-                          <Button Classes="type" Classes.on="{Binding IsSelected}"
-                                  Command="{Binding $parent[Window].((e:NewPartViewModel)DataContext).SelectStartCommand}" CommandParameter="{Binding}">
-                            <DockPanel>
-                              <TextBlock DockPanel.Dock="Bottom" Text="{Binding Label}" FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Center"
-                                         TextTrimming="CharacterEllipsis" Margin="0,5,0,0" />
-                              <Border Classes="board">
-                                <Panel>
-                                  <canvas:SymbolPreview Symbol="{Binding Thumbnail}" IsVisible="{Binding HasThumbnail}" Inset="5"
-                                                        TextElement.Foreground="{DynamicResource ShInkBrush}" />
-                                  <TextBlock Text="{Binding Glyph}" IsVisible="{Binding !HasThumbnail}" FontSize="24"
-                                             Foreground="{DynamicResource ShInk3Brush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Panel>
-                              </Border>
-                            </DockPanel>
-                          </Button>
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                  </StackPanel>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+  <cav:DialogFrame Title="{Binding Title}" Error="{Binding Error}" Scrolls="False">
+    <cav:DialogFrame.FooterStart>
+      <TextBlock Classes="sub" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="380" Text="{Binding ToDo}" />
+    </cav:DialogFrame.FooterStart>
+    <cav:DialogFrame.Footer>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="{x:Static loc:LibraryStrings.Cancel}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="{Binding !IsNumberStep}" />
+        <Button Content="{x:Static loc:LibraryStrings.NewPartOpenEditor}" Command="{Binding OpenEditorCommand}" IsVisible="{Binding IsNumberStep}" />
+        <Button Content="{x:Static loc:LibraryStrings.StepBack}" Command="{Binding BackCommand}" IsVisible="{Binding !IsKindStep}" />
+        <Button Classes="primary" Content="{x:Static loc:LibraryStrings.StepNext}" Command="{Binding NextCommand}" IsDefault="{Binding !IsNumberStep}" IsVisible="{Binding !IsNumberStep}" />
+        <Button Content="{x:Static loc:LibraryStrings.ActionSaveAndPlace}" Command="{Binding SaveAndPlaceCommand}">
+          <Button.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="IsNumberStep" />
+              <Binding Path="CanPlace" />
+            </MultiBinding>
+          </Button.IsVisible>
+        </Button>
+        <Button Classes="primary" Content="{x:Static loc:LibraryStrings.EditorSave}" Command="{Binding SaveCommand}" IsDefault="{Binding IsNumberStep}" IsVisible="{Binding IsNumberStep}" />
+      </StackPanel>
+    </cav:DialogFrame.Footer>
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,14">
+        <Border Classes="step" Classes.on="{Binding IsKindStep}"><TextBlock Text="{x:Static loc:LibraryStrings.PartStepKind}" /></Border>
+        <Border Classes="step" Classes.on="{Binding IsPiecesStep}"><TextBlock Text="{x:Static loc:LibraryStrings.PartStepPieces}" /></Border>
+        <Border Classes="step" Classes.on="{Binding IsNumberStep}"><TextBlock Text="{x:Static loc:LibraryStrings.PartStepNumber}" /></Border>
+      </StackPanel>
+
+      <Panel>
+        <!-- Step 1: the kind. -->
+        <DockPanel IsVisible="{Binding IsKindStep}">
+          <TextBox DockPanel.Dock="Top" Text="{Binding KindSearch}" PlaceholderText="{x:Static loc:LibraryStrings.PartKindSearch}" Margin="0,0,0,12" />
+          <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" Spacing="6">
+            <Button Classes="link" Content="{x:Static loc:LibraryStrings.PartCopyExisting}" Command="{Binding StartCopyCommand}" HorizontalAlignment="Left" />
+            <AutoCompleteBox IsVisible="{Binding IsCopying}" FilterMode="Contains" ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart}"
+                             ValueMemberBinding="{Binding Label}" PlaceholderText="{x:Static loc:LibraryStrings.NewPartChoosePart}" />
           </StackPanel>
-        </ScrollViewer>
-      </Border>
-
-      <!-- The answers and the preview. -->
-      <ScrollViewer Grid.Column="1" Padding="24,18">
-        <StackPanel Spacing="14">
-          <TextBlock Text="{Binding Start.Label, FallbackValue=''}" FontSize="18" FontWeight="Bold" />
-
-          <!-- The type's own questions, in a soft panel (CR-17). -->
-          <Border Classes="card" Background="{DynamicResource ShPageBrush}" Padding="14,12" IsVisible="{Binding HasOptions}">
-            <ItemsControl ItemsSource="{Binding Options}">
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Kinds}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                   <WrapPanel />
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="e:StartOptionViewModel">
+                <DataTemplate x:DataType="e:PartKindCard">
+                  <Button Classes="kind" Classes.on="{Binding IsSelected}" ToolTip.Tip="{Binding Label}"
+                          Command="{Binding $parent[Window].((e:NewPartViewModel)DataContext).ChooseKindCommand}" CommandParameter="{Binding}">
+                    <DockPanel>
+                      <TextBlock DockPanel.Dock="Bottom" Text="{Binding Label}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,5,0,0" />
+                      <Panel>
+                        <cav:SymbolPreview Symbol="{Binding Picture}" IsVisible="{Binding HasPicture}" Inset="5" TextElement.Foreground="{DynamicResource ShInkBrush}" />
+                        <TextBlock Classes="title" Text="{Binding Glyph}" IsVisible="{Binding !HasPicture}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Panel>
+                    </DockPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+
+        <!-- Step 2: the pieces, each with its drawing and its points on the real pins. -->
+        <ScrollViewer IsVisible="{Binding IsPiecesStep}">
+          <StackPanel Spacing="10" Margin="0,0,12,0">
+            <ItemsControl ItemsSource="{Binding Options}" IsVisible="{Binding HasOptions}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="e:StartOptionViewModel">
                   <StackPanel Width="250" Margin="0,0,14,6">
-                    <TextBlock Classes="fieldLabel" Text="{Binding Label}" />
-                    <ComboBox Classes="field" IsVisible="{Binding IsChoice}" HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" DisplayMemberBinding="{Binding Label}" />
-                    <TextBox Classes="field" IsVisible="{Binding !IsChoice}" Text="{Binding Value}" />
+                    <TextBlock Classes="label" Text="{Binding Label}" />
+                    <ComboBox IsVisible="{Binding IsChoice}" HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" DisplayMemberBinding="{Binding Label}" />
+                    <TextBox IsVisible="{Binding !IsChoice}" Text="{Binding Value}" />
                   </StackPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-          </Border>
-          <TextBlock Text="{Binding StartError}" IsVisible="{Binding HasStartError}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap" />
-          <AutoCompleteBox IsVisible="{Binding NeedsSymbol}" FilterMode="Contains" MinHeight="30"
-                           ItemsSource="{Binding Symbols}" SelectedItem="{Binding SelectedSymbol}" ValueMemberBinding="{Binding Label}"
-                           PlaceholderText="{x:Static loc:LibraryStrings.NewPartChooseSymbol}" />
-          <AutoCompleteBox IsVisible="{Binding NeedsPart}" FilterMode="Contains" MinHeight="30"
-                           ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart}" ValueMemberBinding="{Binding Label}"
-                           PlaceholderText="{x:Static loc:LibraryStrings.NewPartChoosePart}" />
-
-          <Grid ColumnDefinitions="*,14,*" RowDefinitions="Auto,12,Auto,12,Auto">
-            <StackPanel>
-              <TextBlock Classes="fieldLabel" Text="{x:Static loc:LibraryStrings.FieldMaker}" />
-              <TextBox Classes="field" x:Name="MakerBox" Text="{Binding Maker}" />
+            <TextBlock Classes="sub" TextWrapping="Wrap" Text="{x:Static loc:LibraryStrings.PiecesHint}" IsVisible="{Binding HasPieces}" />
+            <TextBlock TextWrapping="Wrap" Text="{x:Static loc:LibraryStrings.PiecesSeveralPorts}" IsVisible="{Binding !IsEditable}" />
+            <ItemsControl ItemsSource="{Binding Pieces}" IsEnabled="{Binding IsEditable}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="e:PartPieceViewModel">
+                  <Border Classes="card" Padding="12,10" Margin="0,0,0,8">
+                    <StackPanel Spacing="10">
+                      <Grid ColumnDefinitions="160,230,*,Auto">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                          <Border Classes="board" Width="104" Height="62">
+                            <cav:SymbolPreview Symbol="{Binding Picture}" Inset="6" TextElement.Foreground="{DynamicResource ShInkBrush}" />
+                          </Border>
+                          <StackPanel VerticalAlignment="Center" Spacing="3" Width="106">
+                            <TextBlock Classes="sub" Text="{Binding DrawingName}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DrawingName}" />
+                            <Button Classes="link" Content="{x:Static loc:LibraryStrings.PieceChangeDrawing}" Command="{Binding ChooseCommand}" HorizontalAlignment="Left" />
+                          </StackPanel>
+                        </StackPanel>
+                        <ItemsControl Grid.Column="2" ItemsSource="{Binding Points}" VerticalAlignment="Center">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                              <WrapPanel />
+                            </ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="e:PointPinViewModel">
+                              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,3,16,3">
+                                <TextBlock Classes="mono" Text="{Binding Point}" VerticalAlignment="Center" MinWidth="26" TextAlignment="Right" />
+                                <TextBlock Classes="sub" Text="→" VerticalAlignment="Center" />
+                                <TextBox Classes="mono" Width="64" Text="{Binding Pin}" />
+                              </StackPanel>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Grid.Column="3" Classes="ghost" Content="✕" Command="{Binding RemoveCommand}" VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:LibraryStrings.PieceRemove}" />
+                      </Grid>
+                      <!-- *Change drawing*: the symbols of this type, the last card draws a new one. -->
+                      <DockPanel IsVisible="{Binding IsChoosing}">
+                        <Button DockPanel.Dock="Right" Classes="outline" Content="{x:Static loc:LibraryStrings.PieceDrawNew}" Command="{Binding DrawNewCommand}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                        <ListBox ItemsSource="{Binding Drawings}" SelectedItem="{Binding SelectedDrawing}" Background="Transparent" BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                          <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                              <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                          </ListBox.ItemsPanel>
+                          <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="e:SymbolDrawingCard">
+                              <StackPanel Width="96" Spacing="3">
+                                <Border Classes="board" Height="60">
+                                  <cav:SymbolPreview Symbol="{Binding Picture}" Inset="6" TextElement.Foreground="{DynamicResource ShInkBrush}" />
+                                </Border>
+                                <TextBlock Classes="sub" Text="{Binding Name}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" ToolTip.Tip="{Binding Name}" />
+                              </StackPanel>
+                            </DataTemplate>
+                          </ListBox.ItemTemplate>
+                        </ListBox>
+                      </DockPanel>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel IsVisible="{Binding ShowsPins}">
+              <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.PartPins}" />
+              <TextBox Classes="mono" Text="{Binding PinsText}" TextWrapping="Wrap" PlaceholderText="1..48" />
+              <TextBlock Classes="sub" Margin="0,4,0,0" TextWrapping="Wrap" Text="{x:Static loc:LibraryStrings.PartPinsHint}" />
             </StackPanel>
-            <StackPanel Grid.Column="2">
-              <TextBlock Classes="fieldLabel" Text="{x:Static loc:LibraryStrings.FieldPartNumber}" />
-              <TextBox Classes="field" Text="{Binding PartNumber}" FontFamily="{DynamicResource ShMonoFont}" />
-            </StackPanel>
-            <StackPanel Grid.Row="2">
-              <TextBlock Classes="fieldLabel" Text="{x:Static loc:LibraryStrings.FieldCategory}" />
-              <ComboBox Classes="field" HorizontalAlignment="Stretch" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
-            </StackPanel>
-            <StackPanel Grid.Row="2" Grid.Column="2">
-              <TextBlock Classes="fieldLabel" Text="{x:Static loc:LibraryStrings.NewPartSaveIn}" />
-              <ComboBox Classes="field" HorizontalAlignment="Stretch" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" />
-            </StackPanel>
-            <StackPanel Grid.Row="4" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="8">
-              <TextBlock Text="{x:Static loc:LibraryStrings.FieldId}" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" />
-              <Border Classes="tag" IsVisible="{Binding IdText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                <TextBlock Text="{Binding IdText}" />
+            <StackPanel IsVisible="{Binding IsEditable}" Spacing="8">
+              <Button Classes="outline" Content="{x:Static loc:LibraryStrings.PieceAdd}" Command="{Binding ToggleAddingCommand}" HorizontalAlignment="Left" />
+              <Border Classes="card" Padding="10" IsVisible="{Binding IsAdding}" MaxWidth="460" HorizontalAlignment="Left">
+                <StackPanel Spacing="8" Width="430">
+                  <TextBox Text="{Binding PieceSearch}" PlaceholderText="{x:Static loc:LibraryStrings.NewSymbolSearch}" />
+                  <ListBox Height="180" ItemsSource="{Binding PieceTypes}" SelectedItem="{Binding AddedType}" Background="Transparent" BorderThickness="0">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="e:SymbolTypeChoice">
+                        <DockPanel>
+                          <TextBlock DockPanel.Dock="Right" Classes="sub" Text="{Binding Points}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </StackPanel>
               </Border>
-              <TextBlock Text="{Binding IdError}" IsVisible="{Binding HasIdError}" Foreground="{DynamicResource ShErrBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
             </StackPanel>
-          </Grid>
-
-          <!-- D-100: see before you create. -->
-          <StackPanel Spacing="8">
-            <TextBlock Text="{x:Static loc:LibraryStrings.NewPartPreview}" Classes="caption" />
-            <Border Height="220" Classes="board" CornerRadius="8">
-              <Panel>
-                <canvas:SymbolPreview Symbol="{Binding Preview}" IsVisible="{Binding HasPreview}" Inset="20" TextElement.Foreground="{DynamicResource ShInkBrush}" />
-                <TextBlock Text="{Binding PreviewRoles}" Classes="sub mono" FontSize="10.5" Margin="12,9" />
-              </Panel>
-            </Border>
-            <Border Classes="pill primary" HorizontalAlignment="Left">
-              <StackPanel Orientation="Horizontal">
-                <Ellipse />
-                <TextBlock Text="{Binding YouGet}" FontSize="11.5" />
-              </StackPanel>
-            </Border>
           </StackPanel>
-        </StackPanel>
-      </ScrollViewer>
-    </Grid>
-  </DockPanel>
+        </ScrollViewer>
+
+        <!-- Step 3: the number, the library, the values. -->
+        <ScrollViewer IsVisible="{Binding IsNumberStep}">
+          <StackPanel Spacing="14" Margin="0,0,12,0">
+            <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,12,Auto,12,Auto">
+              <StackPanel>
+                <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.FieldMaker}" />
+                <TextBox Text="{Binding Maker}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.FieldPartNumber}" />
+                <TextBox Text="{Binding PartNumber}" />
+                <TextBlock Classes="sub mono" Margin="0,4,0,0" Text="{Binding IdText}" />
+              </StackPanel>
+              <StackPanel Grid.Row="2">
+                <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.NewPartSaveIn}" />
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" />
+              </StackPanel>
+              <StackPanel Grid.Row="2" Grid.Column="2">
+                <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.FieldCategory}" />
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
+              </StackPanel>
+              <StackPanel Grid.Row="4" Grid.ColumnSpan="3">
+                <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.FieldDescription}" />
+                <TextBox Text="{Binding Description}" PlaceholderText="{x:Static loc:LibraryStrings.PartNotNeeded}" />
+              </StackPanel>
+            </Grid>
+            <StackPanel IsVisible="{Binding HasValues}" Spacing="8">
+              <TextBlock Classes="caption" Text="{x:Static loc:LibraryStrings.PartValues}" />
+              <ItemsControl ItemsSource="{Binding Values}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="e:PartValueViewModel">
+                    <StackPanel Width="250" Margin="0,0,14,10">
+                      <TextBlock Classes="sub" Text="{Binding Label}" Margin="0,0,0,4" />
+                      <TextBox IsVisible="{Binding !IsChoice}" Text="{Binding Text}" PlaceholderText="{x:Static loc:LibraryStrings.PartNotNeeded}" />
+                      <ComboBox IsVisible="{Binding IsChoice}" HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding Text}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Panel>
+    </DockPanel>
+  </cav:DialogFrame>
 </Window>

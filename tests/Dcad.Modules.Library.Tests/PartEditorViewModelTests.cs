@@ -157,46 +157,4 @@ public sealed class PartEditorViewModelTests
         Assert.Equal(["library.part:user.local|user/horn"], host.Opened);
         Assert.Contains(LibraryStrings.Format(LibraryStrings.EditPartUnknown, "nobody/none"), host.Reports);
     }
-
-    [Fact]
-    public void NewPart_OffersTheWritableLibraries_SaysATakenId_AndRemembersTheTarget()
-    {
-        var library = Samples.Service();
-        library.Holders[PartId.Parse("bosch/horn-twin")] = ["user.local"];
-        var host = new TestHost(library);
-        var dialog = new NewPartViewModel(host);
-
-        Assert.Equal(["user.local"], dialog.Targets.Select(t => t.Value)); // the read-only and the bundled ones are not offered
-        dialog.Maker = "Bosch";
-        dialog.PartNumber = "horn twin";
-        Assert.Equal("bosch/horn-twin", dialog.IdText);
-        Assert.True(dialog.HasIdError);
-        Assert.False(dialog.CreateCommand.CanExecute(null));
-
-        dialog.PartNumber = "horn-single";
-        dialog.CreateCommand.Execute(null);
-
-        Assert.Equal((PartId.Parse("bosch/horn-single"), "user.local"), (dialog.Result!.Value.Part.Id, dialog.Result.Value.Target));
-        Assert.Equal("user.local", host.Settings.Read(NewPartViewModel.LastTargetKey));
-    }
-
-    [Fact]
-    public void NewPart_FromASymbol_NeedsTheSymbol_AndTakesItsCategory()
-    {
-        var library = Samples.Service();
-        var symbol = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/fuse"), Function = FunctionTypeId.Parse("dcad/fuse"), Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left)] };
-        library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [symbol], functionTypes: Samples.Blocks, productGroups: [new ProductGroup { Id = ProductGroupId.Fuse, Functions = [FunctionTypeId.Parse("dcad/fuse")] }]);
-        var dialog = new NewPartViewModel(new TestHost(library));
-        dialog.Starts.Single(s => s.Start.Id == "symbol").IsSelected = true;
-        dialog.Maker = "ACME";
-        dialog.PartNumber = "F-20";
-
-        Assert.True(dialog.NeedsSymbol);
-        Assert.False(dialog.CreateCommand.CanExecute(null));
-        dialog.SelectedSymbol = dialog.Symbols.Single();
-        Assert.Equal(ProductGroupId.Fuse.Value, dialog.SelectedCategory?.Value);
-        dialog.CreateCommand.Execute(null);
-
-        Assert.Equal("P", dialog.Result!.Value.Part.ConnectionPoints.Single().Id);
-    }
 }

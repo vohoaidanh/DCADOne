@@ -186,39 +186,6 @@ public sealed class PartEditSessionTests
     [Fact]
     public void AnEmptySlug_GivesNoId() => Assert.Null(PartStarts.IdFor("ACME", " / "));
 
-    [Theory]
-    [InlineData("electrical/protection/fuse-ato", PortKind.Blade)]
-    [InlineData("electrical/relays/mini", PortKind.Blade)]
-    [InlineData("electrical/lighting", PortKind.Connector)]
-    public void FromASymbol_AGroupUnderFusesOrRelays_HasBladesToo(string group, PortKind kind)
-    {
-        var symbol = new LibrarySymbol { Id = SymbolRef.Parse("dcad.iec/fuse"), Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left)] };
-
-        var part = PartStarts.All.Single(s => s.Id == "symbol").Create(new PartStartInput("ACME", "F-20", ProductGroupId.Parse(group), Symbol: symbol));
-
-        Assert.Equal(kind, Assert.Single(part.ConnectionPoints).Kind);
-    }
-
-    [Fact]
-    public void FromASymbol_APortP_APinPerSymbolPin_AndAnIdentityMap()
-    {
-        var symbol = new LibrarySymbol
-        {
-            Id = SymbolRef.Parse("dcad.iec/fuse"),
-            Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left), new LibrarySymbolPin("2", new Point2(10, 0), Direction.Right)],
-        };
-        var start = PartStarts.All.Single(s => s.Id == "symbol");
-
-        var part = start.Create(new PartStartInput("ACME", "F-20", ProductGroupId.Fuse, Symbol: symbol));
-
-        var port = Assert.Single(part.ConnectionPoints);
-        Assert.Equal(("P", PortKind.Blade), (port.Id, port.Kind));
-        Assert.Equal(["1", "2"], port.Pins.Select(p => p.Id));
-        var map = Assert.Single(part.Functions);
-        Assert.Equal(("symbol", new LocalPinRef("P", "2")), (map.Id, map.Points["2"]));
-        Assert.Empty(PartValidator.Validate(part).Errors);
-    }
-
     [Fact]
     public void ACopy_KeepsEverythingButIdMakerNumberRevisionAndProvenance()
     {

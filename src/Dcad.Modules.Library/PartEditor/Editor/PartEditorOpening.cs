@@ -108,22 +108,65 @@ public static class PartEditorOpening
 
     /// <summary>The New symbol dialog (CR-52 b), then the symbol editor on the unsaved symbol.</summary>
     /// <param name="copyOf">Save as / Duplicate to edit: the symbol to start from, chosen already.</param>
-    public static async Task NewSymbolAsync(IUiHost host, LibrarySymbol? copyOf = null)
+    public static Task NewSymbolAsync(IUiHost host, LibrarySymbol? copyOf = null) => NewSymbolAsync(host, copyOf, type: null, done: null);
+
+    /// <param name="type">What it has to draw (a piece of a new part); null asks.</param>
+    /// <param name="done">Run when the symbol's tab closes - with the symbol as saved, or null - or at once when the dialog was given
+    /// up; the editor then offers *Save and go back*.</param>
+    private static async Task NewSymbolAsync(IUiHost host, LibrarySymbol? copyOf, FunctionTypeId? type, Func<LibrarySymbol?, Task>? done)
     {
         ArgumentNullException.ThrowIfNull(host);
-        var dialog = new NewSymbolViewModel(host, copyOf);
+        var dialog = new NewSymbolViewModel(host, copyOf, type);
         await host.ShowDialogAsync(new NewSymbolDialog { DataContext = dialog }).ConfigureAwait(true);
         if (dialog.Result is { } made)
         {
-            OpenNew(host, made.Symbol, made.Target);
+            OpenNew(host, made.Symbol, made.Target, done);
+        }
+        else if (done is not null)
+        {
+            await done(null).ConfigureAwait(true);
         }
     }
 
-    private static void OpenNew(IUiHost host, LibrarySymbol symbol, string target)
+    private static void OpenNew(IUiHost host, LibrarySymbol symbol, string target, Func<LibrarySymbol?, Task>? done = null)
     {
         var key = SymbolKeyOf(target, symbol.Id);
-        PendingSymbols.GetOrCreateValue(host)[key] = SymbolMode.Session(symbol, SymbolTargetOf(host, target), id => TypeOf(host, id), isNew: true);
+        var session = SymbolMode.Session(symbol, SymbolTargetOf(host, target), id => TypeOf(host, id), isNew: true);
+        PendingSymbols.GetOrCreateValue(host)[key] = session;
+        if (done is not null)
+        {
+            GoingBack.GetOrCreateValue(host).Add(key);
+            WhenClosed(host, target, key, () => done(session.IsNew ? null : SymbolMode.SymbolOf(session.BaselineState)));
+        }
+
         host.OpenView(SymbolEditorDocumentKind.KindId, key);
+    }
+
+    // The symbol tabs opened for a piece of a new part: closing one goes back to it (per host).
+    private static readonly ConditionalWeakTable<IUiHost, HashSet<string>> GoingBack = new();
+
+    /// <summary>The symbol of this tab is drawn for a new part: its editor offers *Save and go back*.</summary>
+    internal static bool GoesBack(IUiHost host, string key) => GoingBack.TryGetValue(host, out var keys) && keys.Contains(key);
+
+    private static void WhenClosed(IUiHost host, string target, string key, Func<Task> then)
+    {
+        var project = host.Store;
+        void OnClosed(object? sender, DocumentRef closed)
+        {
+            if (closed.Kind != SymbolEditorDocumentKind.KindId || closed.Key != key)
+            {
+                return;
+            }
+
+            host.DocumentClosed -= OnClosed;
+            GoingBack.GetOrCreateValue(host).Remove(key);
+            if (target != LibraryIndex.ProjectId || ReferenceEquals(host.Store, project)) // else the project closed, and the symbol's tab with it
+            {
+                _ = then();
+            }
+        }
+
+        host.DocumentClosed += OnClosed;
     }
 
     /// <summary>A source holds the id, or the project does.</summary>
@@ -224,26 +267,44 @@ public static class PartEditorOpening
         return true;
     }
 
-    /// <summary>NEWPART (PE-01, SR-LIB-02): the New part dialog, then the editor on the unsaved part. With
-    /// <paramref name="copyOf"/> it starts as a copy of that part (Save as, Duplicate to edit), drawn by the same symbols.</summary>
-    public static async Task NewPartAsync(IUiHost host, Part? copyOf = null, string? startId = null)
+    /// <summary>NEWPART (PE-01, SR-LIB-02, CR-52 c): the New part dialog, whose steps save the part, or open the full editor on it
+    /// unsaved. With <paramref name="copyOf"/> it starts as a copy of that part (Save as, Duplicate to edit), drawn by the same
+    /// symbols.</summary>
+    public static Task NewPartAsync(IUiHost host, Part? copyOf = null, string? startId = null)
     {
         ArgumentNullException.ThrowIfNull(host);
-        var dialog = new NewPartViewModel(host, copyOf, startId);
+        return ShowNewPartAsync(host, new NewPartViewModel(host, copyOf, startId));
+    }
+
+    private static async Task ShowNewPartAsync(IUiHost host, NewPartViewModel dialog)
+    {
         await host.ShowDialogAsync(new NewPartDialog { DataContext = dialog }).ConfigureAwait(true);
+        if (dialog.DrawFor is { } piece)
+        {
+            // *Draw a new one*: the symbol editor, then the same dialog on the same step.
+            await NewSymbolAsync(host, copyOf: null, piece.TypeId, drawn =>
+            {
+                dialog.Resume(drawn);
+                return ShowNewPartAsync(host, dialog);
+            }).ConfigureAwait(true);
+            return;
+        }
+
         if (dialog.Result is not { } created)
         {
             return;
         }
 
-        var draft = dialog.Draft ?? new ComponentDraft(created.Part);
-        var session = new PartEditSession(draft, TargetOf(host, created.Target), isNew: true, CheckSources(host));
-        var key = KeyOf(created.Target, created.Part.Id);
-        Pending.GetOrCreateValue(host)[key] = session;
-        host.OpenView(PartEditorDocumentKind.KindId, key);
-        if (dialog.PlaceAfter && Find(host, PartEditorDocumentKind.KindId, key) is { } editor)
+        if (!dialog.IsSaved)
         {
-            await editor.PlaceAsync().ConfigureAwait(true);
+            var session = new PartEditSession(created.Part, TargetOf(host, created.Target), isNew: true, CheckSources(host));
+            var key = KeyOf(created.Target, created.Part.Id);
+            Pending.GetOrCreateValue(host)[key] = session;
+            host.OpenView(PartEditorDocumentKind.KindId, key);
+        }
+        else if (dialog.PlaceAfter)
+        {
+            host.RunCommand($"PLACEPART {created.Part.Id}");
         }
     }
 
@@ -365,6 +426,10 @@ internal sealed class SymbolEditorDocumentKind : IDocumentKind
         if (key is not null)
         {
             PartEditorOpening.Register(host, KindId, key, editor);
+            if (PartEditorOpening.GoesBack(host, key))
+            {
+                editor.GoBack = () => host.CloseView(KindId, key);
+            }
         }
 
         return new SymbolEditorView { DataContext = editor };

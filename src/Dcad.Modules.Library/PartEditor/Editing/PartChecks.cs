@@ -34,7 +34,7 @@ public sealed class AttributeChecks(Func<IReadOnlyList<AttributeDef>> definition
         foreach (var def in PartAttributes.DefinitionsOf(part, catalog(), definitions()))
         {
             var field = AttributeField(def.Key);
-            if (!part.Properties.TryGetValue(def.Key, out var value) || value.Length == 0)
+            if (PartAttributes.Stored(part, def.Key) is not { } value)
             {
                 if (def.Required)
                 {

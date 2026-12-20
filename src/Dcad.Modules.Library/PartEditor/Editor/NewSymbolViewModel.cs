@@ -103,12 +103,15 @@ public sealed partial class NewSymbolViewModel : ObservableObject
     private FieldChoice? _selectedTarget;
 
     /// <param name="copyOf">Save as / Duplicate to edit: the symbol to start from.</param>
-    public NewSymbolViewModel(IUiHost host, LibrarySymbol? copyOf = null)
+    /// <param name="type">What it has to draw (a piece of a new part): chosen, and the only one offered.</param>
+    public NewSymbolViewModel(IUiHost host, LibrarySymbol? copyOf = null, FunctionTypeId? type = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         _host = host;
         _extra = copyOf is null ? [] : [copyOf];
-        _types = SymbolTypeChoice.All(host.Library.Catalog);
+        _types = type is { } asked
+            ? PartEditorOpening.TypeOf(host, asked) is { } only ? [new SymbolTypeChoice(only)] : []
+            : SymbolTypeChoice.All(host.Library.Catalog);
         Starts =
         [
             new(SymbolStart.Symbol, LibraryStrings.SymbolStartSymbol, "⧉"),
@@ -126,6 +129,10 @@ public sealed partial class NewSymbolViewModel : ObservableObject
         {
             SelectedType = Types.FirstOrDefault(t => t.Type.Id == FunctionTypes.ForSymbol(copyOf));
             Name = SymbolMode.Name(copyOf);
+        }
+        else if (type is not null)
+        {
+            SelectedType = Types.FirstOrDefault();
         }
 
         Update();

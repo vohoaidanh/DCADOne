@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Globalization;
 using System.Text;
 using Dcad.Core;
 using Dcad.Core.Collections;
@@ -11,13 +12,10 @@ namespace Dcad.Modules.Library.PartEditor.Editing;
 
 /// <summary>What the New part dialog asked (PE-01, D-88): the maker, the number, the category, the symbol or part to
 /// start from when the type needs one, and the type's own answers (<see cref="IPartStart.Options"/>).</summary>
-public sealed record PartStartInput(string Maker, string PartNumber, ProductGroupId Category, LibrarySymbol? Symbol = null, Part? Source = null)
+public sealed record PartStartInput(string Maker, string PartNumber, ProductGroupId Category, Part? Source = null)
 {
     /// <summary>The answers to the type's options, by key.</summary>
     public IReadOnlyDictionary<string, string> Options { get; init; } = new Dictionary<string, string>();
-
-    /// <summary>Where symbol ids are looked up (a type that draws its own symbol picks a free id).</summary>
-    public ISymbolLookup? Lookup { get; init; }
 
     public string Option(string key, string fallback) => Options.TryGetValue(key, out var value) ? value : fallback;
 }
@@ -42,8 +40,6 @@ public interface IPartStart
     /// <summary>What the type asks besides maker and number (relay contacts, connector rows…).</summary>
     IReadOnlyList<StartOption> Options => [];
 
-    bool NeedsSymbol => false;
-
     bool NeedsPart => false;
 
     /// <summary>Why these answers cannot make a part (shown under the options), else null.</summary>
@@ -61,14 +57,13 @@ public static class PartStarts
     public static IReadOnlyList<IPartStart> All { get; } =
     [
         new RelayType(),
-        new TwoPinType("fuse", () => LibraryStrings.TypeFuse, ProductGroupId.Fuse, PortKind.Blade, PartTypes.Fuse, InternalLinkKind.Fuse),
-        new TwoPinType("lamp", () => LibraryStrings.TypeLamp, ProductGroupId.Lamp, PortKind.Connector, PartTypes.Lamp, InternalLinkKind.Load),
-        new TwoPinType("motor", () => LibraryStrings.TypeMotor, ProductGroupId.Motor, PortKind.Connector, PartTypes.Motor, InternalLinkKind.Load),
-        new TwoPinType("switch", () => LibraryStrings.TypeSwitch, ProductGroupId.Switch, PortKind.Connector, PartTypes.Switch, InternalLinkKind.ContactNO),
+        new TwoPinType("fuse", () => LibraryStrings.TypeFuse, ProductGroupId.Fuse, PortKind.Blade, PartTypes.Fuse),
+        new TwoPinType("lamp", () => LibraryStrings.TypeLamp, ProductGroupId.Lamp, PortKind.Connector, PartTypes.Lamp),
+        new TwoPinType("motor", () => LibraryStrings.TypeMotor, ProductGroupId.Motor, PortKind.Connector, PartTypes.Motor),
+        new TwoPinType("switch", () => LibraryStrings.TypeSwitch, ProductGroupId.Switch, PortKind.Connector, PartTypes.Switch),
         new ConnectorType(),
         new ModuleType(),
         new Blank(),
-        new FromSymbol(),
         new CopyOf(),
     ];
 
@@ -104,6 +99,25 @@ public static class PartStarts
 
     private static Part Base(PartStartInput input) => PartTypes.Base(input);
 
+    /// <summary>CR-52 c: a kind from the product groups of the libraries - the functions its group starts with, on pins 1…n.</summary>
+    public static IPartStart OfGroup(IPartCatalog catalog, ProductGroup group) => new GroupStart(catalog, group);
+
+    private sealed class GroupStart(IPartCatalog catalog, ProductGroup group) : IPartStart
+    {
+        public string Id => group.Id.Value;
+
+        public string Label => group.NameIn(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+
+        public ProductGroupId? Category => group.Id;
+
+        public Part Create(PartStartInput input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var id = IdFor(input.Maker, input.PartNumber) ?? throw new ArgumentException("The maker and the part number give no valid id.", nameof(input));
+            return ProductGroups.NewPart(catalog, group.Id, id, input.Maker, input.PartNumber) with { Group = input.Category };
+        }
+    }
+
     private sealed class Blank : IPartStart
     {
         public string Id => "blank";
@@ -111,37 +125,6 @@ public static class PartStarts
         public string Label => LibraryStrings.StartBlank;
 
         public Part Create(PartStartInput input) => Base(input);
-    }
-
-    /// <summary>One port P (blade for a fuse or relay, else a connector), one pin per symbol pin, one map (role
-    /// <c>symbol</c>, identity).</summary>
-    private sealed class FromSymbol : IPartStart
-    {
-        public string Id => "symbol";
-
-        public string Label => LibraryStrings.StartFromSymbol;
-
-        public bool NeedsSymbol => true;
-
-        public Part Create(PartStartInput input)
-        {
-            var symbol = input.Symbol ?? throw new ArgumentException("A symbol is needed.", nameof(input));
-            var kind = input.Category.IsWithin(ProductGroupId.Fuse) || input.Category.IsWithin(ProductGroupId.Relay) ? PortKind.Blade : PortKind.Connector;
-            return Base(input) with
-            {
-                ConnectionPoints = [new PortDef { Id = "P", Kind = kind, Pins = ValueList.From(symbol.Pins.Select(p => new PinDef { Id = p.Id })) }],
-                Functions =
-                [
-                    new PartFunction
-                    {
-                        Id = "symbol",
-                        Type = FunctionTypes.ForSymbol(symbol),
-                        Symbol = symbol.Id,
-                        Points = ValueDictionary.Create(symbol.Pins.Select(p => new KeyValuePair<string, LocalPinRef>(p.Id, new LocalPinRef("P", p.Id)))),
-                    },
-                ],
-            };
-        }
     }
 
     /// <summary>Every field of the part except id, maker, number, revision (1) and provenance (<c>copy</c>, LB-09).</summary>

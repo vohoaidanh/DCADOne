@@ -143,9 +143,8 @@
   <data name="FieldVerified" xml:space="preserve"><value>Verified</value></data>
   <data name="ReadOnlyLibrary" xml:space="preserve"><value>This part is in a read-only library.</value></data>
   <data name="SetField" xml:space="preserve"><value>Set {0} to {1}</value></data>
-  <data name="StartBlank" xml:space="preserve"><value>Blank</value></data>
+  <data name="StartBlank" xml:space="preserve"><value>Other</value></data>
   <data name="StartCopy" xml:space="preserve"><value>A copy of a part</value></data>
-  <data name="StartFromSymbol" xml:space="preserve"><value>A symbol</value></data>
   <data name="EditPartUnknown" xml:space="preserve"><value>EDITPART: "{0}" is not a part of the project or the libraries.</value></data>
   <data name="EditorDuplicateToEdit" xml:space="preserve"><value>Duplicate to edit…</value></data>
   <data name="EditorRedo" xml:space="preserve"><value>Redo</value></data>
@@ -157,12 +156,10 @@
   <data name="EditorUndo" xml:space="preserve"><value>Undo</value></data>
   <data name="IdTaken" xml:space="preserve"><value>"{1}" already has a part {0}.</value></data>
   <data name="NewPartChoosePart" xml:space="preserve"><value>Part to copy…</value></data>
-  <data name="NewPartChooseSymbol" xml:space="preserve"><value>Symbol…</value></data>
-  <data name="NewPartCreate" xml:space="preserve"><value>Create</value></data>
   <data name="NewPartIdInvalid" xml:space="preserve"><value>The maker and the part number give no valid id.</value></data>
   <data name="NewPartNoTarget" xml:space="preserve"><value>No library can be written: add one in Settings ▸ Libraries, or open a project.</value></data>
   <data name="NewPartSaveIn" xml:space="preserve"><value>Save in</value></data>
-  <data name="NewPartTitle" xml:space="preserve"><value>New component</value></data>
+  <data name="NewPartTitle" xml:space="preserve"><value>New part</value></data>
   <data name="SectionGeneral" xml:space="preserve"><value>Component</value></data>
   <data name="ActionEditPart" xml:space="preserve"><value>Open in editor</value></data>
   <data name="ActionNewPart" xml:space="preserve"><value>New part…</value></data>
@@ -472,16 +469,6 @@
   <data name="CellInvalid" xml:space="preserve"><value>{0} is not a value for this cell</value></data>
   <data name="PinsHintGrid" xml:space="preserve"><value>Type in a cell to change it · Ctrl+V pastes rows from a datasheet · drag ⠿ onto the drawing to place a pin</value></data>
   <data name="SectionAdvanced" xml:space="preserve"><value>Advanced</value></data>
-  <data name="GroupSwitching" xml:space="preserve"><value>Switching and protection</value></data>
-  <data name="GroupLoads" xml:space="preserve"><value>Loads</value></data>
-  <data name="GroupWiring" xml:space="preserve"><value>Wiring</value></data>
-  <data name="GroupElectronics" xml:space="preserve"><value>Electronics</value></data>
-  <data name="GroupOtherWays" xml:space="preserve"><value>Other ways</value></data>
-  <data name="NewPartYouGet" xml:space="preserve"><value>You get {0} drawings · {1} pins · {2} links</value></data>
-  <data name="NewPartToFill" xml:space="preserve"><value>{0} to fill after</value></data>
-  <data name="NewPartPreview" xml:space="preserve"><value>PREVIEW</value></data>
-  <data name="NewPartNoPreview" xml:space="preserve"><value>Choose a symbol or a part to see what you get</value></data>
-  <data name="NewPartTypeHeader" xml:space="preserve"><value>COMPONENT TYPE</value></data>
   <data name="ChipComplete" xml:space="preserve"><value>Complete</value></data>
   <data name="ChipPartial" xml:space="preserve"><value>Partial</value></data>
   <data name="ChipDraft" xml:space="preserve"><value>Draft</value></data>
@@ -497,8 +484,6 @@
   <data name="TreeCaption" xml:space="preserve"><value>LIBRARIES</value></data>
   <data name="PreviewCaption" xml:space="preserve"><value>DRAWING</value></data>
   <data name="ActionSaveAndPlace" xml:space="preserve"><value>Save and place</value></data>
-  <data name="NewPartCreateAndPlace" xml:space="preserve"><value>Create and place</value></data>
-  <data name="NewPartCreateAndPlaceTip" xml:space="preserve"><value>Creates the part, saves it and puts it in hand on the open page</value></data>
   <data name="PlaceDragFailed" xml:space="preserve"><value>Could not start the drag: {0}</value></data>
   <data name="RecentOnly" xml:space="preserve"><value>Recently used - the parts and symbols placed last, newest first</value></data>
   <data name="NavChanges" xml:space="preserve"><value>Changes</value></data>
@@ -778,4 +763,32 @@
   <data name="RibSymbolCaption" xml:space="preserve"><value>SYMBOL EDITOR</value></data>
   <data name="ReadOnlySymbol" xml:space="preserve"><value>This symbol belongs to a read-only library.</value></data>
   <data name="PromptSelectSymbol" xml:space="preserve"><value>Select · click a pin or a shape · drag moves it · Del deletes</value></data>
+  <data name="PartStepKind" xml:space="preserve"><value>1  Kind</value></data>
+  <data name="PartStepPieces" xml:space="preserve"><value>2  Drawings and pins</value></data>
+  <data name="PartStepNumber" xml:space="preserve"><value>3  Part number</value></data>
+  <data name="StepNext" xml:space="preserve"><value>Next →</value></data>
+  <data name="StepBack" xml:space="preserve"><value>← Back</value></data>
+  <data name="NewPartOpenEditor" xml:space="preserve"><value>Open the full editor…</value></data>
+  <data name="PartKindSearch" xml:space="preserve"><value>Find a kind: relay, valve, battery…</value></data>
+  <data name="PartCopyExisting" xml:space="preserve"><value>Copy an existing part…</value></data>
+  <data name="PartToDoKind" xml:space="preserve"><value>Choose what kind of part it is.</value></data>
+  <data name="PartToDoPins" xml:space="preserve"><value>Give the pins, or add a piece.</value></data>
+  <data name="PartToDoMaker" xml:space="preserve"><value>Give the maker.</value></data>
+  <data name="PartToDoNumber" xml:space="preserve"><value>Give the part number.</value></data>
+  <data name="PartPins" xml:space="preserve"><value>Pins</value></data>
+  <data name="PartPinsHint" xml:space="preserve"><value>Split by commas; 1..48 gives 48 pins. The inputs and outputs of a controller are described in the full editor, or added here as pieces.</value></data>
+  <data name="PartValues" xml:space="preserve"><value>TECHNICAL DATA</value></data>
+  <data name="PartNotNeeded" xml:space="preserve"><value>not needed</value></data>
+  <data name="PiecesHint" xml:space="preserve"><value>Each piece is drawn by its symbol. Type the number printed on the part for each connection point.</value></data>
+  <data name="PiecesSeveralPorts" xml:space="preserve"><value>This part has several connectors. Its pins stay as in the original; change them in the full editor.</value></data>
+  <data name="PieceChangeDrawing" xml:space="preserve"><value>Change…</value></data>
+  <data name="PieceDrawNew" xml:space="preserve"><value>Draw a new one…</value></data>
+  <data name="PieceAdd" xml:space="preserve"><value>+ Add a piece…</value></data>
+  <data name="PieceRemove" xml:space="preserve"><value>Remove this piece</value></data>
+  <data name="PieceNoDrawing" xml:space="preserve"><value>a plain box</value></data>
+  <data name="PiecePinEmpty" xml:space="preserve"><value>{0}: point {1} has no pin yet.</value></data>
+  <data name="PiecePinTwice" xml:space="preserve"><value>Pin {0} is on two connection points; a pin belongs to one.</value></data>
+  <data name="PieceDrawingUnfinished" xml:space="preserve"><value>{0}: symbol {1} lacks a pin. Finish it, or choose another.</value></data>
+  <data name="PieceDrawingOther" xml:space="preserve"><value>Symbol {0} draws another type, so it is not used for {1}.</value></data>
+  <data name="SaveAndBackToPart" xml:space="preserve"><value>Save and back to the part</value></data>
 </root>

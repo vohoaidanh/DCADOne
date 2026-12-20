@@ -589,8 +589,8 @@ public sealed class ShellScreenshotTests
             Save(window, Path.Combine(output, "component-editor-ecu-groups.png"));
             // D-100: the New component gallery, on the relay type.
             var start = new Dcad.Modules.Library.PartEditor.Editor.NewPartViewModel(shell.Host);
-            start.SelectStartCommand.Execute(start.Starts.Single(c => c.Start.Id == "relay"));
-            var gallery = new Dcad.Modules.Library.PartEditor.Views.NewPartDialog { DataContext = start, Width = 980, Height = 640 };
+            start.ChooseKindCommand.Execute(start.Kinds.Single(c => c.Start.Id == "relay"));
+            var gallery = new Dcad.Modules.Library.PartEditor.Views.NewPartDialog { DataContext = start, Width = 900, Height = 660 };
             gallery.Show();
             Dispatcher.UIThread.RunJobs();
             Save(gallery, Path.Combine(output, "new-component.png"));

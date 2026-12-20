@@ -2,12 +2,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Library;
+using Dcad.Core.Model;
 using Dcad.Modules.Library.Catalog;
 using Dcad.Modules.Library.PartEditor.Editing;
 using Dcad.Sdk.Library;
@@ -48,9 +51,8 @@ public sealed partial class StartOptionViewModel(StartOption option, Action chan
     }
 }
 
-/// <summary>A start choice of the New component dialog - a card of the type gallery (D-100) - over an
-/// <see cref="IPartStart"/>: its group, its picture (what the type draws by default) or a glyph when it draws nothing yet.</summary>
-public sealed partial class StartChoice(IPartStart start, Action<StartChoice> chosen) : ObservableObject
+/// <summary>A kind of part in step one (CR-52 c): its picture - what it draws - or a glyph when it draws nothing yet.</summary>
+public sealed partial class PartKindCard(IPartStart start, SymbolDef? picture) : ObservableObject
 {
     [ObservableProperty]
     private bool _isSelected;
@@ -59,405 +61,256 @@ public sealed partial class StartChoice(IPartStart start, Action<StartChoice> ch
 
     public string Label => Start.Label;
 
-    public string Group => Start.Id switch
-    {
-        "relay" or "fuse" or "switch" => LibraryStrings.GroupSwitching,
-        "lamp" or "motor" => LibraryStrings.GroupLoads,
-        "connector" or "splice" or "ground" => LibraryStrings.GroupWiring,
-        "module" => LibraryStrings.GroupElectronics,
-        _ => LibraryStrings.GroupOtherWays,
-    };
+    public SymbolDef? Picture { get; } = picture;
 
-    public SymbolDef? Thumbnail { get; init; }
-
-    /// <summary>A picture with something in it (a type that starts with an empty drawing shows its glyph).</summary>
-    public bool HasThumbnail => Thumbnail is { } picture && (picture.Graphics.Count > 0 || picture.PinAnchors.Count > 0);
+    /// <summary>A picture with something in it.</summary>
+    public bool HasPicture => Picture is { } drawn && (drawn.Graphics.Count > 0 || drawn.PinAnchors.Count > 0);
 
     public string Glyph => Start.Id switch
     {
-        "symbol" => "⧉",
-        "copy" => "⎘",
+        "connector" => "⊞",
         "module" => "▦",
-        "ground" => "⏚",
-        "splice" => "●",
         _ => "＋",
     };
 
-    partial void OnIsSelectedChanged(bool value)
-    {
-        if (value)
-        {
-            chosen(this);
-        }
-    }
+    public bool Matches(string words) => SymbolStarts.WithoutAccents(words)
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .All(w => SymbolStarts.WithoutAccents(Label).Contains(w, StringComparison.OrdinalIgnoreCase) || Start.Id.Contains(w, StringComparison.OrdinalIgnoreCase));
 }
 
-/// <summary>A heading of the type gallery and its cards (D-100).</summary>
-public sealed record StartGroup(string Title, IReadOnlyList<StartChoice> Choices);
+/// <summary>A technical value asked in step three (a coil's voltage), by its definition; kept in its base unit (CR-19).</summary>
+public sealed partial class PartValueViewModel(AttributeDef definition, string text, Action changed) : ObservableObject
+{
+    [ObservableProperty]
+    private string _text = text;
+
+    public AttributeDef Definition { get; } = definition;
+
+    public string Label { get; } = definition.NameIn(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)
+        + (definition.UnitLabel() is { } unit ? $" ({unit})" : string.Empty);
+
+    public bool IsChoice => Definition.Kind == AttributeKind.Choice;
+
+    public IReadOnlyList<string> Choices { get; } = [string.Empty, .. definition.Choices];
+
+    /// <summary>The value to keep; null when what is typed is none.</summary>
+    public string? Stored => Definition.ParseValue(Text ?? string.Empty);
+
+    partial void OnTextChanged(string value) => changed();
+}
+
+/// <summary>The steps of New part (CR-52 c).</summary>
+public enum NewPartStep
+{
+    Kind,
+    Pieces,
+    Number,
+}
 
 /// <summary>
-/// The New part dialog (PE-01): start from blank, a symbol or a copy of a part (the list of <see cref="PartStarts.All"/>),
-/// maker, part number, the id they give (live, said when taken or invalid), category, and where to save. Create leaves
-/// <see cref="Result"/> for the editor to open; nothing is saved until the editor saves.
+/// The New part dialog (PE-01, CR-52 c), in three steps: what kind of part; its pieces, each with its drawing and its points on the
+/// real pins; its maker, number, library and technical values. Save, and save and place, finish here; the full editor is for what the
+/// steps do not ask. *Draw a new one* leaves the dialog for the symbol editor: the same view model is shown again afterwards, on the
+/// same step with everything typed (<see cref="PartEditorOpening"/>).
 /// </summary>
 public sealed partial class NewPartViewModel : ObservableObject
 {
     /// <summary>The last target used (PE-01), in the module's settings.</summary>
     public const string LastTargetKey = "part.lastTarget";
 
+    /// <summary>The product groups offered as kinds before anything is searched, beside the types of <see cref="PartStarts.All"/>.</summary>
+    private static readonly string[] CommonGroups = ["electrical/loads/solenoid", "electrical/sensing"];
+
     private readonly IUiHost _host;
     private readonly Part? _copyOf;
+    private readonly IReadOnlyList<PartKindCard> _common;
+    private readonly IReadOnlyList<PartKindCard> _more;
+    private readonly IReadOnlyList<SymbolTypeChoice> _types;
+    private readonly Dictionary<string, string> _typedValues = new(StringComparer.Ordinal);
+    private Part? _template; // the part as the kind or the copied part gives it, before anything is typed
+    private bool _filling;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IdText), nameof(IdError), nameof(HasIdError))]
-    [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
-    [NotifyCanExecuteChangedFor(nameof(CreateAndPlaceCommand))]
+    [NotifyPropertyChangedFor(nameof(IsKindStep), nameof(IsPiecesStep), nameof(IsNumberStep), nameof(Title))]
+    [NotifyCanExecuteChangedFor(nameof(BackCommand))]
+    private NewPartStep _step = NewPartStep.Kind;
+
+    [ObservableProperty]
+    private string _kindSearch = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Title))]
+    private PartKindCard? _kind;
+
+    /// <summary>*Copy an existing part*: the field to choose it is shown.</summary>
+    [ObservableProperty]
+    private bool _isCopying;
+
+    [ObservableProperty]
+    private FieldChoice? _selectedPart;
+
+    /// <summary>The pins no piece has: a module's, a connector's; <c>1..48</c> is a row of them.</summary>
+    [ObservableProperty]
+    private string _pinsText = string.Empty;
+
+    /// <summary>The types to add a piece of are shown.</summary>
+    [ObservableProperty]
+    private bool _isAdding;
+
+    [ObservableProperty]
+    private string _pieceSearch = string.Empty;
+
+    [ObservableProperty]
+    private SymbolTypeChoice? _addedType;
+
+    [ObservableProperty]
     private string _maker = string.Empty;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IdText), nameof(IdError), nameof(HasIdError))]
-    [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
-    [NotifyCanExecuteChangedFor(nameof(CreateAndPlaceCommand))]
     private string _partNumber = string.Empty;
+
+    [ObservableProperty]
+    private string _description = string.Empty;
 
     [ObservableProperty]
     private FieldChoice? _selectedCategory;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IdError), nameof(HasIdError))]
-    [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
-    [NotifyCanExecuteChangedFor(nameof(CreateAndPlaceCommand))]
     private FieldChoice? _selectedTarget;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
-    [NotifyCanExecuteChangedFor(nameof(CreateAndPlaceCommand))]
-    private FieldChoice? _selectedSymbol;
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
-    [NotifyCanExecuteChangedFor(nameof(CreateAndPlaceCommand))]
-    private FieldChoice? _selectedPart;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(NeedsSymbol), nameof(NeedsPart), nameof(StartError), nameof(HasStartError))]
-    [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
-    [NotifyCanExecuteChangedFor(nameof(CreateAndPlaceCommand))]
-    private StartChoice? _start;
+    private string? _error;
 
     /// <param name="copyOf">Save as / Duplicate to edit: the part to copy, chosen already.</param>
-    /// <param name="startId">The type chosen when the dialog opens (NEWCONNECTOR: <c>connector</c>); blank when null.</param>
+    /// <param name="startId">The kind chosen when the dialog opens (NEWCONNECTOR: <c>connector</c>).</param>
     public NewPartViewModel(IUiHost host, Part? copyOf = null, string? startId = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         _host = host;
         _copyOf = copyOf;
+        var catalog = host.Library.Catalog;
         var order = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
-        Categories = [.. PartCategories.Of(host.Library.Catalog).Select(c => new FieldChoice(c.Value, CategoryNames.Of(host.Library.Catalog, c))).OrderBy(c => c.Label, order)];
-        Starts = [.. PartStarts.All.Select(s => new StartChoice(s, chosen => Start = chosen) { Thumbnail = TypePicture(s) })];
-        StartGroups = [.. Starts.GroupBy(s => s.Group).Select(g => new StartGroup(g.Key, [.. g]))];
-        Symbols = [.. host.Library.Catalog.Symbols.OrderBy(s => s.Id).Select(s => new FieldChoice(s.Id.Value, string.IsNullOrWhiteSpace(s.Description) ? s.Id.Value : $"{s.Id}  ·  {s.Description}"))];
-        var parts = (host.Store?.Current.LocalParts.Values ?? []).Concat(host.Library.Catalog.Parts).DistinctBy(p => p.Id).OrderBy(p => p.Id);
+        var groups = catalog.ProductGroups.Where(g => ProductGroups.KindOf(catalog, g.Id) == PartKind.Device && ProductGroups.StartingFunctionsOf(catalog, g.Id).Count > 0).ToList();
+        var types = PartStarts.All.Where(s => !s.NeedsPart).ToList();
+        _common =
+        [
+            .. types.Where(s => s.Id is not ("connector" or "module" or "blank")).Select(Card),
+            .. groups.Where(g => CommonGroups.Contains(g.Id.Value)).Select(g => Card(PartStarts.OfGroup(catalog, g))),
+            .. types.Where(s => s.Id is "connector" or "module" or "blank").Select(Card),
+        ];
+        _more = [.. groups.Where(g => _common.All(c => c.Start.Category != g.Id)).Select(g => Card(PartStarts.OfGroup(catalog, g))).OrderBy(c => c.Label, order)];
+        _types = SymbolTypeChoice.All(catalog);
+        Categories = [.. PartCategories.Of(catalog).Select(c => new FieldChoice(c.Value, CategoryNames.Of(catalog, c))).OrderBy(c => c.Label, order)];
+        var parts = (host.Store?.Current.LocalParts.Values ?? []).Concat(catalog.Parts).DistinctBy(p => p.Id).OrderBy(p => p.Id);
         Parts = [.. parts.Select(p => new FieldChoice(p.Id.Value, $"{p.Id}  ·  {p.Description}"))];
         Targets = PartEditorOpening.Targets(host);
         var last = host.Settings.Read(LastTargetKey);
-        SelectedTarget = Targets.FirstOrDefault(t => t.Value == last) ?? Targets.FirstOrDefault(t => t.Value == "user.local") ?? (Targets.Count > 0 ? Targets[0] : null);
-        SelectedCategory = Categories.FirstOrDefault(c => c.Value == (copyOf?.Group ?? ProductGroupId.Generic).Value);
-        startId = copyOf is not null ? "copy" : Starts.Any(s => s.Start.Id == startId) ? startId : "blank";
-        Starts.First(s => s.Start.Id == startId).IsSelected = true;
+        _selectedTarget = Targets.FirstOrDefault(t => t.Value == last) ?? Targets.FirstOrDefault(t => t.Value == "user.local") ?? (Targets.Count > 0 ? Targets[0] : null);
+        FilterKinds();
+        FilterTypes();
         if (copyOf is not null)
         {
             Maker = copyOf.Manufacturer;
             PartNumber = copyOf.Mpn + "-copy";
+            Description = copyOf.Description;
+            Start(Copy(copyOf), copyOf.Group);
+            Step = NewPartStep.Number;
         }
-    }
-
-    /// <summary>Raised when Create succeeded; the dialog closes on it.</summary>
-    public event EventHandler? Created;
-
-    public IReadOnlyList<StartChoice> Starts { get; }
-
-    /// <summary>D-100: the type gallery - the types under their headings, in list order.</summary>
-    public IReadOnlyList<StartGroup> StartGroups { get; }
-
-    /// <summary>D-100: what the chosen type and answers give, drawn live (the first drawing, else the box of the pins).</summary>
-    public SymbolDef? Preview { get; private set; }
-
-    public bool HasPreview => Preview is not null;
-
-    /// <summary>D-100 *You get*: drawings, pins, links - and the required properties left to fill after.</summary>
-    public string YouGet { get; private set; } = string.Empty;
-
-    /// <summary>The drawings the part will have, by role ("coil · contact").</summary>
-    public string PreviewRoles { get; private set; } = string.Empty;
-
-    [RelayCommand]
-    private void SelectStart(StartChoice? choice)
-    {
-        if (choice is not null)
+        else if (_common.FirstOrDefault(c => c.Start.Id == startId) is { } chosen)
         {
-            Start = choice;
+            Kind = chosen;
+            Step = NewPartStep.Pieces;
         }
+
+        Update();
     }
 
-    public IReadOnlyList<FieldChoice> Categories { get; }
+    /// <summary>The dialog closes: the part is made, a drawing is wanted, or it was given up.</summary>
+    public event EventHandler? Closed;
 
-    public IReadOnlyList<FieldChoice> Symbols { get; }
+    public bool IsKindStep => Step == NewPartStep.Kind;
+
+    public bool IsPiecesStep => Step == NewPartStep.Pieces;
+
+    public bool IsNumberStep => Step == NewPartStep.Number;
+
+    /// <summary>"New part: Relay".</summary>
+    public string Title => Kind is { } kind && Step != NewPartStep.Kind ? $"{LibraryStrings.NewPartTitle}: {kind.Label}" : LibraryStrings.NewPartTitle;
+
+    /// <summary>The kinds to choose from: the common ones, or what the search finds among every group of the libraries.</summary>
+    public ObservableCollection<PartKindCard> Kinds { get; } = [];
 
     public IReadOnlyList<FieldChoice> Parts { get; }
 
+    public IReadOnlyList<FieldChoice> Categories { get; }
+
     public IReadOnlyList<FieldChoice> Targets { get; }
 
-    /// <summary>The questions of the chosen type (D-88), answered in place.</summary>
-    public System.Collections.ObjectModel.ObservableCollection<StartOptionViewModel> Options { get; } = [];
+    /// <summary>The questions of the chosen kind (a connector's rows and columns), answered in step two.</summary>
+    public ObservableCollection<StartOptionViewModel> Options { get; } = [];
 
     public bool HasOptions => Options.Count > 0;
 
-    /// <summary>Why the type's answers make no part (a connector pattern that repeats an id…).</summary>
-    public string? StartError => Start?.Start.Check(Input()) is { } error ? error : null;
+    public ObservableCollection<PartPieceViewModel> Pieces { get; } = [];
 
-    public bool HasStartError => StartError is not null;
+    public bool HasPieces => Pieces.Count > 0;
 
-    /// <summary>The draft of the part (with the symbols the type draws), once Create ran.</summary>
-    public ComponentDraft? Draft { get; private set; }
+    /// <summary>The types of *Add a piece*, those of the kind first.</summary>
+    public ObservableCollection<SymbolTypeChoice> PieceTypes { get; } = [];
 
-    public bool NeedsSymbol => Start?.Start.NeedsSymbol == true;
+    /// <summary>The pieces and pins are typed here; a part with several ports keeps its own (the full editor changes it).</summary>
+    public bool IsEditable => _template is { ConnectionPoints.Count: <= 1 };
 
-    /// <summary>A copy asks for its part, unless the dialog was opened as Save as of a given one.</summary>
-    public bool NeedsPart => Start?.Start.NeedsPart == true && _copyOf is null;
+    /// <summary>The field of the pins no piece has.</summary>
+    public bool ShowsPins => IsEditable && (Pieces.Count == 0 || PinsText.Trim().Length > 0);
 
-    public bool HasTargets => Targets.Count > 0;
+    /// <summary>The technical values the kind and its pieces have.</summary>
+    public ObservableCollection<PartValueViewModel> Values { get; } = [];
+
+    public bool HasValues => Values.Count > 0;
 
     /// <summary>The id maker and part number give, live (PE-01).</summary>
     public string IdText => PartStarts.IdFor(Maker, PartNumber)?.Value ?? string.Empty;
 
-    /// <summary>Why Create is disabled, said under the id: no valid id, or one the target already holds.</summary>
-    public string? IdError
-    {
-        get
-        {
-            if (Maker.Trim().Length == 0 && PartNumber.Trim().Length == 0)
-            {
-                return null;
-            }
-
-            if (PartStarts.IdFor(Maker, PartNumber) is not { } id)
-            {
-                return LibraryStrings.NewPartIdInvalid;
-            }
-
-            return SelectedTarget is { } target && PartEditorOpening.IsTaken(_host, PartEditorOpening.TargetOf(_host, target.Value), id)
-                ? LibraryStrings.Format(LibraryStrings.IdTaken, id.Value, target.Label)
-                : null;
-        }
-    }
-
-    public bool HasIdError => IdError is not null;
-
-    /// <summary>D-100 *Create and place*: the editor saves the new part and puts it in hand on the open page.</summary>
-    public bool PlaceAfter { get; private set; }
-
     /// <summary>A page can take the part: a project is open.</summary>
-    public bool CanPlaceAfter => _host.Store is not null;
+    public bool CanPlace => _host.Store is not null;
 
-    /// <summary>The part to edit and its target, once Create ran.</summary>
+    /// <summary>The first thing the step still needs, said in the footer; null when it can go on.</summary>
+    public string? ToDo => Step switch
+    {
+        NewPartStep.Kind => IsCopying ? (SelectedPart is null ? LibraryStrings.NewPartChoosePart : null) : Kind is null ? LibraryStrings.PartToDoKind : null,
+        NewPartStep.Pieces => PiecesProblem(),
+        _ => PiecesProblem() ?? NumberProblem(),
+    };
+
+    /// <summary>The part made and its target.</summary>
     public (Part Part, string Target)? Result { get; private set; }
 
-    partial void OnStartChanged(StartChoice? value)
+    /// <summary>It is saved: there is nothing left to open.</summary>
+    public bool IsSaved { get; private set; }
+
+    public bool PlaceAfter { get; private set; }
+
+    /// <summary>The piece a symbol is to be drawn for; the dialog is shown again once it is (<see cref="Resume"/>).</summary>
+    public PartPieceViewModel? DrawFor { get; private set; }
+
+    /// <summary>Back from the symbol editor: the symbol drawn is the piece's, when it is of its type.</summary>
+    public void Resume(LibrarySymbol? drawn)
     {
-        Options.Clear();
-        foreach (var option in value?.Start.Options ?? [])
-        {
-            Options.Add(new StartOptionViewModel(option, OnOptionChanged));
-        }
-
-        OnPropertyChanged(nameof(HasOptions));
-        foreach (var choice in Starts)
-        {
-            choice.IsSelected = choice == value;
-        }
-
-        if (_copyOf is null && value?.Start.Category is { } category)
-        {
-            SelectedCategory = Categories.FirstOrDefault(c => c.Value == category.Value) ?? SelectedCategory;
-        }
-
-        UpdatePreview();
-    }
-
-    private void OnOptionChanged()
-    {
-        OnPropertyChanged(nameof(StartError));
-        OnPropertyChanged(nameof(HasStartError));
-        CreateCommand.NotifyCanExecuteChanged();
-        CreateAndPlaceCommand.NotifyCanExecuteChanged();
-        UpdatePreview();
-    }
-
-    partial void OnSelectedCategoryChanged(FieldChoice? value) => UpdatePreview();
-
-    /// <summary>D-100: the preview and *You get* follow the type, its answers, the symbol or part chosen and the category.</summary>
-    private void UpdatePreview()
-    {
-        var draft = PreviewDraft();
-        Preview = draft is null ? null : PictureOf(draft);
-        PreviewRoles = draft is null ? string.Empty : string.Join("  ·  ", draft.Part.Functions.Select(m => m.Id));
-        if (draft is null)
-        {
-            YouGet = LibraryStrings.NewPartNoPreview;
-        }
-        else
-        {
-            var part = draft.Part;
-            var toFill = PartAttributes.DefinitionsOf(part, _host.Library.Catalog, _host.Library.AttributeDefs).Count(d => d.Required && !part.Properties.ContainsKey(d.Key));
-            YouGet = LibraryStrings.Format(LibraryStrings.NewPartYouGet, part.Functions.Count, part.ConnectionPoints.Sum(p => p.Pins.Count), part.InternalLinks.Count)
-                + (toFill > 0 ? "  ·  " + LibraryStrings.Format(LibraryStrings.NewPartToFill, toFill) : string.Empty);
-        }
-
-        OnPropertyChanged(nameof(Preview));
-        OnPropertyChanged(nameof(HasPreview));
-        OnPropertyChanged(nameof(PreviewRoles));
-        OnPropertyChanged(nameof(YouGet));
-    }
-
-    /// <summary>The draft the answers would give, with a stand-in maker and number while they are empty; null when the
-    /// answers give none yet (a symbol or a part still to choose, an answer the type refuses).</summary>
-    private ComponentDraft? PreviewDraft()
-    {
-        if (Start is null)
-        {
-            return null;
-        }
-
-        var input = Input() with
-        {
-            Maker = PartStarts.IdFor(Maker, PartNumber) is null ? "maker" : Maker,
-            PartNumber = PartStarts.IdFor(Maker, PartNumber) is null ? "new" : PartNumber,
-        };
-        if ((NeedsSymbol && input.Symbol is null) || (NeedsPart && input.Source is null) || Start.Start.Check(input) is not null)
-        {
-            return null;
-        }
-
-        try
-        {
-            return Start.Start.CreateDraft(input);
-        }
-        catch (ArgumentException)
-        {
-            return null;
-        }
-    }
-
-    /// <summary>A type's picture in the gallery: what it draws with its default answers.</summary>
-    private SymbolDef? TypePicture(IPartStart start)
-    {
-        if (start.NeedsSymbol || start.NeedsPart)
-        {
-            return null;
-        }
-
-        try
-        {
-            var input = new PartStartInput("maker", "new", start.Category ?? ProductGroupId.Generic)
-            {
-                Options = start.Options.ToDictionary(o => o.Key, o => o.Default, StringComparer.Ordinal),
-            };
-            return start.Check(input) is null ? PictureOf(start.CreateDraft(input)) : null;
-        }
-        catch (ArgumentException)
-        {
-            return null;
-        }
-    }
-
-    /// <summary>The first drawing of a draft (its own symbol, else the library's), else the box of its pins.</summary>
-    private SymbolDef? PictureOf(ComponentDraft draft)
-    {
-        if (draft.Part.Functions.Count > 0 && draft.Part.Functions[0] is var map)
-        {
-            if (draft.Symbols.TryGetValue(map.Drawn(), out var own))
-            {
-                return Previews.Of(own);
-            }
-
-            if (_host.Library.Catalog.TryGetSymbol(map.Drawn(), out var held))
-            {
-                return Previews.Of(held);
-            }
-        }
-
-        return draft.Part.ConnectionPoints.Any(p => p.Pins.Count > 0) ? Previews.Generated(draft.Part) : null;
-    }
-
-    private PartStartInput Input()
-    {
-        LibrarySymbol? symbol = null;
-        if (NeedsSymbol && SelectedSymbol is not null && SymbolRef.TryParse(SelectedSymbol.Value, out var symbolId))
-        {
-            _host.Library.Catalog.TryGetSymbol(symbolId, out symbol);
-        }
-
-        var source = _copyOf ?? (NeedsPart && SelectedPart is not null ? SourcePart(SelectedPart.Value) : null);
-        var category = SelectedCategory is null ? ProductGroupId.Generic : ProductGroupId.Parse(SelectedCategory.Value);
-        return new PartStartInput(Maker, PartNumber, category, symbol, source)
-        {
-            Options = Options.ToDictionary(o => o.Option.Key, o => o.Value, StringComparer.Ordinal),
-            Lookup = SelectedTarget is null ? null : new HostSymbolLookup(_host, PartEditorOpening.TargetOf(_host, SelectedTarget.Value)),
-        };
-    }
-
-    partial void OnSelectedSymbolChanged(FieldChoice? value)
-    {
-        UpdatePreview();
-        // PE-01, ADR 0023 §8: the category is pre-filled from the group the symbol's block starts.
-        if (value is not null && SymbolRef.TryParse(value.Value, out var id) && _host.Library.Catalog.TryGetSymbol(id, out var symbol)
-            && ProductGroups.StartingWith(_host.Library.Catalog, FunctionTypes.ForSymbol(symbol)) is { } category)
-        {
-            SelectedCategory = Categories.FirstOrDefault(c => c.Value == category.Value) ?? SelectedCategory;
-        }
-    }
-
-    partial void OnSelectedPartChanged(FieldChoice? value)
-    {
-        UpdatePreview();
-        if (value is not null && SourcePart(value.Value) is { } part)
-        {
-            SelectedCategory = Categories.FirstOrDefault(c => c.Value == part.Group.Value) ?? SelectedCategory;
-        }
-    }
-
-    private Part? SourcePart(string id) =>
-        PartId.TryParse(id, out var partId)
-            ? _host.Store?.Current.LocalParts.GetValueOrDefault(partId) ?? (_host.Library.Catalog.TryGetPart(partId, out var held) ? held : null)
-            : null;
-
-    private bool CanCreate() =>
-        Start is not null && SelectedTarget is not null && SelectedCategory is not null && PartStarts.IdFor(Maker, PartNumber) is not null && IdError is null
-        && (!NeedsSymbol || SelectedSymbol is not null) && (!NeedsPart || SelectedPart is not null) && StartError is null;
-
-    private bool _placeAfter;
-
-    [RelayCommand(CanExecute = nameof(CanCreate))]
-    private void CreateAndPlace()
-    {
-        _placeAfter = CanPlaceAfter;
-        Create();
-        _placeAfter = false;
-    }
-
-    [RelayCommand(CanExecute = nameof(CanCreate))]
-    private void Create()
-    {
-        if (!CanCreate())
+        var piece = DrawFor;
+        DrawFor = null;
+        Error = null;
+        if (piece is null || drawn is null)
         {
             return;
         }
 
-        Draft = Start!.Start.CreateDraft(Input());
-        PlaceAfter = _placeAfter;
-        Result = (Draft.Part, SelectedTarget!.Value);
-        _host.Settings.Write(LastTargetKey, SelectedTarget.Value);
-        Created?.Invoke(this, EventArgs.Empty);
+        if (FunctionTypes.ForSymbol(drawn) != piece.TypeId)
+        {
+            Error = LibraryStrings.Format(LibraryStrings.PieceDrawingOther, SymbolMode.Name(drawn), piece.Name);
+            return;
+        }
+
+        piece.UseDrawing(drawn);
     }
 }

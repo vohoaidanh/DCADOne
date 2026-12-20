@@ -113,36 +113,31 @@ public sealed class S9ScenarioTests
         Assert.True(WholeAppRun.Wait(drawing.SaveAsync()), Said(drawing));
         WholeAppRun.Wait(library.ReloadAsync());
 
+        // Three steps: a solenoid valve, drawn by the symbol just made, its number; saved from the dialog.
         app.Answer<NewPartViewModel>(d =>
         {
-            d.Maker = "ACME";
-            d.PartNumber = "SV-12";
-            d.Starts.Single(s => s.Start.Id == "symbol").IsSelected = true;
-            d.SelectedSymbol = d.Symbols.Single(s => s.Value == "user.sym/valve");
-            d.SelectedTarget = d.Targets.Single(t => t.Value == "acme");
-            Create(d);
+            d.ChooseKindCommand.Execute(d.Kinds.Single(k => k.Start.Id == "electrical/loads/solenoid"));
+            d.NextCommand.Execute(null);
+            var piece = Assert.Single(d.Pieces);
+            piece.SelectedDrawing = piece.Drawings.Single(c => c.Symbol.Id.Value == "user.sym/valve");
+            Assert.Equal([("1", "1"), ("2", "2")], piece.Points.Select(p => (p.Point, p.Pin)));
+            Number(d, "SV-12");
         });
         app.Run("NEWPART");
+        WholeAppRun.Wait(app.Shown);
+        app.Run("EDITPART acme/sv-12");
         var valve = EditorOf(shell, "acme/sv-12");
         Assert.Equal(["1", "2"], valve.Pins.Select(p => p.Pin));
         app.Look("part editor");
-        valve.ConfirmSave = _ => Task.FromResult(true);
-        Assert.True(WholeAppRun.Wait(valve.SaveAsync()), Said(valve));
 
         // 4. A connector of 2 x 6, saved to ACME.
         app.Answer<NewPartViewModel>(d =>
         {
-            d.Maker = "ACME";
-            d.PartNumber = "ECU-12";
-            Assert.Equal("connector", d.Start!.Start.Id);
-            d.SelectedTarget = d.Targets.Single(t => t.Value == "acme");
-            Create(d);
+            Assert.Equal("connector", d.Kind!.Start.Id);
+            Number(d, "ECU-12");
         });
         app.Run("NEWCONNECTOR");
-        var connector = EditorOf(shell, "acme/ecu-12");
-        Assert.Equal(12, connector.Pins.Count);
-        connector.ConfirmSave = _ => Task.FromResult(true);
-        Assert.True(WholeAppRun.Wait(connector.SaveAsync()), Said(connector));
+        WholeAppRun.Wait(app.Shown);
         WholeAppRun.Wait(library.ReloadAsync());
         Assert.True(library.Catalog.TryGetPart(PartId.Parse("acme/sv-12"), out _));
         Assert.True(library.Catalog.TryGetPart(PartId.Parse("acme/ecu-12"), out _));
@@ -363,10 +358,17 @@ public sealed class S9ScenarioTests
         Assert.True(!app.Wrong.Any(), string.Join(Environment.NewLine, app.Wrong));
     }
 
-    private static void Create(NewPartViewModel dialog)
+    /// <summary>The last step of New part: ACME, a number, kept in ACME; saved.</summary>
+    private static void Number(NewPartViewModel dialog, string number)
     {
-        Assert.True(dialog.CreateCommand.CanExecute(null), dialog.StartError ?? dialog.IdError);
-        dialog.CreateCommand.Execute(null);
+        Assert.True(dialog.NextCommand.CanExecute(null), dialog.ToDo);
+        dialog.NextCommand.Execute(null);
+        dialog.Maker = "ACME";
+        dialog.PartNumber = number;
+        dialog.SelectedTarget = dialog.Targets.Single(t => t.Value == "acme");
+        Assert.True(dialog.SaveCommand.CanExecute(null), dialog.ToDo);
+        dialog.SaveCommand.Execute(null);
+        Assert.True(dialog.IsSaved, dialog.Error);
     }
 
     private static string Said(PartEditorViewModel editor) =>

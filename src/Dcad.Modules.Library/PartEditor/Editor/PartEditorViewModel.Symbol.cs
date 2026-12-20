@@ -49,6 +49,21 @@ public sealed partial class PartEditorViewModel
 
     public ObservableCollection<SymbolPointRow> Points { get; } = [];
 
+    /// <summary>CR-52 c: the symbol is drawn for a piece of a new part; closing its tab goes back there.</summary>
+    public Action? GoBack { get; set; }
+
+    public bool CanGoBack => GoBack is not null;
+
+    /// <summary>*Save and back to the part*.</summary>
+    [RelayCommand]
+    private async Task SaveAndGoBackAsync()
+    {
+        if (!IsDirty || await SaveAsync().ConfigureAwait(true))
+        {
+            GoBack?.Invoke();
+        }
+    }
+
     private LibrarySymbol? OwnSymbol => IsSymbolMode ? SymbolMode.SymbolOf(Session.State) : null;
 
     private FunctionDefinition? SymbolType => OwnSymbol is { } symbol ? TypeOf(FunctionTypes.ForSymbol(symbol)) : null;

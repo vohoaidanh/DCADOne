@@ -16,6 +16,62 @@ public static class LibraryStrings
     /// <summary>The module's resources (the ribbon's labels are looked up in them per language).</summary>
     internal static ResourceManager ResourceManager => Resources;
 
+    public static string PartStepKind => Get(nameof(PartStepKind));
+
+    public static string PartStepPieces => Get(nameof(PartStepPieces));
+
+    public static string PartStepNumber => Get(nameof(PartStepNumber));
+
+    public static string StepNext => Get(nameof(StepNext));
+
+    public static string StepBack => Get(nameof(StepBack));
+
+    public static string NewPartOpenEditor => Get(nameof(NewPartOpenEditor));
+
+    public static string PartKindSearch => Get(nameof(PartKindSearch));
+
+    public static string PartCopyExisting => Get(nameof(PartCopyExisting));
+
+    public static string PartToDoKind => Get(nameof(PartToDoKind));
+
+    public static string PartToDoPins => Get(nameof(PartToDoPins));
+
+    public static string PartToDoMaker => Get(nameof(PartToDoMaker));
+
+    public static string PartToDoNumber => Get(nameof(PartToDoNumber));
+
+    public static string PartPins => Get(nameof(PartPins));
+
+    public static string PartPinsHint => Get(nameof(PartPinsHint));
+
+    public static string PartValues => Get(nameof(PartValues));
+
+    public static string PartNotNeeded => Get(nameof(PartNotNeeded));
+
+    public static string PiecesHint => Get(nameof(PiecesHint));
+
+    public static string PiecesSeveralPorts => Get(nameof(PiecesSeveralPorts));
+
+    public static string PieceChangeDrawing => Get(nameof(PieceChangeDrawing));
+
+    public static string PieceDrawNew => Get(nameof(PieceDrawNew));
+
+    public static string PieceAdd => Get(nameof(PieceAdd));
+
+    public static string PieceRemove => Get(nameof(PieceRemove));
+
+    public static string PieceNoDrawing => Get(nameof(PieceNoDrawing));
+
+    public static string PiecePinEmpty => Get(nameof(PiecePinEmpty));
+
+    public static string PiecePinTwice => Get(nameof(PiecePinTwice));
+
+    public static string PieceDrawingUnfinished => Get(nameof(PieceDrawingUnfinished));
+
+    public static string PieceDrawingOther => Get(nameof(PieceDrawingOther));
+
+    public static string SaveAndBackToPart => Get(nameof(SaveAndBackToPart));
+
     public static string ReadOnlySymbol => Get(nameof(ReadOnlySymbol));
 
     public static string PromptSelectSymbol => Get(nameof(PromptSelectSymbol));
@@ -426,8 +482,6 @@ public static class LibraryStrings
 
     public static string StartCopy => Get(nameof(StartCopy));
 
-    public static string StartFromSymbol => Get(nameof(StartFromSymbol));
-
     public static string EditPartUnknown => Get(nameof(EditPartUnknown));
 
     public static string EditorDuplicateToEdit => Get(nameof(EditorDuplicateToEdit));
@@ -449,10 +503,6 @@ public static class LibraryStrings
     public static string IdTaken => Get(nameof(IdTaken));
 
     public static string NewPartChoosePart => Get(nameof(NewPartChoosePart));
-
-    public static string NewPartChooseSymbol => Get(nameof(NewPartChooseSymbol));
-
-    public static string NewPartCreate => Get(nameof(NewPartCreate));
 
     public static string NewPartIdInvalid => Get(nameof(NewPartIdInvalid));
 
@@ -1067,26 +1117,6 @@ public static class LibraryStrings
 
     public static string PinsHintGrid => Get(nameof(PinsHintGrid));
 
-    public static string GroupSwitching => Get(nameof(GroupSwitching));
-
-    public static string GroupLoads => Get(nameof(GroupLoads));
-
-    public static string GroupWiring => Get(nameof(GroupWiring));
-
-    public static string GroupElectronics => Get(nameof(GroupElectronics));
-
-    public static string GroupOtherWays => Get(nameof(GroupOtherWays));
-
-    public static string NewPartYouGet => Get(nameof(NewPartYouGet));
-
-    public static string NewPartToFill => Get(nameof(NewPartToFill));
-
-    public static string NewPartPreview => Get(nameof(NewPartPreview));
-
-    public static string NewPartNoPreview => Get(nameof(NewPartNoPreview));
-
-    public static string NewPartTypeHeader => Get(nameof(NewPartTypeHeader));
-
     public static string ChipComplete => Get(nameof(ChipComplete));
 
     public static string ChipPartial => Get(nameof(ChipPartial));
@@ -1116,10 +1146,6 @@ public static class LibraryStrings
     public static string PreviewCaption => Get(nameof(PreviewCaption));
 
     public static string ActionSaveAndPlace => Get(nameof(ActionSaveAndPlace));
-
-    public static string NewPartCreateAndPlace => Get(nameof(NewPartCreateAndPlace));
-
-    public static string NewPartCreateAndPlaceTip => Get(nameof(NewPartCreateAndPlaceTip));
 
     public static string PlaceDragFailed => Get(nameof(PlaceDragFailed));
 

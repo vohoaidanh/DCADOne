@@ -45,17 +45,22 @@ public sealed class ComponentEditorScenarioTests
     /// <summary>The New component dialog as the user fills it, then the editor on its draft (as NEWPART opens it).</summary>
     private static PartEditorViewModel NewComponent(TestHost host, string type, string maker, string number, params (string Key, string Value)[] options)
     {
-        var dialog = new NewPartViewModel(host) { Maker = maker, PartNumber = number };
-        dialog.Starts.Single(s => s.Start.Id == type).IsSelected = true;
+        var dialog = new NewPartViewModel(host, startId: type) { Maker = maker, PartNumber = number };
         foreach (var (key, value) in options)
         {
             dialog.Options.Single(o => o.Option.Key == key).Value = value;
         }
 
+        if (type == "module")
+        {
+            dialog.PinsText = "X"; // a part has a pin; the list pasted in the editor brings the rest
+        }
+
         dialog.SelectedTarget = dialog.Targets.Single(t => t.Value == "user.local");
-        Assert.True(dialog.CreateCommand.CanExecute(null), dialog.StartError ?? dialog.IdError);
-        dialog.CreateCommand.Execute(null);
-        var session = new PartEditSession(dialog.Draft!, PartEditorOpening.TargetOf(host, dialog.Result!.Value.Target), isNew: true, PartEditorOpening.CheckSources(host));
+        dialog.NextCommand.Execute(null);
+        Assert.True(dialog.OpenEditorCommand.CanExecute(null), dialog.ToDo);
+        dialog.OpenEditorCommand.Execute(null);
+        var session = new PartEditSession(dialog.Result!.Value.Part, PartEditorOpening.TargetOf(host, dialog.Result!.Value.Target), isNew: true, PartEditorOpening.CheckSources(host));
         return new PartEditorViewModel(host, session, (t, id) => PartEditorOpening.IsTaken(host, t, id)) { ConfirmSave = _ => Task.FromResult(true) };
     }
 
@@ -73,7 +78,6 @@ public sealed class ComponentEditorScenarioTests
 
         Assert.Equal(["coil", "contact"], editor.Functions.Select(f => f.Role));
         Assert.Equal(["30", "85", "86", "87", "87a"], editor.Pins.Select(p => p.Pin));
-        Assert.Equal(3, editor.Links.Count);
         Assert.Equal(2, editor.Session.Checks.Count(c => c.Code == "ATTR_EMPTY"));
 
         editor.Select(EditorSelection.Component);
@@ -85,7 +89,7 @@ public sealed class ComponentEditorScenarioTests
         Assert.True(await editor.SaveAsync());
         var saved = Assert.Single(library.SavedParts);
         Assert.Equal(("user.local", PartId.Parse("hella/4ra-933-332")), (saved.Source, saved.Part.Id));
-        Assert.Equal("12 V", saved.Part.Properties["coilVoltage"]);
+        Assert.Equal("12 V", PartAttributes.Stored(saved.Part, "coilVoltage"));
         Assert.Empty(library.SavedSymbols); // drawn by the bundled symbols
     }
 
@@ -159,7 +163,7 @@ public sealed class ComponentEditorScenarioTests
         editor.PastePins(rows);
 
         Assert.Equal(LibraryStrings.Format(LibraryStrings.StepPastePins, 48), editor.UndoDescription);
-        Assert.Equal(48, editor.Pins.Count);
+        Assert.Equal(49, editor.Pins.Count);
         Assert.Empty(editor.Session.Symbols); // P9: a part has no drawing
         Assert.DoesNotContain(editor.Session.Checks, c => c.Severity == PartCheckSeverity.Error);
     }
@@ -170,12 +174,12 @@ public sealed class ComponentEditorScenarioTests
         var (library, host) = Setup();
         var store = new DocumentStore(ProjectDocument.Create("p", DateTimeOffset.UnixEpoch), new CommandContext(library.Catalog));
         host.Store = store;
-        var dialog = new NewPartViewModel(host) { Maker = "TE", PartNumber = "1-1418390" };
-        dialog.Starts.Single(s => s.Start.Id == "connector").IsSelected = true;
+        var dialog = new NewPartViewModel(host, startId: "connector") { Maker = "TE", PartNumber = "1-1418390" };
         dialog.Options.Single(o => o.Option.Key == "order").Value = nameof(ConnectorOrder.Snake);
         dialog.SelectedTarget = dialog.Targets.Single(t => t.Value == LibraryIndex.ProjectId);
-        dialog.CreateCommand.Execute(null);
-        var editor = new PartEditorViewModel(host, new PartEditSession(dialog.Draft!, PartEditorOpening.TargetOf(host, LibraryIndex.ProjectId), isNew: true));
+        dialog.NextCommand.Execute(null);
+        dialog.OpenEditorCommand.Execute(null);
+        var editor = new PartEditorViewModel(host, new PartEditSession(dialog.Result!.Value.Part, PartEditorOpening.TargetOf(host, LibraryIndex.ProjectId), isNew: true));
 
         Assert.Equal(Enumerable.Range(1, 12).Select(i => i.ToString(System.Globalization.CultureInfo.InvariantCulture)), editor.Pins.Select(p => p.Pin));
         Assert.True(await editor.SaveAsync());

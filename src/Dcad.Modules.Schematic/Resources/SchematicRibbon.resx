@@ -243,9 +243,9 @@
   <data name="SR_LIB_06_Help" xml:space="preserve"><value>Read every library folder again (after files changed outside dcad).</value></data>
   <data name="RibbonGroup_library_libnew" xml:space="preserve"><value>Create</value></data>
   <data name="SR_LIB_02" xml:space="preserve"><value>New part</value></data>
-  <data name="SR_LIB_02_Help" xml:space="preserve"><value>Make a new part (from blank, a symbol or a copy) in the component editor.</value></data>
+  <data name="SR_LIB_02_Help" xml:space="preserve"><value>Make a new part in three steps: its kind, its drawings and pins, its part number. An existing part can be copied too.</value></data>
   <data name="SR_LIB_03" xml:space="preserve"><value>New symbol</value></data>
-  <data name="SR_LIB_03_Help" xml:space="preserve"><value>Draw a new symbol in the symbol editor.</value></data>
+  <data name="SR_LIB_03_Help" xml:space="preserve"><value>Make a new symbol: say what it draws and what it starts from, then draw it in the symbol editor.</value></data>
   <data name="SR_LIB_04" xml:space="preserve"><value>Connector wizard</value></data>
   <data name="SR_LIB_04_Help" xml:space="preserve"><value>Make a connector part from rows, columns and a numbering pattern.</value></data>
   <data name="SR_LIB_07" xml:space="preserve"><value>Edit part</value></data>

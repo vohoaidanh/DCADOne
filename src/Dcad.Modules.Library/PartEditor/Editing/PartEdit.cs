@@ -73,13 +73,12 @@ public static class PartEdits
 
     /// <summary>A field of one pin (name, function, current, CSA): one step "Set Name of pin 30 to COM".</summary>
     /// <summary>PE-09: an attribute set to <paramref name="value"/> as kept (empty removes it).</summary>
-    public static IPartEdit Attribute(string key, string value)
+    /// <param name="catalog">Says whether the value is the part's or one of its functions' (ADR 0023 §8).</param>
+    public static IPartEdit Attribute(IPartCatalog catalog, string key, string value)
     {
         ArgumentNullException.ThrowIfNull(key);
         ArgumentNullException.ThrowIfNull(value);
-        return new PartEdit(LibraryStrings.Format(LibraryStrings.StepAttribute, key), p => value.Length == 0
-            ? p with { Properties = p.Properties.Remove(key) }
-            : p with { Properties = p.Properties.SetItem(key, value) });
+        return new PartEdit(LibraryStrings.Format(LibraryStrings.StepAttribute, key), p => PartAttributes.WithValue(p, catalog, key, value));
     }
 
     /// <summary>CR-19: an attribute the part defines itself (a name, a kind, a quantity) with its value.</summary>

@@ -29,25 +29,25 @@ A read-only target opens the editor **read-only**: every field disabled, a bar o
 `This part is in a read-only library.  [Duplicate to edit…]` / `Linh kiện này thuộc thư viện chỉ đọc.  [Nhân bản để
 sửa…]` (the button = LB-09 Duplicate).
 
-`NEWPART` (`Ctrl+N` in the Library Manager, SR-LIB-02) first shows:
-```
-New part                                                       420 × auto, not resizable
-  Start from:  (•) Blank   ( ) A symbol   ( ) A copy of a part
-               [ dcad.iec/fuse            …]      symbol picker / part picker, by the choice
-  Category:    [ Fuse                   ▾]        pre-filled from the symbol's category
-  Maker:       [ ACME                    ]        required
-  Part number: [ F-20                    ]        required
-  Id:          acme/f-20                          live; red + reason when taken or not a valid id
-  Save in:     [ My library             ▾]        writable sources + "This project" (with a project)
-  [ Create ] [ Cancel ]
-```
-- Id = `slug(maker)/slug(part number)`; slug = lower case, every run of characters outside `a-z 0-9 . _ - +` becomes
-  one `-`, trimmed of `-`. Empty slug → Create disabled.
-- *A symbol*: the part starts with one port `P` (kind by category: fuse, relay → blade; else connector), one pin per
-  symbol pin, one `SymbolMap` (role `symbol`, identity map).
-- *A copy*: every field of the chosen part except id, maker, MPN, revision (1), provenance (`copy`, LB-09).
-- *Save in* default: the last one used (`AppSettings.LastPartTarget`), else *My library*.
-- Create opens the editor on the unsaved part (dirty).
+`NEWPART` (`Ctrl+N` on the Library page, SR-LIB-02) is a dialog of **three steps** (CR-52 c, 2026-12-20; 900 × 660), which saves the part
+itself; the editor is for what the steps do not ask. Classes: Library `NewPartViewModel` (three files: state, steps, the part it makes),
+`PartPieceViewModel`, `PartEditorOpening.ShowNewPartAsync`.
+
+| Step | What it asks |
+|---|---|
+| 1 Kind | a card with its picture: relay, fuse, lamp, motor, switch, solenoid, sensor, connector, ECU, other; the search finds every device group of the libraries that starts with a function. *Copy an existing part…* |
+| 2 Drawings and pins | the kind's own questions (relay contacts, connector rows and columns); one card per **piece**: its name, its picture, *Change…* = the symbols of its type and *Draw a new one…*, and each connection point → the pin printed on the part. *+ Add a piece…*; the pins no piece has (`1..48`) |
+| 3 Part number | maker, part number (the id under it), library, product group, description, the technical values of the group and the pieces. *Open the full editor…* · *Back* · *Save and place* (a project is open) · *Save* |
+
+- The footer says the first thing left to answer: a point without a pin, a pin on two points, a symbol not finished, a taken id.
+- *Draw a new one…* opens the New symbol dialog for that type, then the symbol editor with *Save and back to the part*; closing its tab
+  brings the dialog back on the same step with everything typed. A symbol changed to another type is not used, and that is said.
+- A pin called something else keeps its name and data. The part stores no link its functions give (ADR 0023 §8); a value is stored on
+  the function that has it. A symbol is named only when it is not the one the type draws anyway.
+- Id = `slug(maker)/slug(part number)`; slug = lower case, every run of characters outside `a-z 0-9 . _ - +` becomes one `-`, trimmed of `-`.
+- A **copy** (*Save as*, *Duplicate to edit*) opens on step 3 with every field of the source but id, maker, number, revision (1) and
+  provenance (`copy`, LB-09); step 2 is one *Back* away. A part with several connectors keeps its pins there.
+- *Save in* default: the last one used, else *My library*. `NEWCONNECTOR` opens on step 2 of the connector.
 
 ### PE-02 Working copy, undo, save (Sdk growth, CORE-F6)
 The editor holds a `Part` working copy; every edit replaces it (immutable record) and pushes the previous one on the
@@ -208,8 +208,7 @@ Connector wizard                                         520 × auto
 Rows and columns 1–40 each, at most 400 pins. *Row by row*: left to right, top row first; *Column by column*: top to
 bottom, left column first; *Snake*: row by row, every second row right to left. `{r}{c}` gives A1…B6. Duplicate ids
 from a pattern without a varying token disable Create with `The pattern gives the same id twice.` /
-`Mẫu tạo ra hai chân trùng mã.` From `NEWCONNECTOR` the New part dialog (PE-01) follows with category
-*Inline connector* pre-selected, then the editor.
+`Mẫu tạo ra hai chân trùng mã.` `NEWCONNECTOR` is step 2 of New part (PE-01) with these questions.
 **Tests.** `ConnectorNumberingTests`: the three orders at 2 × 6 and 3 × 4, patterns `{n}`, `A{n}`, `{r}{c}`, limits.
 
 ## D. Tests and acceptance
@@ -221,8 +220,8 @@ a library (file exists, revision), to the project (one undo step), blocked by an
 
 | Given | When | Then |
 |---|---|---|
-| My library, no project | `NEWPART`, from symbol *Fuse*, maker ACME, number F-20, Create; Attributes ▸ Rated current 20; Links ▸ *Two-pin fuse*; `Ctrl+S` | `acme/f-20.json` exists in My library, revision 1, complete; it is in the Parts tab |
+| My library, no project | `NEWPART`: Fuse, Next, Next, maker ACME, number F-20, rated current 20; Save | `acme/f-20.json` exists in My library, revision 1, complete; it is in the Parts tab |
 | a project and a page open | *Place* in the editor, click the page | F1 with part `acme/f-20`; the project holds a copy |
 | the editor on `acme/f-20` | add a pin, `Ctrl+Z` | the pin is gone; the project's undo history is untouched |
-| `NEWCONNECTOR` | 2 × 6, snake, Create, save to the project | a part with port X1 and pins 1…12 in snake order, one undo step in the project |
+| `NEWCONNECTOR` | 2 × 6, snake, Next, maker and number, saved to the project | a part with port X1 and pins 1…12 in snake order, one undo step in the project |
 | a bundled part | F2 in the Library Manager | read-only editor with *Duplicate to edit…* |

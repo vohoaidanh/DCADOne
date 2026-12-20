@@ -60,21 +60,21 @@ public sealed class AttributesSection : PartEditorSection
             {
                 IReadOnlyList<FieldChoice>? choices = def.Kind == AttributeKind.Choice ? [new FieldChoice(string.Empty, "–"), .. def.Choices.Select(c => new FieldChoice(c, c))] : null;
                 Fields.Add(new EditorField(AttributeChecks.AttributeField(def.Key), Label(def), choices is null ? FieldKind.Text : FieldKind.Choice,
-                    p => p.Properties.TryGetValue(def.Key, out var stored) ? def.FormatValue(stored) : string.Empty,
-                    v => def.ParseValue(v) is { } kept ? PartEdits.Attribute(def.Key, kept) : null, Apply, choices));
+                    p => PartAttributes.Stored(p, def.Key) is { } stored ? def.FormatValue(stored) : string.Empty,
+                    v => def.ParseValue(v) is { } kept ? PartEdits.Attribute(_library.Catalog, def.Key, kept) : null, Apply, choices));
             }
 
             foreach (var def in own)
             {
                 Fields.Add(new EditorField(AttributeChecks.AttributeField(def.Key), Label(def), FieldKind.Text,
-                    p => p.Properties.TryGetValue(def.Key, out var stored) ? def.FormatValue(stored) : string.Empty,
-                    v => v.Trim().Length == 0 ? PartEdits.RemoveAttribute(def.Key) : def.ParseValue(v) is { } kept ? PartEdits.Attribute(def.Key, kept) : null, Apply));
+                    p => PartAttributes.Stored(p, def.Key) is { } stored ? def.FormatValue(stored) : string.Empty,
+                    v => v.Trim().Length == 0 ? PartEdits.RemoveAttribute(def.Key) : def.ParseValue(v) is { } kept ? PartEdits.Attribute(_library.Catalog, def.Key, kept) : null, Apply));
             }
 
             foreach (var key in others)
             {
                 Fields.Add(new EditorField(AttributeChecks.AttributeField(key), PartAttributes.NameOf(part, [], key, language), FieldKind.Text,
-                    p => PartAttributes.ValueOf(p, [], key), v => v.Trim().Length == 0 ? PartEdits.RemoveAttribute(key) : PartEdits.Attribute(key, v.Trim()), Apply));
+                    p => PartAttributes.ValueOf(p, [], key), v => v.Trim().Length == 0 ? PartEdits.RemoveAttribute(key) : PartEdits.Attribute(_library.Catalog, key, v.Trim()), Apply));
             }
 
             Fields.Add(new EditorField(AddKey, LibraryStrings.FieldAddAttribute, FieldKind.Text, _ => string.Empty, AddAttribute, Apply));

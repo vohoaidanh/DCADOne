@@ -113,7 +113,8 @@ ribbon item pressed once with a device and once with a wire selected (`RibbonSwe
 2. *New plot frame*: A3, the ISO 7200 title block, name "ACME A3", kept in ACME. On Library ▸ Plot frames, ⋯ ▸ *Use for new projects*.
    👁 Drag another title block from the gallery onto it with the mouse; double-click it.
 3. *New symbol*: it draws a *Solenoid*, starts blank, name "Valve"; a body, the pins 1 and 2 (👁 drag one from the list at the left), the
-   place of the tag; the header says *All pins drawn*; saved. *New part* from that symbol: maker ACME, number SV-12, saved to ACME.
+   place of the tag; the header says *All pins drawn*; saved. *New part*: Solenoid valve; *Change…* to the symbol "Valve"; maker
+   ACME, number SV-12, saved to ACME. 👁 Once with *Draw a new one…*: the dialog comes back where it was.
 4. *New connector* 2 × 6, maker ACME, number ECU-12, saved to ACME.
 5. New project: page 1 is there, in the frame ACME A3. Insert ▸ Symbol: two fuses of 20 A; a relay coil, then its contact on the same
    tag (*K1 · add …*); a lamp; a switch. Insert ▸ Part: the ACME valve. Wire them (W; 👁 drag from a pin; chain mode once); place a

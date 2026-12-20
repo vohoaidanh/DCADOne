@@ -35,8 +35,6 @@ internal static class PartTypes
 
     public static PinDef Pin(string id, string name = "", double? maxA = null) => new() { Id = id, Name = name, MaxCurrentA = maxA };
 
-    public static InternalLink Link(string a, string b, InternalLinkKind kind) => new(new LocalPinRef("P", a), new LocalPinRef("P", b), kind);
-
     /// <summary>The function types of the bundled symbols the starting types draw with (ADR 0023: a function has a type).</summary>
     private static readonly Dictionary<SymbolRef, FunctionTypeId> TypeOfSymbol = new()
     {
@@ -59,11 +57,10 @@ internal static class PartTypes
             .Select(i => new KeyValuePair<string, LocalPinRef>(pairs[2 * i], new LocalPinRef("P", pairs[(2 * i) + 1])))),
     };
 
-    /// <summary>A two-pin load or protection drawn by one symbol (1, 2), with its link.</summary>
-    public static Part TwoPin(PartStartInput input, PortKind kind, SymbolRef symbol, InternalLinkKind link) => Base(input) with
+    /// <summary>A two-pin load or protection drawn by one symbol (1, 2); its link is its block's.</summary>
+    public static Part TwoPin(PartStartInput input, PortKind kind, SymbolRef symbol) => Base(input) with
     {
         ConnectionPoints = [new PortDef { Id = "P", Kind = kind, Pins = [Pin("1"), Pin("2")] }],
-        InternalLinks = [Link("1", "2", link)],
         Functions = [Map("symbol", symbol, "1", "1", "2", "2")],
     };
 }
@@ -104,11 +101,6 @@ internal sealed class RelayType : IPartStart
                     ],
                 },
             ],
-            InternalLinks =
-            [
-                PartTypes.Link("85", "86", InternalLinkKind.Coil), PartTypes.Link("30", "87", InternalLinkKind.ContactNO),
-                .. changeover ? new[] { PartTypes.Link("30", "87a", InternalLinkKind.ContactNC) } : [],
-            ],
             Functions =
             [
                 PartTypes.Map("coil", PartTypes.RelayCoil, "A1", "86", "A2", "85"),
@@ -121,7 +113,7 @@ internal sealed class RelayType : IPartStart
 }
 
 /// <summary>A fuse, a lamp, a motor or a switch: two pins 1 / 2 drawn by the bundled symbol, with its link.</summary>
-internal sealed class TwoPinType(string id, Func<string> label, ProductGroupId category, PortKind kind, SymbolRef symbol, InternalLinkKind link) : IPartStart
+internal sealed class TwoPinType(string id, Func<string> label, ProductGroupId category, PortKind kind, SymbolRef symbol) : IPartStart
 {
     public string Id => id;
 
@@ -129,7 +121,7 @@ internal sealed class TwoPinType(string id, Func<string> label, ProductGroupId c
 
     public ProductGroupId? Category => category;
 
-    public Part Create(PartStartInput input) => PartTypes.TwoPin(input, kind, symbol, link);
+    public Part Create(PartStartInput input) => PartTypes.TwoPin(input, kind, symbol);
 }
 
 /// <summary>K-05 (PE-10): a connector of rows × columns pins numbered by the wizard's rules, in one port; drawn by the

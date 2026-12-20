@@ -47,7 +47,7 @@ public sealed class AttributesTests
         Field(editor, "attr:coilVoltage").Value = "12 V";
         Field(editor, "attr:contactRating").Value = "40 A";
 
-        Assert.Equal("12 V", editor.Session.Draft.Properties["coilVoltage"]);
+        Assert.Equal("12 V", editor.Session.Draft.Functions[0].Values["coilVoltage"]); // the coil's value, not the part's (ADR 0023 §8)
         Assert.DoesNotContain(editor.Session.Checks, c => c.Code == "ATTR_EMPTY");
         Assert.Equal("40 A", Field(editor, "attr:contactRating").Value);
     }
@@ -59,10 +59,10 @@ public sealed class AttributesTests
         editor.Select(EditorSelection.Component);
 
         Field(editor, "attr:ratingA").Value = "7,5 A";
-        Assert.Equal("7.5", editor.Session.Draft.Properties["ratingA"]);
+        Assert.Equal("7.5", PartAttributes.Stored(editor.Session.Draft, "ratingA"));
 
         Field(editor, "attr:ratingA").Value = "ten";
-        Assert.Equal("7.5", editor.Session.Draft.Properties["ratingA"]);
+        Assert.Equal("7.5", PartAttributes.Stored(editor.Session.Draft, "ratingA"));
     }
 
     [Fact]

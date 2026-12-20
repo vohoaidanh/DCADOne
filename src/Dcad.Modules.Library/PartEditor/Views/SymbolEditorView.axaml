@@ -92,8 +92,10 @@
               <TextBlock Text="{Binding PointsStatus}" />
             </StackPanel>
           </Border>
+          <Button Command="{Binding SaveAction.Command}" Classes="outline" IsVisible="{Binding CanGoBack}" Content="{x:Static loc:LibraryStrings.EditorSave}" />
+          <Button Command="{Binding SaveAndGoBackCommand}" Classes="primary" IsVisible="{Binding CanGoBack}" Content="{x:Static loc:LibraryStrings.SaveAndBackToPart}" />
           <Button Command="{Binding SaveAction.Command}" Classes="primary" Padding="18,6" ToolTip.Tip="{Binding SaveAction.Tip}"
-                  Content="{x:Static loc:LibraryStrings.EditorSave}" />
+                  IsVisible="{Binding !CanGoBack}" Content="{x:Static loc:LibraryStrings.EditorSave}" />
         </StackPanel>
         <StackPanel VerticalAlignment="Center" Spacing="3">
           <TextBlock Text="{Binding Title}" Classes="title" TextTrimming="CharacterEllipsis" />
