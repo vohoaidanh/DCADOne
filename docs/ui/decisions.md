@@ -1845,7 +1845,8 @@ Decision:          1. A piece whose function type has `io` is a line of a table 
                    7. *Can also be…* ticks the kinds a project may set the channels to (the part function's alternatives; the kinds with the same
                       points, as ADR 0023 §2 asks), for one line or all the selected ones; a column shows them (owner, same day: "ok").
 Not in it:         other values of a new channel (PWM frequency, range), which a copied part keeps; pasting a table; a pin that is an input or an
-                   output by choice - the two kinds have other points, which a function's alternatives may not.
+                   output by choice - the two kinds have other points, which a function's alternatives may not. Not wanted (owner,
+                   2026-12-20: "không cần quan tâm chân IO nhiều chức năng"): such a pin is dealt with in the project that needs it.
 File format:       none.
 Affected:          `items/part-editor.md` PE-01.
 
