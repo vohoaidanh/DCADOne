@@ -3,12 +3,30 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.Core;
 using Dcad.Core.Library;
 using Dcad.Modules.Library.PartEditor.Editing;
 
 namespace Dcad.Modules.Library.PartEditor.Editor;
+
+/// <summary>A kind the selected channels may be set to in a project, with its tick; null when some of them may.</summary>
+public sealed partial class ChannelAlsoChoice(ChannelType type, bool? isOn, Action<ChannelType, bool> set) : ObservableObject
+{
+    [ObservableProperty]
+    private bool? _isOn = isOn;
+
+    public string Name => type.Name;
+
+    partial void OnIsOnChanged(bool? value)
+    {
+        if (value is { } on)
+        {
+            set(type, on);
+        }
+    }
+}
 
 /// <summary>CR-53: the table of I/O channels in step two - a controller has many, so they are added by the run and changed together.</summary>
 public sealed partial class NewPartViewModel
@@ -76,6 +94,30 @@ public sealed partial class NewPartViewModel
         set => ChangePicked(c => c.MaxCurrent = c.HasMaxCurrent ? value ?? string.Empty : c.MaxCurrent);
     }
 
+    /// <summary>Some other kind fits every selected channel.</summary>
+    public bool PickedCanBeOther => OtherKinds().Any();
+
+    /// <summary>*Can also be*: the kinds to tick for the selected channels, made when the list is opened (<see cref="ReadAlso"/>).</summary>
+    public ObservableCollection<ChannelAlsoChoice> AlsoChoices { get; } = [];
+
+    /// <summary>Opens the list for the selected lines; for <paramref name="line"/> alone when it is not one of them.</summary>
+    public void ReadAlso(PartChannelViewModel? line)
+    {
+        if (line is not null && !PickedChannels.Contains(line))
+        {
+            PickedChannels.Clear();
+            PickedChannels.Add(line);
+        }
+
+        AlsoChoices.Clear();
+        foreach (var kind in OtherKinds())
+        {
+            var fits = PickedChannels.Where(c => c.CouldBe(kind)).ToList();
+            var on = fits.Count(c => c.IsAlso(kind));
+            AlsoChoices.Add(new ChannelAlsoChoice(kind, on == 0 ? false : on == fits.Count ? true : null, (type, set) => ChangePicked(c => c.SetAlso(type, set))));
+        }
+    }
+
     IReadOnlyList<string> IChannelTable.ChannelNames => [.. Channels.Select(c => c.Name.Trim())];
 
     IReadOnlyList<string> IChannelTable.NamesOf(FunctionTypeId type) => [.. Channels.Where(c => c.Type.Type.Id == type).Select(c => c.Name.Trim())];
@@ -94,6 +136,10 @@ public sealed partial class NewPartViewModel
         Update();
         ChannelsAdded?.Invoke(this, EventArgs.Empty);
     }
+
+    // A channel that is of the kind already is no reason to leave the kind out for the others.
+    private IEnumerable<ChannelType> OtherKinds() =>
+        _channelTypes.Where(t => PickedChannels.Any(c => c.CouldBe(t)) && PickedChannels.All(c => c.Type == t || c.CouldBe(t)));
 
     [RelayCommand]
     private void RemovePicked() => Remove([.. PickedChannels]);
@@ -147,6 +193,7 @@ public sealed partial class NewPartViewModel
         OnPropertyChanged(nameof(PickedType));
         OnPropertyChanged(nameof(PickedHaveMaxCurrent));
         OnPropertyChanged(nameof(PickedMaxCurrent));
+        OnPropertyChanged(nameof(PickedCanBeOther));
     }
 
     /// <summary>The I/O block of a function; null for any other piece.</summary>

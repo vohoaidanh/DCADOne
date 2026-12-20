@@ -128,6 +128,9 @@ public sealed class PartWorkflowTests
                 if (type == "dcad/io-do-hs")
                 {
                     WholeAppRun.Settle();
+                    d.ReadAlso(null);
+                    d.AlsoChoices.Single(c => c.Name == line.Types.Single(t => t.Type.Id.Value == "dcad/io-pwm").Name).IsOn = true;
+                    WholeAppRun.Settle();
                     app.Look(app.Dialog!, "controller outputs");
                     var shown = app.Dialog!.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "ChannelList");
                     Assert.NotNull(shown.ContainerFromIndex(d.Channels.Count - 1)); // the run just added is in view
@@ -149,6 +152,20 @@ public sealed class PartWorkflowTests
             Assert.All(lines, l => Assert.InRange(l.Bounds.Height, 20, 28));
             Assert.True(list.Bounds.Height / 26 >= 10, $"{list.Bounds.Height}");
             Assert.True(lines.Count < d.Channels.Count, "only the lines in view are made");
+
+            // The list of a line's other kinds opens on it, with the kinds that fit.
+            var also = list.ContainerFromIndex(5)!.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("also"));
+            also.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            WholeAppRun.Settle();
+            Assert.Same(d.Channels[5], Assert.Single(d.PickedChannels));
+            Assert.True(d.AlsoChoices.Count >= 3);
+            var flyout = Assert.IsType<Flyout>(app.Dialog!.FindResource("AlsoFlyout"));
+            Assert.True(flyout.IsOpen);
+            Assert.Equal(d.AlsoChoices.Count, ((Control)flyout.Content!).GetVisualDescendants().OfType<CheckBox>().Count());
+            flyout.Hide();
+            d.PickedChannels.Clear();
+            d.PickedChannels.Add(d.Channels[1]);
+            d.PickedChannels.Add(d.Channels[2]);
 
             // Scrolled to the end and back, no line has lost what it is.
             list.ScrollIntoView(d.Channels.Count - 1);
@@ -179,6 +196,7 @@ public sealed class PartWorkflowTests
         WholeAppRun.Wait(app.Library.ReloadAsync());
         Assert.True(app.Library.Catalog.TryGetPart(PartId.Parse("acme/c50"), out var part));
         Assert.Equal((48, 50), (part.Functions.Count, part.ConnectionPoints.Sum(p => p.Pins.Count)));
+        Assert.All(part.Functions.Where(f => f.Name.StartsWith("DO", StringComparison.Ordinal)), f => Assert.Equal("dcad/io-pwm", f.Alternatives.Single().Value));
         Assert.Equal(["X1", "X2"], part.ConnectionPoints.Select(p => p.Id));
         Assert.DoesNotContain(app.Library.Problems, p => (p.File + p.Message).Contains("c50", StringComparison.Ordinal));
         Assert.True(!app.Wrong.Any(), string.Join('\n', app.Wrong));

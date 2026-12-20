@@ -247,6 +247,40 @@ public sealed class NewPartChannelsTests
     }
 
     [Fact]
+    public async Task AChannelOfSeveralKinds_SaysWhichItMayBeSetTo_ForARunAtOnce()
+    {
+        var (host, library) = Host();
+        var dialog = Ecu(host);
+        Add(dialog, Can, 1);
+        Assert.False(dialog.PickedCanBeOther); // no other kind is on H and L
+        Assert.Equal(string.Empty, dialog.Channels[0].AlsoText);
+        Add(dialog, HighSide, 4, current: "2 A");
+        Assert.Equal("+", dialog.Channels[1].AlsoText);
+
+        dialog.ReadAlso(null);
+        var pwm = Assert.Single(dialog.AlsoChoices); // the kinds on the same point, but its own
+        Assert.Equal((new ChannelType(Pwm).Name, false), (pwm.Name, pwm.IsOn));
+        pwm.IsOn = true;
+        Assert.All(dialog.Channels.Skip(1), c => Assert.Equal("PWM", c.AlsoText));
+
+        // One line by itself, when it is not selected with others.
+        dialog.PickedChannels.Clear();
+        dialog.ReadAlso(dialog.Channels[1]);
+        Assert.Same(dialog.Channels[1], Assert.Single(dialog.PickedChannels));
+        dialog.AlsoChoices.Single().IsOn = false;
+        dialog.PickedChannels.Add(dialog.Channels[2]);
+        dialog.ReadAlso(dialog.Channels[2]);
+        Assert.Equal((2, null), (dialog.PickedChannels.Count, dialog.AlsoChoices.Single().IsOn)); // one of the two may
+
+        // Made what it could be anyway, it can be what it was.
+        dialog.Channels[4].Type = dialog.ChannelTypes.Single(t => t.Type.Id == Pwm.Id);
+        Assert.Equal("HS", dialog.Channels[4].AlsoText);
+
+        var part = await Saved(dialog, library);
+        Assert.Equal([[], [], [Pwm.Id], [Pwm.Id], [HighSide.Id]], part.Functions.Select(f => f.Alternatives.ToArray()));
+    }
+
+    [Fact]
     public void ADigitalOutput_IsCalledOne()
     {
         var (host, _) = Host();

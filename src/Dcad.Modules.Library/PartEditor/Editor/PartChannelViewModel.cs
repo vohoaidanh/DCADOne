@@ -22,6 +22,7 @@ public sealed partial class PartChannelViewModel : ObservableObject
     private readonly PinNames _names;
     private readonly Action _changed;
     private readonly string _heldCurrent; // as shown: one nobody typed over is kept as it is stored
+    private readonly List<FunctionTypeId> _also;
     private ChannelType _type;
 
     [ObservableProperty]
@@ -48,6 +49,7 @@ public sealed partial class PartChannelViewModel : ObservableObject
         _changed = changed;
         Types = types;
         IsNew = isNew;
+        _also = [.. function.Alternatives];
         _name = function.Name;
         var points = type.Type.IsDynamic ? function.Points.Keys.OrderBy(p => p.Length).ThenBy(p => p, StringComparer.Ordinal) : type.Type.Points.Where(function.Points.ContainsKey);
         _pinsText = string.Join(", ", points.Select(p => names.Write(function.Points[p])));
@@ -69,13 +71,28 @@ public sealed partial class PartChannelViewModel : ObservableObject
                 return;
             }
 
+            if (_also.IndexOf(value.Type.Id) is var at and >= 0)
+            {
+                _also[at] = _type.Type.Id; // it could be set to that anyway: they change places
+            }
+
             _type = value;
             OnPropertyChanged();
+            TellAlso();
             OnPropertyChanged(nameof(HasMaxCurrent));
             OnPropertyChanged(nameof(PointsText));
             _changed();
         }
     }
+
+    /// <summary>The other kinds a project may set the channel to, in a word each (<c>PWM, LS</c>); "+" when there are none yet.</summary>
+    public string AlsoText => Also() is { Count: > 0 } also ? string.Join(", ", also.Select(a => TypeOf(a)?.Word ?? a.Id)) : CanBeOther ? "+" : string.Empty;
+
+    /// <summary>The same with their whole names.</summary>
+    public string AlsoNames => Also() is { Count: > 0 } also ? string.Join(", ", also.Select(a => TypeOf(a)?.Name ?? a.Id)) : LibraryStrings.ChannelAlsoTip;
+
+    /// <summary>Some other kind has the same points.</summary>
+    public bool CanBeOther => Types.Any(CouldBe);
 
     /// <summary>The type has a largest current.</summary>
     public bool HasMaxCurrent => Takes(_type, _current);
@@ -100,6 +117,37 @@ public sealed partial class PartChannelViewModel : ObservableObject
         : HasMaxCurrent && _current!.ParseValue(MaxCurrent ?? string.Empty) is null ? LibraryStrings.Format(LibraryStrings.CheckAttributeInvalid, Said, MaxCurrent!)
         : null;
 
+    /// <summary>The channel may be set to <paramref name="type"/> in a project: another kind on the same points (ADR 0023 §2).</summary>
+    public bool CouldBe(ChannelType type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        return type != _type && type.Type.Accepts(PointNames);
+    }
+
+    public bool IsAlso(ChannelType type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        return Also().Contains(type.Type.Id);
+    }
+
+    /// <summary>Lets the channel be set to <paramref name="type"/> too, or no more; nothing for a kind it could not be.</summary>
+    public void SetAlso(ChannelType type, bool on)
+    {
+        if (!CouldBe(type) || IsAlso(type) == on)
+        {
+            return;
+        }
+
+        _also.Remove(type.Type.Id);
+        if (on)
+        {
+            _also.Add(type.Type.Id);
+        }
+
+        TellAlso();
+        _changed();
+    }
+
     /// <summary>A channel of <paramref name="type"/> has a largest current that can be typed.</summary>
     public static bool Takes(ChannelType type, AttributeDef? current)
     {
@@ -120,7 +168,6 @@ public sealed partial class PartChannelViewModel : ObservableObject
             values = stored.Length == 0 ? values.Remove(DeviceIo.MaxCurrent) : values.SetItem(DeviceIo.MaxCurrent, stored);
         }
 
-        IEnumerable<FunctionTypeId> others = _function.Alternatives.Contains(type.Id) ? _function.Alternatives.Append(_function.Type) : _function.Alternatives;
         return _function with
         {
             Id = IsNew && id is not null ? id : _function.Id,
@@ -128,7 +175,7 @@ public sealed partial class PartChannelViewModel : ObservableObject
             Name = Name.Trim(),
             Points = points,
             Values = values,
-            Alternatives = [.. others.Where(a => a != type.Id && Types.FirstOrDefault(t => t.Type.Id == a)?.Type.Accepts(points.Keys) != false)],
+            Alternatives = [.. Also()],
             Symbol = type.Id == _function.Type ? _function.Symbol : null,
         };
     }
@@ -158,11 +205,26 @@ public sealed partial class PartChannelViewModel : ObservableObject
         }
     }
 
+    private IReadOnlyList<string> PointNames => _type.PointsFor(Pins.Count) ?? _type.Needed;
+
+    private ChannelType? TypeOf(FunctionTypeId id) => Types.FirstOrDefault(t => t.Type.Id == id);
+
+    /// <summary>The other kinds that fit what the channel is now; one no library knows any more is kept.</summary>
+    private List<FunctionTypeId> Also() => [.. _also.Where(a => a != _type.Type.Id && TypeOf(a)?.Type.Accepts(PointNames) != false)];
+
+    private void TellAlso()
+    {
+        OnPropertyChanged(nameof(AlsoText));
+        OnPropertyChanged(nameof(AlsoNames));
+        OnPropertyChanged(nameof(CanBeOther));
+    }
+
     partial void OnNameChanged(string value) => _changed();
 
     partial void OnPinsTextChanged(string value)
     {
         OnPropertyChanged(nameof(PointsText));
+        TellAlso();
         _changed();
     }
 

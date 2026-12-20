@@ -10,6 +10,22 @@
         WindowStartupLocation="CenterOwner">
   <!-- PE-01, CR-52 c: three steps - what kind, its pieces with their drawings and pins, its number and library. Every decision is in
        NewPartViewModel. -->
+  <Window.Resources>
+    <!-- *Can also be*: one list for the strip and every line, opened on the selected channels (OnAlsoClick). -->
+    <Flyout x:Key="AlsoFlyout" Placement="BottomEdgeAlignedLeft">
+      <StackPanel x:DataType="e:NewPartViewModel" Spacing="6" MinWidth="220" MaxWidth="300">
+        <TextBlock FontWeight="SemiBold" Text="{x:Static loc:LibraryStrings.ChannelAlsoTitle}" TextWrapping="Wrap" />
+        <TextBlock Classes="sub" Text="{Binding PickedText}" />
+        <ItemsControl ItemsSource="{Binding AlsoChoices}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="e:ChannelAlsoChoice">
+              <CheckBox Content="{Binding Name}" IsChecked="{Binding IsOn}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Flyout>
+  </Window.Resources>
   <Window.Styles>
     <StyleInclude Source="avares://Dcad.Modules.Library/Styles/StudioStyles.axaml" />
     <Style Selector="Button.kind">
@@ -78,6 +94,14 @@
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.also">
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Padding" Value="7,0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="ComboBox.cell">
       <Setter Property="MinHeight" Value="24" />
@@ -186,32 +210,35 @@
               <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding PickedText}" />
               <ComboBox Classes="field" Width="190" ItemsSource="{Binding ChannelTypes}" SelectedItem="{Binding PickedType}" DisplayMemberBinding="{Binding Name}" PlaceholderText="{x:Static loc:LibraryStrings.ChannelType}" />
               <TextBox Classes="field" Width="110" Text="{Binding PickedMaxCurrent}" IsVisible="{Binding PickedHaveMaxCurrent}" PlaceholderText="{x:Static loc:LibraryStrings.FieldMaxCurrent}" />
+              <Button Classes="outline" VerticalAlignment="Center" Content="{x:Static loc:LibraryStrings.ChannelsAlso}" IsVisible="{Binding PickedCanBeOther}" Click="OnAlsoClick" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelAlsoTip}" />
               <Button Classes="outline" VerticalAlignment="Center" Content="{x:Static loc:LibraryStrings.ChannelsRemovePicked}" Command="{Binding RemovePickedCommand}" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelsRemovePickedTip}" />
             </StackPanel>
           </Grid>
           <Border Classes="card" Padding="0" ClipToBounds="True">
             <DockPanel>
-              <Grid DockPanel.Dock="Top" ColumnDefinitions="52,*,220,170,110,30" Margin="0,5,14,5">
+              <Grid DockPanel.Dock="Top" ColumnDefinitions="52,*,200,120,150,110,30" Margin="0,5,14,5">
                 <TextBlock Grid.Column="1" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.ChannelName}" />
                 <TextBlock Grid.Column="2" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.ChannelType}" />
-                <TextBlock Grid.Column="3" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.ChannelPins}" />
-                <TextBlock Grid.Column="4" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.FieldMaxCurrent}" />
+                <TextBlock Grid.Column="3" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.ChannelAlso}" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelAlsoTip}" />
+                <TextBlock Grid.Column="4" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.ChannelPins}" />
+                <TextBlock Grid.Column="5" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.FieldMaxCurrent}" />
               </Grid>
               <Border DockPanel.Dock="Top" Classes="rule" />
               <ListBox x:Name="ChannelList" Classes="channels" ItemsSource="{Binding Channels}" SelectedItems="{Binding PickedChannels}" SelectionMode="Multiple" AutoScrollToSelectedItem="False"
                        KeyDown="OnChannelsKeyDown" Background="Transparent" BorderThickness="0" ScrollViewer.AllowAutoHide="False">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="e:PartChannelViewModel">
-                    <Grid ColumnDefinitions="52,*,220,170,110,30" Height="26" Background="Transparent">
+                    <Grid ColumnDefinitions="52,*,200,120,150,110,30" Height="26" Background="Transparent">
                       <TextBlock Classes="sub mono" Margin="10,0,0,0" VerticalAlignment="Center" Text="{Binding Type.Prefix}" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelsPickTip}" />
                       <TextBox Grid.Column="1" Classes="cell mono" Text="{Binding Name}" />
                       <ComboBox Grid.Column="2" Classes="cell" ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" DisplayMemberBinding="{Binding Name}" />
-                      <DockPanel Grid.Column="3">
+                      <Button Grid.Column="3" Classes="ghost also" Content="{Binding AlsoText}" IsEnabled="{Binding CanBeOther}" ToolTip.Tip="{Binding AlsoNames}" Click="OnAlsoClick" />
+                      <DockPanel Grid.Column="4">
                         <TextBlock DockPanel.Dock="Right" Classes="sub" VerticalAlignment="Center" Margin="4,0" Text="{Binding PointsText}" />
                         <TextBox Classes="cell mono" Text="{Binding PinsText}" />
                       </DockPanel>
-                      <TextBox Grid.Column="4" Classes="cell" Text="{Binding MaxCurrent}" IsVisible="{Binding HasMaxCurrent}" />
-                      <Button Grid.Column="5" Classes="ghost" Content="✕" Padding="4,0" MinHeight="0" VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelsRemovePicked}"
+                      <TextBox Grid.Column="5" Classes="cell" Text="{Binding MaxCurrent}" IsVisible="{Binding HasMaxCurrent}" />
+                      <Button Grid.Column="6" Classes="ghost" Content="✕" Padding="4,0" MinHeight="0" VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelsRemovePicked}"
                               Command="{Binding $parent[Window].((e:NewPartViewModel)DataContext).RemoveChannelCommand}" CommandParameter="{Binding}" />
                     </Grid>
                   </DataTemplate>

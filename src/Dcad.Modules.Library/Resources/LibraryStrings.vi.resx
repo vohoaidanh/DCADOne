@@ -815,4 +815,8 @@
   <data name="PartToDoChannels" xml:space="preserve"><value>Hãy thêm các kênh, hoặc nhập các chân.</value></data>
   <data name="ChannelsConnectors" xml:space="preserve"><value>(số chân: {0})</value></data>
   <data name="ChannelsConnectorHint" xml:space="preserve"><value>X2.1 = chân 1 của giắc X2</value></data>
+  <data name="ChannelAlso" xml:space="preserve"><value>Cũng dùng làm</value></data>
+  <data name="ChannelsAlso" xml:space="preserve"><value>Cũng dùng làm…</value></data>
+  <data name="ChannelAlsoTitle" xml:space="preserve"><value>Kênh này còn chuyển được sang:</value></data>
+  <data name="ChannelAlsoTip" xml:space="preserve"><value>Các loại khác mà kênh này chuyển sang được trong dự án</value></data>
 </root>

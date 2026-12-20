@@ -4,6 +4,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Dcad.Modules.Library.PartEditor.Editor;
 
@@ -56,6 +57,17 @@ public sealed partial class NewPartDialog : Window
         {
             _viewModel.RemovePickedCommand.Execute(null);
             e.Handled = true;
+        }
+    }
+
+    /// <summary>*Can also be*, from the strip or from a line: the list for the selected channels.</summary>
+    private void OnAlsoClick(object? sender, RoutedEventArgs e)
+    {
+        if (_viewModel is not null && sender is Button button && this.FindResource("AlsoFlyout") is Flyout { Content: Control list } flyout)
+        {
+            _viewModel.ReadAlso(button.DataContext as PartChannelViewModel);
+            list.DataContext = _viewModel;
+            flyout.ShowAt(button);
         }
     }
 

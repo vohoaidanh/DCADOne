@@ -20,6 +20,9 @@ public sealed record ChannelType(FunctionDefinition Type)
     public string Prefix { get; } = Type.Io is IoKind.HighSideOut or IoKind.LowSideOut ? "DO" // a digital output to whoever makes the part; a page says which side
         : Type.Io is { } kind && ChannelBox.ShortName(kind).Split(' ')[0] is { Length: > 0 } written ? written : "IO";
 
+    /// <summary>The kind in a word, the sides of an output told apart (<c>HS</c>, <c>PWM</c>); its name when it has none.</summary>
+    public string Word { get; } = Type.Io is { } io && ChannelBox.ShortName(io) is { Length: > 0 } word ? word : Type.Id.Id;
+
     /// <summary>The points a channel has at least.</summary>
     public IReadOnlyList<string> Needed { get; } = Type.IsDynamic ? Type.PointNames(Type.MinPoints ?? 1) : [.. Type.Points.Where(p => !Type.Optional.Contains(p))];
 

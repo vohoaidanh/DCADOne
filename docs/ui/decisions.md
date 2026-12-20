@@ -1842,8 +1842,10 @@ Decision:          1. A piece whose function type has `io` is a line of a table 
                       part with several connectors is changed here too (owner, same day: "làm theo ý bạn đề xuất").
                    6. High-side and low-side outputs are called *Digital output (high-side)* / *(low-side)* and their channels DO1, DO2…: the owner
                       looked for DO and did not find it. A page still writes HS / LS, which tells the two apart.
-Not in it:         other values of a new channel (PWM frequency, range), the kinds a channel may also be set to, pasting a table. A copied
-                   part keeps the first two.
+                   7. *Can also be…* ticks the kinds a project may set the channels to (the part function's alternatives; the kinds with the same
+                      points, as ADR 0023 §2 asks), for one line or all the selected ones; a column shows them (owner, same day: "ok").
+Not in it:         other values of a new channel (PWM frequency, range), which a copied part keeps; pasting a table; a pin that is an input or an
+                   output by choice - the two kinds have other points, which a function's alternatives may not.
 File format:       none.
 Affected:          `items/part-editor.md` PE-01.
 

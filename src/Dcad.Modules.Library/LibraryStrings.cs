@@ -16,6 +16,14 @@ public static class LibraryStrings
     /// <summary>The module's resources (the ribbon's labels are looked up in them per language).</summary>
     internal static ResourceManager ResourceManager => Resources;
 
+    public static string ChannelAlso => Get(nameof(ChannelAlso));
+
+    public static string ChannelsAlso => Get(nameof(ChannelsAlso));
+
+    public static string ChannelAlsoTitle => Get(nameof(ChannelAlsoTitle));
+
+    public static string ChannelAlsoTip => Get(nameof(ChannelAlsoTip));
+
     public static string ChannelsConnectors => Get(nameof(ChannelsConnectors));
 
     public static string ChannelsConnectorHint => Get(nameof(ChannelsConnectorHint));
