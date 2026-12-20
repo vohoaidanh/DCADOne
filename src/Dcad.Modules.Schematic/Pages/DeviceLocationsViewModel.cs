@@ -72,7 +72,7 @@ public sealed partial class DeviceLocationsViewModel : ObservableObject
                 var zone = templates.TryGetValue(sheet.Id, out var template)
                     ? CrossReferenceBuilder.ComputeZone(template, symbol.Position)
                     : "?";
-                var role = symbol.IsBox ? SchematicStrings.Format(SchematicStrings.BoxChannels, symbol.Box.Count)
+                var role = symbol.IsBox ? Properties.SchematicPropertyBuilder.BoxText(symbol)
                     : !string.IsNullOrEmpty(symbol.Function) ? symbol.Function : "Primary";
                 var isCurrent = currentSheetId == sheet.Id && currentSymbolId == symbol.Id;
                 rows.Add(new DeviceLocationRow(

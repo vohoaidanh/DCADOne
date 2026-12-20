@@ -17,9 +17,11 @@ namespace Dcad.Modules.Schematic.Pages;
 /// <summary>CR-50: channel boxes on the page - placing one, changing its channels.</summary>
 public sealed partial class SheetEditorViewModel
 {
-    /// <summary>How far from the box a channel taken out of it is drawn, and how far apart two of one side are.</summary>
-    private const double TakenOutMm = 25;
-    private const double TakenOutStepMm = 10;
+    /// <summary>How far from the box a channel taken out of it is drawn (its card stands between, CR-51), and how far apart two of one side
+    /// are.</summary>
+    private const double TakenOutBesideMm = 60;
+    private const double TakenOutMm = 40;
+    private const double TakenOutStepMm = 35;
 
     /// <summary>The one channel box selected alone; null otherwise.</summary>
     public SymbolInstance? SelectedBox =>
@@ -105,7 +107,8 @@ public sealed partial class SheetEditorViewModel
             if (PartFunctions.Find(document, catalog, part, id) is not { } function
                 || !function.Points.Values.Any(wired.Contains)
                 || drawing.PinAnchors.FirstOrDefault(a => function.Points.Values.Contains(a.Pin)) is not { } was
-                || SymbolResolver.Find(document, catalog, part, id)?.PinAnchors.FirstOrDefault(a => a.Pin == was.Pin) is not { } pin)
+                || Alone(id, was.Outward) is not { } single
+                || SymbolResolver.ForInstance(document, catalog, part, single)?.PinAnchors.FirstOrDefault(a => a.Pin == was.Pin) is not { } pin)
             {
                 continue;
             }
@@ -114,15 +117,28 @@ public sealed partial class SheetEditorViewModel
             onSide[was.Outward] = (first, count + 1);
             var (away, next) = was.Outward switch
             {
-                Direction.Left => (new Point2(-TakenOutMm, 0), new Point2(0, -TakenOutStepMm)),
-                Direction.Right => (new Point2(TakenOutMm, 0), new Point2(0, -TakenOutStepMm)),
-                Direction.Up => (new Point2(0, TakenOutMm), new Point2(TakenOutMm, 0)),
-                _ => (new Point2(0, -TakenOutMm), new Point2(TakenOutMm, 0)),
+                Direction.Left => (new Point2(-TakenOutBesideMm, 0), new Point2(0, -TakenOutStepMm)),
+                Direction.Right => (new Point2(TakenOutBesideMm, 0), new Point2(0, -TakenOutStepMm)),
+                Direction.Up => (new Point2(0, TakenOutMm), new Point2(TakenOutStepMm + 5, 0)),
+                _ => (new Point2(0, -TakenOutMm), new Point2(TakenOutStepMm + 5, 0)),
             };
             var at = first + away + new Point2(next.X * count, next.Y * count);
-            alone.Add(new SymbolInstance { Id = SymbolInstanceId.New(), DeviceId = box.DeviceId, Function = id, Position = at - pin.Position });
+            alone.Add(single with { Position = at - pin.Position });
         }
 
         return ValueList.From(alone);
+
+        // CR-51: an I/O channel on its card, the pin the way it was.
+        SymbolInstance? Alone(string id, Direction outward)
+        {
+            var single = new SymbolInstance
+            {
+                Id = SymbolInstanceId.New(),
+                DeviceId = box.DeviceId,
+                Function = id,
+                Rotation = outward switch { Direction.Right => Rotation.R90, Direction.Up => Rotation.R180, Direction.Left => Rotation.R270, _ => Rotation.R0 },
+            };
+            return ChannelBox.IsCardOf(document, catalog, part, id) ? ChannelBox.Card(single) : single with { Rotation = Rotation.R0 };
+        }
     }
 }

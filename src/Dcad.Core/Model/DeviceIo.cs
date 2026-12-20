@@ -99,29 +99,48 @@ public static class DeviceIo
         var channels = new List<DeviceChannel>();
         foreach (var (id, function) in device.Functions)
         {
-            if (!FunctionTypes.TryFind(document, catalog, function.Type, out var block) || block.Io is not { } kind)
+            if (Channel(document, catalog, part, id, function, order) is { } channel)
             {
-                continue;
+                channels.Add(channel);
             }
-
-            var template = part is not null && function.PartFunction is { } name ? PartFunctions.Find(document, catalog, part, name) : null;
-            channels.Add(new DeviceChannel
-            {
-                Function = id,
-                Type = function.Type,
-                Kind = kind,
-                Choices = Choices(document, catalog, template, function, kind),
-                Name = template is { Name.Length: > 0 } ? template.Name : id,
-                Points = function.Points,
-                Pins = ValueList.From(function.Points.Values.OrderBy(p => order.GetValueOrDefault(p, int.MaxValue)).ThenBy(p => p.ToString(), StringComparer.Ordinal)),
-                Values = (template?.Values ?? ValueDictionary<string, string>.Empty).SetItems(function.Values),
-                Signal = function.Signal,
-                Load = function.Load,
-                Notes = function.Notes,
-            });
         }
 
         return [.. channels.OrderBy(c => c.Pins.Count > 0 ? order.GetValueOrDefault(c.Pins[0], int.MaxValue) : int.MaxValue).ThenBy(c => c.Function, StringComparer.Ordinal)];
+    }
+
+    /// <summary>The channel that is the function <paramref name="id"/> of <paramref name="device"/>, its pins by name; null when the device has
+    /// no such function or it is no channel.</summary>
+    public static DeviceChannel? Find(ProjectDocument document, IPartCatalog catalog, Device device, string id)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(device);
+        DeviceParts.TryMain(document, catalog, device, out var part);
+        return device.Functions.TryGetValue(id, out var function) ? Channel(document, catalog, part, id, function, []) : null;
+    }
+
+    private static DeviceChannel? Channel(ProjectDocument document, IPartCatalog catalog, Part? part, string id, DeviceFunction function, Dictionary<LocalPinRef, int> order)
+    {
+        if (!FunctionTypes.TryFind(document, catalog, function.Type, out var block) || block.Io is not { } kind)
+        {
+            return null;
+        }
+
+        var template = part is not null && function.PartFunction is { } name ? PartFunctions.Find(document, catalog, part, name) : null;
+        return new DeviceChannel
+        {
+            Function = id,
+            Type = function.Type,
+            Kind = kind,
+            Choices = Choices(document, catalog, template, function, kind),
+            Name = template is { Name.Length: > 0 } ? template.Name : id,
+            Points = function.Points,
+            Pins = ValueList.From(function.Points.Values.OrderBy(p => order.GetValueOrDefault(p, int.MaxValue)).ThenBy(p => p.ToString(), StringComparer.Ordinal)),
+            Values = (template?.Values ?? ValueDictionary<string, string>.Empty).SetItems(function.Values),
+            Signal = function.Signal,
+            Load = function.Load,
+            Notes = function.Notes,
+        };
     }
 
     /// <summary>Whether <paramref name="device"/> has an I/O channel.</summary>

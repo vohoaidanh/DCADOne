@@ -45,7 +45,7 @@ public sealed record JoinFunctionToDevice(SheetId SheetId, SymbolInstanceId Symb
             return CommandResult.Failure("JOIN_HAS_PART", "A device with a part takes a symbol only into a free piece of its part.", subject);
         }
 
-        if (symbol.Function is not { } id || !source.Functions.TryGetValue(id, out var function))
+        if (symbol.Only is not { } id || !source.Functions.TryGetValue(id, out var function))
         {
             return CommandResult.Failure("JOIN_NO_FUNCTION", $"The symbol draws no function of {source.Tag}.", subject);
         }
@@ -69,7 +69,7 @@ public sealed record JoinFunctionToDevice(SheetId SheetId, SymbolInstanceId Symb
         var grown = target with { Functions = target.Functions.SetItem(newId, taken) };
         var staged = document with { Devices = document.Devices.SetItem(Target, DocumentEdits.SyncOwnConnectors(document, context.Parts, grown)) };
 
-        var moved = SymbolResolver.KeepChoice(staged, context.Parts, grown, symbol with { DeviceId = Target, Function = newId });
+        var moved = SymbolResolver.KeepChoice(staged, context.Parts, grown, (symbol with { DeviceId = Target }).WithOnly(newId));
         var result = SymbolMove.Apply(staged, context.Parts, SheetId, symbol, Target, pinMap, moved, "JOIN");
         if (result.Document is not { } joined || !joined.Devices.TryGetValue(source.Id, out var left))
         {

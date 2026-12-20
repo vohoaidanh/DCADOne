@@ -569,7 +569,7 @@ public sealed class SymbolFirstTests
         Click(editor, 150, 100);
 
         var placed = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values, s => s.DeviceId == a1);
-        Assert.Equal("ls1", placed.Function);
+        Assert.Equal("ls1", placed.Only);
     }
 
     [AvaloniaFact]
@@ -688,7 +688,7 @@ public sealed class SymbolFirstTests
 
         Click(editor, 100, 100);
 
-        Assert.Equal("ls2", Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values, s => s.DeviceId == a1).Function);
+        Assert.Equal("ls2", Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values, s => s.DeviceId == a1).Only);
     }
 
     [AvaloniaFact]
@@ -706,7 +706,7 @@ public sealed class SymbolFirstTests
 
         var joined = store.Current.Sheets[editor.SheetId].Symbols[loose.Id];
         Assert.Equal(a1, joined.DeviceId);
-        Assert.Equal("ls1", joined.Function);
+        Assert.Equal("ls1", joined.Only);
         Assert.False(store.Current.Devices.ContainsKey(provisional));
     }
 

@@ -264,7 +264,7 @@ public sealed record ChangeDevicePart(
             // has a wire drawn to one of these pins would keep a drawing on a pin of another device: the user redraws first.
             if (document.Sheets.Values.Any(sheet => sheet.WireGraphics.Values
                 .SelectMany(g => new[] { g.Start, g.End }).OfType<PinGraphicAnchor>()
-                .Any(a => pins.Contains(a.Pin) && sheet.Symbols.TryGetValue(a.Symbol, out var s) && s.DeviceId == deviceId && s.Function != role)))
+                .Any(a => pins.Contains(a.Pin) && sheet.Symbols.TryGetValue(a.Symbol, out var s) && s.DeviceId == deviceId && s.Only != role)))
             {
                 return CommandResult.Failure("CHANGE_PART_SPLIT_DRAWN_ELSEWHERE", $"A pin of role '{role}' has a wire drawn on another symbol of the device; delete that symbol or its wire first.", subject);
             }
@@ -275,7 +275,7 @@ public sealed record ChangeDevicePart(
             {
                 Sheets = document.Sheets.UpdateAll(sheet => sheet with
                 {
-                    Symbols = sheet.Symbols.UpdateAll(s => s.DeviceId == deviceId && s.Function == role ? s with { DeviceId = target.Id } : s),
+                    Symbols = sheet.Symbols.UpdateAll(s => s.DeviceId == deviceId && s.Only == role ? s with { DeviceId = target.Id } : s),
                 }),
             };
             device = document.Devices[deviceId];

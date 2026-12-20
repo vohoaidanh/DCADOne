@@ -229,6 +229,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         {
             Variants = roles,
             Drawing = variant => DrawingOf(deviceId, variant),
+            Card = (variant, by, mirror) => CardOf(deviceId, variant, by, mirror),
         };
         UseTool(tool, "PLACEDEVICE", singleShot: true, command);
         PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => _store.Current.Devices.TryGetValue(deviceId, out var shown) ? shown.Tag : string.Empty, repeats: false);
@@ -261,6 +262,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         {
             Variants = roles,
             Drawing = role => DrawingOf(partId, role),
+            Card = (role, by, mirror) => CardOf(partId, role, by, mirror),
             Placing = (sheet, symbol) =>
             {
                 var tag = NextTag();
@@ -569,6 +571,24 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             && DeviceParts.TryBody(document, _store.Context.Parts, device, out var body)
             ? Draw(document, body, deviceId, role)
             : null);
+
+    private SymbolDef? CardOf(PartId partId, string? role, Rotation by, bool mirror) =>
+        Remembered($"card:{partId}:{by}:{mirror}", role, document => PartResolver.TryResolve(document, _store.Context.Parts, partId, out var part)
+            ? CardOf(document, part, default, role, by, mirror)
+            : null);
+
+    private SymbolDef? CardOf(DeviceId deviceId, string? role, Rotation by, bool mirror) =>
+        Remembered($"card:{deviceId}:{by}:{mirror}", role, document => document.Devices.TryGetValue(deviceId, out var device)
+            && DeviceParts.TryBody(document, _store.Context.Parts, device, out var body)
+            ? CardOf(document, body, deviceId, role, by, mirror)
+            : null);
+
+    // CR-51: an I/O channel in hand, drawn as its card; null for any other function.
+    private SymbolDef? CardOf(ProjectDocument document, Part part, DeviceId deviceId, string? role, Rotation by, bool mirror) =>
+        ChannelBox.IsCardOf(document, _store.Context.Parts, part, role)
+            ? SymbolResolver.ForInstance(document, _store.Context.Parts, part,
+                ChannelBox.Card(new SymbolInstance { Id = default, DeviceId = deviceId, Function = role, Rotation = by, Mirrored = mirror }))
+            : null;
 
     // A ground place in hand: the drawing of a new place of the ground point (its style's symbol), made up when the project
     // does not have the ground point yet.
@@ -901,7 +921,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
             return false;
         }
 
-        var symbols = SelectedSymbols.Where(id => !SymbolLock.IsLocked(sheet.Symbols[id])).ToList();
+        var symbols = SelectedSymbols.Where(id => !SymbolLock.IsLocked(sheet.Symbols[id]) && !sheet.Symbols[id].IsBox).ToList();
         if (symbols.Count == 0)
         {
             return false;
@@ -1014,8 +1034,9 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         var commands = new List<IDocumentCommand>();
 
-        // CR-50: the sides of a channel box are its channels'; turning it would only lay its names over each other.
-        if (SelectedSymbols.Any(id => sheet.Symbols[id].IsBox))
+        // CR-50: the sides of a channel box are its channels'; turning it would only lay its names over each other. CR-51: the card of one
+        // channel is drawn anew with its pin the other way.
+        if (SelectedSymbols.Any(id => sheet.Symbols[id].Box.Count > 1))
         {
             Message?.Invoke(this, new EditorMessage(SchematicStrings.BoxNotTurned, MessageSeverity.Warning));
             return false;
@@ -1023,6 +1044,13 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
         // A locked symbol (SE-16) is not turned.
         var symbols = SelectedSymbols.Where(id => !SymbolLock.IsLocked(sheet.Symbols[id])).ToList();
+        foreach (var id in symbols.Where(id => sheet.Symbols[id].IsBox).ToList())
+        {
+            symbols.Remove(id);
+            var channel = sheet.Symbols[id].Box[0];
+            commands.Add(new SetBox(SheetId, id, [channel with { Side = ChannelBox.Turned(channel.Side, by, mirror) }]));
+        }
+
         var goingAuto = 0;
         if (symbols.Count > 0)
         {

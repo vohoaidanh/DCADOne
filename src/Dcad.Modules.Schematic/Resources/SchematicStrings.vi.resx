@@ -990,4 +990,9 @@
   <data name="BoxChannels" xml:space="preserve"><value>Hộp, {0} kênh</value></data>
   <data name="ContextChooseChannels" xml:space="preserve"><value>Chọn kênh</value></data>
   <data name="ContextGatherBox" xml:space="preserve"><value>Vẽ thành hộp PLC</value></data>
+  <data name="TextChannelKind" xml:space="preserve"><value>Loại kênh</value></data>
+  <data name="TextChannelSignal" xml:space="preserve"><value>Tín hiệu</value></data>
+  <data name="TextChannelLoad" xml:space="preserve"><value>Tải</value></data>
+  <data name="PropertiesChannel" xml:space="preserve"><value>Kênh I/O</value></data>
+  <data name="TextChannelName" xml:space="preserve"><value>Tên kênh</value></data>
 </root>

@@ -1668,11 +1668,11 @@ public sealed class SchematicPages
         }
 
         var symbols = page.SelectedSymbols.Select(id => sheet.Symbols[id]).ToList();
-        return symbols.Count > 0 && symbols.TrueForAll(s => s.Function is not null && s.DeviceId == symbols[0].DeviceId)
+        return symbols.Count > 0 && symbols.TrueForAll(s => s.Only is not null && s.DeviceId == symbols[0].DeviceId)
             && store.Current.Devices.TryGetValue(symbols[0].DeviceId, out var device)
             && DeviceParts.TryBody(store.Current, store.Context.Parts, device, out var part)
             && ChannelBox.Suits(store.Current, store.Context.Parts, part)
-                ? (device.Id, part, [.. symbols.OrderByDescending(s => s.Position.Y).ThenBy(s => s.Position.X).Select(s => s.Function!)])
+                ? (device.Id, part, [.. symbols.OrderByDescending(s => s.Position.Y).ThenBy(s => s.Position.X).SelectMany(s => s.Functions)])
                 : null;
     }
 

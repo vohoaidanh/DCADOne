@@ -64,6 +64,11 @@ internal sealed partial class SchematicPropertyBuilder
 
         if (symbols.Count > 0)
         {
+            if (symbols.Count == 1 && ChannelSection(symbols[0]) is { } channel)
+            {
+                sections.Add(channel); // CR-51
+            }
+
             sections.Add(SymbolSection(symbols));
             if (TextsSection(symbols) is { } symbolTexts)
             {

@@ -117,6 +117,8 @@ for automotive electrical schematics and wiring harness design.
    ask which functions a symbol draws only through `SymbolInstance.Functions` / `Draws`, never `Function` alone; the drawing is Core `ChannelBox` behind `SymbolResolver.ForInstance`; channels go
    in and out with their wires only through `PlaceBox` / `SetBox`; the dialog is `Pages/Boxes`. A row of Properties makes only the editor it needs
    (`Views.PropertyEditorTemplate`) - a new kind of editor is a template there, never one more hidden control in the row.
+   CR-51 (2026-12-20, built): an I/O channel placed alone is a card = a channel box of one channel (`ChannelBox.Card` / `IsCardOf`), never turned: R changes its side; ask for
+   the one function a symbol draws through `SymbolInstance.Only` / `WithOnly`; what a box says of a channel are the fields `TextField.Channel` (`ChannelFact`).
    **Step P (2026-12-05, branch `feat/parts-model`, ADR 0023, CR-38, plan `docs/ui/parts-work-plan.md`): parts, functions and
    devices the EPLAN way** - function types and product groups as library data, parts with function templates and no
    drawing, devices that store their functions and may have no part, no stand-in parts; funnel first (one class per

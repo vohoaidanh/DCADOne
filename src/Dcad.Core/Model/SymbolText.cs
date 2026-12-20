@@ -32,6 +32,16 @@ public sealed record SymbolText
     public bool IsDefault => Shown is null && At is null && Rotation == Rotation.R0 && Style is not { IsEmpty: false };
 }
 
+/// <summary>CR-51: what a channel box says of a channel.</summary>
+public enum ChannelFact
+{
+    /// <summary>Its name, of a channel with one pin; several pins name themselves (<see cref="TextField.PinName"/>).</summary>
+    Name,
+    Kind,
+    Signal,
+    Load,
+}
+
 /// <summary>
 /// CR-19: the names of the texts a placed symbol can show - its device's properties, an attribute of its part, the number
 /// or the name of a pin it shows. Open strings: a field this build does not know is kept and not drawn.
@@ -48,6 +58,8 @@ public static class TextField
     private const string AttributePrefix = "attr:";
     private const string PinNumberPrefix = "pin.number:";
     private const string PinNamePrefix = "pin.name:";
+    private static readonly (string Prefix, ChannelFact Fact)[] ChannelPrefixes =
+        [("channel.name:", ChannelFact.Name), ("channel.kind:", ChannelFact.Kind), ("channel.signal:", ChannelFact.Signal), ("channel.load:", ChannelFact.Load)];
 
     /// <summary>CR-21: the kinds of text, the keys of the project's text styles (<see cref="DrawingSettings.TextStyles"/>) and,
     /// besides a field, of a part's (<see cref="Library.Part.TextStyles"/>).</summary>
@@ -76,6 +88,24 @@ public static class TextField
     public static string PinNumber(LocalPinRef pin) => $"{PinNumberPrefix}{pin.Port}.{pin.Pin}";
 
     public static string PinName(LocalPinRef pin) => $"{PinNamePrefix}{pin.Port}.{pin.Pin}";
+
+    /// <summary>CR-51: a fact of the channel <paramref name="function"/> in a channel box.</summary>
+    public static string Channel(string function, ChannelFact fact) => ChannelPrefixes[(int)fact].Prefix + function;
+
+    public static bool TryChannel(string field, out string function, out ChannelFact fact)
+    {
+        foreach (var (prefix, known) in ChannelPrefixes)
+        {
+            if (TryRest(field, prefix, out function))
+            {
+                fact = known;
+                return true;
+            }
+        }
+
+        (function, fact) = (string.Empty, default);
+        return false;
+    }
 
     public static bool TryAttribute(string field, out string key) => TryRest(field, AttributePrefix, out key);
 

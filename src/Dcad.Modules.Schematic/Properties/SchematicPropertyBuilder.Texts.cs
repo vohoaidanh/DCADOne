@@ -20,6 +20,10 @@ internal sealed partial class SchematicPropertyBuilder
 {
     private const string PinNumbersRow = "\u0001pin.number";
     private const string PinNamesRow = "\u0001pin.name";
+    private static readonly (string Row, ChannelFact Fact)[] ChannelRows =
+        [("\u0001channel.name", ChannelFact.Name), ("\u0001channel.kind", ChannelFact.Kind), ("\u0001channel.signal", ChannelFact.Signal), ("\u0001channel.load", ChannelFact.Load)];
+
+    private static bool Says(string field, ChannelFact fact) => TextField.TryChannel(field, out _, out var known) && known == fact;
 
     private PropertySection? TextsSection(List<SymbolInstanceId> ids)
     {
@@ -44,7 +48,7 @@ internal sealed partial class SchematicPropertyBuilder
         // A row per field every selected symbol has; the pins of each in one row for their numbers and one for their names.
         var all = selected.Select(x => SymbolTextFields.Of(document, catalog, x.Part, x.Device, x.Symbol)).ToList();
         var rows = all.Skip(1).Aggregate((IEnumerable<string>)all[0], (common, fields) => common.Intersect(fields))
-            .Where(f => !TextField.TryPinNumber(f, out _) && !TextField.TryPinName(f, out _))
+            .Where(f => !TextField.TryPinNumber(f, out _) && !TextField.TryPinName(f, out _) && !TextField.TryChannel(f, out _, out _))
             .ToList();
         if (all.All(fields => fields.Any(f => TextField.TryPinNumber(f, out _))))
         {
@@ -56,10 +60,14 @@ internal sealed partial class SchematicPropertyBuilder
             rows.Add(PinNamesRow);
         }
 
+        rows.AddRange(ChannelRows.Where(c => all.All(fields => fields.Any(f => Says(f, c.Fact)))).Select(c => c.Row)); // CR-51
+
         IEnumerable<string> FieldsOf(ProjectDocument d, (SheetId Sheet, SymbolInstance Symbol, Device Device, Part Part) x, string row) => row switch
         {
             PinNumbersRow => SymbolTextFields.Of(d, catalog, x.Part, x.Device, x.Symbol).Where(f => TextField.TryPinNumber(f, out _)),
             PinNamesRow => SymbolTextFields.Of(d, catalog, x.Part, x.Device, x.Symbol).Where(f => TextField.TryPinName(f, out _)),
+            _ when Array.Find(ChannelRows, c => c.Row == row) is { Row: not null } channel =>
+                SymbolTextFields.Of(d, catalog, x.Part, x.Device, x.Symbol).Where(f => Says(f, channel.Fact)),
             _ => [row],
         };
 
@@ -101,6 +109,13 @@ internal sealed partial class SchematicPropertyBuilder
         TextField.Location => SchematicStrings.TextLocation,
         PinNumbersRow => SchematicStrings.TextPinNumbers,
         PinNamesRow => SchematicStrings.TextPinNames,
+        _ when Array.Find(ChannelRows, c => c.Row == row) is { Row: not null } channel => channel.Fact switch
+        {
+            ChannelFact.Name => SchematicStrings.TextChannelName,
+            ChannelFact.Kind => SchematicStrings.TextChannelKind,
+            ChannelFact.Signal => SchematicStrings.TextChannelSignal,
+            _ => SchematicStrings.TextChannelLoad,
+        },
         _ when TextField.TryAttribute(row, out var key) =>
             PartAttributes.NameOf(part, _store.Context.Parts.AttributeDefs, key, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName),
         _ => row,

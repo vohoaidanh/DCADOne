@@ -417,7 +417,8 @@ public static class SceneBuilder
         foreach (var (field, full, style) in shown)
         {
             var height = HeightOf(field);
-            var text = symbolDef.Anchors.FirstOrDefault(a => a.Name == TextField.AnchorName(field))?.MaxWidthMm is { } most ? Fit(full, most, height, style.Font) : full;
+            var bold = style.Bold ?? (TextField.TryChannel(field, out _, out var fact) && fact == ChannelFact.Name); // CR-51: a channel is found by its name
+            var text = symbolDef.Anchors.FirstOrDefault(a => a.Name == TextField.AnchorName(field))?.MaxWidthMm is { } most ? Fit(full, most, bold ? height * BoldWidth : height, style.Font) : full;
             var kind = TextField.KindOf(field) switch
             {
                 TextField.KindTag => SymbolTextKind.Tag,
@@ -435,7 +436,7 @@ public static class SceneBuilder
                     ?? (TextField.TryPinName(field, out var named) && symbolDef.PinAnchors.FirstOrDefault(p => p.Pin == named) is { } pinAnchor
                         ? PinNamePosition(pinAnchor, symbol, text, height, style.Font)
                         : null),
-                _ => AnchorOf(symbolDef, TextField.AnchorName(field), symbol, text, height, style.Font)
+                _ => AnchorOf(symbolDef, TextField.AnchorName(field), symbol, text, bold ? height * BoldWidth : height, style.Font)
                      ?? new Point2(top.X, top.Y - Below(field)),
             };
             if (at is not { } position)
@@ -463,7 +464,7 @@ public static class SceneBuilder
                 Text = text,
                 HeightMm = height,
                 Rotation = rotation,
-                Bold = style.Bold == true,
+                Bold = bold,
                 Italic = style.Italic == true,
                 Color = style.Color,
                 Font = style.Font,
@@ -472,6 +473,9 @@ public static class SceneBuilder
             });
         }
     }
+
+    /// <summary>How much wider a bold text is; a width is in proportion to the height it is worked out with.</summary>
+    private const double BoldWidth = 1.12;
 
     /// <summary>Where a text starts to sit at the named anchor. Text stays upright, so on a drawing turned end for end
     /// (mirrored, or at 180 degrees) the alignment reverses, or the text would run off the part of the drawing it belongs to.</summary>

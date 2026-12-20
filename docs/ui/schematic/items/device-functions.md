@@ -260,6 +260,9 @@ the part's pin names (as today).
 switches) or in *channel pieces* chosen by the drawer (pins: ECUs, controllers, connectors). A channel piece is a
 **bound** instance (a library symbol with the instance's own pin map) or a **generated** box (`PinSubset`).
 
+**Since CR-51** an I/O channel placed alone is drawn as a card (`ChannelBox.Card`), not by the symbols below; they stay for drawings that
+use them and as what *Insert ▸ Symbol* lists.
+
 **Bundled I/O symbols** (`library/symbols/dcad.iec/`, symbol category `io`, names en + vi, palette on):
 
 | Id | Pins (`ioKind`; optional in *italics*) | Picture |

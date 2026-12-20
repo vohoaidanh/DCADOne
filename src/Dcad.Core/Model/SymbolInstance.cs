@@ -25,6 +25,14 @@ public sealed record SymbolInstance
     /// <summary>The functions the symbol draws: the one, those of its box, or none (a generated box of every pin).</summary>
     public IEnumerable<string> Functions => IsBox ? Box.Select(f => f.Id) : Function is { } one ? [one] : [];
 
+    /// <summary>The function the symbol draws when it draws just one: alone, or on its card (CR-51); null for a box of several and for a
+    /// generated box of every pin.</summary>
+    public string? Only => Box is [var one] ? one.Id : IsBox ? null : Function;
+
+    /// <summary>The symbol drawing <paramref name="function"/> instead of its <see cref="Only"/> one.</summary>
+    public SymbolInstance WithOnly(string? function) =>
+        Box is [var one] && function is not null ? this with { Box = [one with { Id = function }] } : this with { Function = function, Box = [] };
+
     public bool Draws(string function) => IsBox ? Box.Any(f => f.Id == function) : Function == function;
 
     /// <summary>

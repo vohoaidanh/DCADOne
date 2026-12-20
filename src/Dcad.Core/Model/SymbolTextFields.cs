@@ -37,6 +37,10 @@ public static class SymbolTextFields
             }
         }
 
+        // CR-51: what a channel box says of each channel, where its drawing has a place for it (a supply pin on top has none but its name).
+        var places = symbol.IsBox ? SymbolResolver.ForInstance(document, catalog, part, symbol)?.Anchors.Select(a => a.Name).ToHashSet(StringComparer.Ordinal) ?? [] : [];
+        fields.AddRange((symbol.IsBox ? symbol.Functions : []).SelectMany(f => Enum.GetValues<ChannelFact>().Select(fact => TextField.Channel(f, fact)))
+            .Where(f => places.Contains(TextField.AnchorName(f)) && Text(document, catalog, part, device, symbol, f).Length > 0));
         return fields;
     }
 
@@ -82,7 +86,7 @@ public static class SymbolTextFields
     /// <summary>
     /// The tag; the value of a device with no part (ADR 0023 §3); the pin numbers when the project shows them (not on a
     /// ground point or a splice, whose pins are counters); the pin names of a generated box; the part and the channel names of a
-    /// channel box (CR-50); and what the part lists in
+    /// channel box (CR-50) with what it says of its channels and, of several, the description; and what the part lists in
     /// <see cref="Part.ShownTexts"/>.
     /// </summary>
     public static bool ShownByDefault(ProjectDocument document, IPartCatalog catalog, Part part, SymbolInstance symbol, string field)
@@ -90,7 +94,8 @@ public static class SymbolTextFields
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(part);
         ArgumentNullException.ThrowIfNull(field);
-        if (field == TextField.Tag || part.ShownTexts.Contains(field) || (symbol.IsBox && field == TextField.Part))
+        if (field == TextField.Tag || part.ShownTexts.Contains(field) || (symbol.IsBox && (field == TextField.Part || TextField.TryChannel(field, out _, out _)))
+            || (symbol.Box.Count > 1 && field == TextField.Description))
         {
             return true;
         }
@@ -138,6 +143,11 @@ public static class SymbolTextFields
             return PartAttributes.ValueOf(part, catalog.AttributeDefs, key, document.Settings);
         }
 
+        if (TextField.TryChannel(field, out var function, out var fact))
+        {
+            return symbol.Draws(function) ? ChannelBox.ChannelText(document, catalog, part, device, function, fact) : string.Empty;
+        }
+
         if (TextField.TryPinNumber(field, out var pin))
         {
             // MD-14: an I/O symbol says which channel it is - "12 HS_03" (the channel's name is its function's, ADR 0023 §8).
@@ -151,7 +161,7 @@ public static class SymbolTextFields
             return string.Empty;
         }
 
-        return symbol.IsBox ? ChannelBox.PinText(document, catalog, part, device, symbol, named) : PartPins.FindPinDef(part, named)?.Name ?? string.Empty;
+        return symbol.IsBox ? ChannelBox.PinText(document, catalog, part, symbol, named) : PartPins.FindPinDef(part, named)?.Name ?? string.Empty;
     }
 
     /// <summary>The maker's name of the channel an I/O symbol draws; null for any other symbol (ADR 0023: ECU channels are

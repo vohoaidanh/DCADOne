@@ -990,4 +990,9 @@
   <data name="BoxChannels" xml:space="preserve"><value>Box, {0} channels</value></data>
   <data name="ContextChooseChannels" xml:space="preserve"><value>Choose channels</value></data>
   <data name="ContextGatherBox" xml:space="preserve"><value>Draw as a box</value></data>
+  <data name="TextChannelKind" xml:space="preserve"><value>Channel kind</value></data>
+  <data name="TextChannelSignal" xml:space="preserve"><value>Signal</value></data>
+  <data name="TextChannelLoad" xml:space="preserve"><value>Load</value></data>
+  <data name="PropertiesChannel" xml:space="preserve"><value>I/O channel</value></data>
+  <data name="TextChannelName" xml:space="preserve"><value>Channel name</value></data>
 </root>

@@ -82,7 +82,7 @@ public sealed record SetBox(SheetId SheetId, SymbolInstanceId SymbolId, ValueLis
         foreach (var function in gone)
         {
             var pins = BoxEdits.PinsOf(document, context.Parts, part, function);
-            if (TakenOut.FirstOrDefault(t => t.Function == function) is { } alone)
+            if (TakenOut.FirstOrDefault(t => t.Draws(function)) is { } alone)
             {
                 var placed = new PlaceSymbol(SheetId, alone).Execute(document, context);
                 if (!placed.Succeeded)

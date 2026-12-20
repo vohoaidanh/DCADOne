@@ -39,6 +39,10 @@ public sealed class PlaceSymbolTool(DeviceId deviceId, Func<SymbolInstanceId> ne
     /// <summary>What a role looks like, for the ghost; without one (or for a role it cannot draw) a marker shows the point.</summary>
     public Func<string?, SymbolDef?>? Drawing { get; init; }
 
+    /// <summary>CR-51: the drawing of a role that is not turned but drawn anew for each turn and mirror (the card of an I/O channel, whose
+    /// texts stay upright); null for a role that is drawn by <see cref="Drawing"/>. Its first pin is at the pointer.</summary>
+    public Func<string?, Rotation, bool, SymbolDef?>? Card { get; init; }
+
     /// <summary>The command of one click; by default it places the symbol.</summary>
     public Func<SheetId, SymbolInstance, IDocumentCommand>? Placing { get; init; }
 
@@ -47,6 +51,11 @@ public sealed class PlaceSymbolTool(DeviceId deviceId, Func<SymbolInstanceId> ne
         ArgumentNullException.ThrowIfNull(context);
         var position = context.State.Snap?.WorldPoint ?? worldPoint;
         var symbol = new SymbolInstance { Id = nextId(), DeviceId = deviceId, Function = Variant, Position = position, Rotation = Rotation, Mirrored = Mirrored };
+        if (Card?.Invoke(Variant, Rotation, Mirrored) is { } card)
+        {
+            symbol = ChannelBox.Card(symbol) with { Position = CornerOf(card, position) };
+        }
+
         context.Commands.Add(Placing is { } placing ? placing(context.SheetId, symbol) : new PlaceSymbol(context.SheetId, symbol));
     }
 
@@ -127,8 +136,12 @@ public sealed class PlaceSymbolTool(DeviceId deviceId, Func<SymbolInstanceId> ne
         return true;
     }
 
+    private static Point2 CornerOf(SymbolDef card, Point2 pin) => pin - card.PinAnchors[0].Position;
+
     private void ShowGhost(ToolContext context) =>
-        context.State.Ghost = _position is { } position && Drawing?.Invoke(Variant) is { } drawing
+        context.State.Ghost = _position is { } at && Card?.Invoke(Variant, Rotation, Mirrored) is { } card
+            ? new GhostSymbol(card, CornerOf(card, at), Rotation.R0, false)
+            : _position is { } position && Drawing?.Invoke(Variant) is { } drawing
             ? new GhostSymbol(drawing, position, Rotation, Mirrored)
             : null;
 }

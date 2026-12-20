@@ -5,6 +5,7 @@
 using System.Globalization;
 using Dcad.Core;
 using Dcad.Core.Commands;
+using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Extensions;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
@@ -71,6 +72,60 @@ internal sealed partial class SchematicPropertyBuilder
         ]);
     }
 
+    /// <summary>CR-51: what is said of the one I/O channel a symbol draws - its signal, what it goes to, and which way its pin points; null for
+    /// any other symbol.</summary>
+    private PropertySection? ChannelSection(SymbolInstanceId id)
+    {
+        var catalog = _store.Context.Parts;
+        (Device Device, DeviceChannel Channel)? Read(ProjectDocument d) =>
+            SymbolIn(d, id) is { } symbol && symbol.Only is { } function && d.Devices.TryGetValue(symbol.DeviceId, out var device)
+            && DeviceIo.Find(d, catalog, device, function) is { } channel ? (device, channel) : null;
+        if (Read(_store.Current) is null)
+        {
+            return null;
+        }
+
+        PropertyEdit Change(ProjectDocument d, Func<DeviceFunction, DeviceFunction> change)
+        {
+            if (Read(d) is not { } now)
+            {
+                return PropertyEdit.None;
+            }
+
+            var old = now.Device.Functions[now.Channel.Function];
+            var changed = change(old);
+            return changed == old ? PropertyEdit.None : PropertyEdit.Of([new SetFunction(now.Device.Id, now.Channel.Function, changed)]);
+        }
+
+        PropertyEdit Load(ProjectDocument d, string tag) =>
+            tag.Trim() is not { Length: > 0 } typed ? Change(d, f => f with { Load = null })
+            : d.Devices.Values.FirstOrDefault(x => string.Equals(x.Tag, typed, StringComparison.OrdinalIgnoreCase)) is { } load ? Change(d, f => f with { Load = load.Id })
+            : PropertyEdit.Invalid(SchematicStrings.Format(SchematicStrings.PropNoDeviceWithTag, typed));
+
+        var fields = new List<PropertyField>
+        {
+            Field(SchematicStrings.TextChannelSignal, d => Read(d) is { } now ? [now.Channel.Signal] : [], (d, v) => Change(d, f => f with { Signal = v.Trim() })),
+            Field(SchematicStrings.TextChannelLoad, d => Read(d) is { } now ? [now.Channel.Load is { } load && d.Devices.TryGetValue(load, out var to) ? to.Tag : string.Empty] : [],
+                Load, suggestions: d => [.. d.Devices.Values.Select(x => x.Tag).Order(StringComparer.OrdinalIgnoreCase)]),
+        };
+        if (SymbolIn(_store.Current, id) is { IsBox: true })
+        {
+            string[] ways = [SchematicStrings.BoxSideBottom, SchematicStrings.BoxSideRight, SchematicStrings.BoxSideTop, SchematicStrings.BoxSideLeft];
+            fields.Add(Field(
+                SchematicStrings.BoxSide,
+                d => SymbolIn(d, id) is { IsBox: true } s
+                    ? [ways[s.Box[0].Side switch { BoxSide.Right => 1, BoxSide.Top => 2, BoxSide.Left => 3, _ => 0 }]]
+                    : [],
+                (d, v) => SymbolIn(d, id) is { IsBox: true } s && Array.IndexOf(ways, v) is >= 0 and var way
+                    && ChannelBox.Turned(null, (Rotation)way, mirror: false) is var side && side != s.Box[0].Side
+                    ? PropertyEdit.Of([new SetBox(_symbolPages[id], id, [s.Box[0] with { Side = side }])])
+                    : PropertyEdit.None,
+                ways));
+        }
+
+        return new PropertySection(SchematicStrings.PropertiesChannel, fields);
+    }
+
     /// <summary>SY-22: the roles every selected symbol can draw; a symbol with none has only the generated one.</summary>
     private PropertyField VariantField(
         Func<ProjectDocument, List<(SheetId Sheet, SymbolInstance Symbol)>> find,
@@ -79,7 +134,7 @@ internal sealed partial class SchematicPropertyBuilder
     {
         if (find(_store.Current).Any(x => x.Symbol.IsBox))
         {
-            return Field(SchematicStrings.PropertiesSymbolVariant, d => read(d, s => s.IsBox ? SchematicStrings.Format(SchematicStrings.BoxChannels, s.Box.Count) : s.Function ?? string.Empty));
+            return Field(SchematicStrings.PropertiesSymbolVariant, d => read(d, s => BoxText(s)));
         }
 
         string Label(string? role) => role ?? SchematicStrings.PropertiesVariantGenerated;
@@ -100,6 +155,10 @@ internal sealed partial class SchematicPropertyBuilder
             }),
             [.. shared, SchematicStrings.PropertiesVariantGenerated]);
     }
+
+    /// <summary>What a box draws in a word: the one channel of a card, else how many.</summary>
+    internal static string BoxText(SymbolInstance symbol) =>
+        symbol.Box.Count > 1 ? SchematicStrings.Format(SchematicStrings.BoxChannels, symbol.Box.Count) : symbol.Only ?? string.Empty;
 
     /// <summary>DP-12: when every selected symbol is a ground point's, its style - the project's or its own.</summary>
     private IEnumerable<PropertyField> GroundFields(

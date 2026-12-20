@@ -72,7 +72,7 @@ public sealed class MachineScenarioTests
 
             shell.CommandLine.Invoke($"PD {piece.Tag} {piece.Function}");
             Click(shell.ActiveSheet!, piece.At);
-            Assert.Equal(piece.Function, PlacedLast(shell).Function);
+            Assert.Equal(piece.Function, PlacedLast(shell).Only);
         }
 
         DescribeGround(shell);

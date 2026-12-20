@@ -909,9 +909,21 @@ public static class Renderer
         }
 
         var place = new Placement(symbolRef.Position, symbolRef.Rotation, symbolRef.Mirrored);
-        foreach (var primitive in symbolRef.Symbol.Graphics)
+        SKPaint? fine = null;
+        try
         {
-            DrawPrimitive(canvas, viewport, place, primitive, options, paints, paints.SymbolStroke);
+            foreach (var primitive in symbolRef.Symbol.Graphics)
+            {
+                // CR-51: a line finer than the symbol's (between the channels of a box).
+                var paint = primitive is LinePrimitive { Style.StrokeWidthMm: { } width } && width < options.Style.SymbolWidthMm
+                    ? fine ??= StrokePaint(paints.SymbolStroke.Color, width, viewport, options)
+                    : paints.SymbolStroke;
+                DrawPrimitive(canvas, viewport, place, primitive, options, paints, paint);
+            }
+        }
+        finally
+        {
+            fine?.Dispose();
         }
     }
 

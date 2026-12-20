@@ -153,4 +153,16 @@ public sealed class SymbolPlacement
             ? SymbolResolver.ForInstance(document, catalog, body, new SymbolInstance { Id = default, DeviceId = default, Function = function, Symbol = Symbol })
             : null;
     }
+
+    /// <summary>CR-51: the card of the I/O channel the symbol draws, its pin turned <paramref name="by"/>; null for any other symbol, and for
+    /// one of a company's library.</summary>
+    public SymbolDef? Card(ProjectDocument document, IPartCatalog catalog, string? role, Rotation by, bool mirror)
+    {
+        var (device, function, made) = NewDevice(document, catalog, default, string.Empty);
+        var name = made is null ? role ?? Role : function;
+        var preview = made is null ? device : device with { Functions = device.Functions.SetItem(function, made) };
+        return DeviceParts.TryBody(document, catalog, preview, out var body) && ChannelBox.IsCardOf(document, catalog, body, name, made is null ? null : Symbol)
+            ? SymbolResolver.ForInstance(document, catalog, body, ChannelBox.Card(new SymbolInstance { Id = default, DeviceId = default, Function = name, Rotation = by, Mirrored = mirror }))
+            : null;
+    }
 }

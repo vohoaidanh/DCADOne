@@ -56,7 +56,7 @@ public sealed record JoinSymbolToDevice(
         }
 
         SymbolInstance moved;
-        if (symbol.IsBox)
+        if (symbol.IsBox && (Role is null || symbol.Only is null))
         {
             // CR-50: a box joins a device whose part has its channels, none of them drawn yet (two boxes of one controller).
             var placed = SymbolResolver.PlacedRoles(document, context.Parts, Target);
@@ -76,7 +76,7 @@ public sealed record JoinSymbolToDevice(
                 return CommandResult.Failure("JOIN_NO_FREE", $"{target.Tag} has no free '{role}'.", subject);
             }
 
-            moved = symbol with { DeviceId = Target, Function = role };
+            moved = (symbol with { DeviceId = Target }).WithOnly(role);
         }
         else
         {

@@ -152,15 +152,19 @@ public static class PartMatch
 
         if (symbol.IsBox)
         {
-            return ForBoxJoin(document, catalog, symbol, target);
+            // CR-51: the card of one channel drawn before its controller takes the first free channel of its kind, as a symbol does.
+            var same = ForBoxJoin(document, catalog, symbol, target);
+            if (same is not null || symbol.Only is null)
+            {
+                return same;
+            }
         }
-
-        if (symbol.Function is null)
+        else if (symbol.Function is null)
         {
             return ForGeneratedJoin(document, catalog, symbol, target);
         }
 
-        if (symbol.Function is not { } role
+        if (symbol.Only is not { } role
             || !document.Devices.TryGetValue(symbol.DeviceId, out var oldDevice) || !document.Devices.TryGetValue(target, out var targetDevice)
             || !DeviceParts.TryBody(document, catalog, oldDevice, out var oldPart)
             || !DeviceParts.TryBody(document, catalog, targetDevice, out var targetPart)

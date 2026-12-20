@@ -1775,6 +1775,27 @@ Not in it:         a box per harness connector; the M12 ports of the ifm control
 File format:       `box` on a symbol of a sheet file, in place (CR-04). Older projects open unchanged; a project with a box needs this build.
 Affected:          ADR 0023, docs/05-file-format.md, `sheet.schema.json`, DL-10, SR-INS-01, SR-INS-04.
 
+### CR-51  The channels of a controller say what they are    Status: Approved 2026-12-20 (owner: "O, hợp lý"), built
+Raised:            2026-12-20, owner: "thiết kế theo kiểu của EPLAN (1 khối vuông to) thể hiện đủ thông tin rõ ràng bên trong, thay vì 1 ô bé tí";
+                   and a channel of one pin mostly has its pin downwards.
+Found:             the I/O symbols are 12.5 × 5 mm; the pin number and the channel name lay over the kind, and the signal and the load were
+                   nowhere on the page.
+Elsewhere:         EPLAN: a PLC connection point carries its designation, channel designation, address, function text and type of signal. Its help
+                   does not say how they are laid out, so the layout is dcad's own.
+Decision:          1. An I/O channel placed alone is a **card**: a channel box (CR-50) of one channel, 35 × 25 mm, its pin down. Head: tag and part.
+                      Then name, kind (`DI`, `AI`, `PWM` …, the same in every language), signal, and load with the rated current.
+                   2. R and Mirror turn the pin (down, right, up, left; 45 × 25 mm beside), never the texts: the side is `BoxFunction.Side`,
+                      null = down. In hand the pin is at the pointer. Given more channels, a card grows into a box where it stands.
+                   3. In a box of several, each channel is a row of 7.5 mm with the same facts; `INPUT` / `OUTPUT` over a side that has only those.
+                      Column widths follow the part, so neither a signal nor a further channel moves a pin.
+                   4. The texts are fields (`TextField.Channel`: name, kind, signal, load), so each is shown, hidden and styled as any other.
+                   5. Properties ▸ *I/O channel*: signal, load, side.
+                   6. A symbol of a company's library that is chosen, or is the first of its function type, still draws the channel.
+Not in it:         a signal or a load found from the wiring (the I/O list shows those): the card says what the project says of the channel.
+Existing drawings: a channel drawn before as a small symbol stays as it is until it is placed again or drawn as a box; a box of CR-50 is drawn
+                   the new way at once, its pins further apart.
+Affected:          ADR 0023, docs/05-file-format.md, `items/device-functions.md` MD-14.
+
 ### CR-49  Ready for a second workspace and for plugins    Status: Proposed 2026-12-19
 Raised:            2026-12-19, as CR-47. Comes after the Schematic sign-off (S9), before U4 (harness).
 Found:             1. The registry takes `Tools` and `Representations` and nothing reads them; of an `EntityKinds` entry only its existence

@@ -21,7 +21,7 @@ public sealed record PlaceFunction(SheetId SheetId, SymbolInstance Symbol, Devic
         ArgumentNullException.ThrowIfNull(Symbol);
         if (NewFunction is not null)
         {
-            if (Symbol.Function is not { } id)
+            if (Symbol.Only is not { } id)
             {
                 return CommandResult.Failure("SYMBOL_FUNCTION_NONE", "A symbol that adds a function names it.", $"symbol:{Symbol.Id}");
             }

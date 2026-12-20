@@ -103,13 +103,14 @@ public sealed partial class SheetEditorViewModel
             tool = new PlaceSymbolTool(adding, SymbolInstanceId.New, session.Placement.Role)
             {
                 Drawing = role => SymbolDrawing(session, role),
+                Card = (role, by, mirror) => session.Placement.Card(_store.Current, _store.Context.Parts, role, by, mirror),
                 Placing = (sheet, symbol) =>
                 {
                     var device = _store.Current.Devices[adding];
                     var (function, made) = session.Placement.FunctionFor(_store.Current, _store.Context.Parts, device);
                     _deviceFromPart = adding;
                     session.NoteClick(adding, function);
-                    return new PlaceFunction(sheet, symbol with { Function = function, Symbol = session.Placement.Symbol }, made);
+                    return new PlaceFunction(sheet, Drawing(symbol, function, session.Placement.Symbol), made);
                 },
             };
             deviceText = () => _store.Current.Devices.TryGetValue(adding, out var shown) ? shown.Tag : string.Empty;
@@ -121,12 +122,13 @@ public sealed partial class SheetEditorViewModel
             {
                 Variants = roles,
                 Drawing = role => DrawingOf(target, role),
+                Card = (role, by, mirror) => CardOf(target, role, by, mirror),
                 Placing = (sheet, symbol) =>
                 {
                     _deviceFromPart = target;
-                    session.NoteClick(target, symbol.Function);
+                    session.NoteClick(target, symbol.Only);
                     var partless = _store.Current.Devices.TryGetValue(target, out var device) && device.Parts.Count == 0;
-                    return new PlaceSymbol(sheet, partless ? symbol with { Symbol = session.Symbol } : symbol);
+                    return new PlaceSymbol(sheet, partless && !symbol.IsBox ? symbol with { Symbol = session.Symbol } : symbol);
                 },
             };
             deviceText = () => _store.Current.Devices.TryGetValue(target, out var shown) ? shown.Tag : string.Empty;
@@ -137,6 +139,7 @@ public sealed partial class SheetEditorViewModel
             {
                 Variants = session.Placement.Roles,
                 Drawing = role => SymbolDrawing(session, role),
+                Card = (role, by, mirror) => session.Placement.Card(_store.Current, _store.Context.Parts, role, by, mirror),
                 Placing = (sheet, symbol) => PlaceNewDevice(session, sheet, symbol),
             };
             deviceText = () => SchematicStrings.Format(SchematicStrings.ToolOptionNewDevice, NextSymbolTag(session));
@@ -278,10 +281,14 @@ public sealed partial class SheetEditorViewModel
         var (device, function, made) = placement.NewDevice(_store.Current, _store.Context.Parts, DeviceId.New(), tag);
         _deviceFromPart = device.Id;
         session.NoteClick(device.Id, function);
-        var placed = symbol with { DeviceId = device.Id, Function = function, Symbol = made is null ? null : placement.Symbol };
+        var placed = Drawing(symbol with { DeviceId = device.Id }, function, made is null ? null : placement.Symbol);
         IDocumentCommand drawing = made is null ? new PlaceSymbol(sheet, placed) : new PlaceFunction(sheet, placed, made);
         return new Transaction(SchematicStrings.Format(SchematicStrings.UndoPlace, tag), [new AddDevice(device), drawing]);
     }
+
+    /// <summary>The symbol of a click, drawing <paramref name="function"/> - alone by <paramref name="chosen"/>, or on its card (CR-51).</summary>
+    private static SymbolInstance Drawing(SymbolInstance symbol, string function, SymbolRef? chosen) =>
+        symbol.IsBox ? symbol.WithOnly(function) : symbol with { Function = function, Symbol = chosen };
 
     /// <summary>A click placed a symbol: what is in hand next (the rest of a kit, or back to a new device) is decided here.</summary>
     private void AfterSymbolClick()

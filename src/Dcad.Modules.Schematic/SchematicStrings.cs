@@ -14,6 +14,16 @@ public static class SchematicStrings
     private static readonly ResourceManager Resources = new("Dcad.Modules.Schematic.Resources.SchematicStrings", typeof(SchematicStrings).Assembly);
 
     /// <summary>Workspace selector (SH-04).</summary>
+    public static string TextChannelName => Get(nameof(TextChannelName));
+
+    public static string TextChannelKind => Get(nameof(TextChannelKind));
+
+    public static string TextChannelSignal => Get(nameof(TextChannelSignal));
+
+    public static string TextChannelLoad => Get(nameof(TextChannelLoad));
+
+    public static string PropertiesChannel => Get(nameof(PropertiesChannel));
+
     public static string BoxTitle => Get(nameof(BoxTitle));
 
     public static string BoxDevice => Get(nameof(BoxDevice));

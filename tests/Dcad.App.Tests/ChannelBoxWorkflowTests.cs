@@ -68,7 +68,7 @@ public sealed class ChannelBoxWorkflowTests
 
     private static void Select(SheetEditorViewModel page, params SymbolInstanceId[] symbols) => page.State.ReplaceSelection(symbols.Select(s => EntityRef.Of(s)));
 
-    private static SymbolInstance BoxOn(DocumentStore store, SheetEditorViewModel page) => store.Current.Sheets[page.SheetId].Symbols.Values.Single(s => s.IsBox);
+    private static SymbolInstance BoxOn(DocumentStore store, SheetEditorViewModel page) => store.Current.Sheets[page.SheetId].Symbols.Values.Single(s => s.Box.Count > 1);
 
     private static Point2 PinOf(SheetEditorViewModel page, string pin) => page.Scene.Items.OfType<PinMarkerRenderItem>().Single(p => p.Pin.Pin == pin).Position;
 
@@ -251,8 +251,25 @@ public sealed class ChannelBoxWorkflowTests
         page.UseSelect();
         var wire = Assert.Single(store.Current.Wires.Values);
 
-        // Drawn as a box: the channel selected is offered, and moves into it with its wire.
-        var alone = store.Current.Sheets[page.SheetId].Symbols.Values.Single(s => s.Function == "in0100");
+        // CR-51: one channel is a card that says what it is; its pin points down, and R turns the pin, not the texts. The wire follows.
+        var card = store.Current.Sheets[page.SheetId].Symbols.Values.Single(s => s.Only == "in0100");
+        Assert.True(card.IsBox);
+        Assert.Contains(page.Scene.Items.OfType<SymbolTextRenderItem>(), x => x.Owner == EntityRef.Of(card.Id) && x.Text == "IN0100");
+        Select(page, card.Id);
+        WholeAppRun.Settle();
+        var channel = app.Shell.Properties.Sections.Single(s => s.Title == "I/O channel");
+        channel.Fields.Single(f => f.Label == "Signal").Value = "OIL_PRESSURE";
+        channel.Fields.Single(f => f.Label == "Load").Value = store.Current.Devices.Values.Single(d => d.Id != plc.Id).Tag;
+        app.Look("card");
+        Assert.Contains(page.Scene.Items.OfType<SymbolTextRenderItem>(), x => x.Owner == EntityRef.Of(card.Id) && x.Text == "OIL_PRESSURE");
+        Assert.True(page.RotateSelection());
+        var turned = store.Current.Sheets[page.SheetId].Symbols[card.Id];
+        Assert.Equal((Rotation.R0, BoxSide.Right), (turned.Rotation, turned.Box[0].Side));
+        app.Look("card turned");
+        Assert.True(store.Undo());
+
+        // Given more channels, the card grows into a box where it stands, with its wire.
+        var alone = store.Current.Sheets[page.SheetId].Symbols.Values.Single(s => s.Only == "in0100");
         Select(page, alone.Id);
         app.Answer<ChannelBoxViewModel>(d =>
         {
@@ -262,10 +279,9 @@ public sealed class ChannelBoxWorkflowTests
         });
         app.Run("CHANNELBOX");
         WholeAppRun.Wait(app.Shown);
-        Click(page, 200, 200);
         var box = BoxOn(store, page);
         Assert.Equal(["in0100", "in0101", "out0000"], box.Functions);
-        Assert.DoesNotContain(alone.Id, store.Current.Sheets[page.SheetId].Symbols.Keys);
+        Assert.Equal((alone.Id, alone.Position), (box.Id, box.Position));
         Assert.Equal(wire, Assert.Single(store.Current.Wires.Values));
         Assert.Single(store.Current.Sheets[page.SheetId].WireGraphics);
 
@@ -285,7 +301,9 @@ public sealed class ChannelBoxWorkflowTests
         page.ZoomToContent();
         app.Look("taken out");
         Assert.Equal(["in0101", "out0000"], BoxOn(store, page).Functions);
-        Assert.Contains(store.Current.Sheets[page.SheetId].Symbols.Values, s => s.Function == "in0100");
+        var taken = store.Current.Sheets[page.SheetId].Symbols.Values.Single(s => s.Only == "in0100");
+        Rect2 BodyOf(SymbolInstanceId id) => page.Scene.Items.OfType<SymbolRefRenderItem>().Single(i => i.Owner == EntityRef.Of(id)).Bounds;
+        Assert.True(BodyOf(taken.Id).MaxX < BodyOf(box.Id).MinX, "the channel taken out lies on the box");
         Assert.Equal(wire, Assert.Single(store.Current.Wires.Values));
 
         Assert.True(store.Undo());

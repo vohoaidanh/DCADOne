@@ -76,7 +76,7 @@ public sealed class ChannelBoxTests
         Assert.Equal(["3", "1", "2"], drawing.PinAnchors.Select(a => a.Pin.Pin));
         Assert.Equal([Direction.Left, Direction.Right, Direction.Right], drawing.PinAnchors.Select(a => a.Outward));
         Assert.True(drawing.IsPartial);
-        Assert.Equal(ChannelBox.PitchMm, At(drawing, "1").Y - At(drawing, "2").Y, 9);
+        Assert.Equal(ChannelBox.RowMm, At(drawing, "1").Y - At(drawing, "2").Y, 9);
         Assert.All(drawing.PinAnchors, a => Assert.Equal((0, 0), (Math.Abs(a.Position.X % 2.5), Math.Abs(a.Position.Y % 2.5))));
     }
 
@@ -109,13 +109,60 @@ public sealed class ChannelBoxTests
         var box = document.Sheets[S(1)].Symbols[Sym(1)];
         string Text(string field) => SymbolTextFields.Text(document, Catalog, TestParts.Ecu, device, box, field);
 
-        Assert.Equal("CH3 PUMP_P", Text(TextField.PinName(new("X1", "3"))));
+        Assert.Equal("CH3", Text(TextField.Channel("in3", ChannelFact.Name)));
+        Assert.Equal("PUMP_P", Text(TextField.Channel("in3", ChannelFact.Signal)));
+        Assert.Equal("CAN", Text(TextField.Channel("can", ChannelFact.Kind)));
+        Assert.Contains(TextField.Channel("in3", ChannelFact.Signal), SymbolTextFields.Of(document, Catalog, TestParts.Ecu, device, box));
+        Assert.DoesNotContain(TextField.Channel("can", ChannelFact.Signal), SymbolTextFields.Of(document, Catalog, TestParts.Ecu, device, box));
         Assert.Equal("CAN high", Text(TextField.PinName(new("X1", "4")))); // a channel of several pins says which pin
         Assert.Equal("3", Text(TextField.PinNumber(new("X1", "3"))));
         Assert.All(
-            [TextField.Tag, TextField.Part, TextField.PinName(new("X1", "3"))],
+            [TextField.Tag, TextField.Part, TextField.PinName(new("X1", "4")), TextField.Channel("in3", ChannelFact.Name)],
             f => Assert.True(SymbolTextFields.IsShown(document, Catalog, TestParts.Ecu, box, f)));
         Assert.DoesNotContain(TextField.Value, SymbolTextFields.Of(document, Catalog, TestParts.Ecu, device, box));
+    }
+
+    [Fact]
+    public void OneChannel_IsACard_ItsPinDown_OrTheWayItIsTurned()
+    {
+        var card = ChannelBox.Card(Single(1, "out1"));
+        Assert.Equal(((string?)null, 1, (BoxSide?)null), (card.Function, card.Box.Count, card.Box[0].Side));
+        var document = Project().Run(new PlaceSymbol(S(1), card), Catalog);
+        Assert.Equal(Direction.Down, Assert.Single(Drawn(document, 1).PinAnchors).Outward);
+
+        foreach (var (turn, way) in new[] { (Rotation.R90, Direction.Right), (Rotation.R180, Direction.Up), (Rotation.R270, Direction.Left) })
+        {
+            var turned = document.Run(new SetBox(S(1), Sym(1), [new("out1", ChannelBox.Turned(null, turn, mirror: false))]), Catalog);
+            var pin = Assert.Single(Drawn(turned, 1).PinAnchors);
+            Assert.Equal(way, pin.Outward);
+            Assert.Equal((0, 0), (Math.Abs(pin.Position.X % 2.5), Math.Abs(pin.Position.Y % 2.5)));
+        }
+
+        Assert.Null(ChannelBox.Turned(BoxSide.Left, Rotation.R90, mirror: false));
+        Assert.Equal(BoxSide.Left, ChannelBox.Turned(BoxSide.Right, Rotation.R0, mirror: true));
+    }
+
+    [Fact]
+    public void ASignal_MovesNoPin()
+    {
+        var document = Project().Run(new PlaceBox(S(1), Box(1, "in3", "out1")), Catalog);
+        var function = document.Devices[D(Ecu)].Functions["in3"];
+        var named = document.Run(new SetFunction(D(Ecu), "in3", function with { Signal = new string('W', 80), Load = D(Lamp) }), Catalog);
+
+        Assert.Equal(Drawn(document, 1).PinAnchors, Drawn(named, 1).PinAnchors);
+        Assert.StartsWith("E1", SymbolTextFields.Text(named, Catalog, TestParts.Ecu, named.Devices[D(Ecu)], named.Sheets[S(1)].Symbols[Sym(1)], TextField.Channel("in3", ChannelFact.Load)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ASymbolOfACompanysLibrary_IsKept()
+    {
+        var own = Symbol("acme/io-out", TestParts.HighSide, "Q");
+        var catalog = new InMemoryPartCatalog([TestParts.Ecu], [own, InSymbol], functionTypes: TestParts.IoBlocks);
+        var document = Empty(); // a project that uses dcad's symbol already goes on with it
+
+        Assert.True(ChannelBox.IsCardOf(document, Catalog, TestParts.Ecu, "out1"));
+        Assert.False(ChannelBox.IsCardOf(document, catalog, TestParts.Ecu, "out1"));
+        Assert.True(ChannelBox.IsCardOf(document, catalog, TestParts.Ecu, "in3"));
     }
 
     [Fact]

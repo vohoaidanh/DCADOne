@@ -115,7 +115,7 @@
           },
           "texts": {
             "type": "object",
-            "description": "CR-19: how each text field differs from its default (tag, value, description, part, manufacturer, location, attr:<key>, pin.number:<port>.<pin>, pin.name:<port>.<pin>).",
+            "description": "CR-19: how each text field differs from its default (tag, value, description, part, manufacturer, location, attr:<key>, pin.number:<port>.<pin>, pin.name:<port>.<pin>; in a channel box channel.name:<function>, channel.kind:<function>, channel.signal:<function>, channel.load:<function>).",
             "additionalProperties": {
               "type": "object",
               "additionalProperties": false,

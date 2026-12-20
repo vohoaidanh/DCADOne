@@ -444,9 +444,8 @@ public sealed partial class ChannelBoxViewModel : ObservableObject
         }
 
         var device = SelectedDevice.Device is { } id && _document.Devices.TryGetValue(id, out var known) ? known : new Device { Id = default, Tag = string.Empty };
-        var texts = drawing.Anchors.Select(anchor => (Anchor: anchor, Text: TextField.TryPinName(anchor.Name, out var pin)
-            ? ChannelBox.PinText(_document, _catalog, _part, device, instance, pin)
-            : anchor.Name == TextField.AnchorName(TextField.Part) ? _part.Mpn : device.Tag));
+        var said = SymbolTextFields.Of(_document, _catalog, _part, device, instance).ToDictionary(TextField.AnchorName, f => SymbolTextFields.Text(_document, _catalog, _part, device, instance, f));
+        var texts = drawing.Anchors.Select(anchor => (Anchor: anchor, Text: said.GetValueOrDefault(anchor.Name, string.Empty)));
         return drawing with
         {
             Graphics = ValueList.From(drawing.Graphics.Concat(texts.Where(t => t.Text.Length > 0)
