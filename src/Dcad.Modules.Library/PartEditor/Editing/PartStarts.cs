@@ -67,6 +67,9 @@ public static class PartStarts
         new CopyOf(),
     ];
 
+    /// <summary>The group of the ECUs, the controllers, the I/O modules: what is made of I/O channels (CR-53).</summary>
+    public static ProductGroupId Controllers { get; } = ProductGroupId.Parse("electrical/control");
+
     /// <summary>PE-01: lower case; every run of characters outside <c>a-z 0-9 . _ - +</c> becomes one <c>-</c>; trimmed of <c>-</c>.</summary>
     public static string Slug(string text)
     {
@@ -114,7 +117,9 @@ public static class PartStarts
         {
             ArgumentNullException.ThrowIfNull(input);
             var id = IdFor(input.Maker, input.PartNumber) ?? throw new ArgumentException("The maker and the part number give no valid id.", nameof(input));
-            return ProductGroups.NewPart(catalog, group.Id, id, input.Maker, input.PartNumber) with { Group = input.Category };
+            return group.Id.IsWithin(Controllers)
+                ? ModuleType.Make(input) // its channels are its functions, not the box its group starts with (CR-53)
+                : ProductGroups.NewPart(catalog, group.Id, id, input.Maker, input.PartNumber) with { Group = input.Category };
         }
     }
 

@@ -78,7 +78,16 @@ public sealed partial class NewPartViewModel
         }
 
         IsAdding = false;
-        AddPiece(new PartFunction { Id = FreeId(value.Type.Id.Id), Type = value.Type.Id, Name = value.Type.NameIn("en"), Points = PointsOf(value.Type) });
+        var added = new PartFunction { Id = FreeId(value.Type.Id.Id), Type = value.Type.Id, Name = value.Type.NameIn("en"), Points = PointsOf(value.Type) };
+        if (ChannelTypeOf(added) is { } channel)
+        {
+            AddChannel(added with { Name = channel.Prefix }, channel, isNew: true);
+        }
+        else
+        {
+            AddPiece(added);
+        }
+
         AddedType = null;
         Update();
     }
@@ -220,17 +229,28 @@ public sealed partial class NewPartViewModel
         {
             Pieces.Clear();
             var port = template is { ConnectionPoints: [var first, ..] } ? first : null;
+            Channels.Clear();
+            PickedChannels.Clear();
             PinsText = port is null ? string.Empty
                 : string.Join(", ", port.Pins.Where(p => template!.Functions.All(f => f.Points.Values.All(v => v.Pin != p.Id))).Select(p => p.Id));
             foreach (var function in template?.Functions ?? [])
             {
-                AddPiece(function);
+                if (ChannelTypeOf(function) is { } channel)
+                {
+                    AddChannel(function, channel, isNew: false);
+                }
+                else
+                {
+                    AddPiece(function);
+                }
             }
         }
         finally
         {
             _filling = false;
         }
+
+        NewChannels.Propose();
 
         SelectedCategory = Categories.FirstOrDefault(c => c.Value == group.Value);
         FilterTypes();
@@ -269,6 +289,11 @@ public sealed partial class NewPartViewModel
         OnPropertyChanged(nameof(HasPieces));
         OnPropertyChanged(nameof(IsEditable));
         OnPropertyChanged(nameof(ShowsPins));
+        OnPropertyChanged(nameof(ShowsChannels));
+        OnPropertyChanged(nameof(PinsLabel));
+        OnPropertyChanged(nameof(PinsHint));
+        OnPropertyChanged(nameof(ChannelsText));
+        NewChannels.Refresh();
         NextCommand.NotifyCanExecuteChanged();
         BackCommand.NotifyCanExecuteChanged();
         SaveCommand.NotifyCanExecuteChanged();

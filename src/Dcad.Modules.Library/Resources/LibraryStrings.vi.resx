@@ -776,7 +776,7 @@
   <data name="PartToDoMaker" xml:space="preserve"><value>Hãy nhập hãng.</value></data>
   <data name="PartToDoNumber" xml:space="preserve"><value>Hãy nhập mã linh kiện.</value></data>
   <data name="PartPins" xml:space="preserve"><value>Chân</value></data>
-  <data name="PartPinsHint" xml:space="preserve"><value>Cách nhau bằng dấu phẩy; 1..48 là 48 chân. Ngõ vào, ngõ ra của bộ điều khiển khai báo trong trình sửa đầy đủ, hoặc thêm ở đây như từng phần.</value></data>
+  <data name="PartPinsHint" xml:space="preserve"><value>Cách nhau bằng dấu phẩy; 1..48 là 48 chân.</value></data>
   <data name="PartValues" xml:space="preserve"><value>THÔNG SỐ KỸ THUẬT</value></data>
   <data name="PartNotNeeded" xml:space="preserve"><value>không bắt buộc</value></data>
   <data name="PiecesHint" xml:space="preserve"><value>Mỗi phần được vẽ bằng một ký hiệu. Nhập số chân in trên linh kiện cho từng điểm nối.</value></data>
@@ -791,4 +791,27 @@
   <data name="PieceDrawingUnfinished" xml:space="preserve"><value>{0}: ký hiệu {1} còn thiếu chân. Hãy vẽ nốt, hoặc chọn hình khác.</value></data>
   <data name="PieceDrawingOther" xml:space="preserve"><value>Ký hiệu {0} vẽ loại khác nên không dùng cho {1}.</value></data>
   <data name="SaveAndBackToPart" xml:space="preserve"><value>Lưu và quay lại linh kiện</value></data>
+  <data name="ChannelPinsMissing" xml:space="preserve"><value>{0}: hãy nhập chân cho {1}.</value></data>
+  <data name="ChannelsCountInvalid" xml:space="preserve"><value>Hãy nhập số kênh, từ 1 đến {0}.</value></data>
+  <data name="ChannelsPinsInvalid" xml:space="preserve"><value>Không đọc được các chân. Hãy nhập chân đầu, hoặc danh sách như 1..16, A1..A8.</value></data>
+  <data name="ChannelsPinCount" xml:space="preserve"><value>Cần {0} chân, mới nhập {1}. Có thể chỉ nhập chân đầu, các chân sau tự đếm lên.</value></data>
+  <data name="ChannelsPinTaken" xml:space="preserve"><value>Chân {0} đã được dùng.</value></data>
+  <data name="ChannelsPreviewOne" xml:space="preserve"><value>Sẽ thêm {0}, chân {1}</value></data>
+  <data name="ChannelsPreview" xml:space="preserve"><value>Sẽ thêm {0} … {1}, chân {2} … {3}</value></data>
+  <data name="ChannelsOtherPins" xml:space="preserve"><value>Chân khác</value></data>
+  <data name="ChannelsOtherPinsHint" xml:space="preserve"><value>không dùng, dự phòng: 49, 50..52</value></data>
+  <data name="ChannelsNone" xml:space="preserve"><value>Chưa có kênh nào. Hãy chọn loại, số lượng, chân đầu rồi bấm Thêm.</value></data>
+  <data name="ChannelsCount" xml:space="preserve"><value>{0} kênh: {1}</value></data>
+  <data name="ChannelsPicked" xml:space="preserve"><value>Đang chọn {0}</value></data>
+  <data name="ChannelsAdd" xml:space="preserve"><value>Thêm</value></data>
+  <data name="ChannelType" xml:space="preserve"><value>Loại</value></data>
+  <data name="ChannelCount" xml:space="preserve"><value>Số lượng</value></data>
+  <data name="ChannelFirstName" xml:space="preserve"><value>Tên kênh đầu</value></data>
+  <data name="ChannelFirstPin" xml:space="preserve"><value>Chân đầu, hoặc danh sách</value></data>
+  <data name="ChannelName" xml:space="preserve"><value>Tên</value></data>
+  <data name="ChannelPins" xml:space="preserve"><value>Chân</value></data>
+  <data name="ChannelsRemovePicked" xml:space="preserve"><value>Xoá</value></data>
+  <data name="ChannelsRemovePickedTip" xml:space="preserve"><value>Xoá các kênh đang chọn (Delete)</value></data>
+  <data name="ChannelsPickTip" xml:space="preserve"><value>Bấm để chọn dòng; giữ Shift hoặc Ctrl để chọn nhiều</value></data>
+  <data name="PartToDoChannels" xml:space="preserve"><value>Hãy thêm các kênh, hoặc nhập các chân.</value></data>
 </root>

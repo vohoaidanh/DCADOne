@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Globalization;
-using System.Text.RegularExpressions;
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Library;
@@ -48,7 +47,8 @@ public sealed partial class NewPartViewModel
     private string FreeId(string name)
     {
         var id = name;
-        for (var n = 2; Pieces.Any(p => p.Id == id); n++)
+        var taken = Pieces.Select(p => p.Id).Concat(Channels.Where(c => !c.IsNew).Select(c => c.Function("P", null).Id)).ToHashSet(StringComparer.Ordinal);
+        for (var n = 2; taken.Contains(id); n++)
         {
             id = name + "-" + n.ToString(CultureInfo.InvariantCulture);
         }
@@ -59,23 +59,31 @@ public sealed partial class NewPartViewModel
     /// <summary>The needed points of a new piece on the next free pins, until the real ones are typed.</summary>
     private ValueDictionary<string, LocalPinRef> PointsOf(FunctionDefinition type)
     {
-        var next = int.Parse(NextPin(), CultureInfo.InvariantCulture);
         return ValueDictionary.Create(type.PointNames(type.MinPoints ?? 0).Where(p => !type.Optional.Contains(p))
-            .Select((p, i) => new KeyValuePair<string, LocalPinRef>(p, new LocalPinRef("P", (next + i).ToString(CultureInfo.InvariantCulture)))));
+            .Zip(FreePins(), (p, pin) => new KeyValuePair<string, LocalPinRef>(p, new LocalPinRef("P", pin))));
     }
 
-    private string NextPin()
+    private string NextPin() => FreePins().First();
+
+    /// <summary>The numbers no point is on: those typed among the other pins, then on from the highest.</summary>
+    private IEnumerable<string> FreePins()
     {
-        var used = Pieces.SelectMany(p => p.Points).Select(p => p.Pin.Trim()).Concat(ParsePins().Pins ?? []);
-        return (used.Select(p => int.TryParse(p, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 0).DefaultIfEmpty(0).Max() + 1).ToString(CultureInfo.InvariantCulture);
+        static int Number(string pin) => int.TryParse(pin, NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n < int.MaxValue / 2 ? n : 0;
+        var used = UsedPins().ToHashSet(StringComparer.Ordinal);
+        var others = ParsePins().Pins ?? [];
+        var highest = used.Concat(others).Select(Number).DefaultIfEmpty(0).Max();
+        return others.Where(p => Number(p) > 0 && !used.Contains(p)).Concat(Enumerable.Range(highest + 1, int.MaxValue / 4).Select(n => n.ToString(CultureInfo.InvariantCulture)));
     }
+
+    /// <summary>The pins the points of the pieces and the channels are on.</summary>
+    private IEnumerable<string> UsedPins() => Pieces.SelectMany(p => p.Points).Select(p => p.Pin.Trim()).Where(p => p.Length > 0).Concat(Channels.SelectMany(c => c.Pins));
 
     private void FilterTypes()
     {
         var own = (_template?.Functions.Select(f => f.Type) ?? []).ToHashSet();
         _filling = true;
         PieceTypes.Clear();
-        foreach (var type in _types.Where(t => t.Matches(PieceSearch)).OrderByDescending(t => own.Contains(t.Type.Id)))
+        foreach (var type in _types.Where(t => t.Matches(PieceSearch) && (t.Type.Io is null || !ShowsChannels)).OrderByDescending(t => own.Contains(t.Type.Id)))
         {
             PieceTypes.Add(type);
         }
@@ -83,27 +91,12 @@ public sealed partial class NewPartViewModel
         _filling = false;
     }
 
-    [GeneratedRegex(@"\s*\.\.\s*")]
-    private static partial Regex Range();
-
     /// <summary>The pins of the field: names split by commas or spaces, <c>1..48</c> a row; or what is wrong.</summary>
     private (IReadOnlyList<string>? Pins, string? Error) ParsePins()
     {
-        var pins = new List<string>();
-        foreach (var token in Range().Replace(PinsText, "..").Split([',', ';', ' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+        if (ChannelSeries.Pins(PinsText) is not { } pins)
         {
-            if (!token.Contains("..", StringComparison.Ordinal))
-            {
-                pins.Add(token);
-            }
-            else if (PinEdits.Pattern(token, 1) is { } row)
-            {
-                pins.AddRange(row);
-            }
-            else
-            {
-                return (null, LibraryStrings.PatternInvalid);
-            }
+            return (null, LibraryStrings.PatternInvalid);
         }
 
         return pins.GroupBy(p => p, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is { } twice
@@ -123,7 +116,7 @@ public sealed partial class NewPartViewModel
             return null;
         }
 
-        if (Pieces.Select(p => p.Problem).FirstOrDefault(p => p is not null) is { } problem)
+        if (Pieces.Select(p => p.Problem).Concat(Channels.Select(c => c.Problem)).FirstOrDefault(p => p is not null) is { } problem)
         {
             return problem;
         }
@@ -135,10 +128,9 @@ public sealed partial class NewPartViewModel
         }
 
         // A pin belongs to one point of one piece (ADR 0023 §3).
-        var points = Pieces.SelectMany(p => p.Points).Select(p => p.Pin.Trim()).Where(p => p.Length > 0);
-        return points.GroupBy(p => p, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is { } twice
+        return UsedPins().GroupBy(p => p, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is { } twice
             ? LibraryStrings.Format(LibraryStrings.PiecePinTwice, twice.Key)
-            : Pieces.Count == 0 && pins is { Count: 0 } ? LibraryStrings.PartToDoPins
+            : Pieces.Count == 0 && Channels.Count == 0 && pins is { Count: 0 } ? (ShowsChannels ? LibraryStrings.PartToDoChannels : LibraryStrings.PartToDoPins)
             : null;
     }
 
@@ -180,7 +172,9 @@ public sealed partial class NewPartViewModel
             return;
         }
 
-        var part = Shaped(template) with { Group = Group };
+        // What a channel can take is typed in its line; step three asks the rest.
+        var asked = WithoutChannels(template);
+        var part = WithoutChannels(Shaped(template)) with { Group = Group };
         var definitions = PartAttributes.DefinitionsOf(part, _host.Library.Catalog, _host.Library.AttributeDefs);
         foreach (var value in Values)
         {
@@ -190,7 +184,7 @@ public sealed partial class NewPartViewModel
         Values.Clear();
         foreach (var definition in definitions)
         {
-            var stored = PartAttributes.Stored(template, definition.Key) is { } held ? definition.FormatValue(held) : string.Empty;
+            var stored = PartAttributes.Stored(asked, definition.Key) is { } held ? definition.FormatValue(held) : string.Empty;
             Values.Add(new PartValueViewModel(definition, _typedValues.GetValueOrDefault(definition.Key, stored), Update));
         }
 
@@ -209,17 +203,19 @@ public sealed partial class NewPartViewModel
         var held = port.Pins.ToDictionary(p => p.Id, StringComparer.Ordinal);
         var order = port.Pins.Select((p, i) => (p.Id, i)).ToDictionary(p => p.Id, p => p.i, StringComparer.Ordinal);
         string? Known(string? pin) => pin is not null && held.ContainsKey(pin) ? pin : null;
-        var pins = Pieces.SelectMany(p => p.Points).Where(p => p.Pin.Trim().Length > 0).Select(p => (Id: p.Pin.Trim(), Was: Known(p.Original)))
-            .Concat((ParsePins().Pins ?? []).Select(p => (Id: p, Was: Known(p))))
-            .DistinctBy(p => p.Id, StringComparer.Ordinal)
+        (PinDef Pin, string? Was) Kept(string id, string? was) => was is null ? (new PinDef { Id = id }, null) : (held[was] with { Id = id }, was);
+        var pins = Pieces.SelectMany(p => p.Points).Where(p => p.Pin.Trim().Length > 0).Select(p => Kept(p.Pin.Trim(), Known(p.Original)))
+            .Concat(Channels.SelectMany(c => c.PinDefs(held.GetValueOrDefault)))
+            .Concat((ParsePins().Pins ?? []).Select(p => Kept(p, Known(p))))
+            .DistinctBy(p => p.Pin.Id, StringComparer.Ordinal)
             .OrderBy(p => p.Was is { } was ? order[was] : int.MaxValue) // stable: the new ones after, as typed
-            .Select(p => p.Was is { } was ? held[was] with { Id = p.Id } : new PinDef { Id = p.Id })
+            .Select(p => p.Pin)
             .ToList();
         var ids = pins.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         return template with
         {
             ConnectionPoints = pins.Count == 0 ? [] : [port with { Pins = [.. pins] }],
-            Functions = [.. Pieces.Select(p => p.Function(port.Id))],
+            Functions = [.. Pieces.Select(p => p.Function(port.Id)), .. ChannelFunctions(port.Id)],
             InternalLinks = [.. template.InternalLinks.Where(l => ids.Contains(l.A.Pin) && ids.Contains(l.B.Pin))],
         };
     }

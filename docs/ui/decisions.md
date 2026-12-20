@@ -1825,6 +1825,24 @@ Not in it:         a history per page; notes that wrap over several lines.
 File format:       none.
 Affected:          TB-01, TB-10, PR-02, SR-DEV-15, CR-48, `items/part-editor.md`, `items/symbol-editor.md`.
 
+### CR-53  The channels of a controller are a table in New part    Status: Approved and built 2026-12-20 (owner: "hãy sửa")
+Raised:            2026-12-20, owner: making an ECU or a PLC is still too complicated and takes too much room - with 50 I/O there are many adds,
+                   every card is large, and a channel needs no picture.
+Found:             Step two of New part showed each channel as a piece: a card about 90 px high with its symbol, added one at a time from the list
+                   of every function type. A channel needs no picture there: a page draws it as a card or in a box (CR-50, CR-51).
+Elsewhere:         EPLAN describes a PLC part as a table of function templates, one line for each connection, filled by multiplying and numbering;
+                   Capital has a table of a device's pins.
+Decision:          1. A piece whose function type has `io` is a line of a table (26 px), never a card: name, type, pins, largest current.
+                   2. One line above it adds a run: type, count, name of the first, first pin (or a list, `1..16, A1..A8`), largest current.
+                      Names and pins count up; it says what it will add, or why not, and then proposes the next run.
+                   3. Selected lines (a run just added is) change type or current together, and go together.
+                   4. The table is there for the groups under `electrical/control` and for any part that has a channel. Step three no longer asks
+                      a channel's values; before, they went to the first channel only.
+Not in it:         other values of a new channel (PWM frequency, range), the kinds a channel may also be set to, pasting a table, editing a
+                   part with several connectors here. A copied part keeps all of these.
+File format:       none.
+Affected:          `items/part-editor.md` PE-01.
+
 ### CR-49  Ready for a second workspace and for plugins    Status: Proposed 2026-12-19
 Raised:            2026-12-19, as CR-47. Comes after the Schematic sign-off (S9), before U4 (harness).
 Found:             1. The registry takes `Tools` and `Representations` and nothing reads them; of an `EntityKinds` entry only its existence

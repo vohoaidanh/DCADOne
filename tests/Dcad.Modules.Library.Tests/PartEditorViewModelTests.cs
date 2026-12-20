@@ -114,8 +114,13 @@ public sealed class PartEditorViewModelTests
         Field(editor, "description").Value = "changed";
         Assert.True(editor.CanPlace); // D-100: Save and place
         Assert.Equal(LibraryStrings.ActionSaveAndPlace, editor.PlaceText);
-        await editor.PlaceAsync();
+        var read = new TaskCompletionSource();
+        library.OnReload = () => read.Task;
+        var placing = editor.PlaceAsync();
         Assert.False(editor.Session.IsDirty);
+        Assert.DoesNotContain("run PLACEPART user/horn", host.Reports); // the catalog still has the part as it was
+        read.SetResult();
+        await placing;
         Assert.Contains("run PLACEPART user/horn", host.Reports);
 
         Field(editor, "mpn").Value = " "; // a change that cannot be saved is not placed

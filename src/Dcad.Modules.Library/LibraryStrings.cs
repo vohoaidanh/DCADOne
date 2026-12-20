@@ -16,6 +16,52 @@ public static class LibraryStrings
     /// <summary>The module's resources (the ribbon's labels are looked up in them per language).</summary>
     internal static ResourceManager ResourceManager => Resources;
 
+    public static string ChannelPinsMissing => Get(nameof(ChannelPinsMissing));
+
+    public static string ChannelsCountInvalid => Get(nameof(ChannelsCountInvalid));
+
+    public static string ChannelsPinsInvalid => Get(nameof(ChannelsPinsInvalid));
+
+    public static string ChannelsPinCount => Get(nameof(ChannelsPinCount));
+
+    public static string ChannelsPinTaken => Get(nameof(ChannelsPinTaken));
+
+    public static string ChannelsPreviewOne => Get(nameof(ChannelsPreviewOne));
+
+    public static string ChannelsPreview => Get(nameof(ChannelsPreview));
+
+    public static string ChannelsOtherPins => Get(nameof(ChannelsOtherPins));
+
+    public static string ChannelsOtherPinsHint => Get(nameof(ChannelsOtherPinsHint));
+
+    public static string ChannelsNone => Get(nameof(ChannelsNone));
+
+    public static string ChannelsCount => Get(nameof(ChannelsCount));
+
+    public static string ChannelsPicked => Get(nameof(ChannelsPicked));
+
+    public static string ChannelsAdd => Get(nameof(ChannelsAdd));
+
+    public static string ChannelType => Get(nameof(ChannelType));
+
+    public static string ChannelCount => Get(nameof(ChannelCount));
+
+    public static string ChannelFirstName => Get(nameof(ChannelFirstName));
+
+    public static string ChannelFirstPin => Get(nameof(ChannelFirstPin));
+
+    public static string ChannelName => Get(nameof(ChannelName));
+
+    public static string ChannelPins => Get(nameof(ChannelPins));
+
+    public static string ChannelsRemovePicked => Get(nameof(ChannelsRemovePicked));
+
+    public static string ChannelsRemovePickedTip => Get(nameof(ChannelsRemovePickedTip));
+
+    public static string ChannelsPickTip => Get(nameof(ChannelsPickTip));
+
+    public static string PartToDoChannels => Get(nameof(PartToDoChannels));
+
     public static string PartStepKind => Get(nameof(PartStepKind));
 
     public static string PartStepPieces => Get(nameof(PartStepPieces));

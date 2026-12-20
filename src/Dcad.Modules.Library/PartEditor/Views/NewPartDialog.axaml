@@ -56,6 +56,45 @@
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Margin" Value="0,0,0,5" />
     </Style>
+    <!-- Step two: the pieces fill it, or stand under the table of channels. -->
+    <Style Selector="ScrollViewer.pieces">
+      <Setter Property="Grid.RowSpan" Value="2" />
+    </Style>
+    <Style Selector="ScrollViewer.pieces.under">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.RowSpan" Value="1" />
+      <Setter Property="MaxHeight" Value="230" />
+      <Setter Property="Margin" Value="0,10,0,0" />
+    </Style>
+    <!-- The table of channels: low lines, a cell shows its frame only under the pointer or while it is typed in. -->
+    <Style Selector="ListBox.channels ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="TextBox.cell">
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Padding" Value="6,2" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ComboBox.cell">
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Padding" Value="6,2,0,0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="TextBox.cell:disabled /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ComboBox.cell:disabled /template/ Border#Background">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
   </Window.Styles>
   <cav:DialogFrame Title="{Binding Title}" Error="{Binding Error}" Scrolls="False">
     <cav:DialogFrame.FooterStart>
@@ -119,8 +158,74 @@
           </ScrollViewer>
         </DockPanel>
 
-        <!-- Step 2: the pieces, each with its drawing and its points on the real pins. -->
-        <ScrollViewer IsVisible="{Binding IsPiecesStep}">
+        <!-- Step 2: the table of a controller's channels (CR-53), the pieces, each with its drawing and its points on the real pins. -->
+        <Grid IsVisible="{Binding IsPiecesStep}" RowDefinitions="*,Auto">
+        <DockPanel IsVisible="{Binding ShowsChannels}">
+          <Panel DockPanel.Dock="Top" IsVisible="{Binding IsEditable}">
+          <Border Classes="card" Padding="12,8" Margin="0,0,0,8" DataContext="{Binding NewChannels}">
+            <Border.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding AddCommand}" />
+            </Border.KeyBindings>
+            <StackPanel Spacing="6">
+              <Grid ColumnDefinitions="*,8,70,8,120,8,170,8,110,8,Auto" RowDefinitions="Auto,Auto">
+                <TextBlock Classes="sub" Text="{x:Static loc:LibraryStrings.ChannelType}" />
+                <TextBlock Grid.Column="2" Classes="sub" Text="{x:Static loc:LibraryStrings.ChannelCount}" />
+                <TextBlock Grid.Column="4" Classes="sub" Text="{x:Static loc:LibraryStrings.ChannelFirstName}" />
+                <TextBlock Grid.Column="6" Classes="sub" Text="{x:Static loc:LibraryStrings.ChannelFirstPin}" />
+                <TextBlock Grid.Column="8" Classes="sub" Text="{x:Static loc:LibraryStrings.FieldMaxCurrent}" IsVisible="{Binding HasMaxCurrent}" />
+                <ComboBox Grid.Row="1" Classes="field" HorizontalAlignment="Stretch" ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" DisplayMemberBinding="{Binding Name}" />
+                <TextBox Grid.Row="1" Grid.Column="2" Classes="field" Text="{Binding Count}" />
+                <TextBox Grid.Row="1" Grid.Column="4" Classes="field mono" Text="{Binding FirstName}" />
+                <TextBox Grid.Row="1" Grid.Column="6" Classes="field mono" Text="{Binding PinsText}" PlaceholderText="1..16" />
+                <TextBox Grid.Row="1" Grid.Column="8" Classes="field" Text="{Binding MaxCurrent}" IsVisible="{Binding HasMaxCurrent}" PlaceholderText="{x:Static loc:LibraryStrings.PartNotNeeded}" />
+                <Button Grid.Row="1" Grid.Column="10" Classes="strong" Content="{x:Static loc:LibraryStrings.ChannelsAdd}" Command="{Binding AddCommand}" />
+              </Grid>
+              <TextBlock Classes="sub" Text="{Binding Preview}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Border>
+          </Panel>
+          <!-- What there is, and what is done to the selected lines. -->
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Height="32" Margin="0,0,0,4">
+            <TextBlock Classes="sub" VerticalAlignment="Center" Text="{Binding ChannelsText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ChannelsText}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" IsVisible="{Binding HasPicked}">
+              <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding PickedText}" />
+              <ComboBox Classes="field" Width="190" ItemsSource="{Binding ChannelTypes}" SelectedItem="{Binding PickedType}" DisplayMemberBinding="{Binding Name}" PlaceholderText="{x:Static loc:LibraryStrings.ChannelType}" />
+              <TextBox Classes="field" Width="110" Text="{Binding PickedMaxCurrent}" IsVisible="{Binding PickedHaveMaxCurrent}" PlaceholderText="{x:Static loc:LibraryStrings.FieldMaxCurrent}" />
+              <Button Classes="outline" VerticalAlignment="Center" Content="{x:Static loc:LibraryStrings.ChannelsRemovePicked}" Command="{Binding RemovePickedCommand}" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelsRemovePickedTip}" />
+            </StackPanel>
+          </Grid>
+          <Border Classes="card" Padding="0" ClipToBounds="True">
+            <DockPanel>
+              <Grid DockPanel.Dock="Top" ColumnDefinitions="52,*,220,170,110,30" Margin="0,5,14,5">
+                <TextBlock Grid.Column="1" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.ChannelName}" />
+                <TextBlock Grid.Column="2" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.ChannelType}" />
+                <TextBlock Grid.Column="3" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.ChannelPins}" />
+                <TextBlock Grid.Column="4" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.FieldMaxCurrent}" />
+              </Grid>
+              <Border DockPanel.Dock="Top" Classes="rule" />
+              <ListBox x:Name="ChannelList" Classes="channels" ItemsSource="{Binding Channels}" SelectedItems="{Binding PickedChannels}" SelectionMode="Multiple" AutoScrollToSelectedItem="False"
+                       KeyDown="OnChannelsKeyDown" Background="Transparent" BorderThickness="0" ScrollViewer.AllowAutoHide="False">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="e:PartChannelViewModel">
+                    <Grid ColumnDefinitions="52,*,220,170,110,30" Height="26" Background="Transparent" IsEnabled="{Binding IsEditable}">
+                      <TextBlock Classes="sub mono" Margin="10,0,0,0" VerticalAlignment="Center" Text="{Binding Type.Prefix}" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelsPickTip}" />
+                      <TextBox Grid.Column="1" Classes="cell mono" Text="{Binding Name}" />
+                      <ComboBox Grid.Column="2" Classes="cell" ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" DisplayMemberBinding="{Binding Name}" />
+                      <DockPanel Grid.Column="3">
+                        <TextBlock DockPanel.Dock="Right" Classes="sub" VerticalAlignment="Center" Margin="4,0" Text="{Binding PointsText}" />
+                        <TextBox Classes="cell mono" Text="{Binding PinsText}" />
+                      </DockPanel>
+                      <TextBox Grid.Column="4" Classes="cell" Text="{Binding MaxCurrent}" IsVisible="{Binding HasMaxCurrent}" />
+                      <Button Grid.Column="5" Classes="ghost" Content="✕" Padding="4,0" MinHeight="0" VerticalAlignment="Center" IsVisible="{Binding IsEditable}" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelsRemovePicked}"
+                              Command="{Binding $parent[Window].((e:NewPartViewModel)DataContext).RemoveChannelCommand}" CommandParameter="{Binding}" />
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+          </Border>
+        </DockPanel>
+        <ScrollViewer Classes="pieces" Classes.under="{Binding ShowsChannels}">
           <StackPanel Spacing="10" Margin="0,0,12,0">
             <ItemsControl ItemsSource="{Binding Options}" IsVisible="{Binding HasOptions}">
               <ItemsControl.ItemsPanel>
@@ -201,13 +306,18 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <StackPanel IsVisible="{Binding ShowsPins}">
-              <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.PartPins}" />
-              <TextBox Classes="mono" Text="{Binding PinsText}" TextWrapping="Wrap" PlaceholderText="1..48" />
-              <TextBlock Classes="sub" Margin="0,4,0,0" TextWrapping="Wrap" Text="{x:Static loc:LibraryStrings.PartPinsHint}" />
-            </StackPanel>
+            <DockPanel IsVisible="{Binding IsEditable}">
+              <Button DockPanel.Dock="Right" Classes="outline" Margin="10,0,0,0" Content="{x:Static loc:LibraryStrings.PieceAdd}" Command="{Binding ToggleAddingCommand}" IsVisible="{Binding ShowsChannels}" />
+              <StackPanel IsVisible="{Binding ShowsPins}">
+                <DockPanel>
+                  <TextBlock Classes="label" Margin="0,0,10,0" VerticalAlignment="Center" Text="{Binding PinsLabel}" />
+                  <TextBox Classes="mono" Text="{Binding PinsText}" TextWrapping="Wrap" PlaceholderText="{Binding PinsHint}" />
+                </DockPanel>
+                <TextBlock Classes="sub" Margin="0,4,0,0" TextWrapping="Wrap" Text="{x:Static loc:LibraryStrings.PartPinsHint}" IsVisible="{Binding !ShowsChannels}" />
+              </StackPanel>
+            </DockPanel>
             <StackPanel IsVisible="{Binding IsEditable}" Spacing="8">
-              <Button Classes="outline" Content="{x:Static loc:LibraryStrings.PieceAdd}" Command="{Binding ToggleAddingCommand}" HorizontalAlignment="Left" />
+              <Button Classes="outline" Content="{x:Static loc:LibraryStrings.PieceAdd}" Command="{Binding ToggleAddingCommand}" HorizontalAlignment="Left" IsVisible="{Binding !ShowsChannels}" />
               <Border Classes="card" Padding="10" IsVisible="{Binding IsAdding}" MaxWidth="460" HorizontalAlignment="Left">
                 <StackPanel Spacing="8" Width="430">
                   <TextBox Text="{Binding PieceSearch}" PlaceholderText="{x:Static loc:LibraryStrings.NewSymbolSearch}" />
@@ -226,6 +336,7 @@
             </StackPanel>
           </StackPanel>
         </ScrollViewer>
+        </Grid>
 
         <!-- Step 3: the number, the library, the values. -->
         <ScrollViewer IsVisible="{Binding IsNumberStep}">

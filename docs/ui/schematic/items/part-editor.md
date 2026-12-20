@@ -39,6 +39,12 @@ itself; the editor is for what the steps do not ask. Classes: Library `NewPartVi
 | 2 Drawings and pins | the kind's own questions (relay contacts, connector rows and columns); one card per **piece**: its name, its picture, *Change…* = the symbols of its type and *Draw a new one…*, and each connection point → the pin printed on the part. *+ Add a piece…*; the pins no piece has (`1..48`) |
 | 3 Part number | maker, part number (the id under it), library, product group, description, the technical values of the group and the pieces. *Open the full editor…* · *Back* · *Save and place* (a project is open) · *Save* |
 
+- **I/O channels** (CR-53, 2026-12-20). In a controller (a group under `electrical/control`), and in any part that has one, the functions whose
+  type has `io` are the lines of a table: name, type, pins in the order of the type's points (`49, 48` for H, L), largest current. No pictures.
+  One line above adds a run: type, count (1…400), the name of the first (`IN0100` → `IN0101`…), the first pin or a list (`1..16, A1..A8`), the
+  current; under it what will be added, or why not. Selected lines change type or current together; Delete removes them. *Other pins* are those no
+  channel has. The id of a channel is made from its name; a copied one keeps its id, values, other kinds and pin data. Classes:
+  `NewChannelsViewModel`, `PartChannelViewModel`, `Editing/ChannelSeries`, `Editing/PartChannels`.
 - The footer says the first thing left to answer: a point without a pin, a pin on two points, a symbol not finished, a taken id.
 - *Draw a new one…* opens the New symbol dialog for that type, then the symbol editor with *Save and back to the part*; closing its tab
   brings the dialog back on the same step with everything typed. A symbol changed to another type is not used, and that is said.

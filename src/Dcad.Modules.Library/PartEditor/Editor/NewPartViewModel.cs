@@ -111,9 +111,10 @@ public enum NewPartStep
 /// The New part dialog (PE-01, CR-52 c), in three steps: what kind of part; its pieces, each with its drawing and its points on the
 /// real pins; its maker, number, library and technical values. Save, and save and place, finish here; the full editor is for what the
 /// steps do not ask. *Draw a new one* leaves the dialog for the symbol editor: the same view model is shown again afterwards, on the
-/// same step with everything typed (<see cref="PartEditorOpening"/>).
+/// same step with everything typed (<see cref="PartEditorOpening"/>). The channels of a controller are lines of a table, added by the
+/// run (CR-53, <see cref="NewChannelsViewModel"/>); they are no pieces with a picture.
 /// </summary>
-public sealed partial class NewPartViewModel : ObservableObject
+public sealed partial class NewPartViewModel : ObservableObject, IChannelTable
 {
     /// <summary>The last target used (PE-01), in the module's settings.</summary>
     public const string LastTargetKey = "part.lastTarget";
@@ -126,6 +127,8 @@ public sealed partial class NewPartViewModel : ObservableObject
     private readonly IReadOnlyList<PartKindCard> _common;
     private readonly IReadOnlyList<PartKindCard> _more;
     private readonly IReadOnlyList<SymbolTypeChoice> _types;
+    private readonly IReadOnlyList<ChannelType> _channelTypes;
+    private readonly AttributeDef? _maxCurrent;
     private readonly Dictionary<string, string> _typedValues = new(StringComparer.Ordinal);
     private Part? _template; // the part as the kind or the copied part gives it, before anything is typed
     private bool _filling;
@@ -200,6 +203,10 @@ public sealed partial class NewPartViewModel : ObservableObject
         ];
         _more = [.. groups.Where(g => _common.All(c => c.Start.Category != g.Id)).Select(g => Card(PartStarts.OfGroup(catalog, g))).OrderBy(c => c.Label, order)];
         _types = SymbolTypeChoice.All(catalog);
+        _channelTypes = PartChannels.TypesOf(catalog, host.Store?.Current);
+        _maxCurrent = host.Library.AttributeDefs.FirstOrDefault(d => d.Key == DeviceIo.MaxCurrent);
+        NewChannels = new NewChannelsViewModel(this, _channelTypes, _maxCurrent);
+        PickedChannels.CollectionChanged += (_, _) => TellPicked();
         Categories = [.. PartCategories.Of(catalog).Select(c => new FieldChoice(c.Value, CategoryNames.Of(catalog, c))).OrderBy(c => c.Label, order)];
         var parts = (host.Store?.Current.LocalParts.Values ?? []).Concat(catalog.Parts).DistinctBy(p => p.Id).OrderBy(p => p.Id);
         Parts = [.. parts.Select(p => new FieldChoice(p.Id.Value, $"{p.Id}  ·  {p.Description}"))];
@@ -262,7 +269,7 @@ public sealed partial class NewPartViewModel : ObservableObject
     public bool IsEditable => _template is { ConnectionPoints.Count: <= 1 };
 
     /// <summary>The field of the pins no piece has.</summary>
-    public bool ShowsPins => IsEditable && (Pieces.Count == 0 || PinsText.Trim().Length > 0);
+    public bool ShowsPins => IsEditable && (ShowsChannels || Pieces.Count == 0 || PinsText.Trim().Length > 0);
 
     /// <summary>The technical values the kind and its pieces have.</summary>
     public ObservableCollection<PartValueViewModel> Values { get; } = [];

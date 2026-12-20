@@ -185,7 +185,9 @@ internal sealed class ModuleType : IPartStart
 
     public ProductGroupId? Category => ProductGroupId.Ecu;
 
-    public Part Create(PartStartInput input) => PartTypes.Base(input) with
+    public Part Create(PartStartInput input) => Make(input);
+
+    public static Part Make(PartStartInput input) => PartTypes.Base(input) with
     {
         ConnectionPoints = [new PortDef { Id = "X1", Kind = PortKind.Connector }],
     };

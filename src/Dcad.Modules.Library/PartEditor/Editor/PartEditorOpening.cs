@@ -304,8 +304,20 @@ public static class PartEditorOpening
         }
         else if (dialog.PlaceAfter)
         {
-            host.RunCommand($"PLACEPART {created.Part.Id}");
+            await PlaceAsync(host, created.Part.Id, justSaved: created.Target != LibraryIndex.ProjectId).ConfigureAwait(true);
         }
+    }
+
+    /// <summary>The part in hand on a page. A part saved to a library a moment ago is placed once the libraries are read again: until
+    /// then the catalog has none, or the part as it was.</summary>
+    internal static async Task PlaceAsync(IUiHost host, PartId id, bool justSaved)
+    {
+        if (justSaved)
+        {
+            await host.Library.ReloadAsync().ConfigureAwait(true);
+        }
+
+        host.RunCommand($"PLACEPART {id}");
     }
 
     /// <summary>The open editor of a document, when its tab exists.</summary>

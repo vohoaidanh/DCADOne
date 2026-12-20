@@ -1,0 +1,177 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.Input;
+using Dcad.Core;
+using Dcad.Core.Library;
+using Dcad.Modules.Library.PartEditor.Editing;
+
+namespace Dcad.Modules.Library.PartEditor.Editor;
+
+/// <summary>CR-53: the table of I/O channels in step two - a controller has many, so they are added by the run and changed together.</summary>
+public sealed partial class NewPartViewModel
+{
+    private bool _changingPicked;
+
+    /// <summary>A run was added at the end of the table: the view shows it.</summary>
+    public event EventHandler? ChannelsAdded;
+
+    /// <summary>The line that adds channels.</summary>
+    public NewChannelsViewModel NewChannels { get; }
+
+    public ObservableCollection<PartChannelViewModel> Channels { get; } = [];
+
+    /// <summary>The lines selected in the table; a run just added is.</summary>
+    public ObservableCollection<PartChannelViewModel> PickedChannels { get; } = [];
+
+    public IReadOnlyList<ChannelType> ChannelTypes => _channelTypes;
+
+    /// <summary>Step two shows the table: a controller, or a part that has a channel.</summary>
+    public bool ShowsChannels => Channels.Count > 0 || (_channelTypes.Count > 0 && _template?.Group.IsWithin(PartStarts.Controllers) == true);
+
+    /// <summary>The field of the other pins: all of them, or those no channel has.</summary>
+    public string PinsLabel => ShowsChannels ? LibraryStrings.ChannelsOtherPins : LibraryStrings.PartPins;
+
+    /// <summary>What the empty field of the other pins shows.</summary>
+    public string PinsHint => ShowsChannels ? LibraryStrings.ChannelsOtherPinsHint : "1..48";
+
+    /// <summary>"48 channels: 32 Digital input, 16 PWM output".</summary>
+    public string ChannelsText => Channels.Count == 0 ? LibraryStrings.ChannelsNone
+        : LibraryStrings.Format(LibraryStrings.ChannelsCount, Channels.Count,
+            string.Join(", ", Channels.GroupBy(c => c.Type).OrderBy(g => g.Key.Kind).Select(g => $"{g.Count()} {g.Key.Name}")));
+
+    public bool HasPicked => IsEditable && PickedChannels.Count > 0;
+
+    public string PickedText => LibraryStrings.Format(LibraryStrings.ChannelsPicked, PickedChannels.Count);
+
+    /// <summary>What the selected channels are, null when they differ; setting it changes them all.</summary>
+    public ChannelType? PickedType
+    {
+        get => PickedChannels.Select(c => c.Type).Distinct().ToList() is [var one] ? one : null;
+        set
+        {
+            if (value is not null)
+            {
+                ChangePicked(c => c.Type = value);
+            }
+        }
+    }
+
+    public bool PickedHaveMaxCurrent => PickedChannels.Any(c => c.HasMaxCurrent);
+
+    /// <summary>The largest current of the selected channels, empty when they differ; setting it changes them all.</summary>
+    public string PickedMaxCurrent
+    {
+        get => PickedChannels.Where(c => c.HasMaxCurrent).Select(c => c.MaxCurrent).Distinct().ToList() is [var one] ? one : string.Empty;
+        set => ChangePicked(c => c.MaxCurrent = c.HasMaxCurrent ? value ?? string.Empty : c.MaxCurrent);
+    }
+
+    IReadOnlyList<string> IChannelTable.ChannelNames => [.. Channels.Select(c => c.Name.Trim())];
+
+    IReadOnlyList<string> IChannelTable.NamesOf(FunctionTypeId type) => [.. Channels.Where(c => c.Type.Type.Id == type).Select(c => c.Name.Trim())];
+
+    string IChannelTable.NextPin() => NextPin();
+
+    bool IChannelTable.IsTaken(string pin) => UsedPins().Contains(pin);
+
+    void IChannelTable.Add(IReadOnlyList<PartFunction> channels)
+    {
+        PickedChannels.Clear();
+        var added = channels.Select(c => AddChannel(c, _channelTypes.First(t => t.Type.Id == c.Type), isNew: true)).ToList();
+        added.ForEach(PickedChannels.Add);
+        Update();
+        ChannelsAdded?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void RemovePicked() => Remove([.. PickedChannels]);
+
+    [RelayCommand]
+    private void RemoveChannel(PartChannelViewModel? channel)
+    {
+        if (channel is not null)
+        {
+            Remove([channel]);
+        }
+    }
+
+    private void Remove(IReadOnlyList<PartChannelViewModel> channels)
+    {
+        PickedChannels.Clear();
+        foreach (var channel in channels)
+        {
+            Channels.Remove(channel);
+        }
+
+        NewChannels.Propose();
+        Update();
+    }
+
+    private void ChangePicked(Action<PartChannelViewModel> change)
+    {
+        _changingPicked = true;
+        foreach (var channel in PickedChannels.ToList())
+        {
+            change(channel);
+        }
+
+        _changingPicked = false;
+        OnChannelChanged();
+    }
+
+    private void OnChannelChanged()
+    {
+        if (!_changingPicked)
+        {
+            TellPicked();
+            Update();
+        }
+    }
+
+    private void TellPicked()
+    {
+        OnPropertyChanged(nameof(HasPicked));
+        OnPropertyChanged(nameof(PickedText));
+        OnPropertyChanged(nameof(PickedType));
+        OnPropertyChanged(nameof(PickedHaveMaxCurrent));
+        OnPropertyChanged(nameof(PickedMaxCurrent));
+    }
+
+    /// <summary>The I/O block of a function; null for any other piece.</summary>
+    private ChannelType? ChannelTypeOf(PartFunction function) => _channelTypes.FirstOrDefault(t => t.Type.Id == function.Type);
+
+    private PartChannelViewModel AddChannel(PartFunction function, ChannelType type, bool isNew)
+    {
+        var channel = new PartChannelViewModel(function, type, _channelTypes, _maxCurrent, isNew, IsEditable, OnChannelChanged);
+        Channels.Add(channel);
+        return channel;
+    }
+
+    /// <summary>The channels as functions of the part; the id of a new one is made from its name (<c>out0104</c>).</summary>
+    private List<PartFunction> ChannelFunctions(string port)
+    {
+        var made = new List<PartFunction>();
+        var taken = Pieces.Select(p => p.Id).Concat(Channels.Where(c => !c.IsNew).Select(c => c.Function(port, null).Id)).ToHashSet(StringComparer.Ordinal);
+        foreach (var channel in Channels)
+        {
+            string? id = null;
+            if (channel.IsNew)
+            {
+                var name = PartStarts.Slug(channel.Name) is { Length: > 0 } slug ? slug : channel.Type.Type.Id.Id;
+                id = name;
+                for (var n = 2; !taken.Add(id); n++)
+                {
+                    id = name + "-" + n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
+            }
+
+            made.Add(channel.Function(port, id));
+        }
+
+        return made;
+    }
+
+    private Part WithoutChannels(Part part) => part with { Functions = [.. part.Functions.Where(f => ChannelTypeOf(f) is null)] };
+}

@@ -284,18 +284,17 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     /// <summary>K-07: one symbol on its own; functions are not added or removed and nothing is placed.</summary>
     public bool IsSymbolMode => Session.Target is ISymbolSaveTarget;
 
-    public void Place() => _host.RunCommand($"PLACEPART {Session.Draft.Id}");
-
     /// <summary>D-100 *Save and place* / *Create and place*: the changes saved first (checks, preview), then placed; nothing
     /// is placed when the save did not happen.</summary>
     public async Task PlaceAsync()
     {
-        if (!CanPlace || (Session.IsDirty && !await SaveAsync().ConfigureAwait(true)))
+        var changed = Session.IsDirty;
+        if (!CanPlace || (changed && !await SaveAsync().ConfigureAwait(true)))
         {
             return;
         }
 
-        Place();
+        await PartEditorOpening.PlaceAsync(_host, Session.Draft.Id, justSaved: changed).ConfigureAwait(true);
     }
 
     /// <summary>Save as / Duplicate to edit (PE-01, PE-03): the New part dialog as a copy of the draft (its functions are

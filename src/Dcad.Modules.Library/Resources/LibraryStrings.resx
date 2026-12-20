@@ -776,7 +776,7 @@
   <data name="PartToDoMaker" xml:space="preserve"><value>Give the maker.</value></data>
   <data name="PartToDoNumber" xml:space="preserve"><value>Give the part number.</value></data>
   <data name="PartPins" xml:space="preserve"><value>Pins</value></data>
-  <data name="PartPinsHint" xml:space="preserve"><value>Split by commas; 1..48 gives 48 pins. The inputs and outputs of a controller are described in the full editor, or added here as pieces.</value></data>
+  <data name="PartPinsHint" xml:space="preserve"><value>Split by commas; 1..48 gives 48 pins.</value></data>
   <data name="PartValues" xml:space="preserve"><value>TECHNICAL DATA</value></data>
   <data name="PartNotNeeded" xml:space="preserve"><value>not needed</value></data>
   <data name="PiecesHint" xml:space="preserve"><value>Each piece is drawn by its symbol. Type the number printed on the part for each connection point.</value></data>
@@ -791,4 +791,27 @@
   <data name="PieceDrawingUnfinished" xml:space="preserve"><value>{0}: symbol {1} lacks a pin. Finish it, or choose another.</value></data>
   <data name="PieceDrawingOther" xml:space="preserve"><value>Symbol {0} draws another type, so it is not used for {1}.</value></data>
   <data name="SaveAndBackToPart" xml:space="preserve"><value>Save and back to the part</value></data>
+  <data name="ChannelPinsMissing" xml:space="preserve"><value>{0}: type the pins of {1}.</value></data>
+  <data name="ChannelsCountInvalid" xml:space="preserve"><value>Type how many channels: 1 to {0}.</value></data>
+  <data name="ChannelsPinsInvalid" xml:space="preserve"><value>The pins cannot be read. Type the first one, or a list like 1..16, A1..A8.</value></data>
+  <data name="ChannelsPinCount" xml:space="preserve"><value>{0} pins are needed, {1} are typed. Type the first one to count up from it.</value></data>
+  <data name="ChannelsPinTaken" xml:space="preserve"><value>Pin {0} is used already.</value></data>
+  <data name="ChannelsPreviewOne" xml:space="preserve"><value>Adds {0} on pin {1}</value></data>
+  <data name="ChannelsPreview" xml:space="preserve"><value>Adds {0} … {1} on pins {2} … {3}</value></data>
+  <data name="ChannelsOtherPins" xml:space="preserve"><value>Other pins</value></data>
+  <data name="ChannelsOtherPinsHint" xml:space="preserve"><value>not used, spare: 49, 50..52</value></data>
+  <data name="ChannelsNone" xml:space="preserve"><value>No channels yet. Choose a type, how many and the first pin, then Add.</value></data>
+  <data name="ChannelsCount" xml:space="preserve"><value>{0} channels: {1}</value></data>
+  <data name="ChannelsPicked" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="ChannelsAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="ChannelType" xml:space="preserve"><value>Type</value></data>
+  <data name="ChannelCount" xml:space="preserve"><value>Count</value></data>
+  <data name="ChannelFirstName" xml:space="preserve"><value>Name of the first</value></data>
+  <data name="ChannelFirstPin" xml:space="preserve"><value>First pin, or a list</value></data>
+  <data name="ChannelName" xml:space="preserve"><value>Name</value></data>
+  <data name="ChannelPins" xml:space="preserve"><value>Pin</value></data>
+  <data name="ChannelsRemovePicked" xml:space="preserve"><value>Remove</value></data>
+  <data name="ChannelsRemovePickedTip" xml:space="preserve"><value>Remove the selected channels (Delete)</value></data>
+  <data name="ChannelsPickTip" xml:space="preserve"><value>Click to select the line; Shift or Ctrl for several</value></data>
+  <data name="PartToDoChannels" xml:space="preserve"><value>Add the channels, or give the pins.</value></data>
 </root>
