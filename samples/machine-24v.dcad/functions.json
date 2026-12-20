@@ -303,8 +303,8 @@
     {
       "id": "dcad/io-do-hs",
       "names": {
-        "en": "High-side output",
-        "vi": "Ngõ ra high-side"
+        "en": "Digital output (high-side)",
+        "vi": "Ngõ ra số (high-side)"
       },
       "points": [
         "Q"
@@ -319,8 +319,8 @@
     {
       "id": "dcad/io-do-ls",
       "names": {
-        "en": "Low-side output",
-        "vi": "Ngõ ra low-side"
+        "en": "Digital output (low-side)",
+        "vi": "Ngõ ra số (low-side)"
       },
       "points": [
         "Q"

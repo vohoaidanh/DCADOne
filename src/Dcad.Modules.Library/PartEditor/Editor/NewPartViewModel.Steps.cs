@@ -224,15 +224,16 @@ public sealed partial class NewPartViewModel
     private void Start(Part? template, ProductGroupId group)
     {
         _template = template;
+        Names = new PinNames([.. (template?.ConnectionPoints ?? []).Select(p => p.Id)]);
         _filling = true;
         try
         {
             Pieces.Clear();
-            var port = template is { ConnectionPoints: [var first, ..] } ? first : null;
+            var used = (template?.Functions ?? []).SelectMany(f => f.Points.Values).ToHashSet();
             Channels.Clear();
             PickedChannels.Clear();
-            PinsText = port is null ? string.Empty
-                : string.Join(", ", port.Pins.Where(p => template!.Functions.All(f => f.Points.Values.All(v => v.Pin != p.Id))).Select(p => p.Id));
+            PinsText = string.Join(", ", (template?.ConnectionPoints ?? []).SelectMany(p => p.Pins.Select(pin => new LocalPinRef(p.Id, pin.Id)))
+                .Where(p => !used.Contains(p)).Select(Names.Write));
             foreach (var function in template?.Functions ?? [])
             {
                 if (ChannelTypeOf(function) is { } channel)

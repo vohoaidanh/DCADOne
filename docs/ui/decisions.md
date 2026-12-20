@@ -1838,8 +1838,12 @@ Decision:          1. A piece whose function type has `io` is a line of a table 
                    3. Selected lines (a run just added is) change type or current together, and go together.
                    4. The table is there for the groups under `electrical/control` and for any part that has a channel. Step three no longer asks
                       a channel's values; before, they went to the first channel only.
-Not in it:         other values of a new channel (PWM frequency, range), the kinds a channel may also be set to, pasting a table, editing a
-                   part with several connectors here. A copied part keeps all of these.
+                   5. `X2.5` is pin 5 of the connector X2, which the part has as soon as a pin names it; a plain `5` is on the first one. A copied
+                      part with several connectors is changed here too (owner, same day: "làm theo ý bạn đề xuất").
+                   6. High-side and low-side outputs are called *Digital output (high-side)* / *(low-side)* and their channels DO1, DO2…: the owner
+                      looked for DO and did not find it. A page still writes HS / LS, which tells the two apart.
+Not in it:         other values of a new channel (PWM frequency, range), the kinds a channel may also be set to, pasting a table. A copied
+                   part keeps the first two.
 File format:       none.
 Affected:          `items/part-editor.md` PE-01.
 

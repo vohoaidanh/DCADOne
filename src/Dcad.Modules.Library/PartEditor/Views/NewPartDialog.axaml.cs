@@ -4,6 +4,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Threading;
 using Dcad.Modules.Library.PartEditor.Editor;
 
 namespace Dcad.Modules.Library.PartEditor.Views;
@@ -44,7 +45,8 @@ public sealed partial class NewPartDialog : Window
     }
 
     /// <summary>The run just added is scrolled into view once: following each selected line would lay the table out for every one.</summary>
-    private void OnChannelsAdded(object? sender, EventArgs e) => ChannelList.ScrollIntoView(ChannelList.ItemCount - 1);
+    private void OnChannelsAdded(object? sender, EventArgs e) =>
+        Dispatcher.UIThread.Post(() => ChannelList.ScrollIntoView(ChannelList.ItemCount - 1), DispatcherPriority.Loaded); // once the table has its new length
 
     /// <summary>Delete takes the selected lines away. A key binding would come before the cell that is typed in, so this is the key's event,
     /// which a text box keeps.</summary>

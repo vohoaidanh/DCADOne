@@ -288,13 +288,12 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     /// is placed when the save did not happen.</summary>
     public async Task PlaceAsync()
     {
-        var changed = Session.IsDirty;
-        if (!CanPlace || (changed && !await SaveAsync().ConfigureAwait(true)))
+        if (!CanPlace || (Session.IsDirty && !await SaveAsync().ConfigureAwait(true)))
         {
             return;
         }
 
-        await PartEditorOpening.PlaceAsync(_host, Session.Draft.Id, justSaved: changed).ConfigureAwait(true);
+        _host.RunCommand($"PLACEPART {Session.Draft.Id}");
     }
 
     /// <summary>Save as / Duplicate to edit (PE-01, PE-03): the New part dialog as a copy of the draft (its functions are

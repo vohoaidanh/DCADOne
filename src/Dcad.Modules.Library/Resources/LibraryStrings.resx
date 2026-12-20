@@ -776,11 +776,10 @@
   <data name="PartToDoMaker" xml:space="preserve"><value>Give the maker.</value></data>
   <data name="PartToDoNumber" xml:space="preserve"><value>Give the part number.</value></data>
   <data name="PartPins" xml:space="preserve"><value>Pins</value></data>
-  <data name="PartPinsHint" xml:space="preserve"><value>Split by commas; 1..48 gives 48 pins.</value></data>
+  <data name="PartPinsHint" xml:space="preserve"><value>Split by commas; 1..48 gives 48 pins, X2.1..X2.24 are on a second connector X2.</value></data>
   <data name="PartValues" xml:space="preserve"><value>TECHNICAL DATA</value></data>
   <data name="PartNotNeeded" xml:space="preserve"><value>not needed</value></data>
   <data name="PiecesHint" xml:space="preserve"><value>Each piece is drawn by its symbol. Type the number printed on the part for each connection point.</value></data>
-  <data name="PiecesSeveralPorts" xml:space="preserve"><value>This part has several connectors. Its pins stay as in the original; change them in the full editor.</value></data>
   <data name="PieceChangeDrawing" xml:space="preserve"><value>Change…</value></data>
   <data name="PieceDrawNew" xml:space="preserve"><value>Draw a new one…</value></data>
   <data name="PieceAdd" xml:space="preserve"><value>+ Add a piece…</value></data>
@@ -801,7 +800,7 @@
   <data name="ChannelsOtherPins" xml:space="preserve"><value>Other pins</value></data>
   <data name="ChannelsOtherPinsHint" xml:space="preserve"><value>not used, spare: 49, 50..52</value></data>
   <data name="ChannelsNone" xml:space="preserve"><value>No channels yet. Choose a type, how many and the first pin, then Add.</value></data>
-  <data name="ChannelsCount" xml:space="preserve"><value>{0} channels: {1}</value></data>
+  <data name="ChannelsCount" xml:space="preserve"><value>{0} channels{1}: {2}</value></data>
   <data name="ChannelsPicked" xml:space="preserve"><value>{0} selected</value></data>
   <data name="ChannelsAdd" xml:space="preserve"><value>Add</value></data>
   <data name="ChannelType" xml:space="preserve"><value>Type</value></data>
@@ -814,4 +813,6 @@
   <data name="ChannelsRemovePickedTip" xml:space="preserve"><value>Remove the selected channels (Delete)</value></data>
   <data name="ChannelsPickTip" xml:space="preserve"><value>Click to select the line; Shift or Ctrl for several</value></data>
   <data name="PartToDoChannels" xml:space="preserve"><value>Add the channels, or give the pins.</value></data>
+  <data name="ChannelsConnectors" xml:space="preserve"><value>(pins: {0})</value></data>
+  <data name="ChannelsConnectorHint" xml:space="preserve"><value>X2.1 = pin 1 of connector X2</value></data>
 </root>

@@ -136,7 +136,7 @@ public sealed class NewPartChannelsTests
         Assert.True(line.CanAdd);
         line.PinsText = "30, 29";
         line.AddCommand.Execute(null);
-        Assert.Equal([("L+", "30", null), ("M", "29", null)], dialog.Channels[^1].Map);
+        Assert.Equal([("L+", new LocalPinRef("X1", "30"), null), ("M", new LocalPinRef("X1", "29"), null)], dialog.Channels[^1].Map);
     }
 
     [Fact]
@@ -193,7 +193,7 @@ public sealed class NewPartChannelsTests
         Assert.Equal(LibraryStrings.Format(LibraryStrings.PiecePinTwice, "3"), dialog.ToDo);
         dialog.Channels[0].PinsText = "2 1";
         Assert.Null(dialog.ToDo);
-        Assert.Equal("2", dialog.Channels[0].Map[0].Pin);
+        Assert.Equal("2", dialog.Channels[0].Map[0].Pin.Pin);
     }
 
     [Fact]
@@ -239,11 +239,86 @@ public sealed class NewPartChannelsTests
             Values = ValueDictionary<string, string>.Empty.SetItem("pwmMaxFrequency", "2000"),
         };
         ChannelType[] types = [new(Pwm), new(HighSide), new(DigitalIn)];
-        var line = new PartChannelViewModel(function, types[0], types, null, isNew: false, isEditable: true, () => { }) { Type = types[1] };
-        var made = line.Function("A", null);
+        var line = new PartChannelViewModel(function, types[0], types, null, isNew: false, new PinNames(["A"]), () => { }) { Type = types[1] };
+        var made = line.Function(null);
         Assert.Equal((HighSide.Id, Pwm.Id, 0, null), (made.Type, made.Alternatives.Single(), made.Values.Count, made.Symbol));
         line.Type = types[2];
-        Assert.Empty(line.Function("A", null).Alternatives); // an input is on another point
+        Assert.Empty(line.Function(null).Alternatives); // an input is on another point
+    }
+
+    [Fact]
+    public void ADigitalOutput_IsCalledOne()
+    {
+        var (host, _) = Host();
+        var line = Ecu(host).NewChannels;
+        line.Type = line.Types.Single(t => t.Type.Id == HighSide.Id);
+        Assert.Equal("DO1", line.FirstName);
+    }
+
+    [Theory]
+    [InlineData("5", "X1", "5")]
+    [InlineData("X2.5", "X2", "5")]
+    [InlineData(".0", "X1", ".0")]
+    [InlineData("M12.a.3", "M12.a", "3")] // a connector the part has
+    public void APinSaysItsConnector(string text, string port, string pin)
+    {
+        var names = new PinNames(["X1", "M12.a"]);
+        Assert.Equal(new LocalPinRef(port, pin), names.Read(text));
+        Assert.Equal(new LocalPinRef(port, pin), names.Read(names.Write(new LocalPinRef(port, pin))));
+        Assert.Equal(new LocalPinRef("X1", "1.1"), new PinNames(["X1"]).Read(new PinNames(["X1"]).Write(new LocalPinRef("X1", "1.1"))));
+    }
+
+    [Fact]
+    public async Task ASecondConnector_IsMadeByNamingIt()
+    {
+        var (host, library) = Host();
+        var dialog = Ecu(host);
+        Add(dialog, DigitalIn, 4);
+        Add(dialog, AnalogIn, 4, pins: "X2.1");
+        Assert.Equal("X2.5", dialog.NewChannels.PinsText);
+        Assert.Contains("X1 4, X2 4", dialog.ChannelsText, StringComparison.Ordinal);
+        dialog.NewChannels.PinsText = "X1.3"; // the same pin as 3
+        Assert.False(dialog.NewChannels.CanAdd);
+        dialog.PinsText = "5, X2.9..X2.10, X3.1";
+
+        var part = await Saved(dialog, library);
+        Assert.Equal([("X1", 5), ("X2", 6), ("X3", 1)], part.ConnectionPoints.Select(p => (p.Id, p.Pins.Count)));
+        Assert.Equal(new LocalPinRef("X2", "1"), part.Functions[4].Points["I"]);
+        Assert.All(part.ConnectionPoints, p => Assert.Equal(PortKind.Connector, p.Kind));
+    }
+
+    [Fact]
+    public async Task ACopyWithSeveralConnectors_IsChangedInTheTable_AndItsLinksFollow()
+    {
+        var (host, library) = Host();
+        var source = Samples.Part("acme/c2", "C2", "ACME", ProductGroupId.Controller, 2) with
+        {
+            ConnectionPoints =
+            [
+                new PortDef { Id = "A", Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2" }] },
+                new PortDef { Id = "B", Kind = PortKind.Blade, Pins = [new PinDef { Id = "1" }, new PinDef { Id = "2", Name = "spare" }] },
+            ],
+            Functions =
+            [
+                new PartFunction { Id = "s1", Type = DigitalIn.Id, Name = "S1", Points = ValueDictionary<string, LocalPinRef>.Empty.SetItem("I", new("A", "1")) },
+                new PartFunction { Id = "s2", Type = DigitalIn.Id, Name = "S2", Points = ValueDictionary<string, LocalPinRef>.Empty.SetItem("I", new("B", "1")) },
+            ],
+            InternalLinks = [new InternalLink(new("A", "1"), new("B", "2"), InternalLinkKind.Short)],
+        };
+        var dialog = new NewPartViewModel(host, source);
+        dialog.BackCommand.Execute(null);
+        Assert.Equal(["A.1", "B.1"], dialog.Channels.Select(c => c.PinsText));
+        Assert.Equal("A.2, B.2", dialog.PinsText);
+        Assert.Equal("A.2", dialog.NewChannels.PinsText); // a pin of the copied part nothing is on
+
+        dialog.PinsText = "B.2";
+        dialog.Channels[0].PinsText = "B.7";
+        Add(dialog, DigitalIn, 1, pins: "C.1");
+        var part = await Saved(dialog, library);
+
+        Assert.Equal([("B", PortKind.Blade, 3), ("C", source.ConnectionPoints[0].Kind, 1)], part.ConnectionPoints.Select(p => (p.Id, p.Kind, p.Pins.Count)));
+        Assert.Equal(new InternalLink(new("B", "7"), new("B", "2"), InternalLinkKind.Short), Assert.Single(part.InternalLinks));
+        Assert.Equal("spare", part.ConnectionPoints[0].Pins.Single(p => p.Id == "2").Name);
     }
 
     [Fact]

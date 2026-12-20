@@ -19,7 +19,7 @@ public sealed partial class NewPartViewModel
     private void AddPiece(PartFunction function)
     {
         var offered = Offered().Where(s => FunctionTypes.ForSymbol(s) == function.Type);
-        Pieces.Add(new PartPieceViewModel(function, PartEditorOpening.TypeOf(_host, function.Type), offered, SymbolFor(function), SymbolFor(function with { Symbol = null })?.Id, NextPin, Update,
+        Pieces.Add(new PartPieceViewModel(function, PartEditorOpening.TypeOf(_host, function.Type), offered, SymbolFor(function), SymbolFor(function with { Symbol = null })?.Id, Names, NextPin, Update,
             piece =>
             {
                 Pieces.Remove(piece);
@@ -47,7 +47,7 @@ public sealed partial class NewPartViewModel
     private string FreeId(string name)
     {
         var id = name;
-        var taken = Pieces.Select(p => p.Id).Concat(Channels.Where(c => !c.IsNew).Select(c => c.Function("P", null).Id)).ToHashSet(StringComparer.Ordinal);
+        var taken = Pieces.Select(p => p.Id).Concat(Channels.Where(c => !c.IsNew).Select(c => c.Function(null).Id)).ToHashSet(StringComparer.Ordinal);
         for (var n = 2; taken.Contains(id); n++)
         {
             id = name + "-" + n.ToString(CultureInfo.InvariantCulture);
@@ -60,23 +60,25 @@ public sealed partial class NewPartViewModel
     private ValueDictionary<string, LocalPinRef> PointsOf(FunctionDefinition type)
     {
         return ValueDictionary.Create(type.PointNames(type.MinPoints ?? 0).Where(p => !type.Optional.Contains(p))
-            .Zip(FreePins(), (p, pin) => new KeyValuePair<string, LocalPinRef>(p, new LocalPinRef("P", pin))));
+            .Zip(FreePins(), (p, pin) => new KeyValuePair<string, LocalPinRef>(p, pin)));
     }
 
-    private string NextPin() => FreePins().First();
+    private string NextPin() => Names.Write(FreePins().First());
 
-    /// <summary>The numbers no point is on: those typed among the other pins, then on from the highest.</summary>
-    private IEnumerable<string> FreePins()
+    /// <summary>The numbers of the first connector no point is on: those typed among the other pins, then on from the highest.</summary>
+    private IEnumerable<LocalPinRef> FreePins()
     {
-        static int Number(string pin) => int.TryParse(pin, NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n < int.MaxValue / 2 ? n : 0;
-        var used = UsedPins().ToHashSet(StringComparer.Ordinal);
-        var others = ParsePins().Pins ?? [];
+        static int Number(LocalPinRef pin) => int.TryParse(pin.Pin, NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n < int.MaxValue / 2 ? n : 0;
+        var used = UsedPins().Where(p => p.Port == Names.First).ToHashSet();
+        var others = (ParsePins().Pins ?? []).Select(Names.Read).Where(p => p.Port == Names.First).ToList();
         var highest = used.Concat(others).Select(Number).DefaultIfEmpty(0).Max();
-        return others.Where(p => Number(p) > 0 && !used.Contains(p)).Concat(Enumerable.Range(highest + 1, int.MaxValue / 4).Select(n => n.ToString(CultureInfo.InvariantCulture)));
+        return others.Where(p => Number(p) > 0 && !used.Contains(p))
+            .Concat(Enumerable.Range(highest + 1, int.MaxValue / 4).Select(n => new LocalPinRef(Names.First, n.ToString(CultureInfo.InvariantCulture))));
     }
 
     /// <summary>The pins the points of the pieces and the channels are on.</summary>
-    private IEnumerable<string> UsedPins() => Pieces.SelectMany(p => p.Points).Select(p => p.Pin.Trim()).Where(p => p.Length > 0).Concat(Channels.SelectMany(c => c.Pins));
+    private IEnumerable<LocalPinRef> UsedPins() =>
+        Pieces.SelectMany(p => p.Points).Where(p => p.Pin.Trim().Length > 0).Select(p => p.Pin).Concat(Channels.SelectMany(c => c.Pins)).Select(Names.Read);
 
     private void FilterTypes()
     {
@@ -99,8 +101,8 @@ public sealed partial class NewPartViewModel
             return (null, LibraryStrings.PatternInvalid);
         }
 
-        return pins.GroupBy(p => p, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is { } twice
-            ? (null, LibraryStrings.Format(LibraryStrings.PartsPinDuplicate, twice.Key))
+        return pins.GroupBy(Names.Read).FirstOrDefault(g => g.Count() > 1) is { } twice
+            ? (null, LibraryStrings.Format(LibraryStrings.PartsPinDuplicate, Names.Write(twice.Key)))
             : (pins, null);
     }
 
@@ -109,11 +111,6 @@ public sealed partial class NewPartViewModel
         if (_template is null)
         {
             return Kind?.Start.Check(new PartStartInput("maker", "new", ProductGroupId.Generic) { Options = Answers() });
-        }
-
-        if (!IsEditable)
-        {
-            return null;
         }
 
         if (Pieces.Select(p => p.Problem).Concat(Channels.Select(c => c.Problem)).FirstOrDefault(p => p is not null) is { } problem)
@@ -128,8 +125,8 @@ public sealed partial class NewPartViewModel
         }
 
         // A pin belongs to one point of one piece (ADR 0023 §3).
-        return UsedPins().GroupBy(p => p, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is { } twice
-            ? LibraryStrings.Format(LibraryStrings.PiecePinTwice, twice.Key)
+        return UsedPins().GroupBy(p => p).FirstOrDefault(g => g.Count() > 1) is { } twice
+            ? LibraryStrings.Format(LibraryStrings.PiecePinTwice, Names.Write(twice.Key))
             : Pieces.Count == 0 && Channels.Count == 0 && pins is { Count: 0 } ? (ShowsChannels ? LibraryStrings.PartToDoChannels : LibraryStrings.PartToDoPins)
             : null;
     }
@@ -191,32 +188,37 @@ public sealed partial class NewPartViewModel
         OnPropertyChanged(nameof(HasValues));
     }
 
-    /// <summary>The template with the pieces and pins as typed: a pin called something else keeps its name and data.</summary>
+    /// <summary>The template with the pieces and pins as typed: a pin called something else keeps its name, data and links; a connector a pin
+    /// names is made, one left with no pin goes.</summary>
     private Part Shaped(Part template)
     {
-        if (!IsEditable)
+        var held = template.ConnectionPoints.SelectMany(p => p.Pins.Select(pin => (At: new LocalPinRef(p.Id, pin.Id), Pin: pin))).ToList();
+        var pinAt = held.ToDictionary(p => p.At, p => p.Pin);
+        var order = held.Select((p, i) => (p.At, i)).ToDictionary(p => p.At, p => p.i);
+        (LocalPinRef At, PinDef Pin, LocalPinRef? Was) Kept(string text, LocalPinRef? was)
         {
-            return template;
+            var at = Names.Read(text);
+            return was is { } from && pinAt.TryGetValue(from, out var pin) ? (at, pin with { Id = at.Pin }, was) : (at, new PinDef { Id = at.Pin }, null);
         }
 
-        var port = template.ConnectionPoints.Count > 0 ? template.ConnectionPoints[0] : new PortDef { Id = "P", Kind = PortKind.Connector };
-        var held = port.Pins.ToDictionary(p => p.Id, StringComparer.Ordinal);
-        var order = port.Pins.Select((p, i) => (p.Id, i)).ToDictionary(p => p.Id, p => p.i, StringComparer.Ordinal);
-        string? Known(string? pin) => pin is not null && held.ContainsKey(pin) ? pin : null;
-        (PinDef Pin, string? Was) Kept(string id, string? was) => was is null ? (new PinDef { Id = id }, null) : (held[was] with { Id = id }, was);
-        var pins = Pieces.SelectMany(p => p.Points).Where(p => p.Pin.Trim().Length > 0).Select(p => Kept(p.Pin.Trim(), Known(p.Original)))
-            .Concat(Channels.SelectMany(c => c.PinDefs(held.GetValueOrDefault)))
-            .Concat((ParsePins().Pins ?? []).Select(p => Kept(p, Known(p))))
-            .DistinctBy(p => p.Pin.Id, StringComparer.Ordinal)
+        var pins = Pieces.SelectMany(p => p.Points).Where(p => p.Pin.Trim().Length > 0).Select(p => Kept(p.Pin, p.Original))
+            .Concat(Channels.SelectMany(c => c.PinDefs(pinAt.GetValueOrDefault)))
+            .Concat((ParsePins().Pins ?? []).Select(p => Kept(p, Names.Read(p))))
+            .DistinctBy(p => p.At)
             .OrderBy(p => p.Was is { } was ? order[was] : int.MaxValue) // stable: the new ones after, as typed
-            .Select(p => p.Pin)
             .ToList();
-        var ids = pins.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        var now = pins.Where(p => p.Was is not null).GroupBy(p => p.Was!.Value).ToDictionary(g => g.Key, g => g.First().At);
+        var kind = template.ConnectionPoints.Count > 0 ? template.ConnectionPoints[0].Kind : PortKind.Connector;
+        var ports = template.ConnectionPoints.Concat(pins.Select(p => p.At.Port).Distinct().Where(p => template.FindPort(p) is null).Select(p => new PortDef { Id = p, Kind = kind }));
         return template with
         {
-            ConnectionPoints = pins.Count == 0 ? [] : [port with { Pins = [.. pins] }],
-            Functions = [.. Pieces.Select(p => p.Function(port.Id)), .. ChannelFunctions(port.Id)],
-            InternalLinks = [.. template.InternalLinks.Where(l => ids.Contains(l.A.Pin) && ids.Contains(l.B.Pin))],
+            ConnectionPoints =
+            [
+                .. ports.Where(p => pins.Exists(pin => pin.At.Port == p.Id) || (p.Pins.Count == 0 && Kind is null)) // a copied part's empty one stays
+                    .Select(p => p with { Pins = [.. pins.Where(pin => pin.At.Port == p.Id).Select(pin => pin.Pin)] }),
+            ],
+            Functions = [.. Pieces.Select(p => p.Function()), .. ChannelFunctions()],
+            InternalLinks = [.. template.InternalLinks.Where(l => now.ContainsKey(l.A) && now.ContainsKey(l.B)).Select(l => l with { A = now[l.A], B = now[l.B] })],
         };
     }
 

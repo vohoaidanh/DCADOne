@@ -371,10 +371,10 @@ of a symbol · **c** optional pins (MD-12, MD-13) · **d** MD-01, MD-06 · **e**
 | alternator G1 (B+/D+/W), wire on D+ | *Assign part…* → the Denso-style part | wire ends on `L`; W had no wire and goes; one undo |
 | `generic/bcm-48` A1 | draw X1:1–3 on page 1 and X2:1–2 on page 4 | the tree shows `43 pins free`; each frame shows the other's location; DATA006 when X1:1 is drawn again |
 | A1 = bcm-48 with wires on LS1 and AI1 | *Assign part…* → a 50-pin ECU with channels LS1 and AI1 on other pins | the pin rows pair by channel; wires end on the new pins |
-| A1 = bcm-48 | take *Low-side output* (`io-out-ls`), Device `A1`, click three times on page 6 | three bound symbols LS1, LS2, LS3 in one column of clicks; the tree shows the low-side outputs free count down by 3 |
+| A1 = bcm-48 | take *Digital output (low-side)* (`io-out-ls`), Device `A1`, click three times on page 6 | three bound symbols LS1, LS2, LS3 in one column of clicks; the tree shows the low-side outputs free count down by 3 |
 | one of them, wired to a lamp | Properties ▸ Channel = `X2:5 LS5` | the symbol shows LS5; the wire ends on X2:5; one undo |
 | page 7 | take *Input block 8*, Device `A1`, First channel `X1:3 IGN`, click | one block with I0…I7 bound to the next eight free digital inputs; unbound optional pins not drawn |
-| page 8 | take *High-side output* with Device `(new) A3`, click, wire it, then Properties ▸ Device = `A1` | the symbol is bound to A1's first free high-side channel, its wire moved there, A3 is gone |
+| page 8 | take *Digital output (high-side)* with Device `(new) A3`, click, wire it, then Properties ▸ Device = `A1` | the symbol is bound to A1's first free high-side channel, its wire moved there, A3 is gone |
 | an `io-out-hs` bound to a digital input (via the channel combo) | Run DRC | ELEC006 warning with the location |
 | `generic/safety-relay-2ch` K5 | place supply on page 1, safe-1 on page 3 | the contact image under the supply lists 13-14 → 3.x, 23-24 —, 41-42 — |
 | UI language vi | the steps above | tree, questions, DRC text in Vietnamese |

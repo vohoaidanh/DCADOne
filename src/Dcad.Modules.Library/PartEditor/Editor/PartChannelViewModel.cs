@@ -19,7 +19,9 @@ public sealed partial class PartChannelViewModel : ObservableObject
 {
     private readonly PartFunction _function;
     private readonly AttributeDef? _current;
+    private readonly PinNames _names;
     private readonly Action _changed;
+    private readonly string _heldCurrent; // as shown: one nobody typed over is kept as it is stored
     private ChannelType _type;
 
     [ObservableProperty]
@@ -34,29 +36,27 @@ public sealed partial class PartChannelViewModel : ObservableObject
 
     /// <param name="function">The channel as the copied part or the line that adds channels gives it.</param>
     /// <param name="isNew">It takes its id from its name; one that was copied keeps its id.</param>
-    /// <param name="isEditable">False for a part with several connectors, whose pins are then told with their connector.</param>
-    public PartChannelViewModel(PartFunction function, ChannelType type, IReadOnlyList<ChannelType> types, AttributeDef? current, bool isNew, bool isEditable, Action changed)
+    /// <param name="names">How a pin is written.</param>
+    public PartChannelViewModel(PartFunction function, ChannelType type, IReadOnlyList<ChannelType> types, AttributeDef? current, bool isNew, PinNames names, Action changed)
     {
         ArgumentNullException.ThrowIfNull(function);
         ArgumentNullException.ThrowIfNull(type);
         _function = function;
         _type = type;
         _current = current;
+        _names = names;
         _changed = changed;
         Types = types;
         IsNew = isNew;
-        IsEditable = isEditable;
         _name = function.Name;
         var points = type.Type.IsDynamic ? function.Points.Keys.OrderBy(p => p.Length).ThenBy(p => p, StringComparer.Ordinal) : type.Type.Points.Where(function.Points.ContainsKey);
-        _pinsText = string.Join(", ", points.Select(p => isEditable ? function.Points[p].Pin : function.Points[p].ToString()));
-        _maxCurrent = function.Values.GetValueOrDefault(DeviceIo.MaxCurrent) is { Length: > 0 } stored && current is not null ? current.FormatValue(stored) : string.Empty;
+        _pinsText = string.Join(", ", points.Select(p => names.Write(function.Points[p])));
+        _maxCurrent = _heldCurrent = function.Values.GetValueOrDefault(DeviceIo.MaxCurrent) is { Length: > 0 } stored && current is not null ? current.FormatValue(stored) : string.Empty;
     }
 
     public IReadOnlyList<ChannelType> Types { get; }
 
     public bool IsNew { get; }
-
-    public bool IsEditable { get; }
 
     /// <summary>What the channel is. A list that is made again says null for a moment; that changes nothing.</summary>
     public ChannelType Type
@@ -89,9 +89,9 @@ public sealed partial class PartChannelViewModel : ObservableObject
     public IReadOnlyList<string> Pins => ChannelSeries.Pins(PinsText ?? string.Empty) ?? [];
 
     /// <summary>Each point with its pin, and the pin it was on in the copied part; empty while the pins do not fit the type.</summary>
-    public IReadOnlyList<(string Point, string Pin, string? Was)> Map =>
+    public IReadOnlyList<(string Point, LocalPinRef Pin, LocalPinRef? Was)> Map =>
         _type.PointsFor(Pins.Count) is { } points
-            ? [.. points.Zip(Pins, (point, pin) => (point, pin, IsNew ? null : _function.Points.TryGetValue(point, out var was) ? was.Pin : null))]
+            ? [.. points.Zip(Pins, (point, pin) => (point, _names.Read(pin), !IsNew && _function.Points.TryGetValue(point, out var was) ? was : (LocalPinRef?)null))]
             : [];
 
     /// <summary>What is wrong with the line; null when it can be saved.</summary>
@@ -110,12 +110,12 @@ public sealed partial class PartChannelViewModel : ObservableObject
     /// <summary>The function as typed. A channel made another kind keeps what the new block takes too; a kind it could be set to anyway
     /// changes places with the one it was.</summary>
     /// <param name="id">The id of a new channel.</param>
-    public PartFunction Function(string port, string? id)
+    public PartFunction Function(string? id)
     {
         var type = _type.Type;
-        var points = ValueDictionary.Create(Map.Select(p => new KeyValuePair<string, LocalPinRef>(p.Point, new LocalPinRef(port, p.Pin))));
+        var points = ValueDictionary.Create(Map.Select(p => new KeyValuePair<string, LocalPinRef>(p.Point, p.Pin)));
         var values = ValueDictionary.Create(_function.Values.Where(v => type.Properties.Contains(v.Key)));
-        if (HasMaxCurrent && _current!.ParseValue(MaxCurrent ?? string.Empty) is { } stored)
+        if (HasMaxCurrent && (IsNew || MaxCurrent != _heldCurrent) && _current!.ParseValue(MaxCurrent ?? string.Empty) is { } stored)
         {
             values = stored.Length == 0 ? values.Remove(DeviceIo.MaxCurrent) : values.SetItem(DeviceIo.MaxCurrent, stored);
         }
@@ -135,26 +135,26 @@ public sealed partial class PartChannelViewModel : ObservableObject
 
     /// <summary>The pins of the channel: a pin of the copied part keeps its data; its name follows the channel's when it was made from it.</summary>
     /// <param name="held">The copied part's pin of this id; null when it has none.</param>
-    public IEnumerable<(PinDef Pin, string? Was)> PinDefs(Func<string, PinDef?> held)
+    public IEnumerable<(LocalPinRef At, PinDef Pin, LocalPinRef? Was)> PinDefs(Func<LocalPinRef, PinDef?> held)
     {
         ArgumentNullException.ThrowIfNull(held);
         var map = Map;
         foreach (var (point, pin, was) in map)
         {
             var name = PartChannels.PinName(Name.Trim(), point, map.Count);
-            if (was is null || held(was) is not { } before)
+            if (was is not { } from || held(from) is not { } before)
             {
-                yield return (new PinDef { Id = pin, Name = name, Role = PartChannels.RoleOf(_type.Kind, point) }, null);
+                yield return (pin, new PinDef { Id = pin.Pin, Name = name, Role = PartChannels.RoleOf(_type.Kind, point) }, null);
                 continue;
             }
 
             var followed = before.Name.Length == 0 || before.Name == PartChannels.PinName(_function.Name, point, _function.Points.Count);
-            yield return (before with
+            yield return (pin, before with
             {
-                Id = pin,
+                Id = pin.Pin,
                 Name = followed ? name : before.Name,
                 Role = _type.Type.Id == _function.Type ? before.Role : PartChannels.RoleOf(_type.Kind, point),
-            }, was);
+            }, from);
         }
     }
 

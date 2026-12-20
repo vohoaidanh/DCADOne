@@ -16,6 +16,10 @@ public static class LibraryStrings
     /// <summary>The module's resources (the ribbon's labels are looked up in them per language).</summary>
     internal static ResourceManager ResourceManager => Resources;
 
+    public static string ChannelsConnectors => Get(nameof(ChannelsConnectors));
+
+    public static string ChannelsConnectorHint => Get(nameof(ChannelsConnectorHint));
+
     public static string ChannelPinsMissing => Get(nameof(ChannelPinsMissing));
 
     public static string ChannelsCountInvalid => Get(nameof(ChannelsCountInvalid));
@@ -95,8 +99,6 @@ public static class LibraryStrings
     public static string PartNotNeeded => Get(nameof(PartNotNeeded));
 
     public static string PiecesHint => Get(nameof(PiecesHint));
-
-    public static string PiecesSeveralPorts => Get(nameof(PiecesSeveralPorts));
 
     public static string PieceChangeDrawing => Get(nameof(PieceChangeDrawing));
 

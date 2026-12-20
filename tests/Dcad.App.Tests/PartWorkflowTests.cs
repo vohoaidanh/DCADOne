@@ -113,13 +113,25 @@ public sealed class PartWorkflowTests
             d.NextCommand.Execute(null);
             WholeAppRun.Settle();
             app.Look(app.Dialog!, "controller empty");
-            foreach (var (type, count, current) in new[] { ("dcad/io-di", 24, ""), ("dcad/io-ai", 8, ""), ("dcad/io-pwm", 16, "2.5"), ("dcad/io-can", 2, "") })
+            foreach (var (type, count, current) in new[] { ("dcad/io-di", 24, ""), ("dcad/io-ai", 8, ""), ("dcad/io-do-hs", 16, "2.5"), ("dcad/io-can", 2, "") })
             {
                 var line = d.NewChannels;
                 line.Type = line.Types.Single(t => t.Type.Id.Value == type);
                 (line.Count, line.MaxCurrent) = (count.ToString(System.Globalization.CultureInfo.InvariantCulture), current);
+                if (type == "dcad/io-do-hs")
+                {
+                    line.PinsText = "X2.1"; // on a second connector
+                }
+
                 Assert.True(line.CanAdd, line.Preview);
                 line.AddCommand.Execute(null);
+                if (type == "dcad/io-do-hs")
+                {
+                    WholeAppRun.Settle();
+                    app.Look(app.Dialog!, "controller outputs");
+                    var shown = app.Dialog!.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "ChannelList");
+                    Assert.NotNull(shown.ContainerFromIndex(d.Channels.Count - 1)); // the run just added is in view
+                }
             }
 
             WholeAppRun.Settle();
@@ -166,7 +178,8 @@ public sealed class PartWorkflowTests
 
         WholeAppRun.Wait(app.Library.ReloadAsync());
         Assert.True(app.Library.Catalog.TryGetPart(PartId.Parse("acme/c50"), out var part));
-        Assert.Equal((48, 50), (part.Functions.Count, part.ConnectionPoints.Single().Pins.Count));
+        Assert.Equal((48, 50), (part.Functions.Count, part.ConnectionPoints.Sum(p => p.Pins.Count)));
+        Assert.Equal(["X1", "X2"], part.ConnectionPoints.Select(p => p.Id));
         Assert.DoesNotContain(app.Library.Problems, p => (p.File + p.Message).Contains("c50", StringComparison.Ordinal));
         Assert.True(!app.Wrong.Any(), string.Join('\n', app.Wrong));
     }

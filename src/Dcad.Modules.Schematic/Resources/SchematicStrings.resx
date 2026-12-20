@@ -158,8 +158,8 @@
   <data name="IoKindAnalogInCurrent" xml:space="preserve"><value>Analog input (mA)</value></data>
   <data name="IoKindAnalogInResistive" xml:space="preserve"><value>Resistive input</value></data>
   <data name="IoKindFrequencyIn" xml:space="preserve"><value>Frequency input</value></data>
-  <data name="IoKindHighSideOut" xml:space="preserve"><value>High-side output</value></data>
-  <data name="IoKindLowSideOut" xml:space="preserve"><value>Low-side output</value></data>
+  <data name="IoKindHighSideOut" xml:space="preserve"><value>Digital output (high-side)</value></data>
+  <data name="IoKindLowSideOut" xml:space="preserve"><value>Digital output (low-side)</value></data>
   <data name="IoKindHalfBridgeOut" xml:space="preserve"><value>Half-bridge output</value></data>
   <data name="IoKindAnalogOut" xml:space="preserve"><value>Analog output</value></data>
   <data name="IoKindPwmOut" xml:space="preserve"><value>PWM output</value></data>

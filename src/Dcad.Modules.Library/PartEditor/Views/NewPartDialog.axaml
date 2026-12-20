@@ -87,14 +87,6 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
-    <Style Selector="TextBox.cell:disabled /template/ Border#PART_BorderElement">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="ComboBox.cell:disabled /template/ Border#Background">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
   </Window.Styles>
   <cav:DialogFrame Title="{Binding Title}" Error="{Binding Error}" Scrolls="False">
     <cav:DialogFrame.FooterStart>
@@ -180,7 +172,10 @@
                 <TextBox Grid.Row="1" Grid.Column="8" Classes="field" Text="{Binding MaxCurrent}" IsVisible="{Binding HasMaxCurrent}" PlaceholderText="{x:Static loc:LibraryStrings.PartNotNeeded}" />
                 <Button Grid.Row="1" Grid.Column="10" Classes="strong" Content="{x:Static loc:LibraryStrings.ChannelsAdd}" Command="{Binding AddCommand}" />
               </Grid>
-              <TextBlock Classes="sub" Text="{Binding Preview}" TextTrimming="CharacterEllipsis" />
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Classes="sub" Margin="12,0,0,0" Text="{x:Static loc:LibraryStrings.ChannelsConnectorHint}" />
+                <TextBlock Classes="sub" Text="{Binding Preview}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Preview}" />
+              </DockPanel>
             </StackPanel>
           </Border>
           </Panel>
@@ -207,7 +202,7 @@
                        KeyDown="OnChannelsKeyDown" Background="Transparent" BorderThickness="0" ScrollViewer.AllowAutoHide="False">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="e:PartChannelViewModel">
-                    <Grid ColumnDefinitions="52,*,220,170,110,30" Height="26" Background="Transparent" IsEnabled="{Binding IsEditable}">
+                    <Grid ColumnDefinitions="52,*,220,170,110,30" Height="26" Background="Transparent">
                       <TextBlock Classes="sub mono" Margin="10,0,0,0" VerticalAlignment="Center" Text="{Binding Type.Prefix}" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelsPickTip}" />
                       <TextBox Grid.Column="1" Classes="cell mono" Text="{Binding Name}" />
                       <ComboBox Grid.Column="2" Classes="cell" ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" DisplayMemberBinding="{Binding Name}" />
@@ -216,7 +211,7 @@
                         <TextBox Classes="cell mono" Text="{Binding PinsText}" />
                       </DockPanel>
                       <TextBox Grid.Column="4" Classes="cell" Text="{Binding MaxCurrent}" IsVisible="{Binding HasMaxCurrent}" />
-                      <Button Grid.Column="5" Classes="ghost" Content="✕" Padding="4,0" MinHeight="0" VerticalAlignment="Center" IsVisible="{Binding IsEditable}" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelsRemovePicked}"
+                      <Button Grid.Column="5" Classes="ghost" Content="✕" Padding="4,0" MinHeight="0" VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelsRemovePicked}"
                               Command="{Binding $parent[Window].((e:NewPartViewModel)DataContext).RemoveChannelCommand}" CommandParameter="{Binding}" />
                     </Grid>
                   </DataTemplate>
@@ -244,8 +239,7 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <TextBlock Classes="sub" TextWrapping="Wrap" Text="{x:Static loc:LibraryStrings.PiecesHint}" IsVisible="{Binding HasPieces}" />
-            <TextBlock TextWrapping="Wrap" Text="{x:Static loc:LibraryStrings.PiecesSeveralPorts}" IsVisible="{Binding !IsEditable}" />
-            <ItemsControl ItemsSource="{Binding Pieces}" IsEnabled="{Binding IsEditable}">
+            <ItemsControl ItemsSource="{Binding Pieces}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="e:PartPieceViewModel">
                   <Border Classes="card" Padding="12,10" Margin="0,0,0,8">

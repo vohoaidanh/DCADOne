@@ -37,10 +37,18 @@ public sealed partial class NewPartViewModel
     /// <summary>What the empty field of the other pins shows.</summary>
     public string PinsHint => ShowsChannels ? LibraryStrings.ChannelsOtherPinsHint : "1..48";
 
-    /// <summary>"48 channels: 32 Digital input, 16 PWM output".</summary>
+    /// <summary>"48 channels: 32 Digital input, 16 PWM output"; with the connectors when there are several.</summary>
     public string ChannelsText => Channels.Count == 0 ? LibraryStrings.ChannelsNone
-        : LibraryStrings.Format(LibraryStrings.ChannelsCount, Channels.Count,
+        : LibraryStrings.Format(LibraryStrings.ChannelsCount, Channels.Count, ConnectorsText(),
             string.Join(", ", Channels.GroupBy(c => c.Type).OrderBy(g => g.Key.Kind).Select(g => $"{g.Count()} {g.Key.Name}")));
+
+    /// <summary>" (X1 24, X2 12 pins)" for several connectors: how a connector that was mistyped is seen.</summary>
+    private string ConnectorsText()
+    {
+        var ports = UsedPins().Concat((ParsePins().Pins ?? []).Select(Names.Read)).Distinct().GroupBy(p => p.Port).ToList();
+        return ports.Count < 2 ? string.Empty
+            : " " + LibraryStrings.Format(LibraryStrings.ChannelsConnectors, string.Join(", ", ports.Select(p => $"{p.Key} {p.Count()}")));
+    }
 
     public bool HasPicked => IsEditable && PickedChannels.Count > 0;
 
@@ -74,7 +82,9 @@ public sealed partial class NewPartViewModel
 
     string IChannelTable.NextPin() => NextPin();
 
-    bool IChannelTable.IsTaken(string pin) => UsedPins().Contains(pin);
+    LocalPinRef IChannelTable.PinOf(string text) => Names.Read(text);
+
+    bool IChannelTable.IsTaken(LocalPinRef pin) => UsedPins().Contains(pin);
 
     void IChannelTable.Add(IReadOnlyList<PartFunction> channels)
     {
@@ -144,16 +154,16 @@ public sealed partial class NewPartViewModel
 
     private PartChannelViewModel AddChannel(PartFunction function, ChannelType type, bool isNew)
     {
-        var channel = new PartChannelViewModel(function, type, _channelTypes, _maxCurrent, isNew, IsEditable, OnChannelChanged);
+        var channel = new PartChannelViewModel(function, type, _channelTypes, _maxCurrent, isNew, Names, OnChannelChanged);
         Channels.Add(channel);
         return channel;
     }
 
     /// <summary>The channels as functions of the part; the id of a new one is made from its name (<c>out0104</c>).</summary>
-    private List<PartFunction> ChannelFunctions(string port)
+    private List<PartFunction> ChannelFunctions()
     {
         var made = new List<PartFunction>();
-        var taken = Pieces.Select(p => p.Id).Concat(Channels.Where(c => !c.IsNew).Select(c => c.Function(port, null).Id)).ToHashSet(StringComparer.Ordinal);
+        var taken = Pieces.Select(p => p.Id).Concat(Channels.Where(c => !c.IsNew).Select(c => c.Function(null).Id)).ToHashSet(StringComparer.Ordinal);
         foreach (var channel in Channels)
         {
             string? id = null;
@@ -167,7 +177,7 @@ public sealed partial class NewPartViewModel
                 }
             }
 
-            made.Add(channel.Function(port, id));
+            made.Add(channel.Function(id));
         }
 
         return made;

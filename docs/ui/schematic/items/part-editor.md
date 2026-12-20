@@ -42,7 +42,7 @@ itself; the editor is for what the steps do not ask. Classes: Library `NewPartVi
 - **I/O channels** (CR-53, 2026-12-20). In a controller (a group under `electrical/control`), and in any part that has one, the functions whose
   type has `io` are the lines of a table: name, type, pins in the order of the type's points (`49, 48` for H, L), largest current. No pictures.
   One line above adds a run: type, count (1…400), the name of the first (`IN0100` → `IN0101`…), the first pin or a list (`1..16, A1..A8`), the
-  current; under it what will be added, or why not. Selected lines change type or current together; Delete removes them. *Other pins* are those no
+  current; `X2.5` is pin 5 of the connector X2, made by naming it, a plain `5` is on the first connector (`Editing/PinNames`); under it what will be added, or why not. Selected lines change type or current together; Delete removes them. *Other pins* are those no
   channel has. The id of a channel is made from its name; a copied one keeps its id, values, other kinds and pin data. Classes:
   `NewChannelsViewModel`, `PartChannelViewModel`, `Editing/ChannelSeries`, `Editing/PartChannels`.
 - The footer says the first thing left to answer: a point without a pin, a pin on two points, a symbol not finished, a taken id.
@@ -52,7 +52,8 @@ itself; the editor is for what the steps do not ask. Classes: Library `NewPartVi
   the function that has it. A symbol is named only when it is not the one the type draws anyway.
 - Id = `slug(maker)/slug(part number)`; slug = lower case, every run of characters outside `a-z 0-9 . _ - +` becomes one `-`, trimmed of `-`.
 - A **copy** (*Save as*, *Duplicate to edit*) opens on step 3 with every field of the source but id, maker, number, revision (1) and
-  provenance (`copy`, LB-09); step 2 is one *Back* away. A part with several connectors keeps its pins there.
+  provenance (`copy`, LB-09); step 2 is one *Back* away. The pins of a part with several connectors are
+  written with their connector (`A.30`).
 - *Save in* default: the last one used, else *My library*. `NEWCONNECTOR` opens on step 2 of the connector.
 
 ### PE-02 Working copy, undo, save (Sdk growth, CORE-F6)

@@ -265,8 +265,11 @@ public sealed partial class NewPartViewModel : ObservableObject, IChannelTable
     /// <summary>The types of *Add a piece*, those of the kind first.</summary>
     public ObservableCollection<SymbolTypeChoice> PieceTypes { get; } = [];
 
-    /// <summary>The pieces and pins are typed here; a part with several ports keeps its own (the full editor changes it).</summary>
-    public bool IsEditable => _template is { ConnectionPoints.Count: <= 1 };
+    /// <summary>How the pins of the part are written.</summary>
+    private PinNames Names { get; set; } = new([]);
+
+    /// <summary>There is a part to type the pieces and pins of.</summary>
+    public bool IsEditable => _template is not null;
 
     /// <summary>The field of the pins no piece has.</summary>
     public bool ShowsPins => IsEditable && (ShowsChannels || Pieces.Count == 0 || PinsText.Trim().Length > 0);

@@ -127,7 +127,8 @@ for automotive electrical schematics and wiring harness design.
    `IPartStart` or any product group that starts with a function (`PartStarts.OfGroup`); a new part stores no link its blocks give, and its values through
    `PartAttributes.WithValue`. *Draw a new one* goes to the symbol editor and back to the same dialog (`PartEditorOpening`).
    CR-53 (2026-12-20, built): in *New part* a function whose type has `io` is a line of the channel table (`NewPartViewModel.Channels`, `PartChannelViewModel`), added by the
-   run (`NewChannelsViewModel`), never a piece with a picture; names, pins and ranges that count up come from `Editing/ChannelSeries`.
+   run (`NewChannelsViewModel`), never a piece with a picture; names, pins and ranges that count up come from `Editing/ChannelSeries`;
+   a pin's text is read and written only through `Editing/PinNames` (`X2.5` = connector X2, made by naming it).
    **Step P (2026-12-05, branch `feat/parts-model`, ADR 0023, CR-38, plan `docs/ui/parts-work-plan.md`): parts, functions and
    devices the EPLAN way** - function types and product groups as library data, parts with function templates and no
    drawing, devices that store their functions and may have no part, no stand-in parts; funnel first (one class per

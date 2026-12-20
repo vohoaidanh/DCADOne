@@ -158,8 +158,8 @@
   <data name="IoKindAnalogInCurrent" xml:space="preserve"><value>Đầu vào analog (mA)</value></data>
   <data name="IoKindAnalogInResistive" xml:space="preserve"><value>Đầu vào điện trở</value></data>
   <data name="IoKindFrequencyIn" xml:space="preserve"><value>Đầu vào tần số</value></data>
-  <data name="IoKindHighSideOut" xml:space="preserve"><value>Đầu ra high-side</value></data>
-  <data name="IoKindLowSideOut" xml:space="preserve"><value>Đầu ra low-side</value></data>
+  <data name="IoKindHighSideOut" xml:space="preserve"><value>Đầu ra số (high-side)</value></data>
+  <data name="IoKindLowSideOut" xml:space="preserve"><value>Đầu ra số (low-side)</value></data>
   <data name="IoKindHalfBridgeOut" xml:space="preserve"><value>Đầu ra nửa cầu</value></data>
   <data name="IoKindAnalogOut" xml:space="preserve"><value>Đầu ra analog</value></data>
   <data name="IoKindPwmOut" xml:space="preserve"><value>Đầu ra PWM</value></data>

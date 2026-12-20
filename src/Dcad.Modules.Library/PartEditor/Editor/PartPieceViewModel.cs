@@ -16,7 +16,7 @@ using Dcad.Modules.Library.PartEditor.Editing;
 namespace Dcad.Modules.Library.PartEditor.Editor;
 
 /// <summary>One point of a piece and the part's pin it is on (<c>A1 → 86</c>), typed in step two of New part.</summary>
-public sealed partial class PointPinViewModel(string point, bool optional, string pin, string? original, Action changed) : ObservableObject
+public sealed partial class PointPinViewModel(string point, bool optional, string pin, LocalPinRef? original, Action changed) : ObservableObject
 {
     [ObservableProperty]
     private string _pin = pin;
@@ -27,7 +27,7 @@ public sealed partial class PointPinViewModel(string point, bool optional, strin
     public bool IsOptional { get; } = optional;
 
     /// <summary>The pin it started on, whose name and data go with it when the pin is called something else.</summary>
-    public string? Original { get; } = original;
+    public LocalPinRef? Original { get; } = original;
 
     partial void OnPinChanged(string value) => changed();
 }
@@ -41,6 +41,7 @@ public sealed partial class PartPieceViewModel : ObservableObject
     private readonly PartFunction _function;
     private readonly FunctionDefinition? _type;
     private readonly SymbolRef? _default;
+    private readonly PinNames _names;
     private readonly Func<string> _nextPin;
     private readonly Action _changed;
 
@@ -54,15 +55,17 @@ public sealed partial class PartPieceViewModel : ObservableObject
 
     /// <param name="function">The function as the kind or the copied part gives it.</param>
     /// <param name="drawn">The symbol that draws it now; null when the libraries have none (a box is drawn).</param>
+    /// <param name="names">How a pin is written.</param>
     /// <param name="nextPin">A free pin number for a point that has none yet.</param>
     public PartPieceViewModel(PartFunction function, FunctionDefinition? type, IEnumerable<LibrarySymbol> drawings, LibrarySymbol? drawn, SymbolRef? byDefault,
-        Func<string> nextPin, Action changed, Action<PartPieceViewModel> remove, Action<PartPieceViewModel> drawNew)
+        PinNames names, Func<string> nextPin, Action changed, Action<PartPieceViewModel> remove, Action<PartPieceViewModel> drawNew)
     {
         ArgumentNullException.ThrowIfNull(function);
         ArgumentNullException.ThrowIfNull(drawings);
         _function = function;
         _type = type;
         _default = byDefault;
+        _names = names;
         _nextPin = nextPin;
         _changed = changed;
         foreach (var symbol in drawings.Where(s => type?.Accepts(s.Pins.Select(p => p.Id)) != false))
@@ -134,10 +137,10 @@ public sealed partial class PartPieceViewModel : ObservableObject
     }
 
     /// <summary>The function with the pins typed and the symbol chosen (none named while it is the one the type draws anyway, or when no library has the one it named).</summary>
-    public PartFunction Function(string port) => _function with
+    public PartFunction Function() => _function with
     {
         Symbol = SelectedDrawing is { } drawing ? (drawing.Symbol.Id == _default && _function.Symbol is null ? null : drawing.Symbol.Id) : null,
-        Points = ValueDictionary.Create(Points.Where(p => p.Pin.Trim().Length > 0).Select(p => new KeyValuePair<string, LocalPinRef>(p.Point, new LocalPinRef(port, p.Pin.Trim())))),
+        Points = ValueDictionary.Create(Points.Where(p => p.Pin.Trim().Length > 0).Select(p => new KeyValuePair<string, LocalPinRef>(p.Point, _names.Read(p.Pin)))),
     };
 
     [RelayCommand]
@@ -168,7 +171,7 @@ public sealed partial class PartPieceViewModel : ObservableObject
         {
             var optional = _type?.Optional.Contains(name) == true;
             Points.Add(held.TryGetValue(name, out var typed) ? typed
-                : _function.Points.TryGetValue(name, out var pin) ? new PointPinViewModel(name, optional, pin.Pin, pin.Pin, _changed)
+                : _function.Points.TryGetValue(name, out var pin) ? new PointPinViewModel(name, optional, _names.Write(pin), pin, _changed)
                 : new PointPinViewModel(name, optional, optional ? string.Empty : _nextPin(), null, _changed));
         }
     }

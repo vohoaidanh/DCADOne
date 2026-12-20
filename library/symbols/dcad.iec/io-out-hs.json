@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
   "id": "dcad.iec/io-out-hs",
-  "description": "High-side output of a controller",
+  "description": "Digital output of a controller, high-side",
   "names": {
-    "en": "High-side output",
-    "vi": "Đầu ra high-side"
+    "en": "Digital output (high-side)",
+    "vi": "Đầu ra số (high-side)"
   },
   "function": "dcad/io-do-hs",
   "keywords": [

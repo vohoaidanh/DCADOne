@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
   "id": "dcad.iec/io-out-ls",
-  "description": "Low-side output of a controller",
+  "description": "Digital output of a controller, low-side",
   "names": {
-    "en": "Low-side output",
-    "vi": "Đầu ra low-side"
+    "en": "Digital output (low-side)",
+    "vi": "Đầu ra số (low-side)"
   },
   "function": "dcad/io-do-ls",
   "keywords": [

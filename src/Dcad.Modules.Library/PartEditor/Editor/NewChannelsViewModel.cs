@@ -24,8 +24,11 @@ public interface IChannelTable
     /// <summary>A pin no point is on yet.</summary>
     string NextPin();
 
+    /// <summary>The pin a text names (<c>X2.5</c>).</summary>
+    LocalPinRef PinOf(string text);
+
     /// <summary>A channel or a piece is on the pin.</summary>
-    bool IsTaken(string pin);
+    bool IsTaken(LocalPinRef pin);
 
     void Add(IReadOnlyList<PartFunction> channels);
 }
@@ -50,7 +53,7 @@ public sealed partial class NewChannelsViewModel : ObservableObject
     [ObservableProperty]
     private string _firstName = string.Empty;
 
-    /// <summary>The first pin, from which the others count up, or all of them (<c>1..8, 12, A1..A4</c>).</summary>
+    /// <summary>The first pin, from which the others count up, or all of them (<c>1..8, 12, X2.1..X2.4</c>).</summary>
     [ObservableProperty]
     private string _pinsText = string.Empty;
 
@@ -129,7 +132,7 @@ public sealed partial class NewChannelsViewModel : ObservableObject
         {
             _table.Add(channels);
             Propose();
-            if (ChannelSeries.At(run.Pins[^1], 1, 2) is var next && !_table.IsTaken(next))
+            if (ChannelSeries.At(run.Pins[^1], 1, 2) is var next && !_table.IsTaken(_table.PinOf(next)))
             {
                 PinsText = next; // goes on after A16, not at 1
             }
@@ -202,12 +205,12 @@ public sealed partial class NewChannelsViewModel : ObservableObject
             return Not(LibraryStrings.Format(LibraryStrings.ChannelsPinCount, needed, pins.Count));
         }
 
-        if (pins.GroupBy(p => p, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is { } twice)
+        if (pins.GroupBy(_table.PinOf).FirstOrDefault(g => g.Count() > 1) is { } twice)
         {
-            return Not(LibraryStrings.Format(LibraryStrings.PiecePinTwice, twice.Key));
+            return Not(LibraryStrings.Format(LibraryStrings.PiecePinTwice, twice.First()));
         }
 
-        if (pins.FirstOrDefault(_table.IsTaken) is { } taken)
+        if (pins.FirstOrDefault(p => _table.IsTaken(_table.PinOf(p))) is { } taken)
         {
             return Not(LibraryStrings.Format(LibraryStrings.ChannelsPinTaken, taken));
         }
@@ -224,7 +227,7 @@ public sealed partial class NewChannelsViewModel : ObservableObject
             Id = type.Type.Id.Id,
             Type = type.Type.Id,
             Name = ChannelSeries.At(FirstName ?? string.Empty, i, count),
-            Points = ValueDictionary.Create(points.Select((p, n) => new KeyValuePair<string, LocalPinRef>(p, new LocalPinRef("P", pins[(i * points.Count) + n])))),
+            Points = ValueDictionary.Create(points.Select((p, n) => new KeyValuePair<string, LocalPinRef>(p, _table.PinOf(pins[(i * points.Count) + n])))),
             Values = values,
         })], pins, null);
     }
