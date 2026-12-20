@@ -110,7 +110,7 @@
       "function": "4",
       "position": {
         "x": 200,
-        "y": 40
+        "y": 60
       }
     }
   ],
@@ -351,8 +351,8 @@
       "id": "0192f7c5-0012-7000-8000-000000000001",
       "text": "K3: emergency stop S4 opens both channels; safe contact 13-14 cuts the actuator supply of A1 (page 2).",
       "position": {
-        "x": 20,
-        "y": 20
+        "x": 30,
+        "y": 54
       }
     }
   ]

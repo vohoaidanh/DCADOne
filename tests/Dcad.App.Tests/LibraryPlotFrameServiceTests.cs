@@ -66,15 +66,6 @@ public sealed class LibraryTemplateServiceTests : IDisposable
         PlotFrameDefaults.Shipped[PlotFrameDefaults.DcadA4LandscapeId] with { Id = id, Description = "ours" };
 
     [Fact]
-    public void TheBundledLibrary_OffersTheRevisionTemplates()
-    {
-        var service = NewService(out _);
-
-        Assert.Contains(service.PlotFrames, t => t.Id == "dcad/a3-landscape-revisions" && t.SourceLibrary == "dcad.base");
-        Assert.Equal(2, service.Sources[^1].PlotFrameCount);
-    }
-
-    [Fact]
     public void ASavedTemplate_IsListed_FileWritten_AndDeleteTakesItAway()
     {
         var service = NewService(out var root);
@@ -96,7 +87,8 @@ public sealed class LibraryTemplateServiceTests : IDisposable
     {
         var service = NewService(out var root);
         Assert.Contains(service.TitleBlocks, b => b.Id == StandardTitleBlock.Id && b.SourceLibrary == "dcad.base");
-        Assert.Equal(3, service.Sources[^1].TitleBlockCount);
+        Assert.All(RevisionTitleBlock.Shipped, shipped => Assert.Contains(service.TitleBlocks, b => b.Id == shipped.Id));
+        Assert.Equal(4, service.Sources[^1].TitleBlockCount);
 
         var ours = StandardTitleBlock.Create() with { Id = "acme/title-a", Description = "ours" };
         Assert.True(service.SaveTitleBlock("acme.mine", ours).Succeeded);
@@ -125,12 +117,12 @@ public sealed class LibraryTemplateServiceTests : IDisposable
     public void AnEarlierSourceOfTheSameId_Wins()
     {
         var service = NewService(out _);
-        Assert.True(service.SavePlotFrame("acme.mine", Ours("dcad/a3-landscape-revisions")).Succeeded);
+        Assert.True(service.SaveTitleBlock("acme.mine", StandardTitleBlock.Create() with { Description = "ours" }).Succeeded);
 
-        var used = service.PlotFrames.Single(t => t.Id == "dcad/a3-landscape-revisions");
+        var used = service.TitleBlocks.Single(t => t.Id == StandardTitleBlock.Id);
 
         Assert.Equal(("ours", "acme.mine"), (used.Description, used.SourceLibrary));
-        Assert.Equal(["acme.mine", "dcad.base"], service.SourcesHavingPlotFrame("dcad/a3-landscape-revisions"));
+        Assert.Equal(["acme.mine", "dcad.base"], service.SourcesHavingTitleBlock(StandardTitleBlock.Id));
     }
 
     [Fact]
@@ -151,18 +143,13 @@ public sealed class LibraryTemplateServiceTests : IDisposable
     }
 
     [Fact]
-    public void AFrameSavedAndReadBack_IsStillTheFormsOwn_WhenTheFileRoundedItsCoordinates()
+    public void AShippedFrameSavedAndReadBack_IsTheSameFrame_SoItIsNotTakenForAnOlderOne()
     {
         var service = NewService(out _);
         var portrait = PlotFrameDefaults.Shipped[PlotFrameDefaults.A4PortraitId] with { Id = "acme/portrait" }; // a 175 x 35 block: its cells are not round numbers
         Assert.True(service.SavePlotFrame("acme.mine", portrait).Succeeded);
 
-        var read = service.PlotFrames.Single(t => t.Id == "acme/portrait");
-        var draft = Dcad.Modules.Library.PlotFrames.PlotFrameDraft.From(read);
-
-        Assert.NotEqual(portrait.TitleBlocks[0].Block.Elements, read.TitleBlocks[0].Block.Elements); // four decimals on disk
-        Assert.True(draft.OwnsTitleBlocks);
-        Assert.Equal((175.0, 35.0), (draft.TitleBlockWidthMm, draft.TitleBlockHeightMm));
+        Assert.Equal(portrait, service.PlotFrames.Single(t => t.Id == "acme/portrait") with { SourceLibrary = null });
     }
 
     [Fact]

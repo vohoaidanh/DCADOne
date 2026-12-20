@@ -56,8 +56,7 @@ public sealed record PlotFrameEntry(PlotFrame Frame, PlotFrameOrigin Origins, st
     public bool IsShipped => Origins.HasFlag(PlotFrameOrigin.Shipped);
 
     /// <summary>The frame has a revision history table.</summary>
-    public bool HasRevisionTable => Frame.TitleBlocks.Any(p => RevisionHistoryBlock.IsRevisionHistory(p.Block.Id)
-        || p.Block.Elements.OfType<TextElement>().Any(t => t.Text.Contains("{Revision[", StringComparison.OrdinalIgnoreCase)));
+    public bool HasRevisionTable => Frame.TitleBlocks.Any(p => p.Block.RevisionHistoryArea is not null);
 }
 
 /// <summary>
@@ -124,9 +123,9 @@ public static class PlotFrameCatalog
         ArgumentNullException.ThrowIfNull(own);
         ArgumentNullException.ThrowIfNull(titleBlocks);
         var plain = own with { SourceLibrary = null };
-        if (Versions(own.Id, held).ToList() is { Count: > 0 } versions)
+        if (Current(own.Id, held) is { } current)
         {
-            return versions.Contains(plain) ? null : versions[0];
+            return current == plain ? null : current;
         }
 
         var updated = plain with { TitleBlocks = [.. plain.TitleBlocks.Select(p => NewerBlock(p.Block, titleBlocks) is { } newer ? p with { Block = newer } : p)] };
@@ -175,11 +174,9 @@ public static class PlotFrameCatalog
 
     private static bool IsStandard(TitleBlock block) => block.Id == StandardTitleBlock.Id && block == StandardTitleBlock.Create(block.WidthMm, block.HeightMm);
 
-    /// <summary>What a copy may be without being out of date. A new project starts with <see cref="PlotFrameDefaults.All"/>, whose A4 has a
-    /// taller title block than the one shipped under the same id, so either is dcad's.</summary>
-    private static IEnumerable<PlotFrame> Versions(string id, PlotFrame? held) =>
-        held is not null ? [held with { SourceLibrary = null }]
-        : new[] { PlotFrameDefaults.All.GetValueOrDefault(id), PlotFrameDefaults.Shipped.GetValueOrDefault(id) }.OfType<PlotFrame>();
+    /// <summary>The frame a project's copy of <paramref name="id"/> is compared with: the library's, else dcad's own.</summary>
+    private static PlotFrame? Current(string id, PlotFrame? held) =>
+        held is not null ? held with { SourceLibrary = null } : PlotFrameDefaults.Shipped.GetValueOrDefault(id);
 
     /// <summary>The entries whose id, name, description or paper contain every word of <paramref name="text"/> (any case).</summary>
     public static IEnumerable<PlotFrameEntry> Search(IEnumerable<PlotFrameEntry> entries, string? text, string? language)

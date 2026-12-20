@@ -53,8 +53,8 @@ public sealed class PlotFrameModelTests
         var frame = PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapeId];
         var placement = Assert.Single(frame.TitleBlocks);
 
-        Assert.Equal(StandardTitleBlock.Id, placement.Block.Id);
-        Assert.Equal((180.0, 40.0), (placement.Block.WidthMm, placement.Block.HeightMm));
+        Assert.Equal(RevisionTitleBlock.Id, placement.Block.Id);
+        Assert.Equal((310.0, 40.0), (placement.Block.WidthMm, placement.Block.HeightMm));
         Assert.Equal(PlacementCorner.BottomRight, placement.Corner);
         Assert.Empty(PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapePlainId].TitleBlocks);
     }
@@ -102,6 +102,59 @@ public sealed class PlotFrameModelTests
         Assert.Equal("{Revision[4].Description}", texts.Single(t => t.Id == "row4-Description").Text);
         Assert.True(texts.Single(t => t.Id == "row1-Revision").Y > texts.Single(t => t.Id == "row4-Revision").Y); // the newest on top
         Assert.Empty(FrameValidator.Validate(A3(new TitleBlockPlacement { Block = block, OffsetYMm = 40 })));
+    }
+
+    [Theory]
+    [InlineData(PlotFrameDefaults.A3LandscapeId, RevisionTitleBlock.Id, 7)]
+    [InlineData(PlotFrameDefaults.A1LandscapeId, RevisionTitleBlock.Id, 7)]
+    [InlineData(PlotFrameDefaults.DcadA3CoverId, RevisionTitleBlock.Id, 7)]
+    [InlineData(PlotFrameDefaults.A4LandscapeId, RevisionTitleBlock.A4Id, 6)]
+    [InlineData(PlotFrameDefaults.A4PortraitId, RevisionTitleBlock.A4PortraitId, 4)]
+    public void AShippedFrame_HasTheHistoryInItsTitleBlock_AsWideAsThePaperAllows(string frameId, string blockId, int rows)
+    {
+        var frame = PlotFrameDefaults.Shipped[frameId];
+
+        var block = Assert.Single(frame.TitleBlocks).Block;
+
+        Assert.Equal(blockId, block.Id);
+        Assert.Empty(FrameValidator.Validate(frame));
+        var texts = block.Elements.OfType<TextElement>().ToList();
+        Assert.Equal(rows, texts.Count(t => t.Text.Contains("].Description}", StringComparison.Ordinal)));
+        Assert.Contains(texts, t => t.Text == "{DocumentNumber}"); // and the whole title block
+        Assert.Equal(block.Elements.Count, block.Elements.Select(e => e.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public void TheHistory_IsAtTheLeftOfTheTitleBlock_JoinedToIt_AndAsHigh()
+    {
+        var block = RevisionTitleBlock.For(PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapeId].Format);
+
+        var boxes = block.Elements.OfType<RectangleElement>().ToList();
+        Assert.Equal([(0.0, 130.0, 40.0), (130.0, 180.0, 40.0)], boxes.Select(b => (b.X, b.Width, b.Height)));
+        Assert.All(block.Elements.OfType<TextElement>().Where(t => t.Text.StartsWith("{Revision[", StringComparison.Ordinal)), t => Assert.True(t.X < 130));
+    }
+
+    [Fact]
+    public void APaperTooNarrowForAnyOfThem_GetsThePlainTitleBlock()
+    {
+        var format = PlotFrameDefaults.Shipped[PlotFrameDefaults.A4PortraitId].Format;
+
+        Assert.Equal(StandardTitleBlock.Id, RevisionTitleBlock.For(format with { WidthMm = 148 }).Id);
+    }
+
+    [Fact]
+    public void TheHistoryOfAPage_IsFoundUnderThePointer_InAnyBlockThatPrintsOne()
+    {
+        var frame = PlotFrameDefaults.Shipped[PlotFrameDefaults.A3LandscapeId]; // the block: x 100..410, y 10..50
+        var old = A3(new TitleBlockPlacement { Block = StandardTitleBlock.Create() }, new TitleBlockPlacement { Block = RevisionHistoryBlock.Create(4), OffsetYMm = 40 });
+
+        Assert.True(frame.HasRevisionHistoryAt(new Point2(150, 30)));
+        Assert.True(frame.HasRevisionHistoryAt(new Point2(101, 12)));
+        Assert.True(frame.HasRevisionHistoryAt(new Point2(228, 48))); // its header too
+        Assert.False(frame.HasRevisionHistoryAt(new Point2(300, 30)));
+        Assert.False(frame.HasRevisionHistoryAt(new Point2(150, 120)));
+        Assert.True(old.HasRevisionHistoryAt(new Point2(300, 60)));
+        Assert.False(old.HasRevisionHistoryAt(new Point2(300, 30)));
     }
 
     [Fact]

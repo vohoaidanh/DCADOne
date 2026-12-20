@@ -38,8 +38,7 @@
   <data name="UpdateLocalSymbol" xml:space="preserve"><value>Update symbol {0}</value></data>
   <data name="AddLocation" xml:space="preserve"><value>Add location {0}</value></data>
   <data name="ReleaseRevision" xml:space="preserve"><value>Release revision {0}</value></data>
-  <data name="CorrectRevision" xml:space="preserve"><value>Correct revision {0}</value></data>
-  <data name="TakeBackRevision" xml:space="preserve"><value>Take back revision {0}</value></data>
+  <data name="SetRevisions" xml:space="preserve"><value>Edit the revision history</value></data>
   <data name="AddRevision" xml:space="preserve"><value>Add revision {0}</value></data>
   <data name="ApplyColorPreset" xml:space="preserve"><value>Apply color preset {0}</value></data>
   <data name="RemoveColor" xml:space="preserve"><value>Remove color {0}</value></data>

@@ -74,4 +74,16 @@ public sealed record PlotFrame
 
     /// <summary>The title block under <paramref name="point"/> (the last drawn, so the one on top), or null.</summary>
     public TitleBlockPlacement? PlacementAt(Point2 point) => TitleBlocks.LastOrDefault(p => BoundsOf(p).Contains(point));
+
+    /// <summary>CR-52: <paramref name="point"/> is on the revision history of a title block.</summary>
+    public bool HasRevisionHistoryAt(Point2 point)
+    {
+        if (PlacementAt(point) is not { } placement || placement.Block.RevisionHistoryArea is not { } area)
+        {
+            return false;
+        }
+
+        var origin = BoundsOf(placement);
+        return area.Contains(new Point2(point.X - origin.MinX, point.Y - origin.MinY));
+    }
 }

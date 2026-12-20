@@ -40,6 +40,23 @@ public sealed record TitleBlock
     /// <summary>CR-46: what dcad does not know of the fields this block prints - their names, whose value it is, how it is typed. Which
     /// fields it prints is read off its texts (<see cref="FrameFields.Of(TitleBlock)"/>).</summary>
     public ValueList<FrameField> OwnFields { get; init; } = [];
+
+    /// <summary>CR-52: where the block prints the revision history, from its lower left corner: the box of the texts that name a revision by
+    /// its place in the history (<c>{Revision[1].Rev}</c>), and their captions above; null when it prints none.</summary>
+    public Rect2? RevisionHistoryArea
+    {
+        get
+        {
+            var rows = Elements.OfType<TextElement>().Where(t => t.Text.Contains("{Revision[", StringComparison.OrdinalIgnoreCase)).ToList();
+            return rows.Count == 0 ? null : new Rect2(
+                rows.Min(t => t.X) - HistoryPadMm,
+                rows.Min(t => t.Y) - HistoryPadMm,
+                rows.Max(t => t.X + t.MaxWidthMm) + HistoryPadMm,
+                rows.Max(t => t.Y) + (HistoryPadMm * 3));
+        }
+    }
+
+    private const double HistoryPadMm = RevisionHistoryBlock.RowHeightMm / 2;
 }
 
 /// <summary>

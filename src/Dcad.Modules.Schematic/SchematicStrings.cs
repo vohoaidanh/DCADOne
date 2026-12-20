@@ -14,6 +14,16 @@ public static class SchematicStrings
     private static readonly ResourceManager Resources = new("Dcad.Modules.Schematic.Resources.SchematicStrings", typeof(SchematicStrings).Assembly);
 
     /// <summary>Workspace selector (SH-04).</summary>
+    public static string RevisionHint => Get(nameof(RevisionHint));
+
+    public static string RevisionAdd => Get(nameof(RevisionAdd));
+
+    public static string RevisionRemove => Get(nameof(RevisionRemove));
+
+    public static string RevisionNoIndex => Get(nameof(RevisionNoIndex));
+
+    public static string RevisionTwice => Get(nameof(RevisionTwice));
+
     public static string TextChannelName => Get(nameof(TextChannelName));
 
     public static string TextChannelKind => Get(nameof(TextChannelKind));
@@ -1968,10 +1978,6 @@ public static class SchematicStrings
 
     public static string RevisionNone => Get(nameof(RevisionNone));
 
-    public static string RevisionNewest => Get(nameof(RevisionNewest));
-
-    public static string RevisionOlder => Get(nameof(RevisionOlder));
-
     public static string RevisionIndex => Get(nameof(RevisionIndex));
 
     public static string RevisionDate => Get(nameof(RevisionDate));
@@ -1979,10 +1985,6 @@ public static class SchematicStrings
     public static string RevisionAuthor => Get(nameof(RevisionAuthor));
 
     public static string RevisionText => Get(nameof(RevisionText));
-
-    public static string RevisionTakeBack => Get(nameof(RevisionTakeBack));
-
-    public static string RevisionTakeBackTip => Get(nameof(RevisionTakeBackTip));
 
     public static string RevisionBadDate => Get(nameof(RevisionBadDate));
 

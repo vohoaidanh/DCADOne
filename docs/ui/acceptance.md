@@ -126,7 +126,7 @@ ribbon item pressed once with a device and once with a wire selected (`RibbonSwe
    type its signal and load in Properties. 👁 the box reads well on the printed page.
 9. In the library, add a pin to SV-12 and save; in the project *Update from library…*; undo and redo it.
 10. *Run DRC*: no error, and every message reads well.
-11. *Release revision* A; the wire numbers are locked; change something: the status bar says the project has changed since A.
+11. Double click the revision history in the title block: add a row and write what changed; it is printed on every page. *Release revision*; the wire numbers are locked; change something: the status bar says the project has changed since.
 12. *Print*: 👁 the PDF opens, all pages, sharp, captions in the print language. *Export tables* to Excel: 👁 device list, wire list, BOM.
 13. Export ACME as `.dcadlib`, remove the source, import the package: the project still shows the same parts.
 14. Save, close, reopen: identical. 👁 Switch the UI to English and back: no text of the other language is left.

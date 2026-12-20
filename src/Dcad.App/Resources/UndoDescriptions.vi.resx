@@ -38,8 +38,7 @@
   <data name="UpdateLocalSymbol" xml:space="preserve"><value>Cập nhật ký hiệu {0}</value></data>
   <data name="AddLocation" xml:space="preserve"><value>Thêm vị trí {0}</value></data>
   <data name="ReleaseRevision" xml:space="preserve"><value>Phát hành phiên bản {0}</value></data>
-  <data name="CorrectRevision" xml:space="preserve"><value>Sửa phiên bản {0}</value></data>
-  <data name="TakeBackRevision" xml:space="preserve"><value>Thu hồi phiên bản {0}</value></data>
+  <data name="SetRevisions" xml:space="preserve"><value>Sửa lịch sử sửa đổi</value></data>
   <data name="AddRevision" xml:space="preserve"><value>Thêm phiên bản {0}</value></data>
   <data name="ApplyColorPreset" xml:space="preserve"><value>Áp dụng bộ màu {0}</value></data>
   <data name="RemoveColor" xml:space="preserve"><value>Bỏ màu {0}</value></data>

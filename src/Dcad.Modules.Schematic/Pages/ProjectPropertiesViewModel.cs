@@ -33,7 +33,7 @@ public sealed partial class CustomPropertyRow : ObservableObject
 /// <summary>
 /// View model for the Project properties dialog (PR-02, CORE-A7, SR-DEV-15).
 /// Edits project meta, well-known properties (company, customer, number, vehicle), custom variables,
-/// and displays project revisions and statistics.
+/// writes the revision history (CR-52), and displays statistics.
 /// </summary>
 public sealed partial class ProjectPropertiesViewModel : ObservableObject
 {
@@ -42,9 +42,11 @@ public sealed partial class ProjectPropertiesViewModel : ObservableObject
         "company", "customer", "number", "vehicle", "approvedBy", "logo",
     };
 
-    private const string DateFormat = "yyyy-MM-dd";
+    /// <summary>The page of the dialog with the revision history.</summary>
+    public const int HistoryPage = 2;
 
     private readonly DocumentStore _store;
+    private readonly TimeProvider _time;
 
     [ObservableProperty]
     private string _name;
@@ -92,26 +94,13 @@ public sealed partial class ProjectPropertiesViewModel : ObservableObject
     private string? _error;
 
     [ObservableProperty]
-    private string _newestIndex = string.Empty;
+    private int _page;
 
-    [ObservableProperty]
-    private string _newestDate = string.Empty;
-
-    [ObservableProperty]
-    private string _newestAuthor = string.Empty;
-
-    [ObservableProperty]
-    private string _newestText = string.Empty;
-
-    /// <summary>CR-48: the newest revision goes when the dialog is accepted.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanCorrect))]
-    private bool _isTakenBack;
-
-    public ProjectPropertiesViewModel(DocumentStore store)
+    public ProjectPropertiesViewModel(DocumentStore store, TimeProvider? time = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         _store = store;
+        _time = time ?? TimeProvider.System;
 
         var doc = store.Current;
         var meta = doc.Meta;
@@ -146,18 +135,13 @@ public sealed partial class ProjectPropertiesViewModel : ObservableObject
             }
         }
 
-        // Revisions (CR-48): the newest can be corrected or taken back, the older ones are read only, newest first.
-        Revisions = new ReadOnlyCollection<Revision>([.. doc.Revisions.Take(doc.Revisions.Count - 1).Reverse()]);
-        if (doc.Revisions.Count > 0)
+        // CR-52: the revision history, newest first as it is printed; every row can be edited.
+        foreach (var revision in doc.Revisions.Reverse())
         {
-            var newest = doc.Revisions[^1];
-            HasRevision = true;
-            _newestIndex = newest.Rev;
-            _newestDate = newest.Date.ToString(DateFormat, CultureInfo.InvariantCulture);
-            _newestAuthor = newest.Author;
-            _newestText = newest.Description;
-            TakeBackText = SchematicStrings.Format(SchematicStrings.RevisionTakeBack, newest.Rev);
+            Revisions.Add(new RevisionRow(revision));
         }
+
+        Revisions.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasNoRevisions));
 
         // Statistics
         _pageCount = doc.Sheets.Count;
@@ -169,16 +153,10 @@ public sealed partial class ProjectPropertiesViewModel : ObservableObject
 
     public ObservableCollection<CustomPropertyRow> CustomProperties { get; } = [];
 
-    /// <summary>The revisions before the newest, newest first.</summary>
-    public ReadOnlyCollection<Revision> Revisions { get; }
+    /// <summary>The revision history, newest first.</summary>
+    public ObservableCollection<RevisionRow> Revisions { get; } = [];
 
-    public bool HasRevision { get; }
-
-    public bool HasOlderRevisions => Revisions.Count > 0;
-
-    public bool CanCorrect => !IsTakenBack;
-
-    public string TakeBackText { get; } = string.Empty;
+    public bool HasNoRevisions => Revisions.Count == 0;
 
     public event EventHandler? Applied;
 
@@ -194,6 +172,24 @@ public sealed partial class ProjectPropertiesViewModel : ObservableObject
         if (row is not null)
         {
             CustomProperties.Remove(row);
+        }
+    }
+
+    /// <summary>CR-52: a new row on top: the next index, today, the author of the row below or of the project.</summary>
+    [RelayCommand]
+    public void AddRevision()
+    {
+        var written = _store.Current with { Revisions = [.. Revisions.Reverse().Select(r => new Revision(r.Index.Trim(), default, string.Empty, string.Empty))] };
+        var author = Revisions.Count > 0 ? Revisions[0].Author : Author;
+        Revisions.Insert(0, new RevisionRow(new Revision(RevisionIndex.NextOf(written), RevisionRow.Day(_time.GetLocalNow().DateTime), author, string.Empty)));
+    }
+
+    [RelayCommand]
+    public void RemoveRevision(RevisionRow row)
+    {
+        if (row is not null)
+        {
+            Revisions.Remove(row);
         }
     }
 
@@ -240,28 +236,23 @@ public sealed partial class ProjectPropertiesViewModel : ObservableObject
         };
 
         List<IDocumentCommand> commands = [new UpdateMeta(updated)];
-        if (HasRevision && _store.Current.Revisions is { Count: > 0 } revisions)
+        var history = new List<Revision>();
+        foreach (var row in Revisions.Reverse())
         {
-            var newest = revisions[^1];
-            if (IsTakenBack)
+            if (row.Problem(history) is { } problem)
             {
-                commands.Add(new TakeBackRevision(newest.Rev));
-            }
-            else if (!DateTime.TryParseExact(NewestDate.Trim(), DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
-            {
-                Error = SchematicStrings.RevisionBadDate;
+                Error = problem;
+                Page = HistoryPage;
                 return;
             }
-            else
-            {
-                // The time of day of a revision made elsewhere stays while its day does.
-                var date = day == newest.Date.Date ? newest.Date : new DateTimeOffset(day, TimeSpan.Zero);
-                var corrected = new CorrectRevision(NewestIndex.Trim(), date, NewestAuthor.Trim(), NewestText.Trim());
-                if ((corrected.Rev, corrected.Date, corrected.Author, corrected.Text) != (newest.Rev, newest.Date, newest.Author, newest.Description))
-                {
-                    commands.Add(corrected);
-                }
-            }
+
+            history.Add(row.ToRevision()!);
+        }
+
+        var written = ValueList.From(history);
+        if (written != _store.Current.Revisions)
+        {
+            commands.Add(new SetRevisions(written));
         }
 
         var result = _store.Execute(commands.Count == 1 ? commands[0] : new Transaction(SchematicStrings.UiProjectPropertiesTitle, commands));

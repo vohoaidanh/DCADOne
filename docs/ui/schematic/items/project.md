@@ -31,7 +31,8 @@ commands. The PR-02 fields need its ADR.
 - *Custom variables:* free name/value table, usable in title blocks as `{Project.Custom.<name>}`
   (Q "custom properties").
 - *Revisions:* list of revisions (index, date, description, author). The latest revision fills the title
-  block revision fields. The newest can be corrected or taken back here; older ones are read only (CR-48). A new one is made with
+  block revision fields. The list is the revision history, written by hand (CR-52): add a row (next index, today, the author), edit and
+  remove any row; `REVISIONS`, or a double click on the history in the title block, opens it. Who wants the checks makes the row with
   Output ▸ *Release revision* (`RELEASE`): it shows the design rule check first, errors have to be accepted, and it locks every wire
   number. The status bar names the newest revision, and says *Changed since B* once the project differs from what was released.
 - *Statistics:* counts of pages, devices, wires, unconnected pins (read-only).

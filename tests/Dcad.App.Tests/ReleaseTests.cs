@@ -13,6 +13,7 @@ using Dcad.Core.Commands.Project;
 using Dcad.Core.Commands.Wires;
 using Dcad.Core.Model;
 using Dcad.IO.Project;
+using Dcad.Modules.Schematic;
 using Dcad.Modules.Schematic.Pages;
 using Dcad.Sdk.Drc;
 using Dcad.Sdk.Ui;
@@ -146,32 +147,68 @@ public sealed class ReleaseTests
     }
 
     [Fact]
-    public void ProjectProperties_CorrectTheNewestRevision_OrTakeItBack_InOneStepWithTheRest()
+    public void ProjectProperties_WriteTheRevisionHistory_AnyRow_InOneStepWithTheRest()
     {
         var store = Project();
-        Run(store, new ReleaseRevision(new Revision("A", Today, "Ann", "First")));
-        Run(store, new ReleaseRevision(new Revision("B", Today, "Ann", "Secnd") { Fingerprint = "f" }));
-        var released = store.Current;
+        Run(store, new ReleaseRevision(new Revision("A", Today, "Ann", "First") { Fingerprint = "f" }));
+        Run(store, new AddRevision(new Revision("B", Today, "Ann", "Secnd")));
+        var before = store.Current;
 
-        var vm = new ProjectPropertiesViewModel(store) { NewestText = "Second" };
-        Assert.Equal(["A"], vm.Revisions.Select(r => r.Rev));
+        var vm = new ProjectPropertiesViewModel(store) { Name = "Renamed" };
+        Assert.Equal(["B", "A"], vm.Revisions.Select(r => r.Index)); // newest on top, as printed
+        vm.Revisions[1].Text = "As sent";
+        vm.Revisions[0].Text = "Second";
         vm.ApplyCommand.Execute(null);
 
-        Assert.Equal(released.Revisions[^1] with { Description = "Second" }, store.Current.Revisions[^1]); // its time of day too
-        store.Undo();
-        Assert.Equal(released, store.Current);
-
-        vm = new ProjectPropertiesViewModel(store) { NewestDate = "soon" };
-        vm.ApplyCommand.Execute(null);
-        Assert.NotNull(vm.Error);
-        Assert.Equal(released, store.Current);
-
-        vm = new ProjectPropertiesViewModel(store) { IsTakenBack = true, Name = "Renamed" };
-        vm.ApplyCommand.Execute(null);
-        Assert.Equal(["A"], store.Current.Revisions.Select(r => r.Rev));
+        Assert.Equal([before.Revisions[0] with { Description = "As sent" }, before.Revisions[1] with { Description = "Second" }], store.Current.Revisions); // time of day and fingerprint too
         Assert.Equal("Renamed", store.Current.Meta.Name);
         store.Undo();
-        Assert.Equal(released, store.Current);
+        Assert.Equal(before, store.Current);
+
+        vm = new ProjectPropertiesViewModel(store);
+        vm.RemoveRevisionCommand.Execute(vm.Revisions[0]);
+        vm.ApplyCommand.Execute(null);
+        Assert.Equal(["A"], store.Current.Revisions.Select(r => r.Rev));
+    }
+
+    [Fact]
+    public void ANewRowOfTheHistory_HasTheNextIndex_Today_AndTheAuthor_AndAMistakeIsSaid()
+    {
+        var store = Project();
+        Run(store, new UpdateMeta(store.Current.Meta with { Author = "Ann" }));
+        var vm = new ProjectPropertiesViewModel(store, new Clock(Today));
+        Assert.True(vm.HasNoRevisions);
+
+        vm.AddRevisionCommand.Execute(null);
+        vm.Revisions[0].Author = "Bob";
+        vm.AddRevisionCommand.Execute(null);
+
+        Assert.Equal([("B", "Bob"), ("A", "Bob")], vm.Revisions.Select(r => (r.Index, r.Author)));
+        Assert.Equal(Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), vm.Revisions[0].Date);
+
+        vm.Revisions[0].Date = "soon";
+        vm.ApplyCommand.Execute(null);
+        Assert.Equal((SchematicStrings.Format(SchematicStrings.RevisionBadDate, "B"), ProjectPropertiesViewModel.HistoryPage), (vm.Error, vm.Page));
+        vm.Revisions[0].Date = "2026-01-31";
+        vm.Revisions[0].Index = "a";
+        vm.ApplyCommand.Execute(null);
+        Assert.Equal(SchematicStrings.Format(SchematicStrings.RevisionTwice, "a"), vm.Error);
+        vm.Revisions[0].Index = " ";
+        vm.ApplyCommand.Execute(null);
+        Assert.Equal(SchematicStrings.RevisionNoIndex, vm.Error);
+        Assert.Empty(store.Current.Revisions);
+
+        vm.Revisions[0].Index = "B";
+        vm.ApplyCommand.Execute(null);
+        Assert.Null(vm.Error);
+        Assert.Equal(["A", "B"], store.Current.Revisions.Select(r => r.Rev));
+    }
+
+    private sealed class Clock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
     }
 
     [AvaloniaFact]
@@ -191,6 +228,20 @@ public sealed class ReleaseTests
         vm.IsAccepted = true;
         vm.ReleaseCommand.Execute(null);
         Assert.Equal(Strings.Format(Strings.StatusRevision, "A"), shell.Revision.Status);
+    }
+
+    [AvaloniaFact]
+    public void REVISIONS_OpensTheHistory_OfTheProject()
+    {
+        var dialogs = new Dialogs();
+        var shell = new Dcad.App.ViewModels.MainWindowViewModel(
+            new Dcad.App.Settings.AppSettingsStore(Path.Combine(Path.GetTempPath(), "dcad-app-tests", Guid.NewGuid().ToString(), "settings.json")), dialogs: dialogs);
+        shell.Session.Store = Project();
+
+        shell.CommandLine.Invoke("REVISIONS");
+
+        var dialog = Assert.IsType<ProjectPropertiesDialog>(Assert.Single(dialogs.Shown));
+        Assert.Equal(ProjectPropertiesViewModel.HistoryPage, Assert.IsType<ProjectPropertiesViewModel>(dialog.DataContext).Page);
     }
 
     private sealed class Dialogs : Dcad.App.Services.IDialogService
@@ -219,8 +270,8 @@ public sealed class ReleaseTests
         var store = Project();
         Run(store, new ReleaseRevision(new Revision("A", Today, "Ann", "First issue")));
         Run(store, new ReleaseRevision(new Revision("B", Today, "Ann", "Lamp E2 added")));
-        var dialog = new ProjectPropertiesDialog { DataContext = new ProjectPropertiesViewModel(store) };
-        Shoot(dialog, "project-revisions", dark: false, () => dialog.FindDescendant<Avalonia.Controls.TabControl>().SelectedIndex = 2);
+        var dialog = new ProjectPropertiesDialog { DataContext = new ProjectPropertiesViewModel(store) { Page = ProjectPropertiesViewModel.HistoryPage } };
+        Shoot(dialog, "project-revisions", dark: false);
     }
 
     private static void Shoot(Avalonia.Controls.Window dialog, string name, bool dark, Action? prepare = null)

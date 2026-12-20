@@ -7,7 +7,7 @@ using Dcad.Core.Collections;
 namespace Dcad.Core.Model;
 
 /// <summary>
-/// The title block every shipped plot frame has (ISO 7200 fields, 180 x 40 mm), as the same data a company's own block is made of
+/// The title block of every shipped plot frame (ISO 7200 fields, 180 x 40 mm; with the history: <see cref="RevisionTitleBlock"/>), as the same data a company's own block is made of
 /// (CR-35): a heavy frame, its lines, and for each cell a small caption and a value text. Drawn in a 180 x 40 design space and
 /// scaled to the block's size, so the 175 x 35 block of an A4 portrait page keeps its proportions.
 /// </summary>
@@ -26,6 +26,7 @@ public static class StandardTitleBlock
     private const double DateWidth = 17.0;
     private const double ValueDrop = 4.1;
 
+    private const int FileDecimals = 4;
     private const int CacheLimit = 32;
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<(double, double), TitleBlock> Made = new();
@@ -42,30 +43,37 @@ public static class StandardTitleBlock
         return Made.GetOrAdd((widthMm, heightMm), size => Build(size.Item1, size.Item2));
     }
 
-    private static TitleBlock Build(double widthMm, double heightMm)
+    private static TitleBlock Build(double widthMm, double heightMm) =>
+        new() { Id = Id, Description = "ISO 7200 title block", WidthMm = widthMm, HeightMm = heightMm, Elements = [.. Draw(widthMm, heightMm, left: 0)] };
+
+    /// <summary>A length as a file keeps it, so a block read back equals the one made here and is not taken for an older one.</summary>
+    private static double Stored(double mm) => Math.Round(mm, FileDecimals);
+
+    /// <summary>What the block draws, its lower left corner at <paramref name="left"/> on the base line.</summary>
+    internal static IReadOnlyList<FrameElement> Draw(double widthMm, double heightMm, double left)
     {
         var sx = widthMm / DesignWidth;
         var sy = heightMm / DesignHeight;
         var elements = new List<FrameElement>
         {
-            new RectangleElement { Id = "frame", X = 0, Y = 0, Width = widthMm, Height = heightMm, Pen = FramePen.Heavy, Filled = true },
+            new RectangleElement { Id = "frame", X = left, Y = 0, Width = widthMm, Height = heightMm, Pen = FramePen.Heavy, Filled = true },
         };
 
         void Line(double x1, double y1, double x2, double y2, FramePen pen) =>
-            elements.Add(new LineElement { Id = $"line-{elements.Count}", X1 = x1 * sx, Y1 = y1 * sy, X2 = x2 * sx, Y2 = y2 * sy, Pen = pen });
+            elements.Add(new LineElement { Id = $"line-{elements.Count}", X1 = Stored(left + (x1 * sx)), Y1 = Stored(y1 * sy), X2 = Stored(left + (x2 * sx)), Y2 = Stored(y2 * sy), Pen = pen });
 
         // A cell's lower left corner and size; its caption at the top, its value under it (a tall cell's value stands lower).
         void Cell(double x, double y, double width, double height, string caption, string value, double size, string? date = null)
         {
-            var left = (x * sx) + Pad;
-            var top = (y + height) * sy;
-            var max = (width * sx) - (2 * Pad);
-            var valueTop = height > 10 ? ((y + (height / 2)) * sy) + (size / 2) - 1 : top - ValueDrop;
-            elements.Add(new TextElement { Id = $"caption-{caption}", X = left, Y = top - Pad, Text = "{caption." + caption + "}", HeightMm = CaptionMm, MaxWidthMm = max, Role = PenRole.Caption });
-            elements.Add(new TextElement { Id = $"value-{caption}", X = left, Y = valueTop, Text = value, HeightMm = size, MaxWidthMm = date is null ? max : max - DateWidth - Pad });
+            var cell = Stored(left + (x * sx) + Pad);
+            var top = Stored((y + height) * sy);
+            var max = Stored((width * sx) - (2 * Pad));
+            var valueTop = Stored(height > 10 ? ((y + (height / 2)) * sy) + (size / 2) - 1 : top - ValueDrop);
+            elements.Add(new TextElement { Id = $"caption-{caption}", X = cell, Y = Stored(top - Pad), Text = "{caption." + caption + "}", HeightMm = CaptionMm, MaxWidthMm = max, Role = PenRole.Caption });
+            elements.Add(new TextElement { Id = $"value-{caption}", X = cell, Y = valueTop, Text = value, HeightMm = size, MaxWidthMm = date is null ? max : max - DateWidth - Pad });
             if (date is not null)
             {
-                elements.Add(new TextElement { Id = $"date-{caption}", X = left + max, Y = valueTop, Anchor = TextAnchor.TopRight, Text = date, HeightMm = DateMm, MaxWidthMm = DateWidth });
+                elements.Add(new TextElement { Id = $"date-{caption}", X = Stored(cell + max), Y = valueTop, Anchor = TextAnchor.TopRight, Text = date, HeightMm = DateMm, MaxWidthMm = DateWidth });
             }
         }
 
@@ -95,6 +103,6 @@ public static class StandardTitleBlock
         Cell(135, 0, 18, 20, "Revision", "{Revision}", TitleMm);
         Cell(153, 0, 27, 20, "Sheet", "{page}", LargeMm);
 
-        return new TitleBlock { Id = Id, Description = "ISO 7200 title block", WidthMm = widthMm, HeightMm = heightMm, Elements = [.. elements] };
+        return elements;
     }
 }

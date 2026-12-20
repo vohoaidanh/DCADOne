@@ -60,6 +60,9 @@ definitions live with `PlotFrameDefaults`.
 > **CR-46 (2026-12-19)** replaces the layout of TB-05, the fallback words of TB-06 and the fixed fields of TB-07: the standard block
 > has every field ISO 7200 asks for and prints nothing for a missing value; a page's fields are the ones its frame prints
 > ([decisions.md](../../decisions.md), [mockup](../page-properties.html)).
+>
+> **CR-52 (2026-12-20)** replaces TB-08: the revision history is a part of the standard title block, joined to its left side (on top of it on
+> A4 portrait), and its rows are typed in Project properties ▸ *Revision history*; a double click on the history opens it (TB-07.1).
 
 ### TB-04 Title block cell model
 **Behaviour.** A title block is a structured grid of **cells** located in the bottom-right corner of the inner drawing border:

@@ -31,7 +31,7 @@ public sealed class ProjectFingerprintTests
         Assert.NotEqual(document, released);
         Assert.Equal(fingerprint, loaded.Revisions[^1].Fingerprint);
         Assert.Equal(fingerprint, ProjectFingerprint.Of(loaded));
-        Assert.Equal(fingerprint, ProjectFingerprint.Of(Run(loaded, new CorrectRevision("C", B.Date, "Ann", "Other text"))));
+        Assert.Equal(fingerprint, ProjectFingerprint.Of(Run(loaded, new SetRevisions([loaded.Revisions[^1] with { Rev = "C", Description = "Other text" }]))));
     }
 
     [Fact]

@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Project;
 using Dcad.Core.Commands.Wires;
@@ -62,26 +63,25 @@ public sealed class RevisionTests
     }
 
     [Fact]
-    public void TheNewest_IsCorrected_AndKeepsWhatWasReleased()
+    public void TheHistory_IsWrittenByHand_EveryRowOfIt_AndARowKeepsWhatWasReleased()
     {
         var document = Build().Run(new ReleaseRevision(Rev("A"))).Run(new ReleaseRevision(Rev("B") with { ReleasedHarnessIds = [H(1)] }));
+        ValueList<Revision> written = [document.Revisions[0] with { Description = "As sent" }, document.Revisions[1] with { Rev = "B1" }, new("C", Now, "Ann", "Fuse F3")];
 
-        var corrected = document.Run(new CorrectRevision("B1", Now.AddDays(1), "Ann", "As sent"));
+        var edited = document.Run(new SetRevisions(written));
 
-        Assert.Equal(Rev("A"), corrected.Revisions[0]);
-        Assert.Equal(new Revision("B1", Now.AddDays(1), "Ann", "As sent") { ReleasedHarnessIds = [H(1)], Fingerprint = "f-B" }, corrected.Revisions[1]);
-        document.Fails(new CorrectRevision("A", Now, "Ann", "x"), "REVISION_DUPLICATE");
-        document.Fails(new CorrectRevision("", Now, "Ann", "x"), "REVISION_INDEX_EMPTY");
-        Build().Fails(new CorrectRevision("A", Now, "Ann", "x"), "REVISION_NOT_FOUND");
+        Assert.Equal(written, edited.Revisions);
+        Assert.Equal(("f-B", H(1)), (edited.Revisions[1].Fingerprint, Assert.Single(edited.Revisions[1].ReleasedHarnessIds)));
+        Assert.Equal(document.Wires, edited.Wires);
+        Assert.Empty(edited.Run(new SetRevisions([])).Revisions);
     }
 
     [Fact]
-    public void TheNewest_IsTakenBack_AnOlderOneIsNot()
+    public void ARowOfTheHistory_NeedsAnIndexOfItsOwn()
     {
-        var document = Build().Run(new ReleaseRevision(Rev("A"))).Run(new ReleaseRevision(Rev("B")));
+        var document = Build();
 
-        document.Fails(new TakeBackRevision("A"), "REVISION_NOT_FOUND");
-
-        Assert.Equal(["A"], document.Run(new TakeBackRevision("B")).Revisions.Select(r => r.Rev));
+        document.Fails(new SetRevisions([Rev("A"), Rev(" ")]), "REVISION_INDEX_EMPTY");
+        document.Fails(new SetRevisions([Rev("A"), Rev("a")]), "REVISION_DUPLICATE");
     }
 }

@@ -38,14 +38,14 @@ public sealed class PlotFrameAndTitleBlockTests
         Assert.Equal(385, a3.Format.DrawingWidthMm);
         Assert.Equal(277, a3.Format.DrawingHeightMm);
 
-        // Title block bounds (180 × 40 mm at bottom right)
+        // Title block bounds (the history 130, the title block 180 x 40 mm, at bottom right)
         Assert.Single(a3.TitleBlocks);
         var tb = TitleBlockBounds(a3);
-        Assert.Equal(410 - 180, tb.MinX);
+        Assert.Equal(410 - 310, tb.MinX);
         Assert.Equal(410, tb.MaxX);
         Assert.Equal(10, tb.MinY);
         Assert.Equal(10 + 40, tb.MaxY);
-        Assert.Equal(180, tb.Width);
+        Assert.Equal(310, tb.Width);
         Assert.Equal(40, tb.Height);
     }
 

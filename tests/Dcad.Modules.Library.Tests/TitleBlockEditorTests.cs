@@ -229,7 +229,7 @@ public sealed class TitleBlocksPageTests
         var library = Samples.Service();
         library.TitleBlockList.Add(StandardTitleBlock.Create() with { SourceLibrary = "dcad.base" });
         library.TitleBlockList.Add(StandardTitleBlock.Create() with { Id = "acme/title-a", Description = "Ours", SourceLibrary = "user.local" });
-        library.PlotFrameList.Add(PlotFrameDefaults.Shipped[PlotFrameDefaults.DcadA3LandscapeId] with { SourceLibrary = "dcad.base" });
+        library.PlotFrameList.Add(PlotFrameDefaults.Shipped[PlotFrameDefaults.DcadA3LandscapeId] with { SourceLibrary = "dcad.base", TitleBlocks = [new TitleBlockPlacement { Block = StandardTitleBlock.Create() }] });
         return (new TestHost(library), library);
     }
 

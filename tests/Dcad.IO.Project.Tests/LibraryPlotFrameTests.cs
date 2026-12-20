@@ -144,32 +144,4 @@ public sealed class LibraryPlotFrameTests
         Assert.Equal(1, info.PlotFrames);
         Assert.Equal(["acme/a3-revisions"], LibraryStore.Load([Path.Combine(temp.Path, "out")]).PlotFrames.Select(t => t.Id));
     }
-
-    [Fact]
-    public void TheBundledRevisionTemplates_AreInCanonicalForm_AndValid()
-    {
-        var store = LibraryStore.Load([Repo.Library]);
-
-        Assert.Contains(store.PlotFrames, t => t.Id == "dcad/a3-landscape-revisions");
-        Assert.Contains(store.PlotFrames, t => t.Id == "dcad/a4-landscape-revisions");
-        Assert.DoesNotContain(store.Issues, i => i.Code.StartsWith("TEMPLATE_", StringComparison.Ordinal));
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(Repo.Library, "plotframes"), "*.json", SearchOption.AllDirectories))
-        {
-            var bytes = File.ReadAllBytes(file);
-            var frame = PlotFrameFile.Read(bytes, file);
-            var canonical = PlotFrameFile.Write(frame with
-            {
-                // The shipped frames place the standard title block as it is now, in their own size.
-                TitleBlocks = [.. frame.TitleBlocks.Select(p => p.Block.Id == StandardTitleBlock.Id
-                    ? p with { Block = StandardTitleBlock.Create(p.Block.WidthMm, p.Block.HeightMm) } : p)],
-            });
-            if (Repo.UpdateGolden)
-            {
-                File.WriteAllBytes(file, canonical);
-                bytes = canonical;
-            }
-
-            Assert.True(bytes.AsSpan().SequenceEqual(canonical), $"{file} is not canonical; rerun with DCAD_UPDATE_GOLDEN=1.");
-        }
-    }
 }

@@ -1,0 +1,755 @@
+{
+  "formatVersion": 1,
+  "titleBlock": {
+    "id": "dcad/iso7200-revisions-a4",
+    "description": "ISO 7200 title block with revision history, A4 landscape",
+    "widthMm": 262,
+    "heightMm": 35,
+    "elements": [
+      {
+        "kind": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 82,
+        "height": 35,
+        "pen": {
+          "widthMm": 0.5
+        },
+        "filled": true,
+        "id": "revisions-frame"
+      },
+      {
+        "kind": "line",
+        "x1": 0,
+        "y1": 5,
+        "x2": 82,
+        "y2": 5,
+        "pen": {
+          "widthMm": 0.25,
+          "role": "light"
+        },
+        "id": "revisions-row-line-1"
+      },
+      {
+        "kind": "line",
+        "x1": 0,
+        "y1": 10,
+        "x2": 82,
+        "y2": 10,
+        "pen": {
+          "widthMm": 0.25,
+          "role": "light"
+        },
+        "id": "revisions-row-line-2"
+      },
+      {
+        "kind": "line",
+        "x1": 0,
+        "y1": 15,
+        "x2": 82,
+        "y2": 15,
+        "pen": {
+          "widthMm": 0.25,
+          "role": "light"
+        },
+        "id": "revisions-row-line-3"
+      },
+      {
+        "kind": "line",
+        "x1": 0,
+        "y1": 20,
+        "x2": 82,
+        "y2": 20,
+        "pen": {
+          "widthMm": 0.25,
+          "role": "light"
+        },
+        "id": "revisions-row-line-4"
+      },
+      {
+        "kind": "line",
+        "x1": 0,
+        "y1": 25,
+        "x2": 82,
+        "y2": 25,
+        "pen": {
+          "widthMm": 0.25,
+          "role": "light"
+        },
+        "id": "revisions-row-line-5"
+      },
+      {
+        "kind": "line",
+        "x1": 0,
+        "y1": 30,
+        "x2": 82,
+        "y2": 30,
+        "id": "revisions-row-line-6"
+      },
+      {
+        "kind": "text",
+        "x": 1.5,
+        "y": 32.5,
+        "text": "{caption.Revision}",
+        "anchor": "middleLeft",
+        "heightMm": 1.6,
+        "maxWidthMm": 7,
+        "role": "caption",
+        "id": "revisions-header-Revision"
+      },
+      {
+        "kind": "text",
+        "x": 1.5,
+        "y": 27.5,
+        "text": "{Revision[1].Rev}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 7,
+        "id": "revisions-row1-Revision"
+      },
+      {
+        "kind": "text",
+        "x": 1.5,
+        "y": 22.5,
+        "text": "{Revision[2].Rev}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 7,
+        "id": "revisions-row2-Revision"
+      },
+      {
+        "kind": "text",
+        "x": 1.5,
+        "y": 17.5,
+        "text": "{Revision[3].Rev}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 7,
+        "id": "revisions-row3-Revision"
+      },
+      {
+        "kind": "text",
+        "x": 1.5,
+        "y": 12.5,
+        "text": "{Revision[4].Rev}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 7,
+        "id": "revisions-row4-Revision"
+      },
+      {
+        "kind": "text",
+        "x": 1.5,
+        "y": 7.5,
+        "text": "{Revision[5].Rev}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 7,
+        "id": "revisions-row5-Revision"
+      },
+      {
+        "kind": "text",
+        "x": 1.5,
+        "y": 2.5,
+        "text": "{Revision[6].Rev}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 7,
+        "id": "revisions-row6-Revision"
+      },
+      {
+        "kind": "line",
+        "x1": 10,
+        "y1": 0,
+        "x2": 10,
+        "y2": 35,
+        "pen": {
+          "widthMm": 0.25,
+          "role": "light"
+        },
+        "id": "revisions-column-line-Date"
+      },
+      {
+        "kind": "text",
+        "x": 11.5,
+        "y": 32.5,
+        "text": "{caption.Date}",
+        "anchor": "middleLeft",
+        "heightMm": 1.6,
+        "maxWidthMm": 15,
+        "role": "caption",
+        "id": "revisions-header-Date"
+      },
+      {
+        "kind": "text",
+        "x": 11.5,
+        "y": 27.5,
+        "text": "{Revision[1].Date}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 15,
+        "id": "revisions-row1-Date"
+      },
+      {
+        "kind": "text",
+        "x": 11.5,
+        "y": 22.5,
+        "text": "{Revision[2].Date}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 15,
+        "id": "revisions-row2-Date"
+      },
+      {
+        "kind": "text",
+        "x": 11.5,
+        "y": 17.5,
+        "text": "{Revision[3].Date}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 15,
+        "id": "revisions-row3-Date"
+      },
+      {
+        "kind": "text",
+        "x": 11.5,
+        "y": 12.5,
+        "text": "{Revision[4].Date}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 15,
+        "id": "revisions-row4-Date"
+      },
+      {
+        "kind": "text",
+        "x": 11.5,
+        "y": 7.5,
+        "text": "{Revision[5].Date}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 15,
+        "id": "revisions-row5-Date"
+      },
+      {
+        "kind": "text",
+        "x": 11.5,
+        "y": 2.5,
+        "text": "{Revision[6].Date}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 15,
+        "id": "revisions-row6-Date"
+      },
+      {
+        "kind": "line",
+        "x1": 28,
+        "y1": 0,
+        "x2": 28,
+        "y2": 35,
+        "pen": {
+          "widthMm": 0.25,
+          "role": "light"
+        },
+        "id": "revisions-column-line-Description"
+      },
+      {
+        "kind": "text",
+        "x": 29.5,
+        "y": 32.5,
+        "text": "{caption.Description}",
+        "anchor": "middleLeft",
+        "heightMm": 1.6,
+        "maxWidthMm": 35,
+        "role": "caption",
+        "id": "revisions-header-Description"
+      },
+      {
+        "kind": "text",
+        "x": 29.5,
+        "y": 27.5,
+        "text": "{Revision[1].Description}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 35,
+        "id": "revisions-row1-Description"
+      },
+      {
+        "kind": "text",
+        "x": 29.5,
+        "y": 22.5,
+        "text": "{Revision[2].Description}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 35,
+        "id": "revisions-row2-Description"
+      },
+      {
+        "kind": "text",
+        "x": 29.5,
+        "y": 17.5,
+        "text": "{Revision[3].Description}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 35,
+        "id": "revisions-row3-Description"
+      },
+      {
+        "kind": "text",
+        "x": 29.5,
+        "y": 12.5,
+        "text": "{Revision[4].Description}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 35,
+        "id": "revisions-row4-Description"
+      },
+      {
+        "kind": "text",
+        "x": 29.5,
+        "y": 7.5,
+        "text": "{Revision[5].Description}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 35,
+        "id": "revisions-row5-Description"
+      },
+      {
+        "kind": "text",
+        "x": 29.5,
+        "y": 2.5,
+        "text": "{Revision[6].Description}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 35,
+        "id": "revisions-row6-Description"
+      },
+      {
+        "kind": "line",
+        "x1": 66,
+        "y1": 0,
+        "x2": 66,
+        "y2": 35,
+        "pen": {
+          "widthMm": 0.25,
+          "role": "light"
+        },
+        "id": "revisions-column-line-Author"
+      },
+      {
+        "kind": "text",
+        "x": 67.5,
+        "y": 32.5,
+        "text": "{caption.Author}",
+        "anchor": "middleLeft",
+        "heightMm": 1.6,
+        "maxWidthMm": 13,
+        "role": "caption",
+        "id": "revisions-header-Author"
+      },
+      {
+        "kind": "text",
+        "x": 67.5,
+        "y": 27.5,
+        "text": "{Revision[1].Author}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 13,
+        "id": "revisions-row1-Author"
+      },
+      {
+        "kind": "text",
+        "x": 67.5,
+        "y": 22.5,
+        "text": "{Revision[2].Author}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 13,
+        "id": "revisions-row2-Author"
+      },
+      {
+        "kind": "text",
+        "x": 67.5,
+        "y": 17.5,
+        "text": "{Revision[3].Author}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 13,
+        "id": "revisions-row3-Author"
+      },
+      {
+        "kind": "text",
+        "x": 67.5,
+        "y": 12.5,
+        "text": "{Revision[4].Author}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 13,
+        "id": "revisions-row4-Author"
+      },
+      {
+        "kind": "text",
+        "x": 67.5,
+        "y": 7.5,
+        "text": "{Revision[5].Author}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 13,
+        "id": "revisions-row5-Author"
+      },
+      {
+        "kind": "text",
+        "x": 67.5,
+        "y": 2.5,
+        "text": "{Revision[6].Author}",
+        "anchor": "middleLeft",
+        "maxWidthMm": 13,
+        "id": "revisions-row6-Author"
+      },
+      {
+        "kind": "rect",
+        "x": 82,
+        "y": 0,
+        "width": 180,
+        "height": 35,
+        "pen": {
+          "widthMm": 0.5
+        },
+        "filled": true,
+        "id": "frame"
+      },
+      {
+        "kind": "line",
+        "x1": 144,
+        "y1": 0,
+        "x2": 144,
+        "y2": 35,
+        "id": "line-1"
+      },
+      {
+        "kind": "line",
+        "x1": 217,
+        "y1": 0,
+        "x2": 217,
+        "y2": 35,
+        "id": "line-2"
+      },
+      {
+        "kind": "line",
+        "x1": 82,
+        "y1": 26.25,
+        "x2": 144,
+        "y2": 26.25,
+        "pen": {
+          "widthMm": 0.25,
+          "role": "light"
+        },
+        "id": "line-3"
+      },
+      {
+        "kind": "line",
+        "x1": 82,
+        "y1": 17.5,
+        "x2": 144,
+        "y2": 17.5,
+        "pen": {
+          "widthMm": 0.25,
+          "role": "light"
+        },
+        "id": "line-4"
+      },
+      {
+        "kind": "line",
+        "x1": 82,
+        "y1": 8.75,
+        "x2": 144,
+        "y2": 8.75,
+        "id": "line-5"
+      },
+      {
+        "kind": "line",
+        "x1": 113,
+        "y1": 0,
+        "x2": 113,
+        "y2": 8.75,
+        "pen": {
+          "widthMm": 0.25,
+          "role": "light"
+        },
+        "id": "line-6"
+      },
+      {
+        "kind": "line",
+        "x1": 144,
+        "y1": 26.25,
+        "x2": 217,
+        "y2": 26.25,
+        "id": "line-7"
+      },
+      {
+        "kind": "line",
+        "x1": 144,
+        "y1": 8.75,
+        "x2": 217,
+        "y2": 8.75,
+        "id": "line-8"
+      },
+      {
+        "kind": "line",
+        "x1": 217,
+        "y1": 26.25,
+        "x2": 262,
+        "y2": 26.25,
+        "id": "line-9"
+      },
+      {
+        "kind": "line",
+        "x1": 217,
+        "y1": 17.5,
+        "x2": 262,
+        "y2": 17.5,
+        "id": "line-10"
+      },
+      {
+        "kind": "line",
+        "x1": 235,
+        "y1": 0,
+        "x2": 235,
+        "y2": 17.5,
+        "pen": {
+          "widthMm": 0.25,
+          "role": "light"
+        },
+        "id": "line-11"
+      },
+      {
+        "kind": "text",
+        "x": 83.5,
+        "y": 33.5,
+        "text": "{caption.DrawnBy}",
+        "heightMm": 1.8,
+        "maxWidthMm": 59,
+        "role": "caption",
+        "id": "caption-DrawnBy"
+      },
+      {
+        "kind": "text",
+        "x": 83.5,
+        "y": 30.9,
+        "text": "{CreatedBy}",
+        "maxWidthMm": 40.5,
+        "id": "value-DrawnBy"
+      },
+      {
+        "kind": "text",
+        "x": 142.5,
+        "y": 30.9,
+        "text": "{CreatedDate}",
+        "anchor": "topRight",
+        "heightMm": 2.4,
+        "maxWidthMm": 17,
+        "id": "date-DrawnBy"
+      },
+      {
+        "kind": "text",
+        "x": 83.5,
+        "y": 24.75,
+        "text": "{caption.CheckedBy}",
+        "heightMm": 1.8,
+        "maxWidthMm": 59,
+        "role": "caption",
+        "id": "caption-CheckedBy"
+      },
+      {
+        "kind": "text",
+        "x": 83.5,
+        "y": 22.15,
+        "text": "{CheckedBy}",
+        "maxWidthMm": 40.5,
+        "id": "value-CheckedBy"
+      },
+      {
+        "kind": "text",
+        "x": 142.5,
+        "y": 22.15,
+        "text": "{CheckedDate}",
+        "anchor": "topRight",
+        "heightMm": 2.4,
+        "maxWidthMm": 17,
+        "id": "date-CheckedBy"
+      },
+      {
+        "kind": "text",
+        "x": 83.5,
+        "y": 16,
+        "text": "{caption.ApprovedBy}",
+        "heightMm": 1.8,
+        "maxWidthMm": 59,
+        "role": "caption",
+        "id": "caption-ApprovedBy"
+      },
+      {
+        "kind": "text",
+        "x": 83.5,
+        "y": 13.4,
+        "text": "{ApprovedBy}",
+        "maxWidthMm": 40.5,
+        "id": "value-ApprovedBy"
+      },
+      {
+        "kind": "text",
+        "x": 142.5,
+        "y": 13.4,
+        "text": "{ApprovedDate}",
+        "anchor": "topRight",
+        "heightMm": 2.4,
+        "maxWidthMm": 17,
+        "id": "date-ApprovedBy"
+      },
+      {
+        "kind": "text",
+        "x": 83.5,
+        "y": 7.25,
+        "text": "{caption.DocumentType}",
+        "heightMm": 1.8,
+        "maxWidthMm": 28,
+        "role": "caption",
+        "id": "caption-DocumentType"
+      },
+      {
+        "kind": "text",
+        "x": 83.5,
+        "y": 4.65,
+        "text": "{Sheet.Type}",
+        "maxWidthMm": 28,
+        "id": "value-DocumentType"
+      },
+      {
+        "kind": "text",
+        "x": 114.5,
+        "y": 7.25,
+        "text": "{caption.DateOfIssue}",
+        "heightMm": 1.8,
+        "maxWidthMm": 28,
+        "role": "caption",
+        "id": "caption-DateOfIssue"
+      },
+      {
+        "kind": "text",
+        "x": 114.5,
+        "y": 4.65,
+        "text": "{DateOfIssue}",
+        "maxWidthMm": 28,
+        "id": "value-DateOfIssue"
+      },
+      {
+        "kind": "text",
+        "x": 145.5,
+        "y": 33.5,
+        "text": "{caption.Project}",
+        "heightMm": 1.8,
+        "maxWidthMm": 70,
+        "role": "caption",
+        "id": "caption-Project"
+      },
+      {
+        "kind": "text",
+        "x": 145.5,
+        "y": 30.9,
+        "text": "{ProjectName}",
+        "heightMm": 3.2,
+        "maxWidthMm": 70,
+        "id": "value-Project"
+      },
+      {
+        "kind": "text",
+        "x": 145.5,
+        "y": 24.75,
+        "text": "{caption.Title}",
+        "heightMm": 1.8,
+        "maxWidthMm": 70,
+        "role": "caption",
+        "id": "caption-Title"
+      },
+      {
+        "kind": "text",
+        "x": 145.5,
+        "y": 18.75,
+        "text": "{Sheet.Title}",
+        "heightMm": 4.5,
+        "maxWidthMm": 70,
+        "id": "value-Title"
+      },
+      {
+        "kind": "text",
+        "x": 145.5,
+        "y": 7.25,
+        "text": "{caption.Customer}",
+        "heightMm": 1.8,
+        "maxWidthMm": 70,
+        "role": "caption",
+        "id": "caption-Customer"
+      },
+      {
+        "kind": "text",
+        "x": 145.5,
+        "y": 4.65,
+        "text": "{Customer}",
+        "maxWidthMm": 70,
+        "id": "value-Customer"
+      },
+      {
+        "kind": "text",
+        "x": 218.5,
+        "y": 33.5,
+        "text": "{caption.LegalOwner}",
+        "heightMm": 1.8,
+        "maxWidthMm": 42,
+        "role": "caption",
+        "id": "caption-LegalOwner"
+      },
+      {
+        "kind": "text",
+        "x": 218.5,
+        "y": 30.9,
+        "text": "{LegalOwner}",
+        "heightMm": 3.2,
+        "maxWidthMm": 42,
+        "id": "value-LegalOwner"
+      },
+      {
+        "kind": "text",
+        "x": 218.5,
+        "y": 24.75,
+        "text": "{caption.DocumentNumber}",
+        "heightMm": 1.8,
+        "maxWidthMm": 42,
+        "role": "caption",
+        "id": "caption-DocumentNumber"
+      },
+      {
+        "kind": "text",
+        "x": 218.5,
+        "y": 22.15,
+        "text": "{DocumentNumber}",
+        "heightMm": 3.2,
+        "maxWidthMm": 42,
+        "id": "value-DocumentNumber"
+      },
+      {
+        "kind": "text",
+        "x": 218.5,
+        "y": 16,
+        "text": "{caption.Revision}",
+        "heightMm": 1.8,
+        "maxWidthMm": 15,
+        "role": "caption",
+        "id": "caption-Revision"
+      },
+      {
+        "kind": "text",
+        "x": 218.5,
+        "y": 10,
+        "text": "{Revision}",
+        "heightMm": 4.5,
+        "maxWidthMm": 15,
+        "id": "value-Revision"
+      },
+      {
+        "kind": "text",
+        "x": 236.5,
+        "y": 16,
+        "text": "{caption.Sheet}",
+        "heightMm": 1.8,
+        "maxWidthMm": 24,
+        "role": "caption",
+        "id": "caption-Sheet"
+      },
+      {
+        "kind": "text",
+        "x": 236.5,
+        "y": 9.35,
+        "text": "{page}",
+        "heightMm": 3.2,
+        "maxWidthMm": 24,
+        "id": "value-Sheet"
+      }
+    ]
+  }
+}

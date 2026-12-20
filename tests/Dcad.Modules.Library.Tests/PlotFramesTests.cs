@@ -34,6 +34,22 @@ public sealed class PlotFramesTests
         return draft.ToPlotFrame().TitleBlocks;
     }
 
+    /// <summary>CR-52: the block with the history is the first choice, in the size of the page; another page takes its own.</summary>
+    [Fact]
+    public void ANewFrame_StartsOnTheTitleBlockWithTheHistory_OfItsPageSize()
+    {
+        var (host, library, _) = Project();
+        library.TitleBlockList.AddRange([StandardTitleBlock.Create(), .. RevisionTitleBlock.Shipped]);
+        var wizard = Wizard(host);
+
+        Assert.Equal(RevisionTitleBlock.Id, wizard.SelectedTitleBlock?.Block?.Id);
+        wizard.SelectedStart = wizard.Starts.First(s => s is { IsBlank: true, Frame.Format: { Paper: "A4", Orientation: PaperOrientation.Landscape } });
+        Assert.Equal(RevisionTitleBlock.A4Id, wizard.SelectedTitleBlock?.Block?.Id);
+        Assert.DoesNotContain(wizard.TitleBlocks, t => t.Block?.Id == RevisionTitleBlock.Id); // too wide for the page
+        wizard.SelectedStart = wizard.Starts.First(s => s is { IsBlank: true, Frame.Format.Paper: "A3" });
+        Assert.Equal(RevisionTitleBlock.Id, wizard.SelectedTitleBlock?.Block?.Id);
+    }
+
     private static (TestHost Host, FakeLibraryService Library, DocumentStore Store) Project()
     {
         var library = Samples.Service();

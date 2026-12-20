@@ -177,6 +177,7 @@ public static class PageCommands
             // CR-36 a: the Plot frame dialog; PLOTFRAME <id> starts on that frame.
             WithProjectArguments("PLOTFRAME", (pages, id) => _ = pages.ShowPlotFrameDialogAsync(id.Length == 0 ? null : id)) with { ValuesFrom = ProjectFrames },
             WithProject("PROJECTPROPERTIES", pages => _ = pages.ShowProjectPropertiesAsync()) with { Aliases = ["PRJPROP"] },
+            WithProject("REVISIONS", pages => _ = pages.ShowProjectPropertiesAsync(ProjectPropertiesViewModel.HistoryPage)),
             WithProject("NEXTPAGE", pages => pages.Step(+1)) with { IsTransparent = true },
             WithProject("PREVPAGE", pages => pages.Step(-1)) with { IsTransparent = true },
             Immediate("DEVICES", [], host => host.OpenView(DevicesDocumentKind.KindId)),

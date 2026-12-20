@@ -6,7 +6,7 @@ using Dcad.Core.Collections;
 
 namespace Dcad.Core.Model;
 
-/// <summary>Default plot frames: ISO 216 sizes, ISO 5457 zones, the ISO 7200 title block (TB-01).</summary>
+/// <summary>Default plot frames: ISO 216 sizes, ISO 5457 zones, the ISO 7200 title block with the revision history (TB-01, CR-52).</summary>
 public static class PlotFrameDefaults
 {
     public const string A4LandscapeId = "A4-landscape";
@@ -22,42 +22,36 @@ public static class PlotFrameDefaults
     public const string DcadA2LandscapeId = "dcad/a2-landscape";
     public const string DcadA3LandscapePlainId = "dcad/a3-landscape-plain";
 
-    /// <summary>TB-10: the cover page frame - the project's name, description and data, the revision history and the title block.</summary>
+    /// <summary>TB-10: the cover page frame - the project's name, description and data, and the title block.</summary>
     public const string DcadA3CoverId = "dcad/a3-cover";
 
-    public static ValueDictionary<string, PlotFrame> All { get; } = ValueDictionary.FromValues(
+    /// <summary>All shipped plot frames available to be added to projects (TB-01).</summary>
+    public static ValueDictionary<string, PlotFrame> Shipped { get; } = ValueDictionary.FromValues(
         [
             Make(A4LandscapeId, "A4", PaperOrientation.Landscape, 297, 210, 6, 4),
             Make(A3LandscapeId, "A3", PaperOrientation.Landscape, 420, 297, 8, 6),
             Make(A2LandscapeId, "A2", PaperOrientation.Landscape, 594, 420, 12, 8),
             Make(A1LandscapeId, "A1", PaperOrientation.Landscape, 841, 594, 16, 12),
-        ],
-        t => t.Id);
-
-    /// <summary>All shipped plot frames available to be added to projects (TB-01).</summary>
-    public static ValueDictionary<string, PlotFrame> Shipped { get; } = ValueDictionary.FromValues(
-        [
-            Make(A4LandscapeId, "A4", PaperOrientation.Landscape, 297, 210, 6, 4, tbWidth: 180, tbHeight: 35),
-            Make(A3LandscapeId, "A3", PaperOrientation.Landscape, 420, 297, 8, 6),
-            Make(A2LandscapeId, "A2", PaperOrientation.Landscape, 594, 420, 12, 8),
-            Make(A1LandscapeId, "A1", PaperOrientation.Landscape, 841, 594, 16, 12),
-            Make(A4PortraitId, "A4", PaperOrientation.Portrait, 210, 297, 6, 8, tbWidth: 175, tbHeight: 35),
+            Make(A4PortraitId, "A4", PaperOrientation.Portrait, 210, 297, 6, 8),
             Make(A3LandscapePlainId, "A3", PaperOrientation.Landscape, 420, 297, 8, 6, hasTitleBlock: false),
             // dcad/ aliases per TB-01
             Make(DcadA3LandscapeId, "A3", PaperOrientation.Landscape, 420, 297, 10, 6),
-            Make(DcadA4LandscapeId, "A4", PaperOrientation.Landscape, 297, 210, 8, 5, tbWidth: 180, tbHeight: 35),
-            Make(DcadA4PortraitId, "A4", PaperOrientation.Portrait, 210, 297, 6, 8, tbWidth: 175, tbHeight: 35),
+            Make(DcadA4LandscapeId, "A4", PaperOrientation.Landscape, 297, 210, 8, 5),
+            Make(DcadA4PortraitId, "A4", PaperOrientation.Portrait, 210, 297, 6, 8),
             Make(DcadA2LandscapeId, "A2", PaperOrientation.Landscape, 594, 420, 12, 8),
             Make(DcadA3LandscapePlainId, "A3", PaperOrientation.Landscape, 420, 297, 10, 6, hasTitleBlock: false),
             Cover(),
         ],
         t => t.Id);
 
+    /// <summary>The frames a new project starts with.</summary>
+    public static ValueDictionary<string, PlotFrame> All { get; } =
+        ValueDictionary.FromValues([Shipped[A4LandscapeId], Shipped[A3LandscapeId], Shipped[A2LandscapeId], Shipped[A1LandscapeId]], t => t.Id);
+
     /// <summary>TB-10: an A3 cover - every text an expression, so the cover follows the project (PG-14).</summary>
     private static PlotFrame Cover()
     {
         var frame = Make(DcadA3CoverId, "A3", PaperOrientation.Landscape, 420, 297, 10, 6);
-        var history = new TitleBlockPlacement { Block = RevisionHistoryBlock.Create(5), OffsetYMm = frame.TitleBlocks[0].Block.HeightMm };
         List<FrameElement> elements =
         [
             new TextElement { Id = "cover-name", X = 210, Y = 220, Text = "{Project.Name}", Anchor = TextAnchor.Center, HeightMm = 12, MaxWidthMm = 340 },
@@ -76,7 +70,7 @@ public static class PlotFrameDefaults
             elements.Add(new TextElement { Id = $"cover-value-{i}", X = 190, Y = y, Text = rows[i].Value, Anchor = TextAnchor.MiddleLeft, HeightMm = 4, MaxWidthMm = 160 });
         }
 
-        return frame with { TitleBlocks = [.. frame.TitleBlocks, history], Elements = [.. elements] };
+        return frame with { Elements = [.. elements] };
     }
 
     private static PlotFrame Make(
@@ -87,20 +81,16 @@ public static class PlotFrameDefaults
         double height,
         int columns,
         int rows,
-        bool hasTitleBlock = true,
-        double tbWidth = 180,
-        double tbHeight = 40) =>
-        new()
+        bool hasTitleBlock = true)
+    {
+        var format = new PageFormat
         {
-            Id = id,
-            Format = new PageFormat
-            {
-                Paper = paper,
-                Orientation = orientation,
-                WidthMm = width,
-                HeightMm = height,
-                Grid = new ReferenceGrid { Columns = columns, Rows = rows },
-            },
-            TitleBlocks = hasTitleBlock ? [new TitleBlockPlacement { Block = StandardTitleBlock.Create(tbWidth, tbHeight) }] : [],
+            Paper = paper,
+            Orientation = orientation,
+            WidthMm = width,
+            HeightMm = height,
+            Grid = new ReferenceGrid { Columns = columns, Rows = rows },
         };
+        return new PlotFrame { Id = id, Format = format, TitleBlocks = hasTitleBlock ? [new TitleBlockPlacement { Block = RevisionTitleBlock.For(format) }] : [] };
+    }
 }

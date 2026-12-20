@@ -7,8 +7,8 @@ namespace Dcad.Core.Model;
 /// <summary>
 /// CR-35: a revision history - a header and a number of rows, newest first, each row's texts naming one revision with the indexed
 /// expressions <c>{Revision[1].Rev}</c>, <c>.Date</c>, <c>.Author</c>, <c>.Description</c> (<c>[1]</c> is the newest, a row with no
-/// revision is empty). Made as a title block of its own, so it is placed against the same corner as the title block above which it
-/// sits and follows the paper when the margins change. The same texts can be typed by hand; this only makes them quickly.
+/// revision is empty). It is a part of the title blocks dcad ships (<see cref="RevisionTitleBlock"/>, CR-52); it can also be a block of
+/// its own. The same texts can be typed by hand; this only makes them quickly.
 /// </summary>
 public static class RevisionHistoryBlock
 {
@@ -17,10 +17,10 @@ public static class RevisionHistoryBlock
     public const double RowHeightMm = 5.0;
     public const double HeaderHeightMm = 5.0;
 
-    private static readonly (string Key, string Field, double Width)[] Columns =
-    [
-        ("Revision", "Rev", 15), ("Date", "Date", 25), ("Author", "Author", 30), ("Description", "Description", 110),
-    ];
+    private const double PadMm = 1.5;
+    private const double CaptionMm = 1.6;
+    private const double TextMm = 2.6;
+    private const double NarrowMm = 100.0;
 
     /// <summary>True when <paramref name="id"/> names a block this class made.</summary>
     public static bool IsRevisionHistory(string id) => id.StartsWith(IdPrefix, StringComparison.Ordinal);
@@ -28,59 +28,72 @@ public static class RevisionHistoryBlock
     public static TitleBlock Create(int rows, double widthMm = 180.0)
     {
         rows = Math.Clamp(rows, 1, MaxRows);
-        var height = HeaderHeightMm + (rows * RowHeightMm);
-        var scale = widthMm / 180.0;
-        var elements = new List<FrameElement>
+        return new TitleBlock
         {
-            new RectangleElement { Id = "frame", X = 0, Y = 0, Width = widthMm, Height = height, Pen = FramePen.Heavy, Filled = true },
+            Id = IdPrefix + rows,
+            Description = "Revision history",
+            WidthMm = widthMm,
+            HeightMm = HeightOf(rows),
+            Elements = [.. Draw(rows, widthMm, 0, 0)],
         };
+    }
 
-        void Line(double x1, double y1, double x2, double y2, FramePen pen) =>
-            elements.Add(new LineElement { Id = $"line-{elements.Count}", X1 = x1, Y1 = y1, X2 = x2, Y2 = y2, Pen = pen });
+    /// <summary>The height of a history of <paramref name="rows"/> rows, its header included.</summary>
+    internal static double HeightOf(int rows) => HeaderHeightMm + (rows * RowHeightMm);
 
-        for (var row = 0; row <= rows; row++)
+    /// <summary>The history with its lower left corner at (<paramref name="left"/>, <paramref name="bottom"/>), each id after
+    /// <paramref name="idPrefix"/>: a block of its own, or a part of a title block (CR-52).</summary>
+    internal static IEnumerable<FrameElement> Draw(int rows, double widthMm, double left, double bottom, string idPrefix = "")
+    {
+        var height = HeightOf(rows);
+        yield return new RectangleElement { Id = idPrefix + "frame", X = left, Y = bottom, Width = widthMm, Height = height, Pen = FramePen.Heavy, Filled = true };
+        for (var row = 1; row <= rows; row++)
         {
-            Line(0, row * RowHeightMm, widthMm, row * RowHeightMm, row == rows ? FramePen.Medium : FramePen.Thin);
+            var y = bottom + (row * RowHeightMm);
+            yield return new LineElement { Id = $"{idPrefix}row-line-{row}", X1 = left, Y1 = y, X2 = left + widthMm, Y2 = y, Pen = row == rows ? FramePen.Medium : FramePen.Thin };
         }
 
-        var x = 0.0;
-        for (var c = 0; c < Columns.Length; c++)
+        var x = left;
+        foreach (var (key, field, width) in ColumnsOf(widthMm))
         {
-            var (key, field, baseWidth) = Columns[c];
-            var width = baseWidth * scale;
-            if (c > 0)
+            if (x > left)
             {
-                Line(x, 0, x, height, FramePen.Medium);
+                yield return new LineElement { Id = $"{idPrefix}column-line-{key}", X1 = x, Y1 = bottom, X2 = x, Y2 = bottom + height, Pen = FramePen.Thin };
             }
 
-            elements.Add(new TextElement
+            yield return new TextElement
             {
-                Id = $"header-{key}",
-                X = x + 1.5,
-                Y = height - (HeaderHeightMm / 2),
+                Id = $"{idPrefix}header-{key}",
+                X = x + PadMm,
+                Y = bottom + height - (HeaderHeightMm / 2),
                 Anchor = TextAnchor.MiddleLeft,
                 Text = "{caption." + key + "}",
-                HeightMm = 1.6,
-                MaxWidthMm = width - 3,
+                HeightMm = CaptionMm,
+                MaxWidthMm = width - (2 * PadMm),
                 Role = PenRole.Caption,
-            });
+            };
             for (var row = 1; row <= rows; row++)
             {
-                elements.Add(new TextElement
+                yield return new TextElement
                 {
-                    Id = $"row{row}-{key}",
-                    X = x + 1.5,
-                    Y = height - HeaderHeightMm - ((row - 0.5) * RowHeightMm),
+                    Id = $"{idPrefix}row{row}-{key}",
+                    X = x + PadMm,
+                    Y = bottom + height - HeaderHeightMm - ((row - 0.5) * RowHeightMm),
                     Anchor = TextAnchor.MiddleLeft,
                     Text = "{Revision[" + row + "]." + field + "}",
-                    HeightMm = 2.6,
-                    MaxWidthMm = width - 3,
-                });
+                    HeightMm = TextMm,
+                    MaxWidthMm = width - (2 * PadMm),
+                };
             }
 
             x += width;
         }
+    }
 
-        return new TitleBlock { Id = IdPrefix + rows, Description = "Revision history", WidthMm = widthMm, HeightMm = height, Elements = [.. elements] };
+    /// <summary>Index, date and author take what they need; what changed has the rest.</summary>
+    private static (string Key, string Field, double Width)[] ColumnsOf(double widthMm)
+    {
+        var (index, date, author) = widthMm < NarrowMm ? (10.0, 18.0, 16.0) : (14.0, 22.0, 24.0);
+        return [("Revision", "Rev", index), ("Date", "Date", date), ("Description", "Description", widthMm - index - date - author), ("Author", "Author", author)];
     }
 }

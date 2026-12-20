@@ -449,6 +449,9 @@ public sealed partial class NewPlotFrameViewModel : ObservableObject
         return option;
     }
 
+    /// <summary>The title block of dcad for the chosen page (CR-52): with the revision history, as wide as the page allows.</summary>
+    private TitleBlock StandardBlock => SelectedStart?.Frame is { } frame ? RevisionTitleBlock.For(frame.Format) : StandardTitleBlock.Create();
+
     /// <summary>The new block of *Design a new one*: the standard block to start from, named after the frame, in the same library.</summary>
     private TitleBlock NewBlock()
     {
@@ -460,7 +463,7 @@ public sealed partial class NewPlotFrameViewModel : ObservableObject
             id = baseId + "-" + n.ToString(CultureInfo.InvariantCulture);
         }
 
-        return StandardTitleBlock.Create() with { Id = id, Description = Name.Trim(), SourceLibrary = null };
+        return StandardBlock with { Id = id, Description = Name.Trim(), SourceLibrary = null };
     }
 
     private void RefillTitleBlocks()
@@ -475,7 +478,7 @@ public sealed partial class NewPlotFrameViewModel : ObservableObject
         }
 
         TitleBlocks.Add(new TitleBlockOption(TitleBlockChoiceKind.None, PlotFrameStrings.NewNoTitleBlock, PlotFrameStrings.NewNoTitleBlockDetail, null, () => null));
-        foreach (var block in _host.Library.TitleBlocks)
+        foreach (var block in _host.Library.TitleBlocks.Where(b => start is null || (b.WidthMm <= start.Format.DrawingWidthMm && b.HeightMm <= start.Format.DrawingHeightMm)))
         {
             var shown = block;
             TitleBlocks.Add(new TitleBlockOption(TitleBlockChoiceKind.Library, string.IsNullOrWhiteSpace(block.Description) ? block.Id : block.Description,
@@ -485,11 +488,14 @@ public sealed partial class NewPlotFrameViewModel : ObservableObject
         if (Target is { IsProject: false })
         {
             TitleBlocks.Add(new TitleBlockOption(TitleBlockChoiceKind.DesignNew, PlotFrameStrings.NewDesignTitleBlock, PlotFrameStrings.NewDesignTitleBlockDetail, null,
-                () => _render(TitleBlockPage.For(StandardTitleBlock.Create()), CardWidth)));
+                () => _render(TitleBlockPage.For(StandardBlock), CardWidth)));
         }
 
-        SelectedTitleBlock = (keep is null ? null : TitleBlocks.FirstOrDefault(o => o.Kind == keep.Kind && o.Block?.Id == keep.Block?.Id))
+        // dcad's blocks with the history are one choice in three sizes: another page takes its own.
+        var isOwn = keep?.Block is { } kept && RevisionTitleBlock.Shipped.Any(b => b.Id == kept.Id);
+        SelectedTitleBlock = (keep is null || isOwn ? null : TitleBlocks.FirstOrDefault(o => o.Kind == keep.Kind && o.Block?.Id == keep.Block?.Id))
             ?? TitleBlocks.FirstOrDefault(o => o.Kind == TitleBlockChoiceKind.Keep)
+            ?? TitleBlocks.FirstOrDefault(o => o.Block?.Id == StandardBlock.Id)
             ?? TitleBlocks.FirstOrDefault(o => o.Block?.Id == StandardTitleBlock.Id)
             ?? TitleBlocks.FirstOrDefault(o => o.Kind == TitleBlockChoiceKind.Library)
             ?? TitleBlocks[0];

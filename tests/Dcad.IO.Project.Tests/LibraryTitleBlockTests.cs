@@ -10,8 +10,8 @@ namespace Dcad.IO.Project.Tests;
 /// <summary>CR-35 step 7: title blocks as library files - the file form, the sources' priority, what is refused, the shipped blocks.</summary>
 public sealed class LibraryTitleBlockTests
 {
-    /// <summary>What dcad ships under <c>library/titleblocks/</c>: the standard block and the revision histories its plot frames use.</summary>
-    private static readonly TitleBlock[] ShippedBlocks = [StandardTitleBlock.Create(), RevisionHistoryBlock.Create(5), RevisionHistoryBlock.Create(8)];
+    /// <summary>What dcad ships under <c>library/titleblocks/</c>: the standard block, alone and with the revision history (CR-52).</summary>
+    private static readonly TitleBlock[] ShippedBlocks = [StandardTitleBlock.Create(), .. RevisionTitleBlock.Shipped];
 
     private static TitleBlock Sample(string id = "acme/title-a", string description = "Ours") =>
         StandardTitleBlock.Create() with { Id = id, Description = description };
@@ -125,7 +125,8 @@ public sealed class LibraryTitleBlockTests
         Assert.DoesNotContain(store.Issues, i => i.Code.StartsWith("TITLEBLOCK_", StringComparison.Ordinal));
         Assert.Equal(ShippedBlocks.Length, Directory.EnumerateFiles(folder, "*.json", SearchOption.AllDirectories).Count());
 
-        var framed = store.PlotFrames.SelectMany(f => f.TitleBlocks).Select(p => p.Block).DistinctBy(b => b.Id);
+        var framed = PlotFrameDefaults.Shipped.Values.SelectMany(f => f.TitleBlocks).Select(p => p.Block).DistinctBy(b => b.Id).ToList();
+        Assert.Equal(RevisionTitleBlock.Shipped.Count, framed.Count);
         Assert.All(framed, b => Assert.Equal(b, store.TitleBlocks.Single(t => t.Id == b.Id) with { SourceLibrary = null }));
     }
 }

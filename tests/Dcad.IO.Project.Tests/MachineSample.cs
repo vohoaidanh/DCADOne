@@ -109,7 +109,7 @@ internal static class MachineSample
         Role(3, 28, LightRear, "lamp", 120, 100);
         Role(3, 29, Controller, "ls1", 230, 260);
         Role(3, 30, BeaconRelay, "coil", 330, 260);
-        Role(3, 31, Ground, "3", 200, 40);
+        Role(3, 31, Ground, "3", 200, 60);
 
         // Page 4: emergency stop into the safety relay, the beacon on K2's contact, the horn on a high-side output.
         Role(4, 32, SafetyFuse, "fuse", 40, 240);
@@ -123,7 +123,7 @@ internal static class MachineSample
         Role(4, 40, Beacon, "lamp", 160, 120);
         Role(4, 41, Controller, "hs5", 260, 120);
         Role(4, 42, Horn, "symbol", 320, 120);
-        Role(4, 43, Ground, "4", 200, 40);
+        Role(4, 43, Ground, "4", 200, 60);
 
         var wire = 0;
         void Connect(string number, PinRef a, PinRef b, double csa, string color, string? signal = null)
@@ -199,7 +199,7 @@ internal static class MachineSample
         Connect("71", Pin(Controller, "X1", "10"), Pin(Horn, "P", "1"), 1, "VT", "HORN");
         Connect("72", Pin(Horn, "P", "2"), Pin(Ground, "P", "4"), 1, "BN");
 
-        Run(new AddText(S(4), new TextNote { Id = new TextNoteId(G(12, 1)), Text = "K3: emergency stop S4 opens both channels; safe contact 13-14 cuts the actuator supply of A1 (page 2).", Position = new(20, 20) }));
+        Run(new AddText(S(4), new TextNote { Id = new TextNoteId(G(12, 1)), Text = "K3: emergency stop S4 opens both channels; safe contact 13-14 cuts the actuator supply of A1 (page 2).", Position = new(30, 54) }));
         return doc;
 
         void Run(IDocumentCommand command)

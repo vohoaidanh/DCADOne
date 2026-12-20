@@ -116,6 +116,12 @@ public sealed partial class SheetView : UserControl
                 return;
             }
 
+            if (Editor?.PlotFrame?.HasRevisionHistoryAt(world) == true)
+            {
+                Host?.RunCommand("REVISIONS"); // CR-52
+                return;
+            }
+
             if (Editor?.PlotFrame?.PlacementAt(world) is not null)
             {
                 Host?.RunCommand("PAGEPROPERTIES");

@@ -27,6 +27,7 @@ public sealed class PlotFrameDrawingTests
     private static PlotFrame A3() => PlotFrameDefaults.Shipped[PlotFrameDefaults.DcadA3LandscapeId] with
     {
         Id = "acme/a3",
+        TitleBlocks = [new TitleBlockPlacement { Block = StandardTitleBlock.Create() }],
         Elements =
         [
             new LineElement { Id = "rule", X1 = 30, Y1 = 100, X2 = 130, Y2 = 100, Pen = FramePen.Heavy },

@@ -306,7 +306,7 @@
   <data name="UiAddVariable" xml:space="preserve"><value>Add variable</value></data>
   <data name="UiVariableName" xml:space="preserve"><value>Variable name</value></data>
   <data name="UiValue" xml:space="preserve"><value>Value</value></data>
-  <data name="UiRevisions" xml:space="preserve"><value>Revisions</value></data>
+  <data name="UiRevisions" xml:space="preserve"><value>Revision history</value></data>
   <data name="UiStatistics" xml:space="preserve"><value>Statistics</value></data>
   <data name="UiPagesColon" xml:space="preserve"><value>Pages:</value></data>
   <data name="UiDevicesColon" xml:space="preserve"><value>Devices:</value></data>
@@ -853,16 +853,12 @@
   <data name="TableLayoutDefault" xml:space="preserve"><value>Default layout</value></data>
   <data name="SettingSignalNames" xml:space="preserve"><value>Signal names</value></data>
   <data name="SettingKeepWiresApart" xml:space="preserve"><value>Keep automatic wires apart</value></data>
-  <data name="RevisionNone" xml:space="preserve"><value>Not released yet. Output ▸ Release revision makes the first one.</value></data>
-  <data name="RevisionNewest" xml:space="preserve"><value>Newest revision</value></data>
-  <data name="RevisionOlder" xml:space="preserve"><value>Earlier revisions</value></data>
-  <data name="RevisionIndex" xml:space="preserve"><value>Revision</value></data>
+  <data name="RevisionNone" xml:space="preserve"><value>No row yet. Add one to note what changed; it is printed in the title block of every page.</value></data>
+  <data name="RevisionIndex" xml:space="preserve"><value>Rev</value></data>
   <data name="RevisionDate" xml:space="preserve"><value>Date</value></data>
   <data name="RevisionAuthor" xml:space="preserve"><value>Author</value></data>
   <data name="RevisionText" xml:space="preserve"><value>What changed</value></data>
-  <data name="RevisionTakeBack" xml:space="preserve"><value>Take back revision {0}</value></data>
-  <data name="RevisionTakeBackTip" xml:space="preserve"><value>Removes this revision when you press OK. The wire numbers it locked stay locked.</value></data>
-  <data name="RevisionBadDate" xml:space="preserve"><value>Write the date of the revision as year-month-day, such as 2026-12-31.</value></data>
+  <data name="RevisionBadDate" xml:space="preserve"><value>Revision {0}: write the date as year-month-day, such as 2026-12-31.</value></data>
   <data name="PlotFrameDialogTitle" xml:space="preserve"><value>Plot frame</value></data>
   <data name="PlotFrameSearchHint" xml:space="preserve"><value>Search frames</value></data>
   <data name="PlotFrameWhereProject" xml:space="preserve"><value>This project</value></data>
@@ -995,4 +991,9 @@
   <data name="TextChannelLoad" xml:space="preserve"><value>Load</value></data>
   <data name="PropertiesChannel" xml:space="preserve"><value>I/O channel</value></data>
   <data name="TextChannelName" xml:space="preserve"><value>Channel name</value></data>
+  <data name="RevisionHint" xml:space="preserve"><value>Printed at the left of the title block on every page, newest on top; the Rev cell takes the newest row. When there are more rows than it has room for, the newest are printed.</value></data>
+  <data name="RevisionAdd" xml:space="preserve"><value>Add row</value></data>
+  <data name="RevisionRemove" xml:space="preserve"><value>Remove this row</value></data>
+  <data name="RevisionNoIndex" xml:space="preserve"><value>Every row needs a revision, such as A or 1.</value></data>
+  <data name="RevisionTwice" xml:space="preserve"><value>Revision {0} is there twice.</value></data>
 </root>

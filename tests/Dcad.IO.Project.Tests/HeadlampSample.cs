@@ -129,7 +129,7 @@ internal static class HeadlampSample
         Symbol(1, 3, Relay, "contact", 180, 140);
         Symbol(1, 4, Relay, "coil", 180, 80);
         Symbol(1, 5, Switch, null, 300, 80);
-        Symbol(1, 6, Ground, "1", 180, 30);
+        Symbol(1, 6, Ground, "1", 180, 60);
         Symbol(2, 7, Splice, "1", 80, 150);
         Symbol(2, 8, LampLeft, "lamp", 200, 200);
         Symbol(2, 9, LampRight, "lamp", 200, 100);

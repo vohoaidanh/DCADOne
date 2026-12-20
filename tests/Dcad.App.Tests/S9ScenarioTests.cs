@@ -72,7 +72,7 @@ public sealed class S9ScenarioTests
         {
             d.SelectedStart = d.Starts.Single(s => s is { IsBlank: true, Frame.Format.Paper: "A3" });
             d.NextCommand.Execute(null);
-            d.SelectedTitleBlock = d.TitleBlocks.Single(t => t.Block?.Id == StandardTitleBlock.Id);
+            d.SelectedTitleBlock = d.TitleBlocks.Single(t => t.Block?.Id == RevisionTitleBlock.Id);
             d.NextCommand.Execute(null);
             d.Name = "ACME A3";
             d.Target = d.Targets.Single(t => t.SourceId == "acme");

@@ -306,7 +306,7 @@
   <data name="UiAddVariable" xml:space="preserve"><value>Thêm biến</value></data>
   <data name="UiVariableName" xml:space="preserve"><value>Tên biến</value></data>
   <data name="UiValue" xml:space="preserve"><value>Giá trị</value></data>
-  <data name="UiRevisions" xml:space="preserve"><value>Phiên bản</value></data>
+  <data name="UiRevisions" xml:space="preserve"><value>Lịch sử sửa đổi</value></data>
   <data name="UiStatistics" xml:space="preserve"><value>Thống kê</value></data>
   <data name="UiPagesColon" xml:space="preserve"><value>Trang:</value></data>
   <data name="UiDevicesColon" xml:space="preserve"><value>Thiết bị:</value></data>
@@ -853,16 +853,12 @@
   <data name="TableLayoutDefault" xml:space="preserve"><value>Bố cục mặc định</value></data>
   <data name="SettingSignalNames" xml:space="preserve"><value>Tên tín hiệu</value></data>
   <data name="SettingKeepWiresApart" xml:space="preserve"><value>Tách các dây tự động nằm đè lên nhau</value></data>
-  <data name="RevisionNone" xml:space="preserve"><value>Chưa phát hành. Xuất bản ▸ Phát hành phiên bản để tạo bản đầu tiên.</value></data>
-  <data name="RevisionNewest" xml:space="preserve"><value>Phiên bản mới nhất</value></data>
-  <data name="RevisionOlder" xml:space="preserve"><value>Các phiên bản trước</value></data>
-  <data name="RevisionIndex" xml:space="preserve"><value>Phiên bản</value></data>
+  <data name="RevisionNone" xml:space="preserve"><value>Chưa có dòng nào. Thêm một dòng để ghi lại thay đổi; dòng này được in trong khung tên của mọi trang.</value></data>
+  <data name="RevisionIndex" xml:space="preserve"><value>Bản</value></data>
   <data name="RevisionDate" xml:space="preserve"><value>Ngày</value></data>
   <data name="RevisionAuthor" xml:space="preserve"><value>Người làm</value></data>
   <data name="RevisionText" xml:space="preserve"><value>Nội dung thay đổi</value></data>
-  <data name="RevisionTakeBack" xml:space="preserve"><value>Thu hồi phiên bản {0}</value></data>
-  <data name="RevisionTakeBackTip" xml:space="preserve"><value>Xoá phiên bản này khi bấm OK. Các số dây nó đã khoá vẫn được khoá.</value></data>
-  <data name="RevisionBadDate" xml:space="preserve"><value>Nhập ngày của phiên bản theo năm-tháng-ngày, ví dụ 2026-12-31.</value></data>
+  <data name="RevisionBadDate" xml:space="preserve"><value>Bản {0}: nhập ngày theo năm-tháng-ngày, ví dụ 2026-12-31.</value></data>
   <data name="PlotFrameDialogTitle" xml:space="preserve"><value>Khung bản vẽ (Plot frame)</value></data>
   <data name="PlotFrameSearchHint" xml:space="preserve"><value>Tìm khung</value></data>
   <data name="PlotFrameWhereProject" xml:space="preserve"><value>Dự án này</value></data>
@@ -995,4 +991,9 @@
   <data name="TextChannelLoad" xml:space="preserve"><value>Tải</value></data>
   <data name="PropertiesChannel" xml:space="preserve"><value>Kênh I/O</value></data>
   <data name="TextChannelName" xml:space="preserve"><value>Tên kênh</value></data>
+  <data name="RevisionHint" xml:space="preserve"><value>In ở bên trái khung tên trên mọi trang, mới nhất ở trên cùng; ô Bản lấy theo dòng mới nhất. Khi nhiều hơn số dòng của bảng, các dòng mới nhất được in.</value></data>
+  <data name="RevisionAdd" xml:space="preserve"><value>Thêm dòng</value></data>
+  <data name="RevisionRemove" xml:space="preserve"><value>Xoá dòng này</value></data>
+  <data name="RevisionNoIndex" xml:space="preserve"><value>Mỗi dòng cần có bản sửa đổi, ví dụ A hoặc 1.</value></data>
+  <data name="RevisionTwice" xml:space="preserve"><value>Bản {0} bị ghi hai lần.</value></data>
 </root>

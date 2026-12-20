@@ -89,7 +89,7 @@ public sealed class FrameRenderingTests
     private static bool SameBitmap(SKBitmap a, SKBitmap b) => a.Bytes.AsSpan().SequenceEqual(b.Bytes);
 
     private static PlotFrame WithRevisions(int rows) =>
-        A3 with { TitleBlocks = [.. A3.TitleBlocks, new TitleBlockPlacement { Block = RevisionHistoryBlock.Create(rows), OffsetYMm = 40 }] };
+        A3 with { TitleBlocks = [new TitleBlockPlacement { Block = StandardTitleBlock.Create() }, new TitleBlockPlacement { Block = RevisionHistoryBlock.Create(rows), OffsetYMm = 40 }] };
 
     [Fact]
     public void ARevisionHistory_ShowsTheProjectsRevisions_AndGrowsWithThem()

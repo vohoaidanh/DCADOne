@@ -1176,15 +1176,15 @@ public sealed class SchematicPages
         await _host.ShowDialogAsync(new NewPageDialog { DataContext = viewModel }).ConfigureAwait(true);
     }
 
-    /// <summary>PR-02, SR-DEV-15: Shows the Project properties dialog.</summary>
-    public async Task ShowProjectPropertiesAsync()
+    /// <summary>PR-02, SR-DEV-15: Shows the Project properties dialog on <paramref name="page"/>.</summary>
+    public async Task ShowProjectPropertiesAsync(int page = 0)
     {
         if (_host.Store is not { } store)
         {
             return;
         }
 
-        var viewModel = new ProjectPropertiesViewModel(store);
+        var viewModel = new ProjectPropertiesViewModel(store) { Page = page };
         await _host.ShowDialogAsync(new ProjectPropertiesDialog { DataContext = viewModel }).ConfigureAwait(true);
     }
 

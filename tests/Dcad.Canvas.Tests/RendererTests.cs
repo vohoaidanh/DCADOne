@@ -40,15 +40,19 @@ public sealed class RendererTests
                 Properties = Dcad.Core.Collections.ValueDictionary.Create([
                 new KeyValuePair<string, string>("company", "Example Machinery"), new("customer", "Internal R&D"), new("number", "DWG-2026-042")])
             },
-            Revisions = [new Revision("B", new DateTimeOffset(2026, 12, 19, 0, 0, 0, TimeSpan.Zero), "An", "x")],
+            Revisions =
+            [
+                new Revision("A", new DateTimeOffset(2026, 11, 20, 0, 0, 0, TimeSpan.Zero), "Nguyen Van An", "First issue"),
+                new Revision("B", new DateTimeOffset(2026, 12, 19, 0, 0, 0, TimeSpan.Zero), "An", "Đổi cầu chì F3 từ 10 A lên 15 A, thêm van Y4"),
+            ],
         };
         var frame = PlotFrameDefaults.Shipped[frameId];
         var block = frame.BoundsOf(frame.TitleBlocks[0]);
 
-        using var bitmap = new SKBitmap(1120, 270);
+        using var bitmap = new SKBitmap(1900, 380);
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.White);
-        Renderer.DrawFrame(canvas, new Viewport(new Point2((block.MinX + block.MaxX) / 2, (block.MinY + block.MaxY) / 2), 6, 1120, 270), frame, doc.Sheets[S(1)], document: doc);
+        Renderer.DrawFrame(canvas, new Viewport(new Point2((block.MinX + block.MaxX) / 2, (block.MinY + block.MaxY) / 2), 6, 1900, 380), frame, doc.Sheets[S(1)], document: doc);
         canvas.Flush();
         using var image = SKImage.FromBitmap(bitmap);
         using var data = image.Encode(SKEncodedImageFormat.Png, 100);

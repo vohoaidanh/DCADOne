@@ -1796,6 +1796,35 @@ Existing drawings: a channel drawn before as a small symbol stays as it is until
                    the new way at once, its pins further apart.
 Affected:          ADR 0023, docs/05-file-format.md, `items/device-functions.md` MD-14.
 
+### CR-52  Revision history in the title block; making parts and symbols in steps    Status: Approved 2026-12-20 (owner: "duyet")
+Raised:            2026-12-20, owner: the revision history need not be a separate thing, it is part of the title block, at its left and joined to
+                   it, typed by hand to note the changes; and making a new symbol or part is hard and its workflow confusing.
+Found:             1. The history was a block of its own above the title block, and only the newest row could be edited (CR-48).
+                   2. *New symbol* asks for an id on the command line and nothing else. The symbol is always of the type *Black box* and no screen
+                      changes that, so a coil a company draws is never offered for a coil.
+                   3. A symbol is edited in the part editor, with the part's sections around it.
+                   4. *New part* asks for the number first; pins are mapped afterwards, in a window of seven regions; a drawing of one's own is made
+                      somewhere else first.
+Elsewhere:         EPLAN prints revisions through the form of the plot frame, from data of the project and its pages; a part is made of function
+                   templates, and the symbols offered are those of the function type.
+Decision:          a. **Title block** (slice a). One block, the history at its left as high as the title block: `dcad/iso7200-revisions` (310 × 40 mm,
+                      7 rows) on A3 and larger, `-a4` (262 × 35 mm, 6 rows) on A4 landscape. A4 portrait has no room beside 175 mm: its block
+                      has 4 rows on top. The shipped frames use them; `dcad/*-landscape-revisions` and `dcad/revision-history-*` are no longer
+                      shipped. A project keeps its copies until *Update from library*.
+                   b. The history is one list for the project, written in Project properties ▸ *Revision history*: add (next index, today, the
+                      author filled in), edit and remove any row. A double click on the history on a page opens it. The newest rows print, all are
+                      kept; the *Rev* cell is the newest row's. `RELEASE` stays for who wants it and adds a row. This ends "older rows are read
+                      only" of CR-48.
+                   c. **Symbols** (slice b). *New symbol* is one dialog: what it draws (function type), what it starts from (a symbol, a box with
+                      pins, blank, an SVG file), its name and library; the id is made from the name. The symbol editor shows drawing only: the
+                      points the type needs with what is missing, the tools, the symbol's own properties with the type, which can be changed.
+                   d. **Parts** (slice c). *New part* in three steps: kind → drawings and pins → number and library. In step two each piece shows
+                      its picture, *Change drawing…* offers the symbols of its type, and *Draw a new one* comes back to the same step. The full
+                      editor stays for what the steps do not ask.
+Not in it:         a history per page; notes that wrap over several lines.
+File format:       none.
+Affected:          TB-01, TB-10, PR-02, SR-DEV-15, CR-48, `items/part-editor.md`, `items/symbol-editor.md`.
+
 ### CR-49  Ready for a second workspace and for plugins    Status: Proposed 2026-12-19
 Raised:            2026-12-19, as CR-47. Comes after the Schematic sign-off (S9), before U4 (harness).
 Found:             1. The registry takes `Tools` and `Representations` and nothing reads them; of an `EntityKinds` entry only its existence
