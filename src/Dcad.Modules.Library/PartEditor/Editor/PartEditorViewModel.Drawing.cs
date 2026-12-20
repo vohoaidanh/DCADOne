@@ -100,6 +100,7 @@ public sealed partial class PartEditorViewModel
     {
         ArgumentNullException.ThrowIfNull(id);
         _mode = null;
+        _pointToPlace = null;
         _linkFrom = null;
         Interaction.ToolPreviews = null;
         _drawing.SetTool(null);
@@ -110,6 +111,20 @@ public sealed partial class PartEditorViewModel
             {
                 ActiveTool = SelectTool;
                 Prompt = LibraryStrings.PromptReadOnlyDrawing;
+                return;
+            }
+
+            if (id == LinkMode && IsSymbolMode)
+            {
+                ActiveTool = SelectTool; // the links are the function type's (ADR 0023 §8)
+                UpdatePrompt();
+                return;
+            }
+
+            if (id is PinMode or PinRowMode && IsSymbolMode && NextPoint() is null)
+            {
+                ActiveTool = SelectTool;
+                Prompt = LibraryStrings.Format(LibraryStrings.PromptNoMorePoints, SymbolTypeName);
                 return;
             }
 

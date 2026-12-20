@@ -1,0 +1,189 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:e="using:Dcad.Modules.Library.PartEditor.Editor"
+             xmlns:v="using:Dcad.Modules.Library.PartEditor.Views"
+             xmlns:loc="using:Dcad.Modules.Library"
+             xmlns:canvas="using:Dcad.Canvas.Avalonia"
+             x:Class="Dcad.Modules.Library.PartEditor.Views.SymbolEditorView"
+             x:DataType="e:PartEditorViewModel">
+  <!-- CR-52 b: the symbol editor shows drawing only. Left the points the function type needs and what is missing; centre the
+       drawing with its tools; right the fields of the symbol or of what is selected. Every decision is in the view model. -->
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Dcad.Modules.Library/Styles/StudioStyles.axaml" />
+    <Style Selector="TextBlock.dim">
+      <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
+    </Style>
+    <Style Selector="TextBlock.error">
+      <Setter Property="Foreground" Value="{DynamicResource ShErrBrush}" />
+    </Style>
+    <Style Selector="Button.palette">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Foreground" Value="{DynamicResource ShInkBrush}" />
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="Margin" Value="0,1" />
+      <Setter Property="CornerRadius" Value="5" />
+    </Style>
+    <Style Selector="Button.palette.on">
+      <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ShPrimaryBrush}" />
+    </Style>
+    <!-- A point of the type: drawn green, missing amber (drag it onto the drawing), not needed plain. -->
+    <Style Selector="Button.point">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="Margin" Value="0,0,0,5" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{DynamicResource ShCardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShCardLineBrush}" />
+    </Style>
+    <Style Selector="Button.point.placed">
+      <Setter Property="Background" Value="{DynamicResource ShOkSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShOkLineBrush}" />
+    </Style>
+    <Style Selector="Button.point.missing">
+      <Setter Property="Background" Value="{DynamicResource ShWarnSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShWarnLineBrush}" />
+    </Style>
+    <Style Selector="Button.point.extra">
+      <Setter Property="Background" Value="{DynamicResource ShErrSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShErrLineBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="e:EditorField">
+      <v:EditorFieldView />
+    </DataTemplate>
+    <DataTemplate DataType="e:SymbolSection">
+      <StackPanel>
+        <TextBlock Classes="title" Margin="14,12,14,8" Text="{Binding Title}" />
+        <ItemsControl ItemsSource="{Binding Fields}" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="e:SymbolPointSection">
+      <StackPanel>
+        <TextBlock Classes="title" Margin="14,12,14,8" Text="{Binding Title}" />
+        <ItemsControl ItemsSource="{Binding Fields}" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="e:GraphicSection">
+      <StackPanel>
+        <TextBlock Classes="title" Margin="14,12,14,8" Text="{Binding Title}" />
+        <ItemsControl ItemsSource="{Binding StyleFields}" />
+        <ItemsControl ItemsSource="{Binding Geometry}" Margin="0,6,0,0" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Padding="16,10" Background="{DynamicResource ShCardBrush}"
+            BorderBrush="{DynamicResource ShCardLineBrush}" BorderThickness="0,0,0,1">
+      <DockPanel>
+        <Border DockPanel.Dock="Left" Classes="board" Width="44" Height="44" CornerRadius="8" Margin="0,0,14,0">
+          <canvas:SymbolPreview Symbol="{Binding Thumbnail}" Inset="5" TextElement.Foreground="{DynamicResource ShInkBrush}" />
+        </Border>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Border Classes="pill" Classes.ok="{Binding ArePointsComplete}" Classes.warn="{Binding !ArePointsComplete}">
+            <StackPanel Orientation="Horizontal">
+              <Ellipse />
+              <TextBlock Text="{Binding PointsStatus}" />
+            </StackPanel>
+          </Border>
+          <Button Command="{Binding SaveAction.Command}" Classes="primary" Padding="18,6" ToolTip.Tip="{Binding SaveAction.Tip}"
+                  Content="{x:Static loc:LibraryStrings.EditorSave}" />
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center" Spacing="3">
+          <TextBlock Text="{Binding Title}" Classes="title" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding SymbolKind}" Classes="sub" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- A symbol of a library that cannot be written says so, with the way out. -->
+    <Border DockPanel.Dock="Top" IsVisible="{Binding IsReadOnly}" Padding="16,7" Background="{DynamicResource ShWarnSoftBrush}"
+            BorderBrush="{DynamicResource ShWarnLineBrush}" BorderThickness="0,0,0,1">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="{x:Static loc:LibraryStrings.ReadOnlySymbol}" VerticalAlignment="Center" Foreground="{DynamicResource ShWarnInkBrush}" />
+        <Button Classes="strong" Content="{x:Static loc:LibraryStrings.EditorDuplicateToEdit}" Click="OnDuplicate" />
+      </StackPanel>
+    </Border>
+
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" IsVisible="{Binding HasMessage}" Margin="16,5"
+               Classes.error="{Binding IsError}" TextWrapping="Wrap" />
+
+    <Grid ColumnDefinitions="200,*,4,320">
+      <Border Background="{DynamicResource ShPageBrush}" BorderBrush="{DynamicResource ShCardLineBrush}" BorderThickness="0,0,1,0">
+        <DockPanel Margin="12,12,12,8">
+          <TextBlock DockPanel.Dock="Top" Classes="caption" Text="{x:Static loc:LibraryStrings.PanePoints}" Margin="0,0,0,8" />
+          <StackPanel DockPanel.Dock="Bottom" Spacing="6">
+            <TextBlock Classes="sub" TextWrapping="Wrap" Text="{x:Static loc:LibraryStrings.PointsHint}" IsVisible="{Binding !ArePointsComplete}" />
+            <ItemsControl ItemsSource="{Binding SymbolNotes}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Classes="sub error" Text="{Binding}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <Button DockPanel.Dock="Bottom" Classes="outline" HorizontalAlignment="Stretch" Margin="0,4,0,8" Content="{x:Static loc:LibraryStrings.ActionAddPoint}"
+                  Command="{Binding AddPointCommand}" IsVisible="{Binding CanAddPoint}" />
+          <ScrollViewer>
+            <ItemsControl x:Name="PointList" ItemsSource="{Binding Points}" VerticalAlignment="Top">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="e:SymbolPointRow">
+                  <Button Classes="point" Classes.placed="{Binding IsPlaced}" Classes.missing="{Binding IsMissing}" Classes.extra="{Binding IsExtra}"
+                          Command="{Binding $parent[UserControl].((e:PartEditorViewModel)DataContext).ChoosePointCommand}" CommandParameter="{Binding}">
+                    <DockPanel>
+                      <TextBlock DockPanel.Dock="Left" Text="{Binding Mark}" Width="18" />
+                      <TextBlock DockPanel.Dock="Right" Classes="sub" Text="{Binding Detail}" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <Grid Grid.Column="1">
+        <canvas:CadCanvasControl x:Name="Canvas" SmoothZoom="True" GridStepMm="2.5" IsBoard="True" Scene="{Binding Scene}" InteractionState="{Binding Interaction}" />
+        <Border IsVisible="{Binding CanDraw}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12" Padding="5" Width="158"
+                CornerRadius="8" Background="{DynamicResource ShSurfaceBrush}" BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1">
+          <ItemsControl ItemsSource="{Binding Palette}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="e:PaletteTool">
+                <Button Classes="flat palette" Classes.on="{Binding IsActive}" ToolTip.Tip="{Binding Tip}" ToolTip.Placement="Right"
+                        Command="{Binding $parent[UserControl].((e:PartEditorViewModel)DataContext).UseToolCommand}" CommandParameter="{Binding}">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="{Binding Glyph}" Width="22" TextAlignment="Center" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Key}" Classes="sub" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  </DockPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+        <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12" Padding="14,6" CornerRadius="14" MaxWidth="620"
+                Background="{DynamicResource ShCardBrush}" BorderBrush="{DynamicResource ShCardLineBrush}" BorderThickness="1">
+          <TextBlock Text="{Binding Prompt}" Classes="sub" TextTrimming="CharacterEllipsis" />
+        </Border>
+        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,12,0" Orientation="Horizontal" Spacing="12">
+          <TextBlock x:Name="PointerText" Classes="sub mono" />
+          <TextBlock x:Name="ZoomText" Classes="sub mono" />
+        </StackPanel>
+      </Grid>
+
+      <GridSplitter Grid.Column="2" ResizeDirection="Columns" Background="{DynamicResource ShLine2Brush}" />
+      <Border Grid.Column="3" Background="{DynamicResource ShCardBrush}">
+        <ScrollViewer x:Name="PropertiesPane">
+          <ItemsControl ItemsSource="{Binding VisibleSections}" Margin="0,0,0,12" />
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

@@ -72,20 +72,16 @@ public static class PartEditorOpening
         return true;
     }
 
-    /// <summary>NEWSYMBOL &lt;namespace/name&gt; (SD-01, K-07): an empty symbol in symbol mode, saved to the first writable
-    /// library (else the open project). An id some source holds is refused.</summary>
+    /// <summary>NEWSYMBOL (SD-01, CR-52 b): the New symbol dialog; with an id typed (<c>user.sym/valve</c>) an empty symbol of that id, of no
+    /// type yet, in the first writable library (else the open project). An id some source holds is refused.</summary>
     public static bool NewSymbol(IUiHost host, string text)
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(text);
         if (string.IsNullOrWhiteSpace(text))
         {
-            host.Ask("NEWSYMBOL", LibraryStrings.AskSymbolId, answer =>
-            {
-                NewSymbol(host, answer);
-                return null;
-            });
-            return false;
+            _ = NewSymbolAsync(host);
+            return true;
         }
 
         if (!SymbolRef.TryParse(text.Trim(), out var id) || id.Value.StartsWith("dcad.", StringComparison.Ordinal))
@@ -94,27 +90,59 @@ public static class PartEditorOpening
             return false;
         }
 
-        if (host.Library.Catalog.TryGetSymbol(id, out _) || host.Store?.Current.LocalSymbols.ContainsKey(id) == true)
+        if (IsTaken(host, id))
         {
             host.Report(LibraryStrings.Format(LibraryStrings.SymbolIdTaken, id.Value), MessageSeverity.Warning);
             return false;
         }
 
-        var target = host.Library.Sources.FirstOrDefault(s => s is { ReadOnly: false, Missing: false } && s.Kind != Sdk.Library.LibrarySourceKind.Bundled)?.Id
-            ?? (host.Store is not null ? LibraryIndex.ProjectId : null);
-        if (target is null)
+        if (Targets(host) is not [var target, ..])
         {
             host.Report(LibraryStrings.NoWritableTarget, MessageSeverity.Warning);
             return false;
         }
 
-        var name = id.Value[(id.Value.LastIndexOf('/') + 1)..];
-        var symbol = new LibrarySymbol { Id = id, Names = Core.Collections.ValueDictionary.Create([new KeyValuePair<string, string>("en", name)]) };
-        var key = SymbolKeyOf(target, id);
-        PendingSymbols.GetOrCreateValue(host)[key] = new PartEditSession(SymbolMode.Draft(symbol), SymbolTargetOf(host, target), isNew: true);
-        host.OpenView(SymbolEditorDocumentKind.KindId, key);
+        OpenNew(host, new LibrarySymbol { Id = id, Names = Core.Collections.ValueDictionary.Create([new KeyValuePair<string, string>("en", id.Id)]) }, target.Value);
         return true;
     }
+
+    /// <summary>The New symbol dialog (CR-52 b), then the symbol editor on the unsaved symbol.</summary>
+    /// <param name="copyOf">Save as / Duplicate to edit: the symbol to start from, chosen already.</param>
+    public static async Task NewSymbolAsync(IUiHost host, LibrarySymbol? copyOf = null)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        var dialog = new NewSymbolViewModel(host, copyOf);
+        await host.ShowDialogAsync(new NewSymbolDialog { DataContext = dialog }).ConfigureAwait(true);
+        if (dialog.Result is { } made)
+        {
+            OpenNew(host, made.Symbol, made.Target);
+        }
+    }
+
+    private static void OpenNew(IUiHost host, LibrarySymbol symbol, string target)
+    {
+        var key = SymbolKeyOf(target, symbol.Id);
+        PendingSymbols.GetOrCreateValue(host)[key] = SymbolMode.Session(symbol, SymbolTargetOf(host, target), id => TypeOf(host, id), isNew: true);
+        host.OpenView(SymbolEditorDocumentKind.KindId, key);
+    }
+
+    /// <summary>A source holds the id, or the project does.</summary>
+    internal static bool IsTaken(IUiHost host, SymbolRef id) =>
+        host.Library.Catalog.TryGetSymbol(id, out _) || host.Store?.Current.LocalSymbols.ContainsKey(id) == true;
+
+    /// <summary>Where a new part or symbol can be saved: the writable libraries in their order, then the open project.</summary>
+    internal static IReadOnlyList<FieldChoice> Targets(IUiHost host) =>
+    [
+        .. host.Library.Sources.Where(s => s is { ReadOnly: false, Missing: false, Enabled: true } && s.Kind != Sdk.Library.LibrarySourceKind.Bundled)
+            .Select(s => new FieldChoice(s.Id, s.Name)),
+        .. host.Store is null ? [] : new[] { new FieldChoice(LibraryIndex.ProjectId, LibraryStrings.ThisProject) },
+    ];
+
+    /// <summary>A function type: the project's copy, else the libraries', else a built-in one.</summary>
+    internal static FunctionDefinition? TypeOf(IUiHost host, FunctionTypeId id) =>
+        host.Store is { } store
+            ? FunctionTypes.TryFind(store.Current, host.Library.Catalog, id, out var type) ? type : null
+            : FunctionTypes.Find(host.Library.Catalog, id);
 
     // The unsaved symbols of NEWSYMBOL, waiting for their tab (per host).
     private static readonly ConditionalWeakTable<IUiHost, Dictionary<string, PartEditSession>> PendingSymbols = new();
@@ -137,7 +165,7 @@ public static class PartEditorOpening
             : host.Library.Catalog.TryGetSymbol(id, out var held) ? held : null;
         return symbol is null
             ? throw new InvalidOperationException(LibraryStrings.Format(LibraryStrings.EditSymbolUnknown, id.Value))
-            : new PartEditSession(SymbolMode.Draft(symbol), SymbolTargetOf(host, target));
+            : SymbolMode.Session(symbol, SymbolTargetOf(host, target), type => TypeOf(host, type));
     }
 
     internal static IPartSaveTarget SymbolTargetOf(IUiHost host, string target) =>
@@ -308,8 +336,8 @@ internal sealed class PartEditorDocumentKind : IDocumentKind
     }
 }
 
-/// <summary>K-07 (D-89): a library symbol on its own in the same editor, one tab per symbol and target; a tab on a
-/// project symbol closes with the project.</summary>
+/// <summary>K-07 (D-89), CR-52 b: a library symbol on its own - the same editing, a screen of drawing only; one tab per symbol and
+/// target; a tab on a project symbol closes with the project.</summary>
 internal sealed class SymbolEditorDocumentKind : IDocumentKind
 {
     public const string KindId = "library.symbol";
@@ -339,6 +367,6 @@ internal sealed class SymbolEditorDocumentKind : IDocumentKind
             PartEditorOpening.Register(host, KindId, key, editor);
         }
 
-        return new PartEditorView { DataContext = editor };
+        return new SymbolEditorView { DataContext = editor };
     }
 }

@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using System.Globalization;
 using Dcad.Core;
 using Dcad.Core.Collections;
 using Dcad.Core.Commands;
@@ -23,14 +24,16 @@ public static class SymbolMode
 
     public const string Port = "P";
 
+    private const string CarrierMaker = "symbol";
+
     /// <summary>The draft of <paramref name="symbol"/> in symbol mode.</summary>
     public static ComponentDraft Draft(LibrarySymbol symbol)
     {
         ArgumentNullException.ThrowIfNull(symbol);
         var part = new Part
         {
-            Id = PartId.Parse("symbol/" + symbol.Id.Value.Replace('/', '.')),
-            Manufacturer = "symbol",
+            Id = PartId.Parse(CarrierMaker + "/" + symbol.Id.Value.Replace('/', '.')),
+            Manufacturer = CarrierMaker,
             Mpn = Name(symbol),
             Description = symbol.Description,
             Group = ProductGroupId.Generic,
@@ -49,6 +52,13 @@ public static class SymbolMode
         return new ComponentDraft(part) { Symbols = ValueDictionary<SymbolRef, LibrarySymbol>.Empty.SetItem(symbol.Id, symbol) };
     }
 
+    /// <summary>Whether a part is only the carrier <see cref="Draft"/> makes.</summary>
+    public static bool IsCarrier(Part part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        return part.Id.Manufacturer == CarrierMaker && part.Functions is [{ Id: Role }];
+    }
+
     /// <summary>The symbol a symbol-mode draft edits.</summary>
     public static LibrarySymbol? SymbolOf(ComponentDraft draft)
     {
@@ -56,11 +66,22 @@ public static class SymbolMode
         return draft.Part.Functions.FirstOrDefault(m => m.Id == Role) is { } map && draft.Symbols.TryGetValue(map.Drawn(), out var symbol) ? symbol : null;
     }
 
-    /// <summary>The English name, else the last part of the id.</summary>
+    /// <summary>A session on <paramref name="symbol"/>, checked as a symbol (<see cref="SymbolChecks"/>).</summary>
+    /// <param name="typeOf">Finds a function type (the project's copies and the libraries').</param>
+    public static PartEditSession Session(LibrarySymbol symbol, IPartSaveTarget target, Func<FunctionTypeId, FunctionDefinition?> typeOf, bool isNew = false)
+    {
+        ArgumentNullException.ThrowIfNull(typeOf);
+        return new PartEditSession(Draft(symbol), target, isNew)
+        {
+            CheckDraft = d => SymbolOf(d) is { } now ? SymbolChecks.Of(now, typeOf(FunctionTypes.ForSymbol(now))) : [],
+        };
+    }
+
+    /// <summary>The name to show (<see cref="LibrarySymbol.DisplayName"/>) in the UI language.</summary>
     public static string Name(LibrarySymbol symbol)
     {
         ArgumentNullException.ThrowIfNull(symbol);
-        return symbol.Names.TryGetValue("en", out var name) && !string.IsNullOrWhiteSpace(name) ? name : symbol.Id.Value[(symbol.Id.Value.LastIndexOf('/') + 1)..];
+        return symbol.DisplayName(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
     }
 
     /// <summary>
@@ -98,6 +119,12 @@ public static class SymbolMode
         }
 
         var mapping = parts.Where(p => p.Functions.Any(m => m.Symbol == symbol.Id)).ToList();
+        if (stored is not null && FunctionTypes.ForSymbol(stored) != FunctionTypes.ForSymbol(symbol)
+            && mapping.Where(p => p.Functions.Any(m => m.Symbol == symbol.Id && m.Type != FunctionTypes.ForSymbol(symbol))).Select(p => p.Mpn).ToList() is { Count: > 0 } others)
+        {
+            return new SymbolSavePlan([], renamed, mapping.Count, LibraryStrings.Format(LibraryStrings.SymbolTypeUsed, string.Join(", ", others.Take(5))));
+        }
+
         foreach (var pin in removed)
         {
             var users = mapping.Where(p => p.Functions.Any(m => m.Symbol == symbol.Id && m.Points.ContainsKey(pin))).Select(p => p.Mpn).ToList();

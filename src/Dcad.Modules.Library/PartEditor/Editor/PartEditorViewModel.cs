@@ -77,7 +77,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         _lookup = lookup ?? new HostSymbolLookup(host, session.Target);
         ConfirmSave = ShowSavePreviewAsync;
         PickSymbol = ShowSymbolPickerAsync;
-        var context = new PartEditorContext(session, host.Library) { Lookup = _lookup, OpenSymbol = id => host.RunCommand($"EDITSYMBOL {id}") };
+        var context = new PartEditorContext(session, host.Library) { Lookup = _lookup, OpenSymbol = id => host.RunCommand($"EDITSYMBOL {id}"), TypeOf = TypeOf, SelectPoint = SelectPoint };
         Sections = [.. PartEditorSections.All.Select(make => make(context))];
         Actions = PartEditorActions.All(this);
         Interaction = new InteractionState(new Viewport(Point2.Origin, Viewport.FullSizeZoom * 4, 800, 600));
@@ -87,6 +87,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         _drawing.TextRequested += OnTextRequested;
         Session.Changed += OnSessionChanged;
         Refresh();
+        UpdatePrompt();
     }
 
     public event EventHandler? HistoryChanged;
@@ -215,7 +216,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     /// <summary>The header's status was clicked: the view shows the Checks table.</summary>
     public event EventHandler? ChecksRequested;
 
-    /// <summary>The MPN, with ● while there are unsaved changes (PE-01).</summary>
+    /// <summary>The part number or the symbol's name, with ● while there are unsaved changes (PE-01).</summary>
     public string Title => (Session.IsDirty ? "● " : string.Empty) + (string.IsNullOrWhiteSpace(Session.Draft.Mpn) ? Session.Draft.Id.Value : Session.Draft.Mpn);
 
     public bool HasMessage => !string.IsNullOrEmpty(Message);
@@ -251,8 +252,9 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
         }
 
         var saved = result.Part ?? Session.Draft;
-        var text = LibraryStrings.Format(LibraryStrings.EditorSaved, saved.Mpn, saved.Revision, Session.Target.Name);
-        if (result.SymbolCount > 0)
+        var text = IsSymbolMode ? LibraryStrings.Format(LibraryStrings.SymbolSaved, saved.Mpn, Session.Target.Name)
+            : LibraryStrings.Format(LibraryStrings.EditorSaved, saved.Mpn, saved.Revision, Session.Target.Name);
+        if (!IsSymbolMode && result.SymbolCount > 0)
         {
             text += " " + LibraryStrings.Format(LibraryStrings.SavedSymbols, result.SymbolCount);
         }
@@ -297,9 +299,9 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
     }
 
     /// <summary>Save as / Duplicate to edit (PE-01, PE-03): the New part dialog as a copy of the draft (its functions are
-    /// drawn by the same symbols, ADR 0023 §2).</summary>
+    /// drawn by the same symbols, ADR 0023 §2); a symbol the New symbol dialog, started from it (CR-52 b).</summary>
     public Task SaveAsAsync() => IsSymbolMode
-        ? Task.CompletedTask
+        ? PartEditorOpening.NewSymbolAsync(_host, copyOf: OwnSymbol)
         : PartEditorOpening.NewPartAsync(_host, copyOf: Session.Draft);
 
     /// <summary>Selects the component, a function or a pin (the tree, the tables and the canvas all come here).</summary>
@@ -473,6 +475,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
 
         ShowFunction(Selection.Role ?? CurrentFunction?.Role);
         RefreshTables(part);
+        RefreshPoints();
         ApplySelection();
         foreach (var action in Actions)
         {

@@ -10,53 +10,45 @@ symbol is saved to a library or the project and can be mapped by a part at once 
 
 ---
 
+> **CR-52 b (2026-12-20):** SD-01, SD-02, SD-04 (the pins grid) and SD-07 below are the built ones; the drafts they replace are in the
+> history of this file. Classes: Library `PartEditor/Editing/SymbolPoints`, `SymbolStarts`, `SymbolChecks`, `SymbolMode.Session`;
+> `Editor/NewSymbolViewModel`, `PartEditorViewModel.Symbol`; `Views/NewSymbolDialog`, `SymbolEditorView`.
+
 ### SD-01 Opening, new symbol
-Document kind `library.symbol` (workspace `*`, one tab per symbol and target); title = the localized name, `●` when
-dirty. Opened by `EDITSYMBOL <namespace/id>`, `NEWSYMBOL` (SR-LIB-03, `Ctrl+Shift+N` in the Library Manager), the
-Symbols tab's menu, the part editor (PE-07). Read-only targets open read-only with *Duplicate to edit…* (as PE-01).
-Working copy, undo and save follow PE-02 (`IEditHistory`, `ISaveableDocument`).
+Document kind `library.symbol` (workspace `*`, one tab per symbol and target); title = the name in the UI language, `●` when dirty.
+Opened by `EDITSYMBOL <namespace/id>`, *New symbol* (`NEWSYMBOL`, SR-LIB-03, `Ctrl+Shift+N` and the menu of the Library page) and
+*Edit the symbol* of a part. A read-only symbol says so with *Duplicate to edit…*, which is the same dialog started from it.
+Working copy, undo and save follow PE-02.
 
 ```
-New symbol                                                  420 × auto
-  Name (en):  [ Solenoid valve          ]   required
-  Name (vi):  [ Van điện từ             ]
-  Id:         [ acme.sym ] / [ solenoid-valve ]   namespace · id; id pre-filled from the English name's slug
-  Category:   [ Actuator              ▾]
-  Start from: (•) Two pins, horizontal   ( ) Two pins, vertical   ( ) Box with [4] pins   ( ) Blank
-              ( ) A copy of [ dcad.iec/solenoid … ]
-  Save in:    [ My library            ▾]
-  [ Create ] [ Cancel ]
+New symbol                                                                           1000 × 680
+┌ What does this symbol draw? ─┐  Start from
+│ [ Find: solenoid, …        ] │  [ An existing symbol ] [ A box with pins ] [ Blank ] [ An SVG file ]
+│  Coil                 A1, A2 │  (the symbols that draw it, as pictures)            [ Another symbol… ]
+│  Solenoid               1, 2 │  Name [ Hydraulic solenoid valve     ]   Save in [ My library ▾ ]
+│  …                           │       user.sym/hydraulic-solenoid-valve
+└──────────────────────────────┘  Its connection points: 1, 2       (the drawing as it will open)
+  Choose what the symbol draws.                                                  [ Cancel ] [ Draw → ]
 ```
-- Namespace: `^[a-z0-9]+(\.[a-z0-9-]+)*$`, default the last used (`AppSettings.LastSymbolNamespace`), else
-  `user.sym`; `dcad.*` is refused (`The namespace dcad is reserved.` / `Không dùng được không gian tên dcad.`).
-- Starts: *Two pins, horizontal* = pins `1` (0, 0, left) and `2` (15, 0, right), stubs 0→2.5 and 12.5→15, an empty
-  10 × 5 body rectangle; *vertical* = the same turned (pin 2 at (0, −15)); *Box with n pins* = what
-  `DefaultSymbolGenerator` draws for n pins on the left; *Blank* = nothing.
+- **What it draws** is a function type and has no default: a symbol is offered only for its type. The search finds names with or
+  without accents. The splice is left out, dcad draws its dot.
+- **Start from**: a symbol that draws the type (*Another symbol…* = any; its pins take, in order, the names of the type's points) · a box
+  with the points, half on each side (a type with any number of pins asks how many) · blank · an SVG file (SD-10, height 10 mm).
+- **Name** in the UI language; the id is made from it (`user.sym/…`, no accents, `-2` while taken) and shown small.
+- The footer says the first thing left to answer. *Draw* opens the editor; nothing is saved until it saves.
+- `NEWSYMBOL user.sym/name` still opens an empty symbol of that id at once, of no type yet (*Black box*).
 
 ### SD-02 Layout and canvas
-```
-┌ Solenoid valve ● ──────────────────────────────────────────────────────────────────────┐
-│ [Save] [Save as…] │ [Undo] [Redo] │ ▸Select ╱Line ⌐Polyline ▭Rect ◯Circle ◠Arc T Text ⊸Pin ⌖Anchor │ [Import SVG…] │ 40 px
-├───────────────────────────────────────────────────────────────┬────────────────────────┤
-│                                                               │ SYMBOL                  │
-│        drawing area: grid, origin cross, the symbol           │  names, id, category,   │
-│                                                               │  keywords, palette      │
-│                                                               │ SELECTION               │
-│                                                               │  fields of what is      │
-│                                                               │  selected (SD-05)       │
-│                                                               │ PINS  (grid, SD-04)     │
-│                                                               │ CHECKS (SD-08)          │
-├───────────────────────────────────────────────────────────────┴────────────────────────┤
-│ As placed:  [0°] [90°] [180°] [270°] [M 0°] [M 90°] [M 180°] [M 270°]   8 thumbnails 64 px │ 80 px
-└────────────────────────────────────────────────────────────────────────────────────────┘
-```
-- The drawing area is a `CadCanvasControl` (pan, wheel zoom, `Ctrl+9` fit, as CV-01…CV-03) with no paper: a 2.5 mm
-  dot grid (every second dot stronger = the 5 mm pin pitch), a cross at the origin, units mm, Y up. Opens fitted to
-  the symbol with a 10 mm margin.
-- Snap: pins and anchors to 2.5 mm; graphics to 1.25 mm, `Alt` = 0.25 mm. The status bar shows X / Y.
-- The bottom strip redraws on every change through the real scene builder with tag `K1`, pin numbers on, so it shows
-  texts upright as on a page (SY-05).
-- Right pane 300 px (240–480, kept).
+Drawing only: no pin table, links, checks or changes of a part.
+
+| Region | Content |
+|---|---|
+| Header | picture, name, "symbol · type · library", **All pins drawn** / **Missing: A2**, *Save* |
+| Left 200 px | the points of the type (*Pins it needs*): drawn, missing, may be left out, not of this type. A missing one is dragged onto the drawing, or clicked and then placed; one that is drawn is picked. *+ Add a pin* for a type with any number of pins |
+| Centre | the page canvas with the tools as a labelled palette (V N L B C A P T K) and the prompt |
+| Right 320 px | the fields of the symbol, or of the shape or the pin selected |
+
+Ribbon: the contextual tab *Draw* only (Save, Save as new…, tools). Snap: pins and labels 2.5 mm; graphics 1.25 mm, `Alt` = 0.25 mm.
 
 ### SD-03 Drawing tools
 One-key shortcuts while the drawing area has focus: `Esc` Select · `L` Line · `P` Polyline · `B` Rectangle (box) ·
@@ -83,9 +75,9 @@ Esc during a shape discards it and stays in the tool; a second Esc returns to Se
   graphics' bounding box along the larger offset (left when there are no graphics). Click places the pin with the next
   free id (the highest numeric id + 1, else `1`) and, when *Draw the stub* (tool option, default on) is set, a line
   2.5 mm long from the connection point toward the body. The tool stays for the next pin.
-- **Pins grid** (right pane): Id (text, unique, required), X, Y (mm, multiples of 2.5), Direction (combo), *Optional*
-  (check box, MD-12: a part may leave the pin out of its map; at least one pin stays required). Editing a
-  cell is one undo step; the grid's row order is the pin order (the first row is the insertion pin), *Move up / down*.
+- The pin tool gives each pin the **name of the next point** the type needs, then those it may have; after the last one the tool goes. A
+  type with any number of pins goes on with 1, 2, 3… Where a line ends at the point already no second stub is drawn.
+- **A selected pin**: which point it is (a point another pin has changes places with it), the way the wire leaves (the stub turns), X, Y.
 - Moving a pin (drag or grid) does not move its stub line: the stub is ordinary graphics; select both to move both.
   A stub drawn by the pin tool is **bound** to its pin (`Primitive.Pin`, MD-12); *Bind to pin…* on a selected graphic
   binds it by hand. Bound graphics are hidden with an optional pin the part does not map.
@@ -121,10 +113,14 @@ cross; one per name. A symbol with no `label.tag` anchor shows the default posit
 where the tag will go. Anchors are not drawn on pages.
 
 ### SD-07 Symbol section
-Name (en) required · Name (vi) · Id (read-only; *Save as…* to change) · Category (combo) · Keywords (space-separated) ·
-*Show in the Symbols tab* (`Palette`, default on) · Description (free text).
+Name in both languages (the UI language first) · **Draws** = the function type, which can be changed: the pins take, in order, the names of the
+new type's points, in one step · Keywords · Description · Id and *Used by* (read only). A change of type is not saved while a part of the
+same library draws another type with the symbol; the message names the part.
 
 ### SD-08 Checks
+> Built (CR-52 b): what no library could read stops the save (a pin twice, a label twice, no needed pin); missing points and pins that are
+> no point of the type are warnings, so a drawing not finished yet can be saved.
+
 Live, as PE-08. Errors (block Save): no pin; a pin id empty or twice; a pin or anchor off the 2.5 mm grid; no English
 name; an anchor name twice. Warnings: the first pin is not at (0, 0) (*Fix*: Set origin); a pin with no line ending
 at its connection point (*no stub*); a pin's direction points into the graphics' bounding box; the drawing is larger
@@ -160,7 +156,7 @@ the bundled-library rules.
 
 | Given | When | Then |
 |---|---|---|
-| My library | `NEWSYMBOL` "Solenoid valve", two pins horizontal, Create; draw a diagonal line in the body; `Ctrl+S` | `symbols/user.sym/solenoid-valve.json` exists; the symbol is in the Symbols tab under Actuator |
+| My library | `NEWSYMBOL`: Solenoid, start from its symbol, name "Solenoid valve", Draw; `Ctrl+S` | `symbols/user.sym/solenoid-valve.json` exists; the symbol is in the Symbols tab under Actuator |
 | the Symbols tab | click it, click a page | a device with the plain part `local/user.sym.solenoid-valve` (SF-03), drawn as in the editor |
 | the editor | drag pin 2 off the grid with Alt | it still lands on the 2.5 mm grid (pins ignore Alt) |
 | a symbol mapped by a part of My library | rename pin `2` to `B`, save | the part's map names `B`; the toast says one part was updated |

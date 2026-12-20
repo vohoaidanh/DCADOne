@@ -86,7 +86,7 @@ public static class ComponentScene
     /// <summary>The sample values property texts show (CE-14).</summary>
     public static string SampleOf(string anchor, Part part, IPartCatalog catalog) => anchor switch
     {
-        SymbolAnchorNames.Tag => "-" + TagPrefixes.For(catalog, part) + "1",
+        SymbolAnchorNames.Tag => "-" + (SymbolMode.IsCarrier(part) ? TagPrefixes.For(catalog, part.Functions[0].Type) : TagPrefixes.For(catalog, part)) + "1",
         SymbolAnchorNames.Description => part.Description.Length > 0 ? part.Description : "Description",
         SymbolAnchorNames.Part => part.Mpn,
         SymbolAnchorNames.Value => "20 A",

@@ -49,6 +49,12 @@ public sealed record PartEditorContext(PartEditSession Session, ILibraryService 
     /// <summary>P9: opens a symbol in the symbol editor (a part's function is drawn by a symbol, never edited in the part).</summary>
     public Action<Dcad.Core.SymbolRef>? OpenSymbol { get; init; }
 
+    /// <summary>CR-52 b: finds a function type (the project's copies and the libraries').</summary>
+    public Func<Dcad.Core.FunctionTypeId, FunctionDefinition?> TypeOf { get; init; } = id => FunctionTypes.Find(Library.Catalog, id);
+
+    /// <summary>CR-52 b: selects a pin of the symbol by its name (the point that was just renamed stays selected).</summary>
+    public Action<string>? SelectPoint { get; init; }
+
     /// <summary>K-07: the editor holds one symbol on its own (the part's data is not shown).</summary>
     public bool IsSymbolMode => Session.Target is ISymbolSaveTarget;
 }

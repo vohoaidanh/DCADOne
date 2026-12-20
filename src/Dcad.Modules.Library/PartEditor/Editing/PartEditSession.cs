@@ -83,7 +83,10 @@ public sealed class PartEditSession
     public string? RedoDescription => _redo.TryPeek(out var next) ? next.Edit.Description : null;
 
     /// <summary>What is wrong (errors stop the save) and what is missing for Complete (warnings), for the draft.</summary>
-    public IReadOnlyList<PartCheck> Checks => _checks ??= PartChecks.Of(State, _checkSources);
+    public IReadOnlyList<PartCheck> Checks => _checks ??= CheckDraft?.Invoke(State) ?? PartChecks.Of(State, _checkSources);
+
+    /// <summary>The checks of a draft that is not a part (a symbol on its own), in place of a part's.</summary>
+    public Func<ComponentDraft, IReadOnlyList<PartCheck>>? CheckDraft { get; init; }
 
     public bool HasErrors => Checks.Any(c => c.Severity == PartCheckSeverity.Error);
 

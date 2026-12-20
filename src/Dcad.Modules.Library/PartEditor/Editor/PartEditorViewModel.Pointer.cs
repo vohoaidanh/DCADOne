@@ -360,12 +360,13 @@ public sealed partial class PartEditorViewModel
 
     private void UpdatePrompt() => Prompt = _drawing.Tool is not null ? _drawing.Prompt : _mode switch
     {
+        PinMode when IsSymbolMode => LibraryStrings.Format(LibraryStrings.PromptPoint, NextPoint() ?? string.Empty, DirectionName(_pinOutward)),
         PinMode => LibraryStrings.Format(LibraryStrings.PromptPin, DirectionName(_pinOutward)),
         PinRowMode => LibraryStrings.Format(LibraryStrings.PromptPinRow, DirectionName(_pinOutward)),
         PropertyTextMode => LibraryStrings.Format(LibraryStrings.PromptPropertyText, PropertyName(PropertyTextChoices[_propertyIndex % PropertyTextChoices.Count])),
         LinkMode => _linkFrom is { } from ? LibraryStrings.Format(LibraryStrings.PromptLink2, from.Pin) : LibraryStrings.PromptLink1,
         _ when _drawing.Note.Length > 0 => _drawing.Note,
-        _ => LibraryStrings.PromptSelect,
+        _ => IsSymbolMode ? LibraryStrings.PromptSelectSymbol : LibraryStrings.PromptSelect,
     };
 
     private void PressMode(string mode, ComponentFunction function, Point2 at, double tolerance)
@@ -374,6 +375,9 @@ public sealed partial class PartEditorViewModel
         var onGrid = DrawSnap.Snap(at, DrawSnap.PinStep);
         switch (mode)
         {
+            case PinMode when IsSymbolMode:
+                PlaceNextPoint(onGrid);
+                break;
             case PinMode when symbol is not null:
                 ApplyDrawing((f, s) => PinEdits.PlacePin(f.Role, s, onGrid, _pinOutward ?? PinEdits.OutwardAt(s, onGrid), PortForNewPins()));
                 break;
@@ -385,7 +389,8 @@ public sealed partial class PartEditorViewModel
                     if (int.TryParse(answer.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var count) && count > 0
                         && CurrentFunction is { Symbol: not null })
                     {
-                        ApplyDrawing((f, s) => PinEdits.PlacePinRow(f.Role, s, onGrid, outward, count, port: port));
+                        ApplyDrawing((f, s) => PinEdits.PlacePinRow(f.Role, s, onGrid, outward, count, port: port,
+                            names: IsSymbolMode ? SymbolPoints.NextMany(s, SymbolType, count) : null));
                     }
 
                     return null;
@@ -411,6 +416,11 @@ public sealed partial class PartEditorViewModel
                 }
 
                 break;
+        }
+
+        if (_mode is null)
+        {
+            return; // the last point of the type was placed: the select tool is back
         }
 
         UpdatePrompt();

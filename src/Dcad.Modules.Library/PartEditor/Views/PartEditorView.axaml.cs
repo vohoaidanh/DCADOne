@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -11,9 +10,6 @@ using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Dcad.Canvas.Avalonia;
-using Dcad.Drawing;
-using Dcad.Modules.Library.PartEditor.Editing;
 using Dcad.Modules.Library.PartEditor.Editor;
 
 namespace Dcad.Modules.Library.PartEditor.Views;
@@ -24,6 +20,7 @@ namespace Dcad.Modules.Library.PartEditor.Views;
 /// </summary>
 public sealed partial class PartEditorView : UserControl, IDisposable
 {
+    private readonly EditorCanvas _canvas;
     private PartEditorViewModel? _viewModel;
 
     public PartEditorView()
@@ -31,36 +28,8 @@ public sealed partial class PartEditorView : UserControl, IDisposable
         InitializeComponent();
         AddHandler(KeyDownEvent, OnKeyDown, handledEventsToo: false);
         ChecksList.SelectionChanged += OnCheckChosen;
-        Canvas.CadPointerPressed += OnCanvasPressed;
         PinsList.KeyDown += OnPinsKeyDown;
-        Canvas.CadPointerMoved += (_, e) =>
-        {
-            PointerText.Text = string.Create(CultureInfo.InvariantCulture, $"X {e.WorldPoint.X:0.##}  Y {e.WorldPoint.Y:0.##}");
-            _viewModel?.PointerMoved(e.WorldPoint, Modifiers(e.KeyModifiers), 6 / Math.Max(Canvas.Viewport.Zoom, 0.01));
-        };
-        Canvas.CadPointerReleased += (_, e) =>
-        {
-            if (e.ChangedButton == MouseButton.Left)
-            {
-                _viewModel?.PointerReleased(e.WorldPoint, Modifiers(e.KeyModifiers));
-            }
-        };
-        Canvas.CadCancelRequested += (_, _) => _viewModel?.Cancel();
-
-        // CE-10: every letter is the editor's while its canvas has the focus (the window asks the canvas first), so a
-        // page's one-key command never runs here.
-        Canvas.ToolKey = key => _viewModel is { } vm
-            && ((DrawingCanvasBinding.TypedChar(key, Canvas.ToolKeyModifiers) is { } typed && vm.TypeChar(typed))
-                || (KeyName(key) is { } name && vm.KeyPressed(name, ToolModifiers.None)));
-        Canvas.ViewportSized += (_, _) => Fit();
-        Canvas.PropertyChanged += (_, e) =>
-        {
-            if (e.Property == CadCanvasControl.ViewportProperty && _viewModel is not null)
-            {
-                _viewModel.Interaction.Viewport = Canvas.Viewport;
-                ZoomText.Text = string.Create(CultureInfo.InvariantCulture, $"{100 * Canvas.Viewport.Zoom / Dcad.Canvas.Viewport.FullSizeZoom:0}%");
-            }
-        };
+        _canvas = new EditorCanvas(Canvas, PointerText, ZoomText);
     }
 
     public void Dispose()
@@ -68,10 +37,9 @@ public sealed partial class PartEditorView : UserControl, IDisposable
         if (_viewModel is not null)
         {
             _viewModel.FocusRequested -= OnFocusRequested;
-            _viewModel.FitRequested -= OnFitRequested;
             _viewModel.ChecksRequested -= OnChecksRequested;
             _viewModel.TableRequested -= OnTableRequested;
-            _viewModel.ImportSvgRequested -= OnImportSvgRequested;
+            _canvas.ViewModel = null;
             _viewModel.Dispose();
             _viewModel = null;
         }
@@ -83,41 +51,26 @@ public sealed partial class PartEditorView : UserControl, IDisposable
         if (_viewModel is not null)
         {
             _viewModel.FocusRequested -= OnFocusRequested;
-            _viewModel.FitRequested -= OnFitRequested;
             _viewModel.ChecksRequested -= OnChecksRequested;
             _viewModel.TableRequested -= OnTableRequested;
         }
 
         _viewModel = DataContext as PartEditorViewModel;
+        _canvas.ViewModel = _viewModel;
         if (_viewModel is not null)
         {
             _viewModel.FocusRequested += OnFocusRequested;
-            _viewModel.FitRequested += OnFitRequested;
             _viewModel.ChecksRequested += OnChecksRequested;
             _viewModel.TableRequested += OnTableRequested;
-            _viewModel.ImportSvgRequested += OnImportSvgRequested;
-            Fit();
         }
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.D9 && e.KeyModifiers == KeyModifiers.Control)
+        if (_canvas.KeyDown(e))
         {
-            Fit();
             e.Handled = true;
             return;
-        }
-
-        if (e.Source is CadCanvasControl && _viewModel is { } vm)
-        {
-            var name = e.Key == Key.A && e.KeyModifiers == KeyModifiers.Control ? "CtrlA"
-                : e.KeyModifiers is KeyModifiers.Alt or KeyModifiers.Shift ? KeyName(e.Key) : null;
-            if (name is not null && vm.KeyPressed(name, Modifiers(e.KeyModifiers)))
-            {
-                e.Handled = true;
-                return;
-            }
         }
 
         var textBox = e.Source as TextBox ?? (e.Source as Visual)?.FindAncestorOfType<TextBox>();
@@ -141,102 +94,11 @@ public sealed partial class PartEditorView : UserControl, IDisposable
     private void OnFocusRequested(object? sender, string field) =>
         Dispatcher.UIThread.Post(() => PropertiesPane.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => Equals(c.Tag, field) && c.IsVisible)?.Focus());
 
-    private void OnFitRequested(object? sender, EventArgs e) => Dispatcher.UIThread.Post(Fit);
-
     /// <summary>D-92: the header's status shows the Checks table.</summary>
     private void OnChecksRequested(object? sender, EventArgs e) => BottomTabs.SelectedIndex = 2;
 
     /// <summary>D-93: the navigation rows under the cards open a table below the canvas.</summary>
     private void OnTableRequested(object? sender, int index) => BottomTabs.SelectedIndex = index;
-
-    private void OnImportSvgRequested(object? sender, EventArgs e) => _ = PickSvgAsync();
-
-    /// <summary>SD-10: one .svg chosen, read up to the limit (a larger file is refused by the import with its reason).</summary>
-    private async Task PickSvgAsync()
-    {
-        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage || _viewModel is not { } viewModel)
-        {
-            return;
-        }
-
-        try
-        {
-            var files = await storage.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions
-            {
-                AllowMultiple = false,
-                FileTypeFilter = [new Avalonia.Platform.Storage.FilePickerFileType("SVG") { Patterns = ["*.svg"] }],
-            }).ConfigureAwait(true);
-            if (files.Count == 0)
-            {
-                return;
-            }
-
-            await using var stream = await files[0].OpenReadAsync().ConfigureAwait(true);
-            using var buffer = new MemoryStream();
-            var chunk = new byte[81920];
-            int read;
-            while ((read = await stream.ReadAsync(chunk).ConfigureAwait(true)) > 0 && buffer.Length <= SvgImport.MaxBytes)
-            {
-                buffer.Write(chunk, 0, read);
-            }
-
-            viewModel.ImportSvg(buffer.ToArray());
-        }
-        catch (IOException ex)
-        {
-            viewModel.ShowError(ex.Message);
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            viewModel.ShowError(ex.Message);
-        }
-    }
-
-    /// <summary>CE-03: the drawing fitted with a margin (Ctrl+9, a function shown, the canvas sized).</summary>
-    private void Fit()
-    {
-        if (_viewModel is null || Canvas.Viewport.ScreenWidth <= 0 || Canvas.Viewport.ScreenHeight <= 0)
-        {
-            return;
-        }
-
-        Canvas.Viewport = Canvas.Viewport.FitToRect(ComponentScene.Extent(_viewModel.Scene));
-    }
-
-    private void OnCanvasPressed(object? sender, CadPointerEventArgs e)
-    {
-        if (_viewModel is null)
-        {
-            return;
-        }
-
-        if (e.ChangedButton == MouseButton.Left)
-        {
-            // About 6 screen pixels around the pointer.
-            _viewModel.PointerPressed(e.WorldPoint, Modifiers(e.KeyModifiers), e.ClickCount, 6 / Math.Max(Canvas.Viewport.Zoom, 0.01));
-        }
-        else if (e.ChangedButton == MouseButton.Right)
-        {
-            _viewModel.Cancel(); // CE-11: right click ends what is in progress
-        }
-    }
-
-    private static ToolModifiers Modifiers(KeyModifiers keys) =>
-        (keys.HasFlag(KeyModifiers.Shift) ? ToolModifiers.Shift : ToolModifiers.None)
-        | (keys.HasFlag(KeyModifiers.Alt) ? ToolModifiers.Alt : ToolModifiers.None)
-        | (keys.HasFlag(KeyModifiers.Control) ? ToolModifiers.Ctrl : ToolModifiers.None);
-
-    /// <summary>The key names <see cref="PartEditorViewModel.KeyPressed"/> takes.</summary>
-    private static string? KeyName(Key key) => key switch
-    {
-        >= Key.A and <= Key.Z => key.ToString(),
-        Key.Enter => "Enter",
-        Key.Space => "Space",
-        Key.Back => "Back",
-        Key.Delete => "Delete",
-        Key.Left or Key.Right or Key.Up or Key.Down => key.ToString(),
-        _ => null,
-    };
 
     private void OnDuplicate(object? sender, RoutedEventArgs e) => _ = _viewModel?.SaveAsAsync();
 

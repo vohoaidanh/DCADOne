@@ -59,16 +59,21 @@ public static class PinEdits
     public static IPartEdit PlacePin(string role, LibrarySymbol basis, Point2 at, Direction outward, string port = DefaultPort, bool stub = true) =>
         PlacePins(role, basis, [(at, outward)], port, stub);
 
+    /// <summary>CR-52 b: a point of the symbol's function type, by its name, at <paramref name="at"/> with its stub.</summary>
+    public static IPartEdit PlacePoint(string role, LibrarySymbol basis, Point2 at, Direction outward, string name, bool optional) =>
+        PlacePins(role, basis, [(at, outward)], SymbolMode.Port, stub: true, [(name, optional)]);
+
     /// <summary>Pin row (Shift+N): <paramref name="count"/> pins from <paramref name="first"/>, <paramref name="pitch"/>
-    /// apart across the way they point (left / right pins go down, up / down pins go right).</summary>
-    public static IPartEdit PlacePinRow(string role, LibrarySymbol basis, Point2 first, Direction outward, int count, double pitch = 5, string port = DefaultPort)
+    /// apart across the way they point (left / right pins go down, up / down pins go right); with <paramref name="names"/> no
+    /// more than those.</summary>
+    public static IPartEdit PlacePinRow(string role, LibrarySymbol basis, Point2 first, Direction outward, int count, double pitch = 5, string port = DefaultPort, IReadOnlyList<(string Name, bool Optional)>? names = null)
     {
         var step = outward is Direction.Left or Direction.Right ? new Point2(0, -pitch) : new Point2(pitch, 0);
         var places = Enumerable.Range(0, Math.Clamp(count, 1, 200)).Select(i => (first + new Point2(step.X * i, step.Y * i), outward)).ToList();
-        return PlacePins(role, basis, places, port, stub: true);
+        return PlacePins(role, basis, places, port, stub: true, names);
     }
 
-    private static ComponentEdit PlacePins(string role, LibrarySymbol basis, List<(Point2 At, Direction Outward)> places, string port, bool stub)
+    private static ComponentEdit PlacePins(string role, LibrarySymbol basis, List<(Point2 At, Direction Outward)> places, string port, bool stub, IReadOnlyList<(string Name, bool Optional)>? names = null)
     {
         ArgumentNullException.ThrowIfNull(basis);
         return new ComponentEdit(Describe(places.Count), d =>
@@ -83,22 +88,22 @@ public static class PinEdits
             var pins = symbol.Pins.ToList();
             var graphics = symbol.Graphics.ToList();
             var pinMap = map.Points;
-            foreach (var (at, outward) in places)
+            foreach (var ((at, outward), index) in places.Select((p, i) => (p, i)))
             {
-                if (pins.Any(p => p.Position == at))
+                if (pins.Any(p => p.Position == at) || (names is not null && (index >= names.Count || pins.Any(p => p.Id == names[index].Name))))
                 {
                     continue; // one connection point per place
                 }
 
-                var id = NextId(part, port, pins.Select(p => p.Id));
-                pins.Add(new LibrarySymbolPin(id, at, outward));
-                if (stub)
+                var id = names?[index].Name ?? NextId(part, port, pins.Select(p => p.Id));
+                pins.Add(new LibrarySymbolPin(id, at, outward, names?[index].Optional == true));
+                if (stub && !symbol.Graphics.OfType<LinePrimitive>().Any(l => l.From == at || l.To == at)) // a stub is there already (the pin was taken away and put back)
                 {
                     var inward = Inward(outward);
                     graphics.Add(new LinePrimitive(at, at + new Point2(inward.X * StubLength, inward.Y * StubLength)) { Pin = id });
                 }
 
-                part = part with { ConnectionPoints = [.. part.ConnectionPoints.Select(p => p.Id == port ? p with { Pins = [.. p.Pins, new PinDef { Id = id }] } : p)] };
+                part = part with { ConnectionPoints = [.. part.ConnectionPoints.Select(p => p.Id == port && p.Pins.All(x => x.Id != id) ? p with { Pins = [.. p.Pins, new PinDef { Id = id }] } : p)] };
                 pinMap = pinMap.SetItem(id, new LocalPinRef(port, id));
             }
 

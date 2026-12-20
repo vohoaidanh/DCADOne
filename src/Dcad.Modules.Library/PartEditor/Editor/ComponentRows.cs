@@ -96,7 +96,7 @@ public sealed partial class PaletteTool(string id, string glyph, string key, str
 
     public string Tip => $"{Label}  ({Key})";
 
-    /// <summary>The palette of D-95, in its order: select, connection point, shapes, text, property text, link.</summary>
+    /// <summary>The palette of the symbol editor (D-95, CR-52 b), in its order: select, connection point, shapes, text, place of a label.</summary>
     public static IReadOnlyList<PaletteTool> Create() =>
     [
         new(PartEditorViewModel.SelectTool, "↖", "V", "RibSelect"),
@@ -108,7 +108,6 @@ public sealed partial class PaletteTool(string id, string glyph, string key, str
         new(DrawTools.Polyline, "⋀", "P", "RibPolyline"),
         new(DrawTools.Text, "T", "T", "RibText"),
         new(PartEditorViewModel.PropertyTextMode, "#", "K", "RibPropertyText"),
-        new(PartEditorViewModel.LinkMode, "⇄", "I", "RibLink"),
     ];
 }
 

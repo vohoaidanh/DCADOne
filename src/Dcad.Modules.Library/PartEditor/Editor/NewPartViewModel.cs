@@ -159,12 +159,7 @@ public sealed partial class NewPartViewModel : ObservableObject
         Symbols = [.. host.Library.Catalog.Symbols.OrderBy(s => s.Id).Select(s => new FieldChoice(s.Id.Value, string.IsNullOrWhiteSpace(s.Description) ? s.Id.Value : $"{s.Id}  ·  {s.Description}"))];
         var parts = (host.Store?.Current.LocalParts.Values ?? []).Concat(host.Library.Catalog.Parts).DistinctBy(p => p.Id).OrderBy(p => p.Id);
         Parts = [.. parts.Select(p => new FieldChoice(p.Id.Value, $"{p.Id}  ·  {p.Description}"))];
-        Targets =
-        [
-            .. host.Library.Sources.Where(s => s is { ReadOnly: false, Missing: false, Enabled: true } && s.Kind != LibrarySourceKind.Bundled)
-                .Select(s => new FieldChoice(s.Id, s.Name)),
-            .. host.Store is null ? [] : new[] { new FieldChoice(LibraryIndex.ProjectId, LibraryStrings.ThisProject) },
-        ];
+        Targets = PartEditorOpening.Targets(host);
         var last = host.Settings.Read(LastTargetKey);
         SelectedTarget = Targets.FirstOrDefault(t => t.Value == last) ?? Targets.FirstOrDefault(t => t.Value == "user.local") ?? (Targets.Count > 0 ? Targets[0] : null);
         SelectedCategory = Categories.FirstOrDefault(c => c.Value == (copyOf?.Group ?? ProductGroupId.Generic).Value);

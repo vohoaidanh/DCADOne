@@ -157,7 +157,7 @@ public static class SymbolEdits
 
     /// <summary>K-07: a name of the symbol in one language (empty removes it); the English one is the tab's title.</summary>
     public static IPartEdit Name(string language, string value) =>
-        SymbolChange(LibraryStrings.Format(LibraryStrings.StepSymbolField, LibraryStrings.FieldNameEn), s => s with
+        SymbolChange(LibraryStrings.Format(LibraryStrings.StepSymbolField, language == "vi" ? LibraryStrings.FieldNameVi : LibraryStrings.FieldNameEn), s => s with
         {
             Names = string.IsNullOrWhiteSpace(value) ? s.Names.Remove(language) : s.Names.SetItem(language, value.Trim()),
         });
@@ -172,6 +172,40 @@ public static class SymbolEdits
             Keywords = [.. (value ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal)],
         });
 
+    /// <summary>CR-52 b: what the symbol draws; its pins take the names of the type's points (<see cref="SymbolPoints.Fitted"/>).</summary>
+    public static IPartEdit Type(FunctionDefinition type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        return SymbolChange(LibraryStrings.Format(LibraryStrings.StepSymbolField, LibraryStrings.FieldDrawsType), s => SymbolPoints.Fitted(s, type));
+    }
+
+    /// <summary>CR-52 b: the pin is another point; one drawn under that name already changes places with it.</summary>
+    public static IPartEdit RenamePoint(string pin, string name)
+    {
+        ArgumentNullException.ThrowIfNull(pin);
+        ArgumentNullException.ThrowIfNull(name);
+        var to = name.Trim();
+        return SymbolChange(LibraryStrings.Format(LibraryStrings.StepRenamePin, pin, to), s => to.Length == 0 || s.Pins.All(p => p.Id != pin)
+            ? s
+            : SymbolPoints.Renamed(s, new Dictionary<string, string>(StringComparer.Ordinal) { [to] = pin, [pin] = to }));
+    }
+
+    /// <summary>CR-52 b: the pin points another way; its stub turns with it about the connection point.</summary>
+    public static IPartEdit PointOutward(string pin, Direction outward) =>
+        SymbolChange(LibraryStrings.Format(LibraryStrings.StepSymbolField, LibraryStrings.FieldPointDirection), s =>
+        {
+            while (s.Pins.FirstOrDefault(p => p.Id == pin) is { } at && at.Outward != outward)
+            {
+                s = s with
+                {
+                    Graphics = [.. s.Graphics.Select(g => g.Pin == pin ? PrimitiveGeometry.Turn(g, at.Position) : g)],
+                    Pins = [.. s.Pins.Select(p => p.Id == pin ? p with { Outward = PrimitiveGeometry.Turn(p.Outward) } : p)],
+                };
+            }
+
+            return s;
+        });
+
     private static ComponentEdit SymbolChange(string description, Func<LibrarySymbol, LibrarySymbol> change) =>
         new(description, d =>
         {
@@ -180,8 +214,9 @@ public static class SymbolEdits
                 return d;
             }
 
+            // The carrying part is made of the symbol alone, so it is made again (a renamed pin, another type).
             var next = change(symbol);
-            return d.WithSymbol(next).WithPart(d.Part with { Mpn = SymbolMode.Name(next), Description = next.Description });
+            return next.Equals(symbol) ? d : SymbolMode.Draft(next);
         });
 
     /// <summary>The style of the selected graphics (CE-10 Style group): width, dash, fill; null leaves that part.</summary>

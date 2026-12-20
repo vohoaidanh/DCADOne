@@ -16,6 +16,104 @@ public static class LibraryStrings
     /// <summary>The module's resources (the ribbon's labels are looked up in them per language).</summary>
     internal static ResourceManager ResourceManager => Resources;
 
+    public static string ReadOnlySymbol => Get(nameof(ReadOnlySymbol));
+
+    public static string PromptSelectSymbol => Get(nameof(PromptSelectSymbol));
+
+    public static string ActionNewSymbol => Get(nameof(ActionNewSymbol));
+
+    public static string NewSymbolTitle => Get(nameof(NewSymbolTitle));
+
+    public static string NewSymbolWhat => Get(nameof(NewSymbolWhat));
+
+    public static string NewSymbolSearch => Get(nameof(NewSymbolSearch));
+
+    public static string NewSymbolStart => Get(nameof(NewSymbolStart));
+
+    public static string NewSymbolOther => Get(nameof(NewSymbolOther));
+
+    public static string NewSymbolPinCount => Get(nameof(NewSymbolPinCount));
+
+    public static string NewSymbolChooseFile => Get(nameof(NewSymbolChooseFile));
+
+    public static string NewSymbolFileHeight => Get(nameof(NewSymbolFileHeight));
+
+    public static string NewSymbolName => Get(nameof(NewSymbolName));
+
+    public static string NewSymbolNameHint => Get(nameof(NewSymbolNameHint));
+
+    public static string NewSymbolDraw => Get(nameof(NewSymbolDraw));
+
+    public static string SymbolStartSymbol => Get(nameof(SymbolStartSymbol));
+
+    public static string SymbolStartBox => Get(nameof(SymbolStartBox));
+
+    public static string SymbolStartBlank => Get(nameof(SymbolStartBlank));
+
+    public static string SymbolStartFile => Get(nameof(SymbolStartFile));
+
+    public static string SymbolToDoType => Get(nameof(SymbolToDoType));
+
+    public static string SymbolToDoDrawing => Get(nameof(SymbolToDoDrawing));
+
+    public static string SymbolToDoFile => Get(nameof(SymbolToDoFile));
+
+    public static string SymbolToDoName => Get(nameof(SymbolToDoName));
+
+    public static string SymbolPointsLine => Get(nameof(SymbolPointsLine));
+
+    public static string TypeAnyPoints => Get(nameof(TypeAnyPoints));
+
+    public static string TypePointCount => Get(nameof(TypePointCount));
+
+    public static string FieldDrawsType => Get(nameof(FieldDrawsType));
+
+    public static string FieldPoint => Get(nameof(FieldPoint));
+
+    public static string FieldPointDirection => Get(nameof(FieldPointDirection));
+
+    public static string PointPlaced => Get(nameof(PointPlaced));
+
+    public static string PointMissing => Get(nameof(PointMissing));
+
+    public static string PointOptional => Get(nameof(PointOptional));
+
+    public static string PointExtra => Get(nameof(PointExtra));
+
+    public static string PanePoints => Get(nameof(PanePoints));
+
+    public static string PointsHint => Get(nameof(PointsHint));
+
+    public static string PointsComplete => Get(nameof(PointsComplete));
+
+    public static string PointsMissing => Get(nameof(PointsMissing));
+
+    public static string PointsExtra => Get(nameof(PointsExtra));
+
+    public static string ActionAddPoint => Get(nameof(ActionAddPoint));
+
+    public static string SymbolKindLine => Get(nameof(SymbolKindLine));
+
+    public static string SymbolSaved => Get(nameof(SymbolSaved));
+
+    public static string SymbolTypeUsed => Get(nameof(SymbolTypeUsed));
+
+    public static string CheckPointsMissing => Get(nameof(CheckPointsMissing));
+
+    public static string CheckPointsExtra => Get(nameof(CheckPointsExtra));
+
+    public static string CheckSymbolNoNeededPin => Get(nameof(CheckSymbolNoNeededPin));
+
+    public static string PromptPoint => Get(nameof(PromptPoint));
+
+    public static string PromptNoMorePoints => Get(nameof(PromptNoMorePoints));
+
+    public static string RibGroupSymbol => Get(nameof(RibGroupSymbol));
+
+    public static string RibSaveAsSymbol => Get(nameof(RibSaveAsSymbol));
+
+    public static string RibSymbolCaption => Get(nameof(RibSymbolCaption));
+
     public static string UpdateHint => Get(nameof(UpdateHint));
 
     public static string UpdateColItem => Get(nameof(UpdateColItem));
@@ -707,8 +805,6 @@ public static class LibraryStrings
     public static string EditSymbolUnknown => Get(nameof(EditSymbolUnknown));
 
     public static string SymbolIdTaken => Get(nameof(SymbolIdTaken));
-
-    public static string AskSymbolId => Get(nameof(AskSymbolId));
 
     public static string NoWritableTarget => Get(nameof(NoWritableTarget));
 

@@ -101,8 +101,8 @@ per pin (as the bundled connectors).
    [Save] [Cancel] (D-79 impact preview, `PartDiff`).
 
 ### K-07 A library symbol on its own
-`EDITSYMBOL user.sym/horn` (or the Library Manager ▸ symbol ▸ F2): the same editor without the part's data: tree =
-the symbol, Properties = names, category, keywords, *Used by* (parts that map it); pin table = symbol pins. Adding an
+`EDITSYMBOL user.sym/horn` (or the Library Manager ▸ symbol ▸ F2): the same editing on a screen of drawing only since CR-52 b
+([symbol-editor.md](symbol-editor.md) SD-02): the points its function type needs, the tools, the symbol's own fields. Adding an
 optional pin and saving says `Saved horn; 3 parts keep their maps (the new pin is optional).` Renaming a pin rewrites
 the maps of the parts of the same target in the same save (SD-09, kept).
 
@@ -316,7 +316,7 @@ in the target (error). Errors stop Save; `Ctrl+S` then selects the first one.
 | PE-08 Checks | §8 |
 | PE-09 Attributes | §6 (kept) |
 | PE-10 Connector wizard | the *Connector* type (K-05); numbering rules and tests kept |
-| SD-01 New symbol | `NEWSYMBOL` opens the editor in symbol mode (K-07); its start shapes stay as the symbol types |
+| SD-01 New symbol | `NEWSYMBOL` opens the New symbol dialog, then the symbol editor (CR-52 b) |
 | SD-02…SD-06 canvas, tools, pins, select, anchors | CE-03…CE-14 |
 | SD-07…SD-10 symbol section, checks, save, SVG | §7 (symbol mode), §8, §10, CE-10 Insert |
 

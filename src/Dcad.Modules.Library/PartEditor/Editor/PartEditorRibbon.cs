@@ -11,7 +11,7 @@ namespace Dcad.Modules.Library.PartEditor.Editor;
 
 /// <summary>
 /// The component editor's contextual ribbon tabs (CE-10, D-84): Component and Draw, under the caption COMPONENT
-/// EDITOR, shown while a part editor tab is the active document. Every item runs <c>PARTEDIT &lt;action&gt;</c>, the
+/// EDITOR, shown while a part editor tab is the active document; Draw is the symbol editor's (P9, CR-52 b). Every item runs <c>PARTEDIT &lt;action&gt;</c>, the
 /// typed command that acts on the active editor - the same path as a key, so the ribbon, the keys and the menus read
 /// one action set.
 /// </summary>
@@ -37,10 +37,16 @@ public sealed class PartEditorRibbon : IRibbonContribution
             new RibbonGroupSpec("library.part.component.functions", "RibGroupFunctions", 2,
             [
                 Item("CE-ADDSYM", "addsymbol", "symbol", RibbonItemKind.Large, "RibAddSymbol"),
+                Item("CE-LINK", PartEditorViewModel.LinkMode, "link", RibbonItemKind.Small, "RibLink", "I"),
             ]),
-        ], [RibbonContexts.Document(PartEditorDocumentKind.KindId), RibbonContexts.Document(SymbolEditorDocumentKind.KindId)]) { CaptionKey = "RibCaption" },
+        ], [RibbonContexts.Document(PartEditorDocumentKind.KindId)]) { CaptionKey = "RibCaption" },
         new RibbonTabSpec(DrawTabId, "RibDrawTab", 901, UiScopes.AllWorkspaces,
         [
+            new RibbonGroupSpec("library.part.draw.file", "RibGroupSymbol", 0,
+            [
+                Item("SE-SAVE", "save", "save", RibbonItemKind.Large, "RibSave", "Ctrl+S"),
+                Item("SE-SAVEAS", "saveas", "save-as", RibbonItemKind.Small, "RibSaveAsSymbol"),
+            ]),
             new RibbonGroupSpec("library.part.draw.select", "RibGroupSelect", 1,
             [
                 Item("CE-SELECT", PartEditorViewModel.SelectTool, "select", RibbonItemKind.Large, "RibSelect", "Esc"),
@@ -60,7 +66,6 @@ public sealed class PartEditorRibbon : IRibbonContribution
                 Item("CE-PIN", PartEditorViewModel.PinMode, "pin", RibbonItemKind.Large, "RibPin", "N"),
                 Item("CE-PINROW", PartEditorViewModel.PinRowMode, "pin-row", RibbonItemKind.Small, "RibPinRow", "Shift+N"),
                 Item("CE-PROPTEXT", PartEditorViewModel.PropertyTextMode, "property-text", RibbonItemKind.Small, "RibPropertyText", "K"),
-                Item("CE-LINK", PartEditorViewModel.LinkMode, "link", RibbonItemKind.Small, "RibLink", "I"),
             ]),
             new RibbonGroupSpec("library.part.draw.insert", "RibGroupInsert", 4,
             [
@@ -77,7 +82,7 @@ public sealed class PartEditorRibbon : IRibbonContribution
             [
                 Item("CE-FIT", "fit", "fit-page", RibbonItemKind.Small, "RibFit", "Ctrl+9"),
             ]),
-        ], [RibbonContexts.Document(SymbolEditorDocumentKind.KindId)]) { CaptionKey = "RibCaption" },
+        ], [RibbonContexts.Document(SymbolEditorDocumentKind.KindId)]) { CaptionKey = "RibSymbolCaption" },
     ];
 
     public IReadOnlyList<RibbonGroupAddition> GroupAdditions { get; } = [];

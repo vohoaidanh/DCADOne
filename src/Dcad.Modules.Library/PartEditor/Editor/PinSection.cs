@@ -17,6 +17,7 @@ public sealed class PinSection : PartEditorSection
     private const string NotDrawn = "-";
 
     private readonly PartEditSession _session;
+    private readonly bool _symbolMode;
     private readonly List<EditorField> _fixed;
     private LocalPinRef? _pin;
     private string? _symbolPin;
@@ -28,6 +29,7 @@ public sealed class PinSection : PartEditorSection
         ArgumentNullException.ThrowIfNull(context);
         var session = context.Session;
         _session = session;
+        _symbolMode = context.IsSymbolMode; // a symbol's pin is a point of its type (SymbolPointSection), not a part pin
         void Apply(IPartEdit edit) => session.Apply(edit);
         IReadOnlyList<FieldChoice> functions = [.. Enum.GetValues<PinRole>().Select(f => new FieldChoice(f.ToString(), PinFunctionName(f)))];
         _fixed =
@@ -72,8 +74,8 @@ public sealed class PinSection : PartEditorSection
 
     /// <summary>A part pin, or one connection point alone (an unmapped one of a shared drawing shows ? to map).</summary>
     public override bool AppliesTo(EditorSelection selection) =>
-        selection?.Kind == SelectionKind.Pin
-        || (selection?.Kind == SelectionKind.Drawing && selection.Items is { Pins.Count: 1, Primitives.Count: 0, Anchors.Count: 0 });
+        !_symbolMode && (selection?.Kind == SelectionKind.Pin
+        || (selection?.Kind == SelectionKind.Drawing && selection.Items is { Pins.Count: 1, Primitives.Count: 0, Anchors.Count: 0 }));
 
     public override void ShowSelection(EditorSelection selection, IReadOnlyList<ComponentFunction> functions)
     {

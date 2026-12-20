@@ -93,6 +93,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
                     }
                 }),
             Action("newpart", LibraryStrings.ActionNewPart, "Ctrl+N", _ => true, entry => _ = PartEditor.Editor.PartEditorOpening.NewPartAsync(_host), inToolbar: false),
+            Action("newsymbol", LibraryStrings.ActionNewSymbol, "Ctrl+Shift+N", _ => true, entry => _ = PartEditor.Editor.PartEditorOpening.NewSymbolAsync(_host), inToolbar: false),
             Action("duplicate", LibraryStrings.ActionDuplicate, "Ctrl+Shift+D", e => e.Part is not null && CopyTargets(e, duplicate: true).Count > 0,
                 e => OpenCopy(e, duplicate: true), kind: EntryKind.Part),
             // LB-30: the project's outdated parts and symbols (a project is open).

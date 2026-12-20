@@ -21,6 +21,17 @@ public sealed class PinEditingTests
     private static PartEditorViewModel Valve() => OwnDrawings.SymbolEditor(new TestHost(Samples.Service()),
         build: s => s with { Graphics = [new RectanglePrimitive(new Point2(-5, -2.5), new Point2(5, 2.5))] });
 
+    /// <summary>The valve with its two pins as a part that draws it: part pins and links are the part editor's (CR-52 b).</summary>
+    private static PartEditorViewModel ValvePart()
+    {
+        var drawing = Valve();
+        drawing.KeyPressed("N", None);
+        Click(drawing, -10, 0);
+        Click(drawing, 10, 0);
+        var host = new TestHost(Samples.Service());
+        return new PartEditorViewModel(host, new PartEditSession(drawing.Session.State, PartEditorOpening.TargetOf(host, "user.local")));
+    }
+
     private static void Click(PartEditorViewModel editor, double x, double y)
     {
         editor.PointerPressed(new Point2(x, y), None, 1, 0.5);
@@ -49,12 +60,8 @@ public sealed class PinEditingTests
     [Fact]
     public void RenamingAPin_InProperties_FollowsIntoTheLinks_TheMaps_AndTheOwnDrawing()
     {
-        var editor = Valve();
-        editor.KeyPressed("N", None);
-        Click(editor, -10, 0);
-        Click(editor, 10, 0);
+        var editor = ValvePart();
         editor.Session.Apply(PinEdits.Link(new("P", "1"), new("P", "2"), InternalLinkKind.Load));
-        editor.SetTool(PartEditorViewModel.SelectTool);
         editor.SelectedPinRow = editor.Pins.Single(r => r.Pin == "2");
 
         var section = Assert.IsType<PinSection>(editor.VisibleSections[0]);
@@ -146,10 +153,7 @@ public sealed class PinEditingTests
     [Fact]
     public void TheLinkTool_ClicksTwoConnectionPoints()
     {
-        var editor = Valve();
-        editor.KeyPressed("N", None);
-        Click(editor, -10, 0);
-        Click(editor, 10, 0);
+        var editor = ValvePart();
 
         editor.KeyPressed("I", None);
         Click(editor, -10, 0);

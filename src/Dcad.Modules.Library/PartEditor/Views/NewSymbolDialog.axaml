@@ -1,0 +1,149 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:e="using:Dcad.Modules.Library.PartEditor.Editor"
+        xmlns:loc="using:Dcad.Modules.Library"
+        xmlns:cav="using:Dcad.Canvas.Avalonia"
+        x:Class="Dcad.Modules.Library.PartEditor.Views.NewSymbolDialog"
+        x:DataType="e:NewSymbolViewModel"
+        Title="{x:Static loc:LibraryStrings.NewSymbolTitle}"
+        Width="1000" Height="680" MinWidth="820" MinHeight="520"
+        WindowStartupLocation="CenterOwner">
+  <!-- CR-52 b: one dialog. Left what the symbol draws; right what it starts from, its name and library, and the drawing as it
+       will open. Every decision is in NewSymbolViewModel. -->
+  <Window.Styles>
+    <StyleInclude Source="avares://Dcad.Modules.Library/Styles/StudioStyles.axaml" />
+    <Style Selector="Button.start">
+      <Setter Property="Width" Value="138" />
+      <Setter Property="Height" Value="74" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{DynamicResource ShCardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShCardLineBrush}" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.start.on">
+      <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.start.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryBrush}" />
+    </Style>
+    <Style Selector="TextBlock.question">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+  </Window.Styles>
+  <cav:DialogFrame Title="{x:Static loc:LibraryStrings.NewSymbolTitle}" Scrolls="False">
+    <cav:DialogFrame.FooterStart>
+      <TextBlock Classes="sub" VerticalAlignment="Center" Text="{Binding ToDo}" />
+    </cav:DialogFrame.FooterStart>
+    <cav:DialogFrame.Footer>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="{x:Static loc:LibraryStrings.Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+        <Button Classes="primary" Content="{x:Static loc:LibraryStrings.NewSymbolDraw}" Command="{Binding DrawCommand}" IsDefault="True" />
+      </StackPanel>
+    </cav:DialogFrame.Footer>
+    <Grid ColumnDefinitions="300,*" ColumnSpacing="22">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="question" Text="{x:Static loc:LibraryStrings.NewSymbolWhat}" />
+        <TextBox DockPanel.Dock="Top" x:Name="SearchBox" Margin="0,0,0,8" Text="{Binding Search}" PlaceholderText="{x:Static loc:LibraryStrings.NewSymbolSearch}" />
+        <Border Classes="card">
+          <ListBox ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}" Background="Transparent" BorderThickness="0">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="e:SymbolTypeChoice">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Classes="sub" Text="{Binding Points}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Border>
+      </DockPanel>
+
+      <DockPanel Grid.Column="1">
+        <TextBlock DockPanel.Dock="Top" Classes="question" Text="{x:Static loc:LibraryStrings.NewSymbolStart}" />
+        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Starts}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="e:SymbolStartCard">
+              <Button Classes="start" Classes.on="{Binding IsSelected}"
+                      Command="{Binding $parent[Window].((e:NewSymbolViewModel)DataContext).ChooseStartCommand}" CommandParameter="{Binding}">
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="title" Text="{Binding Glyph}" HorizontalAlignment="Center" />
+                  <TextBlock Text="{Binding Label}" HorizontalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- What the chosen start asks. -->
+        <Panel DockPanel.Dock="Top" Height="116" Margin="0,10,0,0">
+          <DockPanel IsVisible="{Binding ShowsDrawings}">
+            <Button DockPanel.Dock="Right" Classes="outline" Content="{x:Static loc:LibraryStrings.NewSymbolOther}" Command="{Binding ChooseOtherCommand}" VerticalAlignment="Center" Margin="10,0,0,0" />
+            <ListBox ItemsSource="{Binding Drawings}" SelectedItem="{Binding SelectedDrawing}" Background="Transparent" BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="e:SymbolDrawingCard">
+                  <StackPanel Width="96" Spacing="3">
+                    <Border Classes="board" Height="60">
+                      <cav:SymbolPreview Symbol="{Binding Picture}" Inset="6" TextElement.Foreground="{DynamicResource ShInkBrush}" />
+                    </Border>
+                    <TextBlock Classes="sub" Text="{Binding Name}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" ToolTip.Tip="{Binding Name}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+          <StackPanel IsVisible="{Binding ShowsCount}" Orientation="Horizontal" Spacing="10" VerticalAlignment="Top">
+            <TextBlock Text="{x:Static loc:LibraryStrings.NewSymbolPinCount}" VerticalAlignment="Center" />
+            <TextBox Width="70" Text="{Binding PinCount}" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding ShowsFile}" Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button Classes="outline" Content="{x:Static loc:LibraryStrings.NewSymbolChooseFile}" Click="OnChooseFile" />
+              <TextBlock Text="{Binding FileName}" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="{x:Static loc:LibraryStrings.NewSymbolFileHeight}" VerticalAlignment="Center" />
+              <TextBox Width="70" Text="{Binding FileHeight}" />
+            </StackPanel>
+            <TextBlock Classes="sub" Text="{Binding FileNote}" />
+          </StackPanel>
+        </Panel>
+
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,14,220" Margin="0,12,0,0">
+          <StackPanel>
+            <TextBlock Classes="question" Text="{x:Static loc:LibraryStrings.NewSymbolName}" />
+            <TextBox Text="{Binding Name}" PlaceholderText="{x:Static loc:LibraryStrings.NewSymbolNameHint}" />
+            <TextBlock Classes="sub mono" Margin="0,4,0,0" Text="{Binding IdText}" />
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <TextBlock Classes="question" Text="{x:Static loc:LibraryStrings.NewPartSaveIn}" />
+            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" />
+          </StackPanel>
+        </Grid>
+
+        <DockPanel Margin="0,8,0,0">
+          <TextBlock DockPanel.Dock="Top" Classes="sub" Margin="0,0,0,6" Text="{Binding PointsText}" />
+          <Border Classes="board">
+            <cav:SymbolPreview Symbol="{Binding Preview}" Inset="18" TextElement.Foreground="{DynamicResource ShInkBrush}" />
+          </Border>
+        </DockPanel>
+      </DockPanel>
+    </Grid>
+  </cav:DialogFrame>
+</Window>

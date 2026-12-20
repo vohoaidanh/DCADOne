@@ -119,9 +119,11 @@ for automotive electrical schematics and wiring harness design.
    (`Views.PropertyEditorTemplate`) - a new kind of editor is a template there, never one more hidden control in the row.
    CR-51 (2026-12-20, built): an I/O channel placed alone is a card = a channel box of one channel (`ChannelBox.Card` / `IsCardOf`), never turned: R changes its side; ask for
    the one function a symbol draws through `SymbolInstance.Only` / `WithOnly`; what a box says of a channel are the fields `TextField.Channel` (`ChannelFact`).
-   CR-52 (2026-12-20, approved; slice a built): the revision history is a part of dcad's title blocks (Core `RevisionTitleBlock`, the size by page format through `For`), one list per
-   project, every row edited by hand in Project properties (`REVISIONS`, Core `SetRevisions`; `CorrectRevision` / `TakeBackRevision` are gone). Next: slice b (New symbol dialog, symbol
-   editor shows drawing only, its type can be changed), slice c (New part in three steps).
+   CR-52 (2026-12-20, approved; slices a, b built): the revision history is a part of dcad's title blocks (Core `RevisionTitleBlock`, the size by page format through `For`), one list per
+   project, every row edited by hand in Project properties (`REVISIONS`, Core `SetRevisions`; `CorrectRevision` / `TakeBackRevision` are gone). Slice b:
+   *New symbol* is one dialog (Library `NewSymbolViewModel`, `SymbolStarts`), the symbol editor a screen of its own (`SymbolEditorView`, drawing only) over the same
+   `PartEditorViewModel`; which points a symbol still needs, the next pin's name and pins taking another type's names come only from `SymbolPoints`; its checks are
+   `SymbolChecks`, never a part's. Next: slice c (New part in three steps).
    **Step P (2026-12-05, branch `feat/parts-model`, ADR 0023, CR-38, plan `docs/ui/parts-work-plan.md`): parts, functions and
    devices the EPLAN way** - function types and product groups as library data, parts with function templates and no
    drawing, devices that store their functions and may have no part, no stand-in parts; funnel first (one class per

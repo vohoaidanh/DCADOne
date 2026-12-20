@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Collections.Immutable;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using Dcad.App.Output;
@@ -89,7 +90,15 @@ public sealed class S9ScenarioTests
 
         // 3. The valve (P9, ADR 0023 §2 - a part has no drawing): its symbol drawn in the symbol editor, two pins and the tag; then the part
         // made from that symbol, saved to ACME.
-        app.Run("NEWSYMBOL user.sym/valve");
+        app.Answer<NewSymbolViewModel>(d =>
+        {
+            Assert.False(d.DrawCommand.CanExecute(null)); // what it draws is asked, never assumed
+            d.SelectedType = d.Types.Single(t => t.Type.Id.Value == "dcad/solenoid");
+            d.ChooseStartCommand.Execute(d.Starts.Single(c => c.Start == SymbolStart.Blank));
+            d.Name = "Valve";
+            d.DrawCommand.Execute(null);
+        });
+        app.Run("NEWSYMBOL");
         var drawing = EditorOf(shell, "user.sym/valve", "View:library.symbol:");
         drawing.SetTool(Dcad.Drawing.DrawTools.Rectangle);
         Press(drawing, -5, -2.5);
@@ -407,7 +416,7 @@ public sealed class S9ScenarioTests
     {
         var tab = Tabs(shell.Layout).Single(d => d.Id is { } id && id.StartsWith(kind, StringComparison.Ordinal) && id.EndsWith(itemId, StringComparison.Ordinal));
         var content = Assert.IsType<Func<IServiceProvider, object>>(((Dock.Model.Avalonia.Controls.Document)tab).Content)(null!);
-        return Assert.IsType<PartEditorViewModel>(((PartEditorView)content).DataContext);
+        return Assert.IsType<PartEditorViewModel>(((Control)content).DataContext);
     }
 
     private static IEnumerable<IDockable> Tabs(IDockable dockable)

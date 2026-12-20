@@ -81,7 +81,7 @@ public sealed class SymbolModeTests
         var section = Assert.IsType<SymbolSection>(Assert.Single(editor.VisibleSections));
         Assert.Equal("Horn", section.Fields.Single(f => f.Key == "nameEn").Value);
         Assert.Equal(LibraryStrings.Format(LibraryStrings.SymbolUsedByCount, "1", "bosch/horn-twin"), section.Fields.Single(f => f.Key == "usedBy").Value);
-        Assert.EndsWith("(dcad/black-box)", section.Fields.Single(f => f.Key == "functionType").Value, StringComparison.Ordinal);
+        Assert.Equal("dcad/black-box", section.Fields.Single(f => f.Key == "functionType").Value);
         Assert.Equal(["1", "2"], editor.Pins.Select(p => p.Pin));
         Assert.True(editor.CurrentFunction!.CanDraw);
         Assert.Equal("Horn", editor.Title);

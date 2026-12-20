@@ -12,6 +12,7 @@ public static class PartEditorSections
     [
         // D-99: what is selected first, then the component's cards (Component, Electrical data, Advanced, Template).
         context => new PinSection(context),
+        context => new SymbolPointSection(context),
         context => new GraphicSection(context),
         context => new FunctionSection(context),
         context => new SymbolSection(context),

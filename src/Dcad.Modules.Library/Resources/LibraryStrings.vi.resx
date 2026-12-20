@@ -314,7 +314,7 @@
   <data name="RibGroupConnection" xml:space="preserve"><value>Kết nối</value></data>
   <data name="RibPin" xml:space="preserve"><value>Chân</value></data>
   <data name="RibPinRow" xml:space="preserve"><value>Dãy chân</value></data>
-  <data name="RibPropertyText" xml:space="preserve"><value>Văn bản thuộc tính</value></data>
+  <data name="RibPropertyText" xml:space="preserve"><value>Chỗ ghi nhãn</value></data>
   <data name="RibLink" xml:space="preserve"><value>Liên kết</value></data>
   <data name="ActionEditTheSymbol" xml:space="preserve"><value>Sửa chính ký hiệu</value></data>
   <data name="PreviewTitle" xml:space="preserve"><value>Xem trước khi lưu</value></data>
@@ -335,7 +335,6 @@
   <data name="SymbolEditorTitle" xml:space="preserve"><value>Trình sửa ký hiệu</value></data>
   <data name="EditSymbolUnknown" xml:space="preserve"><value>Không thư viện nào có ký hiệu {0}.</value></data>
   <data name="SymbolIdTaken" xml:space="preserve"><value>Đã có ký hiệu {0}.</value></data>
-  <data name="AskSymbolId" xml:space="preserve"><value>Mã ký hiệu (namespace/tên): </value></data>
   <data name="NoWritableTarget" xml:space="preserve"><value>Không có thư viện ghi được và không có dự án đang mở để lưu.</value></data>
   <data name="UpdateSymbolStep" xml:space="preserve"><value>Cập nhật ký hiệu {0}</value></data>
   <data name="PreviewMapsRewritten" xml:space="preserve"><value>Ánh xạ của {0} linh kiện đi theo chân đã đổi tên: {1}</value></data>
@@ -730,4 +729,53 @@
   <data name="UpdateColRevision" xml:space="preserve"><value>Bản</value></data>
   <data name="UpdateColChanges" xml:space="preserve"><value>Thay đổi</value></data>
   <data name="PurgeHint" xml:space="preserve"><value>Có trong dự án nhưng không còn dùng ở đâu.</value></data>
+  <data name="ActionNewSymbol" xml:space="preserve"><value>Ký hiệu mới…</value></data>
+  <data name="NewSymbolTitle" xml:space="preserve"><value>Tạo ký hiệu</value></data>
+  <data name="NewSymbolWhat" xml:space="preserve"><value>Ký hiệu này vẽ cái gì?</value></data>
+  <data name="NewSymbolSearch" xml:space="preserve"><value>Tìm: van, tiếp điểm, cảm biến…</value></data>
+  <data name="NewSymbolStart" xml:space="preserve"><value>Bắt đầu từ</value></data>
+  <data name="NewSymbolOther" xml:space="preserve"><value>Ký hiệu khác…</value></data>
+  <data name="NewSymbolPinCount" xml:space="preserve"><value>Số chân</value></data>
+  <data name="NewSymbolChooseFile" xml:space="preserve"><value>Chọn file…</value></data>
+  <data name="NewSymbolFileHeight" xml:space="preserve"><value>Chiều cao trên trang (mm)</value></data>
+  <data name="NewSymbolName" xml:space="preserve"><value>Tên</value></data>
+  <data name="NewSymbolNameHint" xml:space="preserve"><value>Van điện từ thuỷ lực</value></data>
+  <data name="NewSymbolDraw" xml:space="preserve"><value>Vẽ →</value></data>
+  <data name="SymbolStartSymbol" xml:space="preserve"><value>Ký hiệu có sẵn</value></data>
+  <data name="SymbolStartBox" xml:space="preserve"><value>Hộp có chân</value></data>
+  <data name="SymbolStartBlank" xml:space="preserve"><value>Trang trắng</value></data>
+  <data name="SymbolStartFile" xml:space="preserve"><value>File SVG</value></data>
+  <data name="SymbolToDoType" xml:space="preserve"><value>Hãy chọn ký hiệu này vẽ cái gì.</value></data>
+  <data name="SymbolToDoDrawing" xml:space="preserve"><value>Hãy chọn một ký hiệu để bắt đầu.</value></data>
+  <data name="SymbolToDoFile" xml:space="preserve"><value>Hãy chọn file SVG.</value></data>
+  <data name="SymbolToDoName" xml:space="preserve"><value>Hãy đặt tên cho ký hiệu.</value></data>
+  <data name="SymbolPointsLine" xml:space="preserve"><value>Các điểm nối: {0}</value></data>
+  <data name="TypeAnyPoints" xml:space="preserve"><value>số chân tuỳ ý</value></data>
+  <data name="TypePointCount" xml:space="preserve"><value>{0} điểm nối</value></data>
+  <data name="FieldDrawsType" xml:space="preserve"><value>Vẽ loại</value></data>
+  <data name="FieldPoint" xml:space="preserve"><value>Điểm nối</value></data>
+  <data name="FieldPointDirection" xml:space="preserve"><value>Hướng dây ra</value></data>
+  <data name="PointPlaced" xml:space="preserve"><value>đã đặt</value></data>
+  <data name="PointMissing" xml:space="preserve"><value>chưa đặt</value></data>
+  <data name="PointOptional" xml:space="preserve"><value>có thể bỏ</value></data>
+  <data name="PointExtra" xml:space="preserve"><value>không thuộc loại này</value></data>
+  <data name="PanePoints" xml:space="preserve"><value>CHÂN PHẢI CÓ</value></data>
+  <data name="PointsHint" xml:space="preserve"><value>Kéo chân còn thiếu lên hình, hoặc bấm vào chân rồi bấm chỗ đặt.</value></data>
+  <data name="PointsComplete" xml:space="preserve"><value>Đủ chân</value></data>
+  <data name="PointsMissing" xml:space="preserve"><value>Thiếu chân: {0}</value></data>
+  <data name="PointsExtra" xml:space="preserve"><value>Có chân cần xem lại</value></data>
+  <data name="ActionAddPoint" xml:space="preserve"><value>+ Thêm chân</value></data>
+  <data name="SymbolKindLine" xml:space="preserve"><value>ký hiệu  ·  {0}  ·  {1}</value></data>
+  <data name="SymbolSaved" xml:space="preserve"><value>Đã lưu ký hiệu {0} vào {1}.</value></data>
+  <data name="SymbolTypeUsed" xml:space="preserve"><value>{0} đang dùng ký hiệu này để vẽ loại khác. Hãy đổi hình ở đó trước, hoặc lưu thành ký hiệu mới.</value></data>
+  <data name="CheckPointsMissing" xml:space="preserve"><value>Chưa vẽ chân: {0}.</value></data>
+  <data name="CheckPointsExtra" xml:space="preserve"><value>Loại này không có điểm nối {0}. Hãy xoá chân đó hoặc chọn loại khác.</value></data>
+  <data name="CheckSymbolNoNeededPin" xml:space="preserve"><value>Hãy vẽ một chân bắt buộc trước: {0}.</value></data>
+  <data name="PromptPoint" xml:space="preserve"><value>Chân {0} · bấm để đặt kèm đoạn nối · Space để xoay (đang: {1}) · Esc để thôi</value></data>
+  <data name="PromptNoMorePoints" xml:space="preserve"><value>{0} không còn điểm nối nào để đặt.</value></data>
+  <data name="RibGroupSymbol" xml:space="preserve"><value>Ký hiệu</value></data>
+  <data name="RibSaveAsSymbol" xml:space="preserve"><value>Lưu thành mới…</value></data>
+  <data name="RibSymbolCaption" xml:space="preserve"><value>TRÌNH SỬA KÝ HIỆU</value></data>
+  <data name="ReadOnlySymbol" xml:space="preserve"><value>Ký hiệu này thuộc thư viện chỉ đọc.</value></data>
+  <data name="PromptSelectSymbol" xml:space="preserve"><value>Chọn · bấm vào chân hoặc hình · kéo để dời · Del để xoá</value></data>
 </root>
