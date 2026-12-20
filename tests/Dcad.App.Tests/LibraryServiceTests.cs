@@ -316,6 +316,82 @@ public sealed class LibraryServiceTests : IDisposable
         Assert.True(service.Catalog.TryGetPart(PartId.Parse("acme/bat-2"), out _));
     }
 
+    /// <summary>What is posted to it waits until <see cref="Run"/>, as work for a busy window does.</summary>
+    private sealed class WaitingContext : SynchronizationContext
+    {
+        private readonly System.Collections.Concurrent.BlockingCollection<(SendOrPostCallback Work, object? State)> _posted = [];
+
+        public override void Post(SendOrPostCallback d, object? state) => _posted.Add((d, state));
+
+        /// <summary>Waits for work to be there, and leaves it.</summary>
+        public void WaitForWork()
+        {
+            var work = Take();
+            _posted.Add(work);
+        }
+
+        public void RunUntil(Task done)
+        {
+            while (!done.IsCompleted)
+            {
+                if (_posted.TryTake(out var work, 20))
+                {
+                    work.Work(work.State);
+                }
+            }
+        }
+
+        private (SendOrPostCallback Work, object? State) Take() =>
+            _posted.TryTake(out var work, TimeSpan.FromSeconds(60)) ? work : throw new TimeoutException("Nothing was posted.");
+    }
+
+    [Fact]
+    public void AReloadBegunBeforeASave_DoesNotPutTheOldListBack()
+    {
+        var root = NewLibrary("personal", "user.me");
+        var window = new WaitingContext();
+        var before = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(window);
+        try
+        {
+            var service = Service(Settings([new(root)]));
+            var reload = service.ReloadAsync();
+            window.WaitForWork(); // the files are read, and what they were waits for the window
+            Assert.True(service.SavePart("user.me", Battery("acme/bat-1", "a")).Succeeded);
+
+            window.RunUntil(reload);
+
+            Assert.True(service.Catalog.TryGetPart(PartId.Parse("acme/bat-1"), out _));
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(before);
+        }
+    }
+
+    [Fact]
+    public async Task ItsOwnChange_IsNoOutsideChange_HoweverSoonTheFolderTellsOfIt()
+    {
+        var root = NewLibrary("personal", "user.me");
+        var service = new LibraryService(Settings([new(root)]), RepoLibrary, Path.Combine(_folder, "my"), deleteFile: path =>
+        {
+            File.Delete(path);
+            Thread.Sleep(300); // the folder tells of it before the service goes on
+        });
+        _services.Add(service);
+        Assert.True(service.SavePart("user.me", Battery("acme/bat-1", "a")).Succeeded);
+        var changes = 0;
+        service.Changed += (_, _) => Interlocked.Increment(ref changes);
+
+        Assert.True(service.DeletePart("user.me", PartId.Parse("acme/bat-1")).Succeeded);
+        Assert.Equal(1, changes);
+        var outside = new TaskCompletionSource();
+        service.Changed += (_, _) => outside.TrySetResult();
+        await Task.WhenAny(outside.Task, Task.Delay(LibraryService.QuietTime * 5, TestContext.Current.CancellationToken)); // nothing must come
+
+        Assert.Equal(1, changes);
+    }
+
     [Fact]
     public void AReadOnlySource_RefusesEveryWrite()
     {

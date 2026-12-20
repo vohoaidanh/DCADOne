@@ -51,6 +51,9 @@ public sealed class LibraryService : ILibraryService, IDisposable
     /// <summary>Files this service just wrote or deleted, until when: the watcher's echo of them is not another reload.</summary>
     private readonly ConcurrentDictionary<string, DateTimeOffset> _ownChanges = new(PathComparer);
 
+    /// <summary>Counts what this service changed and loaded itself: files read before that are not put over it.</summary>
+    private int _ownLoads;
+
     /// <param name="settings">Where the source list is read and kept.</param>
     /// <param name="bundledRoot">The shipped library; <see cref="BundledLibrary.DefaultRoot"/> by default.</param>
     /// <param name="defaultUserRoot">Where <i>My library</i> is made at the first start; <see cref="DefaultUserRoot"/> by default.</param>
@@ -639,9 +642,23 @@ public sealed class LibraryService : ILibraryService, IDisposable
         {
             while (true)
             {
+                var before = Volatile.Read(ref _ownLoads);
                 var entries = SnapshotEntries();
                 var loaded = await Task.Run(() => SafeBuild(entries)).ConfigureAwait(false);
-                await OnUi(() => Apply(loaded, raise: true)).ConfigureAwait(false);
+                var stale = false;
+                await OnUi(() =>
+                {
+                    stale = Volatile.Read(ref _ownLoads) != before;
+                    if (!stale)
+                    {
+                        Apply(loaded, raise: true);
+                    }
+                }).ConfigureAwait(false);
+                if (stale && !_disposed)
+                {
+                    continue; // something was saved meanwhile: read again, what was read does not have it
+                }
+
                 lock (_gate)
                 {
                     if (!_pending || _disposed)
@@ -687,10 +704,21 @@ public sealed class LibraryService : ILibraryService, IDisposable
         }
     }
 
+    /// <summary>The watcher's echo of this file is ours for a while. Said before the file is touched - the echo may come at once - and again
+    /// after, as long as that took.</summary>
+    private void OwnChange(string path) => _ownChanges[Path.GetFullPath(path)] = _time.GetUtcNow() + TimeSpan.FromSeconds(2);
+
+    /// <summary>Loads what this service changed, at once.</summary>
+    private void LoadOwnChange(List<LibrarySourceSetting> entries)
+    {
+        Interlocked.Increment(ref _ownLoads);
+        Apply(SafeBuild(entries), raise: true);
+    }
+
     /// <summary>After a write or delete: reload now, or once when the deferral ends.</summary>
     private void ReloadAfterChange(string path)
     {
-        _ownChanges[Path.GetFullPath(path)] = _time.GetUtcNow() + TimeSpan.FromSeconds(2);
+        OwnChange(path);
         lock (_gate)
         {
             if (_deferred > 0)
@@ -700,7 +728,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
             }
         }
 
-        Apply(SafeBuild(SnapshotEntries()), raise: true);
+        LoadOwnChange(SnapshotEntries());
     }
 
     public IDisposable DeferReload()
@@ -725,7 +753,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
 
         if (reload)
         {
-            Apply(SafeBuild(SnapshotEntries()), raise: true);
+            LoadOwnChange(SnapshotEntries());
         }
     }
 
@@ -870,7 +898,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
         }
 
         _settings.TryUpdate(s => s with { LibrarySources = entries });
-        Apply(SafeBuild(entries), raise: true);
+        LoadOwnChange(entries);
         return LibraryResult.Ok;
     }
 
@@ -903,12 +931,14 @@ public sealed class LibraryService : ILibraryService, IDisposable
 
     private LibraryResult Write(string path, byte[] bytes)
     {
+        OwnChange(path);
         try
         {
             LibraryFolder.WriteAtomically(path, bytes);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            _ownChanges.TryRemove(Path.GetFullPath(path), out _);
             return LibraryResult.Fail(Fill(Strings.LibraryWriteFailed, ex.Message));
         }
 
@@ -923,12 +953,14 @@ public sealed class LibraryService : ILibraryService, IDisposable
             return LibraryResult.Fail(Fill(Strings.LibraryItemMissing, what));
         }
 
+        OwnChange(path);
         try
         {
             _deleteFile(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
         {
+            _ownChanges.TryRemove(Path.GetFullPath(path), out _);
             return LibraryResult.Fail(Fill(Strings.LibraryWriteFailed, ex.Message));
         }
 
