@@ -75,9 +75,9 @@ One chart per connector end of a harness: one row per cavity - cavity, wire, col
 6. Other ends: ring terminals on a stud or ground point, ferrules on a terminal block, splices. A stud is shared by
    harnesses: its table lists its ring terminals in stacking order, each with its harness and wires; whether wires of one
    harness share a ring terminal is decided per stud (D-H30); more than the stud takes is an error (D-H16).
+7. *Bridge* on chosen cavities makes the jumper wires (D-H22).
 8. A device whose connector sits at the end of its flying leads is like any other; bare flying leads are joined to the
    harness by a splice (D-H29).
-7. *Bridge* on chosen cavities makes the jumper wires (D-H22).
 9. A splice belongs to the harness of its wires, never assigned by itself; wires of two harnesses in one splice are an
    error (D-H31).
 
