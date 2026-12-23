@@ -144,7 +144,8 @@ for automotive electrical schematics and wiring harness design.
    types of a user library as table pages (`PRODUCTGROUPS`, `FUNCTIONTYPES`). P10 built 2026-12-13: the part editor has no drawing (its
    canvas previews the symbols its functions are drawn by; drawings are made only in the symbol editor, `EDITSYMBOL`); docs
    follow ADR 0023; `MachineScenarioTests` rebuild `machine-24v` part-first and symbol-first. **Waits for the owner's gate; next: P11.**
-   Harness (U4) starts only after S9 is signed off.
+   Harness (U4) starts only after S9 is signed off. **Harness (from 2026-12-23): its design is written anew in `docs/harness/`
+   (start at its README; its own ADRs in `docs/harness/adr/`); older harness documents are only sources until replaced there.**
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)
 

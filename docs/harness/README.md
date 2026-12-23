@@ -1,0 +1,58 @@
+# Harness design (dcad)
+
+The one place for the harness part of dcad: its requirements, design, decisions, plan and acceptance. It is written
+on its own, from the general to the detail; older documents are read once, discussed with the owner, and what is kept
+is written here (changed where needed). Elsewhere a document is only referred to, never copied.
+
+Reading order: this file, then the layer being worked on. A session needs this file and the file it works on, no more.
+
+## Structure
+
+| Layer | File | What it says | Status |
+|---|---|---|---|
+| 1 Overview | `1-overview/vision-scope.md` | The problem, the users, what v1 does and leaves out, how success is judged | in discussion |
+| | `1-overview/workflow.md` | The work from start to end, and what a change does | not written |
+| | `1-overview/requirements.md` | Requirements `HR-xx`, each with a priority and how it is checked; a table to the area items and tests | in discussion |
+| 2 Design | `2-design/domain-model.md` | Concepts and data: what is stored, what is derived; file format | not written |
+| | `2-design/architecture.md` | Modules, dependencies, what is shared with Schematic, keeping both in step, performance | not written |
+| | `2-design/glossary.md` | Terms, English and Vietnamese | not written |
+| 3 Areas | `3-areas/<area>.md` | One area each (see below) | not written |
+| | `ui/` | Mockups (HTML) and reference pictures | - |
+| Delivery | `plan.md` | Steps H0, H1… and when each is done | not written |
+| | `acceptance.md` | The owner's acceptance scenarios | not written |
+| Decisions | `adr/` | Architecture decisions of the harness, `HADR-nnnn` | none yet |
+| | `decisions.md` | Smaller decisions `D-Hnn` and change requests `CR-Hnn` | started |
+| | `open-questions.md` | Open questions, each saying which file it holds up | started |
+
+Areas (layer 3), one file each, written in this order once layer 2 is approved: assignment, connectors, topology,
+routing, protection, checks, formboard, outputs, library.
+
+## Gates
+
+| Gate | Written | The owner approves |
+|---|---|---|
+| G1 | Layer 1 | the problem and the scope |
+| G2 | Layer 2 (and any HADR it needs) | the frame everything stands on |
+| G3 | Layer 3, one area at a time | each area |
+| G4 | `plan.md`, `acceptance.md` | the order of the work |
+
+Code starts after G4, with H0.
+
+## Conventions
+
+- English; discussions with the owner are in Vietnamese. A file stays under about 300 lines; a longer one is split.
+- Ids: requirements `HR-01`; area items by area (`TP-01` topology, `CN-01` connectors, …); decisions `D-H01`, change requests
+  `CR-H01`, architecture decisions `HADR-0001`.
+- Every area file has the same headings: Purpose · Requirements met · How EPLAN Harness / Capital do it, and what dcad
+  chooses · Behaviour (numbered items, each with a concrete case) · Screens · Data and commands · Tests (Given / When / Then)
+  · Open questions.
+- Decisions of the whole project (ADRs in `docs/adr/`, `docs/11-agent-guide.md`) still hold; a harness document refers to
+  them by link. A harness decision that would change one of them is a HADR that says so.
+- Reference apps: EPLAN Harness proD and Siemens Capital Harness, adapted to dcad's rules.
+
+## Sources read once, then replaced here
+
+`docs/01-product-vision.md` (harness parts), `docs/04-domain-model.md` (harness parts), `docs/06-harness-engine.md`,
+`docs/12-harness-workflow.md`, `docs/13-shop-documents.md`, `docs/ui/harness/` (workspace spec and mockups), the U4 rows
+of `docs/ui/PLAN.md`, harness items of `docs/ui/core-changes.md`. When the matching file here is approved, the source gets
+a line at its top: "Superseded by docs/harness/…".
