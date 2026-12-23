@@ -12,7 +12,7 @@ Reading order: this file, then the layer being worked on. A session needs this f
 |---|---|---|---|
 | 1 Overview | `1-overview/vision-scope.md` | The problem, the users, what v1 does and leaves out, how success is judged | written, waits for G1 |
 | | `1-overview/workflow.md` | The work from start to end, and what a change does | written, waits for G1 |
-| | `1-overview/requirements.md` | Requirements `HR-xx`, each with a priority and how it is checked; a table to the area items and tests | in discussion |
+| | `1-overview/requirements.md` | Requirements `HR-xx`, each with a priority and how it is checked; a table to the area items and tests | draft, waits for G1 |
 | 2 Design | `2-design/domain-model.md` | Concepts and data: what is stored, what is derived; file format | not written |
 | | `2-design/architecture.md` | Modules, dependencies, what is shared with Schematic, keeping both in step, performance | not written |
 | | `2-design/glossary.md` | Terms, English and Vietnamese | started |

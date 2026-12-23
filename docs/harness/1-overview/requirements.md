@@ -1,0 +1,157 @@
+# Harness - requirements
+
+Layer 1 of the harness design ([README](../README.md)). What the harness part of dcad must let its users do, from
+[vision-scope.md](vision-scope.md) and [workflow.md](workflow.md) and the decisions D-H04...D-H33; words as in the
+[glossary](../2-design/glossary.md). Status: **draft 2026-12-23; waits for G1.**
+
+Each requirement says what a user can do or what must hold, not how. **Priority**: **v1** = in version 1; **later** = after
+v1, by decision; **add-on** = done by an add-on, the core only makes it possible. **Check**: how it is shown to hold - a
+test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer-3 file that details it (D-H28).
+
+## A. Harnesses
+
+| Id | Requirement | Priority | Check | Area |
+|---|---|---|---|---|
+| HR-01 | Make, rename, delete a harness: tag, name, part number, revision; deleting one leaves its wires unassigned (D-H25) | v1 | T | assignment |
+| HR-02 | A harness may have a topology or not, and gain or lose one later (D-H25) | v1 | T | assignment, topology |
+| HR-03 | A harness may belong to a cabinet; the wires lying wholly in that cabinet go to it (D-H26) | v1 | T | assignment, cabinets |
+| HR-04 | A location may be given a default harness, used only to propose (D-H08, D-H26) | v1 | T | assignment |
+| HR-05 | Split a harness into two, and merge two into one, in one step, with the inline connectors this needs proposed | v1 | T | assignment |
+
+## B. Assignment
+
+| Id | Requirement | Priority | Check | Area |
+|---|---|---|---|---|
+| HR-10 | A table of every connector that takes a harness-side housing (device connectors, each side of inline and bulkhead connectors), with device, location, cabinet and harness; one cell or many rows assigned at once (D-H29) | v1 | T | assignment |
+| HR-11 | Assign from the schematic: selected devices or connectors ▸ *Assign to harness* | v1 | T | assignment, schematic-side |
+| HR-12 | A wire's harness follows D-H29: by hand; else its housings; housings of two harnesses = a wire between harnesses; no housing = the location's default, else unassigned | v1 | T | assignment |
+| HR-13 | Put a wire or a cable in a harness by hand; that always wins | v1 | T | assignment |
+| HR-14 | A cable is assigned as a whole; its cores follow; its ends in two harnesses are an error (D-H32) | v1 | T | cables |
+| HR-15 | Unassigned wires and wires between harnesses are listed, each with its fix | v1 | T | assignment |
+| HR-16 | *Colour by harness* on the schematic; unassigned wires in the warning colour | v1 | T | schematic-side |
+
+## C. Inline and bulkhead connectors
+
+| Id | Requirement | Priority | Check | Area |
+|---|---|---|---|---|
+| HR-20 | For a wire between two harnesses, insert an inline connector (an existing one or a new one, free pins proposed); several wires into one connector at once | v1 | T | assignment |
+| HR-21 | Inserting splits the wire into two wires, one per harness, also when the connector is not drawn; removing joins them again (D-H27) | v1 | T | assignment |
+| HR-22 | The two pieces keep the wire's number, told apart by their harness (D-H09) | v1 | T | assignment |
+| HR-23 | A bulkhead connector has a housing on each side, each with its own harness and chart (D-H19) | v1 | T | cabinets, connectors |
+| HR-24 | An inline connector not drawn on the schematic is shown small or hidden there; it can be drawn later | v1 | T | schematic-side |
+
+## D. Cabinets, boxes, slots
+
+| Id | Requirement | Priority | Check | Area |
+|---|---|---|---|---|
+| HR-30 | Put devices in a cabinet (menu, or drag in the Devices navigator); they take its location; the navigator shows cabinet ▸ devices | v1 | T | cabinets |
+| HR-31 | A holder has slots; a device is plugged into a slot - one at a time, a run at once, or asked when placed (D-H23) | v1 | T | cabinets |
+| HR-32 | A plugged device's symbol shows its slot and the real pin; its wires end, on the harness, where the slot really is (a terminal of the slot, or a pin of the box's connector) | v1 | T | cabinets |
+| HR-33 | Moving a device to another slot changes its wires' ends on the harness, not the schematic | v1 | T | cabinets |
+| HR-34 | A holder has an overview of its slots: device, value, page, free | v1 | T | cabinets, outputs |
+| HR-35 | A relay and its own socket are one device with two parts (D-H14) | v1 | T | cabinets, library |
+| HR-36 | Where wires enter a cabinet, an entry node (gland, grommet) with a length inside the cabinet per wire or cable, which may be empty (D-H33) | v1 | T | cabinets, topology |
+
+## E. Cables
+
+| Id | Requirement | Priority | Check | Area |
+|---|---|---|---|---|
+| HR-40 | Make a cable from a cable part (cores with colours or numbers, outer diameter, shield); its cores are wires of the project (D-H24) | v1 | T | cables |
+| HR-41 | Make wires cores of a cable: a cable mark across them on the schematic, or *Put in cable*; cores proposed by colour or number | v1 | T | cables, schematic-side |
+| HR-42 | A shield's end: grounded at one end, at both, or free; a shielded twisted pair is a cable of two cores and a shield | v1 | T | cables |
+| HR-43 | A cable runs alone (one length, a strip length at each end) or along a topology, counted in a bundle by its outer diameter | v1 | T | cables, routing |
+| HR-44 | A cable gland's size is proposed from the cable's outer diameter | v1 | T | cables |
+
+## F. Ends: connectors, studs, splices
+
+| Id | Requirement | Priority | Check | Area |
+|---|---|---|---|---|
+| HR-50 | A chart per harness-side housing: one row per cavity - cavity, wire, colour, size, terminal, seal, far end; its view side printed (D-H19) | v1 | T | connectors |
+| HR-51 | The housing is proposed from the device connector's mating parts; a choice is offered again for the next device of the same part | v1 | T | connectors |
+| HR-52 | Cavities are numbered like the pins by default and can be renumbered (D-H15) | v1 | T | connectors |
+| HR-53 | Terminals and seals are proposed from the housing and the wire size; *Auto-fill* sets every cavity with one valid choice; the rest is marked | v1 | T | connectors |
+| HR-54 | Cavity plugs for the empty cavities of a sealed housing; spare cavities and spare wires ending nowhere (D-H17) | v1 | T | connectors |
+| HR-55 | Two wires in one cavity, with a terminal that takes both; *Bridge* on chosen cavities makes the jumper wires (D-H13, D-H22) | v1 | T | connectors |
+| HR-56 | A stud or ground point lists its ring terminals in stacking order with harness and wires; wires of one harness share a ring terminal or not, per stud; a limit per stud (D-H16, D-H30) | v1 | T | connectors |
+| HR-57 | Ferrules on terminal blocks, shared by harnesses like studs | v1 | T | connectors |
+| HR-58 | A splice belongs to the harness of its wires; wires of two harnesses in one splice are an error (D-H31) | v1 | T | connectors |
+| HR-59 | A device connector at the end of its flying leads is a device connector; bare flying leads are joined by a splice (D-H29) | v1 | T | connectors, library |
+
+## G. Topology, paths, lengths
+
+| Id | Requirement | Priority | Check | Area |
+|---|---|---|---|---|
+| HR-60 | Draw a topology: segments, breakouts by splitting a segment, connector ends dragged from a *Not placed* list onto node ends; splices, clips, grommets, glands on nodes | v1 | T, A | topology |
+| HR-61 | A draft topology made by dcad: a trunk with one branch per connector of the harness | v1 | T | topology |
+| HR-62 | A segment's length is a number; the drawing is not to scale (D-H05) | v1 | T | topology |
+| HR-63 | Every wire gets a path: shortest by length, or forced through chosen segments; a wire with no path is listed | v1 | T | routing |
+| HR-64 | Cut length = path + length inside a cabinet + end allowances (+ service loop), rounded up to the project's step | v1 | T | routing |
+| HR-65 | In a harness with no topology each wire and cable has its own length, which may be empty ("measured on site", D-H11) | v1 | T | routing |
+| HR-66 | Wire count and bundle diameter per segment, shown on it | v1 | T | routing |
+| HR-67 | Production data of a wire: type, colour, size, strip length, end allowance, service loop (D-H10) | v1 | T | routing, connectors |
+
+## H. Protection and fixing
+
+| Id | Requirement | Priority | Check | Area |
+|---|---|---|---|---|
+| HR-70 | Protections on segments: tape, conduit, braided sleeve, heat-shrink; size proposed from the bundle; start and end offsets | v1 | T | protection |
+| HR-71 | Clips, cable ties, grommets as parts on nodes | v1 | T | protection |
+
+## I. Direct entry and the schematic side
+
+| Id | Requirement | Priority | Check | Area |
+|---|---|---|---|---|
+| HR-80 | Add connectors and wires in the harness view, with no schematic page; they are devices and wires of the project (D-H04) | v1 | T, A | direct-entry |
+| HR-81 | Rows pasted into a harness's wire table become wires | v1 | T | direct-entry |
+| HR-82 | "Drawn on no page" is a notice the project can turn off, never an error | v1 | T | direct-entry, checks |
+| HR-83 | A second wire to a pin asks *Splice / Two wires in this cavity / Cancel*; the answer can be the default (D-H21) | v1 | T | schematic-side |
+| HR-84 | Pins of one connector drawn alone or in groups on any page, with cross-references to the others (D-H12) | v1 | T | schematic-side |
+| HR-85 | A selection shows on the schematic and on the harness, both ways; schematic and harness can be open side by side | v1 | T | schematic-side |
+| HR-86 | A wire's colour, size and type are one value, edited from either side (D-H18) | v1 | T | schematic-side |
+
+## J. Checks
+
+| Id | Requirement | Priority | Check | Area |
+|---|---|---|---|---|
+| HR-90 | Harness checks run with the project's DRC; a click on an issue shows it on the schematic or the topology | v1 | T | checks |
+| HR-91 | At least: unassigned wire, wire between harnesses, splice or cable across harnesses, connector not placed, wire with no path, cavity with no terminal, incompatible terminal or seal, too many ring terminals on a stud, protection too small, terminal not fitting the wire size | v1 | T | checks |
+
+## K. Documents and outputs
+
+| Id | Requirement | Priority | Check | Area |
+|---|---|---|---|---|
+| HR-100 | A harness drawing on an A3 or A4 plot frame: topology with lengths as dimensions, connector callouts, protections, splices, BOM, notes, title block; tables follow the data | v1 | T, A | harness-drawing |
+| HR-101 | Connector charts, cut list (with a CSV for cutting machines), splice list, continuity test table, cable and core tables, stud tables, bill of materials | v1 | T | outputs |
+| HR-102 | Wire markers and harness labels | v1 | T | outputs |
+| HR-103 | An overview of the harnesses: cabinets, harnesses and the connectors, glands and studs they meet at | v1 | T, A | outputs |
+| HR-104 | A harness with no topology prints its wire table and cut list | v1 | T | outputs |
+| HR-105 | Release a harness with the project's revision mechanism; part number and revision on its drawing and labels; a released harness that changes is flagged | v1 | T | outputs |
+| HR-106 | Printed and exported with the project's outputs (PDF, CSV, Excel) and `dcad-cli` | v1 | T | outputs |
+| HR-107 | What changed in one harness since its release (D-H20) | later | - | outputs |
+| HR-108 | Tiled printing of a full-size board on A3 sheets | later | - | harness-drawing |
+
+## L. Library
+
+| Id | Requirement | Priority | Check | Area |
+|---|---|---|---|---|
+| HR-110 | Parts for harnesses: housings (cavities, compatible terminals and seals, plug for empty cavities), terminals (sizes they take, kind: cavity, ring, ferrule), seals, cavity plugs, cables, protections, clips, glands, grommets, splices | v1 | T | library |
+| HR-111 | A device part's connectors name their mating parts; a holder part names its slots and their pins | v1 | T | library |
+| HR-112 | Company part codes: one internal code for several interchangeable maker parts (Q-H03) | later | - | library |
+
+## M. Whole product
+
+| Id | Requirement | Priority | Check | Area |
+|---|---|---|---|---|
+| HR-120 | Every change is one undo step, from the schematic or the harness | v1 | T | all |
+| HR-121 | Nothing is synchronised: every table and drawing follows a change at once (D-H04) | v1 | T | all |
+| HR-122 | English and Vietnamese, as the rest of dcad | v1 | T | all |
+| HR-123 | A vehicle-sized project (about 3 000 wires, 10 harnesses) stays smooth: a change shows in under 100 ms, a whole harness drawing in under 1 s | v1 | M | architecture |
+| HR-124 | An add-on reads the whole harness through the Sdk - harnesses, topology with drawn positions, housings and cavities, paths, protections - proved by a test add-on (D-H06) | v1 | T | architecture |
+| HR-125 | The full-size formboard | add-on | - | - |
+| HR-126 | Data of an add-on that is not installed is kept (project rule, ADR 0013) | v1 | T | architecture |
+| HR-127 | Variants of a harness; importing a wire list from a file; cost and production time | later | - | - |
+
+## Acceptance
+
+The success criteria of [vision-scope.md §5](vision-scope.md) are run as the owner's acceptance (A); the scenarios are
+written in `acceptance.md` at G4.
