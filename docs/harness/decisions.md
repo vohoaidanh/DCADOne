@@ -9,7 +9,7 @@ Smaller decisions `D-Hnn` and change requests `CR-Hnn` of the harness. Architect
 | D-H01 | 2026-12-23 | The harness has its own design documents in `docs/harness/`, written from the general to the detail with a gate at each layer | "nên đi từ khái quát yêu cầu đến chi tiết từng phần" |
 | D-H02 | 2026-12-23 | Harness architecture decisions are kept apart in `docs/harness/adr/` and refer to the project's ADRs when needed | "tôi muốn adr để riêng cho phần harness, và có tham chiếu tới adr khác khi cần" |
 | D-H03 | 2026-12-23 | Older harness documents are discussed and rewritten here; they are not followed as they are | "các tài liệu cũ sau khi ta thảo luận sẽ ghi lại trong phần harness (có chỉnh sửa nếu cần)" |
-
-## Change requests
-
-None yet.
+| D-H04 | 2026-12-23 | One model, two ways in: connectors and wires exist once in the project; the schematic and the harness view both edit them, and a harness may be made directly with no schematic page. No synchronising, no separate harness schematic | "Cách C" |
+| D-H05 | 2026-12-23 | v1 prints on A3; a segment's length is a number, the drawing is not to scale | "In 1:1 tạm thời không cần, giữ mức in ở khổ A3, chiều dài dây thể hiện trên số" |
+| D-H06 | 2026-12-23 | The 1:1 formboard is an add-on; the core keeps and exposes what it needs through the Sdk | "Phần in bản gá tôi dự định viết thành 1 addon" |
+| D-H07 | 2026-12-23 | Multi-core cables and twisted / shielded pairs are not in v1 | "Cáp nhiều lõi và dây xoắn đôi tạm thời không cần đưa vào" |
