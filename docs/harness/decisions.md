@@ -26,3 +26,5 @@ Smaller decisions `D-Hnn` and change requests `CR-Hnn` of the harness. Architect
 | D-H18 | 2026-12-23 | A wire's colour, size and type are one value, edited from the schematic or the harness alike; numbers come from the project's numbering | "Đúng như bạn nói" |
 | D-H19 | 2026-12-23 | A bulkhead connector has a housing on each side (both are plugs at this company), each with its own connector chart and view side | "Như bạn đề xuất"; "hai phía đều là giắc cắm" |
 | D-H20 | 2026-12-23 | The list of what changed in one harness since its release comes after v1 | "Có thể làm sau không?" |
+| D-H21 | 2026-12-23 | A second wire drawn to a pin that has one asks: Splice (the wires meet in a splice on the harness) / Two wires in this cavity (a bridge) / Cancel; the answer can be made the default in Settings | "Như bạn đề xuất" |
+| D-H22 | 2026-12-23 | Two pins on different pages are wired by an off-page wire on the schematic, or by *Bridge* on cavities chosen in the connector table (wires 1-3, 3-4 made at once) | "Như bạn đề xuất" |
