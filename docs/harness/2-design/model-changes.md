@@ -31,7 +31,7 @@ Status: **draft 2026-12-23; waits for G2.**
 | MC-01 | `Harness.TopologyId` optional; `CabinetId`, `Color`; validator: topology exists when named | HADR-0005 |
 | MC-02 | `NodeKind.Entry` + `TopologyNode.CabinetId`; `NODE_CABINET_MISSING` | D-H33 |
 | MC-03 | Harness ends for connection devices (splice, ground point, inline connector, wire end) | domain-model §5 |
-| MC-04 | `RingTerminal` and `HarnessConnector.Rings`; ring invariants | HADR-0006 |
+| MC-04 | `RingTerminal` and `HarnessConnector.Rings`; ring invariants; `DeleteWire`, `ReconnectWireEnd`, `DeleteDevice` and part changes keep rings in step (a wire that leaves a stud leaves its ring; an empty ring goes) | HADR-0006 |
 | MC-05 | `Wire.EndA` / `EndB` (`WireEndData`), `Wire.ServiceLoopMm`; `Cable.LengthOverrideMm` | domain-model §7, §9 |
 | MC-06 | `WireRuns` (union-find over inline-connector functions, cached per snapshot); `WIRE_NUMBER_DUPLICATE` per run; `WIRE_RUN_NUMBER_MIXED` | HADR-0002 |
 | MC-07 | `dcad/wire-end` function type; `ConnectionDevices.WireEnd`; `WIRE_END_ONE_WIRE` | HADR-0003 |
@@ -45,10 +45,10 @@ Status: **draft 2026-12-23; waits for G2.**
 | Id | Change | From |
 |---|---|---|
 | MC-20 | `UpdateHarness` (tag, name, part number, cabinet, colour); `AddTopology` / `RemoveTopology` (keep lengths) | HR-01, HR-02 |
-| MC-21 | `InsertInlineConnector` (wires and cables, several at once, halves assigned) / `RemoveInlineConnector` (join with chosen values) | HADR-0001 |
+| MC-21 | `InsertInlineConnector` (wires and cables, several at once, halves assigned) / `RemoveInlineConnector` (join with chosen values); *Delete* on an inline connector joins | HADR-0001 |
 | MC-22 | `SetWireHarness`, `SetCableHarness`, `AssignEnds` (many ends at once) | HR-10…HR-13 |
 | MC-23 | `SplitHarness` / `MergeHarnesses` | HR-05 |
-| MC-24 | `SetRunNumber`, `LockRun`; `RenumberWires` numbers runs | HADR-0002 |
+| MC-24 | `SetRunNumber`, `LockRun`; `RenumberWires` numbers runs; `ReconnectWireEnd` renumbers a piece that leaves its run; paste numbers runs | HADR-0002 |
 | MC-25 | `AddSpareWire` (wire + wire end) | HADR-0003 |
 | MC-26 | `PlugInto` (one, a run), `Unplug` | HADR-0004 |
 | MC-27 | Ring edits: `ShareRing`, `OwnRing`, `MoveRing`, `SetRingTerminal` | HADR-0006 |

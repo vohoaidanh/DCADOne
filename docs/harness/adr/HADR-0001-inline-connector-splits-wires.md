@@ -33,6 +33,8 @@ part whose functions join `M.n` and `F.n` (ADR 0023 §3, `ConnectionDevices.Inli
    between the pieces are asked first, side by side, with the piece at end A as the default (D-H39); none differ, no
    question.
 7. A bulkhead connector with a part does the same through its part's `dcad/inline-connector` functions (D-H19).
+8. *Delete* on an inline connector with no part runs *Remove inline connector* (it joins the pieces) instead of deleting
+   the device with its wires, as deleting any other device does; it asks first.
 
 ## Consequences
 

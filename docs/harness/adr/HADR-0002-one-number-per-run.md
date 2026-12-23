@@ -18,7 +18,8 @@ HADR-0001 these are two wires with one number, and today's validator rejects any
    Inside a run every piece has the run's number (`WIRE_RUN_NUMBER_MIXED` otherwise).
 3. Commands act on the run: typing a number on one piece renumbers every piece (one step); *Lock number* locks the run;
    `RENUMBER` (`WireNumberer`) gives each run one number, ordered by its first piece; a new piece made by HADR-0001 takes
-   the run's number.
+   the run's number. A piece that leaves its run (its end moved off the inline connector, `ReconnectWireEnd`) takes the
+   next free number, and the command says so; copy and paste give each pasted run one new number.
 4. Telling the pieces apart is derived, never stored: `W1-1023` (harness tag + number) in tables, markers that ask for it
    (D-H41), DRC messages and search results. A piece in no harness is shown `?-1023`.
 5. The Wires table keeps one row per piece, with a Harness column; *Group by run* folds them. `FIND 1023` finds every piece.

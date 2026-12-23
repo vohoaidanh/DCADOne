@@ -118,7 +118,7 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 |---|---|---|---|---|
 | HR-90 | Harness checks run with the project's DRC; a click on an issue shows it on the schematic or the topology | v1 | T | checks |
 | HR-91 | At least: unassigned wire, wire between harnesses, splice or cable across harnesses, connector not placed, wire with no path, cavity with no terminal, incompatible terminal or seal, too many ring terminals on a stud, protection too small, terminal not fitting the wire size | v1 | T | checks |
-| HR-92 | And the shop's weekly mistakes: ring terminal hole not matching the stud; splice over its total cross-section or wire count; cut length shorter than strip lengths + allowances; housing not mating with the device's connector; terminal not fitting the cavity; one cavity used twice; fuse rating above what its wire carries | v1 | T | checks |
+| HR-92 | And the shop's weekly mistakes: ring terminal hole not matching the stud; splice over its total cross-section or wire count; cut length shorter than strip lengths + allowances; housing not mating with the device's connector; terminal not fitting the cavity; one cavity used twice (a fuse rating above what its wire carries is ELEC005, which exists) | v1 | T | checks |
 
 ## K. Documents and outputs
 

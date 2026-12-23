@@ -130,7 +130,8 @@ wires with no path, cavities with no terminal, an incompatible terminal or seal,
 protection too small for its bundle, and the mistakes a shop meets every week: a ring terminal's hole not matching the
 stud (M6 on M8), a splice over its total cross-section or wire count, a cut length shorter than the strip lengths and
 allowances, a housing that does not mate with the device's connector, a terminal not fitting the cavity, one cavity used
-twice, a fuse rating above what its wire carries. A click on an issue shows it on the schematic or the topology.
+twice; the project's own checks still run (a fuse rating above what its wire carries is ELEC005, CAN wires not twisted
+BUS002). A click on an issue shows it on the schematic or the topology.
 
 ## 9. Documents
 
