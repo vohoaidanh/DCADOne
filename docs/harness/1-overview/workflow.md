@@ -48,8 +48,10 @@ A harness holds what the shop makes into it; devices, studs, ground points and t
 takes one (a device connector, each side of an inline or bulkhead connector), with its device, location, cabinet and harness;
 two connectors of one device may go to two harnesses.
 
-1. dcad proposes only from what the engineer set in step 2: an end in a location with a default harness gets that harness, a
-   wire wholly inside a cabinet goes to the cabinet's harness. Everything else shows as *unassigned* until assigned by hand.
+1. dcad proposes only from what the engineer set in step 2: a connector of a device inside a cabinet that has a harness
+   gets that harness (not the outside half of a bulkhead connector), an end in a location with a default harness gets that
+   harness, a wire wholly inside a cabinet goes to the cabinet's harness. Everything else shows as *unassigned* until
+   assigned by hand.
 2. The engineer assigns ends: in the table (one cell, or several rows at once), from the schematic (select devices ▸
    *Assign to harness ▸ W1*), or in a harness's topology by placing the connector on it (step 6).
 3. A wire's harness follows from its ends, in this order (D-H29): put by hand; else the harness of the housing its ends are

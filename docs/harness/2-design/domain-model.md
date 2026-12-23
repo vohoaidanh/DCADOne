@@ -86,9 +86,18 @@ a **harness end**, because it also stands for a splice, a stud or a terminal blo
 | `Rings` | list RingTerminal | new | Studs and ground points only (§6) |
 | `Ext` | map | yes | |
 
-**Which ends take a harness** (the Assignment table, HR-10): ends of ports of kind `Connector` (a device's connector, each
-half of an inline or bulkhead connector, D-H19), splices (their harness is computed from their wires, D-H31; never by
-hand), wire ends (§8). Ports of kind `Stud`, ground points and terminal blocks take none. Empty cavities of a sealed
+**Which ends take a harness**, by the port's kind (`PortKind`):
+
+| Port kind | Example | Harness | Terminals |
+|---|---|---|---|
+| `Connector` | ECU X1, each half of an inline or bulkhead connector (D-H19) | by hand or proposed (Assignment table, HR-10) | per cavity, in the housing |
+| `FlyingLead` | lamp E3's two bare leads | computed from its wires; the end holds the splice part that joins the leads to the harness's wires (D-H29) | the splice |
+| splice, wire end (connection devices) | S1, DE1 | computed from their wires (D-H31), never by hand | the splice sleeve |
+| `Stud`, ground point | battery +, GP1 | none (D-H29); its rings have their wires' harness | per ring (§6) |
+| `Terminal` (new) | terminal block XT2, screw terminals of a device | none | per cavity: the ferrule |
+| `Blade`, `Solder` | horn spades, a soldered pin | none | per cavity: the blade receptacle, nothing |
+
+The Assignment table lists the `Connector` ends and shows the computed ones read-only. Empty cavities of a sealed
 housing take the housing's cavity plug; this is computed (BOM, chart), not stored (HR-54).
 
 A **bulkhead connector** is a device whose part has two connector ports (inside, outside) and one function of type
@@ -155,6 +164,7 @@ Library data the harness needs (`docs/04-domain-model.md` §2):
 | Part data | Today | New |
 |---|---|---|
 | `PortDef.MatingPartIds` | yes | - (proposes the housing, HR-51) |
+| `PortKind.Terminal` | - | Screw or spring terminals (terminal blocks): a wire with a ferrule, no housing, no harness |
 | `PortDef.Side` | - | `Inside` / `Outside` for a bulkhead part's ports, so the outside half does not take the cabinet's harness |
 | `PortDef.MaxRings`, `PortDef.StudSize` | - | A stud's ring limit and thread (`M8`), D-H16, HR-92 |
 | `Part.Slots` | - | `SlotDef { Id, Pins (holder pins, in the order of the plugged device's pins), Accepts (product groups) }` |

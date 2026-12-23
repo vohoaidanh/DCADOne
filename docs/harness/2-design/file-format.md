@@ -79,6 +79,7 @@ One file per harness with its topology, named by the harness id (as today).
 
 | Key | Change |
 |---|---|
+| port `kind` | New value `terminal` (terminal blocks, screw terminals) |
 | port `side` | New: `inside` / `outside` on a bulkhead part's ports |
 | port `maxRings`, `studSize` | New on stud ports |
 | part `slots` | New: `[ { "id": "3", "pins": ["S3.1", "S3.2"], "accepts": ["electrical/protection/fuse"] } ]` |

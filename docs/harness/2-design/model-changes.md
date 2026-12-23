@@ -36,7 +36,7 @@ Status: **draft 2026-12-23; waits for G2.**
 | MC-06 | `WireRuns` (union-find over inline-connector functions, cached per snapshot); `WIRE_NUMBER_DUPLICATE` per run; `WIRE_RUN_NUMBER_MIXED` | HADR-0002 |
 | MC-07 | `dcad/wire-end` function type; `ConnectionDevices.WireEnd`; `WIRE_END_ONE_WIRE` | HADR-0003 |
 | MC-08 | `Device.PlugIn` (`SlotRef`); `Part.Slots` (`SlotDef`); `DEVICE_SLOT_MISSING`, `SLOT_TAKEN`; `HarnessEnds.RealEnd` | HADR-0004 |
-| MC-09 | `PortDef.Side`, `MaxRings`, `StudSize`; `SpliceData` | domain-model §10 |
+| MC-09 | `PortKind.Terminal`; `PortDef.Side`, `MaxRings`, `StudSize`; `SpliceData` | domain-model §5, §10 |
 | MC-10 | Device cabinet and location as used by the harness (`DeviceCabinets`) | derived-data §1 |
 | MC-11 | `WIRE_CORE_HARNESS`; `HARNESS_END_HARNESS_NOT_ALLOWED`; `END_NODE_MISSING` widened; placing an end on a node assigns it | domain-model §5, §11 |
 

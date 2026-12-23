@@ -15,7 +15,8 @@ Status: **draft 2026-12-23; waits for G2.**
 
 ## 2. The harness of an end
 
-For the harness end of a connector port (a device connector, a half of an inline or bulkhead connector), first match wins:
+For the harness end of a port of kind `Connector` (a device connector, a half of an inline or bulkhead connector), first
+match wins:
 
 | Step | Rule | Shown as |
 |---|---|---|
@@ -25,8 +26,8 @@ For the harness end of a connector port (a device connector, a half of an inline
 | 4 | None | *unassigned* |
 
 Steps 2 and 3 only **propose**: changing a device's location or cabinet changes them, an end set by hand stays (D-H08,
-D-H26, workflow §13). Studs, ground points and terminal blocks have no harness (D-H29). A splice's harness and a wire end's
-harness come from their wires (§3).
+D-H26, workflow §13). Ports of kind `Stud`, `Terminal`, `Blade`, `Solder` and ground points have no harness (D-H29). The
+harness of a splice, a wire end and a `FlyingLead` end comes from their wires (§3).
 
 ## 3. The harness of a wire
 
@@ -42,7 +43,8 @@ First match wins (D-H29 with step 3b of D-H34):
 | 4 | The locations of its ends' devices have one default harness between them | that harness |
 | 5 | - | *unassigned* |
 
-**Splices** take part in step 2: a splice's harness is the one harness its other wires have; the rule runs until nothing
+**Splices** (and `FlyingLead` ends, which join leads by a splice) take part in step 2: a splice's harness is the one
+harness its other wires have; the rule runs until nothing
 changes (a chain of splices is followed). Wires of two harnesses in one splice: the splice is *between harnesses*, an
 error (D-H31). A **wire end** follows its one wire.
 
