@@ -24,8 +24,8 @@ Reading order: this file, then the layer being worked on. A session needs this f
 | | `decisions.md` | Smaller decisions `D-Hnn` and change requests `CR-Hnn` | started |
 | | `open-questions.md` | Open questions, each saying which file it holds up | started |
 
-Areas (layer 3), one file each, written in this order once layer 2 is approved: assignment, connectors, topology,
-routing, protection, checks, formboard, outputs, library.
+Areas (layer 3, D-H28), one file each, written in this order once layer 2 is approved: assignment, cabinets, cables,
+connectors, topology, routing, protection, direct-entry, schematic-side, checks, harness-drawing, outputs, library.
 
 ## Gates
 

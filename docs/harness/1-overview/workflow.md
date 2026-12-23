@@ -164,5 +164,10 @@ Nothing is synchronised: every change is to the one model, so the tables and dra
 | A segment's length changes | Cut lengths, the drawing's dimensions and the tables follow |
 | A harness is split or merged | Ends are re-assigned in one step; inline connectors are proposed (step 3) |
 | A released harness changes | A warning on it; the next release records the change (D-H20) |
+| A device is deleted | Its connector ends go; the housings on them leave their harness; its wires go with it as on the schematic |
+| A wire end moves to another pin | It moves to the matching cavity; the old cavity is left empty, the new one asks for a terminal |
+| A harness is deleted | Its wires and housings become unassigned; nothing else is deleted |
+| An inline connector is removed | Its two wires are joined into one again, in one step (D-H27) |
+| A cable's cores are changed | The wires follow their new cores; colours or numbers from the cable part are proposed again |
 
 Each change is one undo step, from wherever it was made.
