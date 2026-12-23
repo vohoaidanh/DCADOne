@@ -1,0 +1,94 @@
+# Area: topology
+
+Layer 3 of the harness design ([README](../README.md)). Status: **draft 2026-12-23 written ahead of G2 at the owner's
+request; waits for G3.** Model: [domain-model.md](../2-design/domain-model.md) §4; [HADR-0005](../adr/HADR-0005-harness-topology-optional.md).
+
+## Purpose
+
+Lay out a harness that has a topology: nodes and segments with typed lengths, ends placed on nodes, a draft made by dcad,
+and the drawing kept apart from the lengths (D-H05).
+
+## Requirements met
+
+HR-02, HR-36 (entry nodes, with [cabinets.md](cabinets.md)), HR-60…HR-62.
+
+## How EPLAN and Capital do it, and what dcad chooses
+
+| | Capital | EPLAN Harness proD | dcad |
+|---|---|---|---|
+| Where the layout comes from | 2D harness design drawn by the engineer, or from 3D | Routed in 3D, the nailboard derived | Drawn in 2D by the engineer, or a draft by dcad |
+| Lengths | Segment lengths, drawing may be scaled to them | From 3D | Typed numbers; the drawing is not to scale (D-H05) |
+| Ends | Components dragged onto bundle ends | From 3D | Dragged from a *Not placed* list onto nodes |
+
+## Behaviour
+
+**TP-01 The topology document.** One per harness (`harness.topology`): the canvas; a *Not placed* list of the harness's ends
+with no node (connector ends, splices, rings, wire ends, flying-lead joints); Properties of the selection. A harness with no
+topology opens its wire table instead and offers *Add topology*.
+
+**TP-02 Draft topology.** *Draft topology* on an empty topology: a trunk with one branch per connector end, ends placed,
+splices on the trunk, every length the project's default (500 mm), shown *to check* until typed. *W3 with 14 ends: a trunk of
+6 nodes and 14 branches in one step.*
+
+**TP-03 Draw segments (`SG`).** Click a node or an empty point (a new node), click the next point, type the length (`800`
+Enter; Enter alone takes the last typed length); go on from there until Esc. Snaps to nodes; typed points as in the drawing
+kit (`@200,0`).
+
+**TP-04 Split a segment.** Click on a segment with the split tool: a branch node there; the two lengths split in the ratio of
+the drawn positions, rounded to 5 mm, their sum kept; both editable.
+
+**TP-05 Place an end.** Drag from *Not placed* onto a node: a connector end on a node end (a node with one segment) or any
+node; splices, rings and wire ends on any node. Placing a connector end assigns it to the harness (domain-model §5). Several
+ends may share a node. Dragging an end off returns it to *Not placed*.
+
+**TP-06 Move and edit.** Dragging nodes changes the drawing only; a segment's length is changed in its label (double click) or
+Properties, with an optional tolerance. Deleting a node deletes its segments; ends on it go back to *Not placed*; wires
+through it lose their path (shown at once).
+
+**TP-07 Node kinds.** Branch, Connector, Splice, Entry, Fixing (clip, cable tie), Grommet, Label; the kind follows what is put
+on the node, and a part (clip, grommet, gland, label) is chosen in Properties.
+
+**TP-08 What the canvas shows.** Segment labels `800 · Ø 9.4 · 14` (length, bundle diameter, wire count, routing area);
+connector callouts (tag, housing); splices as dots with their tag; protections as bands ([protection.md](protection.md));
+entry nodes with the cabinet's tag. Selecting a wire shows its path; selecting a segment lists its wires.
+
+**TP-09 Both ways.** A wire, end or device selected here is selected on the schematic and back (shared selection, HR-85).
+
+**TP-10 Remove topology.** *Remove topology* asks whether to keep each wire's computed length as its own, then removes nodes,
+segments, ends' nodes and forced routes in one step (HADR-0005).
+
+**Not in v1:** arranging the drawing to the lengths (the old *Scale to length*): the owner prints lengths as numbers (D-H05);
+the 1:1 board is an add-on (D-H06).
+
+## Screens
+
+The topology canvas with its contextual tabs (segment, node, end; from `docs/ui/harness/harness.md` §5, re-decided here:
+only the tools above), *Not placed* list, Properties sections node and segment.
+
+## Data and commands
+
+| Command (alias) | Core | Change |
+|---|---|---|
+| `SEGMENT` (SG) | `AddNode`, `AddSegment` (exist) | - |
+| `SPLITSEG` | `SplitSegment` | MC-29 |
+| `PLACE` / drag | `PlaceConnectorOnNode` (exists), `PlaceOnNode` | MC-29 |
+| `DRAFT` | `DraftTopology` | MC-29 |
+| `ADDTOPOLOGY`, `REMOVETOPOLOGY` | `AddTopology`, `RemoveTopology` | MC-20 |
+| (length) | `SetSegmentLength` (exists) | - |
+
+Painters: `Dcad.Canvas/Rendering/Harness` (MC-51); tools in the module (architecture §2).
+
+## Tests
+
+| Item | Given | When | Then |
+|---|---|---|---|
+| TP-02 | W3, 14 ends, no nodes | draft | 14 ends placed; every length 500 and marked *to check* |
+| TP-03 | empty topology | click, click, `800` Enter | two nodes, one segment of 800 mm |
+| TP-04 | segment 1 000 mm | split at 30 % | 300 + 700 |
+| TP-05 | Y1.X1 unassigned | drag onto a node end of W3 | Y1.X1 in W3 by hand, on that node |
+| TP-06 | wire 1023 through node N4 | delete N4 | 1023 has no path; its end back in *Not placed* if it was on N4 |
+| TP-10 | W3 with lengths | remove topology, keep lengths | every wire of W3 has its last cut length as `LengthOverrideMm` |
+
+## Open questions
+
+None.
