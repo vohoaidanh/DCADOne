@@ -1,6 +1,6 @@
 # Harness - vision and scope
 
-Layer 1 of the harness design ([README](../README.md)). Status: **written 2026-12-23 after the owner's answers, updated the same day (D-H08…D-H25); waits for G1**
+Layer 1 of the harness design ([README](../README.md)). Status: **written 2026-12-23 after the owner's answers, updated the same day (D-H08…D-H41); waits for G1**
 together with `workflow.md` and `requirements.md`.
 
 ## 1. The problem
@@ -49,10 +49,11 @@ the drift between two copies is the problem it exists to solve. This rests on th
    sides (D-H09). Bulkhead connectors through a cabinet wall, a housing on each side (D-H19).
 3. The harness side of each connector: housing, cavities (numbered like the pins, changeable), terminals, seals, cavity
    plugs, with compatibility hints. Other ends: ring terminals on studs (a limited number each), ferrules on terminal blocks,
-   splices; two wires in one cavity; spare wires ending nowhere; devices with flying leads (D-H10, D-H13, D-H15...D-H17).
+   splices; two wires in one cavity; spare wires ending on a wire end (D-H38); devices with flying leads (D-H10, D-H13, D-H15...D-H17).
 3a. Cabinets and boxes built from a few blocks: devices belong to a cabinet; a holder has slots that devices are plugged
    into (fuse boxes, D-H23); a relay and its own socket are one device (D-H14); cable glands and grommets on the way.
-3b. Multi-core cables, shielded twisted pairs included (D-H24).
+3b. Multi-core cables, bought twisted pairs (shielded or not) included, split at inline connectors like wires (D-H24, D-H35);
+   a pair the shop twists is a twist group of ordinary wires, a note only (D-H36).
 4. Connectors and wires added directly in the harness view (§2).
 5. A 2D topology for a harness that has one: nodes, segments, splices, clips, grommets. **A length is a number** typed on the
    segment; the drawing is not to scale (D-H05). Without a topology a wire or cable has a length of its own, which may be empty (D-H11).
@@ -72,7 +73,7 @@ the drift between two copies is the problem it exists to solve. This rests on th
 | Item | Why later | Note |
 |---|---|---|
 | Company part codes: one internal code for several interchangeable maker parts | Needs its own management screens; it is for the whole project, not the harness only | Q-H03; discussed separately |
-| Variants (a harness with or without fog lamps) | Not needed for the first harnesses | |
+| Editing variants (a harness with or without fog lamps) | Not needed for the first harnesses | v1 already prints each row's option expression and filters outputs by a configuration (D-H40) |
 | Importing a wire list from a file | Direct entry (§2) covers the first cases | |
 | What changed in one harness since its release | | D-H20 |
 | Tiled printing of a full-size board on A3 sheets | Owner: A3 prints are enough for now | |
@@ -101,4 +102,4 @@ the drift between two copies is the problem it exists to solve. This rests on th
 
 ## 6. Decisions and questions
 
-D-H04…D-H25 in [decisions.md](../decisions.md); the words in [glossary.md](../2-design/glossary.md); Q-H03 in [open-questions.md](../open-questions.md).
+D-H04…D-H41 in [decisions.md](../decisions.md); the words in [glossary.md](../2-design/glossary.md); Q-H03 in [open-questions.md](../open-questions.md).

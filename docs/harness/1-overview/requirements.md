@@ -1,7 +1,7 @@
 # Harness - requirements
 
 Layer 1 of the harness design ([README](../README.md)). What the harness part of dcad must let its users do, from
-[vision-scope.md](vision-scope.md) and [workflow.md](workflow.md) and the decisions D-H04...D-H33; words as in the
+[vision-scope.md](vision-scope.md) and [workflow.md](workflow.md) and the decisions D-H04...D-H41; words as in the
 [glossary](../2-design/glossary.md). Status: **draft 2026-12-23; waits for G1.**
 
 Each requirement says what a user can do or what must hold, not how. **Priority**: **v1** = in version 1; **later** = after
@@ -14,7 +14,7 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 |---|---|---|---|---|
 | HR-01 | Make, rename, delete a harness: tag, name, part number, revision; deleting one leaves its wires unassigned (D-H25) | v1 | T | assignment |
 | HR-02 | A harness may have a topology or not, and gain or lose one later (D-H25) | v1 | T | assignment, topology |
-| HR-03 | A harness may belong to a cabinet; the wires lying wholly in that cabinet go to it (D-H26) | v1 | T | assignment, cabinets |
+| HR-03 | A harness may belong to a cabinet; the wires lying wholly in that cabinet go to it (D-H26, step 3b of D-H34) | v1 | T | assignment, cabinets |
 | HR-04 | A location may be given a default harness, used only to propose (D-H08, D-H26) | v1 | T | assignment |
 | HR-05 | Split a harness into two, and merge two into one, in one step, with the inline connectors this needs proposed | v1 | T | assignment |
 
@@ -24,9 +24,9 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 |---|---|---|---|---|
 | HR-10 | A table of every connector that takes a harness-side housing (device connectors, each side of inline and bulkhead connectors), with device, location, cabinet and harness; one cell or many rows assigned at once (D-H29) | v1 | T | assignment |
 | HR-11 | Assign from the schematic: selected devices or connectors ▸ *Assign to harness* | v1 | T | assignment, schematic-side |
-| HR-12 | A wire's harness follows D-H29: by hand; else its housings; housings of two harnesses = a wire between harnesses; no housing = the location's default, else unassigned | v1 | T | assignment |
+| HR-12 | A wire's harness follows D-H29 / D-H34: by hand; else its housings; housings of two harnesses = a wire between harnesses; both ends in one cabinet with a harness = that harness; no housing = the location's default, else unassigned | v1 | T | assignment |
 | HR-13 | Put a wire or a cable in a harness by hand; that always wins | v1 | T | assignment |
-| HR-14 | A cable is assigned as a whole; its cores follow; its ends in two harnesses are an error (D-H32) | v1 | T | cables |
+| HR-14 | A cable is assigned as a whole; its cores follow; its ends in two harnesses with no connector between are an error whose fix inserts one (D-H32, D-H35) | v1 | T | cables |
 | HR-15 | Unassigned wires and wires between harnesses are listed, each with its fix | v1 | T | assignment |
 | HR-16 | *Colour by harness* on the schematic; unassigned wires in the warning colour | v1 | T | schematic-side |
 
@@ -36,7 +36,9 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 |---|---|---|---|---|
 | HR-20 | For a wire between two harnesses, insert an inline connector (an existing one or a new one, free pins proposed); several wires into one connector at once | v1 | T | assignment |
 | HR-21 | Inserting splits the wire into two wires, one per harness, also when the connector is not drawn; removing joins them again (D-H27) | v1 | T | assignment |
-| HR-22 | The two pieces keep the wire's number, told apart by their harness (D-H09) | v1 | T | assignment |
+| HR-22 | The pieces joined through inline or bulkhead connectors are one run with one number, unique among runs; a piece is shown as harness + number (`W1-1023`); renumbering, locking and search act on the run (D-H09, D-H37) | v1 | T | assignment |
+| HR-25 | An inline or bulkhead connector splits a cable into a piece per harness; the shield goes through a cavity or ends on each side (D-H35) | v1 | T | cables |
+| HR-26 | Removing an inline connector asks, for each value the two pieces differ in, which side to keep; nothing is lost silently (D-H39) | v1 | T | assignment |
 | HR-23 | A bulkhead connector has a housing on each side, each with its own harness and chart (D-H19) | v1 | T | cabinets, connectors |
 | HR-24 | An inline connector not drawn on the schematic is shown small or hidden there; it can be drawn later | v1 | T | schematic-side |
 
@@ -58,7 +60,8 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 |---|---|---|---|---|
 | HR-40 | Make a cable from a cable part (cores with colours or numbers, outer diameter, shield); its cores are wires of the project (D-H24) | v1 | T | cables |
 | HR-41 | Make wires cores of a cable: a cable mark across them on the schematic, or *Put in cable*; cores proposed by colour or number | v1 | T | cables, schematic-side |
-| HR-42 | A shield's end: grounded at one end, at both, or free; a shielded twisted pair is a cable of two cores and a shield | v1 | T | cables |
+| HR-42 | A shield's end: grounded at one end, at both, or free; a bought twisted pair (shielded or not) is a cable of two cores | v1 | T | cables |
+| HR-45 | A pair the shop twists is a twist group of ordinary wires, shown as a note in the tables; it passes inline connectors like any wires (D-H36) | v1 | T | cables, outputs |
 | HR-43 | A cable runs alone (one length, a strip length at each end) or along a topology, counted in a bundle by its outer diameter | v1 | T | cables, routing |
 | HR-44 | A cable gland's size is proposed from the cable's outer diameter | v1 | T | cables |
 
@@ -70,7 +73,7 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 | HR-51 | The housing is proposed from the device connector's mating parts; a choice is offered again for the next device of the same part | v1 | T | connectors |
 | HR-52 | Cavities are numbered like the pins by default and can be renumbered (D-H15) | v1 | T | connectors |
 | HR-53 | Terminals and seals are proposed from the housing and the wire size; *Auto-fill* sets every cavity with one valid choice; the rest is marked | v1 | T | connectors |
-| HR-54 | Cavity plugs for the empty cavities of a sealed housing; spare cavities and spare wires ending nowhere (D-H17) | v1 | T | connectors |
+| HR-54 | Cavity plugs for the empty cavities of a sealed housing; spare cavities; a spare wire ends on a wire end (dead end) tagged by dcad and placed on the topology; nets, checks and tests treat it as insulated (D-H17, D-H38) | v1 | T | connectors |
 | HR-55 | Two wires in one cavity, with a terminal that takes both; *Bridge* on chosen cavities makes the jumper wires (D-H13, D-H22) | v1 | T | connectors |
 | HR-56 | A stud or ground point lists its ring terminals in stacking order with harness and wires; wires of one harness share a ring terminal or not, per stud; a limit per stud (D-H16, D-H30) | v1 | T | connectors |
 | HR-57 | Ferrules on terminal blocks, shared by harnesses like studs | v1 | T | connectors |
@@ -115,6 +118,7 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 |---|---|---|---|---|
 | HR-90 | Harness checks run with the project's DRC; a click on an issue shows it on the schematic or the topology | v1 | T | checks |
 | HR-91 | At least: unassigned wire, wire between harnesses, splice or cable across harnesses, connector not placed, wire with no path, cavity with no terminal, incompatible terminal or seal, too many ring terminals on a stud, protection too small, terminal not fitting the wire size | v1 | T | checks |
+| HR-92 | And the shop's weekly mistakes: ring terminal hole not matching the stud; splice over its total cross-section or wire count; cut length shorter than strip lengths + allowances; housing not mating with the device's connector; terminal not fitting the cavity; one cavity used twice; fuse rating above what its wire carries | v1 | T | checks |
 
 ## K. Documents and outputs
 
@@ -122,7 +126,9 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 |---|---|---|---|---|
 | HR-100 | A harness drawing on an A3 or A4 plot frame: topology with lengths as dimensions, connector callouts, protections, splices, BOM, notes, title block; tables follow the data | v1 | T, A | harness-drawing |
 | HR-101 | Connector charts, cut list (with a CSV for cutting machines), splice list, continuity test table, cable and core tables, stud tables, bill of materials | v1 | T | outputs |
-| HR-102 | Wire markers and harness labels | v1 | T | outputs |
+| HR-102 | Wire markers and harness labels; a marker prints the number, or number + harness if the project says so (D-H41) | v1 | T | outputs |
+| HR-109 | A continuity test table per harness, ending at its inline connectors; a system test table following each run across harnesses (D-H41) | v1 | T | outputs |
+| HR-128 | Every shop table row shows its option expression; outputs can be made for one configuration (D-H40) | v1 | T | outputs |
 | HR-103 | An overview of the harnesses: cabinets, harnesses and the connectors, glands and studs they meet at | v1 | T, A | outputs |
 | HR-104 | A harness with no topology prints its wire table and cut list | v1 | T | outputs |
 | HR-105 | Release a harness with the project's revision mechanism; part number and revision on its drawing and labels; a released harness that changes is flagged | v1 | T | outputs |
@@ -149,7 +155,7 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 | HR-124 | An add-on reads the whole harness through the Sdk - harnesses, topology with drawn positions, housings and cavities, paths, protections - proved by a test add-on (D-H06) | v1 | T | architecture |
 | HR-125 | The full-size formboard | add-on | - | - |
 | HR-126 | Data of an add-on that is not installed is kept (project rule, ADR 0013) | v1 | T | architecture |
-| HR-127 | Variants of a harness; importing a wire list from a file; cost and production time | later | - | - |
+| HR-127 | Editing variants in the harness view; importing a wire list from a file; cost and production time | later | - | - |
 
 ## Acceptance
 

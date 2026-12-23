@@ -2,7 +2,7 @@
 
 Layer 1 of the harness design ([README](../README.md)). How a harness engineer works, from start to end, and what a change
 does. It follows [vision-scope.md](vision-scope.md) and the decisions D-H04...D-H25; words as in the
-[glossary](../2-design/glossary.md). Status: **draft 2026-12-23, corrected the same day (D-H26...D-H33); waits for G1.**
+[glossary](../2-design/glossary.md). Status: **draft 2026-12-23, corrected the same day (D-H26...D-H41); waits for G1.**
 
 The steps are an order that usually works, not a wizard: every step can be done again at any time, in any order (the connector
 charts of step 4 before or after the layout of step 6, or in turns, D-H26), and every table and drawing follows the data at
@@ -54,9 +54,11 @@ two connectors of one device may go to two harnesses.
    *Assign to harness ▸ W1*), or in a harness's topology by placing the connector on it (step 6).
 3. A wire's harness follows from its ends, in this order (D-H29): put by hand; else the harness of the housing its ends are
    in (an end on a stud, a ground point or a terminal block says nothing); housings of two harnesses make a wire between
-   harnesses (next item); no end in a housing (stud to stud) takes a location's default harness, else stays unassigned.
+   harnesses (next item); both ends inside one cabinet that has a harness take that harness (D-H34); no end in a housing
+   (stud to stud) takes a location's default harness, else stays unassigned.
 4. **Wires between two harnesses** are listed with a fix: insert an inline connector (an existing one or a new one, its
-   free pins proposed), or put the wire in one of the two harnesses by hand. The wire keeps its number on both sides (D-H09).
+   free pins proposed), or put the wire in one of the two harnesses by hand. The wire becomes two pieces, one per harness,
+   that keep one number: a **run** (D-H09, D-H37). A cable is split the same way (D-H35).
 5. *Split harness* (choose connectors or segments) and *Merge harnesses* re-assign in one step, proposing inline
    connectors to insert or remove.
 6. *Colour by harness* on the schematic shows the result; an unassigned wire is drawn in the warning colour.
@@ -70,7 +72,8 @@ One chart per connector end of a harness: one row per cavity - cavity, wire, col
 2. **Cavities** are numbered like the pins; a different numbering is typed (D-H15).
 3. **Terminals and seals**: proposed from the housing and the wire size; *Auto-fill* sets every cavity that has exactly
    one valid choice; what is left is marked.
-4. **Empty cavities** of a sealed housing get a cavity plug; spare wires are allowed (D-H17).
+4. **Empty cavities** of a sealed housing get a cavity plug. A **spare wire** goes from a cavity to a **wire end** (dead end)
+   that dcad tags itself; the wire end is placed on the topology where the folded end lies (D-H17, D-H38).
 5. **Two wires in one cavity** (a bridge, a double crimp) need a terminal that takes both (D-H13).
 6. Other ends: ring terminals on a stud or ground point, ferrules on a terminal block, splices. A stud is shared by
    harnesses: its table lists its ring terminals in stacking order, each with its harness and wires; whether wires of one
@@ -85,7 +88,11 @@ Each chart shows its **view side** ("viewed from the wire side"); a bulkhead con
 
 ## 5. Cables
 
-- A cable is assigned as a whole; its cores follow it. Its ends in housings of two harnesses are an error (D-H32).
+- A cable is assigned as a whole; its cores follow it (D-H32). A cable that passes an inline or bulkhead connector is split
+  into one piece per harness; its shield goes on through a cavity or ends on each side, as the engineer chooses (D-H35).
+  A cable with ends in two harnesses and no connector between them is an error whose fix inserts one.
+- A **twisted pair bought as a cable** is a cable. A pair **the shop twists** is a twist group of ordinary wires: a note
+  printed with the wires, no other data (D-H36).
 - A cable gets its cable part: cores, colours or numbers, outer diameter, shield. The shield's end is chosen: grounded at
   one end, both, or left free.
 - A cable runs alone in a harness with no topology (one length for the whole cable, a strip length at each end) or along the
@@ -118,7 +125,10 @@ start and end offsets if it does not cover the whole segment. Clips and grommets
 
 The harness checks run with the project's DRC: unassigned wires, wires between harnesses, connector ends not placed,
 wires with no path, cavities with no terminal, an incompatible terminal or seal, too many ring terminals on a stud, a
-protection too small for its bundle, … A click on an issue shows it on the schematic or the topology.
+protection too small for its bundle, and the mistakes a shop meets every week: a ring terminal's hole not matching the
+stud (M6 on M8), a splice over its total cross-section or wire count, a cut length shorter than the strip lengths and
+allowances, a housing that does not mate with the device's connector, a terminal not fitting the cavity, one cavity used
+twice, a fuse rating above what its wire carries. A click on an issue shows it on the schematic or the topology.
 
 ## 9. Documents
 
@@ -126,7 +136,9 @@ protection too small for its bundle, … A click on an issue shows it on the sch
   splices, BOM, notes, title block. Tables can be moved; their content follows the data.
 - **Tables and files**: connector charts, cut list (CSV for cutting machines), splice list, continuity test table, cable
   and core tables, bill of materials, wire markers and harness labels; for a harness with no topology, its wire table and
-  cut list.
+  cut list. A harness's continuity test ends at the cavities of its inline connectors; a **system test table** follows each
+  run across harnesses. Markers print the wire number, or number + harness if the project says so (D-H41).
+- Every row shows its **option expression** (`FOG`), and outputs can be made for one configuration (D-H40).
 - **Overview of the harnesses**: cabinets and harnesses and the connectors they mate through - the first page the engineer
   and the shop look at.
 - Printed and exported with the project's outputs (PDF, CSV, Excel).
@@ -181,7 +193,8 @@ Nothing is synchronised: every change is to the one model, so the tables and dra
 | A device is deleted | Its connector ends go; the housings on them leave their harness; its wires go with it as on the schematic |
 | A wire end moves to another pin | It moves to the matching cavity; the old cavity is left empty, the new one asks for a terminal |
 | A harness is deleted | Its wires and housings become unassigned; nothing else is deleted |
-| An inline connector is removed | Its two wires are joined into one again, in one step (D-H27) |
+| An inline connector is removed | Its two wire pieces are joined into one again, in one step; values that differ between the pieces (colour, size, route, …) are asked side by side first (D-H27, D-H39) |
+| A cable passes a new inline connector | The cable is split into a piece per harness; the engineer says whether the shield goes through (D-H35) |
 | A cable's cores are changed | The wires follow their new cores; colours or numbers from the cable part are proposed again |
 
 Each change is one undo step, from wherever it was made.

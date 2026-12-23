@@ -29,12 +29,16 @@ the first is dcad's. Status: started 2026-12-23 in the discussion of layer 1; co
 | **cable** (multi-core cable) | cáp (nhiều lõi) | Several cores in one sheath, with its own part and outer diameter (D-H24) |
 | **core** | lõi | A wire inside a cable |
 | **shield** (screen), **drain wire** | lưới chống nhiễu, dây thoát nhiễu | Part of a shielded cable |
-| **twisted pair** | dây xoắn đôi | A cable of two cores twisted together (CAN) |
+| **twisted pair** | dây xoắn đôi | Bought: a cable of two cores (D-H24). Twisted by the shop: a **twist group** of ordinary wires, a note only (D-H36) |
+| **twist group** | nhóm xoắn | Wires the shop twists together; marked on the wires (`T1`) |
+| **run** | tuyến dây | The wire pieces joined through inline or bulkhead connectors; they share one number (D-H37) |
+| **wire piece** | đoạn dây (theo bó) | One wire of a run, in one harness; shown `W1-1023` |
 | **cut length** | chiều dài cắt | The length the wire is cut to |
 | **strip length** | chiều dài tuốt vỏ | The insulation stripped at an end |
 | **end allowance** | phần chừa thêm ở đầu dây | Added at each end beyond the topology |
 | **service loop** | đoạn võng dự phòng | Extra length left for service |
-| **spare wire** (dead-end wire) | dây dự phòng, dây cụt | A wire that ends nowhere, folded back and taped (D-H17) |
+| **spare wire** (dead-end wire) | dây dự phòng, dây cụt | A wire whose far end is folded back and taped (D-H17) |
+| **wire end** (dead end) | đầu cụt | Where a spare wire's free end lands: a connection device with one point, tagged by dcad (D-H38) |
 | **flying leads** (pigtail) | dây liền thiết bị | Wires that come attached to a device |
 
 ## Connectors and ends
@@ -80,7 +84,9 @@ the first is dcad's. Status: started 2026-12-23 in the discussion of layer 1; co
 | **connector chart** (pin-out table) | bảng giắc |
 | **cut list** (wire list for cutting) | bảng cắt dây |
 | **splice list** | bảng mối nối |
-| **continuity test table** (electrical test table) | bảng thử thông mạch |
+| **continuity test table** (electrical test table) | bảng thử thông mạch (của một bó) |
+| **system test table** | bảng thử thông mạch xuyên bó |
+| **option expression** (variant code) | biểu thức tuỳ chọn |
 | **bill of materials** (BOM) | bảng vật tư |
 | **wire marker**, **harness label** | nhãn dây, nhãn bó |
 | **release** (revision) | phát hành (phiên bản) |
