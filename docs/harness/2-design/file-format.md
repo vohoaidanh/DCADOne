@@ -1,0 +1,95 @@
+# Harness - project files
+
+Layer 2 of the harness design ([README](../README.md)). How the data of [domain-model.md](domain-model.md) is saved. The
+project file format is `docs/05-file-format.md` (ADR 0004); this file lists only what the harness adds or changes there.
+Status: **draft 2026-12-23; waits for G2.**
+
+## 1. Rules that stay
+
+- Format version stays **1**, changed in place with no migrator, until the first release (CR-04). Every new field is
+  optional, so every project saved today opens unchanged and saves byte for byte the same if nothing harness-related changed.
+- Deterministic JSON (`docs/05-file-format.md` §2): maps sorted by key, optional values left out, LF. **Lists whose order
+  means something keep it**: the ring terminals of a stud (stacking order), the segments of a forced route.
+- Derived data is never written (paths, lengths, bundle diameters, a wire's computed harness, runs).
+- Extension data on every new object (`ext`, ADR 0013), kept when the plugin is missing.
+
+## 2. `harnesses/<harness-id>.json`
+
+One file per harness with its topology, named by the harness id (as today).
+
+```json
+{
+  "formatVersion": 1,
+  "id": "…-0006-…01",
+  "tag": "A30-W",
+  "name": "Cabinet A30 wiring",
+  "partNumber": "M24-A30-W",
+  "cabinet": "…-0001-…30",
+  "color": "BU"
+}
+```
+
+| Key | Change |
+|---|---|
+| `topology` | **Optional** (today required): left out = a harness with no topology (D-H25) |
+| `cabinet` | New: device id of the cabinet the harness belongs to |
+| `color` | New: colour code for *Colour by harness* |
+| `topology.nodes[].kind` | New value `entry`, with a new key `cabinet` (device id) |
+
+## 3. `devices.json`
+
+```json
+{
+  "tag": "GP1",
+  "harnessConnectors": [
+    {
+      "port": "P",
+      "tag": "GP1.P",
+      "rings": [
+        { "id": "1", "wires": ["…-0003-…11", "…-0003-…12"], "terminal": "te/34149", "node": "…-0008-…07" },
+        { "id": "2", "wires": ["…-0003-…31"] }
+      ]
+    }
+  ]
+}
+```
+
+| Key | Change |
+|---|---|
+| `harnessConnectors[]` | Also written for connection devices (splice, ground point, inline connector, wire end) once they hold data |
+| `harnessConnectors[].rings` | New, list in stacking order: `id`, `wires` (wire ids, sorted), `terminal?`, `node?`, `ext?` |
+| `plugIn` | New on a device: `{ "holder": "<device id>", "slot": "3" }` |
+| `parent` | Unchanged key; it now means the cabinet the device is put in |
+
+## 4. `wires.json`
+
+| Key | Change |
+|---|---|
+| `endA`, `endB` | New, each optional: `{ "stripLengthMm"?, "allowanceMm"?, "insideLengthMm"? }` |
+| `serviceLoopMm` | New, optional |
+| `number` | May repeat on the pieces of one run (HADR-0002); the file stays sorted by number, then id |
+
+## 5. `cables.json`
+
+| Key | Change |
+|---|---|
+| `lengthOverrideMm` | New, optional |
+
+## 6. Library files (`library/parts/…`, `functions/dcad.json`)
+
+| Key | Change |
+|---|---|
+| port `side` | New: `inside` / `outside` on a bulkhead part's ports |
+| port `maxRings`, `studSize` | New on stud ports |
+| part `slots` | New: `[ { "id": "3", "pins": ["S3.1", "S3.2"], "accepts": ["electrical/protection/fuse"] } ]` |
+| part `splice` | New section: `{ "csaMaxMm2": 6, "wiresMax": 8 }` for splice sleeves |
+| function type `dcad/wire-end` | New built-in block with one point `1`, like `dcad/splice` (Core `FunctionTypes`) |
+
+A project embeds the parts and function types it uses (ADR 0012, ADR 0023 §3), so these keys also appear in its
+`parts/` folder.
+
+## 7. Golden files and samples
+
+`samples/headlamp.dcad` has two harnesses with topologies and does not change. `samples/machine-24v.dcad` gets its three
+harnesses when the work reaches it (vision-scope §5); its golden files change then, through `DCAD_UPDATE_GOLDEN=1`, never by
+hand. The JSON schemas in `schemas/v1` are updated with the same commit as the mapper.

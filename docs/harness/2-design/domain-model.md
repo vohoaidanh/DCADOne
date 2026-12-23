@@ -1,0 +1,184 @@
+# Harness - domain model
+
+Layer 2 of the harness design ([README](../README.md)). What the harness **stores**: the concepts, their data, and the rules
+that always hold. What is **computed** from them (a wire's harness, runs, paths, lengths, bundles) is in
+[derived-data.md](derived-data.md); the project files in [file-format.md](file-format.md); the list of changes to today's code
+in [model-changes.md](model-changes.md). Words as in the [glossary](glossary.md). Status: **draft 2026-12-23; waits for G2.**
+
+## 1. Principles
+
+1. **One model** (D-H04). Devices, pins and wires are the project's own (`docs/04-domain-model.md`); the harness adds data
+   *to* them and a few things of its own. Nothing is copied, so nothing is synchronised.
+2. **Stored only what a person decided.** A wire's harness, its path, its length, a segment's wire count are computed
+   ([derived-data.md](derived-data.md)); a choice made by hand (a harness put on a wire, a route forced) is stored and wins.
+3. **Every change is a command** (`IDocumentCommand`, one undo step) and every rule that must always hold is in
+   `DocumentValidator` (project rule, ADR 0005). A harness rule that a user may break for a while (an unassigned wire, a
+   cavity with no terminal) is a check (DRC), never an invariant.
+4. **The project's rules hold**: device-centric connectivity (wires reference pins, never geometry, ADR 0001), devices with
+   no part made of their functions (ADR 0023 §3), extension data kept (ADR 0013), format version 1 changed in place (CR-04).
+
+## 2. The concepts at a glance
+
+```
+Project
+├─ Harness W1 ── Topology? (nodes, segments with lengths, protections)        harnesses/<id>.json
+│     └─ belongs to a cabinet? (a device)
+├─ Device K3, X10, A30 …                                                        devices.json
+│     ├─ Parts (main part first; a relay and its own socket = two parts, D-H14)
+│     ├─ Parent = the cabinet it is put in (D-H11)
+│     ├─ PlugIn = the slot of a holder it is plugged into (D-H23)
+│     └─ HarnessEnds by port: the harness side of each port
+│           ├─ housing / splice sleeve, harness (by hand), node on a topology
+│           ├─ Cavities by pin: cavity number, terminal, seal (D-H15)
+│           └─ Rings (studs, ground points): ring terminals in stacking order (D-H30)
+├─ Wire 1023: A, B pins; colour, size, type; harness by hand; production data per end   wires.json
+├─ Cable W10: cable part, cores → wires, shield ends, harness by hand             cables.json
+└─ Locations: code, name, default harness (D-H08)                                 project.json
+```
+
+A harness holds no list of its wires or connectors: membership is computed from the ends (D-H29), so it can never be wrong.
+
+## 3. Harness
+
+| Field | Type | Today | Meaning |
+|---|---|---|---|
+| `Id` | HarnessId | yes | Stable id; names the file |
+| `Tag` | string | yes | `W1`; unique among harnesses |
+| `Name` | string | yes | `Chassis harness` |
+| `PartNumber` | string? | yes | The harness's part number, printed on drawing and labels (D-H10) |
+| `TopologyId` | TopologyId? | **required today** | **Optional**: null = a harness with no topology (D-H25); added or removed later |
+| `CabinetId` | DeviceId? | new | The cabinet the harness belongs to (cabinet wiring, D-H25); drives step 3b (D-H34) |
+| `Color` | string? | new | Colour code used by *Colour by harness* (HR-16); a default from a palette when empty |
+| `VariantExpr` | string? | yes | Option expression (D-H40) |
+| `Ext` | map | yes | Extension data (ADR 0013) |
+
+A harness's **revision** is not stored on it: it is the `Rev` of the newest project revision row that lists it in
+`ReleasedHarnessIds` (CR-48 / CR-52 mechanism, HR-105).
+
+## 4. Topology
+
+Kept as today (`Topology`, `TopologyNode`, `Segment`, `Protection`), one per harness, stored in the harness's file.
+
+| Item | Fields (today) | Changes |
+|---|---|---|
+| Node | `Id, Name, Kind, Position, PartId?, Ext` | `Kind` gains **`Entry`** (where wires enter a cabinet: gland, grommet, D-H33) with a new field `CabinetId`; **`End`** for a wire end's node is not a kind: a wire end is a device placed on a node like a splice (§8) |
+| Segment | `Id, NodeA, NodeB, LengthMm, ToleranceMm?, Protections, Ext` | none; `LengthMm` is the real length, `Position`s are only the drawing (D-H05) |
+| Protection | `Kind, PartId?, Coverage?, StartOffsetMm?, EndOffsetMm?` | none |
+
+What sits on a node is stored on the thing that sits there (a harness end's `NodeId`, a ring terminal's `NodeId`), never
+as a list on the node, so moving a connector is one field.
+
+## 5. Harness ends (today `HarnessConnector`)
+
+The harness side of one **port** of a device (`Device.HarnessConnectors`, keyed by port id). Today one is made for every
+port of the device's parts; it will also be made for the ports of connection devices (splice, ground point, inline
+connector, wire end), which have none today. The code keeps the name `HarnessConnector`; this design calls it
+a **harness end**, because it also stands for a splice, a stud or a terminal block.
+
+| Field | Type | Today | Meaning |
+|---|---|---|---|
+| `PortId` | string | yes | Identity = (device, port) |
+| `Tag` | string | yes | `A10.X1` by default |
+| `HousingPartId` | PartId? | yes | **The part the shop fits at this end**: a housing (connector), a splice sleeve (splice), none (stud, terminal block: their terminals are per cavity or ring) |
+| `HarnessId` | HarnessId? | yes | Put **by hand**. Empty = computed (location, cabinet; [derived-data.md §2](derived-data.md)). Always empty for studs, ground points and terminal blocks: they belong to no harness (D-H29) |
+| `NodeId` | NodeId? | yes | Where it lies on a topology. Placing a connector's end on a node of W1 also puts W1 in `HarnessId` (placing assigns, workflow §3); a splice or wire end takes the node only (its harness is computed) |
+| `Cavities` | map pin → CavityAssignment | yes | `CavityId` (numbered like the pin, D-H15), `TerminalPartId?`, `SealPartId?`; on a terminal block the terminal is the ferrule |
+| `Rings` | list RingTerminal | new | Studs and ground points only (§6) |
+| `Ext` | map | yes | |
+
+**Which ends take a harness** (the Assignment table, HR-10): ends of ports of kind `Connector` (a device's connector, each
+half of an inline or bulkhead connector, D-H19), splices (their harness is computed from their wires, D-H31; never by
+hand), wire ends (§8). Ports of kind `Stud`, ground points and terminal blocks take none. Empty cavities of a sealed
+housing take the housing's cavity plug; this is computed (BOM, chart), not stored (HR-54).
+
+A **bulkhead connector** is a device whose part has two connector ports (inside, outside) and one function of type
+`dcad/inline-connector` per pin pair; each port has its own harness end, so each side has its housing, harness and
+chart (D-H19). An **inline connector** with no part (ADR 0023 §3) is the same with ports `M` and `F`.
+
+## 6. Ring terminals on studs and ground points
+
+`RingTerminal`: one ring on a stud, in stacking order (first = against the stud).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `Id` | string | Stable within the stud (`1`, `2`, …) |
+| `Wires` | list WireId | The wires crimped into this ring: one, or several of one harness sharing it (D-H30) |
+| `TerminalPartId` | PartId? | The ring terminal part (hole size checked against the stud, HR-92) |
+| `NodeId` | NodeId? | Where it lies on its harness's topology |
+
+The ring's harness is that of its wires (they must agree: a check). A wire on a stud with no ring listed gets a ring of its
+own, proposed and shown at the end of the stack. The stud's limit comes from its part (`MaxRings`, §10) or, for a ground
+point with no part, from the device's value `maxRings`; more rings than that is an error (D-H16).
+
+## 7. Wires
+
+`Wire` keeps its fields (`Number`, `A`, `B`, `CsaMm2`, `Color`, `WireTypePartId`, `HarnessId` by hand, `TwistGroup`,
+`ShieldGroup`, `CableId` / `CoreId`, `RouteViaSegments`, `LengthOverrideMm`, `MarkerText`, `VariantExpr`). New and
+changed:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `EndA`, `EndB` | WireEndData? | Production data of one end: `StripLengthMm?` (else the terminal's), `AllowanceMm?` (else the project's), `InsideLengthMm?` (from a cabinet's entry node to this end, D-H33; may stay empty) |
+| `ServiceLoopMm` | double? | Extra length (D-H10) |
+| `LengthOverrideMm` | double? | Today's field, two meanings by harness: in a harness **with** a topology it overrides the computed length; **without** one it *is* the wire's length, which may be empty ("measured on site", D-H11) |
+| `TwistGroup` | string? | Today's field; a pair the shop twists, a note only (D-H36) |
+| `Number` | string | Unique **among runs**: the pieces of one run share it (D-H37, HADR-0002) |
+
+## 8. Connection devices the harness adds
+
+Devices with no part made of built-in function blocks (`ConnectionDevices`, ADR 0023 §3), as splices and inline
+connectors are today:
+
+| Device | Function type | Points | Made by |
+|---|---|---|---|
+| Wire end (dead end) | `dcad/wire-end` (new) | one point `P.1` | *Spare wire* on a cavity; tag `DE1`, `DE2`… from the project's tag rule (D-H38, HADR-0003) |
+| Inline connector | `dcad/inline-connector` | `M.n` ↔ `F.n` per cavity | *Insert inline connector* (HADR-0001) |
+| Splice | `dcad/splice` | `P.1`…`P.n` | as today; on the harness its harness end holds the sleeve part and the node |
+
+## 9. Cables
+
+`Cable` keeps `Id, Tag, CablePartId, Cores (core → wire), ShieldA?, ShieldB?, HarnessId?` (by hand), `VariantExpr`, `Ext`.
+New: `LengthOverrideMm?` (a cable that runs alone in a harness with no topology: one length, D-H24). A cable split by an
+inline connector becomes two cables, one per harness, with tags proposed as `W10.1`, `W10.2`; a shield that goes through
+ends at the connector's cavity on each piece (`ShieldB` of the first, `ShieldA` of the second), one that ends there is
+grounded at a pin or left free (D-H35, HADR-0001).
+
+## 10. Devices, cabinets, slots
+
+| Field | Type | Today | Meaning |
+|---|---|---|---|
+| `Device.ParentId` | DeviceId? | yes | The **cabinet** a device is put in (D-H11, HR-30): from now on the field means "put in" (cabinet, box, enclosure); a cabinet is any device other devices are put in. A device's location and cabinet as used by the harness are computed ([derived-data.md §1](derived-data.md)) |
+| `Device.PlugIn` | SlotRef? | new | `{ HolderId, SlotId }`: the slot of a holder this device is plugged into (D-H23, HADR-0004). A plugged device is in its holder's cabinet; it has no `ParentId` of its own |
+
+Library data the harness needs (`docs/04-domain-model.md` §2):
+
+| Part data | Today | New |
+|---|---|---|
+| `PortDef.MatingPartIds` | yes | - (proposes the housing, HR-51) |
+| `PortDef.Side` | - | `Inside` / `Outside` for a bulkhead part's ports, so the outside half does not take the cabinet's harness |
+| `PortDef.MaxRings`, `PortDef.StudSize` | - | A stud's ring limit and thread (`M8`), D-H16, HR-92 |
+| `Part.Slots` | - | `SlotDef { Id, Pins (holder pins, in the order of the plugged device's pins), Accepts (product groups) }` |
+| `ConnectorHousingData`, `TerminalData`, `SealData`, `CableData`, `WireTypeData` | yes | `CableData.TwistedPairs` stays (bought pairs); splice sleeve data `SpliceData { CsaMaxMm2, WiresMax }` (HR-92) |
+| Connector pin function | `dcad/terminal` (one point) | A connector part has one per pin, so each pin is drawn alone or in groups (D-H12); the library area checks the bundled connector parts |
+
+## 11. Invariants (DocumentValidator)
+
+Kept: harness tags unique; a harness's topology exists when it names one; a topology belongs to one harness; segment
+nodes in the topology, `LengthMm > 0`; an end with a harness by hand lies on that harness's topology; references exist
+(`*_MISSING` codes). New or changed:
+
+| Code | Rule |
+|---|---|
+| `WIRE_NUMBER_DUPLICATE` (changed) | Two wires share a number only when they are pieces of one run (HADR-0002) |
+| `HARNESS_CABINET_MISSING` | `CabinetId` names an existing device |
+| `HARNESS_END_HARNESS_NOT_ALLOWED` | A stud, ground point or terminal block end has no `HarnessId`; a splice end has none by hand |
+| `RING_WIRE_MISSING`, `RING_WIRE_NOT_ON_STUD` | A ring's wires exist and end on that stud; a wire is in one ring of the stud only |
+| `NODE_CABINET_MISSING` | An `Entry` node's cabinet exists |
+| `DEVICE_SLOT_MISSING`, `SLOT_TAKEN` | `PlugIn` names a holder device and one of its part's slots; one device per slot |
+| `WIRE_END_ONE_WIRE` | A wire end device has exactly one wire |
+| `WIRE_CORE_HARNESS` | A core of a cable has no harness by hand: the cable's counts (derived-data §3 step 0) |
+| `END_NODE_MISSING` (widened) | Any end's or ring's `NodeId` names a node of an existing topology (whether it is the topology of its computed harness is a check) |
+
+**Checks, not invariants** (the user may leave them for a while; DRC, HR-91, HR-92): unassigned wire, wire or cable
+between harnesses, splice or ring across harnesses, end not placed, wire with no path, missing housing or terminal,
+incompatible parts, too many rings, protection too small, the shop's weekly mistakes.
