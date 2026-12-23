@@ -69,7 +69,13 @@ One file per harness with its topology, named by the harness id (as today).
 | `serviceLoopMm` | New, optional |
 | `number` | May repeat on the pieces of one run (HADR-0002); the file stays sorted by number, then id |
 
-## 5. `cables.json`
+## 5. `sheets/<sheet-id>.json`
+
+| Key | Change |
+|---|---|
+| `placements` | New on a `formboard` page: `[ { "id", "kind", "key", "position", "scale"?, "ext"? } ]`, sorted by id |
+
+## 5a. `cables.json`
 
 | Key | Change |
 |---|---|
@@ -85,6 +91,7 @@ One file per harness with its topology, named by the harness id (as today).
 | port `maxRings`, `studSize` | New on stud ports |
 | part `slots` | New: `[ { "id": "3", "pins": ["S3.1", "S3.2"], "accepts": ["electrical/protection/fuse"] } ]` |
 | part `splice` | New section: `{ "csaMaxMm2": 6, "wiresMax": 8 }` for splice sleeves |
+| part `protection`, `gland` | New sections: `{ "kind", "diaMinMm", "diaMaxMm" }`, `{ "clampMinMm", "clampMaxMm", "thread" }` |
 | function type `dcad/wire-end` | New built-in block with one point `1`, like `dcad/splice` (Core `FunctionTypes`) |
 
 A project embeds the parts and function types it uses (ADR 0012, ADR 0023 §3), so these keys also appear in its

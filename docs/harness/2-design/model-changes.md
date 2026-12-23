@@ -38,7 +38,8 @@ Status: **draft 2026-12-23; waits for G2.**
 | MC-08 | `Device.PlugIn` (`SlotRef`); `Part.Slots` (`SlotDef`); `DEVICE_SLOT_MISSING`, `SLOT_TAKEN`; `HarnessEnds.RealEnd` | HADR-0004 |
 | MC-09 | `PortKind.Terminal`; `PortDef.Side`, `MaxRings`, `StudSize`; `SpliceData` | domain-model §5, §10 |
 | MC-10 | Device cabinet and location as used by the harness (`DeviceCabinets`) | derived-data §1 |
-| MC-11 | `WIRE_CORE_HARNESS`; `HARNESS_END_HARNESS_NOT_ALLOWED`; `END_NODE_MISSING` widened; placing an end on a node assigns it | domain-model §5, §11 |
+| MC-11 | `WIRE_CORE_HARNESS`; `HARNESS_END_HARNESS_NOT_ALLOWED`; `END_NODE_MISSING` widened; placing an end on a node assigns it | domain-model §5, §12 |
+| MC-12 | `Sheet.Placements` for the harness drawing; `ProtectionData`, `GlandData` in parts | domain-model §10, §11 |
 
 **Core - commands** (each one transaction, test-first)
 

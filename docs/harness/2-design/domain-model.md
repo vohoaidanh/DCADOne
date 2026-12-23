@@ -171,9 +171,17 @@ Library data the harness needs (`docs/04-domain-model.md` §2):
 | `PortDef.MaxRings`, `PortDef.StudSize` | - | A stud's ring limit and thread (`M8`), D-H16, HR-92 |
 | `Part.Slots` | - | `SlotDef { Id, Pins (holder pins, in the order of the plugged device's pins), Accepts (product groups) }` |
 | `ConnectorHousingData`, `TerminalData`, `SealData`, `CableData`, `WireTypeData` | yes | `CableData.TwistedPairs` stays (bought pairs); splice sleeve data `SpliceData { CsaMaxMm2, WiresMax }` (HR-92) |
+| Protection, gland data | - | `ProtectionData { Kind, DiaMinMm, DiaMaxMm }` (conduit, sleeve, heat-shrink; tape has none), `GlandData { ClampMinMm, ClampMaxMm, Thread }` - to propose sizes (HR-44, HR-70) |
 | Connector pin function | `dcad/terminal` (one point) | A connector part has one per pin, so each pin is drawn alone or in groups (D-H12); the library area checks the bundled connector parts |
 
-## 11. Invariants (DocumentValidator)
+## 11. The harness drawing
+
+A harness drawing is a page of kind `Formboard` naming its harness (`Sheet.HarnessId`, exists) on a plot frame. What it shows
+is made from the data each time (topology, dimensions, callouts, tables); only **where** things sit is stored: a new list
+`Sheet.Placements` of `{ Id, Kind (topology, table, notes, legend), Key (the report id or harness), Position, Scale?, Ext }`.
+Notes are the page's existing texts. Details: `3-areas/harness-drawing.md`.
+
+## 12. Invariants (DocumentValidator)
 
 Kept: harness tags unique; a harness's topology exists when it names one; a topology belongs to one harness; segment
 nodes in the topology, `LengthMm > 0`; an end with a harness by hand lies on that harness's topology; references exist
