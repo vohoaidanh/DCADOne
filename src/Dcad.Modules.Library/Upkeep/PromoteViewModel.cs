@@ -47,6 +47,14 @@ public static class Promotion
 
         var drawnBy = parts.SelectMany(p => SymbolResolver.References(store.Current, host.Library.Catalog, p)).ToHashSet();
         var own = store.Current.LocalSymbols.Values.Where(s => s.SourceLibrary is null && (drawnBy.Contains(s.Id) || symbols.Any(c => c.Id == s.Id))).ToList();
+        // A symbol that comes only because a part is drawn by it is no row of the dialog: a library that has its id already would be
+        // written over unasked. Nothing is saved then.
+        if (own.FirstOrDefault(s => host.Library.SourceOf(s.Id) == sourceId) is { } taken)
+        {
+            var name = host.Library.Sources.FirstOrDefault(s => s.Id == sourceId)?.Name ?? sourceId;
+            return (0, $"{taken.Id}: {LibraryStrings.Format(LibraryStrings.PromoteTaken, name)}");
+        }
+
         var commands = new List<IDocumentCommand>();
         string? error = null;
         using (host.Library.DeferReload())

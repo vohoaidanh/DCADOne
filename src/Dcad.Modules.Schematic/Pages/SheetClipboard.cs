@@ -169,7 +169,7 @@ public sealed record SheetClipboard(
                     CoreId = null,
                     TwistGroup = copied.Wire.TwistGroup is { } twist ? twistOf.GetValueOrDefault(twist) : null,
                     ShieldGroup = copied.Wire.ShieldGroup is { } shield ? shieldOf.GetValueOrDefault(shield) : null,
-                    HarnessId = copied.Wire.HarnessId is { } harness && document.Harnesses.ContainsKey(harness) ? harness : null,
+                    HarnessId = null, // a harness put by hand always wins: the copy's comes from its own connectors
                     RouteViaSegments = [], // the way of the original through its harness
                 };
                 wires[copied.Wire.Id] = wire.Id;

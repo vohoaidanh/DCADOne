@@ -117,7 +117,18 @@ public sealed partial class ReleaseViewModel : ObservableObject
             return;
         }
 
-        var revision = new Revision(Index.Trim(), date, Author.Trim(), Text.Trim()) { Fingerprint = ProjectFingerprint.Of(_store.Current) };
+        string fingerprint;
+        try
+        {
+            fingerprint = ProjectFingerprint.Of(_store.Current);
+        }
+        catch (InvalidOperationException ex)
+        {
+            Failure = ex.Message; // a project no file can hold cannot be released; said, never thrown out of the button
+            return;
+        }
+
+        var revision = new Revision(Index.Trim(), date, Author.Trim(), Text.Trim()) { Fingerprint = fingerprint };
         var result = _store.Execute(new ReleaseRevision(revision));
         if (!result.Succeeded)
         {

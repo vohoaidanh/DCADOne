@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Parts;
@@ -123,6 +124,43 @@ public sealed class UpkeepTests
         var taken = new PromoteViewModel(host, [Used.Value]);
         Assert.False(taken.Rows.Single(r => r.Id == Used.Value).CanGo);
         Assert.False(taken.PromoteCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void Promote_WritesNoLibrarySymbolOver_ThatComesOnlyBecauseAPartIsDrawnByIt()
+    {
+        var (host, store, library) = Project();
+        var fuse = FunctionTypeId.Parse("dcad/fuse");
+        var id = SymbolRef.Parse("user.sym/fuse-mine");
+        LibrarySymbol Symbol(string? source) => new()
+        {
+            Id = id,
+            Function = fuse,
+            SourceLibrary = source,
+            Pins = [new LibrarySymbolPin("1", new Point2(0, 0), Direction.Left), new LibrarySymbolPin("2", new Point2(10, 0), Direction.Right)],
+        };
+        var part = Samples.Part("acme/fuse-own", "fuse-own", "ACME", ProductGroupId.Fuse) with
+        {
+            Functions =
+            [
+                new PartFunction
+                {
+                    Id = "fuse", Type = fuse, Symbol = id,
+                    Points = ValueDictionary<string, LocalPinRef>.Empty.SetItem("1", new("P", "1")).SetItem("2", new("P", "2")),
+                },
+            ],
+        };
+        Assert.True(store.Execute(new AddLocalSymbol(Symbol(null))).Succeeded);
+        Assert.True(store.Execute(new AddLocalPart(part)).Succeeded);
+        library.Catalog = new InMemoryPartCatalog(library.Catalog.Parts, [Symbol("user.local")], functionTypes: Samples.Blocks); // the library has another one
+
+        var (saved, error) = Promotion.Save(host, "user.local", [part], [], "one");
+
+        Assert.Equal(0, saved);
+        Assert.Contains(id.Value, error, StringComparison.Ordinal);
+        Assert.Empty(library.SavedSymbols);
+        Assert.Empty(library.SavedParts);
+        Assert.Null(store.Current.LocalParts[part.Id].SourceLibrary);
     }
 
     [Fact]

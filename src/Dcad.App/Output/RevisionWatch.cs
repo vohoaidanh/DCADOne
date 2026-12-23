@@ -19,6 +19,7 @@ public sealed partial class RevisionWatch : ObservableObject, IDisposable
     private readonly TimeSpan _pause;
     private DocumentStore? _store;
     private Revision? _newest;
+    private Revision? _released; // the newest one with a fingerprint: what "changed" is measured against
     private CancellationTokenSource? _running;
 
     [ObservableProperty]
@@ -29,8 +30,11 @@ public sealed partial class RevisionWatch : ObservableObject, IDisposable
     public RevisionWatch(TimeSpan? pause = null) => _pause = pause ?? TimeSpan.FromMilliseconds(800);
 
     /// <summary>Empty for a project never released.</summary>
+    /// <summary>A row typed by hand has no fingerprint: the project is compared with the newest release that has one, and a change
+    /// since then is said against that release.</summary>
     public string Status => _newest is not { } newest ? string.Empty
-        : Strings.Format(HasChanged ? Strings.StatusChangedSince : Strings.StatusRevision, newest.Rev);
+        : HasChanged && _released is { } released ? Strings.Format(Strings.StatusChangedSince, released.Rev)
+        : Strings.Format(Strings.StatusRevision, newest.Rev);
 
     /// <summary>Completes when the comparison under way has ended.</summary>
     public Task Pending { get; private set; } = Task.CompletedTask;
@@ -45,6 +49,7 @@ public sealed partial class RevisionWatch : ObservableObject, IDisposable
 
         _store = store;
         _newest = null;
+        _released = null;
         HasChanged = false;
         if (store is not null)
         {
@@ -67,14 +72,16 @@ public sealed partial class RevisionWatch : ObservableObject, IDisposable
         _running?.Cancel();
         var document = _store?.Current;
         var newest = document is { Revisions.Count: > 0 } ? document.Revisions[^1] : null;
-        if (!string.Equals(newest?.Fingerprint, _newest?.Fingerprint, StringComparison.Ordinal))
+        var withPrint = document?.Revisions.LastOrDefault(r => r.Fingerprint is not null);
+        if (!string.Equals(withPrint?.Fingerprint, _released?.Fingerprint, StringComparison.Ordinal))
         {
             HasChanged = false; // another release: unchanged until it is seen to differ
         }
 
         _newest = newest;
+        _released = withPrint;
         OnPropertyChanged(nameof(Status));
-        if (document is not null && newest?.Fingerprint is { } released)
+        if (document is not null && withPrint?.Fingerprint is { } released)
         {
             _running?.Dispose();
             _running = new CancellationTokenSource();

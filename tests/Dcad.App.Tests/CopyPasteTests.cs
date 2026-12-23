@@ -277,6 +277,22 @@ public sealed class CopyPasteTests
     }
 
     [AvaloniaFact]
+    public void APastedWire_DoesNotKeepTheHarnessTheOriginalWasPutInByHand()
+    {
+        var p = NewProject();
+        var harness = new Harness { Id = HarnessId.New(), Tag = "W1", TopologyId = TopologyId.New() };
+        Assert.True(p.Store.Execute(new Core.Commands.Harnesses.AddHarness(harness)).Succeeded);
+        Assert.True(p.Store.Execute(new UpdateWire(p.Store.Current.Wires[p.Wire] with { HarnessId = harness.Id })).Succeeded);
+        Select(p, p.S1, p.S2);
+
+        Assert.True(p.Editor.PasteNow(p.Editor.CopySelection()!, [new Point2(0, -50)]));
+
+        var pasted = Assert.Single(p.Store.Current.Wires.Values, w => w.Id != p.Wire);
+        Assert.Null(pasted.HarnessId);
+        Assert.Equal(harness.Id, p.Store.Current.Wires[p.Wire].HarnessId);
+    }
+
+    [AvaloniaFact]
     public void PastedWires_AreTwistedAndShieldedAmongThemselves_NotWithTheOriginals()
     {
         var p = NewProject();
