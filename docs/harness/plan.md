@@ -27,7 +27,7 @@ Delivery of the harness ([README](README.md)): steps `H0`…`H10`, each a set of
 | **H6** | Protection and fixing | MC-29 (protections), MC-42 (protection size) | protection | Tape, conduit, sleeve, heat-shrink on segments with offsets; clips and grommets |
 | **H7** | Direct entry | Harness view: *Add connector*, *Add wire*, paste a wire list | direct-entry | Scenario A-03 (extension harness B7 with no page) |
 | **H8** | Checks | The rest of MC-50 (HR-91, HR-92), each with its fix | checks | Every rule's test; a click on an issue shows it on page or topology |
-| **H9** | Shop documents | MC-44 reports, the harness drawing on a plot frame (Formboard sheet), markers and labels, the overview, release, CLI export | outputs, harness-drawing | Scenario A-04: the shop prints of one harness, on A3, from data only |
+| **H9** | Shop documents | MC-13, MC-44 reports, the harness drawing on a plot frame (Formboard sheet), markers and labels, the overview, release, CLI export | outputs, harness-drawing | Scenario A-04: the shop prints of one harness, on A3, from data only |
 | **H10** | Add-ons, size, the trial drawing | MC-52 (Sdk view + test add-on), performance tests (architecture §6), `machine-24v` harnesses in its golden files | - | Scenarios A-01, A-05, A-06; the owner's acceptance run |
 
 ## Order and why

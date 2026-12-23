@@ -53,7 +53,8 @@ A harness holds no list of its wires or connectors: membership is computed from 
 | `Ext` | map | yes | Extension data (ADR 0013) |
 
 A harness's **revision** is not stored on it: it is the `Rev` of the newest project revision row that lists it in
-`ReleasedHarnessIds` (CR-48 / CR-52 mechanism, HR-105).
+`ReleasedHarnessIds` (CR-48 / CR-52 mechanism, HR-105). That row also keeps the harness's fingerprint (new
+`Revision.HarnessFingerprints`, made by IO `ProjectFingerprint.OfHarness`), so a change since the release is found per harness.
 
 ## 4. Topology
 

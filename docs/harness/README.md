@@ -19,7 +19,7 @@ Reading order: this file, then the layer being worked on. A session needs this f
 | | `2-design/architecture.md` | Projects and modules, meeting the schematic, add-ons, caching, performance, tests | draft, waits for G2 |
 | | `2-design/model-changes.md` | Every change to today's code, `MC-nn`, for the plan | draft, waits for G2 |
 | | `2-design/glossary.md` | Terms, English and Vietnamese | written |
-| 3 Areas | `3-areas/<area>.md` | One area each (see below) | not written |
+| 3 Areas | `3-areas/<area>.md` | One area each (see below) | all 13 drafted 2026-12-23 ahead of G2 at the owner's request; wait for G3 |
 | | `ui/` | Mockups (HTML) and reference pictures | - |
 | Delivery | `plan.md` | Steps H0…H10 and when each is done | draft, waits for G4 |
 | | `acceptance.md` | The owner's acceptance scenarios A-01…A-09 | draft, waits for G4 |

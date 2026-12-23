@@ -97,6 +97,12 @@ One file per harness with its topology, named by the harness id (as today).
 A project embeds the parts and function types it uses (ADR 0012, ADR 0023 §3), so these keys also appear in its
 `parts/` folder.
 
+## 6a. `project.json`
+
+| Key | Change |
+|---|---|
+| `revisions[].harnessFingerprints` | New, optional: `{ "<harness id>": "<fingerprint>" }` beside `releasedHarnesses` |
+
 ## 7. Golden files and samples
 
 `samples/headlamp.dcad` has two harnesses with topologies and does not change. `samples/machine-24v.dcad` gets its three
