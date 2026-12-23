@@ -2,7 +2,7 @@
 
 Layer 1 of the harness design ([README](../README.md)). How a harness engineer works, from start to end, and what a change
 does. It follows [vision-scope.md](vision-scope.md) and the decisions D-H04...D-H25; words as in the
-[glossary](../2-design/glossary.md). Status: **draft 2026-12-23, corrected the same day (D-H26); in discussion.**
+[glossary](../2-design/glossary.md). Status: **draft 2026-12-23, corrected the same day (D-H26...D-H33); waits for G1.**
 
 The steps are an order that usually works, not a wizard: every step can be done again at any time, in any order (the connector
 charts of step 4 before or after the layout of step 6, or in turns, D-H26), and every table and drawing follows the data at
@@ -78,11 +78,14 @@ One chart per connector end of a harness: one row per cavity - cavity, wire, col
 8. A device whose connector sits at the end of its flying leads is like any other; bare flying leads are joined to the
    harness by a splice (D-H29).
 7. *Bridge* on chosen cavities makes the jumper wires (D-H22).
+9. A splice belongs to the harness of its wires, never assigned by itself; wires of two harnesses in one splice are an
+   error (D-H31).
 
 Each chart shows its **view side** ("viewed from the wire side"); a bulkhead connector has a chart for each side (D-H19).
 
 ## 5. Cables
 
+- A cable is assigned as a whole; its cores follow it. Its ends in housings of two harnesses are an error (D-H32).
 - A cable gets its cable part: cores, colours or numbers, outer diameter, shield. The shield's end is chosen: grounded at
   one end, both, or left free.
 - A cable runs alone in a harness with no topology (one length for the whole cable, a strip length at each end) or along the
@@ -98,7 +101,10 @@ Each chart shows its **view side** ("viewed from the wire side"); a bulkhead con
    nodes.
 4. dcad finds every wire's path (shortest by length; *Route via* forces one), and shows per segment the wire count and the
    bundle diameter (`Ø 9.4 · 14 wires`). Selecting a wire shows its path; selecting on the schematic shows it here, and back.
-5. Cut length = the segments of its path + the end allowance at each end (+ service loop), rounded up to the project step.
+5. Where wires enter a cabinet (through a gland or grommet) the topology ends at an **entry node**; each wire or cable
+   through it has a length inside the cabinet, which may be empty (D-H33).
+6. Cut length = the segments of its path + the length inside a cabinet + the end allowance at each end (+ service loop),
+   rounded up to the project step.
 
 **A harness with no topology** (cabinet wiring, wires pulled one by one) skips this step: its table has a length per wire
 and per cable, which may stay empty ("measured on site", D-H11). A topology can be added later.
