@@ -15,7 +15,7 @@ Reading order: this file, then the layer being worked on. A session needs this f
 | | `1-overview/requirements.md` | Requirements `HR-xx`, each with a priority and how it is checked; a table to the area items and tests | in discussion |
 | 2 Design | `2-design/domain-model.md` | Concepts and data: what is stored, what is derived; file format | not written |
 | | `2-design/architecture.md` | Modules, dependencies, what is shared with Schematic, keeping both in step, performance | not written |
-| | `2-design/glossary.md` | Terms, English and Vietnamese | not written |
+| | `2-design/glossary.md` | Terms, English and Vietnamese | started |
 | 3 Areas | `3-areas/<area>.md` | One area each (see below) | not written |
 | | `ui/` | Mockups (HTML) and reference pictures | - |
 | Delivery | `plan.md` | Steps H0, H1… and when each is done | not written |
