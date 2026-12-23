@@ -74,6 +74,7 @@ One file per harness with its topology, named by the harness id (as today).
 | Key | Change |
 |---|---|
 | `lengthOverrideMm` | New, optional |
+| `endA`, `endB` | New, each optional: `{ "sheathStripMm"?, "sheathEndNode"? }` |
 
 ## 6. Library files (`library/parts/…`, `functions/dcad.json`)
 

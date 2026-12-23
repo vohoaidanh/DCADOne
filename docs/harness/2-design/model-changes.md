@@ -32,7 +32,7 @@ Status: **draft 2026-12-23; waits for G2.**
 | MC-02 | `NodeKind.Entry` + `TopologyNode.CabinetId`; `NODE_CABINET_MISSING` | D-H33 |
 | MC-03 | Harness ends for connection devices (splice, ground point, inline connector, wire end) | domain-model §5 |
 | MC-04 | `RingTerminal` and `HarnessConnector.Rings`; ring invariants; `DeleteWire`, `ReconnectWireEnd`, `DeleteDevice` and part changes keep rings in step (a wire that leaves a stud leaves its ring; an empty ring goes) | HADR-0006 |
-| MC-05 | `Wire.EndA` / `EndB` (`WireEndData`), `Wire.ServiceLoopMm`; `Cable.LengthOverrideMm` | domain-model §7, §9 |
+| MC-05 | `Wire.EndA` / `EndB` (`WireEndData`), `Wire.ServiceLoopMm`; `Cable.LengthOverrideMm`, `Cable.EndA` / `EndB` (`CableEndData`); `CableData.SheathStripMm` | domain-model §7, §9 |
 | MC-06 | `WireRuns` (union-find over inline-connector functions, cached per snapshot); `WIRE_NUMBER_DUPLICATE` per run; `WIRE_RUN_NUMBER_MIXED` | HADR-0002 |
 | MC-07 | `dcad/wire-end` function type; `ConnectionDevices.WireEnd`; `WIRE_END_ONE_WIRE` | HADR-0003 |
 | MC-08 | `Device.PlugIn` (`SlotRef`); `Part.Slots` (`SlotDef`); `DEVICE_SLOT_MISSING`, `SLOT_TAKEN`; `HarnessEnds.RealEnd` | HADR-0004 |

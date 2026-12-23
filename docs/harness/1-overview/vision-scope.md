@@ -93,7 +93,8 @@ the drift between two copies is the problem it exists to solve. This rests on th
 
 ## 5. How success is judged
 
-1. The three harnesses of the trial drawing `samples/machine-24v.dcad` are made from its schematic up to the shop prints.
+1. The harnesses of the trial drawing `samples/machine-24v.dcad` (three on the machine and the wiring of its cabinet) are made
+   from its schematic up to the shop prints.
 2. An extension harness (two connectors, a few wires) is made directly, with no schematic page.
 3. A wire changed on the schematic changes every harness table and drawing at once, with no synchronising step.
 4. A small shop builds a harness from the A3 prints without correcting them by hand.

@@ -147,7 +147,9 @@ connectors are today:
 ## 9. Cables
 
 `Cable` keeps `Id, Tag, CablePartId, Cores (core → wire), ShieldA?, ShieldB?, HarnessId?` (by hand), `VariantExpr`, `Ext`.
-New: `LengthOverrideMm?` (a cable that runs alone in a harness with no topology: one length, D-H24). A cable split by an
+New: `LengthOverrideMm?` (a cable that runs alone in a harness with no topology: one length, D-H24) and `EndA`, `EndB`
+(`CableEndData`): `SheathStripMm?` (sheath removed at that end, else the cable part's) and `SheathEndNodeId?` (the node where
+the sheath ends and the cores fan out to their own ends; empty = the node where all cores of that side meet). A cable split by an
 inline connector becomes two cables, one per harness, with tags proposed as `W10.1`, `W10.2`; a shield that goes through
 ends at the connector's cavity on each piece (`ShieldB` of the first, `ShieldA` of the second), one that ends there is
 grounded at a pin or left free (D-H35, HADR-0001).

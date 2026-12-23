@@ -21,8 +21,8 @@ Reading order: this file, then the layer being worked on. A session needs this f
 | | `2-design/glossary.md` | Terms, English and Vietnamese | written |
 | 3 Areas | `3-areas/<area>.md` | One area each (see below) | not written |
 | | `ui/` | Mockups (HTML) and reference pictures | - |
-| Delivery | `plan.md` | Steps H0, H1… and when each is done | not written |
-| | `acceptance.md` | The owner's acceptance scenarios | not written |
+| Delivery | `plan.md` | Steps H0…H10 and when each is done | draft, waits for G4 |
+| | `acceptance.md` | The owner's acceptance scenarios A-01…A-09 | draft, waits for G4 |
 | Decisions | `adr/` | Architecture decisions of the harness, `HADR-nnnn` | HADR-0001…0007 proposed |
 | | `decisions.md` | Smaller decisions `D-Hnn` and change requests `CR-Hnn` | started |
 | | `open-questions.md` | Open questions, each saying which file it holds up | started |

@@ -94,7 +94,9 @@ Connector charts, the assignment, paths and tests use this end; the schematic ke
 
 In the topology of the wire's harness: the segments in `RouteViaSegments` when they form one connected path between the
 two end nodes; else the shortest path by `LengthMm` (Dijkstra; equal lengths: the lower segment id first, so the result
-never changes between runs). No path when an end has no node or the graph is cut. A cable takes one path for all its cores.
+never changes between runs). No path when an end has no node or the graph is cut. A cable's sheath takes one path between
+its two sheath end nodes; from there each core runs as a wire to its own end (a 7-core cable from XT2 fanning out to Y1 and
+Y2).
 
 ## 9. Lengths
 
@@ -109,7 +111,8 @@ connector along the path (D-H31).
 
 ## 10. Bundles
 
-Per segment: the wires and cables whose path uses it; a cable counts once by its outer diameter, its cores not again.
+Per segment: the wires and cables whose path uses it; a cable counts once by its outer diameter on its sheath's path, its
+cores count as wires only beyond the sheath's ends.
 Diameter `D = k · √(Σ dᵢ²)` with `dᵢ` the outer diameter (wire type part, else a table by size; cable part) and `k` the
 project's bundle factor. Shown on the segment (`Ø 9.4 · 14 wires`, HR-66) and used to propose protections and glands.
 

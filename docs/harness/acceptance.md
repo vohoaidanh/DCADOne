@@ -6,7 +6,8 @@ the owner runs them in the app and signs the gate rows. Status: **draft 2026-12-
 
 The trial drawing `samples/machine-24v.dcad` has 23 devices, 46 wires, 9 locations and no harness yet. The scenarios
 first give its devices locations and a cabinet: G1, S1, F1, F4, M1, G2 in `engine_bay`; A1, S2…S4, K1…K3, F2, F3, H1 in
-`cabin`, the relays and fuses put in a new cabinet A30; E1…E3, Y1, Y2, B1 in `rear` and `roof`.
+`cabin`, the relays and fuses put in a new cabinet A30, with F2 and F3 plugged into slots 1 and 3 of a fuse box A20 (a
+holder part with slots, MC-56) inside A30; E1…E3, Y1, Y2, B1 in `rear` and `roof`.
 
 ## Scenarios
 
