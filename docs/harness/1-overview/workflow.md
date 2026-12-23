@@ -43,14 +43,18 @@ The engineer makes the harnesses; dcad does not make them from locations or cabi
 
 ## 3. Assign
 
-The **Assignment** table lists every connector end of the project (a device connector, each side of an inline or bulkhead
-connector, a stud, a terminal block, a splice), with its device, location, cabinet and harness.
+A harness holds what the shop makes into it; devices, studs, ground points and terminal blocks belong to none (D-H29).
+**Assigning means assigning harness-side housings.** The **Assignment** table lists every connector of the project that
+takes one (a device connector, each side of an inline or bulkhead connector), with its device, location, cabinet and harness;
+two connectors of one device may go to two harnesses.
 
 1. dcad proposes only from what the engineer set in step 2: an end in a location with a default harness gets that harness, a
    wire wholly inside a cabinet goes to the cabinet's harness. Everything else shows as *unassigned* until assigned by hand.
 2. The engineer assigns ends: in the table (one cell, or several rows at once), from the schematic (select devices ▸
    *Assign to harness ▸ W1*), or in a harness's topology by placing the connector on it (step 6).
-3. A wire's harness follows from its two ends; a wire can also be put in a harness by hand, which always wins (D-H08).
+3. A wire's harness follows from its ends, in this order (D-H29): put by hand; else the harness of the housing its ends are
+   in (an end on a stud, a ground point or a terminal block says nothing); housings of two harnesses make a wire between
+   harnesses (next item); no end in a housing (stud to stud) takes a location's default harness, else stays unassigned.
 4. **Wires between two harnesses** are listed with a fix: insert an inline connector (an existing one or a new one, its
    free pins proposed), or put the wire in one of the two harnesses by hand. The wire keeps its number on both sides (D-H09).
 5. *Split harness* (choose connectors or segments) and *Merge harnesses* re-assign in one step, proposing inline
@@ -68,7 +72,11 @@ One chart per connector end of a harness: one row per cavity - cavity, wire, col
    one valid choice; what is left is marked.
 4. **Empty cavities** of a sealed housing get a cavity plug; spare wires are allowed (D-H17).
 5. **Two wires in one cavity** (a bridge, a double crimp) need a terminal that takes both (D-H13).
-6. Other ends: ring terminals on a stud (a limited number, D-H16), ferrules on a terminal block, splices.
+6. Other ends: ring terminals on a stud or ground point, ferrules on a terminal block, splices. A stud is shared by
+   harnesses: its table lists its ring terminals in stacking order, each with its harness and wires; whether wires of one
+   harness share a ring terminal is decided per stud (D-H30); more than the stud takes is an error (D-H16).
+8. A device whose connector sits at the end of its flying leads is like any other; bare flying leads are joined to the
+   harness by a splice (D-H29).
 7. *Bridge* on chosen cavities makes the jumper wires (D-H22).
 
 Each chart shows its **view side** ("viewed from the wire side"); a bulkhead connector has a chart for each side (D-H19).
