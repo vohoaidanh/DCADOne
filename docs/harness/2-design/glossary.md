@@ -2,7 +2,7 @@
 
 The words of the harness design and of dcad's screens, in English and Vietnamese. English terms are those a harness
 engineer reads in Capital, EPLAN, maker catalogues and shop documents; where the trade uses two words, both are given and
-the first is dcad's. Status: started 2026-12-23 in the discussion of layer 1; completed with layer 2.
+the first is dcad's. Status: started 2026-12-23 in the discussion of layer 1; completed with layer 2 the same day.
 
 ## The harness and its layout
 
@@ -18,6 +18,9 @@ the first is dcad's. Status: started 2026-12-23 in the discussion of layer 1; co
 | **harness drawing** | bản vẽ bó dây | The dimensioned, not-to-scale drawing printed on A3 (D-H05) |
 | **cabinet wiring** (panel wiring, internal wiring) | dây trong tủ | A harness with no topology that belongs to a cabinet (D-H11) |
 | **unassigned wire** | dây chưa gán | A wire in no harness |
+| **wire between harnesses** (cross-harness wire) | dây qua hai bó | A wire whose ends are in housings of two harnesses; fixed by an inline connector |
+| **entry node** | nút vào tủ | A node where wires enter a cabinet (gland, grommet); each wire has a length inside (D-H33) |
+| **path** (route) | đường đi của dây | The segments a wire runs along, found by dcad or forced (*Route via*) |
 
 ## Wires and cables
 
@@ -47,6 +50,9 @@ the first is dcad's. Status: started 2026-12-23 in the discussion of layer 1; co
 |---|---|---|
 | **connector** | giắc | A set of pins a harness mates with |
 | **mating connector** (harness-side connector) | giắc phía bó, giắc đối diện | The one on the harness that plugs into the device's |
+| **harness end** | đầu phía bó | The harness side of one port of a device: a housing, a splice, the rings on a stud (code: `HarnessConnector`) |
+| **real end** | điểm đấu thật | Where a wire really ends on the harness when its device is plugged into a slot (HADR-0004) |
+| **inline mark** | dấu giắc nối giữa | The small symbol that stands for an inline connector on the schematic until a full symbol is drawn (HADR-0001) |
 | **header** (device-side connector) | giắc phía thiết bị | The connector on the device (X1, X2 of an ECU) |
 | **housing** (connector housing) | vỏ giắc | The plastic body with cavities; a part |
 | **cavity** | lỗ giắc | One place in a housing for a terminal; numbered like the pin by default (D-H15) |

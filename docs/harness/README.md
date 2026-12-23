@@ -13,14 +13,17 @@ Reading order: this file, then the layer being worked on. A session needs this f
 | 1 Overview | `1-overview/vision-scope.md` | The problem, the users, what v1 does and leaves out, how success is judged | written, waits for G1 |
 | | `1-overview/workflow.md` | The work from start to end, and what a change does | written, waits for G1 |
 | | `1-overview/requirements.md` | Requirements `HR-xx`, each with a priority and how it is checked; a table to the area items and tests | draft, waits for G1 |
-| 2 Design | `2-design/domain-model.md` | Concepts and data: what is stored, what is derived; file format | not written |
-| | `2-design/architecture.md` | Modules, dependencies, what is shared with Schematic, keeping both in step, performance | not written |
-| | `2-design/glossary.md` | Terms, English and Vietnamese | started |
+| 2 Design | `2-design/domain-model.md` | Concepts and stored data, invariants | draft, waits for G2 |
+| | `2-design/derived-data.md` | What is computed: a wire's harness, runs, real ends, paths, lengths, bundles | draft, waits for G2 |
+| | `2-design/file-format.md` | What the project files gain | draft, waits for G2 |
+| | `2-design/architecture.md` | Projects and modules, meeting the schematic, add-ons, caching, performance, tests | draft, waits for G2 |
+| | `2-design/model-changes.md` | Every change to today's code, `MC-nn`, for the plan | draft, waits for G2 |
+| | `2-design/glossary.md` | Terms, English and Vietnamese | written |
 | 3 Areas | `3-areas/<area>.md` | One area each (see below) | not written |
 | | `ui/` | Mockups (HTML) and reference pictures | - |
 | Delivery | `plan.md` | Steps H0, H1… and when each is done | not written |
 | | `acceptance.md` | The owner's acceptance scenarios | not written |
-| Decisions | `adr/` | Architecture decisions of the harness, `HADR-nnnn` | none yet |
+| Decisions | `adr/` | Architecture decisions of the harness, `HADR-nnnn` | HADR-0001…0007 proposed |
 | | `decisions.md` | Smaller decisions `D-Hnn` and change requests `CR-Hnn` | started |
 | | `open-questions.md` | Open questions, each saying which file it holds up | started |
 

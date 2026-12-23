@@ -132,7 +132,7 @@ connectors are today:
 | Device | Function type | Points | Made by |
 |---|---|---|---|
 | Wire end (dead end) | `dcad/wire-end` (new) | one point `P.1` | *Spare wire* on a cavity; tag `DE1`, `DE2`… from the project's tag rule (D-H38, HADR-0003) |
-| Inline connector | `dcad/inline-connector` | `M.n` ↔ `F.n` per cavity | *Insert inline connector* (HADR-0001) |
+| Inline connector | `dcad/inline-connector` | `M.n` ↔ `F.n` per cavity | *Insert inline connector* (HADR-0001); drawn on the schematic as a small inline mark (a built-in symbol) until a full connector symbol replaces it |
 | Splice | `dcad/splice` | `P.1`…`P.n` | as today; on the harness its harness end holds the sleeve part and the node |
 
 ## 9. Cables
