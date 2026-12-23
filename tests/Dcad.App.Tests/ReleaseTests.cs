@@ -147,6 +147,37 @@ public sealed class ReleaseTests
     }
 
     [Fact]
+    public async Task ARowTypedOnTopOfARelease_IsNamed_AndAChangeIsSaidAgainstTheRelease()
+    {
+        var store = Project();
+        using var watch = new RevisionWatch(TimeSpan.Zero);
+        watch.Follow(store);
+        Dialog(store).ReleaseCommand.Execute(null);
+        Run(store, new AddRevision(new Revision("C", Today, "Ann", "By hand")));
+        await watch.Pending;
+        Assert.Equal(Strings.Format(Strings.StatusRevision, "C"), watch.Status);
+
+        Run(store, new UpdateMeta(store.Current.Meta with { Name = "Another" }));
+        await watch.Pending;
+
+        Assert.Equal(Strings.Format(Strings.StatusChangedSince, "A"), watch.Status);
+    }
+
+    [Fact]
+    public void AProjectNoFileCanHold_IsNotReleased_AndItIsSaid()
+    {
+        var store = Project();
+        var orphan = TopologyId.New();
+        store = new DocumentStore(store.Current with { Topologies = store.Current.Topologies.Add(orphan, new Topology { Id = orphan }) }, store.Context);
+        var dialog = Dialog(store);
+
+        dialog.ReleaseCommand.Execute(null);
+
+        Assert.Empty(store.Current.Revisions);
+        Assert.Contains(orphan.ToString(), dialog.Failure, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ProjectProperties_WriteTheRevisionHistory_AnyRow_InOneStepWithTheRest()
     {
         var store = Project();
