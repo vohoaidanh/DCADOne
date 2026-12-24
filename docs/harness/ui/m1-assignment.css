@@ -321,3 +321,25 @@ table.grid { border-collapse: collapse; width: 100%; font-size: 11.5px; }
 .tcard .tct { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; } .tcard p { margin: 8px 0; } .tcard .dim { font-size: 11px; color: var(--ink3); }
 .flash { animation: flash .9s; } @keyframes flash { 0%, 60% { background: var(--accent-soft); } 100% { background: transparent; } }
 .tgt { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: var(--ink2); } .tgt .ms { font-size: 16px; color: var(--ink3); }
+
+/* ---- schematic side (owner 2026-12-24: "hiện tại schematic là như nào ... không hiểu sợi nào nối với sợi nào") */
+.big.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.schpage { flex: 1; display: flex; flex-direction: column; min-width: 0; background: #e9edf2; }
+#ssvg { flex: 1; width: 100%; min-height: 0; }
+#ssvg .sheet { fill: #fff; stroke: #c3cad3; stroke-width: .4; } #ssvg .frame { fill: none; stroke: #7b8898; stroke-width: .35; }
+#ssvg .tb rect { fill: none; stroke: #7b8898; stroke-width: .3; } #ssvg .tbt { font: 600 3.4px var(--font); fill: #1d2733; } #ssvg .tbs { font: 2.6px var(--font); fill: #4a5a6c; }
+#ssvg .sw { fill: none; stroke-width: .9; stroke-linejoin: round; } #ssvg .swsel { fill: none; stroke: #ffd43b; stroke-width: 3; stroke-linejoin: round; opacity: .8; }
+#ssvg .swhit { fill: none; stroke: transparent; stroke-width: 3; cursor: pointer; pointer-events: stroke; } #ssvg .swhit:hover { stroke: #1f6feb33; }
+#ssvg .sbox rect { fill: #fbfcfd; stroke: #3b4654; stroke-width: .35; cursor: pointer; } #ssvg .sbox.sel > rect { fill: #e3edfd; stroke: #1f6feb; stroke-width: .7; }
+#ssvg .stag { font: 700 4.6px var(--mono); fill: #1d2733; } #ssvg .sfn { font: 3px var(--font); fill: #7b8898; } #ssvg .pinl { font: 2.8px var(--mono); fill: #4a5a6c; pointer-events: none; }
+#ssvg .wnum { font: 700 3.2px var(--mono); fill: #1d2733; pointer-events: none; paint-order: stroke; stroke: #fff; stroke-width: .8; }
+#ssvg .inlmark rect { fill: #fff; stroke: #1d2733; stroke-width: .35; } #ssvg .inlmark line { stroke: #1d2733; stroke-width: .3; } #ssvg .inlmark text { font: 700 3.6px var(--mono); fill: #1d2733; paint-order: stroke; stroke: #fff; stroke-width: .8; }
+#ssvg .offp path { fill: #3b4654; } #ssvg .offp text { font: 700 3.4px var(--mono); fill: #1f6feb; cursor: pointer; text-decoration: underline; }
+.schhint { flex: none; padding: 5px 12px; font-size: 11px; color: var(--ink2); background: #fff; border-top: 1px solid var(--line); }
+.lg { width: 16px; height: 0; border-top: 2px dashed #9aa5b1; flex: none; } .lg.cross { border-top-color: #c8372d; }
+.story { display: flex; flex-direction: column; gap: 0; margin-top: 4px; }
+.send { display: flex; gap: 6px; align-items: flex-start; padding: 4px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface2); font-size: 11.5px; line-height: 1.3; }
+.send .ms { font-size: 17px; color: var(--ink3); } .send.inl { background: #fff8e6; } .send .dim { font-size: 10.5px; }
+.spiece { margin: 0 0 0 12px; padding: 5px 0 5px 12px; border-left: 3px solid; font-size: 11.5px; display: flex; flex-direction: column; gap: 2px; }
+.spiece .dim { font-size: 10.5px; } .spiece .link { align-self: flex-start; font-size: 11px; }
+.smate { font-size: 10.5px; padding: 1px 0 1px 30px; color: var(--ink3); }

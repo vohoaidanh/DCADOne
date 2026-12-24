@@ -71,4 +71,4 @@ const EXAMPLE = {
   ],
   defaults: { engine_bay: 'h1', cabin: 'h2', chassis: 'h3', roof: 'h3' },
 };
-const HARNESS_COLORS = ['#d9480f', '#1f6feb', '#2b8a3e', '#7048e8', '#c2255c', '#0c8599', '#5c940d', '#e67700'];
+const HARNESS_COLORS = ['#1f6feb', '#2b8a3e', '#7048e8', '#e67700', '#0c8599', '#c2255c', '#5c940d', '#d9480f']; // red last: red dashed = between harnesses

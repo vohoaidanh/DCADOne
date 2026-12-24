@@ -377,7 +377,7 @@ function targetAt(e) {
   if (el && el.dataset && el.dataset.seg) return { seg: el.dataset.seg, p };
   return { p };
 }
-const curH = () => V.doc.startsWith('topo:') ? V.doc.slice(5) : null;
+const curH = () => V.ws !== 'schematic' && V.doc.startsWith('topo:') ? V.doc.slice(5) : null;
 
 function askLength(h, at, value, onOk) {
   const inp = $('#lenInput'), box = $('#tcanvas').getBoundingClientRect();

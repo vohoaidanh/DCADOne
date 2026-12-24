@@ -111,3 +111,15 @@ wall wires to W2, glands for the rest; 9 undo steps):
 
 Result: the same harnesses as the example (7 wires W2 ⇄ W3, 9 + 5 + 1 wall wires), every drawing one connected bundle,
 W3 13 / 13 wires routed after X20.F was hung on.
+
+### The schematic side (owner 2026-12-24: "hiện tại schematic là như nào ... không hiểu sợi nào nối với sợi nào")
+
+The *Schematic* button of the title bar shows the four pages of machine-24v (`m0-schematic.js`, taken from the sample's sheet
+files: where each symbol is, which pins each wire drawing joins, off-page ends). Simplified: a symbol is a box with the pins
+wired on that page, at its place on the real page; the page is zoomed to what is drawn. *Colour by harness*: a wire in its
+harness's colour, red dashed between two harnesses, grey dashed in none; a wire split by an inline connector is drawn in two
+colours with the connector's mark between; the small square on a connector pin is that connector's harness. Hover a wire: its
+pieces (`W2-42 → W3-42`). Click a wire: Properties shows **its way through the harnesses** - A1 X1 pin 8 → W2-42 (colour, size,
+cut length) → X20.M cavity 6 / X20.F cavity 6 → W3-42 → E1 X1 pin 1, each piece with *show on the W2 / W3 drawing*. Click a
+device: its connectors with a harness drop-down (the same command as the Assignment table) and its wires. In the Harness
+workspace a wire's Properties show the same way and *Show on the schematic*. (`m5-schematic.js`, a first look at M5.)

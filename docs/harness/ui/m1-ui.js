@@ -3,7 +3,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const V = { doc: 'start', filter: 'all', search: '', group: false, sel: { kind: null, ids: [] }, anchor: null, showOthers: false };
+const V = { ws: 'harness', doc: 'start', filter: 'all', search: '', group: false, sel: { kind: null, ids: [] }, anchor: null, showOthers: false };
 const KIND_TEXT = { connector: 'Connector', stud: 'Stud', ground: 'Ground point', terminal: 'Terminal', blade: 'Blade' };
 
 function swatch(h) { const x = harness(h); return x ? `<span class="swatch" style="background:${x.color}"></span>` : ''; }
@@ -279,7 +279,8 @@ function props() {
       ${field('Colour', `<input data-act="wfield" data-f="color" value="${esc(w.color)}">`)}
       ${field('Size mm²', `<input data-act="wfield" data-f="csa" value="${w.csa}">`)}
       ${field('Harness', harnessSelect(r, `data-act="cellWireHarness" data-id="${w.id}"`), (r.h ? htag(r.h) + ', ' : '') + r.why)}
-      ${run.length > 1 ? `<div class="psec">Run · ${run.length} pieces</div><ul class="plist">${run.map(x => `<li><span class="mono link" data-act="pickWire" data-id="${x.id}">${esc(pieceLabel(x))}</span><span class="mono dim">${esc(pinText(x.a))} → ${esc(pinText(x.b))}</span></li>`).join('')}</ul>` : ''}`;
+      <div class="psec">Its way through the harnesses · ${run.length} piece${run.length > 1 ? 's' : ''}</div>${wireStory(w.num)}
+      <button class="btn" data-act="showOnSchematic" data-id="${w.id}" style="margin-top:6px"><span class="ms">schema</span>Show on the schematic</button>`;
   } else if (k === 'device') {
     const d = dev(ids[0]);
     html = `<h3><span class="ms">${d.isCabinet ? 'shelves' : 'memory'}</span>${esc(d.tag)}</h3>${field('Description', esc(d.desc))}${field('Location', esc(locName(locationOf(d.tag) || '-')) + (d.cabinet ? ' <span class="dim">(from ' + d.cabinet + ')</span>' : ''))}
@@ -298,6 +299,11 @@ function render() {
   if (V.doc.startsWith('topo:') && !S.harnesses.some(h => 'topo:' + h.id === V.doc && h.topology)) V.doc = 'start';
   if (V.sel.kind === 'harness' && !V.sel.ids.every(harness)) V.sel = { kind: null, ids: [] }; // an undo may take the harness away
   if (V.filter.startsWith('h') && !harness(V.filter)) V.filter = 'all';
+  document.querySelectorAll('#wsSwitch button').forEach(b => b.classList.toggle('on', b.dataset.id === V.ws));
+  $('#docTitle').innerHTML = '<b>machine-24v</b> - ' + (V.ws === 'schematic' ? 'Schematic' : 'Harness');
+  $('#qUndo').disabled = !undoStack.length; $('#qRedo').disabled = !redoStack.length;
+  $('#rtabs').innerHTML = '<button class="file">File</button>' + (V.ws === 'schematic' ? '<button>Home</button><button>Insert</button><button class="on">Harness</button><button>View</button>' : '<button class="on">Harness</button><button>Topology</button><button>Connectors</button><button>Outputs</button><button>View</button>');
+  if (V.ws === 'schematic') { renderSchematic(); return; }
   ribbon(); nav(); dtabs();
   if (V.doc.startsWith('topo:')) topoDoc(V.doc.slice(5)); else ({ start: startDoc, assign: assignDoc, wires: wiresDoc })[V.doc]();
   props(); status();
