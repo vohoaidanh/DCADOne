@@ -62,3 +62,13 @@ The agent's run:
 
 Not in M3 yet: protections, clips, *Route via*, the harness drawing on a plot frame (M4), splices (the trial drawing has
 none).
+
+### Drawing look, after the owner's review (2026-12-24: "xấu quá, tham khảo Siemens Capital, SKYCAD")
+
+Redrawn in the way 2D harness drawings are drawn in Capital and the other harness tools (Zuken E3.formboard, Altium,
+PTC Creo): white sheet with a faint dot grid; bundles as dark tubes whose width follows the bundle diameter; connectors as
+housing pictures at the branch ends, turned along the branch, with mating face and latch, tag in bold and the device below;
+lengths as dimension lines parallel to the branch with arrows and extension lines (draft lengths orange with "?"); breakouts
+as filled dots; an inline connector as two mated halves on the bundle; studs and ground points as ring terminals; a cabinet
+entry as the cabinet wall (hatched) with its gland; bundle diameter and wire count in small grey text, switchable, like the
+dimensions. No public SKYCAD material was found; the owner is asked for a picture of it.

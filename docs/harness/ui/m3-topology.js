@@ -115,11 +115,11 @@ function cmdDraft(h) {
     const y0 = hasAny ? Math.max(...Object.values(t.nodes).map(n => n.y)) + 260 : 300;
     const per = 2, count = Math.ceil(items.length / per); let prev = null;
     for (let i = 0; i < count; i++) {
-      const b = newNode(h, { x: 140 + i * 170, y: y0 });
+      const b = newNode(h, { x: 140 + i * 200, y: y0 });
       if (prev) { const id = 's' + S.nextNode++; t.segs[id] = { id, a: prev, b, len: DRAFT_LEN, check: true }; }
       prev = b;
       items.slice(i * per, i * per + per).forEach((it, j) => {
-        const n = newNode(h, { x: 140 + i * 170 + (j ? 40 : -40), y: y0 + (j ? 120 : -120) }, it.type === 'cab' ? 'entry' : 'end');
+        const n = newNode(h, { x: 140 + i * 200 + 70, y: y0 + (j ? 120 : -120) }, it.type === 'cab' ? 'entry' : 'end');
         const id = 's' + S.nextNode++; t.segs[id] = { id, a: b, b: n, len: DRAFT_LEN, check: true };
         if (it.type === 'end') { S.ends[it.key] = Object.assign({}, S.ends[it.key], { node: n }); if (!S.ends[it.key].hand && endHarness13(it.key).h !== h) S.ends[it.key].hand = h; }
         else S.other[h][itemKey(it)] = n;
@@ -158,6 +158,9 @@ function topoDoc(h) {
         <span class="tsep"></span>
         <button class="tbtn wide" data-act="draft" title="dcad lays a trunk and one branch per end that is not placed"><span class="ms">auto_awesome</span>Draft</button>
         <button class="tbtn" data-act="fit" title="Zoom to fit (F)"><span class="ms">fit_screen</span></button>
+        <span class="tsep"></span>
+        <button class="tbtn ${T.dims !== false ? 'on2' : ''}" data-act="toggleDims" title="Show lengths as dimensions"><span class="ms">straighten</span></button>
+        <button class="tbtn ${T.info !== false ? 'on2' : ''}" data-act="toggleInfo" title="Show bundle diameter and wire count"><span class="ms">donut_large</span></button>
         <button class="tbtn" data-act="removeSel" title="Remove the selection (Del)" ${V.sel.kind === 'node' || V.sel.kind === 'seg' ? '' : 'disabled'}><span class="ms">delete</span></button>
       </div>
       <div class="thint">${hintText(h)}</div>
@@ -178,43 +181,90 @@ function drawSvg(h, rs, b) {
   const svg = $('#tsvg'), box = $('#tcanvas'); if (!svg) return;
   const t = topoOf(h), v = viewOf(h), W = box.clientWidth, H = box.clientHeight;
   svg.setAttribute('viewBox', `${v.x} ${v.y} ${W / v.s} ${H / v.s}`);
-  const col = harness(h).color;
   const hiSegs = new Set(); const hiWires = T.hi ? [T.hi] : V.sel.kind === 'end' ? V.sel.ids.flatMap(wiresAt).map(w => w.id) : [];
   for (const r of rs) if (hiWires.includes(r.w.id) && r.path) r.path.forEach(id => hiSegs.add(id));
   const selSeg = V.sel.kind === 'seg' ? V.sel.ids : [], selNode = V.sel.kind === 'node' ? V.sel.ids : [];
-  let g = '';
+  const segsAt = id => Object.values(t.segs).filter(s => s.a === id || s.b === id);
+  const widthOf = id => { const bd = b[id]; return bd ? Math.max(5, Math.min(14, 3 + bd.d * 0.9)) : 5; };
+  let under = '', bundlesG = '', over = '', dims = '', marks = '';
+  // bundles
   for (const s of Object.values(t.segs)) {
     const A = t.nodes[s.a], B = t.nodes[s.b]; if (!A || !B) continue;
-    const bd = b[s.id]; const w = 3 + (bd ? Math.min(bd.d, 16) * 0.7 : 0);
-    g += `<line class="seghit" data-seg="${s.id}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke-width="${w + 12}"/>`;
-    g += `<line class="seg ${s.check ? 'check' : ''}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${selSeg.includes(s.id) ? 'var(--accent)' : col}" stroke-width="${w}" pointer-events="none"/>`;
-    if (hiSegs.has(s.id)) g += `<line class="hipath" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" pointer-events="none"/>`;
-    const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, ang = Math.atan2(B.y - A.y, B.x - A.x), nx = -Math.sin(ang), ny = Math.cos(ang);
-    const lx = mx + nx * (w / 2 + 12), ly = my + ny * (w / 2 + 12);
-    g += `<g class="seglabel ${s.check ? 'check' : ''}" data-seglabel="${s.id}" transform="translate(${lx},${ly})"><rect x="-4" y="-11" rx="3" width="${String(s.len).length * 7.4 + (bd ? (' Ø' + bd.d + ' · ' + bd.n).length * 6.3 : 0) + 8}" height="16"/><text x="0" y="1"><tspan class="len">${s.len}</tspan>${bd ? `<tspan class="bd" dx="5">Ø${bd.d} · ${bd.n}</tspan>` : ''}</text></g>`;
+    const w = widthOf(s.id), L = `x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"`;
+    if (selSeg.includes(s.id)) under += `<line ${L} class="selglow" stroke-width="${w + 10}"/>`;
+    bundlesG += `<line ${L} class="bundle" stroke-width="${w}"/><line ${L} class="bundle-core" stroke-width="${Math.max(1.5, w * 0.35)}"/>`;
+    if (hiSegs.has(s.id)) over += `<line ${L} class="hipath"/>`;
+    over += `<line ${L} class="seghit" data-seg="${s.id}" stroke-width="${w + 14}"/>`;
+    // dimension line, parallel to the bundle, on the upper / left side
+    const len = Math.hypot(B.x - A.x, B.y - A.y) || 1, ux = (B.x - A.x) / len, uy = (B.y - A.y) / len;
+    let nx = -uy, ny = ux; if (ny > 0 || (Math.abs(ny) < 1e-6 && nx > 0)) { nx = -nx; ny = -ny; }
+    const off = w / 2 + 20, inset = Math.min(10, len / 6);
+    const a1 = { x: A.x + ux * inset + nx * off, y: A.y + uy * inset + ny * off }, b1 = { x: B.x - ux * inset + nx * off, y: B.y - uy * inset + ny * off };
+    let ang = Math.atan2(uy, ux) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+    const mx = (a1.x + b1.x) / 2, my = (a1.y + b1.y) / 2, txt = String(s.len) + (s.check ? ' ?' : '');
+    const tw = txt.length * 7.6 + 8;
+    if (T.dims !== false) dims += `<g class="dim ${s.check ? 'check' : ''}">
+      <line x1="${A.x + ux * inset + nx * (w / 2 + 4)}" y1="${A.y + uy * inset + ny * (w / 2 + 4)}" x2="${a1.x + nx * 5}" y2="${a1.y + ny * 5}" class="ext"/>
+      <line x1="${B.x - ux * inset + nx * (w / 2 + 4)}" y1="${B.y - uy * inset + ny * (w / 2 + 4)}" x2="${b1.x + nx * 5}" y2="${b1.y + ny * 5}" class="ext"/>
+      <line x1="${a1.x}" y1="${a1.y}" x2="${b1.x}" y2="${b1.y}" marker-start="url(#arr)" marker-end="url(#arr)"/>
+      <g data-seglabel="${s.id}" transform="translate(${mx},${my}) rotate(${ang})" class="dimtext"><rect x="${-tw / 2}" y="-8" width="${tw}" height="16" rx="2"/><text y="4">${txt}</text></g></g>`;
+    const bd = b[s.id];
+    if (bd && T.info !== false) { const ix = (A.x + B.x) / 2 - nx * (w / 2 + 11), iy = (A.y + B.y) / 2 - ny * (w / 2 + 11); dims += `<text class="binfo" transform="translate(${ix},${iy}) rotate(${ang})" y="3">Ø${bd.d} · ${bd.n}</text>`; }
   }
+  // nodes and what sits on them
   const placedAt = {};
   for (const it of placeables(h)) if (it.node) (placedAt[it.node] = placedAt[it.node] || []).push(it);
   for (const n of Object.values(t.nodes)) {
-    const segs = Object.values(t.segs).filter(s => s.a === n.id || s.b === n.id);
-    let dx = 0, dy = 0; for (const s of segs) { const o = t.nodes[s.a === n.id ? s.b : s.a]; if (o) { const l = Math.hypot(o.x - n.x, o.y - n.y) || 1; dx += (o.x - n.x) / l; dy += (o.y - n.y) / l; } }
-    const l = Math.hypot(dx, dy); const ox = l ? -dx / l : 0, oy = l ? -dy / l : -1;
-    const sel = selNode.includes(n.id);
-    g += `<circle class="node ${sel ? 'sel' : ''} ${(placedAt[n.id] || []).length ? 'has' : ''}" data-node="${n.id}" cx="${n.x}" cy="${n.y}" r="${(placedAt[n.id] || []).length ? 5 : 6}"/>`;
-    (placedAt[n.id] || []).forEach((it, i) => {
-      const cx = n.x + ox * 46, cy = n.y + oy * 30 + i * 30 * (oy >= 0 ? 1 : -1) * (Math.abs(oy) > 0.5 ? 1 : 0) + (Math.abs(oy) <= 0.5 ? i * 30 : 0);
-      const wdt = Math.max(46, it.label.length * 8 + 26);
+    const ss = segsAt(n.id); let dx = 0, dy = 0;
+    for (const s of ss) { const o = t.nodes[s.a === n.id ? s.b : s.a]; if (o) { const l = Math.hypot(o.x - n.x, o.y - n.y) || 1; dx += (o.x - n.x) / l; dy += (o.y - n.y) / l; } }
+    const l = Math.hypot(dx, dy); let ox = l ? -dx / l : 1, oy = l ? -dy / l : 0;
+    const items = placedAt[n.id] || [], sel = selNode.includes(n.id);
+    if (ss.length >= 3 && !items.length) marks += `<circle class="breakout" cx="${n.x}" cy="${n.y}" r="${Math.max(4, widthOf(ss[0].id) / 2 + 1.5)}"/>`;
+    if (!items.length && ss.length <= 1) marks += `<circle class="openend" cx="${n.x}" cy="${n.y}" r="6"/>`;
+    if (sel) marks += `<circle class="nodesel" cx="${n.x}" cy="${n.y}" r="11"/>`;
+    items.forEach((it, i) => {
       const isSel = V.sel.kind === 'end' && V.sel.ids.includes(it.key);
-      g += `<line class="lead" x1="${n.x}" y1="${n.y}" x2="${cx}" y2="${cy}"/>`;
-      g += `<g class="plc ${it.type} ${isSel ? 'sel' : ''}" data-placed='${esc(JSON.stringify({ type: it.type, key: it.key, cab: it.cab, label: it.label }))}' transform="translate(${cx - wdt / 2},${cy - 11})">
-        <rect width="${wdt}" height="22" rx="${it.type === 'end' ? 3 : 11}" style="stroke:${it.type === 'end' ? col : ''}"/><text x="${wdt / 2}" y="15">${esc(it.label)}</text></g>`;
+      const data = `data-placed='${esc(JSON.stringify({ type: it.type, key: it.key, cab: it.cab, label: it.label }))}'`;
+      const inline = it.type === 'end' && ss.length >= 2;
+      // stack several items at one end side by side, across the bundle
+      const px = -oy, py = ox, k = (i - (items.length - 1) / 2) * 34;
+      const cx = n.x + px * k, cy = n.y + py * k;
+      const angDeg = Math.atan2(oy, ox) * 180 / Math.PI;
+      if (inline) {
+        const s0 = ss[0], o = t.nodes[s0.a === n.id ? s0.b : s0.a]; const ba = Math.atan2(o.y - n.y, o.x - n.x) * 180 / Math.PI;
+        marks += `<g class="conn inline ${isSel ? 'sel' : ''}" ${data} transform="translate(${n.x},${n.y}) rotate(${ba})">
+          <rect x="-13" y="-12" width="12" height="24" rx="2" class="half m"/><rect x="1" y="-12" width="12" height="24" rx="2" class="half f"/></g>
+          <text class="ctag" x="${n.x}" y="${n.y + 40}" text-anchor="middle" ${data}>${esc(it.label)}</text>`;
+        return;
+      }
+      const lx = cx + ox * (it.type === 'end' ? 56 : 30), ly = cy + oy * (it.type === 'end' ? 40 : 26);
+      const anchor = ox > 0.35 ? 'start' : ox < -0.35 ? 'end' : 'middle';
+      const ty = oy > 0.35 ? ly + 10 : oy < -0.35 ? ly - 14 : ly - 3;
+      const sub = it.type === 'end' ? dev(it.key.split('.')[0]).desc : it.type === 'cab' ? 'cabinet entry' : it.sub.split(' · ')[0];
+      if (it.type === 'end') {
+        marks += `<g class="conn ${isSel ? 'sel' : ''}" ${data} transform="translate(${cx},${cy}) rotate(${angDeg})">
+          <line x1="0" y1="0" x2="6" y2="0" class="tail"/><rect x="6" y="-12" width="30" height="24" rx="3" class="body"/>
+          <rect x="15" y="-16" width="10" height="4" rx="1" class="latch"/><rect x="36" y="-12" width="4" height="24" class="face"/>
+          <line x1="12" y1="-5" x2="30" y2="-5" class="rib"/><line x1="12" y1="0" x2="30" y2="0" class="rib"/><line x1="12" y1="5" x2="30" y2="5" class="rib"/></g>`;
+      } else if (it.type === 'cab') {
+        marks += `<g class="wall" ${data} transform="translate(${cx},${cy}) rotate(${angDeg})">
+          <rect x="-7" y="-9" width="10" height="18" rx="2" class="gland"/><line x1="6" y1="-30" x2="6" y2="30" class="wallline"/>
+          ${[-24, -14, -4, 6, 16].map(y => `<line x1="6" y1="${y}" x2="14" y2="${y + 8}" class="hatch"/>`).join('')}</g>`;
+      } else {
+        marks += `<g class="ring ${isSel ? 'sel' : ''}" ${data} transform="translate(${cx},${cy}) rotate(${angDeg})">
+          <line x1="0" y1="0" x2="10" y2="0" class="tail"/><circle cx="19" cy="0" r="9" class="ringo"/><circle cx="19" cy="0" r="3.5" class="ringi"/></g>`;
+      }
+      marks += `<g class="clabel" ${data}><text class="ctag" x="${lx}" y="${ty}" text-anchor="${anchor}">${esc(it.label)}</text><text class="csub" x="${lx}" y="${ty + 13}" text-anchor="${anchor}">${esc(sub)}</text></g>`;
     });
+    over += `<circle class="nodehit" data-node="${n.id}" cx="${n.x}" cy="${n.y}" r="9"/>`;
   }
-  if (T.tool === 'segment' && T.from && T.mouse) {
-    const p = pointOf(h, T.from); if (p) g += `<line class="preview" x1="${p.x}" y1="${p.y}" x2="${T.mouse.x}" y2="${T.mouse.y}"/>`;
-  }
-  svg.innerHTML = `<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e8ecf1" stroke-width="1"/></pattern></defs>
-    <rect class="bg" x="${v.x - 5000}" y="${v.y - 5000}" width="20000" height="20000" fill="url(#grid)"/>${g}`;
+  if (T.tool === 'segment' && T.from && T.mouse) { const p = pointOf(h, T.from); if (p) over += `<line class="preview" x1="${p.x}" y1="${p.y}" x2="${T.mouse.x}" y2="${T.mouse.y}"/>`; }
+  svg.innerHTML = `<defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#dfe4ea"/></pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1.5 L10,5 L0,8.5 z" fill="#4a5563"/></marker>
+    <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#cfd5dc"/></linearGradient></defs>
+    <rect class="bg" x="${v.x - 5000}" y="${v.y - 5000}" width="20000" height="20000" fill="url(#dots)"/>
+    ${under}${bundlesG}${dims}${marks}${over}`;
   svg.classList.toggle('drawing', T.tool === 'segment');
 }
 function pointOf(h, pt) { const t = topoOf(h); if (pt.node) return t.nodes[pt.node]; return pt.p; }
@@ -324,6 +374,8 @@ Object.assign(ACT, {
   tool: el => { T.tool = el.dataset.id; T.from = null; render(); },
   draft: () => { const h = curH(); if (cmdDraft(h)) { fit(h); render(); toast('Draft made: every length is 500 mm and orange until you type it', true); } else toast('Every end is already on the drawing'); },
   fit: () => { fit(curH()); render(); },
+  toggleDims: () => { T.dims = T.dims === false; render(); },
+  toggleInfo: () => { T.info = T.info === false; render(); },
   removeSel: () => { const h = curH(); cmdRemove(h, V.sel.kind === 'node' ? { nodes: V.sel.ids } : { segs: V.sel.ids }); V.sel = { kind: null, ids: [] }; render(); },
   hiWire: el => { T.hi = T.hi === el.dataset.id ? null : el.dataset.id; V.sel = T.hi ? { kind: 'wire', ids: [T.hi] } : { kind: null, ids: [] }; render(); },
   openDrawing: el => { V.doc = 'topo:' + el.dataset.id; render(); setTimeout(() => { fit(el.dataset.id); render(); }); },

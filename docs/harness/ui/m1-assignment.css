@@ -222,3 +222,39 @@ table.grid { border-collapse: collapse; width: 100%; font-size: 11.5px; }
 .plc.sel rect { stroke: var(--accent); stroke-width: 3; }
 .preview { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; }
 .leninput { position: absolute; width: 86px; height: 28px; z-index: 5; border: 2px solid var(--accent); border-radius: 4px; padding: 0 6px; font: 600 13px var(--mono); box-shadow: 0 4px 12px #0003; }
+/* M3 drawing, Capital-like look (2026-12-24 owner: "xấu quá, tham khảo Capital") */
+.tcanvas { background: #ffffff; }
+.bundle { stroke: #2f353c; stroke-linecap: round; }
+.bundle-core { stroke: #6b7480; stroke-linecap: round; opacity: .55; }
+.selglow { stroke: var(--accent); opacity: .28; stroke-linecap: round; }
+.hipath { stroke: #f08c00; stroke-width: 3.5; stroke-linecap: round; }
+.seghit { stroke: transparent; cursor: pointer; }
+.dim line { stroke: #4a5563; stroke-width: 1; }
+.dim line.ext { stroke: #8a94a3; stroke-width: .8; }
+.dimtext { cursor: text; }
+.dimtext rect { fill: #fff; }
+.dimtext text { font: 600 12px var(--mono); fill: #1d2733; text-anchor: middle; }
+.dimtext:hover rect { fill: var(--accent-soft); }
+.dim.check line { stroke: #e8590c; } .dim.check .dimtext text { fill: #e8590c; font-style: italic; }
+.binfo { font: 10px var(--mono); fill: #8a94a3; text-anchor: middle; pointer-events: none; }
+.breakout { fill: #2f353c; }
+.openend { fill: #fff; stroke: #8a94a3; stroke-width: 1.5; stroke-dasharray: 2 2; }
+.nodehit { fill: transparent; cursor: move; }
+.nodehit:hover { stroke: var(--accent); stroke-width: 2; fill: #1f6feb22; }
+.nodesel { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.conn, .ring, .wall, .clabel { cursor: pointer; }
+.conn .body { fill: url(#cg); stroke: #2f353c; stroke-width: 1.4; }
+.conn .face { fill: #2f353c; } .conn .latch { fill: #2f353c; }
+.conn .rib { stroke: #9aa3ad; stroke-width: .8; } .conn .tail, .ring .tail { stroke: #2f353c; stroke-width: 3; }
+.conn.sel .body { stroke: var(--accent); stroke-width: 2.5; }
+.conn.inline .half { fill: url(#cg); stroke: #2f353c; stroke-width: 1.4; } .conn.inline .half.f { fill: #dde2e8; }
+.conn.inline.sel .half { stroke: var(--accent); stroke-width: 2.5; }
+.ring .ringo { fill: #fff; stroke: #2f353c; stroke-width: 2.5; } .ring .ringi { fill: #2f353c; }
+.ring.sel .ringo { stroke: var(--accent); }
+.wall .wallline { stroke: #2f353c; stroke-width: 3; } .wall .hatch { stroke: #2f353c; stroke-width: 1; }
+.wall .gland { fill: #ffe8a3; stroke: #2f353c; stroke-width: 1.4; }
+.ctag { font: 700 12.5px var(--mono); fill: #1d2733; }
+.csub { font: 10.5px var(--font); fill: #6b7480; }
+.clabel:hover .ctag { fill: var(--accent-ink); }
+.tbtn.on2 { color: var(--accent-ink); background: var(--accent-soft); }
+.thint { left: auto; right: 12px; top: 12px; bottom: auto; transform: none; max-width: 420px; border-radius: 8px; }
