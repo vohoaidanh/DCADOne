@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dcad Harness - M1 Assignment (mockup)</title>
+<!-- dcad harness design, mockup M1 (docs/harness/README.md, ui/): the Harness workspace frame, the Assignment table, the
+     issues pane, New harness, Locations, Insert / Remove inline connector. Interactive; data from samples/machine-24v.dcad
+     with the locations and cabinet of docs/harness/acceptance.md. The harness of every end and wire is computed by the rules
+     of docs/harness/2-design/derived-data.md §2-§5, so what the mockup shows is what those rules give. Nothing is saved. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0,0&display=block">
+<link rel="stylesheet" href="m1-assignment.css">
+</head>
+<body>
+<div class="app">
+  <header class="titlebar">
+    <div class="logo"><span class="ms">cable</span>dcad</div>
+    <div class="qat">
+      <button class="ms" id="qUndo" title="Undo (Ctrl+Z)">undo</button>
+      <button class="ms" id="qRedo" title="Redo (Ctrl+Y)">redo</button>
+    </div>
+    <div class="ws"><button>Schematic</button><button class="on">Harness</button><button>Library</button></div>
+    <div class="doc"><b>machine-24v</b> - Harness</div>
+    <button class="resetbtn" id="reset" title="Back to the start of the scenario">Reset mockup</button>
+  </header>
+
+  <nav class="ribbon">
+    <div class="rtabs">
+      <button class="file">File</button>
+      <button class="on">Harness</button><button>Topology</button><button>Connectors</button><button>Outputs</button><button>View</button>
+    </div>
+    <div class="rbody" id="ribbon"></div>
+  </nav>
+
+  <div class="body">
+    <aside class="col-left">
+      <div class="ph"><span class="tab on"><span class="ms">account_tree</span>Harnesses</span><span class="sp"></span>
+        <button class="iconbtn" data-act="newHarness" title="New harness"><span class="ms">add</span></button></div>
+      <div class="scroll" id="nav"></div>
+    </aside>
+
+    <main class="docs">
+      <div class="dtabs" id="dtabs"></div>
+      <div class="docbody" id="docbody"></div>
+    </main>
+
+    <aside class="col-right">
+      <div class="ph"><span class="tab on"><span class="ms">tune</span>Properties</span></div>
+      <div class="scroll" id="props"></div>
+    </aside>
+  </div>
+
+  <footer class="status" id="status"></footer>
+</div>
+<div id="menu" class="menu" hidden></div>
+<div id="modal" class="modal" hidden></div>
+<div id="toast" class="toast" hidden></div>
+<script src="m1-data.js"></script>
+<script src="m1-model.js"></script>
+<script src="m1-ui.js"></script>
+</body>
+</html>

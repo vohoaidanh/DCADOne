@@ -35,6 +35,7 @@ Severity: **E** error (the harness cannot be built as drawn), **W** warning (pro
 | HARN009 | W | Forced route no longer a path | *Clear route* |
 | HARN010 | I | Segment length still the draft's default (*to check*) | - |
 | HARN011 | I | Wire drawn on no page (can be turned off per project, DE-04) | - |
+| HARN012 | W | Wall wire not yet decided: one end inside a cabinet, the other outside, no bulkhead, harness not by hand (D-H46) | *Through a bulkhead…* (the cabinet's proposed first), *Through a gland* |
 | PHYS001 | W | Terminal's size range excludes the wire's size (or the sum of two wires) | *Auto-fill* / choose |
 | PHYS002 | W | Seal's diameter range excludes the wire's outer diameter | *Auto-fill* / choose |
 | PHYS003 | W | Cavity with a wire and no terminal | *Auto-fill* |

@@ -48,15 +48,19 @@ its reason (*W2, from A1.X2*), or the one put by hand; *(computed)* clears it. A
 (D-H32).
 
 **AS-06 Issues and their fixes.** The Assignment document has an issues pane: *Unassigned* (wires, ends), *Between
-harnesses* (wires and cables, grouped by the pair of harnesses), *Splice across harnesses*. Each row offers its fixes:
+harnesses* (wires and cables, grouped by the pair of harnesses), *Through the wall of A30* (wall wires grouped by cabinet
+and outside harness, D-H46, with *Through a bulkhead…* and *Through a gland*), *Splice across harnesses*. Each row offers its fixes:
 *Insert inline connector…*, *Put in W2*, *Put in W3*, *Assign end…*. The same issues come from the checks (HARN001…003).
 
 **AS-07 Insert inline connector.** From a row, the issues pane, or the schematic (selected wires ▸ *Insert inline
 connector*). The dialog:
 1. wires: all wires between the same two harnesses, checked; others can be added;
-2. connector: *New* (tag next free `X`, housings of both halves from the library, cavities = wires + 0…n spare) or
-   *Existing* (its free cavities listed);
-3. cavities: in the order of the wire numbers, editable; which half (`M`) faces which harness;
+2. connector: *New* (tag next free `X` from 20, a housing pair from the library - the smallest that holds the wires is
+   proposed, its cavity count is the housing's, *n used · m spare* shown) or *Existing* (its free cavities listed). When one
+   of the two harnesses belongs to a cabinet that has a bulkhead connector with room, *Existing* and that bulkhead are
+   proposed;
+3. cavities: in the order of the wire numbers, editable, each row with its signal name; which half (`M`) faces which
+   harness;
 4. cables among them: split, with the shield *through cavity n* or *ended* on each side (D-H35);
 5. preview: wire → cavity, the pieces `W2-1023` / `W3-1023`.
 

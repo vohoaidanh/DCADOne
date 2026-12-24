@@ -32,7 +32,10 @@ harness of a splice, a wire end and a `FlyingLead` end comes from their wires (Â
 
 ## 3. The harness of a wire
 
-First match wins (D-H29 with step 3b of D-H34):
+First match wins (D-H29 with step 3b of D-H34). **Wall wires** (D-H46): when one end lies inside a cabinet and the other
+outside (a bulkhead's outside port counts as outside), the inside end decides nothing by proposal - neither the cabinet's
+harness nor the cabinet's location, only a harness put by hand on its housing - and step 3b does not apply; the wire is
+flagged until it is split at a bulkhead or put in a harness by hand (*through a gland*).
 
 | Step | Rule | Result |
 |---|---|---|
