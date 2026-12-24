@@ -16,6 +16,7 @@ function loadStart() {
     color: w[3], csa: w[4], signal: w[5], hand: null }));
   s.nextWire = s.wires.length + 1;
   s.nextHarness = 5;
+  s.topo = {}; s.other = {}; s.nextNode = 1;
   return s;
 }
 function reset() { S = loadStart(); undoStack.length = 0; redoStack.length = 0; }
@@ -156,6 +157,7 @@ function cmdNewHarness(f) {
     id = 'h' + S.nextHarness++;
     const palette = ['#e8590c', '#0c8599', '#c2255c', '#5c940d', '#1864ab'];
     S.harnesses.push({ id, tag: f.tag, name: f.name, pn: f.pn, topology: f.topology, cabinet: f.cabinet || null, color: palette[S.harnesses.length % palette.length] });
+    if (typeof V !== 'undefined' && f.topology) V.doc = 'topo:' + id;
   });
   return id;
 }

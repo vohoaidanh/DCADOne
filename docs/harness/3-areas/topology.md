@@ -23,7 +23,10 @@ HR-02, HR-36 (entry nodes, with [cabinets.md](cabinets.md)), HR-60…HR-62.
 ## Behaviour
 
 **TP-01 The topology document.** One per harness (`harness.topology`): the canvas; a *Not placed* list of the harness's ends
-with no node (connector ends, splices, rings, wire ends, flying-lead joints); Properties of the selection. A harness with no
+with no node (connector ends, splices, rings on studs and ground points, wire ends, flying-lead joints, and one *cabinet
+entry* per cabinet its wall wires go into, D-H33 / D-H46); under it the **unassigned** connectors - dropping one on this
+drawing puts it in this harness; then the harness's **wires**, each with its cut length or the reason it has no path (*X20.F
+not placed*), wires with no path first; Properties of the selection. A harness with no
 topology opens its wire table instead and offers *Add topology*.
 
 **TP-02 Draft topology.** *Draft topology* on an empty topology: a trunk with one branch per connector end, ends placed,
@@ -41,8 +44,9 @@ the drawn positions, rounded to 5 mm, their sum kept; both editable.
 node; splices, rings and wire ends on any node. Placing a connector end assigns it to the harness (domain-model §5). Several
 ends may share a node. Dragging an end off returns it to *Not placed*.
 
-**TP-06 Move and edit.** Dragging nodes changes the drawing only; a segment's length is changed in its label (double click) or
-Properties, with an optional tolerance. Deleting a node deletes its segments; ends on it go back to *Not placed*; wires
+**TP-06 Move and edit.** Dragging nodes changes the drawing only; a segment's length is typed by **one click on its label**
+(or in Properties), with an optional tolerance. **Enter goes on to the next length still from the draft**, so a draft is
+filled in from the keyboard; the hint says how many are left (*11 lengths still from the draft*). Deleting a node deletes its segments; ends on it go back to *Not placed*; wires
 through it lose their path (shown at once).
 
 **TP-07 Node kinds.** Branch, Connector, Splice, Entry, Fixing (clip, cable tie), Grommet, Label; the kind follows what is put

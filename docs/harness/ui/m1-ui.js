@@ -80,7 +80,8 @@ function nav() {
 // ---------------- documents
 function dtabs() {
   const tab = (id, icon, text) => `<div class="dtab ${V.doc === id ? 'on' : ''}" data-act="doc" data-id="${id}"><span class="ms">${icon}</span>${text}</div>`;
-  $('#dtabs').innerHTML = tab('assign', 'assignment', 'Assignment') + tab('wires', 'timeline', 'Wires');
+  $('#dtabs').innerHTML = tab('assign', 'assignment', 'Assignment') + tab('wires', 'timeline', 'Wires')
+    + S.harnesses.filter(h => h.topology).map(h => tab('topo:' + h.id, 'conversion_path', `<span class="swatch" style="background:${h.color}"></span>${esc(h.tag)} drawing`)).join('');
 }
 function endRows() {
   let rows = connectorEnds().map(k => { const [d, p] = k.split('.'); const device = dev(d); return { k, d, p, device, r: endHarness(k), wires: wiresAt(k).length }; });
@@ -173,6 +174,8 @@ function wiresDoc() {
 function field(label, html, hint) { return `<div class="field"><label>${label}</label><div>${html}</div>${hint ? `<div class="hint">${hint}</div>` : ''}</div>`; }
 function props() {
   const k = V.sel.kind, ids = V.sel.ids; let html = '';
+  const th = V.doc.startsWith('topo:') ? topoProps(V.doc.slice(5)) : null;
+  if (th) { $('#props').innerHTML = `<div class="props">${th}</div>`; return; }
   if (!k || !ids.length) html = '<div class="empty">Select a harness, an end or a wire.</div>';
   else if (k === 'harness') {
     const h = harness(ids[0]); const c = counts(h.id);
@@ -221,7 +224,10 @@ function status() {
     <span class="${is.ends.length ? 'warn' : ''}">Unassigned ends <b>${is.ends.length}</b></span><span style="margin-left:auto">Mockup M1 · nothing is saved</span>`;
 }
 function render() {
-  ribbon(); nav(); dtabs(); (V.doc === 'assign' ? assignDoc : wiresDoc)(); props(); status();
+  if (V.doc.startsWith('topo:') && !S.harnesses.some(h => 'topo:' + h.id === V.doc && h.topology)) V.doc = 'assign';
+  ribbon(); nav(); dtabs();
+  if (V.doc.startsWith('topo:')) topoDoc(V.doc.slice(5)); else (V.doc === 'assign' ? assignDoc : wiresDoc)();
+  props(); status();
   $('#qUndo').disabled = !undoStack.length; $('#qRedo').disabled = !redoStack.length;
   $('#qUndo').title = undoStack.length ? 'Undo: ' + undoStack[undoStack.length - 1].description + ' (Ctrl+Z)' : 'Nothing to undo';
 }
@@ -392,11 +398,11 @@ const ACT = {
   removeInline: () => { const d = dev(V.sel.ids[0].split('.')[0]); removeInlineDialog(d.tag); },
   notInM1: () => toast('Split and merge are not in mockup M1'),
   undo: () => { const d = undo(); if (d) toast('Undone: ' + d); render(); },
-  pickHarness: el => { V.sel = { kind: 'harness', ids: [el.dataset.id] }; V.filter = el.dataset.id; render(); },
+  pickHarness: el => { const h = harness(el.dataset.id); V.sel = { kind: 'harness', ids: [h.id] }; V.filter = h.id; if (h.topology) { const first = !T.view[h.id]; V.doc = 'topo:' + h.id; render(); if (first) { fit(h.id); render(); } } else { V.doc = 'wires'; render(); } },
   pickDevice: el => { V.sel = { kind: 'device', ids: [el.dataset.id] }; render(); },
   pickWire: el => { V.sel = { kind: 'wire', ids: [el.dataset.id] }; render(); },
   pickEnd: el => { V.sel = { kind: 'end', ids: [el.dataset.id] }; V.doc = 'assign'; render(); },
-  doc: el => { V.doc = el.dataset.id; V.search = ''; render(); },
+  doc: el => { const id = el.dataset.id, isTopo = id.startsWith('topo:'), first = isTopo && !T.view[id.slice(5)]; V.doc = id; V.search = ''; if (isTopo) V.sel = { kind: 'harness', ids: [id.slice(5)] }; render(); if (first) { fit(id.slice(5)); render(); } },
   filter: el => { V.filter = el.dataset.id; render(); },
   toggleOthers: () => { V.showOthers = !V.showOthers; render(); },
   closeModal: closeModal,
@@ -437,7 +443,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'search') { V.search = e.target.value; const pos = e.target.selectionStart; render(); const s = $('#search'); s.focus(); s.setSelectionRange(pos, pos); } });
 document.addEventListener('keydown', e => {
-  if (e.target.closest('input,select')) return;
+  if (e.target.closest && e.target.closest('input,select')) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); ACT.undo(); }
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); const d = redo(); if (d) toast('Redone: ' + d); render(); }
   else if (e.key === 'Escape') { closeModal(); $('#menu').hidden = true; }

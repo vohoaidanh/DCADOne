@@ -180,3 +180,45 @@ table.grid { border-collapse: collapse; width: 100%; font-size: 11.5px; }
 .issues { width: 300px; }
 .grid td:nth-child(2) { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
 .grid select { max-width: 120px; }
+/* M3 drawing */
+.dtab .swatch { margin-right: -2px; }
+.topo { flex: 1; display: flex; min-width: 0; min-height: 0; }
+.tside { width: 270px; border-right: 1px solid var(--line); overflow: auto; background: var(--surface); flex: none; }
+.tsh { display: flex; align-items: center; gap: 6px; padding: 8px 10px 4px; color: var(--ink3); font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.tsh .ms { font-size: 15px; } .tsh b { color: var(--ink); }
+.tempty { padding: 2px 10px 6px; color: var(--ink3); font-size: 11px; }
+.titem { margin: 3px 8px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; display: flex; gap: 8px; align-items: center; cursor: grab; background: var(--surface); font-size: 11.5px; line-height: 1.25; }
+.titem:hover { border-color: var(--accent); background: var(--accent-soft); }
+.titem > .ms { color: var(--accent-ink); font-size: 18px; } .titem .grip { margin-left: auto; color: var(--ink3); font-size: 16px; }
+.titem .dim { color: var(--ink3); font-size: 10.5px; }
+.twires { padding: 0 4px 6px; }
+.twire { display: grid; grid-template-columns: 30px 1fr auto; gap: 4px; align-items: center; padding: 3px 6px; border-radius: 4px; cursor: pointer; font-size: 11px; }
+.twire:hover { background: var(--surface2); } .twire.on { background: #fff1db; box-shadow: inset 0 0 0 1px #f59f00; }
+.twire .mono { font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.twire.bad .tlen { color: var(--err); } .twire .why { grid-column: 2 / 4; color: var(--err); font-size: 10.5px; margin-top: -2px; }
+.tlen { font-family: var(--mono); font-weight: 600; } .tlen.check, .check { color: #e8590c; }
+.tfoot { padding: 8px 10px; color: var(--ink3); font-size: 10.5px; border-top: 1px solid var(--line2); }
+.tcanvas { flex: 1; position: relative; min-width: 0; background: #fbfcfd; overflow: hidden; }
+#tsvg { width: 100%; height: 100%; display: block; user-select: none; }
+#tsvg.drawing { cursor: crosshair; }
+.ttools { position: absolute; left: 10px; top: 10px; display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 3px; box-shadow: 0 2px 8px #0001; z-index: 2; }
+.tbtn { height: 28px; min-width: 28px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; color: var(--ink2); }
+.tbtn.wide { padding: 0 8px; } .tbtn:hover:not(:disabled) { background: var(--accent-soft); } .tbtn.on { background: var(--accent); color: #fff; }
+.tsep { width: 1px; background: var(--line); margin: 3px 3px; }
+.thint { position: absolute; left: 50%; transform: translateX(-50%); bottom: 12px; background: #16243bdd; color: #e8eef8; padding: 6px 12px; border-radius: 14px; font-size: 11.5px; z-index: 2; pointer-events: none; }
+.seghit { stroke: transparent; cursor: pointer; }
+.seg { stroke-linecap: round; } .seg.check { stroke-dasharray: 10 6; }
+.hipath { stroke: #f59f00; stroke-width: 5; stroke-linecap: round; opacity: .9; }
+.seglabel { cursor: pointer; } .seglabel rect { fill: #ffffffee; stroke: var(--line); }
+.seglabel text { font: 600 11.5px var(--mono); fill: var(--ink); } .seglabel .bd { font-weight: 400; fill: var(--ink3); font-size: 10.5px; }
+.seglabel.check text .len { fill: #e8590c; font-style: italic; } .seglabel.check rect { stroke: #ffb36b; }
+.node { fill: #fff; stroke: var(--ink2); stroke-width: 2; cursor: move; } .node.has { fill: var(--ink2); }
+.node.sel { stroke: var(--accent); stroke-width: 3; } .node:hover { stroke: var(--accent); }
+.droptarget { stroke: #f59f00 !important; stroke-width: 4 !important; }
+.lead { stroke: var(--ink3); stroke-width: 1; stroke-dasharray: 2 2; }
+.plc { cursor: pointer; } .plc rect { fill: #fff; stroke-width: 1.5; stroke: var(--ink2); }
+.plc text { font: 600 11.5px var(--mono); fill: var(--ink); text-anchor: middle; }
+.plc.other rect { fill: #f3f0ff; stroke: #845ef7; } .plc.cab rect { fill: #fff9db; stroke: #f59f00; stroke-dasharray: 4 2; }
+.plc.sel rect { stroke: var(--accent); stroke-width: 3; }
+.preview { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; }
+.leninput { position: absolute; width: 86px; height: 28px; z-index: 5; border: 2px solid var(--accent); border-radius: 4px; padding: 0 6px; font: 600 13px var(--mono); box-shadow: 0 4px 12px #0003; }

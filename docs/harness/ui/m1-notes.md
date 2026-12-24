@@ -1,4 +1,4 @@
-# Mockup M1 - assignment: notes
+# Mockups M1 (assignment) and M3 (harness drawing): notes
 
 Open `m1-assignment.html` in a browser (it loads `m1-*.js` and `m1-assignment.css` beside it; fonts and icons come from
 Google Fonts). Data: `samples/machine-24v.dcad` with the locations, cabinet A30 and harnesses W1, W2, W3, A30-W of
@@ -39,3 +39,26 @@ wall wires to W2; *Through a gland* for the rest; multi-select and right-click *
 - The relay K1 is modelled with a plug-in socket (a `Connector` port) and K3 with screw terminals (`Terminal`); a real
   project decides per part.
 - Does the Assignment table need the wires of each end inline (expandable rows), or is Properties enough?
+
+## M3 - the harness drawing (2026-12-24)
+
+Same page, same model (`m3-topology.js`): a tab *W1 / W2 / W3 drawing* per harness with a topology; clicking a harness in the
+navigator opens its drawing. Left: *Not placed* (connectors of the harness, studs and ground points it reaches, cabinet
+entries of its wall wires), *Unassigned* connectors (drop one to put it in this harness), the harness's wires with cut length
+or the reason for no path. Canvas: tools Select (V) and Segment (S), *Draft*, fit (F), remove (Del); wheel zoom, drag to pan;
+drop an end on a node, on a segment (splits it) or on empty space (a new node). Segment labels `800 Ø6.8 · 6` (length, bundle
+diameter, wires); draft lengths dashed and orange until typed. A wire clicked in the list shows its path.
+
+The agent's run:
+
+| # | Found | Done |
+|---|---|---|
+| 1 | Draft on W3: a trunk and one branch per end, all 13 wires routed at once, cut lengths shown | works as designed (TP-02) |
+| 2 | Inserting X20 in the Assignment tab put X20.F in W3's *Not placed*; its 7 wires showed *X20.F not placed*; dropping X20.F on the trunk split the 500 mm segment into 250 + 250 and routed them | works: M1 and M3 are one model |
+| 3 | Typing 14 draft lengths one by one with double clicks was slow | one click on a label types it; Enter goes to the next draft length; the hint counts what is left (TP-06 changed) |
+| 4 | The Escape key broke the tool (a script error when no input had focus) | fixed |
+| 5 | Switching drawing tabs kept the previous harness in Properties | the drawing's harness is selected |
+| 6 | Length labels too wide for their text | fixed |
+
+Not in M3 yet: protections, clips, *Route via*, the harness drawing on a plot frame (M4), splices (the trial drawing has
+none).
