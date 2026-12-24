@@ -147,13 +147,15 @@ connectors are today:
 
 ## 9. Cables
 
-`Cable` keeps `Id, Tag, CablePartId, Cores (core → wire), ShieldA?, ShieldB?, HarnessId?` (by hand), `VariantExpr`, `Ext`.
+`Cable` keeps `Id, Tag, CablePartId, Cores (core → wire), HarnessId?` (by hand), `VariantExpr`, `Ext`. **`ShieldA` /
+`ShieldB` go**: the shield (drain wire) is a core `SH` of the cable part and so a wire, with its terminal, ring and length;
+grounded = its core ends on a pin or stud, free = on a wire end (D-H44).
 New: `LengthOverrideMm?` (a cable that runs alone in a harness with no topology: one length, D-H24) and `EndA`, `EndB`
 (`CableEndData`): `SheathStripMm?` (sheath removed at that end, else the cable part's) and `SheathEndNodeId?` (the node where
 the sheath ends and the cores fan out to their own ends; empty = the node where all cores of that side meet). A cable split by an
 inline connector becomes two cables, one per harness, with tags proposed as `W10.1`, `W10.2`; a shield that goes through
 ends at the connector's cavity on each piece (`ShieldB` of the first, `ShieldA` of the second), one that ends there is
-grounded at a pin or left free (D-H35, HADR-0001).
+grounded or left free by where its `SH` core ends (D-H35, D-H44, HADR-0001).
 
 ## 10. Devices, cabinets, slots
 

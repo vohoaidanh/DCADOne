@@ -23,9 +23,10 @@ match wins:
 | 1 | `HarnessId` put by hand (or by placing it on a topology) | *by hand* |
 | 2 | The device is in a cabinet whose harness is set (`Harness.CabinetId`), and the port is not a bulkhead's `Outside` port | *from cabinet A30* |
 | 3 | The device's location has a default harness (`Location.HarnessId`) | *from location chassis* |
-| 4 | None | *unassigned* |
+| 4 | All its wires have one harness from their other ends (D-H43); worked out after §3, once, so it never loops | *from its wires* |
+| 5 | None | *unassigned* |
 
-Steps 2 and 3 only **propose**: changing a device's location or cabinet changes them, an end set by hand stays (D-H08,
+Steps 2, 3 and 4 only **propose**: changing a device's location or cabinet changes them, an end set by hand stays (D-H08,
 D-H26, workflow §13). Ports of kind `Stud`, `Terminal`, `Blade`, `Solder` and ground points have no harness (D-H29). The
 harness of a splice, a wire end and a `FlyingLead` end comes from their wires (§3).
 
@@ -37,7 +38,7 @@ First match wins (D-H29 with step 3b of D-H34):
 |---|---|---|
 | 0 | The wire is a core of a cable: the cable's harness (§4) | that harness, or *between harnesses* |
 | 1 | `Wire.HarnessId` put by hand | that harness (a check warns if a housing at its ends says otherwise) |
-| 2 | Its ends that are connector ends (§2) or splices (below) give **one** harness | that harness |
+| 2 | Its ends that are connector ends (their harness by steps 1-3 of §2, never step 4, so the two rules do not feed each other) or splices (below) give **one** harness | that harness |
 | 3 | They give **two** harnesses | *between harnesses* W1 / W2, fix: insert an inline connector (HR-15, HR-20) |
 | 3b | Both ends lie in one cabinet that has a harness | the cabinet's harness |
 | 4 | The locations of its ends' devices have one default harness between them | that harness |
@@ -60,8 +61,9 @@ harnesses → *between harnesses*, fixed by an inline connector that splits the 
 ## 5. Runs
 
 A **run** is the set of wires joined through the two points of functions of type `dcad/inline-connector` (inline
-connectors with no part, bulkhead connectors whose part has such functions). A wire that passes no such connector is a
-run of one. Pieces are ordered from the run's first end (the end A of the piece whose end A is not on an inline
+connectors with no part, bulkhead connectors whose part has such functions), where **each side of the cavity holds exactly
+one wire** (D-H42). Where wires branch at a cavity (two wires crimped into X20:F.3), the run stops there and each wire beyond
+is a run of its own. A wire that passes no such connector is a run of one. Pieces are ordered from the run's first end (the end A of the piece whose end A is not on an inline
 connector). Runs are what `WIRE_NUMBER_DUPLICATE` accepts (HADR-0002); they are computed in Core (`WireRuns`), because the
 validator needs them.
 
@@ -105,7 +107,8 @@ Y2).
 | With a topology | `LengthOverrideMm` if set; else Σ segments of the path + `InsideLengthMm` of each end + allowance of each end (`AllowanceMm`, else the project's) + `ServiceLoopMm` |
 | Without one | `LengthOverrideMm`; empty = "measured on site" (D-H11) |
 
-Rounded up to the project's step (5 mm by default). A cable: the same over its path, or its own `LengthOverrideMm`; its
+Rounded up to the project's step (5 mm by default). Lengths are stored in mm and typed and shown in the project's
+display units (inch, CR-24), through Core `Quantities`, as every length in dcad. A cable: the same over its path, or its own `LengthOverrideMm`; its
 cores are cut from it and have no length of their own. The splice list gives a splice's distance from the nearest
 connector along the path (D-H31).
 

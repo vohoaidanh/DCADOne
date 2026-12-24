@@ -60,7 +60,7 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 |---|---|---|---|---|
 | HR-40 | Make a cable from a cable part (cores with colours or numbers, outer diameter, shield); its cores are wires of the project (D-H24) | v1 | T | cables |
 | HR-41 | Make wires cores of a cable: a cable mark across them on the schematic, or *Put in cable*; cores proposed by colour or number | v1 | T | cables, schematic-side |
-| HR-42 | A shield's end: grounded at one end, at both, or free; a bought twisted pair (shielded or not) is a cable of two cores | v1 | T | cables |
+| HR-42 | A shield is the cable's `SH` core: grounded at one end, at both, or free (a wire end); it has its terminal and length (D-H44); a bought twisted pair (shielded or not) is a cable of two cores | v1 | T | cables |
 | HR-45 | A pair the shop twists is a twist group of ordinary wires, shown as a note in the tables; it passes inline connectors like any wires (D-H36) | v1 | T | cables, outputs |
 | HR-43 | A cable runs alone (one length, a strip length at each end) or along a topology, counted in a bundle by its outer diameter | v1 | T | cables, routing |
 | HR-44 | A cable gland's size is proposed from the cable's outer diameter | v1 | T | cables |
@@ -142,6 +142,7 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 |---|---|---|---|---|
 | HR-110 | Parts for harnesses: housings (cavities, compatible terminals and seals, plug for empty cavities), terminals (sizes they take, kind: cavity, ring, ferrule), seals, cavity plugs, cables, protections, clips, glands, grommets, splices | v1 | T | library |
 | HR-111 | A device part's connectors name their mating parts; a holder part names its slots and their pins | v1 | T | library |
+| HR-113 | Accessories of a housing (secondary lock / TPA, cover, back shell) in the BOM (D-H45) | later | - | library, outputs |
 | HR-112 | Company part codes: one internal code for several interchangeable maker parts (Q-H03) | later | - | library |
 
 ## M. Whole product

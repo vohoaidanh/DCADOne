@@ -29,8 +29,9 @@ optionally, the cabinet it belongs to. *W2 "Cabin harness", PN M24-W2, topology 
 next of the palette.
 
 **AS-02 Edit and delete.** Tag, name, part number, cabinet, colour are edited in Properties. *Delete harness* says how many
-ends and wires it holds, then deletes the harness and its topology; its ends lose their harness put by hand; its wires show
-as unassigned or take the next proposal. Nothing else is deleted (workflow §13).
+ends, wires and harness drawing pages it holds, then deletes the harness and its topology, and its drawing pages if the
+engineer agrees (else they stay with no harness and say so); its ends lose their harness put by hand; its wires show as
+unassigned or take the next proposal; revision rows that released it stay as history. Nothing else is deleted (workflow §13).
 
 **AS-03 Default harness of a location.** The Locations dialog (CR-23) gets a *Default harness* column. *`cabin → W2`.* An end
 whose device is in `cabin` and has no harness by hand shows *W2 (from location cabin)*.
@@ -39,7 +40,7 @@ whose device is in `cabin` and has no harness by hand shows *W2 (from location c
 bulkhead connector): End (`A1.X1`), Device, Description, Location, Cabinet, **Harness**, Source (*by hand*, *from cabinet
 A30*, *from location cabin*, *unassigned*), Wires, Placed (its node, if any). Choosing a harness in a cell, or for many
 selected rows at once (*Set harness ▸ W2*), sets it by hand; *Use proposal* clears it. Filter chips: *Unassigned*, *By
-hand*, per harness; group by harness. Splices, wire ends and flying-lead ends are listed below, read-only, with their computed
+hand*, per harness; group by harness. Source may also be *from its wires* (D-H43). Splices, wire ends and flying-lead ends are listed below, read-only, with their computed
 harness. *Select the 9 rows of `cabin`, Set harness ▸ W2: one step, 9 ends by hand.*
 
 **AS-05 A wire's or cable's harness by hand.** Properties of a wire or cable has *Harness*: the computed one in grey with

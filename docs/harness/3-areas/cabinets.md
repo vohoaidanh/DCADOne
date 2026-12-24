@@ -43,7 +43,12 @@ location's default or a harness by hand. Each half has its housing, chart and vi
 **CB-05 Entry node.** On the topology of an outside harness, a node end *Make entry ▸ A30* (kind `Entry`) with a gland or
 grommet part. A wire of that harness whose end is on a device inside A30 (XT2, not a bulkhead half) ends at the entry node;
 its *Inside A30* length is a column of the harness's wire table, may stay empty, and is added to its cut length (D-H33).
-*Wire c from XT2:7 to B5 through PG16 in W3: path B5 → … → entry A30, inside 450 mm.*
+*Wire c from XT2:7 to B5 through PG16 in W3: path B5 → … → entry A30, inside 450 mm.* A harness that passes **through** a
+cabinet (in by one gland, out by another, nothing wired inside) has two entry nodes of that cabinet joined by an ordinary
+segment.
+
+**CB-05a Deleting a cabinet or a holder.** Deleting A30 asks, then its devices are taken out of it, A30-W stays as a harness
+belonging to no cabinet, entry nodes lose their cabinet; deleting A20 unplugs its devices (they stay in their circuits).
 
 **CB-06 Glands.** The entry node's part is proposed from the diameter of what passes it: one cable's outer diameter, or the
 bundle's (cables area HR-44). *W10 Ø 9.8 → PG11 (clamping 5–10 mm).*

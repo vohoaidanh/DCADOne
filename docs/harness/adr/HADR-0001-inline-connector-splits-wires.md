@@ -27,8 +27,8 @@ part whose functions join `M.n` and `F.n` (ADR 0023 §3, `ConnectionDevices.Inli
    the mark by a full connector symbol later, or hide marks in print (a drawing setting). No drawing ever stands for two
    wires, so the project's rule that a drawing draws one wire between its own pins stays as it is.
 5. A **cable** passing the connector is split the same way: two cables, one per harness, tags proposed `W10.1` / `W10.2`,
-   each core split into two pieces. The shield either goes on through a cavity of the connector (`ShieldB` of the first
-   piece and `ShieldA` of the second on that cavity's halves) or ends on each side, grounded at a pin or free.
+   each core split into two pieces. The shield is a core (`SH`, D-H44): it either goes on through a cavity of the connector
+   (split like any core) or ends on each side, on a pin or stud (grounded) or on a wire end (free).
 6. *Remove inline connector* joins the pieces back into one wire (or one cable) in one transaction. Values that differ
    between the pieces are asked first, side by side, with the piece at end A as the default (D-H39); none differ, no
    question.
@@ -42,6 +42,8 @@ part whose functions join `M.n` and `F.n` (ADR 0023 §3, `ConnectionDevices.Inli
 - Wires of a run share a number; the validator's uniqueness rule changes (HADR-0002).
 - The schematic gets more wires and a mark symbol; *Colour by harness* shows the two pieces in their colours.
 - Undo restores `W` exactly, ids included, as every transaction does.
+- Both halves may be in the same harness (a service connector inside one harness): valid; the pieces share the harness and
+  the number, and that harness's test table still ends at the connector.
 
 ## Alternatives considered
 

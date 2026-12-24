@@ -12,8 +12,9 @@ HADR-0001 these are two wires with one number, and today's validator rejects any
 
 ## Decision
 
-1. A **run** is the set of wires joined through the two points of `dcad/inline-connector` functions
-   ([derived-data.md §5](../2-design/derived-data.md)), computed in Core (`WireRuns.Of(document, catalog)`).
+1. A **run** is the set of wires joined through the two points of `dcad/inline-connector` functions where each side of
+   the cavity holds exactly one wire; at a branch the run stops (D-H42, [derived-data.md §5](../2-design/derived-data.md)).
+   Computed in Core (`WireRuns.Of(document, catalog)`).
 2. `WIRE_NUMBER_DUPLICATE` becomes: two wires share a number only when they are in one run. Two runs never share one.
    Inside a run every piece has the run's number (`WIRE_RUN_NUMBER_MIXED` otherwise).
 3. Commands act on the run: typing a number on one piece renumbers every piece (one step); *Lock number* locks the run;

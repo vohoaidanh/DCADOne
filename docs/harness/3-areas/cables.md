@@ -35,15 +35,17 @@ one value). Cores with no wire are spare. One step.
 
 **CA-04 Out of a cable.** *Take out of cable* frees the wires (their colour and size stay); deleting a cable does the same.
 
-**CA-05 Shield.** Properties of a cable: shield at end A *grounded at…* (a pin: `GP1`, a connector cavity) or *free*; the
-same at end B. *CAN cable: grounded at the ECU end, free at the sensor.*
+**CA-05 Shield.** The shield and drain wire is the cable's core `SH`, a wire like the others (D-H44): *grounded* = its end
+on a pin, a cavity or a stud (it gets a terminal, may share a ring on GP1); *free* = its end on a wire end, cut back and taped.
+Properties of a cable offers *Shield at end A / B: grounded at… / free* and makes or moves that end. *CAN cable: SH on GP1
+with a ring at the ECU end, free at the sensor.*
 
 **CA-06 Its harness.** By hand, or computed from its cores' ends (derived-data §4); its cores follow and cannot be set alone.
 Ends in two harnesses with no connector between: an error whose fix is *Insert inline connector* ([assignment.md](assignment.md) AS-07).
 
 **CA-07 Through an inline connector.** Inserting a connector on a cable's cores splits the cable: `W11` → `W11.1` (in W2) and
-`W11.2` (in W3), same part; the dialog asks for the shield: *through cavity 12* (the shield ends on both halves of cavity 12)
-or *ended* (each piece's shield grounded or free there). Removing the connector joins the cables when their parts are the
+`W11.2` (in W3), same part; the dialog asks for the shield core: *through cavity 12* (split like the other cores) or
+*ended* (each piece's `SH` grounded or free there). Removing the connector joins the cables when their parts are the
 same, else it asks which part to keep.
 
 **CA-08 A cable alone.** In a harness with no topology a cable has one length (may be empty) and a sheath strip length per
@@ -73,7 +75,7 @@ New cable dialog; *Put in cable* mapping table; cable Properties (part, harness,
 |---|---|---|
 | `NEWCABLE` | `AddCable` | MC-30 |
 | `PUTINCABLE <cable>`, `TAKEOUTOFCABLE` | `PutInCable`, `TakeOutOfCable` | MC-30 |
-| `SHIELDEND` | `UpdateCable` | MC-05 |
+| `SHIELDEND` | moves the `SH` core's end (`ReconnectWireEnd`, `AddSpareWire`-style wire end) | MC-14 |
 | (insert / remove inline) | `InsertInlineConnector`, `RemoveInlineConnector` | MC-21 |
 
 ## Tests
@@ -82,7 +84,8 @@ New cable dialog; *Put in cable* mapping table; cable Properties (part, harness,
 |---|---|---|---|
 | CA-03 | 7 wires, colours matching the part except one | put in W10 | 7 cores mapped; one row offers *Take the core's*; one step |
 | CA-06 | W10's cores end in W1 and W3 | (computed) | W10 *between harnesses*, fix offered |
-| CA-07 | CAN cable W11 through new X20, shield through 12 | insert | `W11.1`, `W11.2`; shield ends on X20.M:12 and X20.F:12; numbers of the cores kept per run |
+| CA-05 | CAN cable, SH free at the sensor | (cut list) | the SH wire is listed with its length; at the sensor end a wire end `DE…` |
+| CA-07 | CAN cable W11 through new X20, shield through 12 | insert | `W11.1`, `W11.2`; the SH core split on X20.M:12 / X20.F:12; numbers kept per run |
 | CA-09 | W10 cores to Y1 and Y2 | sheath end at the breakout | the cable's path ends at the breakout; the cores' paths continue; bundle counts the cable once |
 | CA-11 | 1023 and 1024 twisted | insert X20 on both | the four pieces keep the group; the cut list notes it |
 

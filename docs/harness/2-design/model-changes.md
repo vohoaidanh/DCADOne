@@ -40,6 +40,7 @@ Status: **draft 2026-12-23; waits for G2.**
 | MC-10 | Device cabinet and location as used by the harness (`DeviceCabinets`) | derived-data §1 |
 | MC-11 | `WIRE_CORE_HARNESS`; `HARNESS_END_HARNESS_NOT_ALLOWED`; `END_NODE_MISSING` widened; placing an end on a node assigns it | domain-model §5, §12 |
 | MC-12 | `Sheet.Placements` for the harness drawing; `ProtectionData`, `GlandData` in parts | domain-model §10, §11 |
+| MC-14 | Shield as core `SH`: `CableCoreDef` kind shield; `Cable.ShieldA` / `ShieldB` removed (Core, IO, schema; 15 code lines today) | D-H44 |
 | MC-13 | `Revision.HarnessFingerprints`; IO `ProjectFingerprint.OfHarness`; `RELEASE` lists harnesses | domain-model §3, outputs OU-03 |
 
 **Core - commands** (each one transaction, test-first)
@@ -50,13 +51,15 @@ Status: **draft 2026-12-23; waits for G2.**
 | MC-21 | `InsertInlineConnector` (wires and cables, several at once, halves assigned) / `RemoveInlineConnector` (join with chosen values); *Delete* on an inline connector joins | HADR-0001 |
 | MC-22 | `SetWireHarness`, `SetCableHarness`, `AssignEnds` (many ends at once) | HR-10…HR-13 |
 | MC-23 | `SplitHarness` / `MergeHarnesses` | HR-05 |
-| MC-24 | `SetRunNumber`, `LockRun`; `RenumberWires` numbers runs; `ReconnectWireEnd` renumbers a piece that leaves its run; paste numbers runs | HADR-0002 |
+| MC-24 | `SetRunNumber`, `LockRun`; runs stop at branches (D-H42); `RenumberWires` numbers runs; `ReconnectWireEnd` renumbers a piece that leaves its run; paste numbers runs | HADR-0002 |
 | MC-25 | `AddSpareWire` (wire + wire end) | HADR-0003 |
 | MC-26 | `PlugInto` (one, a run), `Unplug` | HADR-0004 |
 | MC-27 | Ring edits: `ShareRing`, `OwnRing`, `MoveRing`, `SetRingTerminal` | HADR-0006 |
 | MC-28 | Cavity edits: `SetHousing`, `SetCavity` (number, terminal, seal), `AutoFillCavities`, `BridgeCavities` | HR-50…HR-55 |
 | MC-29 | Topology edits: `SplitSegment`, `SetRouteVia`, `AddProtection` / `UpdateProtection` / `RemoveProtection`, `PlaceOnNode` for splices, rings, wire ends; `DraftTopology` | HR-60…HR-71 |
 | MC-30 | `PutInCabinet` (many devices), `PutInCable` / `TakeOutOfCable` | HR-30, HR-41 |
+| MC-31 | Paste (`SheetClipboard`) clears on the copies: ends' harness by hand and node, rings, `PlugIn`, `RouteViaSegments`, `InsideLengthMm`; keeps housings, terminals, seals | review 2026-12-24 B3 |
+| MC-32 | Deletes keep references whole: `DeleteHarness` asks to delete its harness drawing pages (today it leaves them: `SHEET_HARNESS_MISSING`, an existing fault) and keeps revision rows as history; `DeleteDevice` of a cabinet clears `Harness.CabinetId` and entry nodes' cabinet; of a holder unplugs its devices; it says how many | review 2026-12-24 A3, A4 |
 
 **Engine**
 

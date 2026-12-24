@@ -31,7 +31,7 @@ the first is dcad's. Status: started 2026-12-23 in the discussion of layer 1; co
 | **wire type** | loại dây | e.g. FLRY-A, FLRY-B, TXL |
 | **cable** (multi-core cable) | cáp (nhiều lõi) | Several cores in one sheath, with its own part and outer diameter (D-H24) |
 | **core** | lõi | A wire inside a cable |
-| **shield** (screen), **drain wire** | lưới chống nhiễu, dây thoát nhiễu | Part of a shielded cable |
+| **shield** (screen), **drain wire** | lưới chống nhiễu, dây thoát nhiễu | The cable's core `SH`: a wire with its own end, grounded or free (D-H44) |
 | **twisted pair** | dây xoắn đôi | Bought: a cable of two cores (D-H24). Twisted by the shop: a **twist group** of ordinary wires, a note only (D-H36) |
 | **twist group** | nhóm xoắn | Wires the shop twists together; marked on the wires (`T1`) |
 | **run** | tuyến dây | The wire pieces joined through inline or bulkhead connectors; they share one number (D-H37) |

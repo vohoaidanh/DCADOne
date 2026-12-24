@@ -80,6 +80,7 @@ One file per harness with its topology, named by the harness id (as today).
 | Key | Change |
 |---|---|
 | `lengthOverrideMm` | New, optional |
+| `shieldA`, `shieldB` | Removed (no project uses them); the shield is the `SH` core (D-H44) |
 | `endA`, `endB` | New, each optional: `{ "sheathStripMm"?, "sheathEndNode"? }` |
 
 ## 6. Library files (`library/parts/…`, `functions/dcad.json`)

@@ -42,7 +42,8 @@ at, each with its tag. *A30 ⇄ W2 through X10; W2 ⇄ W3 through X20; W1, W2 on
 **OU-03 Release.** `RELEASE` (CR-48) gets a *Harnesses* list: the harnesses released with this revision
 (`Revision.ReleasedHarnessIds`, exists) and, per harness, a fingerprint of its data (`Revision.HarnessFingerprints`, new) made
 by IO `ProjectFingerprint.OfHarness`. A harness's revision is the newest row that released it (domain-model §3). A released
-harness whose fingerprint differs now shows *changed since rev B* on its tab and in the status bar (HR-105).
+harness whose fingerprint differs now shows *changed since rev B* on its tab and in the status bar (HR-105). Releasing a
+harness locks the numbers of every run that has a piece in it.
 
 **OU-04 CLI.** `dcad-cli export tables --report cut-list --harness W3` (and every report above), with plugins as today.
 
