@@ -49,6 +49,18 @@ ends may share a node. Dragging an end off returns it to *Not placed*.
 filled in from the keyboard; the hint says how many are left (*11 lengths still from the draft*). Deleting a node deletes its segments; ends on it go back to *Not placed*; wires
 through it lose their path (shown at once).
 
+**TP-06a Shape and direction.** Dragging a node turns its branch about the node it hangs from, in steps of 15° (Alt: free),
+the drawn length kept; Shift+drag moves the node with everything beyond it (the whole branch); *Turn* (R / Shift+R, or the
+tool bar) turns the selected branch 15° about where it hangs. A double click on a bundle adds a bend there (dragged like a
+node, removed by a double click); bends are drawing only. *A branch drawn the wrong way: select its first segment, R three
+times: 45°, one step each.*
+
+**TP-06b Connector tables.** Each connector end can show its table beside it on the drawing: cavity, wire, colour (with a
+swatch), size, far end, one row per wire; a dashed leader joins it to the connector. dcad puts it beyond the connector's label
+and moves it outward until it overlaps no other table; dragged by its title it stays where it was put (`Topology.Tables`).
+Shown or hidden for the whole drawing; zoom to fit takes the tables in. The printed harness drawing places its own tables
+(HD-03).
+
 **TP-07 Node kinds.** Branch, Connector, Splice, Entry, Fixing (clip, cable tie), Grommet, Label; the kind follows what is put
 on the node, and a part (clip, grommet, gland, label) is chosen in Properties.
 

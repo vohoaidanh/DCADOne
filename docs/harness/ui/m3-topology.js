@@ -161,6 +161,10 @@ function topoDoc(h) {
         <span class="tsep"></span>
         <button class="tbtn ${T.dims !== false ? 'on2' : ''}" data-act="toggleDims" title="Show lengths as dimensions"><span class="ms">straighten</span></button>
         <button class="tbtn ${T.info !== false ? 'on2' : ''}" data-act="toggleInfo" title="Show bundle diameter and wire count"><span class="ms">donut_large</span></button>
+        <button class="tbtn ${T.tables !== false ? 'on2' : ''}" data-act="toggleTables" title="Show the connector tables at the ends (drag a table by its title)"><span class="ms">table_chart</span></button>
+        <span class="tsep"></span>
+        <button class="tbtn" data-act="turn" data-deg="-15" title="Turn the selected branch 15° to the left (Shift+R)" ${V.sel.kind === 'node' || V.sel.kind === 'seg' ? '' : 'disabled'}><span class="ms">rotate_left</span></button>
+        <button class="tbtn" data-act="turn" data-deg="15" title="Turn the selected branch 15° to the right (R)" ${V.sel.kind === 'node' || V.sel.kind === 'seg' ? '' : 'disabled'}><span class="ms">rotate_right</span></button>
         <button class="tbtn" data-act="removeSel" title="Remove the selection (Del)" ${V.sel.kind === 'node' || V.sel.kind === 'seg' ? '' : 'disabled'}><span class="ms">delete</span></button>
       </div>
       <div class="thint">${hintText(h)}</div>
@@ -175,7 +179,7 @@ function hintText(h) {
   if (!Object.keys(t.nodes).length) return 'Empty drawing: press <b>Draft</b>, or draw segments with <span class="ms" style="font-size:14px">polyline</span> (S), then drag the ends from <b>Not placed</b>';
   const toCheck = Object.values(t.segs).filter(s => s.check).length;
   if (toCheck) return `<b>${toCheck}</b> length${toCheck > 1 ? 's' : ''} still from the draft: click one, type, Enter goes to the next`;
-  return 'Drag ends from the left onto nodes · click a length to change it · wheel to zoom, drag the background to pan';
+  return 'Drag a node to turn its branch (15° steps, Alt = free) · Shift+drag moves the whole branch · R turns it · double-click a bundle to bend it · click a length to change it';
 }
 function drawSvg(h, rs, b) {
   const svg = $('#tsvg'), box = $('#tcanvas'); if (!svg) return;
@@ -186,15 +190,20 @@ function drawSvg(h, rs, b) {
   const selSeg = V.sel.kind === 'seg' ? V.sel.ids : [], selNode = V.sel.kind === 'node' ? V.sel.ids : [];
   const segsAt = id => Object.values(t.segs).filter(s => s.a === id || s.b === id);
   const widthOf = id => { const bd = b[id]; return bd ? Math.max(5, Math.min(14, 3 + bd.d * 0.9)) : 5; };
-  let under = '', bundlesG = '', over = '', dims = '', marks = '';
+  let under = '', bundlesG = '', over = '', dims = '', marks = '', tables = ''; const taken = [];
   // bundles
   for (const s of Object.values(t.segs)) {
-    const A = t.nodes[s.a], B = t.nodes[s.b]; if (!A || !B) continue;
-    const w = widthOf(s.id), L = `x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"`;
-    if (selSeg.includes(s.id)) under += `<line ${L} class="selglow" stroke-width="${w + 10}"/>`;
-    bundlesG += `<line ${L} class="bundle" stroke-width="${w}"/><line ${L} class="bundle-core" stroke-width="${Math.max(1.5, w * 0.35)}"/>`;
-    if (hiSegs.has(s.id)) over += `<line ${L} class="hipath"/>`;
-    over += `<line ${L} class="seghit" data-seg="${s.id}" stroke-width="${w + 14}"/>`;
+    const A0 = t.nodes[s.a], B0 = t.nodes[s.b]; if (!A0 || !B0) continue;
+    const pts = segPoints(t, s), P = `points="${pts.map(p => p.x + ',' + p.y).join(' ')}"`;
+    const w = widthOf(s.id);
+    if (selSeg.includes(s.id)) under += `<polyline ${P} class="selglow" stroke-width="${w + 10}"/>`;
+    bundlesG += `<polyline ${P} class="bundle" stroke-width="${w}"/><polyline ${P} class="bundle-core" stroke-width="${Math.max(1.5, w * 0.35)}"/>`;
+    if (hiSegs.has(s.id)) over += `<polyline ${P} class="hipath"/>`;
+    over += `<polyline ${P} class="seghit" data-seg="${s.id}" stroke-width="${w + 14}"/>`;
+    if (selSeg.includes(s.id)) (s.bends || []).forEach((q, i) => { over += `<rect class="bendh" data-bend="${s.id}:${i}" x="${q.x - 5}" y="${q.y - 5}" width="10" height="10"/>`; });
+    // the dimension goes along the longest straight piece of the bundle
+    let best = 0, bl = -1; for (let i = 0; i < pts.length - 1; i++) { const d = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y); if (d > bl) { bl = d; best = i; } }
+    const A = pts[best], B = pts[best + 1];
     // dimension line, parallel to the bundle, on the upper / left side
     const len = Math.hypot(B.x - A.x, B.y - A.y) || 1, ux = (B.x - A.x) / len, uy = (B.y - A.y) / len;
     let nx = -uy, ny = ux; if (ny > 0 || (Math.abs(ny) < 1e-6 && nx > 0)) { nx = -nx; ny = -ny; }
@@ -204,9 +213,9 @@ function drawSvg(h, rs, b) {
     const mx = (a1.x + b1.x) / 2, my = (a1.y + b1.y) / 2, txt = String(s.len) + (s.check ? ' ?' : '');
     const tw = txt.length * 7.6 + 8;
     if (T.dims !== false) dims += `<g class="dim ${s.check ? 'check' : ''}">
-      <line x1="${A.x + ux * inset + nx * (w / 2 + 4)}" y1="${A.y + uy * inset + ny * (w / 2 + 4)}" x2="${a1.x + nx * 5}" y2="${a1.y + ny * 5}" class="ext"/>
+      ${pts.length === 2 ? `<line x1="${A.x + ux * inset + nx * (w / 2 + 4)}" y1="${A.y + uy * inset + ny * (w / 2 + 4)}" x2="${a1.x + nx * 5}" y2="${a1.y + ny * 5}" class="ext"/>
       <line x1="${B.x - ux * inset + nx * (w / 2 + 4)}" y1="${B.y - uy * inset + ny * (w / 2 + 4)}" x2="${b1.x + nx * 5}" y2="${b1.y + ny * 5}" class="ext"/>
-      <line x1="${a1.x}" y1="${a1.y}" x2="${b1.x}" y2="${b1.y}" marker-start="url(#arr)" marker-end="url(#arr)"/>
+      <line x1="${a1.x}" y1="${a1.y}" x2="${b1.x}" y2="${b1.y}" marker-start="url(#arr)" marker-end="url(#arr)"/>` : ''}
       <g data-seglabel="${s.id}" transform="translate(${mx},${my}) rotate(${ang})" class="dimtext"><rect x="${-tw / 2}" y="-8" width="${tw}" height="16" rx="2"/><text y="4">${txt}</text></g></g>`;
     const bd = b[s.id];
     if (bd && T.info !== false) { const ix = (A.x + B.x) / 2 - nx * (w / 2 + 11), iy = (A.y + B.y) / 2 - ny * (w / 2 + 11); dims += `<text class="binfo" transform="translate(${ix},${iy}) rotate(${ang})" y="3">Ø${bd.d} · ${bd.n}</text>`; }
@@ -235,6 +244,7 @@ function drawSvg(h, rs, b) {
         marks += `<g class="conn inline ${isSel ? 'sel' : ''}" ${data} transform="translate(${n.x},${n.y}) rotate(${ba})">
           <rect x="-13" y="-12" width="12" height="24" rx="2" class="half m"/><rect x="1" y="-12" width="12" height="24" rx="2" class="half f"/></g>
           <text class="ctag" x="${n.x}" y="${n.y + 40}" text-anchor="middle" ${data}>${esc(it.label)}</text>`;
+        if (T.tables !== false) tables += tableSvg(h, it, { x: n.x, y: n.y + 40 }, 0, 1, { x: n.x, y: n.y + 44 }, taken);
         return;
       }
       const lx = cx + ox * (it.type === 'end' ? 56 : 30), ly = cy + oy * (it.type === 'end' ? 40 : 26);
@@ -255,6 +265,7 @@ function drawSvg(h, rs, b) {
           <line x1="0" y1="0" x2="10" y2="0" class="tail"/><circle cx="19" cy="0" r="9" class="ringo"/><circle cx="19" cy="0" r="3.5" class="ringi"/></g>`;
       }
       marks += `<g class="clabel" ${data}><text class="ctag" x="${lx}" y="${ty}" text-anchor="${anchor}">${esc(it.label)}</text><text class="csub" x="${lx}" y="${ty + 13}" text-anchor="${anchor}">${esc(sub)}</text></g>`;
+      if (it.type === 'end' && T.tables !== false) tables += tableSvg(h, it, { x: cx, y: cy }, ox, oy, { x: lx, y: ty + 4 }, taken);
     });
     over += `<circle class="nodehit" data-node="${n.id}" cx="${n.x}" cy="${n.y}" r="9"/>`;
   }
@@ -264,7 +275,7 @@ function drawSvg(h, rs, b) {
     <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1.5 L10,5 L0,8.5 z" fill="#4a5563"/></marker>
     <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#cfd5dc"/></linearGradient></defs>
     <rect class="bg" x="${v.x - 5000}" y="${v.y - 5000}" width="20000" height="20000" fill="url(#dots)"/>
-    ${under}${bundlesG}${dims}${marks}${over}`;
+    <g id="content">${under}${bundlesG}${dims}${marks}${tables}${over}</g>`;
   svg.classList.toggle('drawing', T.tool === 'segment');
 }
 function pointOf(h, pt) { const t = topoOf(h); if (pt.node) return t.nodes[pt.node]; return pt.p; }
@@ -292,7 +303,8 @@ function midClient(h, a, b) {
 }
 function fit(h) {
   const t = topoOf(h), ns = Object.values(t.nodes), box = $('#tcanvas'); if (!ns.length || !box) return;
-  const minx = Math.min(...ns.map(n => n.x)) - 120, maxx = Math.max(...ns.map(n => n.x)) + 120, miny = Math.min(...ns.map(n => n.y)) - 90, maxy = Math.max(...ns.map(n => n.y)) + 90;
+  let minx = Math.min(...ns.map(n => n.x)) - 120, maxx = Math.max(...ns.map(n => n.x)) + 120, miny = Math.min(...ns.map(n => n.y)) - 90, maxy = Math.max(...ns.map(n => n.y)) + 90;
+  const c = $('#content'); if (c && curH() === h) { const bb = c.getBBox(); if (bb.width) { minx = Math.min(minx, bb.x - 20); maxx = Math.max(maxx, bb.x + bb.width + 20); miny = Math.min(miny, bb.y - 20); maxy = Math.max(maxy, bb.y + bb.height + 20); } }
   const s = Math.min(box.clientWidth / (maxx - minx), box.clientHeight / (maxy - miny), 1.6);
   T.view[h] = { s, x: minx - (box.clientWidth / s - (maxx - minx)) / 2, y: miny - (box.clientHeight / s - (maxy - miny)) / 2 };
 }
@@ -301,21 +313,39 @@ function fit(h) {
 document.addEventListener('pointerdown', e => {
   const h = curH(); if (!h || !e.target.closest('#tsvg') || e.button !== 0) return;
   if (T.tool === 'segment') return;
-  const n = e.target.dataset && e.target.dataset.node;
-  if (n) { const node = topoOf(h).nodes[n]; T.drag = { kind: 'node', id: n, ox: node.x, oy: node.y, start: svgPoint(e), moved: false }; return; }
+  const before = JSON.stringify(topoOf(h)), start = svgPoint(e), d = e.target.dataset || {};
+  if (d.bend) { const [sid, i] = d.bend.split(':'); T.drag = { kind: 'bend', seg: sid, i: +i, before, start, moved: false }; return; }
+  if (d.table) { const t = topoOf(h); t.tables = t.tables || {}; const g = e.target.closest('.ctable'); const m = /translate\(([-\d.]+),([-\d.]+)\)/.exec(g.getAttribute('transform')); T.drag = { kind: 'table', key: d.table, ox: +m[1], oy: +m[2], before, start, moved: false }; return; }
+  if (d.node) { const br = branchAt(h, d.node); T.drag = { kind: 'node', id: d.node, shift: e.shiftKey, pivot: br.pivot, nodes: e.shiftKey ? br.nodes : new Set([d.node]), before, start, moved: false }; return; }
   if (e.target.classList.contains('bg')) T.drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, v: Object.assign({}, viewOf(h)), moved: false };
 });
 document.addEventListener('pointermove', e => {
   const h = curH(); if (!h) return;
-  if (T.tool === 'segment' && T.from && e.target.closest && e.target.closest('#tsvg')) { T.mouse = svgPoint(e); drawSvg(h, routes(h), bundles(h, routes(h))); return; }
-  if (!T.drag) return;
-  if (T.drag.kind === 'node') { const p = svgPoint(e); const node = topoOf(h).nodes[T.drag.id]; node.x = Math.round(T.drag.ox + p.x - T.drag.start.x); node.y = Math.round(T.drag.oy + p.y - T.drag.start.y); T.drag.moved = true; const rs = routes(h); drawSvg(h, rs, bundles(h, rs)); }
-  else if (T.drag.kind === 'pan') { const v = viewOf(h); v.x = T.drag.v.x - (e.clientX - T.drag.sx) / v.s; v.y = T.drag.v.y - (e.clientY - T.drag.sy) / v.s; T.drag.moved = true; const rs = routes(h); drawSvg(h, rs, bundles(h, rs)); }
+  if (T.tool === 'segment' && T.from && e.target.closest && e.target.closest('#tsvg')) { T.mouse = svgPoint(e); const rs = routes(h); drawSvg(h, rs, bundles(h, rs)); return; }
+  const D = T.drag; if (!D) return;
+  if (D.kind === 'pan') { const v = viewOf(h); v.x = D.v.x - (e.clientX - D.sx) / v.s; v.y = D.v.y - (e.clientY - D.sy) / v.s; D.moved = true; }
+  else {
+    const p = svgPoint(e); S.topo[h] = JSON.parse(D.before); const t = topoOf(h); D.moved = true;
+    let dx = p.x - D.start.x, dy = p.y - D.start.y;
+    if (D.kind === 'node') {
+      const n = t.nodes[D.id];
+      if (D.pivot && !e.altKey) { // the branch turns in steps of 15° around where it hangs, its drawn length kept
+        const P = t.nodes[D.pivot], tx = n.x + dx - P.x, ty = n.y + dy - P.y, r = Math.hypot(tx, ty);
+        const a = Math.round(Math.atan2(ty, tx) / (Math.PI / 12)) * (Math.PI / 12);
+        dx = Math.round(P.x + r * Math.cos(a)) - n.x; dy = Math.round(P.y + r * Math.sin(a)) - n.y;
+      }
+      moveNodes(h, D.nodes, Math.round(dx), Math.round(dy));
+    } else if (D.kind === 'bend') { const q = t.segs[D.seg].bends[D.i]; q.x = Math.round(q.x + dx); q.y = Math.round(q.y + dy); }
+    else if (D.kind === 'table') { t.tables[D.key] = { x: Math.round(D.ox + dx), y: Math.round(D.oy + dy) }; }
+  }
+  const rs = routes(h); drawSvg(h, rs, bundles(h, rs));
 });
 document.addEventListener('pointerup', e => {
-  const h = curH(); const d = T.drag; T.drag = null; if (!h || !d) return;
-  if (d.kind === 'node' && d.moved) { const node = topoOf(h).nodes[d.id]; const p = { x: node.x, y: node.y }; node.x = d.ox; node.y = d.oy; cmdMoveNode(h, d.id, p); render(); T.justDragged = true; }
-  if (d.kind === 'pan' && d.moved) T.justDragged = true;
+  const h = curH(); const D = T.drag; T.drag = null; if (!h || !D) return;
+  if (D.moved) T.justDragged = true;
+  if (D.kind === 'pan' || !D.moved) return;
+  commitTopo(h, D.before, D.kind === 'node' ? (D.shift ? 'Move branch' : 'Move node') : D.kind === 'bend' ? 'Move bend' : 'Move table');
+  render();
 });
 document.addEventListener('click', e => {
   const h = curH(); if (!h || !e.target.closest('#tsvg')) return;
@@ -337,6 +367,12 @@ document.addEventListener('click', e => {
   if (sid) { V.sel = { kind: 'seg', ids: [sid] }; T.hi = null; render(); return; }
   V.sel = { kind: null, ids: [] }; T.hi = null; render();
 }, true);
+document.addEventListener('dblclick', e => {
+  const h = curH(); if (!h || !e.target.closest || !e.target.closest('#tsvg') || T.tool !== 'select') return;
+  const d = e.target.dataset || {};
+  if (d.bend) { const [sid, i] = d.bend.split(':'); run('Remove bend', () => { topoOf(h).segs[sid].bends.splice(+i, 1); }); render(); return; }
+  if (d.seg) { const p = svgPoint(e); run('Add bend', () => { const t = topoOf(h), sg = t.segs[d.seg]; sg.bends = sg.bends || []; const i = nearestSpan(segPoints(t, sg), p); sg.bends.splice(i, 0, { x: Math.round(p.x), y: Math.round(p.y) }); }); V.sel = { kind: 'seg', ids: [d.seg] }; render(); toast('Bend added: drag it; double-click it to remove. The length does not change', true); }
+});
 // One click on a length types it; Enter goes on to the next length still to check (a draft is filled in from the keyboard).
 function editLength(h, id) {
   const lab = document.querySelector(`[data-seglabel="${id}"]`); if (!lab) return;
@@ -367,15 +403,18 @@ document.addEventListener('keydown', e => {
   if (e.key === 's' || e.key === 'S') { T.tool = 'segment'; T.from = null; render(); }
   else if (e.key === 'v' || e.key === 'V') { T.tool = 'select'; T.from = null; render(); }
   else if (e.key === 'f' || e.key === 'F') { fit(h); render(); }
+  else if (e.key === 'r' || e.key === 'R') turnSelected(e.shiftKey ? -15 : 15);
   else if (e.key === 'Escape') { if (T.from) T.from = null; else T.tool = 'select'; render(); }
   else if (e.key === 'Delete' && (V.sel.kind === 'node' || V.sel.kind === 'seg')) { cmdRemove(h, V.sel.kind === 'node' ? { nodes: V.sel.ids } : { segs: V.sel.ids }); V.sel = { kind: null, ids: [] }; render(); }
 });
 Object.assign(ACT, {
   tool: el => { T.tool = el.dataset.id; T.from = null; render(); },
-  draft: () => { const h = curH(); if (cmdDraft(h)) { fit(h); render(); toast('Draft made: every length is 500 mm and orange until you type it', true); } else toast('Every end is already on the drawing'); },
-  fit: () => { fit(curH()); render(); },
+  draft: () => { const h = curH(); if (cmdDraft(h)) { render(); fit(h); render(); toast('Draft made: every length is 500 mm and orange until you type it', true); } else toast('Every end is already on the drawing'); },
+  fit: () => { render(); fit(curH()); render(); },
   toggleDims: () => { T.dims = T.dims === false; render(); },
   toggleInfo: () => { T.info = T.info === false; render(); },
+  toggleTables: () => { T.tables = T.tables === false; render(); },
+  turn: el => turnSelected(+el.dataset.deg),
   removeSel: () => { const h = curH(); cmdRemove(h, V.sel.kind === 'node' ? { nodes: V.sel.ids } : { segs: V.sel.ids }); V.sel = { kind: null, ids: [] }; render(); },
   hiWire: el => { T.hi = T.hi === el.dataset.id ? null : el.dataset.id; V.sel = T.hi ? { kind: 'wire', ids: [T.hi] } : { kind: null, ids: [] }; render(); },
   openDrawing: el => { V.doc = 'topo:' + el.dataset.id; render(); setTimeout(() => { fit(el.dataset.id); render(); }); },
@@ -403,3 +442,77 @@ document.addEventListener('change', e => {
   const h = curH(); if (!h || e.target.dataset.act !== 'segLen') return;
   cmdLength(h, V.sel.ids[0], Math.round(+e.target.value)); render();
 });
+
+// ================= shape editing and connector tables (owner 2026-12-24: change the shape, the branch directions, tables at the ends)
+const WIRE_RGB = { RD: '#d62828', BN: '#7f4f24', BK: '#1b1b1b', WH: '#ffffff', YE: '#f2c94c', GN: '#2b9348', BU: '#1d4ed8', GY: '#8d99ae', OG: '#f77f00', VT: '#7b2cbf', PK: '#f4a6c6' };
+function neighbours(h, n) { const t = topoOf(h); return Object.values(t.segs).filter(s => s.a === n || s.b === n).map(s => s.a === n ? s.b : s.a); }
+function sideOf(h, n, cut) { const seen = new Set([n]), q = [n]; while (q.length) { const u = q.pop(); for (const m of neighbours(h, u)) { if (u === n && m === cut) continue; if (!seen.has(m)) { seen.add(m); q.push(m); } } } return seen; }
+// the branch hanging at node n: n and everything beyond it, seen from the larger rest of the drawing; pivot = where it hangs
+function branchAt(h, n) {
+  const ns = neighbours(h, n); if (!ns.length) return { nodes: new Set([n]), pivot: null };
+  let parent = ns[0], best = -1; for (const m of ns) { const sz = sideOf(h, m, n).size; if (sz > best) { best = sz; parent = m; } }
+  return { nodes: sideOf(h, n, parent), pivot: parent };
+}
+function moveNodes(h, nodes, dx, dy) {
+  const t = topoOf(h);
+  for (const id of nodes) { const n = t.nodes[id]; n.x += dx; n.y += dy; }
+  for (const s of Object.values(t.segs)) if (nodes.has(s.a) && nodes.has(s.b) && s.bends) s.bends.forEach(p => { p.x += dx; p.y += dy; });
+}
+function rotateNodes(h, nodes, pivot, deg) {
+  const t = topoOf(h), P = t.nodes[pivot], c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180);
+  const rot = p => { const x = p.x - P.x, y = p.y - P.y; p.x = Math.round(P.x + x * c - y * s); p.y = Math.round(P.y + x * s + y * c); };
+  for (const id of nodes) rot(t.nodes[id]);
+  for (const sg of Object.values(t.segs)) if (sg.bends && (nodes.has(sg.a) || nodes.has(sg.b))) sg.bends.forEach(rot);
+  const tb = t.tables || {}; for (const k of Object.keys(tb)) { const e = S.ends[k]; if (e && nodes.has(e.node)) rot(tb[k]); }
+}
+function cmdRotateBranch(h, n, deg) {
+  return run(`Turn branch ${deg > 0 ? '+' : ''}${deg}°`, () => { const br = branchAt(h, n); if (!br.pivot) return false; rotateNodes(h, br.nodes, br.pivot, deg); });
+}
+function commitTopo(h, before, description) { const after = JSON.stringify(S.topo[h]); S.topo[h] = JSON.parse(before); if (after !== before) run(description, () => { S.topo[h] = JSON.parse(after); }); }
+function segPoints(t, s) { return [t.nodes[s.a], ...(s.bends || []), t.nodes[s.b]]; }
+function nearestSpan(pts, p) { let best = 0, bd = Infinity; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1; const tt = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)); const d = Math.hypot(a.x + dx * tt - p.x, a.y + dy * tt - p.y); if (d < bd) { bd = d; best = i; } } return best; }
+
+// the rows of a connector table: one per wire at this end
+function tableRows(it) {
+  const [d, p] = it.key.split('.');
+  return S.wires.filter(w => [w.a, w.b].some(e => e.dev === d && e.port === p)).map(w => {
+    const here = w.a.dev === d && w.a.port === p ? w.a : w.b, far = here === w.a ? w.b : w.a;
+    return { cav: here.pin, num: w.num, color: w.color, csa: w.csa, to: pinText(far) };
+  }).sort((a, b) => (parseInt(a.cav) || 0) - (parseInt(b.cav) || 0) || String(a.cav).localeCompare(String(b.cav)));
+}
+function tableSvg(h, it, node, ox, oy, labelAt, taken) {
+  const rows = tableRows(it); if (!rows.length) return '';
+  const t = topoOf(h); t.tables = t.tables || {};
+  const W = 214, RH = 14, Hh = 18 + rows.length * RH;
+  let pos = t.tables[it.key];
+  if (!pos) { // not moved by hand: put it beyond the label, then step outward until it overlaps no other table
+    pos = { x: Math.round(node.x + ox * 120 - (ox < -0.35 ? W : ox > 0.35 ? 0 : W / 2)), y: Math.round(node.y + oy * 90 - (oy < -0.35 ? Hh : oy > 0.35 ? 0 : Hh / 2)) };
+    const sx = Math.abs(oy) >= Math.abs(ox) ? 0 : Math.sign(ox) * 12, sy = Math.abs(oy) >= Math.abs(ox) ? Math.sign(oy || 1) * 12 : 0;
+    const hit = () => taken.some(r => pos.x < r.x + r.w + 8 && pos.x + W + 8 > r.x && pos.y < r.y + r.h + 8 && pos.y + Hh + 8 > r.y);
+    for (let i = 0; i < 60 && hit(); i++) { pos.x += sx; pos.y += sy; }
+  }
+  taken.push({ x: pos.x, y: pos.y, w: W, h: Hh });
+  const cx = Math.max(pos.x, Math.min(labelAt.x, pos.x + W)), cy = Math.max(pos.y, Math.min(labelAt.y, pos.y + Hh));
+  const cols = [0, 28, 66, 110, 140];
+  let g = `<line class="tleader" x1="${labelAt.x}" y1="${labelAt.y}" x2="${cx}" y2="${cy}"/>
+    <g class="ctable" transform="translate(${pos.x},${pos.y})"><rect width="${W}" height="${Hh}" class="tbox"/>
+    <rect width="${W}" height="18" class="thead" data-table="${esc(it.key)}"/><text x="6" y="13" class="tht" data-table="${esc(it.key)}">${esc(it.label)}</text>
+    <text x="${W - 6}" y="13" class="ths" text-anchor="end" data-table="${esc(it.key)}">${rows.length} wire${rows.length > 1 ? 's' : ''}</text>`;
+  rows.forEach((r, i) => {
+    const y = 18 + i * RH + 10.5;
+    g += `<text x="${cols[0] + 6}" y="${y}" class="tc b">${esc(r.cav)}</text><text x="${cols[1] + 4}" y="${y}" class="tc">${esc(r.num)}</text>
+      <rect x="${cols[2] + 4}" y="${y - 8}" width="9" height="9" rx="1.5" fill="${WIRE_RGB[r.color.split('/')[0]] || '#ccc'}" stroke="#8a94a3" stroke-width=".6"/>
+      <text x="${cols[2] + 16}" y="${y}" class="tc">${esc(r.color)}</text><text x="${cols[3] + 4}" y="${y}" class="tc">${r.csa}</text><text x="${cols[4] + 4}" y="${y}" class="tc dimtc">${esc(r.to)}</text>`;
+    if (i) g += `<line x1="0" y1="${18 + i * RH}" x2="${W}" y2="${18 + i * RH}" class="trow"/>`;
+  });
+  return g + '</g>';
+}
+
+function turnSelected(deg) {
+  const h = curH(); if (!h) return; let n = null;
+  if (V.sel.kind === 'node') n = V.sel.ids[0];
+  else if (V.sel.kind === 'seg') { const sg = topoOf(h).segs[V.sel.ids[0]]; if (!sg) return; n = sideOf(h, sg.b, sg.a).size <= sideOf(h, sg.a, sg.b).size ? sg.b : sg.a; }
+  else if (V.sel.kind === 'end') { const e = S.ends[V.sel.ids[0]]; n = e && e.node; }
+  if (!n) { toast('Select a node or a segment of the branch to turn'); return; }
+  if (cmdRotateBranch(h, n, deg)) render();
+}

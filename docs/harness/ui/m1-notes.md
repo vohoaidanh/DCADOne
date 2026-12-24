@@ -72,3 +72,13 @@ lengths as dimension lines parallel to the branch with arrows and extension line
 as filled dots; an inline connector as two mated halves on the bundle; studs and ground points as ring terminals; a cabinet
 entry as the cabinet wall (hatched) with its gland; bundle diameter and wire count in small grey text, switchable, like the
 dimensions. No public SKYCAD material was found; the owner is asked for a picture of it.
+
+### Shape and connector tables (owner 2026-12-24: change the shape and the branch directions, tables at the ends)
+
+Built: drag a node = its branch turns in 15° steps about where it hangs (Alt free); Shift+drag = the whole branch moves;
+R / Shift+R and two tool-bar buttons turn the selected branch 15°; double-click a bundle = a bend (drag it, double-click to
+remove), drawing only; connector tables at every connector end (cavity, wire, colour swatch, mm², far end), dashed leader,
+placed clear of each other, dragged by the title; a toggle for tables beside the ones for dimensions and bundle data; zoom to
+fit includes the tables; the hint is now a thin prompt line at the bottom of the canvas instead of a box over the drawing.
+Checked: E1's branch turned 45° in three steps (three undo steps), a bend on Y2's segment left its cut length unchanged
+(1 950 mm), 7 tables with no overlap. Model: `Segment.Bends`, `Topology.Tables` (domain-model §4); topology.md TP-06a, TP-06b.

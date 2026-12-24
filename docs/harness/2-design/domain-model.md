@@ -63,7 +63,8 @@ Kept as today (`Topology`, `TopologyNode`, `Segment`, `Protection`), one per har
 | Item | Fields (today) | Changes |
 |---|---|---|
 | Node | `Id, Name, Kind, Position, PartId?, Ext` | `Kind` gains **`Entry`** (where wires enter a cabinet: gland, grommet, D-H33) with a new field `CabinetId`; **`End`** for a wire end's node is not a kind: a wire end is a device placed on a node like a splice (§8) |
-| Segment | `Id, NodeA, NodeB, LengthMm, ToleranceMm?, Protections, Ext` | none; `LengthMm` is the real length, `Position`s are only the drawing (D-H05) |
+| Segment | `Id, NodeA, NodeB, LengthMm, ToleranceMm?, Protections, Ext` | New `Bends` (list of points): where the drawn bundle bends between its nodes; drawing only, the length does not change. `LengthMm` is the real length, `Position`s are only the drawing (D-H05) |
+| Topology | `Id, Nodes, Segments` | New `Tables` (end → point): where a connector table sits on the topology drawing once moved by hand; empty = placed by dcad beside its connector |
 | Protection | `Kind, PartId?, Coverage?, StartOffsetMm?, EndOffsetMm?` | none |
 
 What sits on a node is stored on the thing that sits there (a harness end's `NodeId`, a ring terminal's `NodeId`), never
