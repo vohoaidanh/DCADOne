@@ -202,3 +202,5 @@ select.open { border-color: var(--accent) !important; background: var(--accent-s
 #svg .estl { font: italic 10px var(--font); fill: #c2410c; }
 .lent input.lenin { width: 74px; height: 22px; border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; font: 11px var(--mono); }
 .lent input.lenin.check { border-color: #e8590c; background: #fff4e6; } .lent td { padding: 2px 5px; }
+.sch .cablemark { fill: none; stroke: #1d2733; stroke-width: .45; }
+#svg .cabtag rect { fill: #fff; stroke: #0c8599; stroke-width: 1.5; } #svg .cabtag text { font: 700 10px var(--mono); fill: #0c8599; }

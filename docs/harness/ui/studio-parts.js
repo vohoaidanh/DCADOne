@@ -26,7 +26,7 @@ const LIB = {
     { id: 'r6-2', name: 'Ring terminal M6, 0.5–2.5 mm²', stud: 'M6', mm2: [0.5, 2.5] }, { id: 'r6-6', name: 'Ring terminal M6, 4–6 mm²', stud: 'M6', mm2: [4, 6] },
   ],
   // the harness-side housing that mates with each device connector (from the device's part, in dcad)
-  mating: { 'X10.OUT': ['DT12P'], 'S2.X1': ['DT2P'], 'S3.X1': ['DT2P'], 'X20.M': ['DT4R'], 'X20.F': ['DT4P'], 'E1.X1': ['SS2'], 'E2.X1': ['SS2'] },
+  mating: { 'X10.OUT': ['DT12P'], 'S2.X1': ['DT2P'], 'S3.X1': ['DT2P'], 'X20.M': ['DT4R'], 'X20.F': ['DT4P'], 'E1.X1': ['SS2'], 'E2.X1': ['SS2'], 'B1.X1': ['DT4P'] },
   studs: { 'G1:POS': 'M10', 'G1:NEG': 'M10', 'S1:P': 'M8', 'X1:P': 'M8', 'M1:P.30': 'M10', 'M1:P.31': 'M10', 'M1:P.50': 'M6', 'GP1:P': 'M8' },
   protections: {
     conduit: { name: 'Corrugated conduit', short: 'NW', sizes: [7, 10, 13, 17, 23, 29], margin: 1.15 },
@@ -160,7 +160,7 @@ EXT.itemSections.push((k, h) => {
     const c = chartOf(k), opts = LIB.mating[k] || [], H = c.housing && LIB.housings[c.housing], rows = chartRows(h, k);
     const sel = (pc, pin, list, cur, bad) => `<select data-pc="${pc}" data-k="${esc(k)}" data-pin="${pin}" class="${bad ? 'bad' : !cur ? 'open' : ''}"><option value="">${list.length > 1 ? list.length + ' fit - choose' : list.length ? '-' : 'none fits'}</option>${list.map(t => `<option value="${t.id}" ${cur === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}${cur && !list.some(t => t.id === cur) ? `<option value="${cur}" selected>${esc((termById(cur) || sealById(cur) || {}).name || cur)} - does not fit</option>` : ''}</select>`;
     return `<div class="rsec"><span class="ms">grid_view</span>Connector chart</div>
-      <div class="field"><label>Housing</label><select data-pc="housing" data-k="${esc(k)}" class="${c.housing ? '' : 'open'}"><option value="">${opts.length ? 'choose (' + opts.length + ' mates)' : 'no mating part known'}</option>${opts.map(id => `<option value="${id}" ${c.housing === id ? 'selected' : ''}>${esc(LIB.housings[id].name)}</option>`).join('')}</select></div>
+      <div class="field"><label>Housing</label><select data-pc="housing" data-k="${esc(k)}" class="${c.housing ? '' : 'open'}"><option value="">${opts.length === 1 ? 'choose (1 mates with it)' : opts.length ? 'choose (' + opts.length + ' mate with it)' : 'no mating part known'}</option>${opts.map(id => `<option value="${id}" ${c.housing === id ? 'selected' : ''}>${esc(LIB.housings[id].name)}</option>`).join('')}</select></div>
       ${H ? `<div class="field"><label>With it</label><span class="dim">${H.lock ? esc(H.lock) + ' · ' : ''}${H.seal === 'mat' ? 'sealed by the housing; empty cavities take a plug' : H.seal === 'single' ? 'a seal on each wire; empty cavities take a plug' : 'unsealed'}</span></div>
       <div style="padding:0 8px"><table class="wt chart"><thead><tr><th>Cav</th><th>Wire</th><th>Terminal</th>${H.seal === 'single' ? '<th>Seal</th>' : ''}</tr></thead><tbody>${rows.map(r => `<tr class="${ST.hi && r.w && ST.hi === r.w.id ? 'hi' : ''}"><td class="mono">${r.pin}</td><td class="mono">${r.w ? '<b>' + esc(r.w.num) + '</b> <span class="dim">' + r.w.csa + '</span>' : '<span class="dim">' + (r.plug ? 'plug' : 'empty') + '</span>'}</td>
         <td>${r.w ? sel('term', r.pin, r.termOpts, r.term, r.termBad) : r.plug ? `<span class="dim">${esc(H.plug)}</span>` : ''}</td>${H.seal === 'single' ? `<td>${r.w ? sel('seal', r.pin, r.sealOpts, r.seal, r.sealBad) : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : ''}

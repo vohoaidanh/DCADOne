@@ -7,7 +7,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const DRAFT = 500, ALLOW = 50, STEP = 5, KB = 1.25;
 const OD = { 0.5: 1.6, 0.75: 1.9, 1: 2.1, 1.5: 2.4, 2.5: 3.0, 4: 3.7, 6: 4.3, 10: 5.6, 16: 7.0, 25: 8.6, 35: 9.9, 50: 11.8, 70: 14.0 };
-const WIRE_RGB = { RD: '#d62828', BK: '#1b1b1b', BN: '#7f4f24', WH: '#ffffff', YE: '#f2c94c', GN: '#2b9348', BU: '#1d4ed8', GY: '#8d99ae', OG: '#f77f00', VT: '#7b2cbf', PK: '#f4a6c6' };
+const WIRE_RGB = { SH: '#9aa5b1', RD: '#d62828', BK: '#1b1b1b', BN: '#7f4f24', WH: '#ffffff', YE: '#f2c94c', GN: '#2b9348', BU: '#1d4ed8', GY: '#8d99ae', OG: '#f77f00', VT: '#7b2cbf', PK: '#f4a6c6' };
 const ST = { h: null, sel: null, view: {}, tool: 'select', from: null, open: {}, search: '', hi: null, drag: null, dragItem: null, overlayPage: 0 };
 const M = { ops: 0, switches: 0, views: 0, t0: null };
 // extension points of the page (studio-proposal §6): a feature adds to these lists from its own file, never edits the page.
@@ -15,7 +15,7 @@ const M = { ops: 0, switches: 0, views: 0, t0: null };
 // checks(h, p, ck) -> checklist lines; palette(h) -> left-panel markup; steps(h) -> [[state, label, value]];
 // toolbar(h) -> buttons; drags(e, h) -> { apply(dx, dy), description } | null; drops(h, payload, at) -> true when taken;
 // onSplit(h, oldSeg, newSeg); keys[letter](e)
-const EXT = { harnessTop: [], layers: [], itemSections: [], segSections: [], harnessSections: [], checks: [], palette: [], steps: [], toolbar: [], drags: [], drops: [], onSplit: [], keys: {} };
+const EXT = { cableOf: null, harnessTop: [], layers: [], itemSections: [], segSections: [], harnessSections: [], checks: [], palette: [], steps: [], toolbar: [], drags: [], drops: [], onSplit: [], keys: {} };
 
 // ================= model helpers (the page's view of m1-model.js)
 // two steps the engineer did as one (make a harness by dropping its first part) become one undo step and one operation
@@ -277,7 +277,15 @@ function routes(h) {
     return { w, path, why, cut: len === null ? null : Math.ceil((len + 2 * ALLOW) / STEP) * STEP, check: path ? path.some(id => t.segs[id].check) : false };
   });
 }
-function bundles(rs) { const b = {}; for (const r of rs) if (r.path) for (const id of r.path) { b[id] = b[id] || { n: 0, sq: 0, wires: [] }; b[id].n++; b[id].sq += Math.pow(OD[r.w.csa] || 2, 2); b[id].wires.push(r.w); } for (const x of Object.values(b)) x.d = Math.round(KB * Math.sqrt(x.sq) * 10) / 10; return b; }
+// bundle diameter (routing.md): KB × √Σd² over what is in the bundle - a loose wire by its outer diameter, a cable once by
+// its own (EXT.cableOf, studio-cables.js)
+function bundles(rs) {
+  const b = {};
+  for (const r of rs) if (r.path) { const c = EXT.cableOf ? EXT.cableOf(r.w) : null;
+    for (const id of r.path) { const x = b[id] = b[id] || { n: 0, sq: 0, wires: [], cables: new Set() }; x.n++; x.wires.push(r.w);
+      if (c) { if (!x.cables.has(c.tag)) { x.cables.add(c.tag); x.sq += c.od * c.od; } } else x.sq += Math.pow(OD[r.w.csa] || 2, 2); } }
+  for (const x of Object.values(b)) x.d = Math.round(KB * Math.sqrt(x.sq) * 10) / 10; return b;
+}
 function mates(h, n) { // the node of the other half of an inline connector whose halves are both on this drawing
   const out = []; for (const k of itemsAt(h, n)) { const [d, p] = k.split('.'), dv = dev(d); if (!dv || !dv.inline || dv.cabinet) continue; const o = endKey(d, p === dv.inline.M ? dv.inline.F : dv.inline.M), m = nodeOfItem(h, o); if (m) out.push(m); } return out;
 }

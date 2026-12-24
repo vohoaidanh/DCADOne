@@ -27,6 +27,7 @@ const SYM = {
   splice: s => `<circle cx="${s.x}" cy="${s.y}" r="1.7" class="dotf"/>`,
   ground: s => `<line x1="${s.x}" y1="${s.y1}" x2="${s.x}" y2="${s.y2 + 4}" class="sl thick"/>${Object.values(s.pins).map(p => `<line x1="${p[0]}" y1="${p[1]}" x2="${s.x}" y2="${p[1]}" class="sl"/>`).join('')}<path d="M${s.x - 4},${s.y2 + 4} h8 M${s.x - 2.6},${s.y2 + 5.8} h5.2 M${s.x - 1.2},${s.y2 + 7.6} h2.4" class="sl"/>`,
   keyswitch: s => `<rect x="${s.x - 12}" y="${s.y - 10}" width="24" height="20" rx="1.5" class="sb"/><text x="${s.x + 2}" y="${s.y + 1.5}" class="sm2" text-anchor="middle">key</text><text x="${s.x - 10.5}" y="${s.y - 3.6}" class="sp">30</text><text x="${s.x - 10.5}" y="${s.y + 6.4}" class="sp">50</text>`,
+  box: s => `<rect x="${s.x - s.w / 2}" y="${s.y - s.h / 2}" width="${s.w}" height="${s.h}" rx="1" class="sb"/>`,
   toggle: s => `<rect x="${s.x - 12}" y="${s.y - 10}" width="24" height="20" rx="1.5" class="sb"/><line x1="${s.x - 2}" y1="${s.y + 4}" x2="${s.x + 6}" y2="${s.y - 4}" class="sl"/><circle cx="${s.x - 2}" cy="${s.y + 4}" r=".8" class="dotf"/>`,
 };
 function connectorSym(s, hw, label) { // two halves, one row per cavity; IN / M on the left, OUT / F on the right
@@ -46,7 +47,7 @@ function symLabel(s) {
   const d = dev(s.tag) || { desc: '' };
   const at = { fuse: [s.x - 4, s.y - 2, 'end'], coil: [s.x + 7, s.y - 1, 'start'], contact: [s.x - 6, s.y - 2, 'end'], lamp: [s.x, s.y - 9, 'middle'], motor: [s.x + 10, s.y - 4, 'start'],
     battery: [s.x, s.y - 9, 'middle'], mainswitch: [s.x, s.y - 9, 'middle'], stud: [s.x - 4, s.y - 4, 'end'], splice: [s.x + 2.5, s.y - 2.5, 'start'], ground: [s.x + 3, s.y1 + 3, 'start'],
-    keyswitch: [s.x - 12, s.y - 15, 'start'], toggle: [s.x - 12, s.y - 15, 'start'] }[s.kind] || [s.x, s.y - 8, 'middle'];
+    keyswitch: [s.x - 12, s.y - 15, 'start'], toggle: [s.x - 12, s.y - 15, 'start'], box: [s.x - (s.w || 0) / 2, s.y - (s.h || 0) / 2 - 5, 'start'] }[s.kind] || [s.x, s.y - 8, 'middle'];
   const sub = s.kind === 'coil' || s.kind === 'contact' ? (s.kind === 'coil' ? 'coil' : 'contact') : d.desc.split(',')[0];
   return `<text x="${at[0]}" y="${at[1]}" class="stag" text-anchor="${at[2]}">${esc(s.tag)}</text><text x="${at[0]}" y="${at[1] + 3.4}" class="sfn" text-anchor="${at[2]}">${esc(sub)}</text>`;
 }
@@ -102,8 +103,9 @@ function schematicSvg(pg, o) {
   }
   const links = (pg.links || []).map(l => `<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" class="mlink"/>`).join('');
   const dots = (pg.dots || []).map(p => `<circle cx="${p[0]}" cy="${p[1]}" r=".9" class="dotf"/>`).join('');
+  const cables = (pg.cables || []).map(c => `<ellipse cx="${c.x}" cy="${c.y}" rx="3.2" ry="${c.ry}" class="cablemark"/><text x="${c.x}" y="${c.y - c.ry - 2}" class="sfn" text-anchor="middle">${esc(c.label)}</text>`).join('');
   const notes = (pg.notes || []).map(n => `<text x="${n.x}" y="${n.y}" class="note">${esc(n.text)}</text>`).join('');
   return `<rect x="20" y="20" width="400" height="272" class="sheet"/>
     <g class="tb"><rect x="330" y="276" width="88" height="15"/><text x="333" y="282" class="tbt">${esc(pg.title)}</text><text x="333" y="288" class="tbs">demo machine · page ${pg.n} / ${SCHEMATIC.length}</text></g>
-    ${zones}${under}${wires}${glands}${links}${syms}${dots}${labels}${notes}${hits}`;
+    ${zones}${under}${wires}${glands}${links}${syms}${dots}${cables}${labels}${notes}${hits}`;
 }

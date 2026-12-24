@@ -20,6 +20,7 @@ const START = {
     { tag: 'F2', desc: 'Fuse 10 A, starting', cabinet: 'A30', ports: { P: 'blade' } },
     { tag: 'K1', desc: 'Relay, work lights', cabinet: 'A30', ports: { P: 'blade' } },
     { tag: 'K2', desc: 'Relay, start', cabinet: 'A30', ports: { P: 'blade' } },
+    { tag: 'A2', desc: 'Boom controller', cabinet: 'A30', ports: { X1: 'connector' } },
     { tag: 'X10', desc: 'Wall connector of A30, 12 pins', cabinet: 'A30', ports: { IN: 'connector', OUT: 'connector' },
       side: { IN: 'inside', OUT: 'outside' }, inline: { M: 'IN', F: 'OUT', cavities: 12 } },
     { tag: 'G1', desc: 'Battery 24 V', loc: 'engine_bay', ports: { POS: 'stud', NEG: 'stud' } },
@@ -34,6 +35,7 @@ const START = {
     { tag: 'E1', desc: 'Work light front', loc: 'roof', ports: { X1: 'connector' } },
     { tag: 'E2', desc: 'Work light rear', loc: 'roof', ports: { X1: 'connector' } },
     { tag: 'SP1', desc: 'Splice, lamp grounds', loc: 'roof', ports: { S: 'splice' } },
+    { tag: 'B1', desc: 'Boom angle sensor', loc: 'chassis', ports: { X1: 'connector' } },
   ],
   // number, from, to (TAG:PORT.PIN), colour, size mm², signal, the gland it passes (drawn on the schematic). A wire through X10 or X20 is drawn on the schematic as one
   // line through the connector; it is two or three wires with one number (a run, D-H42).
@@ -53,7 +55,15 @@ const START = {
     ['18', 'K1:P.87', 'X10:IN.7', 'WH', 1.5, 'WORKLIGHT_R'], ['18', 'X10:OUT.7', 'X20:M.2', 'WH', 1.5, 'WORKLIGHT_R'], ['18', 'X20:F.2', 'E2:X1.1', 'WH', 1.5, 'WORKLIGHT_R'],
     ['19', 'E1:X1.2', 'SP1:S.1', 'BK', 1.5, 'GND'], ['20', 'E2:X1.2', 'SP1:S.1', 'BK', 1.5, 'GND'],
     ['21', 'SP1:S.1', 'X20:F.3', 'BK', 2.5, 'GND'], ['21', 'X20:M.3', 'GP1:P.5', 'BK', 2.5, 'GND'],
+    // the boom angle sensor: a shielded cable W10 from the wall connector X10 to the sensor; inside the box, single wires
+    ['22', 'A2:X1.1', 'X10:IN.9', 'BN', 0.5, 'SENS_5V'], ['22', 'X10:OUT.9', 'B1:X1.1', 'BN', 0.5, 'SENS_5V'],
+    ['23', 'A2:X1.2', 'X10:IN.10', 'WH', 0.5, 'BOOM_ANGLE'], ['23', 'X10:OUT.10', 'B1:X1.2', 'WH', 0.5, 'BOOM_ANGLE'],
+    ['24', 'A2:X1.3', 'X10:IN.11', 'GN', 0.5, 'SENS_GND'], ['24', 'X10:OUT.11', 'B1:X1.3', 'GN', 0.5, 'SENS_GND'],
+    ['25', 'A2:X1.4', 'X10:IN.12', 'BK', 0.5, 'SHIELD'], ['25', 'X10:OUT.12', 'B1:X1.4', 'SH', 0.5, 'SHIELD'],
   ],
+  // a cable groups pieces of wires as its cores (D-H24, D-H32, D-H44: the shield is core SH); a piece is named by its number
+  // and one of its ends. Its outer diameter is what it adds to a bundle.
+  cables: [{ tag: 'W10', name: 'Shielded cable 3 × 0.5 mm² + shield', od: 5.8, pieces: [['22', 'X10:OUT.9'], ['23', 'X10:OUT.10'], ['24', 'X10:OUT.11'], ['25', 'X10:OUT.12']] }],
 };
 // scenario "Finished example": the harnesses an engineer would make for this machine
 const EXAMPLE = {
