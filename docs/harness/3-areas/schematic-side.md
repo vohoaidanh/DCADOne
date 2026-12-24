@@ -21,6 +21,11 @@ inline connector that has no symbol (HADR-0001 §4), and draws cables with a mar
 
 ## Behaviour
 
+*In the Harness Studio (S8):* the schematic opens over the Studio (no page change), coloured by harness; devices picked there
+(several clicks) are put in the open harness in one step - each next to what it is wired to; of an inline connector only the half
+wired to the picked devices -, or make a new harness; a wire clicked shows its pieces through the harnesses; a double click shows
+the part on the drawing. Changes made on the schematic show in the Studio with their effect per harness (S7).
+
 **SS-01 Colour by harness.** View ▸ *Colour by harness* (a toggle, `IRibbonToggle`): each wire in its harness's colour, an
 unassigned wire in the warning colour, a wire between harnesses dashed in both colours. Print keeps the normal colours.
 

@@ -32,6 +32,10 @@ an *Option* column (D-H40) and a configuration filter.
 
 ## Behaviour
 
+*In the Harness Studio (S6, S7):* the overview of harnesses (which harness meets which through a wall connector, an inline
+connector, a gland or a shared ground point) is generated from the data; a harness is released as revision A, B… from its
+card, and the changes since its release are listed and marked on its tab (D-H20).
+
 **OU-01 Export.** *Export tables* (exists) lists the harness reports; for each, *one harness* or *all*; CSV, Excel (plugin) or
 PDF. The cut list CSV is UTF-8, `;` separated, `.` decimals, one header row; its columns are the cut list's.
 

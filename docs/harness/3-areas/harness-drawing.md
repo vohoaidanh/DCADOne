@@ -20,6 +20,10 @@ can never disagree with the harness.
 
 ## Behaviour
 
+*In the Harness Studio (S6):* *Sheet* (P) shows the harness on A3 from the data: the drawing as on the page (bundles, lengths,
+connector tables, protections), the bill of materials, notes, the revision table, the title block; a sheet with lengths not
+typed, parts not chosen or errors carries NOT FOR PRODUCTION with the reasons. Print / PDF from the same view.
+
 **HD-01 New harness drawing.** On a harness ▸ *New harness drawing*: a page of kind `Formboard` naming the harness, with the
 project's harness plot frame (A3 landscape by default, `NewProjectDefaults`), and first placements: the topology filling the
 drawing area, the BOM at the bottom right, a notes area. A harness may have several such pages (charts on the next).

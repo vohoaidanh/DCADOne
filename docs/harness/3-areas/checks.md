@@ -55,6 +55,11 @@ terminations, CAN wires not twisted or in a cable pair), CONN001…CONN003, DATA
 
 ## Behaviour
 
+*In the Harness Studio:* each harness's checks are lines of its checklist, each with its fix in place: parts wired not placed
+(*Add all*), lengths (*Type them*, the length table), routing, separate pieces, wires between harnesses (*Put … in …*, *Inline
+connector between them*), parts to choose (*Auto-fill*, choice groups), parts that no longer fit (*Choose them again*), a wire no
+part fits or a pin with no cavity (with *Show wire on the schematic*), a cable in two harnesses, protection; a step bar sums them.
+
 **CK-01 One list.** The checks run with *Check* (`DRC`) and on demand from the harness's issues pane; the panel groups by
 rule, errors first; results are stale after an edit, as today.
 

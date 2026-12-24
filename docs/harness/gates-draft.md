@@ -60,9 +60,9 @@ configuration - one harness with every option's wires taped, or one part number 
 direct-entry, schematic-side, checks (HARN001…HARN012, PHYS001…PHYS013), harness-drawing, outputs, library.
 
 **To update before the gate:** each area gets a short *In the Harness Studio* paragraph: where its functions sit on the
-page and how many operations they take. Done so far: topology (TP-01a superseded, TP-02), connectors (CN-04a), protection
-(PR-01a). To come with the mockups: assignment (placing is assigning, Quick start), cables (S5), harness-drawing and
-outputs (S6 sheet), schematic-side (S8), checks (the checklist lines and their fixes).
+page and how many operations they take. Done: topology (TP-01a superseded, TP-02), connectors (CN-04a), protection (PR-01a),
+assignment, cables, harness-drawing, outputs, schematic-side, checks (2026-12-25). Left: cabinets, routing, direct-entry,
+library.
 
 **Open:** Q-H08 (project defaults: end allowance 50 mm, length step 5 mm, bundle factor 1.25, draft segment 500 mm, spare
 wire 300 mm), Q-H09 (smaller choices listed in each area).
@@ -92,4 +92,8 @@ then after G4, with H0.
 | Extension points `EXT` of the Studio page | studio-proposal §6, `studio.js` | G2 (HADR-0008) |
 | Lessons from Capital, EPLAN Harness proD, Zuken E3.formboard, SKYCAD | studio-proposal §10 | G1, G3 |
 | A part that fits no cavity is an error with its way out | connectors CN-04a, studio-parts.js | G3 |
-| New proposals from the mockups S3…S8 | studio-proposal §11 | G1…G3 |
+| S3…S8 built and run: split / service break, length table and measured distances, cables, A3 sheet and overview, changes and releases, assign from the schematic | studio-proposal §11 | G1…G3 |
+| Whole demo machine to production-ready: 15 operations, 2 tab switches, 0 dialogs | studio-proposal §11 | G1 (success measures) |
+| New checks: pin with no cavity, parts that no longer fit, cable in two harnesses | studio-proposal §11, checks.md | G3 |
+| *In the Harness Studio* paragraphs written: assignment, cables, harness-drawing, outputs, schematic-side, checks (with topology, connectors, protection before) | 3-areas | G3 |
+| New feature proposals N1…N10 (reuse, tidy layout, clip rule, bend radius, strip and crimp data, cutting-machine export, compare with revision, variants, weight and cost, command box) | studio-proposal §11 | G1 (scope: after v1 unless the owner says) |

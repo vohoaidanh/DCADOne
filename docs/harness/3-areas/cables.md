@@ -22,6 +22,11 @@ HR-14, HR-25, HR-40…HR-45.
 
 ## Behaviour
 
+*In the Harness Studio (S5):* a cable counts once in a bundle, by its outer diameter; its tag runs along its bundles; the
+connector tables have a *Cable* column; the part's Properties show the cable, its cores, its length (its longest core) and its
+shield; the BOM gives cables in metres; a cable with cores in two harnesses is an error (D-H32). Demo: W10, 3 × 0.5 mm² +
+shield, Ø 5.8, from the wall connector X10 to the boom sensor B1.
+
 **CA-01 Cable parts.** A cable part has cores (id, colour or number, size), outer diameter, shield, sheath strip length,
 and its bought twisted pairs (library area). *LAPP ÖLFLEX 7G1.0: cores 1…6 numbered + GNYE, Ø 9.8 mm, no shield.*
 

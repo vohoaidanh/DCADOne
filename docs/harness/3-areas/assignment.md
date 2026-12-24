@@ -24,6 +24,13 @@ HR-01…HR-05, HR-10…HR-15, HR-20…HR-22, HR-26 (cables through connectors: [
 
 ## Behaviour
 
+*In the Harness Studio (D-H47…D-H50, ui/studio-proposal.md):* a harness is built on its drawing - Quick start proposes
+whole harnesses cut at cabinet walls, glands and inline connectors (*Generate*, *Generate all*: one step), or parts are dropped
+one by one and placing is assigning; parts wired to the harness are offered first, *Add all*; a wire between harnesses is fixed
+from the checklist (*Put … in …*, *Inline connector between them*); an inline connector dropped on a bundle splits the harness
+there or makes a service break (S3); parts are picked on the schematic over the page and added in one step (S8). AS-01's dialog
+and the Assignment table stay as the second way and a view to check.
+
 **AS-01 New harness.** *New harness* asks tag (next free `W`), name, part number, *with topology* (on by default) and,
 optionally, the cabinet it belongs to. *W2 "Cabin harness", PN M24-W2, topology on.* One step; the harness's colour is the
 next of the palette.

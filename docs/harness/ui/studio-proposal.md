@@ -191,3 +191,53 @@ receptacle takes it - a larger cavity, or a smaller wire*), found on the demo ma
 | 4 | The step bar wrapped onto two lines | shorter labels |
 | 5 | Protection labels sat on the length labels; a table covered the label of SP1 | protection labels further along the bundle; tables keep clear of part labels |
 | 6 | Turning by drag: E2's branch to 15°, drawn length kept; Shift+drag moved E1 with its table; a bend; a table moved by its title - each one undo step; 5/5 wires still routed, cut lengths unchanged | as designed |
+
+## 11. S3…S8 (owner 2026-12-25, overnight: "làm mockup S3-S8 … review thật kỹ … đề xuất tính năng mới, lặp lại cho tới khi hài lòng")
+
+| Slice | File | What |
+|---|---|---|
+| S3 Inline connectors on the drawing | `studio-inline.js` | *Inline connector* dropped on a bundle: a menu - *split the harness here* (the part beyond becomes a new harness, named from its places) or *service break* (both halves stay); the wires through that bundle are cut into runs, one undo step; a wire between harnesses fixed from the checklist: *Put … in …* (either end) or *Inline connector between them* (halves placed on both drawings) |
+| S4 Lengths | `studio-lengths.js` | the **length table** (Shift+L): every bundle in order from where the harness starts, numbered on the drawing, a pasted column fills it from that row down (one step); **distances measured on the machine** between two parts, kept and solved together by least squares - bundles the measures fix are solved, the rest estimated by the drawn proportions (≈), measures that disagree are shown against what the harness says; the distance along the harness between two parts, read off |
+| S5 Cables | `studio-cables.js`, demo data | a shielded cable W10 (3 × 0.5 + shield, Ø 5.8) from the wall connector X10 to a boom sensor B1, on a third schematic page; counted once by its outer diameter in bundles; *Cable* column; cable length; one cable, one harness |
+| S6 Prints | `studio-sheet.js` | the harness sheet on A3 from the data with NOT FOR PRODUCTION and why; the overview of harnesses with their meeting points; Print / PDF |
+| S7 Changes | `studio-changes.js` | changes on the schematic since the engineer looked, compared by run (number and real ends - an inline connector put in on the harness side is not a change), each with its effect in the harness; a badge on the tabs; *Release rev A, B…*; changes since the release on the card and the tab (`A*`); the mockup's *Schematic edit* menu stands in for the schematic editor |
+| S8 From the schematic | `studio-schassign.js` | the schematic over the page: click devices to pick them, *Add n to W2* / *New harness with n* (one step, each part next to what it is wired to; of an inline connector only the half wired to the picked devices); a wire clicked shows its pieces; a double click shows the part on the drawing |
+
+New checks found while building: a wire on a pin the housing has no cavity for; parts chosen before a wire size changed that no
+longer fit (*Choose them again*); a cable with cores in two harnesses.
+
+### The agent's runs (2026-12-25)
+
+| # | Found | Done |
+|---|---|---|
+| 1 | Split of W2 on the bundle to X20.M: W4 made with X21.F and X20.M, run 17 = A30-W-17 → W2-17 → W4-17 → W3-17; no wire left out, no wire between harnesses; undo exact | as designed |
+| 2 | Service break: 8 wires cut, the harness still one piece (mated halves count as joined), 17/17 routed | pieces of a drawing join through an inline connector whose halves are both on it |
+| 3 | E1 put in W2 by hand: the checklist offered *Put E1.X1 in W3*, *Put X20.F in W2*, *Inline connector between them*; each fixed it in one step | as designed |
+| 4 | The length table began at G1.POS, not where the harness starts | it begins at the node of the harness's first part (the Quick start seed, or the first part dropped) |
+| 5 | A second measured distance overwrote the first's estimate (X20.F→E1 1 500 became 1 390) | the measures are kept and solved together; 3 measures fix 3 bundles exactly; disagreeing measures give a least-squares compromise and are shown |
+| 6 | A first solver made every bundle an estimate (its damping too strong) | least squares on the measures with a small pull towards the drawing |
+| 7 | Inline connectors made on the harness side counted as schematic changes | harness-made devices are not schematic facts |
+| 8 | Parts that no longer fit were only shown when nothing else was open | a line of their own with *Choose them again* |
+| 9 | Picking X20 on the schematic put both its halves in one harness | only the half wired to the picked devices |
+| 10 | The tool bar overflowed and hid the steps | the steps have a bar of their own under the tool bar |
+| 11 | The demo's 2.5 mm² ground wire fits no DT size-16 cavity: W2 and W3 could not be released | the error opens its wire on the schematic; the mockup's edit *Wire 21 to 1.5 mm²* fixes it; then every harness is released |
+
+**Whole demo machine to production-ready, in the Studio:** *Generate all*, then per harness *Auto-fill*, one choice group,
+*Protect all*, the length table pasted, *Release* - **15 operations, 2 tab switches, 0 dialogs**, 4 harnesses released
+(after the one schematic fix). The first measure (S1, §5) was 26 operations for less (no parts, no protection, lengths typed
+one by one).
+
+### New features proposed (for the owner, after v1 unless he says otherwise)
+
+| # | Feature | Why | Learnt from |
+|---|---|---|---|
+| N1 | **Reuse**: a harness or a branch saved to the library with its parts, lengths and protections, dropped into another machine; Quick start matches it | most machines repeat the same branches (lamp, sensor) | SKYCAD *design by systems*, Capital |
+| N2 | **Tidy layout**: one click straightens the trunk and spreads the branches evenly, keeping the topology | after many drops by hand the drawing gets uneven | Zuken formboard |
+| N3 | **Clip rule**: *Add clips every 300 mm* on the selected bundles, and a check for clip spacing | shops have fixing rules per machine | Capital design rules |
+| N4 | **Bend radius check**: a bundle's minimum bend radius from its diameter against the bends drawn and the 3D route later | conduit and thick bundles crack when bent too tight | EPLAN Harness proD 3D |
+| N5 | **Strip and crimp data** per terminal in the connector tables and the cut list (strip length, crimp height) | the shop needs them at the cutting machine | Capital, Komax data |
+| N6 | **Cutting-machine export** (cut list CSV with strip lengths, terminals, markers) from the sheet | removes typing at the cutting machine | Capital, Zuken |
+| N7 | **Compare with a revision** on the drawing: what changed since rev A drawn in colour | review before a new release | Capital change view |
+| N8 | **Variants** (Q-H10): wires and parts with an option expression shown and filtered by configuration | one drawing for several machine options | Capital, EPLAN |
+| N9 | **Weight and cost** per harness from the library (parts' weight and price, copper) | quoting and the vehicle's weight budget | Capital |
+| N10 | **Command box** ("/") with every Studio action, as on the schematic | keyboard users, the action table is already one list | dcad schematic (CR-30) |
