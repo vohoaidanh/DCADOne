@@ -15,7 +15,7 @@ const M = { ops: 0, switches: 0, views: 0, t0: null };
 // checks(h, p, ck) -> checklist lines; palette(h) -> left-panel markup; steps(h) -> [[state, label, value]];
 // toolbar(h) -> buttons; drags(e, h) -> { apply(dx, dy), description } | null; drops(h, payload, at) -> true when taken;
 // onSplit(h, oldSeg, newSeg); keys[letter](e)
-const EXT = { cableOf: null, harnessTop: [], layers: [], itemSections: [], segSections: [], harnessSections: [], checks: [], palette: [], steps: [], toolbar: [], drags: [], drops: [], onSplit: [], keys: {} };
+const EXT = { tabBadges: [], cableOf: null, harnessTop: [], layers: [], itemSections: [], segSections: [], harnessSections: [], checks: [], palette: [], steps: [], toolbar: [], drags: [], drops: [], onSplit: [], keys: {} };
 
 // ================= model helpers (the page's view of m1-model.js)
 // two steps the engineer did as one (make a harness by dropping its first part) become one undo step and one operation
@@ -309,7 +309,7 @@ function setHarness(h) { if (h !== ST.h) { if (ST.h !== null) M.switches++; ST.h
 
 function hbar() {
   const tabs = S.harnesses.map(x => { const n = x.topology ? placedItems(x.id).length : wiresOfH(x.id).length;
-    return `<button class="htab ${ST.h === x.id ? 'on' : ''}" data-act="tab" data-id="${x.id}"><span class="sw" style="background:${x.color}"></span>${esc(x.tag)} <span class="n">${esc(x.name)} · ${n} ${x.topology ? 'parts' : 'wires'}</span></button>`; }).join('');
+    return `<button class="htab ${ST.h === x.id ? 'on' : ''}" data-act="tab" data-id="${x.id}"><span class="sw" style="background:${x.color}"></span>${esc(x.tag)}${EXT.tabBadges.map(f => f(x.id)).join('')} <span class="n">${esc(x.name)} · ${n} ${x.topology ? 'parts' : 'wires'}</span></button>`; }).join('');
   $('#hbar').innerHTML = tabs + `<button class="htab add" data-act="newHarness" title="A new, empty harness: drag its parts onto it"><span class="ms">add</span>New harness</button><span class="sp"></span><span class="hint">Drag parts from the left onto the drawing · Ctrl+Z undoes any step</span>`;
 }
 function partRow(k, h, opts) {

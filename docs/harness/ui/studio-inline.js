@@ -14,7 +14,7 @@ function nextInlineTag() { let i = 21; while (dev('X' + i)) i++; return 'X' + i;
 // make an inline connector for wires: each wire is cut; the end nearOf(w) stays on the M half, the other goes to the F half
 function makeInline(wires, nearOf, place) {
   const tag = nextInlineTag(), size = INLINE_SIZES.find(x => x[0] >= wires.length) || INLINE_SIZES[INLINE_SIZES.length - 1];
-  S.devices.push({ tag, desc: `Inline connector, ${size[0]}-way`, ports: { M: 'connector', F: 'connector' }, inline: { M: 'M', F: 'F', cavities: size[0] }, isInline: true, portLoc: { M: place.m, F: place.f } });
+  S.devices.push({ tag, desc: `Inline connector, ${size[0]}-way`, ports: { M: 'connector', F: 'connector' }, inline: { M: 'M', F: 'F', cavities: size[0] }, isInline: true, madeInHarness: true, portLoc: { M: place.m, F: place.f } });
   LIB.mating[tag + '.M'] = [size[1]]; LIB.mating[tag + '.F'] = [size[2]];
   wires.forEach((w, i) => {
     const near = nearOf(w), far = near === w.a ? w.b : w.a, cav = String(i + 1), wall = wallOf(w);

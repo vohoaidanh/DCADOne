@@ -71,10 +71,11 @@ function ringEnds(h) {
 }
 // what is still to choose in a harness, and how much of it dcad can choose by itself (exactly one part fits)
 function openChoices(h) {
-  const out = { housing: [], term: [], seal: [], ring: [], bad: [], nofit: [], auto: 0 };
+  const out = { housing: [], term: [], seal: [], ring: [], bad: [], nofit: [], nocav: [], auto: 0 };
   for (const k of connectorsOf(h)) {
     const c = chartOf(k), opts = LIB.mating[k] || [];
     if (!c.housing) { out.housing.push(k); if (opts.length === 1) out.auto++; continue; }
+    const H = LIB.housings[c.housing]; for (const [pin, ws] of Object.entries(pinsOf(h, k))) if ((parseInt(pin) || 0) > H.cav) out.nocav.push({ k, pin, w: ws[0], cav: H.cav });
     for (const r of chartRows(h, k)) {
       if (!r.w) continue;
       if (r.termBad || r.sealBad) out.bad.push({ k, r });
@@ -186,11 +187,13 @@ EXT.checks.push((h, p, ck) => {
   const what = [pl(oc.housing.length, 'housing'), pl(oc.term.length, 'terminal'), pl(oc.seal.length, 'seal'), pl(oc.ring.length, 'ring terminal')].filter(Boolean).join(', ');
   let x = '';
   if (oc.auto) x += `<button class="btn primary" data-act="autoFill"><span class="ms">auto_fix</span>Auto-fill (${oc.auto} where one part fits)</button>`;
-  groups.forEach((g, gi) => { x += `<div class="cgroup"><span class="dim">${g.items.length} × ${g.csa} mm² ${g.kind === 'ring' ? 'ring terminal' : g.kind}${g.items.length > 1 ? 's' : ''}, one of:</span> ${g.opts.map(o => `<button class="btn" data-act="pickGroup" data-g="${gi}" data-id="${o.id}">${esc(o.short || o.name.replace('Ring terminal ', ''))}</button>`).join('')}</div>`; });
-  const line = open ? ck(oc.bad.length ? 'err' : 'todo', 'radio_button_unchecked', `<b>Parts</b>: ${what} to choose`, x) : ck(oc.bad.length ? 'err' : 'ok', oc.bad.length ? 'error' : 'check_circle', oc.bad.length ? `<b>${oc.bad.length}</b> chosen parts no longer fit their wire` : 'Housings, terminals, seals, plugs and ring terminals chosen');
+  groups.forEach((g, gi) => { x += `<div class="cgroup"><span class="dim">${g.items.length} × ${g.csa} mm² ${({ term: 'terminal', seal: 'seal', ring: 'ring terminal' })[g.kind]}${g.items.length > 1 ? 's' : ''}, one of:</span> ${g.opts.map(o => `<button class="btn" data-act="pickGroup" data-g="${gi}" data-id="${o.id}">${esc(o.short || o.name.replace('Ring terminal ', ''))}</button>`).join('')}</div>`; });
+  const line = open ? ck('todo', 'radio_button_unchecked', `<b>Parts</b>: ${what} to choose`, x) : ck('ok', 'check_circle', 'Housings, terminals, seals, plugs and ring terminals chosen');
+  const bad = oc.bad.length ? ck('err', 'error', `<b>${oc.bad.length}</b> chosen part${oc.bad.length > 1 ? 's' : ''} no longer fit${oc.bad.length > 1 ? ' their wires' : 's its wire'}: ${oc.bad.map(b => esc(b.k) + ' cavity ' + b.r.pin + ' (wire ' + esc(b.r.w.num) + ', ' + b.r.w.csa + ' mm²)').join(', ')}`, `<button class="btn primary" data-act="rechoose">Choose them again</button>`) : '';
   const segs = Object.keys(topo(h).segs), prot = segs.filter(s => protOf(h, s)).length;
+  const nocav = oc.nocav.map(n => ck('err', 'error', `<b>${esc(n.k)}</b>: wire ${esc(n.w.num)} is on pin ${esc(n.pin)}, the ${esc(LIB.housings[chartOf(n.k).housing].name)} has ${n.cav} cavities`, '<span class="dim">The device\'s connector and its housing do not match: change the part on the schematic, or the housing.</span>')).join('');
   const nofit = oc.nofit.length ? ck('err', 'error', `<b>${oc.nofit.length}</b> wire${oc.nofit.length > 1 ? 's' : ''} no part fits`, oc.nofit.map(n => n.r ? `<span class="dim">${esc(n.k)} cavity ${n.r.pin}: wire ${esc(n.r.w.num)} is ${n.r.w.csa} mm², no ${n.what} of ${esc(LIB.housings[chartOf(n.k).housing].name)} takes it - a larger cavity, or a smaller wire</span>` : `<span class="dim">wire ${esc(n.e.w.num)} ${n.e.w.csa} mm² on ${esc(label(n.e.item))} (${n.e.stud}): no ring terminal for it</span>`).join('<br>')) : '';
-  return line + nofit + (segs.length ? ck(prot === segs.length ? 'ok' : '', prot === segs.length ? 'check_circle' : 'texture', `<b>${prot}</b> / ${segs.length} bundles protected`, prot < segs.length ? `<button class="btn" data-act="protectAll">Protect the rest: conduit by Ø</button>` : '') : '');
+  return line + bad + nocav + nofit + (segs.length ? ck(prot === segs.length ? 'ok' : '', prot === segs.length ? 'check_circle' : 'texture', `<b>${prot}</b> / ${segs.length} bundles protected`, prot < segs.length ? `<button class="btn" data-act="protectAll">Protect the rest: conduit by Ø</button>` : '') : '');
 });
 EXT.steps.push(h => { if (!connectorsOf(h).length) return []; const oc = openChoices(h), n = openCount(oc); return [[oc.nofit.length ? 'err' : n ? 'todo' : 'done', 'To choose', oc.nofit.length ? n + ' · ' + oc.nofit.length + ' no fit' : n]]; });
 EXT.toolbar.push(h => `<button class="tb" data-act="autoFill" title="Choose every part where exactly one fits: housings, terminals, seals, ring terminals; plugs and locks follow (A)" ${openChoices(h).auto ? '' : 'disabled'}><span class="ms">auto_fix</span>Auto-fill</button>`);
@@ -217,6 +220,7 @@ Object.assign(ACT, {
   pickGroup: el => { const h = curH(), g = choiceGroups(h)[+el.dataset.g], id = el.dataset.id; if (!g) return;
     cmd(`${g.items.length} × ${g.csa} mm²: ${(g.opts.find(o => o.id === id) || {}).name}`, () => { PS(); for (const it of g.items) { if (g.kind === 'ring') S.rings[it.key] = id; else { const c = S.chart[it.k] = S.chart[it.k] || {}; c.cav = c.cav || {}; const cv = c.cav[it.pin] = c.cav[it.pin] || {}; cv[g.kind] = id; } } });
     render(); toast(`${g.items.length} chosen in one step`, true); },
+  rechoose: () => { const h = curH(), bad = openChoices(h).bad; cmd(`Choose again ${bad.length} part${bad.length > 1 ? 's' : ''} of ${htag(h)}`, () => { for (const { k, r } of bad) { const cv = S.chart[k].cav[r.pin]; if (r.termBad) delete cv.term; if (r.sealBad) delete cv.seal; } }); const res = autoFill(h); render(); toast(`The parts that no longer fit are cleared${res ? '; ' + res.set + ' chosen again where one fits' : ''}`, true); },
   protectAll: () => { const h = curH(); if (!h) return; const segs = Object.keys(topo(h).segs).filter(s => !protOf(h, s)); if (!segs.length) { toast('Every bundle has a protection'); return; }
     cmd(`Conduit on ${segs.length} bundles of ${htag(h)}`, () => { PS(); S.prot[h] = S.prot[h] || {}; for (const s of segs) S.prot[h][s] = { kind: 'conduit' }; }); render(); toast(`Corrugated conduit on ${segs.length} bundles, each sized from its bundle`, true); },
 });

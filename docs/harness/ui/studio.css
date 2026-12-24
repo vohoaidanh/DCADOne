@@ -204,3 +204,10 @@ select.open { border-color: var(--accent) !important; background: var(--accent-s
 .lent input.lenin.check { border-color: #e8590c; background: #fff4e6; } .lent td { padding: 2px 5px; }
 .sch .cablemark { fill: none; stroke: #1d2733; stroke-width: .45; }
 #svg .cabtag rect { fill: #fff; stroke: #0c8599; stroke-width: 1.5; } #svg .cabtag text { font: 700 10px var(--mono); fill: #0c8599; }
+/* changes and releases (studio-changes.js) */
+.htab .badge { background: var(--err); color: #fff; border-radius: 8px; font-size: 10px; padding: 0 5px; margin-left: 3px; font-weight: 700; }
+.rev { display: inline-block; border: 1px solid var(--ok); color: var(--ok); border-radius: 4px; font: 700 10px var(--mono); padding: 0 4px; margin-left: 3px; } .rev.changed { border-color: var(--warn); color: var(--warn); }
+.chg { margin: 6px 10px; border: 1px solid #f1d9a8; background: #fffaf0; border-radius: 7px; padding: 6px 8px; font-size: 11px; } .chg.rel { border-color: var(--line); background: var(--surface2); }
+.chgh { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; } .chgh .ms { color: var(--warn); font-size: 18px; }
+.chgl { padding: 3px 0; border-top: 1px solid #f3e6c8; } .chgl.other { opacity: .6; } .chgl .dim { font-size: 10.5px; }
+.relrow { display: flex; align-items: center; gap: 4px; margin: 6px 12px; font-size: 11.5px; }
