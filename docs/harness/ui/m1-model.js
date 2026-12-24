@@ -81,6 +81,18 @@ function wireHarness(w) {
   if (wall) r.wall = wall;
   return r;
 }
+// a wall wire enters its cabinet through the gland it passes; one entry per gland (wires with no gland share one)
+const entryKey = (w, wall) => 'cab:' + wall + (w.gland ? '/' + w.gland : '');
+// what a wire's end is on a harness drawing: the connector / stud / ground point it is on, or the gland it enters by
+function placedKey(w, pin) { const wall = wallOf(w); return wall && insideOf(pin) === wall ? entryKey(w, wall) : endOf(pin); }
+function isPlaced(h, key) {
+  const t = (S.topo || {})[h]; if (!t) return false;
+  if (!key.startsWith('cab:') && takesHarness(key)) { const e = S.ends[key]; return !!(e && e.node && t.nodes[e.node]); }
+  const n = ((S.other || {})[h] || {})[key]; return !!(n && t.nodes[n]);
+}
+// a wire with no housing to decide (stud to stud, a gland to a stud) is in the harness whose drawing holds both its ends
+// (Harness Studio: placing the parts on the drawing is the assignment)
+function placedIn(w) { for (const h of Object.keys(S.topo || {})) if (harness(h) && isPlaced(h, placedKey(w, w.a)) && isPlaced(h, placedKey(w, w.b))) return h; return null; }
 function wireHarnessCore(w, wall) {
   if (w.hand) return { h: w.hand, src: 'hand', why: 'by hand' };
   const counts = pin => !wall || insideOf(pin) !== wall;
@@ -93,6 +105,7 @@ function wireHarnessCore(w, wall) {
   }
   if (found.length === 1) return { h: found[0].h, src: 'housing', why: 'from ' + found[0].end };
   if (found.length === 2) return { h: null, src: 'cross', why: 'between ' + htag(found[0].h) + ' and ' + htag(found[1].h), cross: [found[0].h, found[1].h], crossEnds: [found[0].end, found[1].end] };
+  const ph = placedIn(w); if (ph) return { h: ph, src: 'placed', why: 'both ends on its drawing' };
   const ca = cabinetOf(w.a.dev), cb = cabinetOf(w.b.dev);
   if (!wall && ca && ca === cb && cabinetHarness(ca)) return { h: cabinetHarness(ca), src: 'cabinet', why: 'both ends in ' + ca };
   const defs = [...new Set([w.a, w.b].filter(counts).map(p => portLocation(p.dev, p.port)).map(l => l && locDefault(l)).filter(Boolean))];
@@ -138,7 +151,7 @@ function issues() {
     const r = wireHarness(w);
     if (r.src === 'cross') { const k = r.cross.map(htag).sort().join(' ⇄ '); (between[k] = between[k] || { pair: r.cross, wires: [] }).wires.push(w); }
     else if (!r.h) unassigned.push(w);
-    if (r.wall && r.src !== 'hand' && r.src !== 'cross') {
+    if (r.wall && r.src !== 'hand' && r.src !== 'cross' && r.src !== 'placed') { // placed = its gland is on the drawing: decided
       const out = r.h || ''; const k = r.wall + '|' + out;
       (walls[k] = walls[k] || { cabinet: r.wall, outside: r.h, wires: [] }).wires.push(w);
     }

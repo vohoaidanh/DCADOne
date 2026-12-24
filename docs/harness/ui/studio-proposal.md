@@ -1,0 +1,149 @@
+# Harness Studio - proposal and mockup S1
+
+Status: **proposed by the agent 2026-12-24, at the owner's request, for the owner's review.** Mockup: open
+`studio.html` in a browser (same folder). It replaces, as the main way of building a harness, the table-first flow of
+mockups M1 / M3 (`m1-assignment.html`), which stays only as a record of the earlier design.
+
+## 1. Why
+
+The owner's run of M1 / M3 (2026-12-24): making a harness took a dialog of locations, a jump to the drawing, warnings
+about connectors outside the harness, and back to the Start page for the next one; what went into a harness was decided by
+locations, not seen. The owner asked for one page where the harness is seen while it is built, with quick proposals on the
+left and parts dragged in one by one (*X10.OUT out of the box, then the others*). Measure: operations, page switches,
+time, steps to a finished harness; flexibility to extend.
+
+## 2. The page
+
+```
+┌ dcad ─ Schematic | Harness ──────────────────────── demo machine ─ Harness Studio ──────────── Start again ▾ ┐
+│ [■ A30-W Main box wiring] [■ W1 Engine bay · 8 parts] [■ W2 Chassis and cabin] [■ W3 Roof] [+ New harness]    │
+├─ Build ───────────────┬─ drawing ───────────────────────────────────────────┬─ selection ─────────────────────┤
+│ find a part            │ select bundle fit Lengths del   Parts · Wired · Lengths · Routed │ harness / part / bundle │
+│ QUICK START [Gen. all] │                                                     │ tag, name, part number          │
+│ ┌ Engine bay harness ┐ │        X1 o--+          +--# S2.X1                  │ TO FINISH W2 (checklist, a fix  │
+│ │ PG16 X1 S1 M1 G1 … │ │   PG16 |=====+==========+                           │ button on each line)            │
+│ │ [Generate] [Show]  │ │              +--o GP1   +--# S3.X1                  │ ITS WIRES (pin, wire, colour,   │
+│ └────────────────────┘ │                                                     │ goes to, harness, + add)        │
+│ WIRED TO W2  [Add all] │   lengths in orange "500 ?" until typed (L)         │ WIRE 17 END TO END              │
+│  # X20.M  …        [+] │                                                     │ ON THE SCHEMATIC (preview;      │
+│ > Through a ground pt  │                                                     │ click = the schematic over      │
+│ > Other parts          │ prompt: what to do next                             │ the page)                       │
+├────────────────────────┴─────────────────────────────────────────────────────┴─────────────────────────────────┤
+│ Harnesses 4 · Wires in a harness 32/32 · Lengths to type 0            Operations 26 · Tab switches 0 · Time    │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **Harness tabs** across the top: one per harness; *+ New harness* makes an empty one at once (no dialog; its name
+  follows the places of its parts until the engineer types one). A cabinet's wiring is a tab with its wire list.
+- **Left, Build:**
+  - **Quick start**: whole harnesses read from the schematic (§3). *Generate* makes one with its drawing drafted; *Generate
+    all* makes every one in one step; *Show* opens them on the schematic.
+  - **Wired to W2**: the parts with a wire to what W2 holds and not on its drawing - the next thing to add. Drag one, *+*
+    (placed next to the part it is wired to), or *Add all*.
+  - **Only through a shared ground point** (folded): parts reached only through a ground point W2 also lands on; they
+    usually belong to another harness.
+  - **Other parts in no harness** (folded once the harness has parts), by place; **On other harnesses** (folded).
+  - A search box over all of them.
+- **Centre, the drawing**: the harness as it is built. Dropping a part: on a free open end - there; on a bundle - a branch
+  from that point; near the drawing - a branch from the nearest node (at least 140 units long); on an empty page - the
+  first part, and a harness is made for it (one undo step). Drag a node to reshape, click a length to type it, **L** types
+  the draft lengths one after the other, **B** draws a bundle by hand, **F** fits, **Del** takes the selection off. A step
+  bar above the drawing (Parts · Wired, not placed · Lengths to type · Routed) and a prompt line below say what is left.
+- **Right, the selection**: a part - its wires (pin, wire, colour, where it goes, its harness, *+ add* the far end), the
+  chosen wire end to end through every harness and connector, a **preview of the schematic** with its wires lit (a click
+  opens the schematic over the page, no page change). Nothing selected - the harness: tag, name, part number and a
+  **checklist** to finish it, each line with its fix (*Add all*, *Type them (L)*, separate pieces, wires between harnesses).
+- **Status bar**: harnesses, wires in a harness, lengths still to type, and counters of what the engineer did.
+
+## 3. How a harness is found (Quick start)
+
+A harness is cut where it meets something else. dcad starts from each such place that is in no harness yet - a gland in a
+cabinet wall, the outside half of a wall connector (X10.OUT), each half of an inline connector (X20.M, X20.F) - and follows
+the wires outward:
+
+| Reached | Goes on? | Why |
+|---|---|---|
+| Connector, stud, splice | yes, through all its wires | part of the same bundle |
+| The other stud of a device (a battery's − beside its +) | yes | it sits at the same place |
+| Ground point | no (taken, not followed) | shared by harnesses: each has its own ring terminals there |
+| Gland, the mating half of a connector | no | where this harness ends |
+| A connector already in a harness | no | it is that harness's |
+| An end inside a cabinet | no | the cabinet's own wiring |
+
+Places already covered by an earlier proposal are not proposed again. A cabinet whose inside has wires and no wiring
+harness is proposed as *Main box A30 wiring*. Names come from the places of the parts (ground points left out); tags are the
+next free `W`. On the demo machine this gives exactly the four harnesses an engineer would make: Main box wiring; Engine
+bay (from gland PG16: X1, S1, M1, G1+, G1−, GP1, gland PG11); Chassis and cabin (from X10.OUT: S2, S3, X20.M, GP1); Roof
+(from X20.F: E1, E2, SP1).
+
+The proposals are a provider behind one interface (§6): another rule (by location, by a company template, from a previous
+machine) is another provider, not a change of the page.
+
+## 4. Rules the page relies on
+
+| Rule | Status |
+|---|---|
+| Placing a connector on a harness's drawing puts it in that harness by hand | existing (topology) |
+| **A wire with no housing to decide it (stud to stud, a gland to a stud) is in the harness whose drawing holds both its ends** - derived-data §3, after the housing step, before the cabinet and location steps | **new, D-H47 (proposed)** |
+| A wire through a cabinet wall whose gland is on a harness's drawing is decided (no HARN012 warning): placing the gland is the engineer's *through a gland* | **new, part of D-H47** |
+| A ground point or stud may be on several harnesses' drawings, each with its own ring terminals (D-H30) | existing |
+| Locations and default harnesses still propose (D-H08, D-H26) for engineers who assign in the table; the Studio does not need them | existing, now optional |
+
+Model change for D-H47: none in the file format - a part on a drawing is already stored (topology nodes, connector-end
+placement, ring terminals on a stud); the rule is derived data.
+
+## 5. Measured on the demo machine (the agent's runs in the mockups, 2026-12-24)
+
+Task: all four harnesses of the demo machine made, every wire in a harness and routed, every length typed (22 bundle
+lengths; typing a length is one operation).
+
+| | M1 / M3 (Start page, New harness dialog, drawings) | Studio, Quick start | Studio, by hand |
+|---|---|---|---|
+| Operations other than typing lengths | 11 (4 dialogs: open, tick, Create; 2 *Through a gland*) | **1** (*Generate all*) | 4 per harness (W2: drag X10.OUT, S2, S3, *Add all*) |
+| Dialogs | 4 | **0** | **0** |
+| Page / tab switches | about 9 (Start ↔ each drawing, Assignment to check) | **0** to build; 1 per harness to type its lengths | **0** |
+| Wires left in no harness / issues after | 0 / 2 wall wires to decide | **0 / 0** | **0 / 0** |
+| Lengths typed | 22 | 22 | 22 |
+
+Whole machine in the Studio, mixed (W2 by hand, the rest generated): **26 operations** (21 of them lengths), **0 dialogs,
+0 issues**. Typing the lengths is now most of the work; ways to cut it later (not in S1): lengths from a 3D route or a
+previous harness, a pasted length table, a default per place.
+
+## 6. Extension points (flexibility)
+
+The page is a frame over providers, each a list the Harness module (or a plugin, through the Sdk) adds to:
+
+| Extension point | What it adds | First ones |
+|---|---|---|
+| `IHarnessProposal` | ways of finding harnesses (Quick start cards) | cut at cabinet walls and inline connectors (§3); later by location, from a template, from a previous project |
+| `IPartSource` | what can be dragged onto a drawing | device connectors, studs, ground points, splices, glands; later clips, grommets, protections, labels from the library |
+| `IPlaceBehaviour` (per part kind) | what dropping a part does | connector: a branch end; inline half: in the bundle; protection: along a bundle; clip: on a node |
+| `IHarnessCheck` | checklist lines with their fix | parts wired not placed, lengths, routing, pieces, wires between harnesses; later terminals, seals, protections |
+| `IHarnessLayout` | how a generated harness is drawn | trunk with two branches per breakout; later by place, from a template |
+
+Each is chosen by a key and listed in one table (as the ribbon and settings are today), so adding one is one class, never a
+change of the page. The model, its commands and its rules stay in Core / Engine (HADR-0007); the Studio is a view.
+
+## 7. Not in S1
+
+Protections, clips and grommets as parts; connector charts (terminals, seals); inserting an inline connector from the
+Studio (it is in M1); splitting and merging harnesses; turning branches and bends (built in M3, to carry over); the drawing
+sheet (M4); cables.
+
+## 8. For the owner
+
+1. Is the Studio the way to build harnesses (the Assignment table becomes a check view only)?
+2. D-H47: a wire with no housing goes to the harness whose drawing holds both its ends; placing a gland decides a wall wire.
+3. Quick start cuts at cabinet walls, glands and inline connectors, and leaves ground points shared (§3). Right for your machines?
+4. A part with no wire to the harness may still be added, with a warning (current), or is refused?
+
+## 9. The agent's run on the mockup (2026-12-24)
+
+| # | Found | Done |
+|---|---|---|
+| 1 | Quick start: four proposals, the same harnesses as an engineer's; *Generate all*: 1 operation, 32/32 wires, 0 issues, every drawing one piece, every wire routed | as designed |
+| 2 | W2 offered G1.NEG and M1 as wired to it: they reach it only through the shared ground point GP1, and their wires are in W1 | a part is *wired to* a harness only through a wire in no harness or in it, and not only through a ground point; those are listed apart, folded |
+| 3 | By hand, the view zoomed in after each drop; parts dropped near the bundle got very short branches and overlapping labels | the view stays (it scrolls only when the new part is off screen); a branch is at least 140 units |
+| 4 | A harness made by dropping its first part was called *New harness* and took two undo steps | its name follows the places of its parts until one is typed; one undo step |
+| 5 | *Add all* only showed for two or more parts | shown from one |
+| 6 | Labels cut at the edges after *fit* | wider margins |

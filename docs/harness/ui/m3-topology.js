@@ -7,9 +7,7 @@ const OD = { 0.35: 1.3, 0.5: 1.6, 0.75: 1.9, 1: 2.1, 1.5: 2.4, 2.5: 3.0, 4: 3.7,
 const T = { tool: 'select', from: null, hover: null, hi: null, view: {}, lastLen: 800, drag: null };
 
 function topoOf(h) { if (!S.topo[h]) S.topo[h] = { nodes: {}, segs: {} }; if (!S.other[h]) S.other[h] = {}; return S.topo[h]; }
-const itemKey = it => it.key;
-// a wall wire enters its cabinet through the gland it passes; one entry node per gland (wires with no gland share one)
-const entryKey = (w, wall) => 'cab:' + wall + (w.gland ? '/' + w.gland : '');
+const itemKey = it => it.key; // entryKey: m1-model.js
 
 function wiresOf(h) { return S.wires.filter(w => wireHarness(w).h === h); }
 function nodeOfPin(h, w, pin) {

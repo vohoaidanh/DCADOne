@@ -1,5 +1,8 @@
 # Mockups M1 (assignment) and M3 (harness drawing): notes
 
+**Superseded 2026-12-24 by the Harness Studio** (`studio.html`, `studio-proposal.md`): one page to build a harness while
+seeing it. These mockups stay as the record of the earlier design and share their model (`m1-model.js`) with the Studio.
+
 Open `m1-assignment.html` in a browser (it loads `m1-*.js` and `m1-assignment.css` beside it; fonts and icons come from
 Google Fonts). Data: `samples/machine-24v.dcad` with the locations and cabinet A30 of [acceptance.md](../acceptance.md); it starts
 with no harness (*Start again ▾ ▸ Finished example* gives W1, W2, W3, A30-W made, their drawings empty); port kinds chosen per device in `m1-data.js`. The harness of every end and wire is computed
