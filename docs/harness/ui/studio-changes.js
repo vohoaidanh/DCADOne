@@ -67,6 +67,7 @@ const SCH_EDITS = [
   { text: 'Wire 18 (work light rear) from 1.5 to 2.5 mm²', run: () => S.wires.filter(w => w.num === '18').forEach(w => { w.csa = 2.5; }) },
   { text: 'Delete wire 19 (work light front, ground)', run: () => { S.wires = S.wires.filter(w => w.num !== '19'); } },
   { text: 'Move E2 (work light rear) from the roof to the chassis', run: () => { dev('E2').loc = 'chassis'; } },
+  { text: 'Wire 21 (lamp grounds) from 2.5 to 1.5 mm² - fits the DT size 16 cavity', run: () => S.wires.filter(w => w.num === '21').forEach(w => { w.csa = 1.5; }) },
 ];
 Object.assign(ACT, {
   seen: () => { SEEN.base = runFacts(); render(); },
