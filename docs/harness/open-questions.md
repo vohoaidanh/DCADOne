@@ -9,6 +9,5 @@
 | Q-H09 | Smaller choices in the areas, each with its reason there: cable and harness tags from one pool of `W` tags (CA-02); cable pieces tagged `W11.1` / `W11.2` (HADR-0001 §5); the inline mark on the page of end A (SS-03); the second-wire answers *Splice / Two wires in this cavity / Cancel* replacing *Allow / Cancel* (SS-04); spare wires on the connector's node (CN-06); cut list CSV with `;` (OU-01) | G3 | 2026-12-23 |
 
 | Q-H10 | Harness part number per configuration: does the company build one harness with every option's wires (one part number, unused wires taped), or one harness per option set (two part numbers, W2-A with work lights, W2-B without)? | the plan for variants after v1 (HR-127) | 2026-12-24 |
-| Q-H11 | Harness Studio (ui/studio-proposal.md §8): the Studio as the way to build harnesses (the Assignment table a check view); D-H47; Quick start cutting at cabinet walls, glands and inline connectors with ground points shared; a part with no wire to the harness warned or refused | G2 (UI of the Harness workspace) | 2026-12-24 |
 
 Answered: Q-H01 (scope, vision-scope §4), Q-H02 (D-H04), Q-H04 (D-H23), Q-H05 (D-H25).

@@ -1,6 +1,6 @@
 # Harness Studio - proposal and mockup S1
 
-Status: **proposed by the agent 2026-12-24, at the owner's request, for the owner's review.** Mockup: open
+Status: **approved by the owner 2026-12-24** ("Ok duyệt các ý theo bạn đề xuất": D-H47…D-H50). Mockup: open
 `studio.html` in a browser (same folder). It replaces, as the main way of building a harness, the table-first flow of
 mockups M1 / M3 (`m1-assignment.html`), which stays only as a record of the earlier design.
 
@@ -130,7 +130,10 @@ Protections, clips and grommets as parts; connector charts (terminals, seals); i
 Studio (it is in M1); splitting and merging harnesses; turning branches and bends (built in M3, to carry over); the drawing
 sheet (M4); cables.
 
-## 8. For the owner
+## 8. Decided by the owner (2026-12-24)
+
+All four as proposed: D-H48 (1), D-H47 (2), D-H49 (3), D-H50 (4, warn).
+
 
 1. Is the Studio the way to build harnesses (the Assignment table becomes a check view only)?
 2. D-H47: a wire with no housing goes to the harness whose drawing holds both its ends; placing a gland decides a wall wire.
