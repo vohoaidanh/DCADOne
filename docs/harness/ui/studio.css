@@ -224,3 +224,5 @@ select.open { border-color: var(--accent) !important; background: var(--accent-s
 .sheetsvg .ovb rect:first-child { fill: #fff; stroke-width: .8; }
 @media print { body { background: #fff; } .app, .ovhead, .toast, .menu { display: none !important; } .overlay { position: static; background: none; display: block; } .ovbox { width: 100%; height: auto; box-shadow: none; } .sheetbody { background: none; padding: 0; } .sheetsvg { box-shadow: none; } @page { size: A3 landscape; margin: 0; } }
 .sheetsvg .ovb .st { font-size: 3.3px; } .sheetsvg .ovb .ttag2 { font-size: 5px; } .sheetsvg .ovl { font-size: 3.3px; }
+.ovbar { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--surface2); min-height: 44px; font-size: 12px; } .ovbar .sp { flex: 1; }
+.sch .ssym { cursor: pointer; } .sch .swhit { cursor: pointer; }

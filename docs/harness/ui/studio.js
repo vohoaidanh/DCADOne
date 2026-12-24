@@ -15,7 +15,7 @@ const M = { ops: 0, switches: 0, views: 0, t0: null };
 // checks(h, p, ck) -> checklist lines; palette(h) -> left-panel markup; steps(h) -> [[state, label, value]];
 // toolbar(h) -> buttons; drags(e, h) -> { apply(dx, dy), description } | null; drops(h, payload, at) -> true when taken;
 // onSplit(h, oldSeg, newSeg); keys[letter](e)
-const EXT = { tabBadges: [], cableOf: null, harnessTop: [], layers: [], itemSections: [], segSections: [], harnessSections: [], checks: [], palette: [], steps: [], toolbar: [], drags: [], drops: [], onSplit: [], keys: {} };
+const EXT = { schClick: null, schBar: null, tabBadges: [], cableOf: null, harnessTop: [], layers: [], itemSections: [], segSections: [], harnessSections: [], checks: [], palette: [], steps: [], toolbar: [], drags: [], drops: [], onSplit: [], keys: {} };
 
 // ================= model helpers (the page's view of m1-model.js)
 // two steps the engineer did as one (make a harness by dropping its first part) become one undo step and one operation
@@ -555,10 +555,10 @@ function render() {
 function openSchematic(page, nums, tags) {
   M.views++; ST.overlayPage = page;
   const draw = () => { const pg = SCHEMATIC[ST.overlayPage];
-    $('#overlay').innerHTML = `<div class="ovbox"><div class="ovhead"><span class="ms">schema</span><b>Schematic</b>${SCHEMATIC.map((p, i) => `<button class="btn ${i === ST.overlayPage ? 'primary' : ''}" data-ovpage="${i}">${p.n} ${esc(p.title)}</button>`).join('')}<span class="sp"></span><span class="dim">Click a part to select it · Esc closes</span><button class="btn" data-act="closeOverlay"><span class="ms">close</span></button></div>
-      <div class="ovbody"><svg class="sch" viewBox="20 20 400 272" id="ovsvg">${schematicSvg(pg, schOpts(nums, tags))}</svg></div></div>`;
+    $('#overlay').innerHTML = `<div class="ovbox"><div class="ovhead"><span class="ms">schema</span><b>Schematic</b>${SCHEMATIC.map((p, i) => `<button class="btn ${i === ST.overlayPage ? 'primary' : ''}" data-ovpage="${i}">${p.n} ${esc(p.title)}</button>`).join('')}<span class="sp"></span><span class="dim">Click devices to select them · double-click one to show it on the drawing · Esc closes</span><button class="btn" data-act="closeOverlay"><span class="ms">close</span></button></div>
+      <div class="ovbody"><svg class="sch" viewBox="20 20 400 272" id="ovsvg">${schematicSvg(pg, schOpts(ST.ovNums || nums, (ST.ovSel && ST.ovSel.length ? ST.ovSel : tags)))}</svg></div><div class="ovbar" id="ovbar">${EXT.schBar ? EXT.schBar() : ''}</div></div>`;
     $('#overlay').querySelectorAll('[data-ovpage]').forEach(b => b.onclick = ev => { ev.stopPropagation(); ST.overlayPage = +b.dataset.ovpage; draw(); }); };
-  draw(); $('#overlay').hidden = false; status();
+  ST.ovDraw = draw; ST.ovSel = []; ST.ovNums = null; draw(); $('#overlay').hidden = false; status();
 }
 
 // ================= events
@@ -617,7 +617,8 @@ document.addEventListener('click', e => {
   if (!e.target.closest) return;
   if (!e.target.closest('#menu')) $('#menu').hidden = true;
   if (e.target.id === 'overlay') { $('#overlay').hidden = true; return; }
-  const ov = e.target.closest('#ovsvg [data-dev]');
+  const ovw = e.target.closest('#ovsvg [data-num]'), ov = e.target.closest('#ovsvg [data-dev]');
+  if ((ov || ovw) && EXT.schClick) { EXT.schClick(ov ? { tag: ov.dataset.dev } : { num: ovw.dataset.num }, e); return; }
   if (ov) { const tag = ov.dataset.dev, k = allItems().find(x => x.split('.')[0] === tag); $('#overlay').hidden = true; if (k) { ST.sel = { kind: 'item', id: k }; render(); } return; }
   const a = e.target.closest('[data-act]'); if (a && a.tagName !== 'INPUT' && ACT[a.dataset.act]) { e.stopPropagation(); ACT[a.dataset.act](a, e); return; }
   const part = e.target.closest('.part'); if (part) { ST.sel = { kind: 'item', id: part.dataset.item }; ST.hi = null; render(); return; }
