@@ -382,7 +382,7 @@ function centre() {
       <button class="tb" data-act="delSel" title="Remove the selection (Del)" ${ST.sel && h ? '' : 'disabled'}><span class="ms">delete</span></button>
       ${h ? EXT.toolbar.map(f => f(h)).join('') : ''}
       <span class="sp"></span><div class="steps">${steps.map((s, i) => `<span class="step ${s[0]}"><span class="n">${s[0] === 'done' ? '<span class="ms">check</span>' : i + 1}</span>${s[1]} <b>${s[2]}</b></span>`).join('')}</div></div>
-    <div class="canvas" id="canvas"><svg id="svg"></svg>${welcome(h)}<div class="prompt">${promptText(h, p)}</div><input id="lenInput" class="leninput" hidden></div>`;
+    <div class="canvas" id="canvas"><svg id="svg" class="hdraw"></svg>${welcome(h)}<div class="prompt">${promptText(h, p)}</div><input id="lenInput" class="leninput" hidden></div>`;
   if (h) drawSvg(h, p);
 }
 function welcome(h) {

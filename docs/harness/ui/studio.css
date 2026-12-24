@@ -98,25 +98,25 @@ input, select { font: inherit; color: inherit; }
 .grid input { width: 70px; height: 22px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
 
 /* drawing */
-#svg .bundle { fill: none; stroke: #3b4654; stroke-linecap: round; stroke-linejoin: round; }
-#svg .bcore { fill: none; stroke: #6d7886; stroke-linecap: round; }
-#svg .seghit { fill: none; stroke: transparent; cursor: pointer; pointer-events: stroke; } #svg .seghit:hover { stroke: #1f6feb22; }
-#svg .selglow { fill: none; stroke: #1f6feb55; stroke-linecap: round; }
-#svg .hipath { fill: none; stroke: #ffd43b; stroke-width: 5; stroke-linecap: round; opacity: .9; }
-#svg .len rect { fill: #fff; stroke: #4a5563; stroke-width: .8; } #svg .len text { font: 600 12px var(--mono); fill: #1d2733; text-anchor: middle; }
-#svg .len { cursor: text; } #svg .len.check rect { stroke: #e8590c; fill: #fff4e6; } #svg .len.check text { fill: #c2410c; }
-#svg .binfo { font: 10px var(--mono); fill: #8a94a3; text-anchor: middle; }
-#svg .brk { fill: #3b4654; } #svg .openend { fill: #fff; stroke: #8a94a3; stroke-width: 1.4; stroke-dasharray: 2 2; }
-#svg .nodehit { fill: transparent; cursor: move; } #svg .nodesel { fill: none; stroke: #1f6feb; stroke-width: 2; }
-#svg .conn .body { fill: url(#cg); stroke: #2b3440; stroke-width: 1.2; } #svg .conn .face { fill: #2b3440; } #svg .conn .latch { fill: #8a94a3; }
-#svg .conn .rib { stroke: #8a94a3; stroke-width: .8; } #svg .conn .tail { stroke: #3b4654; stroke-width: 3; }
-#svg .conn.half .body { fill: #fff4e0; } #svg .sel .body, #svg .sel .ringo { stroke: #1f6feb; stroke-width: 2.4; }
-#svg .ringo { fill: #fff; stroke: #2b3440; stroke-width: 2; } #svg .ringi { fill: #2b3440; } #svg .ring .tail { stroke: #3b4654; stroke-width: 3; }
-#svg .splice { fill: #2b3440; stroke: #fff; stroke-width: 1.5; }
-#svg .wallline { stroke: #2b3440; stroke-width: 3; } #svg .hatch { stroke: #2b3440; stroke-width: 1; } #svg .gland { fill: #e2b33c; stroke: #2b3440; stroke-width: 1.2; }
-#svg .ctag { font: 700 12px var(--mono); fill: #1d2733; } #svg .csub { font: 10px var(--font); fill: #6b7787; }
-#svg .item { cursor: pointer; } #svg .preview { stroke: #1f6feb; stroke-width: 2; stroke-dasharray: 5 4; }
-#svg .droptarget { stroke: #1f6feb55 !important; }
+.hdraw .bundle { fill: none; stroke: #3b4654; stroke-linecap: round; stroke-linejoin: round; }
+.hdraw .bcore { fill: none; stroke: #6d7886; stroke-linecap: round; }
+.hdraw .seghit { fill: none; stroke: transparent; cursor: pointer; pointer-events: stroke; } .hdraw .seghit:hover { stroke: #1f6feb22; }
+.hdraw .selglow { fill: none; stroke: #1f6feb55; stroke-linecap: round; }
+.hdraw .hipath { fill: none; stroke: #ffd43b; stroke-width: 5; stroke-linecap: round; opacity: .9; }
+.hdraw .len rect { fill: #fff; stroke: #4a5563; stroke-width: .8; } .hdraw .len text { font: 600 12px var(--mono); fill: #1d2733; text-anchor: middle; }
+.hdraw .len { cursor: text; } .hdraw .len.check rect { stroke: #e8590c; fill: #fff4e6; } .hdraw .len.check text { fill: #c2410c; }
+.hdraw .binfo { font: 10px var(--mono); fill: #8a94a3; text-anchor: middle; }
+.hdraw .brk { fill: #3b4654; } .hdraw .openend { fill: #fff; stroke: #8a94a3; stroke-width: 1.4; stroke-dasharray: 2 2; }
+.hdraw .nodehit { fill: transparent; cursor: move; } .hdraw .nodesel { fill: none; stroke: #1f6feb; stroke-width: 2; }
+.hdraw .conn .body { fill: url(#cg); stroke: #2b3440; stroke-width: 1.2; } .hdraw .conn .face { fill: #2b3440; } .hdraw .conn .latch { fill: #8a94a3; }
+.hdraw .conn .rib { stroke: #8a94a3; stroke-width: .8; } .hdraw .conn .tail { stroke: #3b4654; stroke-width: 3; }
+.hdraw .conn.half .body { fill: #fff4e0; } .hdraw .sel .body, .hdraw .sel .ringo { stroke: #1f6feb; stroke-width: 2.4; }
+.hdraw .ringo { fill: #fff; stroke: #2b3440; stroke-width: 2; } .hdraw .ringi { fill: #2b3440; } .hdraw .ring .tail { stroke: #3b4654; stroke-width: 3; }
+.hdraw .splice { fill: #2b3440; stroke: #fff; stroke-width: 1.5; }
+.hdraw .wallline { stroke: #2b3440; stroke-width: 3; } .hdraw .hatch { stroke: #2b3440; stroke-width: 1; } .hdraw .gland { fill: #e2b33c; stroke: #2b3440; stroke-width: 1.2; }
+.hdraw .ctag { font: 700 12px var(--mono); fill: #1d2733; } .hdraw .csub { font: 10px var(--font); fill: #6b7787; }
+.hdraw .item { cursor: pointer; } .hdraw .preview { stroke: #1f6feb; stroke-width: 2; stroke-dasharray: 5 4; }
+.hdraw .droptarget { stroke: #1f6feb55 !important; }
 
 /* right */
 .rsec { padding: 10px 12px 4px; font-weight: 700; font-size: 10.5px; color: var(--ink3); text-transform: uppercase; letter-spacing: .04em; display: flex; align-items: center; gap: 6px; }
@@ -172,23 +172,23 @@ input, select { font: inherit; color: inherit; }
 .menu .mh { padding: 4px 10px; font-size: 10.5px; color: var(--ink3); font-weight: 600; text-transform: uppercase; }
 .toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); background: #16243b; color: #fff; padding: 8px 14px; border-radius: 6px; z-index: 40; font-size: 12px; max-width: 760px; }
 .toast .link { color: #9cc2ff; margin-left: 10px; font-size: 12px; }
-#svg .bendh { fill: #fff; stroke: #1f6feb; stroke-width: 2; cursor: move; }
+.hdraw .bendh { fill: #fff; stroke: #1f6feb; stroke-width: 2; cursor: move; }
 
 /* connector tables (studio-tables.js) */
-#svg .tleader { stroke: #8a94a3; stroke-width: 1; stroke-dasharray: 3 3; }
-#svg .ctable .tbox { fill: #fff; stroke: #4a5563; stroke-width: 1; } #svg .ctable .thead { fill: #eef1f5; stroke: #4a5563; stroke-width: 1; cursor: move; }
-#svg .ctable .tht { font: 700 11px var(--mono); fill: #1d2733; cursor: move; } #svg .ctable .ths { font: 9.5px var(--font); fill: #6b7787; cursor: move; }
-#svg .ctable .tch { font: 600 9px var(--font); fill: #7b8898; } #svg .ctable .tc { font: 10px var(--mono); fill: #1d2733; }
-#svg .ctable .tc.b { font-weight: 700; } #svg .ctable .tc.d { fill: #6b7787; } #svg .ctable .tc.w { fill: #c2410c; font-weight: 700; }
-#svg .ctable .trow { stroke: #e2e6eb; stroke-width: 1; } #svg .ctable .trowhi { fill: #fff3bf; }
+.hdraw .tleader { stroke: #8a94a3; stroke-width: 1; stroke-dasharray: 3 3; }
+.hdraw .ctable .tbox { fill: #fff; stroke: #4a5563; stroke-width: 1; } .hdraw .ctable .thead { fill: #eef1f5; stroke: #4a5563; stroke-width: 1; cursor: move; }
+.hdraw .ctable .tht { font: 700 11px var(--mono); fill: #1d2733; cursor: move; } .hdraw .ctable .ths { font: 9.5px var(--font); fill: #6b7787; cursor: move; }
+.hdraw .ctable .tch { font: 600 9px var(--font); fill: #7b8898; } .hdraw .ctable .tc { font: 10px var(--mono); fill: #1d2733; }
+.hdraw .ctable .tc.b { font-weight: 700; } .hdraw .ctable .tc.d { fill: #6b7787; } .hdraw .ctable .tc.w { fill: #c2410c; font-weight: 700; }
+.hdraw .ctable .trow { stroke: #e2e6eb; stroke-width: 1; } .hdraw .ctable .trowhi { fill: #fff3bf; }
 .mcheck { display: flex; align-items: center; gap: 8px; padding: 5px 10px; cursor: pointer; } .mcheck:hover { background: var(--accent-soft); }
 .tb.on2 { color: var(--accent-ink); background: var(--accent-soft); }
 /* parts (studio-parts.js) */
-#svg .prot { fill: none; stroke-linecap: butt; stroke-linejoin: round; opacity: .55; }
-#svg .prot-conduit { stroke: #6b7787; stroke-dasharray: 3 2; } #svg .prot-sleeve { stroke: #2f6f9f; stroke-dasharray: 1 1.5; }
-#svg .prot-shrink { stroke: #111; opacity: .35; } #svg .prot-tape { stroke: #1b1b1b; stroke-dasharray: 6 3; opacity: .3; }
-#svg .protl { font: 600 10px var(--mono); fill: #4a5563; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
-#svg .fix rect, #svg .fix path { fill: #2f9e44; stroke: #1d5f2b; stroke-width: 1; } #svg .fix circle { fill: #fff; stroke: #1d2733; stroke-width: 1.5; } #svg .fix .grom { fill: #343a40; }
+.hdraw .prot { fill: none; stroke-linecap: butt; stroke-linejoin: round; opacity: .55; }
+.hdraw .prot-conduit { stroke: #6b7787; stroke-dasharray: 3 2; } .hdraw .prot-sleeve { stroke: #2f6f9f; stroke-dasharray: 1 1.5; }
+.hdraw .prot-shrink { stroke: #111; opacity: .35; } .hdraw .prot-tape { stroke: #1b1b1b; stroke-dasharray: 6 3; opacity: .3; }
+.hdraw .protl { font: 600 10px var(--mono); fill: #4a5563; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.hdraw .fix rect, .hdraw .fix path { fill: #2f9e44; stroke: #1d5f2b; stroke-width: 1; } .hdraw .fix circle { fill: #fff; stroke: #1d2733; stroke-width: 1.5; } .hdraw .fix .grom { fill: #343a40; }
 .wt select { height: 22px; font-size: 10.5px; max-width: 150px; border: 1px solid var(--line); border-radius: 3px; }
 .field select { height: 26px; border: 1px solid var(--line); border-radius: 4px; width: 100%; }
 select.open { border-color: var(--accent) !important; background: var(--accent-soft); } select.bad { border-color: var(--err) !important; background: var(--err-soft); }
@@ -198,12 +198,12 @@ select.open { border-color: var(--accent) !important; background: var(--accent-s
 .cbar { flex-wrap: nowrap; overflow: hidden; } .cbar .tb { white-space: nowrap; }
 .cbar > .tb, .cbar > .tsep { flex: none; } .cbar > .sp { flex: 1 1 0; min-width: 8px; } .cbar .steps { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 /* lengths (studio-lengths.js) */
-#svg .segno circle { fill: #1f6feb; stroke: #fff; stroke-width: 2; } #svg .segno text { font: 700 11px var(--mono); fill: #fff; }
-#svg .estl { font: italic 10px var(--font); fill: #c2410c; }
+.hdraw .segno circle { fill: #1f6feb; stroke: #fff; stroke-width: 2; } .hdraw .segno text { font: 700 11px var(--mono); fill: #fff; }
+.hdraw .estl { font: italic 10px var(--font); fill: #c2410c; }
 .lent input.lenin { width: 74px; height: 22px; border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; font: 11px var(--mono); }
 .lent input.lenin.check { border-color: #e8590c; background: #fff4e6; } .lent td { padding: 2px 5px; }
 .sch .cablemark { fill: none; stroke: #1d2733; stroke-width: .45; }
-#svg .cabtag rect { fill: #fff; stroke: #0c8599; stroke-width: 1.5; } #svg .cabtag text { font: 700 10px var(--mono); fill: #0c8599; }
+.hdraw .cabtag rect { fill: #fff; stroke: #0c8599; stroke-width: 1.5; } .hdraw .cabtag text { font: 700 10px var(--mono); fill: #0c8599; }
 /* changes and releases (studio-changes.js) */
 .htab .badge { background: var(--err); color: #fff; border-radius: 8px; font-size: 10px; padding: 0 5px; margin-left: 3px; font-weight: 700; }
 .rev { display: inline-block; border: 1px solid var(--ok); color: var(--ok); border-radius: 4px; font: 700 10px var(--mono); padding: 0 4px; margin-left: 3px; } .rev.changed { border-color: var(--warn); color: var(--warn); }
@@ -211,3 +211,16 @@ select.open { border-color: var(--accent) !important; background: var(--accent-s
 .chgh { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; } .chgh .ms { color: var(--warn); font-size: 18px; }
 .chgl { padding: 3px 0; border-top: 1px solid #f3e6c8; } .chgl.other { opacity: .6; } .chgl .dim { font-size: 10.5px; }
 .relrow { display: flex; align-items: center; gap: 4px; margin: 6px 12px; font-size: 11.5px; }
+/* prints (studio-sheet.js) */
+.sheetbody { background: #7b8898; padding: 14px; display: grid; place-items: center; overflow: auto; } .sheetsvg { width: 100%; height: 100%; max-height: 100%; background: #fff; box-shadow: 0 4px 20px #0005; }
+.sheetsvg .fr { fill: none; stroke: #1d2733; stroke-width: .7; } .sheetsvg .fr2 { fill: none; stroke: #1d2733; stroke-width: .35; }
+.sheetsvg .sh2 { font: 700 3.4px var(--font); fill: #1d2733; letter-spacing: .1px; } .sheetsvg .sg { font: 700 2.8px var(--font); fill: #4a5a6c; }
+.sheetsvg .st { font: 2.6px var(--font); fill: #1d2733; } .sheetsvg .st.b { font-weight: 700; font-size: 3px; } .sheetsvg .st.dim { fill: #6b7787; }
+.sheetsvg .ttag { font: 700 6px var(--mono); fill: #1d2733; } .sheetsvg .ttag2 { font: 700 4px var(--mono); fill: #1d2733; }
+.sheetsvg .tbk rect { fill: none; stroke: #1d2733; stroke-width: .35; }
+.sheetsvg .nfp text { font: 800 15px var(--font); fill: #c8372d; opacity: .22; } .sheetsvg .nfp text.why { font: 700 4.2px var(--font); opacity: .6; }
+.sheetsvg .ov { fill: none; stroke-width: .9; } .sheetsvg .ov.conn { stroke: #1d2733; } .sheetsvg .ov.gland { stroke: #b26f00; stroke-dasharray: 2 1; } .sheetsvg .ov.shared { stroke: #6b7787; stroke-dasharray: .6 1.2; }
+.sheetsvg .ovl { font: 600 2.7px var(--font); fill: #1d2733; paint-order: stroke; stroke: #fff; stroke-width: 1.4px; }
+.sheetsvg .ovb rect:first-child { fill: #fff; stroke-width: .8; }
+@media print { body { background: #fff; } .app, .ovhead, .toast, .menu { display: none !important; } .overlay { position: static; background: none; display: block; } .ovbox { width: 100%; height: auto; box-shadow: none; } .sheetbody { background: none; padding: 0; } .sheetsvg { box-shadow: none; } @page { size: A3 landscape; margin: 0; } }
+.sheetsvg .ovb .st { font-size: 3.3px; } .sheetsvg .ovb .ttag2 { font-size: 5px; } .sheetsvg .ovl { font-size: 3.3px; }

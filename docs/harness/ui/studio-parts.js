@@ -198,7 +198,8 @@ EXT.checks.push((h, p, ck) => {
 EXT.steps.push(h => { if (!connectorsOf(h).length) return []; const oc = openChoices(h), n = openCount(oc); return [[oc.nofit.length ? 'err' : n ? 'todo' : 'done', 'To choose', oc.nofit.length ? n + ' · ' + oc.nofit.length + ' no fit' : n]]; });
 EXT.toolbar.push(h => `<button class="tb" data-act="autoFill" title="Choose every part where exactly one fits: housings, terminals, seals, ring terminals; plugs and locks follow (A)" ${openChoices(h).auto ? '' : 'disabled'}><span class="ms">auto_fix</span>Auto-fill</button>`);
 EXT.keys.a = () => ACT.autoFill();
-EXT.harnessSections.push(h => {
+// the bill of materials of a harness: { rows: [{ group, name, n, unit }], wires: { count, cut, cu } } - for the page and the sheet
+function harnessBom(h) {
   const rows = {}, add = (group, name, n, unit) => { const key = group + '|' + name; rows[key] = rows[key] || { group, name, n: 0, unit: unit || 'pc' }; rows[key].n += n; };
   for (const k of connectorsOf(h)) { const c = chartOf(k), H = c.housing && LIB.housings[c.housing]; if (!H) continue; add('Housings', H.name, 1); if (H.lock) add('Housings', H.lock, 1);
     for (const r of chartRows(h, k)) { if (r.term) add('Terminals', termById(r.term).name, 1); if (r.seal) add('Seals', sealById(r.seal).name, 1); if (r.plug) add('Cavity plugs', H.plug, 1); } }
@@ -208,11 +209,14 @@ EXT.harnessSections.push(h => {
     if (p.kind === 'tape') add('Protections', LIB.protections.tape.name, Math.PI * d * s.len / (19 * 0.5) / 1000, 'm');
     else add('Protections', LIB.protections[p.kind].name + ' ' + protSize(p.kind, d) + ' mm', s.len / 1000, 'm'); }
   for (const f of Object.values((S.fix || {})[h] || {})) add('Fixings', LIB.fixings[f].name, 1);
-  const rs = routes(h).filter(r => r.cut), cut = rs.reduce((n, r) => n + r.cut, 0), cu = rs.reduce((n, r) => n + r.w.csa * r.cut * 0.00896, 0);
-  const order = ['Housings', 'Terminals', 'Seals', 'Cavity plugs', 'Ring terminals', 'Protections', 'Fixings'], list = Object.values(rows).sort((a, b2) => order.indexOf(a.group) - order.indexOf(b2.group));
+  const rs = routes(h).filter(r => r.cut), order = ['Housings', 'Terminals', 'Seals', 'Cavity plugs', 'Ring terminals', 'Protections', 'Fixings'];
+  return { rows: Object.values(rows).sort((a, b2) => order.indexOf(a.group) - order.indexOf(b2.group)), wires: { count: rs.length, cut: rs.reduce((n, r) => n + r.cut, 0), cu: rs.reduce((n, r) => n + r.w.csa * r.cut * 0.00896, 0) } };
+}
+EXT.harnessSections.push(h => {
+  const bom = harnessBom(h), list = bom.rows;
   return `<div class="rsec"><span class="ms">inventory_2</span>Bill of materials</div><div style="padding:0 8px"><table class="wt bom"><tbody>
     ${list.length ? list.map((r, i) => `${i === 0 || list[i - 1].group !== r.group ? `<tr class="g"><td colspan="2">${esc(r.group)}</td></tr>` : ''}<tr><td>${esc(r.name)}</td><td class="mono">${r.unit === 'm' ? r.n.toFixed(2) + ' m' : r.n}</td></tr>`).join('') : '<tr><td class="dim" colspan="2">No part chosen yet: Auto-fill (A)</td></tr>'}
-    <tr class="g"><td colspan="2">Wires</td></tr><tr><td>${rs.length} wires, cut length</td><td class="mono">${(cut / 1000).toFixed(2)} m</td></tr><tr><td>Copper, about</td><td class="mono">${(cu / 1000).toFixed(2)} kg</td></tr></tbody></table></div>`;
+    <tr class="g"><td colspan="2">Wires</td></tr><tr><td>${bom.wires.count} wires, cut length</td><td class="mono">${(bom.wires.cut / 1000).toFixed(2)} m</td></tr><tr><td>Copper, about</td><td class="mono">${(bom.wires.cu / 1000).toFixed(2)} kg</td></tr></tbody></table></div>`;
 });
 // ---- commands
 Object.assign(ACT, {
