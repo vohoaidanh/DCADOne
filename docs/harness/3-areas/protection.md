@@ -23,6 +23,12 @@ components on the bundle. dcad does the same on its 2D topology; a covering is p
 proposed: the smallest part of that kind whose size range holds the bundle diameter (conduit inner diameter ≥ bundle; sleeve
 range; heat-shrink before / after shrinking). Tape takes a coverage (*50 % overlap*, *spiral*, *spot*).
 
+**PR-01a From the parts list and for every bundle.** In the Harness Studio a protection is dropped from *Protections and
+fixings* onto a bundle; *Protect all* puts the project's default protection (corrugated conduit) on every bundle that has none,
+each sized from its own bundle - as Zuken E3.formboard adds protection and tape from the segment diameter. Until the engineer
+fixes a part, the size follows the bundle; a fixed size that becomes too small is PR-04. The BOM gives conduit and sleeve
+in metres and tape from the bundle's circumference and the overlap.
+
 **PR-02 Offsets.** A protection covers its whole segment unless start and end offsets are typed (from node A, from node B).
 *Conduit on S4 (950 mm), 50 mm short of the connector at each end.*
 

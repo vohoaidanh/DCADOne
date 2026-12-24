@@ -150,3 +150,44 @@ All four as proposed: D-H48 (1), D-H47 (2), D-H49 (3), D-H50 (4, warn).
 | 4 | A harness made by dropping its first part was called *New harness* and took two undo steps | its name follows the places of its parts until one is typed; one undo step |
 | 5 | *Add all* only showed for two or more parts | shown from one |
 | 6 | Labels cut at the edges after *fit* | wider margins |
+
+## 10. Slices 1 and 2 (owner 2026-12-25: "hãy làm như ý bạn, chú ý kiểm tra so sánh học hỏi chức năng của các phần mềm khác như Capital, SKYCAD")
+
+### What the other tools do, and what the Studio takes
+
+| Tool (from its own pages) | What it does | In the Studio |
+|---|---|---|
+| Siemens Capital Harness Designer | a parts selector picks terminals, seals and wires per connector, with add-ons; the modular edition also cavity plugs, tapes, tubes, heat-shrink; bundle diameters, taping quantities, harness weight; connector, wire and splice tables filled by themselves | *Auto-fill* (housing, terminal, seal, ring terminal where exactly one fits; plugs and wedge locks follow); one click per group of the same choice (CN-04a); bundle Ø, tape quantity, copper weight in the BOM; tables filled from the data |
+| EPLAN Harness proD | per cavity: terminal / seal / cavity plug required; *AutoAttach parts*; clips with a 2D shape for the nailboard; surface protection on bundles; 1:1 nailboard | the chart's seal and plug follow the housing (sealed by the housing, a seal per wire); clips and grommets on nodes; protections on bundles; the 1:1 sheet is M4 |
+| Zuken E3.formboard | **branch rotation**; configurable connector tables placed by hand or automatically (pin, wire, cable, signal, gauge, colour, target); protection, labels and tape added from the segment diameter; bundle diameter by a packing algorithm | turn a branch by dragging its end (15° steps, Alt free), R / Shift+R, Shift+drag moves it; tables placed clear of each other and of the labels, columns chosen in the tool bar; *Protect all* sized by Ø |
+| SKYCAD Electrical (Pro tier) | harness diagrams, wire and cable lengths calculated, harness BOMs; reuse of systems and configurations | cut lengths and the BOM live; reuse of a harness is a later Quick start provider (§6) |
+
+dcad's own on top: placing is assigning (D-H47); one decision per kind of choice instead of per cavity; a part that cannot
+fit is an error with its place and the way out (*X20.M cavity 3: wire 21 is 2.5 mm², no terminal of the DT 4-way
+receptacle takes it - a larger cavity, or a smaller wire*), found on the demo machine by the agent's run.
+
+### Built
+
+- **Slice 1, the shape** (`studio.js`): bent bundles (double-click adds or removes a bend, drag it; drawing only, lengths
+  kept); a branch turns about where it hangs when its end is dragged (15° steps, Alt free), Shift+drag moves the whole
+  branch, R / Shift+R turn the selection; tables and labels turn with their branch. **Connector tables** (`studio-tables.js`):
+  one per connector, placed clear of the other tables and of the labels, dragged by the title, columns chosen (Cav, Wire,
+  Colour, mm², Terminal, Seal, Signal, To), T shows or hides them.
+- **Slice 2, the parts** (`studio-parts.js`): the connector chart in the part's Properties (housing from the mating parts,
+  terminal and seal per cavity, plug in empty cavities, the wedge lock); ring terminals by stud size and wire size;
+  *Auto-fill* (A); choice groups; *no fitting part* errors; protections dropped on a bundle or put on all (*Protect all*),
+  sized from the bundle; clips and grommets on bundles and nodes; a **bill of materials** per harness. The parts are made up
+  for the mockup (generic names, no maker part numbers) and are not library data.
+- The page gained the extension lists of §6 (`EXT`: layers, sections, checks, steps, tool bar, palette, drags, drops, keys);
+  both slices are files that add to them, the page itself knows nothing of terminals or tables.
+
+### The agent's run (2026-12-25)
+
+| # | Found | Done |
+|---|---|---|
+| 1 | W2 after *Generate all*: *Auto-fill* set 11 parts (4 housings, 4 terminals, 3 ring terminals); 10 cavities with 1.0 mm² wires had two fitting sockets; one click chose all 10; *Protect all* sized conduit NW 7 / NW 10 by Ø; a clip; two turns of S2's branch - **6 operations**; the BOM: 4 housings, 4 wedge locks, 14 terminals, 5 cavity plugs, 3 ring terminals, 3 m of conduit, 1 clip, 12.4 m of wire, about 0.15 kg of copper | as designed |
+| 2 | *Auto-fill* reported "-4 parts set": terminals are counted only once their housing is chosen | it counts what it sets |
+| 3 | Wire 21 (2.5 mm²) through X20, a DT size-16 cavity: no terminal fits; it stayed an open choice, the step said done | a *no fitting part* error with the cavity, the wire and the way out; the step shows it in red |
+| 4 | The step bar wrapped onto two lines | shorter labels |
+| 5 | Protection labels sat on the length labels; a table covered the label of SP1 | protection labels further along the bundle; tables keep clear of part labels |
+| 6 | Turning by drag: E2's branch to 15°, drawn length kept; Shift+drag moved E1 with its table; a bend; a table moved by its title - each one undo step; 5/5 wires still routed, cut lengths unchanged | as designed |

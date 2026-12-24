@@ -10,6 +10,12 @@ const OD = { 0.5: 1.6, 0.75: 1.9, 1: 2.1, 1.5: 2.4, 2.5: 3.0, 4: 3.7, 6: 4.3, 10
 const WIRE_RGB = { RD: '#d62828', BK: '#1b1b1b', BN: '#7f4f24', WH: '#ffffff', YE: '#f2c94c', GN: '#2b9348', BU: '#1d4ed8', GY: '#8d99ae', OG: '#f77f00', VT: '#7b2cbf', PK: '#f4a6c6' };
 const ST = { h: null, sel: null, view: {}, tool: 'select', from: null, open: {}, search: '', hi: null, drag: null, dragItem: null, overlayPage: 0 };
 const M = { ops: 0, switches: 0, views: 0, t0: null };
+// extension points of the page (studio-proposal §6): a feature adds to these lists from its own file, never edits the page.
+// layers(h, ctx) -> { under, over } markup; itemSections(k, h) / segSections(sid, h) / harnessSections(h) -> markup;
+// checks(h, p, ck) -> checklist lines; palette(h) -> left-panel markup; steps(h) -> [[state, label, value]];
+// toolbar(h) -> buttons; drags(e, h) -> { apply(dx, dy), description } | null; drops(h, payload, at) -> true when taken;
+// onSplit(h, oldSeg, newSeg); keys[letter](e)
+const EXT = { layers: [], itemSections: [], segSections: [], harnessSections: [], checks: [], palette: [], steps: [], toolbar: [], drags: [], drops: [], onSplit: [], keys: {} };
 
 // ================= model helpers (the page's view of m1-model.js)
 // two steps the engineer did as one (make a harness by dropping its first part) become one undo step and one operation
@@ -116,15 +122,57 @@ function suggestions() {
 // ---- building the drawing
 function newNode(h, p) { const id = 'n' + S.nextNode++; topo(h).nodes[id] = { id, x: Math.round(p.x), y: Math.round(p.y) }; return id; }
 function addSeg(h, a, b, len) { const id = 's' + S.nextNode++; topo(h).segs[id] = { id, a, b, len: len || DRAFT, check: !len }; return id; }
+const segPts = (t, s) => [t.nodes[s.a], ...(s.bends || []), t.nodes[s.b]];
 const neighbours = (h, n) => Object.values(topo(h).segs).filter(s => s.a === n || s.b === n).map(s => s.a === n ? s.b : s.a);
 const segBetween = (h, a, b) => Object.values(topo(h).segs).find(s => (s.a === a && s.b === b) || (s.a === b && s.b === a));
 function putItem(h, k, n) { if (itemKind(k) === 'connector') S.ends[k] = Object.assign({}, S.ends[k], { node: n, hand: h }); else S.other[h][k] = n; }
+// split a bundle at the point nearest p (on a bent bundle, on the nearest piece); the real length is shared by the drawn length
 function splitSeg(h, sid, p) {
-  const t = topo(h), s = t.segs[sid], A = t.nodes[s.a], B = t.nodes[s.b], dx = B.x - A.x, dy = B.y - A.y;
-  const tt = Math.max(0.15, Math.min(0.85, ((p.x - A.x) * dx + (p.y - A.y) * dy) / (dx * dx + dy * dy || 1)));
-  const n = newNode(h, { x: A.x + dx * tt, y: A.y + dy * tt });
-  const l1 = Math.min(Math.max(STEP, Math.round(s.len * tt / STEP) * STEP), s.len - STEP);
-  const s2 = { id: 's' + S.nextNode++, a: n, b: s.b, len: s.len - l1, check: s.check }; s.b = n; s.len = l1; t.segs[s2.id] = s2; return n;
+  const t = topo(h), s = t.segs[sid], pts = segPts(t, s), spans = [];
+  let bi = 0, bt = 0.5, bd = Infinity;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1; spans.push(Math.sqrt(L));
+    const tt = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)), d = Math.hypot(a.x + dx * tt - p.x, a.y + dy * tt - p.y);
+    if (d < bd) { bd = d; bi = i; bt = tt; }
+  }
+  if (pts.length === 2) bt = Math.max(0.15, Math.min(0.85, bt));
+  const a = pts[bi], b = pts[bi + 1], total = spans.reduce((x, y) => x + y, 0) || 1;
+  const frac = Math.max(0.1, Math.min(0.9, (spans.slice(0, bi).reduce((x, y) => x + y, 0) + spans[bi] * bt) / total));
+  const n = newNode(h, { x: a.x + (b.x - a.x) * bt, y: a.y + (b.y - a.y) * bt });
+  const l1 = Math.min(Math.max(STEP, Math.round(s.len * frac / STEP) * STEP), s.len - STEP), bends = s.bends || [];
+  const s2 = { id: 's' + S.nextNode++, a: n, b: s.b, len: s.len - l1, check: s.check, bends: bends.slice(bi) };
+  s.b = n; s.len = l1; s.bends = bends.slice(0, bi); t.segs[s2.id] = s2;
+  EXT.onSplit.forEach(f => f(h, sid, s2.id));
+  return n;
+}
+// ---- the shape of the drawing (owner 2026-12-24; Zuken E3.formboard: branch rotation). Positions are only the drawing.
+function sideOf(h, n, cut) { const seen = new Set([n]), q = [n]; while (q.length) { const u = q.pop(); for (const m of neighbours(h, u)) { if (u === n && m === cut) continue; if (!seen.has(m)) { seen.add(m); q.push(m); } } } return seen; }
+// the branch hanging at node n: n and everything beyond it, seen from the larger rest; pivot = the node it hangs from
+function branchAt(h, n) {
+  const ns = neighbours(h, n); if (!ns.length) return { nodes: new Set([n]), pivot: null };
+  let parent = ns[0], best = -1; for (const m of ns) { const sz = sideOf(h, m, n).size; if (sz > best) { best = sz; parent = m; } }
+  return { nodes: sideOf(h, n, parent), pivot: parent };
+}
+function attachedKeys(h, nodes) { const tb = topo(h).tables || {}; return Object.keys(tb).filter(k => nodes.has(nodeOfItem(h, k))); }
+function moveNodes(h, nodes, dx, dy) {
+  const t = topo(h);
+  for (const id of nodes) { t.nodes[id].x += dx; t.nodes[id].y += dy; }
+  for (const s of Object.values(t.segs)) if (nodes.has(s.a) && nodes.has(s.b)) (s.bends || []).forEach(q => { q.x += dx; q.y += dy; });
+  for (const k of attachedKeys(h, nodes)) { t.tables[k].x += dx; t.tables[k].y += dy; }
+}
+function rotateNodes(h, nodes, pivot, deg) {
+  const t = topo(h), P = t.nodes[pivot], c = Math.cos(deg * Math.PI / 180), sn = Math.sin(deg * Math.PI / 180);
+  const rot = q => { const x = q.x - P.x, y = q.y - P.y; q.x = Math.round(P.x + x * c - y * sn); q.y = Math.round(P.y + x * sn + y * c); };
+  for (const id of nodes) rot(t.nodes[id]);
+  for (const s of Object.values(t.segs)) if (nodes.has(s.a) || nodes.has(s.b)) (s.bends || []).forEach(rot);
+  for (const k of attachedKeys(h, nodes)) rot(t.tables[k]);
+}
+function turnSelected(deg) {
+  const h = curH(), sel = ST.sel; if (!h || !sel) { toast('Select a part, a node or a bundle of the branch to turn'); return; }
+  let n = sel.kind === 'node' ? sel.id : sel.kind === 'item' ? nodeOfItem(h, sel.id) : null;
+  if (sel.kind === 'seg') { const sg = topo(h).segs[sel.id]; if (!sg) return; n = sideOf(h, sg.b, sg.a).size <= sideOf(h, sg.a, sg.b).size ? sg.b : sg.a; }
+  const br = n && branchAt(h, n); if (!br || !br.pivot) { toast('That part hangs on nothing to turn about'); return; }
+  cmd(`Turn branch ${deg > 0 ? '+' : ''}${deg}°`, () => rotateNodes(h, br.nodes, br.pivot, deg)); render();
 }
 // where a new branch hangs: a node with a part on it gets a breakout next to it, so parts stay at branch ends
 function attachPoint(h, n, toward) {
@@ -281,6 +329,7 @@ function left() {
     const vg = viaGround(h).filter(match);
     if (vg.length) { const o = !!ST.open.ground; html += `<div class="grp"><button data-act="fold" data-id="ground"><span class="ms">${o ? 'expand_more' : 'chevron_right'}</span>Only through a shared ground point · ${vg.length}</button></div>` + (o ? `<div class="lnote">Wired to a ground point ${esc(htag(h))} also lands on: they usually belong to another harness.</div>` + vg.map(k => partRow(k, h, {})).join('') : ''); }
   }
+  if (h) html += EXT.palette.map(f => f(h)).join('');
   const fr = h ? frontier(h) : [];
   const vgs = h ? viaGround(h) : [], rest = allItems().filter(match).filter(k => !(h && (nodeOfItem(h, k) || fr.includes(k) || vgs.includes(k))));
   const free = rest.filter(k => !ownerOf(k) && !placedHarnesses(k).length);
@@ -309,13 +358,16 @@ function centre() {
   }
   const h = x ? x.id : null, p = h ? progress(h) : null;
   const st = (ok, todo) => ok ? 'done' : todo ? 'todo' : '';
-  const steps = h ? [[p.placed ? 'done' : 'todo', 'Parts', p.placed], [st(!p.fr.length && p.placed, p.fr.length), 'Wired, not placed', p.fr.length], [st(p.segs && !p.toType, p.toType), 'Lengths to type', p.toType], [st(p.rs.length && p.routed === p.rs.length, p.rs.length - p.routed), 'Routed', p.routed + '/' + p.rs.length]] : [];
+  const steps = h ? [[p.placed ? 'done' : 'todo', 'Parts', p.placed], [st(!p.fr.length && p.placed, p.fr.length), 'Not placed', p.fr.length], [st(p.segs && !p.toType, p.toType), 'Lengths', p.toType], [st(p.rs.length && p.routed === p.rs.length, p.rs.length - p.routed), 'Routed', p.routed + '/' + p.rs.length], ...EXT.steps.flatMap(f => f(h) || [])] : [];
   $('#center').innerHTML = `<div class="cbar">
       <button class="tb ${ST.tool === 'select' ? 'on' : ''}" data-act="tool" data-id="select" title="Select, move (V)"><span class="ms">arrow_selector_tool</span></button>
       <button class="tb ${ST.tool === 'bundle' ? 'on' : ''}" data-act="tool" data-id="bundle" title="Draw a bundle by hand (B): click, click"><span class="ms">polyline</span></button>
       <span class="tsep"></span><button class="tb" data-act="fit" title="Fit (F)"><span class="ms">fit_screen</span></button>
       <button class="tb" data-act="lengths" title="Type the draft lengths one after the other (L)" ${h && p.toType ? '' : 'disabled'}><span class="ms">straighten</span>Lengths</button>
+      <button class="tb" data-act="turn" data-deg="-15" title="Turn the selected branch 15° left (Shift+R)" ${ST.sel && h ? '' : 'disabled'}><span class="ms">rotate_left</span></button>
+      <button class="tb" data-act="turn" data-deg="15" title="Turn the selected branch 15° right (R)" ${ST.sel && h ? '' : 'disabled'}><span class="ms">rotate_right</span></button>
       <button class="tb" data-act="delSel" title="Remove the selection (Del)" ${ST.sel && h ? '' : 'disabled'}><span class="ms">delete</span></button>
+      ${h ? EXT.toolbar.map(f => f(h)).join('') : ''}
       <span class="sp"></span><div class="steps">${steps.map((s, i) => `<span class="step ${s[0]}"><span class="n">${s[0] === 'done' ? '<span class="ms">check</span>' : i + 1}</span>${s[1]} <b>${s[2]}</b></span>`).join('')}</div></div>
     <div class="canvas" id="canvas"><svg id="svg"></svg>${welcome(h)}<div class="prompt">${promptText(h, p)}</div><input id="lenInput" class="leninput" hidden></div>`;
   if (h) drawSvg(h, p);
@@ -349,12 +401,15 @@ function drawSvg(h, p) {
   const widthOf = id => b[id] ? Math.max(6, Math.min(16, 3 + b[id].d * 0.9)) : 6;
   let under = '', bund = '', over = '', lens = '', marks = '', hits = '';
   for (const s of Object.values(t.segs)) {
-    const A = t.nodes[s.a], B = t.nodes[s.b]; if (!A || !B) continue;
-    const w = widthOf(s.id), P = `x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"`;
-    if (ST.sel && ST.sel.kind === 'seg' && ST.sel.id === s.id) under += `<line ${P} class="selglow" stroke-width="${w + 12}"/>`;
-    bund += `<line ${P} class="bundle" stroke-width="${w}"/><line ${P} class="bcore" stroke-width="${Math.max(1.5, w * .35)}"/>`;
-    if (hiSegs.has(s.id)) over += `<line ${P} class="hipath"/>`;
-    hits += `<line ${P} class="seghit" data-seg="${s.id}" stroke-width="${w + 14}"/>`;
+    const pts = segPts(t, s); if (pts.some(q => !q)) continue;
+    const w = widthOf(s.id), P = `points="${pts.map(q => q.x + ',' + q.y).join(' ')}"`, isSel = ST.sel && ST.sel.kind === 'seg' && ST.sel.id === s.id;
+    if (isSel) under += `<polyline ${P} class="selglow" stroke-width="${w + 12}"/>`;
+    bund += `<polyline ${P} class="bundle" stroke-width="${w}"/><polyline ${P} class="bcore" stroke-width="${Math.max(1.5, w * .35)}"/>`;
+    if (hiSegs.has(s.id)) over += `<polyline ${P} class="hipath"/>`;
+    hits += `<polyline ${P} class="seghit" data-seg="${s.id}" stroke-width="${w + 14}"/>`;
+    if (isSel) (s.bends || []).forEach((q, i) => { hits += `<rect class="bendh" data-bend="${s.id}:${i}" x="${q.x - 6}" y="${q.y - 6}" width="12" height="12"/>`; });
+    let bi = 0, bl = -1; for (let i = 0; i < pts.length - 1; i++) { const d = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y); if (d > bl) { bl = d; bi = i; } }
+    const A = pts[bi], B = pts[bi + 1];
     const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, len = Math.hypot(B.x - A.x, B.y - A.y) || 1; let nx = -(B.y - A.y) / len, ny = (B.x - A.x) / len; if (ny > 0) { nx = -nx; ny = -ny; }
     let ang = Math.atan2(B.y - A.y, B.x - A.x) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
     const txt = s.len + (s.check ? ' ?' : ''), tw = txt.length * 7.6 + 10;
@@ -382,6 +437,8 @@ function drawSvg(h, p) {
     });
     hits += `<circle class="nodehit" data-node="${n.id}" cx="${n.x}" cy="${n.y}" r="10"/>`;
   }
+  const ext = EXT.layers.map(f => f(h, { t, p, b, rs, widthOf })).filter(Boolean);
+  under = ext.map(x => x.under || '').join('') + under; marks += ext.map(x => x.over || '').join('');
   if (ST.tool === 'bundle' && ST.from && ST.mouse) { const a = ST.from.node ? t.nodes[ST.from.node] : ST.from.p; if (a) over += `<line class="preview" x1="${a.x}" y1="${a.y}" x2="${ST.mouse.x}" y2="${ST.mouse.y}"/>`; }
   svg.innerHTML = `<defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#e2e6eb"/></pattern>
     <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#cfd5dc"/></linearGradient></defs>
@@ -397,7 +454,8 @@ function showNode(h, n) {
 }
 function fit(h) {
   const t = topo(h), ns = Object.values(t.nodes), box = $('#canvas'); if (!ns.length || !box) return;
-  const x0 = Math.min(...ns.map(n => n.x)) - 230, x1 = Math.max(...ns.map(n => n.x)) + 230, y0 = Math.min(...ns.map(n => n.y)) - 90, y1 = Math.max(...ns.map(n => n.y)) + 90;
+  let x0 = Math.min(...ns.map(n => n.x)) - 230, x1 = Math.max(...ns.map(n => n.x)) + 230, y0 = Math.min(...ns.map(n => n.y)) - 90, y1 = Math.max(...ns.map(n => n.y)) + 90;
+  const c = document.getElementById('content'); if (c && curH() === h) { const bb = c.getBBox(); if (bb.width) { x0 = Math.min(x0, bb.x - 20); x1 = Math.max(x1, bb.x + bb.width + 20); y0 = Math.min(y0, bb.y - 20); y1 = Math.max(y1, bb.y + bb.height + 20); } }
   const s = Math.min(box.clientWidth / (x1 - x0), (box.clientHeight - 30) / (y1 - y0), 1.4);
   ST.view[h] = { s, x: x0 - (box.clientWidth / s - (x1 - x0)) / 2, y: y0 - ((box.clientHeight - 30) / s - (y1 - y0)) / 2 };
 }
@@ -437,6 +495,7 @@ function right() {
       <div class="field"><label>What</label><span>${esc(itemDesc(k))}</span></div><div class="field"><label>Where</label><span>${esc(placeName(k))}</span></div>
       <div class="field"><label>Harness</label><span>${ownerOf(k) ? chip(ownerOf(k)) : placedHarnesses(k).length ? placedHarnesses(k).map(chip).join(' ') + ' <span class="dim">(rings of each)</span>' : '<span class="pill none">none</span>'}</span></div>
       <div class="rsec"><span class="ms">timeline</span>Its wires · ${ws.length}</div><div style="padding:0 8px"><table class="wt"><thead><tr><th>${k.startsWith('cab:') ? '' : 'Pin'}</th><th>Wire</th><th>Colour</th><th>Goes to</th><th>Harness</th></tr></thead><tbody>${wireRows(k, h)}</tbody></table></div>
+      ${EXT.itemSections.map(f => f(k, h)).join('')}
       ${hw ? `<div class="rsec"><span class="ms">route</span>Wire ${esc(hw.num)} end to end</div>${story(hw.num)}` : ''}
       ${peek(ws.map(w => w.num), [tag], label(k) + ' and its wires')}
       ${h && nodeOfItem(h, k) ? `<div class="row" style="padding:0 10px 12px"><button class="btn" data-act="removeItem" data-id="${esc(k)}"><span class="ms">remove</span>Take off ${esc(htag(h))}</button></div>` : h ? `<div class="row" style="padding:0 10px 12px"><button class="btn primary" data-act="addOne" data-id="${esc(k)}"><span class="ms">add</span>Add to ${esc(htag(h))}</button></div>` : ''}`;
@@ -444,6 +503,7 @@ function right() {
     const s = topo(x.id).segs[sel.id], b = bundles(routes(x.id))[sel.id];
     html = s ? `<div class="rhead"><span class="ms">polyline</span><h3>Bundle</h3></div><div class="field"><label>Length mm</label><input data-act="segLen" value="${s.len}"></div>
       <div class="field"><label>Bundle</label><span>${b ? 'Ø ' + b.d + ' mm · ' + b.n + ' wires' : '<span class="dim">no wire yet</span>'}</span></div>
+      ${EXT.segSections.map(f => f(sel.id, x.id)).join('')}
       <div class="rsec">Wires in it</div><div style="padding:0 8px"><table class="wt"><tbody>${(b ? b.wires : []).map(w => `<tr data-act="hiWire" data-id="${w.id}"><td class="mono"><b>${esc(w.num)}</b></td><td class="mono">${esc(pinText(w.a))} → ${esc(pinText(w.b))}</td></tr>`).join('')}</tbody></table></div>` : '';
   } else if (x && x.topology) {
     const p = progress(x.id);
@@ -458,6 +518,8 @@ function right() {
       ${ck(p.rs.length && p.routed === p.rs.length ? 'ok' : 'todo', p.rs.length && p.routed === p.rs.length ? 'check_circle' : 'radio_button_unchecked', `<b>${p.routed}</b> / ${p.rs.length} wires routed`, p.outside.length ? p.outside.slice(0, 6).map(r => `<span class="dim">${esc(r.w.num)}: ${esc(r.why)}</span>`).join('<br>') : '')}
       ${p.pieces > 1 ? ck('warn', 'call_split', `<b>${p.pieces}</b> separate pieces on the drawing`, '<span class="dim">Join them with a bundle (B), or take the odd part off: a harness is one piece the shop builds.</span>') : ''}
       ${p.cross.length ? ck('err', 'error', `<b>${p.cross.length}</b> wire${p.cross.length > 1 ? 's' : ''} between ${esc(x.tag)} and another harness`, p.cross.map(w => `<span class="dim">${esc(w.num)}: ${esc(pinText(w.a))} → ${esc(pinText(w.b))}</span>`).join('<br>') + '<span class="dim">Move one end to the other harness, or put an inline connector between them.</span>') : ''}
+      ${EXT.checks.map(f => f(x.id, p, ck)).join('')}
+      ${EXT.harnessSections.map(f => f(x.id)).join('')}
       ${peek(wiresOfH(x.id).map(w => w.num), placedItems(x.id).filter(k => !k.startsWith('cab:')).map(k => k.split('.')[0]), 'the wires of ' + x.tag)}`;
   } else if (x) html = `<div class="rhead"><span class="sw" style="background:${x.color}"></span><h3>${esc(x.tag)}</h3></div><div class="field"><label>Name</label><span>${esc(x.name)}</span></div>${peek(wiresOfH(x.id).map(w => w.num), [x.cabinet], 'inside ' + x.cabinet)}`;
   else html = `<div class="empty">Select a part or a bundle.<br>Without a harness yet: start on the left.</div>${peek([], [], 'the machine')}`;
@@ -524,6 +586,7 @@ const ACT = {
   hiWire: el => { ST.hi = ST.hi === el.dataset.id ? null : el.dataset.id; render(); },
   tool: el => { ST.tool = el.dataset.id; ST.from = null; render(); },
   fit: () => { const h = curH(); if (h) { fit(h); render(); } },
+  turn: el => turnSelected(+el.dataset.deg),
   lengths: () => { const h = curH(); if (!h) return; const s = Object.values(topo(h).segs).filter(x => x.check)[0]; if (s) editLength(h, s.id); },
   delSel: () => { const h = curH(), s = ST.sel; if (!h || !s) return;
     if (s.kind === 'item') removeItem(h, s.id);
@@ -559,8 +622,11 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('pointerdown', e => {
   const h = curH(); if (!h || !e.target.closest || !e.target.closest('#svg') || e.button !== 0 || ST.tool !== 'select') return;
+  const before = JSON.stringify(topo(h)), start = svgPoint(e);
+  for (const f of EXT.drags) { const d = f(e, h); if (d) { ST.drag = Object.assign(d, { kind: 'ext', before, start, moved: false }); return; } }
+  if (e.target.dataset.bend) { const [sid, i] = e.target.dataset.bend.split(':'); ST.drag = { kind: 'ext', before, start, moved: false, description: 'Move bend', apply: (dx, dy) => { const q = topo(h).segs[sid].bends[+i]; q.x = Math.round(q.x + dx); q.y = Math.round(q.y + dy); } }; return; }
   const itemEl = e.target.closest('[data-item-on]'), n = e.target.dataset.node || (itemEl ? nodeOfItem(h, itemEl.dataset.itemOn) : null);
-  if (n) ST.drag = { kind: 'node', id: n, before: JSON.stringify(topo(h)), start: svgPoint(e), moved: false };
+  if (n) { const br = branchAt(h, n); ST.drag = { kind: 'node', id: n, shift: e.shiftKey, pivot: br.pivot, nodes: br.nodes, before, start, moved: false }; }
   else if (e.target.classList.contains('bg')) ST.drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, v: Object.assign({}, viewOf(h)), moved: false };
 });
 document.addEventListener('pointermove', e => {
@@ -568,21 +634,42 @@ document.addEventListener('pointermove', e => {
   if (ST.tool === 'bundle' && ST.from && e.target.closest && e.target.closest('#svg')) { ST.mouse = svgPoint(e); drawSvg(h, progress(h)); return; }
   const D = ST.drag; if (!D) return;
   if (D.kind === 'pan') { const v = viewOf(h); v.x = D.v.x - (e.clientX - D.sx) / v.s; v.y = D.v.y - (e.clientY - D.sy) / v.s; D.moved = true; }
-  else { const p = svgPoint(e); if (!D.moved && Math.hypot(p.x - D.start.x, p.y - D.start.y) < 3) return; S.topo[h] = JSON.parse(D.before); const nd = topo(h).nodes[D.id]; nd.x = Math.round(nd.x + p.x - D.start.x); nd.y = Math.round(nd.y + p.y - D.start.y); D.moved = true; }
+  else {
+    const p = svgPoint(e), dx = p.x - D.start.x, dy = p.y - D.start.y; if (!D.moved && Math.hypot(dx, dy) < 3) return;
+    S.topo[h] = JSON.parse(D.before); D.moved = true;
+    if (D.kind === 'ext') D.apply(dx, dy);
+    else if (D.shift) moveNodes(h, D.nodes, Math.round(dx), Math.round(dy));
+    else if (D.pivot && !e.altKey) { // the branch turns about where it hangs, in steps of 15°, its drawn length kept
+      const t = topo(h), P = t.nodes[D.pivot], N = t.nodes[D.id], a0 = Math.atan2(N.y - P.y, N.x - P.x), a1 = Math.atan2(N.y + dy - P.y, N.x + dx - P.x);
+      const snap = Math.round(a1 / (Math.PI / 12)) * (Math.PI / 12); rotateNodes(h, D.nodes, D.pivot, (snap - a0) * 180 / Math.PI);
+    } else { const nd = topo(h).nodes[D.id]; nd.x = Math.round(nd.x + dx); nd.y = Math.round(nd.y + dy); }
+  }
   drawSvg(h, progress(h));
 });
 document.addEventListener('pointerup', () => {
   const h = curH(), D = ST.drag; ST.drag = null; if (!h || !D) return; if (D.moved) ST.justDragged = true;
-  if (D.kind === 'node' && D.moved) { const after = JSON.stringify(S.topo[h]); S.topo[h] = JSON.parse(D.before); cmd('Move node', () => { S.topo[h] = JSON.parse(after); }); render(); }
+  if (D.kind !== 'pan' && D.moved) { const after = JSON.stringify(S.topo[h]); S.topo[h] = JSON.parse(D.before); cmd(D.kind === 'ext' ? D.description : D.shift ? 'Move branch' : D.pivot ? 'Turn branch' : 'Move node', () => { S.topo[h] = JSON.parse(after); }); render(); }
+});
+document.addEventListener('dblclick', e => {
+  const h = curH(); if (!h || !e.target.closest || !e.target.closest('#svg') || ST.tool !== 'select') return; const d = e.target.dataset || {};
+  if (d.bend) { const [sid, i] = d.bend.split(':'); cmd('Remove bend', () => { topo(h).segs[sid].bends.splice(+i, 1); }); render(); return; }
+  if (d.seg) { const p = svgPoint(e); cmd('Add bend', () => { const t = topo(h), sg = t.segs[d.seg], pts = segPts(t, sg); let bi = 0, bd = Infinity;
+      for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1, tt = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)), dd = Math.hypot(a.x + dx * tt - p.x, a.y + dy * tt - p.y); if (dd < bd) { bd = dd; bi = i; } }
+      sg.bends = sg.bends || []; sg.bends.splice(bi, 0, { x: Math.round(p.x), y: Math.round(p.y) }); });
+    ST.sel = { kind: 'seg', id: d.seg }; render(); toast('Bend added: drag it; double-click it to remove. The length does not change', true); }
 });
 document.addEventListener('wheel', e => {
   const h = curH(); if (!h || !e.target.closest || !e.target.closest('#svg')) return; e.preventDefault();
   const v = viewOf(h), p = svgPoint(e), f = e.deltaY < 0 ? 1.15 : 1 / 1.15, s = Math.max(0.3, Math.min(3, v.s * f));
   v.x = p.x - (p.x - v.x) * v.s / s; v.y = p.y - (p.y - v.y) * v.s / s; v.s = s; drawSvg(h, progress(h));
 }, { passive: false });
-document.addEventListener('dragstart', e => { const it = e.target.closest && e.target.closest('[data-item]'); if (!it) return; ST.dragItem = it.dataset.item; e.dataTransfer.setData('text/plain', ST.dragItem); e.dataTransfer.effectAllowed = 'copy'; });
-document.addEventListener('dragover', e => { if (ST.dragItem && e.target.closest && e.target.closest('#canvas')) { e.preventDefault(); document.querySelectorAll('.droptarget').forEach(x => x.classList.remove('droptarget')); const el = document.elementFromPoint(e.clientX, e.clientY); if (el && el.dataset && (el.dataset.node || el.dataset.seg)) el.classList.add('droptarget'); } });
+document.addEventListener('dragstart', e => {
+  const it = e.target.closest && e.target.closest('[data-item],[data-acc]'); if (!it) return;
+  ST.dragItem = it.dataset.item || null; ST.dragAcc = it.dataset.acc || null; e.dataTransfer.setData('text/plain', it.dataset.item || it.dataset.acc); e.dataTransfer.effectAllowed = 'copy';
+});
+document.addEventListener('dragover', e => { if ((ST.dragItem || ST.dragAcc) && e.target.closest && e.target.closest('#canvas')) { e.preventDefault(); document.querySelectorAll('.droptarget').forEach(x => x.classList.remove('droptarget')); const el = document.elementFromPoint(e.clientX, e.clientY); if (el && el.dataset && (el.dataset.node || el.dataset.seg)) el.classList.add('droptarget'); } });
 document.addEventListener('drop', e => {
+  if (ST.dragAcc && e.target.closest && e.target.closest('#canvas') && curH()) { e.preventDefault(); const acc = ST.dragAcc; ST.dragAcc = null; const at = targetAt(e); if (EXT.drops.some(f => f(curH(), acc, at))) render(); return; }
   if (!ST.dragItem || !e.target.closest || !e.target.closest('#canvas')) return; e.preventDefault();
   const k = ST.dragItem; ST.dragItem = null;
   let h = curH(); const made = !h; if (!h) { h = newEmptyHarness(); setHarness(h); render(); }
@@ -590,7 +677,7 @@ document.addEventListener('drop', e => {
   if (addItem(h, k, at)) { if (merge) mergeLast(`New harness ${htag(h)} with ${label(k)}`); ST.sel = { kind: 'item', id: k }; render(); if (showNode(h, nodeOfItem(h, k))) render();
     toast(made ? `${htag(h)} made with ${label(k)}: now the parts wired to it (top left)` : far ? `${label(k)} is on ${htag(h)} but shares no wire with it: a separate piece` : `${label(k)} added to ${htag(h)}`, true); }
 });
-document.addEventListener('dragend', () => { ST.dragItem = null; });
+document.addEventListener('dragend', () => { ST.dragItem = null; ST.dragAcc = null; });
 document.addEventListener('input', e => { if (e.target.id === 'search') { ST.search = e.target.value; const pos = e.target.selectionStart; left(); const s = $('#search'); s.focus(); s.setSelectionRange(pos, pos); } });
 document.addEventListener('change', e => {
   const t = e.target, h = ST.h;
@@ -604,10 +691,12 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { $('#overlay').hidden = true; $('#menu').hidden = true; if (ST.from) ST.from = null; else ST.tool = 'select'; render(); return; }
   if (!curH()) return;
   const k = e.key.toLowerCase();
-  if (k === 'l') ACT.lengths(); else if (k === 'f') ACT.fit(); else if (k === 'b') { ST.tool = 'bundle'; ST.from = null; render(); } else if (k === 'v') { ST.tool = 'select'; ST.from = null; render(); }
+  if (EXT.keys[k]) { EXT.keys[k](e); return; }
+  if (k === 'r') turnSelected(e.shiftKey ? -15 : 15);
+  else if (k === 'l') ACT.lengths(); else if (k === 'f') ACT.fit(); else if (k === 'b') { ST.tool = 'bundle'; ST.from = null; render(); } else if (k === 'v') { ST.tool = 'select'; ST.from = null; render(); }
   else if (e.key === 'Delete') ACT.delSel();
 });
 $('#qUndo').onclick = () => ACT.undo(); $('#qRedo').onclick = () => ACT.redo();
 setInterval(() => { if (M.t0) status(); }, 1000);
 reset('scratch');
-render();
+window.addEventListener('load', () => render()); // after the feature files (studio-*.js) have added to EXT

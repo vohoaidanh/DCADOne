@@ -41,6 +41,13 @@ wires: their sum) and insulation range holds its outer diameter; for a sealed ho
 range holds the wire's diameter. *Auto-fill* (harness or chart) sets every cell with exactly one choice; cells with several
 are marked *choose*, cells with none *no fitting part* (a check). *42 cavities: 38 set, 3 to choose, 1 with none.*
 
+**CN-04a One choice for many cavities.** The cells left with a choice are grouped by the same choice (same parts fit, same
+wire size); the harness's checklist offers each group once: *10 × 1.0 mm² terminals, one of: S16 0.5-1 | S16 1-2*. One click
+sets the group, one undo step. Learnt from Capital's parts selector and EPLAN's *AutoAttach*, which choose part by part; the
+engineer usually decides per kind of wire, not per cavity. In the Harness Studio: *Auto-fill* (A) in the tool bar and the
+checklist, the chart of the selected connector in its Properties, a *Terminal* and *Seal* column in the drawing's connector
+tables (ui/studio-proposal.md §10).
+
 **CN-05 Cavity plugs.** Empty cavities of a sealed housing take its cavity plug, shown in the chart and counted in the BOM;
 nothing is stored (HR-54).
 
