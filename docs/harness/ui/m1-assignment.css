@@ -343,3 +343,21 @@ table.grid { border-collapse: collapse; width: 100%; font-size: 11.5px; }
 .spiece { margin: 0 0 0 12px; padding: 5px 0 5px 12px; border-left: 3px solid; font-size: 11.5px; display: flex; flex-direction: column; gap: 2px; }
 .spiece .dim { font-size: 10.5px; } .spiece .link { align-self: flex-start; font-size: 11px; }
 .smate { font-size: 10.5px; padding: 1px 0 1px 30px; color: var(--ink3); }
+/* schematic pages drawn as a schematic (owner 2026-12-24: "làm lại sơ đồ ... từ tủ main box ra ngoài") */
+#ssvg .sheet { fill: #fff; stroke: none; }
+#ssvg .sb { fill: #fff; stroke: #1d2733; stroke-width: .4; } #ssvg .sb.conn { fill: #f4f6f8; }
+#ssvg .sl { fill: none; stroke: #1d2733; stroke-width: .4; stroke-linecap: round; } #ssvg .sl.thick { stroke-width: 1.1; }
+#ssvg .sm { font: 700 5px var(--font); fill: #1d2733; } #ssvg .sm2 { font: 600 3.2px var(--font); fill: #4a5a6c; }
+#ssvg .sp { font: 2.6px var(--mono); fill: #4a5a6c; } #ssvg .sh { font: 600 2.3px var(--font); fill: #7b8898; }
+#ssvg .stag { font: 700 3.8px var(--mono); fill: #1d2733; } #ssvg .sfn { font: 2.6px var(--font); fill: #6b7787; }
+#ssvg .cab { fill: #f7f9fb; stroke: #1d2733; stroke-width: 1.4; cursor: pointer; }
+#ssvg .zone { fill: none; stroke: #7b8898; stroke-width: .45; stroke-dasharray: 6 1.5 1 1.5; }
+#ssvg .zt { font: 700 3.8px var(--font); fill: #1d2733; } #ssvg .zs { font: 400 2.8px var(--font); fill: #6b7787; }
+#ssvg .zh { font: 700 3.6px var(--mono); } #ssvg .zn { font: 400 2.8px var(--font); fill: #b26f00; }
+#ssvg .gland { fill: #dfe4ea; stroke: #1d2733; stroke-width: .4; }
+#ssvg .dotf { fill: #1d2733; } #ssvg .mlink { stroke: #1d2733; stroke-width: .35; stroke-dasharray: 1.2 1; }
+#ssvg .note { font: italic 2.6px var(--font); fill: #1f6feb; }
+#ssvg .pinh { stroke: #3b4654; stroke-width: .3; }
+#ssvg .ssym { cursor: pointer; } #ssvg .ssym.sel .sb, #ssvg .ssym.sel .sl { stroke: #1f6feb; stroke-width: .8; }
+#ssvg .sw { stroke-width: 1; } #ssvg .wnum { font: 700 3px var(--mono); }
+#ssvg .zt { paint-order: stroke; stroke: #fff; stroke-width: 1.6px; stroke-linejoin: round; }

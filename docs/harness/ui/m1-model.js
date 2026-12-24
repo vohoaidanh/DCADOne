@@ -46,6 +46,8 @@ const portKind = (d, p) => (dev(d).ports || {})[p];
 const takesHarness = key => { const [d, p] = key.split('.'); return portKind(d, p) === 'connector'; };
 function cabinetOf(tag) { const d = dev(tag); return d && d.cabinet ? d.cabinet : null; }
 function locationOf(tag) { const d = dev(tag); if (!d) return null; if (d.loc) return d.loc; return d.cabinet ? locationOf(d.cabinet) : null; }
+// where one port lies: an inline connector's halves may sit in two places
+function portLocation(tag, port) { const d = dev(tag); return (d && (d.portLoc || {})[port]) || locationOf(tag); }
 const locDefault = code => { const l = S.locations.find(x => x.code === code); return l ? l.harness : null; };
 const cabinetHarness = cab => { const h = S.harnesses.find(x => x.cabinet === cab); return h ? h.id : null; };
 const handOf = key => (S.ends[key] || {}).hand || null;
@@ -63,7 +65,7 @@ function endHarness13(key) {
   if (hand) return { h: hand, src: 'hand', why: 'by hand' };
   const device = dev(d), cab = cabinetOf(d), side = (device.side || {})[p];
   if (cab && cabinetHarness(cab) && side !== 'outside') return { h: cabinetHarness(cab), src: 'cabinet', why: 'from cabinet ' + cab };
-  const loc = locationOf(d);
+  const loc = portLocation(d, p);
   if (loc && locDefault(loc)) return { h: locDefault(loc), src: 'location', why: 'from location ' + locName(loc) };
   return { h: null, src: 'none', why: 'unassigned' };
 }
@@ -93,7 +95,7 @@ function wireHarnessCore(w, wall) {
   if (found.length === 2) return { h: null, src: 'cross', why: 'between ' + htag(found[0].h) + ' and ' + htag(found[1].h), cross: [found[0].h, found[1].h], crossEnds: [found[0].end, found[1].end] };
   const ca = cabinetOf(w.a.dev), cb = cabinetOf(w.b.dev);
   if (!wall && ca && ca === cb && cabinetHarness(ca)) return { h: cabinetHarness(ca), src: 'cabinet', why: 'both ends in ' + ca };
-  const defs = [...new Set([w.a, w.b].filter(counts).map(p => locationOf(p.dev)).map(l => l && locDefault(l)).filter(Boolean))];
+  const defs = [...new Set([w.a, w.b].filter(counts).map(p => portLocation(p.dev, p.port)).map(l => l && locDefault(l)).filter(Boolean))];
   if (defs.length === 1) return { h: defs[0], src: 'location', why: wall ? 'location of the end outside ' + wall : 'location default' };
   if (defs.length === 2) return { h: null, src: 'none', why: 'locations disagree (' + defs.map(htag).join(' / ') + ')' };
   return { h: null, src: 'none', why: wall ? 'only its end inside ' + wall + ' says something' : 'nothing decides' };
@@ -172,7 +174,7 @@ function cmdNewHarness(f) {
   return id;
 }
 // where a connector is found on the schematic: in a cabinet, else in a location, else nowhere
-function groupOf(key) { const d = key.split('.')[0]; const c = cabinetOf(d); if (c) return 'cab:' + c; return 'loc:' + (locationOf(d) || '-'); }
+function groupOf(key) { const [d, p] = key.split('.'); const c = cabinetOf(d); if (c) return 'cab:' + c; return 'loc:' + (portLocation(d, p) || '-'); }
 function groupName(g) { if (g.startsWith('cab:')) return 'Cabinet ' + g.slice(4); const c = g.slice(4); return c === '-' ? 'No location' : locName(c); }
 function wiresInside(cab) { return S.wires.filter(w => insideOf(w.a) === cab && insideOf(w.b) === cab); }
 function harnessName(codes) { const n = codes.map(locName); return (n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1].toLowerCase() : n[0] || '') + (n.length ? ' harness' : ''); }
@@ -202,7 +204,7 @@ function sideOfHarness(w, h) {
   const ea = endOf(w.a), eb = endOf(w.b);
   const ha = takesHarness(ea) ? endHarness13(ea).h : null, hb = takesHarness(eb) ? endHarness13(eb).h : null;
   if (ha === h) return 'a'; if (hb === h) return 'b';
-  const la = locDefault(locationOf(w.a.dev)), lb = locDefault(locationOf(w.b.dev));
+  const la = locDefault(portLocation(w.a.dev, w.a.port)), lb = locDefault(portLocation(w.b.dev, w.b.port));
   if (la === h) return 'a'; if (lb === h) return 'b';
   return 'a';
 }

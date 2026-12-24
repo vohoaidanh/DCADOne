@@ -123,3 +123,24 @@ pieces (`W2-42 → W3-42`). Click a wire: Properties shows **its way through the
 cut length) → X20.M cavity 6 / X20.F cavity 6 → W3-42 → E1 X1 pin 1, each piece with *show on the W2 / W3 drawing*. Click a
 device: its connectors with a harness drop-down (the same command as the Assignment table) and its wires. In the Harness
 workspace a wire's Properties show the same way and *Show on the schematic*. (`m5-schematic.js`, a first look at M5.)
+
+### The demo machine (owner 2026-12-24: "làm lại sơ đồ schematic từ tủ main box ra ngoài các thiết bị, đi qua giắc trên vách tủ và một số trường hợp khác")
+
+The pages generated from machine-24v did not read. The mockup now has its own small machine (`m1-data.js`, pages in
+`m0-schematic.js` drawn by hand as a schematic): page 1 *Power supply and starting*, page 2 *Work lights*. The main box A30 is
+drawn as a thick box with fuses F1, F2 and relays K1, K2 (coil and contact) inside; the places outside (Engine bay, Cabin,
+Chassis, Roof) are framed and named, each with its harness once one is set. Cases on the pages:
+
+| Case | Where |
+|---|---|
+| Wiring inside the box only (A30-W) | 5, 8, 13 |
+| Through the wall connector X10 (inside half IN in A30-W, outside half OUT in the harness outside; one number, two pieces) | 10, 11, 12, 14, 15, 16 |
+| Through X10 and then an inline connector X20 between two harnesses (three pieces: A30-W, W2, W3) | 17, 18, 21 |
+| Through a gland, the wire kept whole (flagged until *Through a gland*, D-H46) | 4, 9 |
+| A stud with several ring terminals (B+ stud X1, one harness) | 2, 3, 4 |
+| A ground point shared by two harnesses (GP1: W1's 6, 7; W2's 12, 16, 21) | GP1 |
+| A splice (SP1, the lamp grounds) | 19, 20, 21 |
+| An inline connector whose halves lie in two places (X20.M chassis, X20.F roof: `portLoc`) | X20 |
+
+Run on it: cabinet wiring, Engine bay, Cabin + Chassis, Roof from *Next*; *Through a gland* for 4 and 9; every drawing
+drafted with every end placed and every wire routed; no script error. *Finished example* gives the same harnesses.

@@ -1,33 +1,9 @@
-// dcad harness mockup - the schematic side (a first look at M5): the four pages of machine-24v, each wire coloured by the
-// harness it is in, and for any wire the way it goes through the harnesses (its pieces, the inline connectors between them,
-// the cut lengths). Same model as M1 / M3: assigning a connector here is the same command as in the Assignment table.
+// dcad harness mockup - the schematic side (a first look at M5): the pages of the mockup machine (m0-schematic.js), each
+// wire coloured by the harness it is in, and for any wire the way it goes through the harnesses (its pieces, the connectors
+// between them, the cut lengths). Same model as M1 / M3: assigning a connector here is the same command as in the Assignment table.
 'use strict';
 const SV = { page: 0, colour: true };
-const PIN_STEP = 6, BOX_W = 30;
 
-// a symbol is drawn as a box with the pins wired on this page; a pin sits on the side facing its far end
-function pageLayout(pi) {
-  const pg = SCHEMATIC[pi];
-  const pos = e => e[0] === 'off' ? { x: e[1], y: e[2] } : { x: pg.symbols[e[0]][2], y: pg.symbols[e[0]][3] };
-  const pins = pg.symbols.map(() => ({ L: [], R: [] }));
-  pg.wires.forEach(w => [[w[1], w[2]], [w[2], w[1]]].forEach(([e, o]) => {
-    if (e[0] === 'off') return; const me = pos(e), far = pos(o), side = far.x >= me.x ? 'R' : 'L';
-    const key = e[1] + '.' + e[2]; const list = pins[e[0]][side];
-    if (!list.some(p => p.key === key)) list.push({ key, oy: far.y });
-  }));
-  const boxes = pg.symbols.map((s, i) => {
-    const n = Math.max(pins[i].L.length, pins[i].R.length, 1), h = Math.max(16, n * PIN_STEP + 6);
-    for (const side of ['L', 'R']) pins[i][side].sort((a, b) => a.oy - b.oy);
-    const b = { i, tag: s[0], fn: s[1], x: s[2] - BOX_W / 2, y: s[3] - h / 2, w: BOX_W, h, pins: {} };
-    for (const side of ['L', 'R']) {
-      const list = pins[i][side], top = b.y + (h - (list.length - 1) * PIN_STEP) / 2;
-      list.forEach((p, k) => { b.pins[p.key] = { x: side === 'L' ? b.x : b.x + BOX_W, y: top + k * PIN_STEP, side, label: p.key }; });
-    }
-    return b;
-  });
-  const endPoint = e => e[0] === 'off' ? { x: e[1], y: e[2], side: e[1] > 210 ? 'L' : 'R', off: true } : boxes[e[0]].pins[e[1] + '.' + e[2]];
-  return { pg, boxes, endPoint };
-}
 // the wire's pieces in order from its first end, through each inline or bulkhead connector (derived-data §5)
 function chainOf(num) {
   const ps = S.wires.filter(w => w.num === num); if (!ps.length) return [];
@@ -70,50 +46,107 @@ function schNav() {
     + (S.harnesses.length ? '' : `<div class="navempty">No harness yet: every wire is grey. Make them in the Harness workspace.</div>`);
   $('#nav').innerHTML = html;
 }
+// one page: the places framed and named (with their harness once set), the main box as a wall, glands on it, symbols drawn
+// as on a schematic, every wire piece in the colour of its harness
+const SYM = {
+  fuse: s => `<rect x="${s.x - 2.5}" y="${s.y - 7}" width="5" height="14" class="sb"/><line x1="${s.x}" y1="${s.y - 10}" x2="${s.x}" y2="${s.y + 10}" class="sl"/>`,
+  coil: s => `<line x1="${s.x}" y1="${s.y - 10}" x2="${s.x}" y2="${s.y - 4}" class="sl"/><line x1="${s.x}" y1="${s.y + 4}" x2="${s.x}" y2="${s.y + 10}" class="sl"/><rect x="${s.x - 5}" y="${s.y - 4}" width="10" height="8" class="sb"/>`,
+  contact: s => `<line x1="${s.x}" y1="${s.y - 15}" x2="${s.x}" y2="${s.y - 5}" class="sl"/><line x1="${s.x}" y1="${s.y + 5}" x2="${s.x}" y2="${s.y + 15}" class="sl"/><line x1="${s.x}" y1="${s.y + 5}" x2="${s.x - 4.5}" y2="${s.y - 4}" class="sl"/><line x1="${s.x - 1.5}" y1="${s.y - 5}" x2="${s.x + 1.5}" y2="${s.y - 5}" class="sl"/>`,
+  lamp: s => `<line x1="${s.x - 13}" y1="${s.y}" x2="${s.x - 6}" y2="${s.y}" class="sl"/><line x1="${s.x + 6}" y1="${s.y}" x2="${s.x + 13}" y2="${s.y}" class="sl"/><circle cx="${s.x}" cy="${s.y}" r="6" class="sb"/><path d="M${s.x - 4.2},${s.y - 4.2} L${s.x + 4.2},${s.y + 4.2} M${s.x - 4.2},${s.y + 4.2} L${s.x + 4.2},${s.y - 4.2}" class="sl"/>`,
+  motor: s => `<circle cx="${s.x}" cy="${s.y}" r="8" class="sb"/><text x="${s.x}" y="${s.y + 2.2}" class="sm" text-anchor="middle">M</text>`,
+  battery: s => `<line x1="${s.x - 10}" y1="${s.y}" x2="${s.x - 3}" y2="${s.y}" class="sl"/><line x1="${s.x + 3}" y1="${s.y}" x2="${s.x + 10}" y2="${s.y}" class="sl"/><line x1="${s.x - 3}" y1="${s.y - 6}" x2="${s.x - 3}" y2="${s.y + 6}" class="sl"/><line x1="${s.x + 3}" y1="${s.y - 3.5}" x2="${s.x + 3}" y2="${s.y + 3.5}" class="sl thick"/><text x="${s.x - 6}" y="${s.y - 3}" class="sp" text-anchor="middle">+</text><text x="${s.x + 6}" y="${s.y - 3}" class="sp" text-anchor="middle">−</text>`,
+  mainswitch: s => `<line x1="${s.x - 10}" y1="${s.y}" x2="${s.x - 5}" y2="${s.y}" class="sl"/><line x1="${s.x + 5}" y1="${s.y}" x2="${s.x + 10}" y2="${s.y}" class="sl"/><line x1="${s.x - 5}" y1="${s.y}" x2="${s.x + 4}" y2="${s.y - 5}" class="sl"/>`,
+  stud: s => `<circle cx="${s.x}" cy="${s.y}" r="2.6" class="sb"/><path d="M${s.x - 1.8},${s.y - 1.8} L${s.x + 1.8},${s.y + 1.8} M${s.x - 1.8},${s.y + 1.8} L${s.x + 1.8},${s.y - 1.8}" class="sl"/>`,
+  splice: s => `<circle cx="${s.x}" cy="${s.y}" r="1.7" class="dotf"/>`,
+  ground: s => `<line x1="${s.x}" y1="${s.y1}" x2="${s.x}" y2="${s.y2 + 4}" class="sl thick"/>${Object.values(s.pins).map(p => `<line x1="${p[0]}" y1="${p[1]}" x2="${s.x}" y2="${p[1]}" class="sl"/>`).join('')}<path d="M${s.x - 4},${s.y2 + 4} h8 M${s.x - 2.6},${s.y2 + 5.8} h5.2 M${s.x - 1.2},${s.y2 + 7.6} h2.4" class="sl"/>`,
+  keyswitch: s => `<rect x="${s.x - 12}" y="${s.y - 10}" width="24" height="20" rx="1.5" class="sb"/><text x="${s.x + 2}" y="${s.y + 1.5}" class="sm2" text-anchor="middle">key</text><text x="${s.x - 10.5}" y="${s.y - 3.6}" class="sp">30</text><text x="${s.x - 10.5}" y="${s.y + 6.4}" class="sp">50</text>`,
+  toggle: s => `<rect x="${s.x - 12}" y="${s.y - 10}" width="24" height="20" rx="1.5" class="sb"/><line x1="${s.x - 2}" y1="${s.y + 4}" x2="${s.x + 6}" y2="${s.y - 4}" class="sl"/><circle cx="${s.x - 2}" cy="${s.y + 4}" r=".8" class="dotf"/>`,
+};
+function connectorSym(s, hw, label) { // two halves, one row per cavity; IN / M on the left, OUT / F on the right
+  const ys = Object.values(s.rows), y0 = Math.min(...ys) - 6, y1 = Math.max(...ys) + 6;
+  const hl = s.kind === 'bulkhead' ? ['IN', 'OUT'] : ['M', 'F'];
+  let g = `<rect x="${s.x - hw}" y="${y0}" width="${2 * hw}" height="${y1 - y0}" rx="1" class="sb conn"/><line x1="${s.x}" y1="${y0}" x2="${s.x}" y2="${y1}" class="sl"/>`;
+  for (const [n, y] of Object.entries(s.rows)) g += `<text x="${s.x - hw / 2}" y="${y + 1}" class="sp" text-anchor="middle">${n}</text><text x="${s.x + hw / 2}" y="${y + 1}" class="sp" text-anchor="middle">${n}</text>`;
+  g += `<text x="${s.x - hw / 2}" y="${y1 + 3.2}" class="sh" text-anchor="middle">${hl[0]}</text><text x="${s.x + hw / 2}" y="${y1 + 3.2}" class="sh" text-anchor="middle">${hl[1]}</text>`;
+  return g + `<text x="${s.x}" y="${y0 - 6}" class="stag" text-anchor="middle">${esc(s.tag)}</text><text x="${s.x}" y="${y0 - 2}" class="sfn" text-anchor="middle">${label}</text>`;
+}
+function symPins(s) {
+  if (s.rows) { const hl = s.kind === 'bulkhead' ? ['IN', 'OUT'] : ['M', 'F'], hw = s.kind === 'bulkhead' ? 7 : 6, out = {};
+    for (const [n, y] of Object.entries(s.rows)) { out[hl[0] + '.' + n] = [s.x - hw, y]; out[hl[1] + '.' + n] = [s.x + hw, y]; } return out; }
+  return s.pins;
+}
+function symLabel(s) {
+  const d = dev(s.tag) || { desc: '' };
+  const at = { fuse: [s.x - 4, s.y - 2, 'end'], coil: [s.x + 7, s.y - 1, 'start'], contact: [s.x - 6, s.y - 2, 'end'], lamp: [s.x, s.y - 9, 'middle'], motor: [s.x + 10, s.y - 4, 'start'],
+    battery: [s.x, s.y - 9, 'middle'], mainswitch: [s.x, s.y - 9, 'middle'], stud: [s.x - 4, s.y - 4, 'end'], splice: [s.x + 2.5, s.y - 2.5, 'start'], ground: [s.x + 3, s.y1 + 3, 'start'],
+    keyswitch: [s.x - 12, s.y - 15, 'start'], toggle: [s.x - 12, s.y - 15, 'start'] }[s.kind] || [s.x, s.y - 8, 'middle'];
+  const sub = s.kind === 'coil' || s.kind === 'contact' ? (s.kind === 'coil' ? 'coil' : 'contact') : d.desc.split(',')[0];
+  return `<text x="${at[0]}" y="${at[1]}" class="stag" text-anchor="${at[2]}">${esc(s.tag)}</text><text x="${at[0]}" y="${at[1] + 3.4}" class="sfn" text-anchor="${at[2]}">${esc(sub)}</text>`;
+}
+function pinNumber(s, key, p) {
+  if (['stud', 'ground', 'splice', 'battery', 'mainswitch', 'keyswitch'].includes(s.kind) || s.rows) return '';
+  const n = key.split('.').pop(), vertical = ['fuse', 'coil', 'contact'].includes(s.kind);
+  const top = vertical && p[1] < s.y;
+  return vertical ? `<text x="${p[0] + 1.3}" y="${top ? p[1] + 3 : p[1] - 1}" class="sp">${esc(n)}</text>` : `<text x="${p[0] + (p[0] < s.x ? 1 : -1)}" y="${p[1] - 1.2}" class="sp" text-anchor="${p[0] < s.x ? 'start' : 'end'}">${esc(n)}</text>`;
+}
+function pieceOfGraphic(num, a, b) {
+  const same = (p, t) => pinText(p) === t;
+  return S.wires.find(w => w.num === num && ((same(w.a, a) && same(w.b, b)) || (same(w.a, b) && same(w.b, a))));
+}
 function schDoc() {
-  const lay = pageLayout(SV.page), pg = lay.pg;
+  const pg = SCHEMATIC[SV.page];
   $('#dtabs').innerHTML = SCHEMATIC.map((p, i) => `<div class="dtab ${SV.page === i ? 'on' : ''}" data-act="schPage" data-id="${i}"><span class="ms">description</span>${p.n} ${esc(p.title)}</div>`).join('');
   const selNums = new Set(V.sel.kind === 'wire' ? V.sel.ids.map(id => (S.wires.find(w => w.id === id) || {}).num) : []);
   const selDev = V.sel.kind === 'device' ? V.sel.ids[0] : V.sel.kind === 'end' ? V.sel.ids[0].split('.')[0] : null;
-  const col = w => { const r = wireHarness(w); return !SV.colour ? '#3b4654' : r.h ? harness(r.h).color : r.src === 'cross' ? '#c8372d' : '#9aa5b1'; };
-  const dash = w => { const r = wireHarness(w); return SV.colour && !r.h ? (r.src === 'cross' ? '2.2 1.2' : '1.2 1.2') : 'none'; };
-  const line = (pts, w) => `<polyline points="${pts.map(p => p.x + ',' + p.y).join(' ')}" class="sw" stroke="${col(w)}" stroke-dasharray="${dash(w)}"/>`;
-  let wires = '', marks = '', hits = '';
-  for (const [num, a, b] of pg.wires) {
-    const A = lay.endPoint(a), B = lay.endPoint(b); if (!A || !B) continue;
-    const a1 = { x: A.x + (A.side === 'R' ? 4 : -4), y: A.y }, b1 = { x: B.x + (B.side === 'R' ? 4 : -4), y: B.y }, mx = Math.round((a1.x + b1.x) / 2 * 2) / 2;
-    const pts = [A, a1, { x: mx, y: a1.y }, { x: mx, y: b1.y }, b1, B];
-    const ch = chainOf(num); if (!ch.length) continue;
-    const tagOf = e => e[0] === 'off' ? null : pg.symbols[e[0]][0];
-    const touches = (c, t) => c.from.dev === t || c.to.dev === t;
-    const first = ch.find(c => touches(c, tagOf(a))) || ch[0], last = ch.find(c => touches(c, tagOf(b))) || ch[ch.length - 1];
-    if (selNums.has(num)) wires += `<polyline points="${pts.map(p => p.x + ',' + p.y).join(' ')}" class="swsel"/>`;
-    if (first !== last) { // pieces in two harnesses: each half in its colour, the inline connector drawn between them
-      const half = Math.round((a1.y + b1.y) / 2 * 2) / 2, M = { x: mx, y: half };
-      wires += line([A, a1, { x: mx, y: a1.y }, M], first.w) + line([M, { x: mx, y: b1.y }, b1, B], last.w);
-      marks += `<g class="inlmark" transform="translate(${mx},${half})"><rect x="-2.2" y="-2" width="4.4" height="4" rx=".6"/><line x1="-2.2" y1="0" x2="2.2" y2="0"/><text x="3" y="1">${esc(first.to.dev)}</text></g>`;
-    } else wires += line(pts, first.w);
-    marks += `<text class="wnum" x="${(a1.x + mx) / 2}" y="${a1.y - 0.8}" text-anchor="middle">${esc(num)}</text>`;
-    hits += `<polyline points="${pts.map(p => p.x + ',' + p.y).join(' ')}" class="swhit" data-num="${esc(num)}"><title>Wire ${esc(num)} · ${ch.map(c => { const r = wireHarness(c.w); return r.h ? htag(r.h) + '-' + c.w.num : r.src === 'cross' ? 'between ' + r.cross.map(htag).join('/') : 'no harness'; }).join(' → ')}</title></polyline>`;
-    for (const [e, p] of [[a, A], [b, B]]) if (e[0] === 'off') {
-      const other = SCHEMATIC.findIndex((q, qi) => qi !== SV.page && q.wires.some(x => x[0] === num)), s = p.side === 'L' ? 1 : -1;
-      marks += `<g class="offp"><path d="M${p.x},${p.y - 1.6} l${3 * s},1.6 l${-3 * s},1.6 z"/>${other >= 0 ? `<text x="${p.x + 4 * s}" y="${p.y + 1}" text-anchor="${s > 0 ? 'start' : 'end'}" data-act="schPage" data-id="${other}">/${SCHEMATIC[other].n}</text>` : ''}</g>`;
-    }
+  const col = w => { if (!w) return '#9aa5b1'; const r = wireHarness(w); return !SV.colour ? '#1d2733' : r.h ? harness(r.h).color : r.src === 'cross' ? '#c8372d' : '#9aa5b1'; };
+  const dash = w => { if (!w) return '1.2 1.2'; const r = wireHarness(w); return SV.colour && !r.h ? (r.src === 'cross' ? '2.4 1.2' : '1.2 1.2') : 'none'; };
+  const P = pts => pts.map(p => p[0] + ',' + p[1]).join(' ');
+  // places
+  let zones = '';
+  for (const z of pg.zones) {
+    const h = z.cabinet ? cabinetHarness(z.cabinet) : locDefault(z.loc);
+    const hl = SV.colour && h ? ` <tspan class="zh" fill="${harness(h).color}">● ${esc(htag(h))}</tspan>` : SV.colour ? ' <tspan class="zn">· no harness yet</tspan>' : '';
+    zones += z.cabinet ? `<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" class="cab" data-dev="${z.cabinet}"/><text x="${z.x + 3}" y="${z.y + 6}" class="zt">${esc(z.name)}<tspan class="zs"> cabinet · its inside wiring</tspan>${hl}</text>`
+      : `<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" class="zone"/><text x="${z.x + 3}" y="${z.y + 6}" class="zt">${esc(z.name)}${hl}</text>`;
   }
-  const boxes = lay.boxes.map(b => { const d = dev(b.tag) || { desc: '' }, isSel = selDev === b.tag;
-    const pinMarks = Object.values(b.pins).map(p => { const port = p.label.split('.')[0], k = endKey(b.tag, port), conn = takesHarness(k), hh = conn ? endHarness(k).h : null;
-      return `<text class="pinl" x="${p.side === 'L' ? p.x + 1.2 : p.x - 1.2}" y="${p.y + 0.8}" text-anchor="${p.side === 'L' ? 'start' : 'end'}">${esc(p.label)}</text>`
-        + (conn && SV.colour ? `<rect x="${p.x - 1}" y="${p.y - 1}" width="2" height="2" fill="${hh ? harness(hh).color : '#fff'}" stroke="#5b6573" stroke-width=".25"><title>${esc(k)} · ${hh ? htag(hh) : 'no harness'}</title></rect>` : `<circle cx="${p.x}" cy="${p.y}" r=".6" fill="#3b4654"/>`); }).join('');
-    return `<g class="sbox ${isSel ? 'sel' : ''}" data-dev="${esc(b.tag)}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="1"/>
-      <text class="stag" x="${b.x}" y="${b.y - 1.4}">${esc(b.tag)}</text><text class="sfn" x="${b.x + b.w / 2}" y="${b.y + b.h + 3}" text-anchor="middle">${esc(b.fn === 'symbol' ? (d.desc || '').slice(0, 24) : b.fn)}</text>${pinMarks}</g>`; }).join('');
-  // the page is shown zoomed to what is drawn on it
-  const xs = [], ys = []; lay.boxes.forEach(b => { xs.push(b.x - 8, b.x + b.w + 8); ys.push(b.y - 8, b.y + b.h + 8); });
-  pg.wires.forEach(w => [w[1], w[2]].forEach(e => { if (e[0] === 'off') { xs.push(e[1] - 10, e[1] + 10); ys.push(e[2]); } }));
-  const vb = [Math.min(...xs) - 6, Math.min(...ys) - 6]; vb.push(Math.max(...xs) - vb[0] + 6, Math.max(...ys) - vb[1] + 6);
-  $('#docbody').innerHTML = `<div class="schpage"><svg id="ssvg" viewBox="${vb.join(' ')}"><rect x="0" y="0" width="420" height="297" class="sheet"/><rect x="10" y="10" width="400" height="277" class="frame"/>
-    <g class="tb"><rect x="300" y="267" width="110" height="20"/><text x="304" y="275" class="tbt">${esc(pg.title)}</text><text x="304" y="283" class="tbs">machine-24v · page ${pg.n} / ${SCHEMATIC.length}</text></g>
-    ${wires}${boxes}${marks}${hits}</svg>
-    <div class="schhint">Simplified: each symbol is a box with the pins wired on this page, where the real page has it. A wire's colour is its harness; one drawn in two colours goes through an inline connector (<b>▭</b>). The small square on a pin is the harness of that connector. Hover a wire, click it or a device.</div></div>`;
+  const glands = pg.glands.map(gl => `<path d="M${gl.x - 4},${gl.y - 2.6} h8 l-1,5.2 h-6 z" class="gland"/><text x="${gl.x + 5}" y="${gl.y + 6}" class="sfn">${esc(gl.label)}</text>`).join('');
+  // wires
+  let under = '', wires = '', labels = '', hits = '';
+  for (const [num, a, b, pts] of pg.wires) {
+    const w = pieceOfGraphic(num, a, b), r = w ? wireHarness(w) : null;
+    if (selNums.has(num)) under += `<polyline points="${P(pts)}" class="swsel"/>`;
+    if (w) wires += `<polyline points="${P(pts)}" class="sw" stroke="${col(w)}" stroke-dasharray="${dash(w)}"/>`;
+    else { // split later by an inline connector inserted in the harness: each half in its piece's colour
+      const ch = chainOf(num), ta = a.split(':')[0], tb = b.split(':')[0], f = ch.find(c => c.from.dev === ta || c.to.dev === ta) || ch[0], l = ch.find(c => c.from.dev === tb || c.to.dev === tb) || f;
+      const m = Math.floor(pts.length / 2); wires += `<polyline points="${P(pts.slice(0, m + 1))}" class="sw" stroke="${col(f && f.w)}"/><polyline points="${P(pts.slice(m))}" class="sw" stroke="${col(l && l.w)}"/>`;
+      if (f && l && f !== l) labels += `<g class="inlmark" transform="translate(${pts[m][0]},${pts[m][1]})"><rect x="-2.2" y="-2" width="4.4" height="4" rx=".6"/><line x1="0" y1="-2" x2="0" y2="2"/><text x="3" y="-2">${esc(f.to.dev)}</text></g>`;
+    }
+    let bi = 0, bl = -1; for (let i = 0; i < pts.length - 1; i++) { const L = Math.abs(pts[i + 1][0] - pts[i][0]) + Math.abs(pts[i + 1][1] - pts[i][1]); if (L > bl) { bl = L; bi = i; } }
+    const A = pts[bi], B = pts[bi + 1], horiz = A[1] === B[1];
+    labels += horiz ? `<text x="${(A[0] + B[0]) / 2}" y="${A[1] - 1.1}" class="wnum" text-anchor="middle">${esc(num)}</text>` : `<text x="${A[0] + 1.2}" y="${(A[1] + B[1]) / 2 + 1}" class="wnum">${esc(num)}</text>`;
+    const tip = `Wire ${num} · ${a} → ${b}` + (r ? ' · ' + (r.h ? htag(r.h) : r.src === 'cross' ? 'between ' + r.cross.map(htag).join(' and ') : 'no harness') : '');
+    hits += `<polyline points="${P(pts)}" class="swhit" data-num="${esc(num)}"><title>${esc(tip)}</title></polyline>`;
+  }
+  // symbols
+  let syms = '';
+  for (const s of pg.symbols) {
+    const d = dev(s.tag), isSel = selDev === s.tag;
+    let body = s.rows ? connectorSym(s, s.kind === 'bulkhead' ? 7 : 6, s.kind === 'bulkhead' ? 'wall connector' : 'inline connector') : SYM[s.kind](s) + symLabel(s);
+    const pins = symPins(s);
+    for (const [k, p] of Object.entries(pins)) {
+      body += pinNumber(s, k, p);
+      const port = k.split('.')[0], key = endKey(s.tag, port);
+      if (SV.colour && takesHarness(key)) { const hh = endHarness(key).h; body += `<rect x="${p[0] - 1.1}" y="${p[1] - 1.1}" width="2.2" height="2.2" fill="${hh ? harness(hh).color : '#fff'}" class="pinh"><title>${esc(key)} · ${hh ? htag(hh) : 'no harness'}</title></rect>`; }
+    }
+    syms += `<g class="ssym ${isSel ? 'sel' : ''}" data-dev="${esc(s.tag)}"><title>${esc(s.tag)} · ${esc(d ? d.desc : '')}</title>${body}</g>`;
+  }
+  const links = (pg.links || []).map(l => `<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" class="mlink"/>`).join('');
+  const dots = (pg.dots || []).map(p => `<circle cx="${p[0]}" cy="${p[1]}" r=".9" class="dotf"/>`).join('');
+  const notes = (pg.notes || []).map(n => `<text x="${n.x}" y="${n.y}" class="note">${esc(n.text)}</text>`).join('');
+  $('#docbody').innerHTML = `<div class="schpage"><svg id="ssvg" viewBox="20 20 400 272"><rect x="20" y="20" width="400" height="272" class="sheet"/>
+    <g class="tb"><rect x="330" y="276" width="88" height="15"/><text x="333" y="282" class="tbt">${esc(pg.title)}</text><text x="333" y="288" class="tbs">demo machine · page ${pg.n} / ${SCHEMATIC.length}</text></g>
+    ${zones}${under}${wires}${glands}${links}${syms}${dots}${labels}${notes}${hits}</svg>
+    <div class="schhint"><b>How to read it:</b> each framed area is a place on the machine; the thick box is the main box A30. A wire that leaves the box goes through the wall connector <b>X10</b> (inside half IN, outside half OUT) or through a <b>gland</b>. With <b>Colour by harness</b>, each wire is drawn in the colour of the harness it is in, and each place shows its harness. Hover or click a wire or a device.</div></div>`;
 }
 function schProps() {
   let html = '';

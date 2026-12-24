@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const V = { ws: 'harness', doc: 'start', filter: 'all', search: '', group: false, sel: { kind: null, ids: [] }, anchor: null, showOthers: false };
-const KIND_TEXT = { connector: 'Connector', stud: 'Stud', ground: 'Ground point', terminal: 'Terminal', blade: 'Blade' };
+const KIND_TEXT = { connector: 'Connector', stud: 'Stud', ground: 'Ground point', terminal: 'Terminal', blade: 'Blade', splice: 'Splice' };
 
 function swatch(h) { const x = harness(h); return x ? `<span class="swatch" style="background:${x.color}"></span>` : ''; }
 function hchip(h) { return h ? `<span class="htag">${swatch(h)}${esc(htag(h))}</span>` : '<span class="dim">-</span>'; }
@@ -87,7 +87,7 @@ function dtabs() {
 function endRows() {
   let rows = connectorEnds().map(k => { const [d, p] = k.split('.'); const device = dev(d); return { k, d, p, device, r: endHarness(k), wires: wiresAt(k).length }; });
   const q = V.search.trim().toLowerCase();
-  if (q) rows = rows.filter(x => (x.k + ' ' + x.device.desc + ' ' + (locationOf(x.d) || '')).toLowerCase().includes(q));
+  if (q) rows = rows.filter(x => (x.k + ' ' + x.device.desc + ' ' + (portLocation(x.d, x.p) || '')).toLowerCase().includes(q));
   if (V.filter === 'unassigned') rows = rows.filter(x => !x.r.h);
   else if (V.filter === 'hand') rows = rows.filter(x => x.r.src === 'hand');
   else if (V.filter !== 'all') rows = rows.filter(x => x.r.h === V.filter);
@@ -109,7 +109,7 @@ function assignDoc() {
   let body = '';
   const line = x => `<tr class="${sel.has(x.k) ? 'sel' : ''}" data-row="${x.k}">
       <td class="mono"><b>${esc(x.k)}</b></td><td>${esc(x.device.desc)}</td>
-      <td>${esc(locName(locationOf(x.d) || '-'))}</td><td class="mono">${esc(cabinetOf(x.d) || '-')}${(x.device.side || {})[x.p] ? ' <span class="dim">(' + x.device.side[x.p] + ')</span>' : ''}</td>
+      <td>${esc(locName(portLocation(x.d, x.p) || '-'))}</td><td class="mono">${esc(cabinetOf(x.d) || '-')}${(x.device.side || {})[x.p] ? ' <span class="dim">(' + x.device.side[x.p] + ')</span>' : ''}</td>
       <td>${harnessSelect(x.r, `data-act="cellHarness" data-id="${x.k}" title="Set the harness by hand"`)}</td>
       <td>${srcPill(x.r)}</td><td class="mono">${x.wires || '<span class="dim">0</span>'}</td></tr>`;
   if (V.group) {
@@ -196,7 +196,7 @@ function todoItems() {
   const b = (act, text, cls, data) => `<button class="btn ${cls || ''}" data-act="${act}" ${Object.entries(data || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')}>${text}</button>`;
   if (!S.harnesses.length) items.push({ icon: 'add_box', text: '<b>Make the first harness.</b> Say which locations it takes; their connectors and wires come with them.', btns: b('newHarness', '<span class="ms">add_box</span>New harness…', 'primary') });
   // a cabinet first: what lies inside it goes in its wiring, so the harnesses outside do not take it on the way
-  for (const c of S.devices.filter(d => d.isCabinet)) { const n = wiresInside(c.tag).length; if (n && !cabinetHarness(c.tag)) items.push({ icon: 'shelves', text: `<b>Cabinet ${c.tag}</b>: ${n} wires and ${connectorEnds().filter(k => groupOf(k) === 'cab:' + c.tag && (dev(k.split('.')[0]).side || {})[k.split('.')[1]] !== 'outside').length} connectors lie inside it. Make its wiring first, so the harnesses outside do not take them`, btns: b('newCabinetWiring', 'Make cabinet wiring ' + c.tag + '-W…', S.harnesses.length ? '' : 'primary', { cab: c.tag }) }); }
+  for (const c of S.devices.filter(d => d.isCabinet)) { const n = wiresInside(c.tag).length; if (n && !cabinetHarness(c.tag)) items.push({ icon: 'shelves', text: `<b>Cabinet ${c.tag}</b>: ${n} wires and ${(m => m + (m === 1 ? ' connector' : ' connectors'))(connectorEnds().filter(k => groupOf(k) === 'cab:' + c.tag && (dev(k.split('.')[0]).side || {})[k.split('.')[1]] !== 'outside').length)} lie inside it. Make its wiring first, so the harnesses outside do not take them`, btns: b('newCabinetWiring', 'Make cabinet wiring ' + c.tag + '-W…', S.harnesses.length ? '' : 'primary', { cab: c.tag }) }); }
   // per place on the schematic: its connectors and the wires reaching it that are in no harness (a stud's wires count too)
   const groups = {}, gw = {}; const add = (g, f, x) => { const o = (groups[g] = groups[g] || { keys: [], wires: new Set() }); if (f === 'k') o.keys.push(x); else o.wires.add(x); };
   for (const k of connectorEnds().filter(k => !endHarness(k).h && wiresAt(k).length)) add(groupOf(k), 'k', k);
@@ -264,7 +264,7 @@ function props() {
     html = `<h3><span class="ms">power</span>${esc(key)}</h3>
       ${field('Device', `<span class="link" data-act="pickDevice" data-id="${d}">${esc(d)}</span> ${esc(device.desc)}`)}
       ${field('Port kind', KIND_TEXT[device.ports[p]] + ((device.side || {})[p] ? ' · ' + device.side[p] + ' side' : ''))}
-      ${field('Location', esc(locName(locationOf(d) || '-')))}
+      ${field('Location', esc(locName(portLocation(d, p) || '-')))}
       ${field('Cabinet', esc(cabinetOf(d) || '-'))}
       ${field('Harness', harnessSelect(r, `data-act="cellHarness" data-id="${key}"`), r.src === 'hand' ? 'Put by hand. "(use proposal)" gives it back to the rules' + (r13.src !== 'hand' ? '' : '') : 'Now: ' + (r.h ? htag(r.h) + ', ' : '') + r.why)}
       <div class="psec">Wires · ${wiresAt(key).length}</div><ul class="plist">${wiresAt(key).map(w => { const wr = wireHarness(w); return `<li><span class="mono link" data-act="pickWire" data-id="${w.id}">${esc(w.num)}</span><span class="mono dim">${esc(pinText(w.a.dev === d && w.a.port === p ? w.b : w.a))}</span>${hchip(wr.h)}${wr.src === 'cross' ? '<span class="pill cross">between</span>' : ''}</li>`; }).join('')}</ul>`;
@@ -300,7 +300,7 @@ function render() {
   if (V.sel.kind === 'harness' && !V.sel.ids.every(harness)) V.sel = { kind: null, ids: [] }; // an undo may take the harness away
   if (V.filter.startsWith('h') && !harness(V.filter)) V.filter = 'all';
   document.querySelectorAll('#wsSwitch button').forEach(b => b.classList.toggle('on', b.dataset.id === V.ws));
-  $('#docTitle').innerHTML = '<b>machine-24v</b> - ' + (V.ws === 'schematic' ? 'Schematic' : 'Harness');
+  $('#docTitle').innerHTML = '<b>demo machine</b> - ' + (V.ws === 'schematic' ? 'Schematic' : 'Harness');
   $('#qUndo').disabled = !undoStack.length; $('#qRedo').disabled = !redoStack.length;
   $('#rtabs').innerHTML = '<button class="file">File</button>' + (V.ws === 'schematic' ? '<button>Home</button><button>Insert</button><button class="on">Harness</button><button>View</button>' : '<button class="on">Harness</button><button>Topology</button><button>Connectors</button><button>Outputs</button><button>View</button>');
   if (V.ws === 'schematic') { renderSchematic(); return; }
