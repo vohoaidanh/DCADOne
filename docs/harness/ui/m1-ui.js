@@ -213,6 +213,7 @@ function todoItems() {
   for (const h of S.harnesses.filter(x => x.topology)) { const p = progressOf(h.id);
     if (!p.ends && !p.items) items.push({ icon: 'conversion_path', text: `${hchip(h.id)} has no connector yet`, btns: b('openDrawing', 'Open its drawing', '', { id: h.id }) });
     else if (p.notPlaced) { const np = placeables(h.id).filter(i => !i.node).map(i => i.label); items.push({ icon: 'conversion_path', text: `${hchip(h.id)} ${p.notPlaced} end${p.notPlaced > 1 ? 's' : ''} not on its drawing <span class="dim mono">${np.slice(0, 6).map(esc).join(' ')}${np.length > 6 ? ' …' : ''}</span>`, btns: (p.nodes ? '' : b('draftFor', '<span class="ms">auto_awesome</span>Draft it', 'primary', { id: h.id })) + b('openDrawing', 'Open its drawing', '', { id: h.id }) }); }
+    else if (piecesOf(h.id).length > 1 || looseEnds(h.id).length) items.push({ icon: 'link_off', cls: 'warn', text: `${hchip(h.id)} ${piecesOf(h.id).length > 1 ? 'is ' + piecesOf(h.id).length + ' separate pieces; ' : ''}its wires stop at ${looseEnds(h.id).map(l => esc(l.key)).join(', ')}, not in it`, btns: b('openDrawing', 'Open its drawing', '', { id: h.id }) });
     else if (p.toType) items.push({ icon: 'straighten', text: `${hchip(h.id)} ${p.toType} length${p.toType > 1 ? 's' : ''} still from the draft`, btns: b('typeLengthsFor', 'Type the lengths', '', { id: h.id }) }); }
   for (const g of Object.values(is.between)) items.push({ icon: 'call_split', cls: 'err', text: `<b>${g.wires.length}</b> wires between ${hchip(g.pair[0])} and ${hchip(g.pair[1])}`, btns: b('insertInline', '<span class="ms">settings_input_component</span>Insert inline connector…', '', { pair: g.pair.join(',') }) });
   for (const [key, g] of Object.entries(is.walls)) if (g.outside) items.push({ icon: 'door_sliding', cls: 'warn', text: `<b>${g.wires.length}</b> wire${g.wires.length > 1 ? 's' : ''} through the wall of ${esc(g.cabinet)} to ${hchip(g.outside)}`, btns: (cabinetHarness(g.cabinet) ? b('throughBulkhead', 'Through a bulkhead…', '', { key }) : '') + b('throughGland', 'Through a gland', '', { key }) });
@@ -331,13 +332,13 @@ function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; }
 function newHarnessDialog(opts) {
   opts = typeof opts === 'function' ? { after: opts } : (opts || {});
   const cabs = S.devices.filter(d => d.isCabinet);
-  const st = { kind: opts.cabinet ? 'cabinet' : 'harness', locs: new Set(opts.locations || []), cab: opts.cabinet || (cabs[0] || {}).tag, draft: true, tag: null, name: null, pn: '' };
+  const st = { kind: opts.cabinet ? 'cabinet' : 'harness', locs: new Set(opts.locations || []), ends: new Set(), cab: opts.cabinet || (cabs[0] || {}).tag, draft: true, tag: null, name: null, pn: '' };
   const autoTag = () => st.kind === 'cabinet' ? st.cab + '-W' : nextTag('W');
   const autoName = () => st.kind === 'cabinet' ? 'Cabinet ' + st.cab + ' wiring' : harnessName([...st.locs]) || 'New harness';
-  const fields = () => ({ tag: (st.tag ?? autoTag()).trim(), name: (st.name ?? autoName()).trim() || autoTag(), pn: st.pn, topology: st.kind === 'harness', cabinet: st.kind === 'cabinet' ? st.cab : null, locations: st.kind === 'harness' ? [...st.locs] : [], draft: st.kind === 'harness' && st.draft });
+  const fields = () => ({ tag: (st.tag ?? autoTag()).trim(), name: (st.name ?? autoName()).trim() || autoTag(), pn: st.pn, topology: st.kind === 'harness', cabinet: st.kind === 'cabinet' ? st.cab : null, locations: st.kind === 'harness' ? [...st.locs] : [], ends: st.kind === 'harness' ? [...st.ends] : [], draft: st.kind === 'harness' && st.draft });
   const preview = () => { // what the harness would hold: made on a copy, then thrown away
     const snap = JSON.stringify(S), us = undoStack.length, rs = redoStack.slice(); const f = fields(); f.draft = false; const id = cmdNewHarness(f);
-    const r = { ends: connectorEnds().filter(k => endHarness(k).h === id).length, wires: S.wires.filter(w => wireHarness(w).h === id).length };
+    const r = { ends: connectorEnds().filter(k => endHarness(k).h === id).length, wires: S.wires.filter(w => wireHarness(w).h === id).length, reach: f.topology ? reachHtml(id, looseEnds(id), piecesOf(id), st.ends) : '' };
     S = JSON.parse(snap); undoStack.length = us; redoStack.length = 0; redoStack.push(...rs); return r;
   };
   const m = modal(`<div class="dlg"><div class="dlgHeader"><span class="ms">add_box</span>New harness</div><div class="dlgBody"></div>
@@ -357,7 +358,7 @@ function newHarnessDialog(opts) {
       <div class="frow">${field('Tag', `<input id="nhTag" value="${esc(f.tag)}" style="width:80px">`)}${field('Name', `<input id="nhName" value="${esc(st.name ?? autoName())}" style="width:240px">`)}${field('Part number', `<input id="nhPn" value="${esc(st.pn)}" placeholder="optional" style="width:110px">`)}</div>
       ${st.kind === 'harness' ? `<div class="step"><div class="sh"><span class="n">1</span>Which locations does it take?</div>
         <table class="grid"><thead><tr><th>Location</th><th>Connectors</th><th>Wires reaching it</th><th>Now in</th></tr></thead><tbody>${locRows}</tbody></table>
-        <div class="dim" style="margin-top:4px">A ticked location's connectors go in this harness, and so do the ones added there later. Connectors anywhere else are added on its drawing.</div></div>
+        <div class="dim" style="margin-top:4px">A ticked location's connectors go in this harness, and so do the ones added there later. Connectors anywhere else are added on its drawing.</div>${pv.reach}</div>
         <div class="step"><div class="sh"><span class="n">2</span>Its drawing</div>
         <label class="radio"><input type="checkbox" id="nhDraft" ${st.draft ? 'checked' : ''}>Draft it now: a trunk and one branch per connector, lengths to type afterwards</label></div>`
       : `<div class="step"><div class="sh"><span class="n">1</span>Which cabinet?</div><select id="nhCab">${cabs.map(c => `<option ${st.cab === c.tag ? 'selected' : ''}>${c.tag}</option>`).join('')}</select>
@@ -367,6 +368,7 @@ function newHarnessDialog(opts) {
     m.querySelector('#nhOk').disabled = !!taken;
     m.querySelectorAll('input[name=kind]').forEach(r => r.onchange = () => { st.kind = r.value; st.tag = null; draw(); });
     m.querySelectorAll('[data-loc]').forEach(c => c.onchange = () => { c.checked ? st.locs.add(c.dataset.loc) : st.locs.delete(c.dataset.loc); draw(); });
+    m.querySelectorAll('[data-end]').forEach(c => c.onchange = () => { c.checked ? st.ends.add(c.dataset.end) : st.ends.delete(c.dataset.end); draw(); });
     const tg = m.querySelector('#nhTag'); tg.oninput = () => { st.tag = tg.value; }; tg.onchange = draw;
     const nm = m.querySelector('#nhName'); nm.oninput = () => { st.name = nm.value; };
     const pn = m.querySelector('#nhPn'); pn.oninput = () => { st.pn = pn.value; };

@@ -144,3 +144,12 @@ Chassis, Roof) are framed and named, each with its harness once one is set. Case
 
 Run on it: cabinet wiring, Engine bay, Cabin + Chassis, Roof from *Next*; *Through a gland* for 4 and 9; every drawing
 drafted with every end placed and every wire routed; no script error. *Finished example* gives the same harnesses.
+
+### Owner's run on the demo machine (2026-12-24): "Engine bay and cabin harness" came out a mess
+
+| Seen | Cause | Done |
+|---|---|---|
+| S2.X1, S3.X1 on the drawing with no wire | Their wires end at X10.OUT (the outside half of the wall connector, on the box), which was in no harness | New harness and the drawing say where the harness's wires stop outside it (*X10.OUT · in no harness · wires 10, 11, …*), with *take it in* / *Put X10.OUT in W1*; Next lists it |
+| Wires from everywhere pulled in | GP1 lies in the Engine bay, so the ground wires from X10 / X20 went to the harness of the Engine bay by location until the harness holding X10.OUT exists | Same warning; they move by themselves once that harness is made |
+| Wires 4 and 9 through one gland | One cabinet entry per cabinet | One entry per gland (`entryKey`, the wire's gland from the schematic) |
+| (would also be) a harness of places that share no wire | - | *W1 would be N separate pieces* in New harness and Next (`piecesOf`) |

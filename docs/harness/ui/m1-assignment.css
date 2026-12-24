@@ -361,3 +361,6 @@ table.grid { border-collapse: collapse; width: 100%; font-size: 11.5px; }
 #ssvg .ssym { cursor: pointer; } #ssvg .ssym.sel .sb, #ssvg .ssym.sel .sl { stroke: #1f6feb; stroke-width: .8; }
 #ssvg .sw { stroke-width: 1; } #ssvg .wnum { font: 700 3px var(--mono); }
 #ssvg .zt { paint-order: stroke; stroke: #fff; stroke-width: 1.6px; stroke-linejoin: round; }
+.reach { display: flex; gap: 8px; margin-top: 8px; padding: 7px 9px; border-radius: 6px; background: var(--warn-soft); color: #5c3b00; font-size: 11.5px; line-height: 1.45; }
+.reach.warn { background: var(--err-soft); color: #6d1d17; } .reach > .ms { font-size: 18px; } .reach ul { margin: 3px 0; padding-left: 16px; }
+.reach.ok { background: var(--ok-soft); color: #0f5130; }

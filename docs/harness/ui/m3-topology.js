@@ -7,12 +7,14 @@ const OD = { 0.35: 1.3, 0.5: 1.6, 0.75: 1.9, 1: 2.1, 1.5: 2.4, 2.5: 3.0, 4: 3.7,
 const T = { tool: 'select', from: null, hover: null, hi: null, view: {}, lastLen: 800, drag: null };
 
 function topoOf(h) { if (!S.topo[h]) S.topo[h] = { nodes: {}, segs: {} }; if (!S.other[h]) S.other[h] = {}; return S.topo[h]; }
-const itemKey = it => it.type === 'cab' ? 'cab:' + it.cab : it.key;
+const itemKey = it => it.key;
+// a wall wire enters its cabinet through the gland it passes; one entry node per gland (wires with no gland share one)
+const entryKey = (w, wall) => 'cab:' + wall + (w.gland ? '/' + w.gland : '');
 
 function wiresOf(h) { return S.wires.filter(w => wireHarness(w).h === h); }
 function nodeOfPin(h, w, pin) {
   const r = wireHarness(w);
-  if (r.wall && insideOf(pin) === r.wall) return S.other[h]['cab:' + r.wall] || null;
+  if (r.wall && insideOf(pin) === r.wall) return S.other[h][entryKey(w, r.wall)] || null;
   const key = endOf(pin);
   if (takesHarness(key)) { const e = S.ends[key]; return e && e.node && endHarness(key).h === h && topoOf(h).nodes[e.node] ? e.node : null; }
   return S.other[h][key] || null;
@@ -28,13 +30,13 @@ function placeables(h) {
   for (const w of wiresOf(h)) {
     const r = wireHarness(w);
     for (const pin of [w.a, w.b]) {
-      if (r.wall && insideOf(pin) === r.wall) { cabs[r.wall] = (cabs[r.wall] || 0) + 1; continue; }
+      if (r.wall && insideOf(pin) === r.wall) { const k = entryKey(w, r.wall); cabs[k] = cabs[k] || { cab: r.wall, gland: w.gland, n: 0 }; cabs[k].n++; continue; }
       const k = endOf(pin); if (takesHarness(k)) continue;
       others[k] = (others[k] || 0) + 1;
     }
   }
   for (const [k, n] of Object.entries(others)) { const [d, p] = k.split('.'); items.push({ type: 'other', key: k, node: S.other[h][k] || null, label: k, sub: KIND_TEXT[dev(d).ports[p]] + ' · ' + n + ' wire' + (n > 1 ? 's' : '') }); }
-  for (const [c, n] of Object.entries(cabs)) items.push({ type: 'cab', cab: c, key: 'cab:' + c, node: S.other[h]['cab:' + c] || null, label: c, sub: 'cabinet entry · ' + n + ' wire' + (n > 1 ? 's' : '') });
+  for (const [k, c] of Object.entries(cabs)) items.push({ type: 'cab', cab: c.cab, key: k, node: S.other[h][k] || null, label: c.cab + (c.gland ? ' · ' + c.gland : ''), sub: (c.gland ? 'gland' : 'cabinet entry') + ' · ' + c.n + ' wire' + (c.n > 1 ? 's' : '') });
   return items;
 }
 // an end the draft leaves alone: in h only through its wires, or inside a cabinet that has no wiring harness yet
@@ -68,7 +70,7 @@ function routes(h) {
   }
   return out;
 }
-function nameOfPin(w, pin) { const r = wireHarness(w); return r.wall && insideOf(pin) === r.wall ? r.wall + ' (entry)' : endOf(pin); }
+function nameOfPin(w, pin) { const r = wireHarness(w); return r.wall && insideOf(pin) === r.wall ? r.wall + (w.gland ? ' ' + w.gland : ' (entry)') : endOf(pin); }
 function bundles(h, rs) {
   const b = {}; for (const r of rs) if (r.path) for (const id of r.path) { (b[id] = b[id] || { n: 0, sq: 0, wires: [] }); b[id].n++; b[id].sq += Math.pow(OD[r.w.csa] || 2, 2); b[id].wires.push(r.w); }
   for (const x of Object.values(b)) x.d = Math.round(BUNDLE_K * Math.sqrt(x.sq) * 10) / 10; return b;
@@ -153,6 +155,30 @@ function draftOnto(h, items) {
     if (it.type === 'end') S.ends[it.key] = Object.assign({}, S.ends[it.key], { node: n }); else S.other[h][itemKey(it)] = n;
   }
 }
+// ---- is the harness one piece, and where do its wires stop outside it (owner 2026-12-24: a harness of Engine bay +
+// Cabin showed S2, S3 with no wire: their wires stop at X10.OUT, which was in no harness)
+function looseEnds(h) {
+  const out = {};
+  for (const w of wiresOf(h)) for (const pin of [w.a, w.b]) { const k = endOf(pin); if (!takesHarness(k)) continue; const r = endHarness(k); if (r.h === h) continue;
+    (out[k] = out[k] || { key: k, h: r.h, wires: [] }).wires.push(w.num); }
+  return Object.values(out);
+}
+function piecesOf(h) {
+  const parent = {}, find = x => { if (parent[x] === undefined) parent[x] = x; return parent[x] === x ? x : (parent[x] = find(parent[x])); };
+  const keyOf = (w, pin) => { const r = wireHarness(w); return r.wall && insideOf(pin) === r.wall ? entryKey(w, r.wall) : endOf(pin); };
+  for (const w of wiresOf(h)) parent[find(keyOf(w, w.a))] = find(keyOf(w, w.b));
+  for (const d of S.devices.filter(x => x.inline)) { const m = endKey(d.tag, d.inline.M), f = endKey(d.tag, d.inline.F); if (parent[m] !== undefined && parent[f] !== undefined) parent[find(m)] = find(f); }
+  const groups = {}; for (const k of Object.keys(parent)) (groups[find(k)] = groups[find(k)] || []).push(k);
+  return Object.values(groups).map(keys => [...new Set(keys.map(k => k.startsWith('cab:') ? 'main box ' + (k.split('/')[1] || 'entry') : groupName(groupOf(k))))]);
+}
+function reachHtml(h, loose, pieces, picked) {
+  let html = '';
+  if (pieces.length > 1) html += `<div class="reach warn"><span class="ms">call_split</span><div><b>${esc(htag(h))} would be ${pieces.length} separate pieces</b> that share no wire: ${pieces.map((p, i) => `<b>${i + 1}</b> ${p.map(esc).join(', ')}`).join(' · ')}. A harness is one piece the shop builds: make one harness per piece, or take in the place that joins them.</div></div>`;
+  if (picked && picked.size) html += `<div class="reach ok"><span class="ms">link</span><div><b>Taken in by hand:</b> ${[...picked].map(k => `<label class="radio" style="display:inline-flex;height:auto;margin-right:10px"><input type="checkbox" data-end="${esc(k)}" checked><b class="mono">${esc(k)}</b></label>`).join('')}</div></div>`;
+  if (loose.length) html += `<div class="reach"><span class="ms">link_off</span><div><b>Its wires stop at connectors that are not in it</b>, so they cannot be drawn yet:<ul>${loose.map(l => { const d = dev(l.key.split('.')[0]); const [, p] = l.key.split('.');
+    return `<li>${picked ? `<label class="radio" style="display:inline-flex;height:auto"><input type="checkbox" data-end="${esc(l.key)}" ${picked.has(l.key) ? 'checked' : ''}>take it in</label> ` : ''}<b class="mono">${esc(l.key)}</b> ${esc(d.desc)}${(d.side || {})[p] ? ' (' + d.side[p] + ' half)' : ''} · ${esc(groupName(groupOf(l.key)))} · ${l.h ? 'in ' + esc(htag(l.h)) : 'in no harness'} · wire${l.wires.length > 1 ? 's' : ''} ${l.wires.map(esc).join(', ')}</li>`; }).join('')}</ul>Take them in (their place, or <i>take it in</i>), or make the harness they belong to: the wires then go with it.</div></div>`;
+  return html;
+}
 // ---- how far a harness is, step by step (the step bar of its drawing and the cards of the Start page)
 function progressOf(h) {
   const x = harness(h), is = issues();
@@ -169,7 +195,7 @@ function stepBar(h) {
   const p = progressOf(h);
   const st = (ok, n) => ok ? 'done' : n ? 'todo' : 'wait';
   const steps = [
-    { act: 'stepEnds', state: p.ends ? 'done' : 'todo', n: 1, label: 'Connectors', val: p.ends ? p.ends + ' in ' + htag(h) : 'none yet', tip: 'Connectors of this harness: give it locations, or add connectors from the list on the left' },
+    { act: 'stepEnds', state: p.items ? 'done' : 'todo', n: 1, label: 'Ends', val: p.items ? p.ends + ' connectors · ' + (p.items - p.ends) + ' other' : 'none yet', tip: 'Connectors of this harness: give it locations, or add connectors from the list on the left' },
     { act: 'stepPlace', state: !p.items ? 'wait' : st(!p.notPlaced, p.notPlaced), n: 2, label: 'On the drawing', val: p.items ? (p.items - p.notPlaced) + ' / ' + p.items : '-', tip: p.notPlaced ? 'Draft places the rest; or drag them from Not placed' : 'Every end is on the drawing' },
     { act: 'stepLengths', state: !p.segs ? 'wait' : st(!p.toType, p.toType), n: 3, label: 'Lengths', val: !p.segs ? '-' : p.toType ? p.toType + ' to type' : 'all typed', tip: 'Click to type the lengths still from the draft, one after the other (L)' },
     { act: 'stepRouted', state: !p.wires ? 'wait' : st(!p.noPath, p.noPath), n: 4, label: 'Wires routed', val: p.wires ? p.routed + ' / ' + p.wires : '-', tip: 'A wire is routed when both its ends are on the drawing and joined by bundles' },
@@ -243,8 +269,10 @@ function addConnectors(h, un, itemRow) {
   return html;
 }
 function harnessIssues(h) {
-  const p = progressOf(h); if (!p.nIssues) return '';
-  let html = `<div class="tsh" id="issueHead"><span class="ms" style="color:var(--err)">call_split</span>Wires to other harnesses <b>${p.nIssues}</b></div>`;
+  const p = progressOf(h), loose = looseEnds(h);
+  let html = loose.length ? `<div class="tsh"><span class="ms" style="color:var(--warn)">link_off</span>Wires stop outside ${esc(htag(h))} <b>${loose.length}</b></div>` + loose.map(l => `<div class="tiss warn"><div><b class="mono">${esc(l.key)}</b> · ${esc(groupName(groupOf(l.key)))} · ${l.h ? 'in ' + esc(htag(l.h)) : 'in no harness'}</div><div class="dim">wires ${l.wires.map(esc).join(', ')}</div>${l.h ? '' : `<button class="btn" data-act="addEnd" data-id="${esc(l.key)}">Put ${esc(l.key)} in ${esc(htag(h))}</button>`}</div>`).join('') : '';
+  if (!p.nIssues) return html;
+  html += `<div class="tsh" id="issueHead"><span class="ms" style="color:var(--err)">call_split</span>Wires to other harnesses <b>${p.nIssues}</b></div>`;
   for (const g of p.between) { const other = g.pair.find(x => x !== h);
     html += `<div class="tiss err"><div><b>${g.wires.length}</b> wire${g.wires.length > 1 ? 's' : ''} between ${hchip(h)} and ${hchip(other)}</div><div class="dim">${g.wires.map(w => esc(w.num)).join(', ')}</div>
       <button class="btn primary" data-act="insertInline" data-pair="${g.pair.join(',')}"><span class="ms">settings_input_component</span>Insert inline connector…</button></div>`; }
@@ -339,7 +367,7 @@ function drawSvg(h, rs, b) {
       const lx = cx + ox * (it.type === 'end' ? 56 : 30), ly = cy + oy * (it.type === 'end' ? 40 : 26);
       const anchor = ox > 0.35 ? 'start' : ox < -0.35 ? 'end' : 'middle';
       const ty = oy > 0.35 ? ly + 10 : oy < -0.35 ? ly - 14 : ly - 3;
-      const sub = it.type === 'end' ? dev(it.key.split('.')[0]).desc : it.type === 'cab' ? 'cabinet entry' : it.sub.split(' · ')[0];
+      const sub = it.type === 'end' ? dev(it.key.split('.')[0]).desc : it.sub.split(' · ')[0];
       if (it.type === 'end') {
         marks += `<g class="conn ${isSel ? 'sel' : ''}" ${data} transform="translate(${cx},${cy}) rotate(${angDeg})">
           <line x1="0" y1="0" x2="6" y2="0" class="tail"/><rect x="6" y="-12" width="30" height="24" rx="3" class="body"/>

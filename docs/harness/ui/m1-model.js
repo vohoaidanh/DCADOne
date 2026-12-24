@@ -18,7 +18,7 @@ function loadStart() {
   }
   s.ends = {};
   s.wires = START.wires.map((w, i) => ({ id: 'w' + (i + 1), num: w[0], a: parsePin(w[1]), b: parsePin(w[2]),
-    color: w[3], csa: w[4], signal: w[5], hand: null }));
+    color: w[3], csa: w[4], signal: w[5], gland: w[6] || null, hand: null }));
   s.nextWire = s.wires.length + 1;
   s.nextHarness = s.harnesses.length + 1;
   s.topo = {}; s.other = {}; s.nextNode = 1;

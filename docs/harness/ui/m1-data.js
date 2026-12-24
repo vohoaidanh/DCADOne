@@ -35,13 +35,13 @@ const START = {
     { tag: 'E2', desc: 'Work light rear', loc: 'roof', ports: { X1: 'connector' } },
     { tag: 'SP1', desc: 'Splice, lamp grounds', loc: 'roof', ports: { S: 'splice' } },
   ],
-  // number, from, to (TAG:PORT.PIN), colour, size mm², signal. A wire through X10 or X20 is drawn on the schematic as one
+  // number, from, to (TAG:PORT.PIN), colour, size mm², signal, the gland it passes (drawn on the schematic). A wire through X10 or X20 is drawn on the schematic as one
   // line through the connector; it is two or three wires with one number (a run, D-H42).
   wires: [
     ['1', 'G1:POS.1', 'S1:P.1', 'RD', 35, 'BAT+'], ['2', 'S1:P.2', 'X1:P.1', 'RD', 35, 'BAT+'], ['3', 'X1:P.1', 'M1:P.30', 'RD', 35, 'BAT+'],
-    ['4', 'X1:P.1', 'F1:P.1', 'RD', 6, 'BAT+'], ['5', 'F1:P.1', 'F2:P.1', 'RD', 4, 'BAT+'],
+    ['4', 'X1:P.1', 'F1:P.1', 'RD', 6, 'BAT+', 'PG16'], ['5', 'F1:P.1', 'F2:P.1', 'RD', 4, 'BAT+'],
     ['6', 'G1:NEG.1', 'GP1:P.3', 'BK', 35, 'GND'], ['7', 'M1:P.31', 'GP1:P.2', 'BK', 35, 'GND'],
-    ['8', 'F2:P.2', 'K2:P.30', 'RD', 2.5, ''], ['9', 'K2:P.87', 'M1:P.50', 'YE', 2.5, 'START'],
+    ['8', 'F2:P.2', 'K2:P.30', 'RD', 2.5, ''], ['9', 'K2:P.87', 'M1:P.50', 'YE', 2.5, 'START', 'PG11'],
     ['10', 'F2:P.2', 'X10:IN.1', 'RD', 1, 'KL30'], ['10', 'X10:OUT.1', 'S2:X1.1', 'RD', 1, 'KL30'],
     ['11', 'S2:X1.2', 'X10:OUT.2', 'YE', 1, 'START_REQ'], ['11', 'X10:IN.2', 'K2:P.86', 'YE', 1, 'START_REQ'],
     ['12', 'K2:P.85', 'X10:IN.3', 'BK', 1, 'GND'], ['12', 'X10:OUT.3', 'GP1:P.1', 'BK', 1, 'GND'],
