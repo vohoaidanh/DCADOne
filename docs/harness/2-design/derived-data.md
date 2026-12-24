@@ -50,7 +50,7 @@ changes (a chain of splices is followed). Wires of two harnesses in one splice: 
 error (D-H31). A **wire end** follows its one wire.
 
 *Cases.* Ground wire of lamp E1: E1's housing in W1, the other end on ground point GP1 (says nothing) → W1 (step 2).
-K3 (W1) to S1 (W2) → between harnesses (step 3). F3:2 → XT2:4, both inside A30, A30-W belongs to A30 → A30-W (step 3b).
+ECU A1 (its X2 in W2, cabin) to valve Y1 (its X1 in W3, rear) → between harnesses (step 3). F3:2 → XT2:4, both inside A30, A30-W belongs to A30 → A30-W (step 3b).
 Battery + to starter, two studs, both in `engine`, `engine → W3` → W3 (step 4).
 
 ## 4. The harness of a cable
@@ -67,7 +67,8 @@ is a run of its own. A wire that passes no such connector is a run of one. Piece
 connector). Runs are what `WIRE_NUMBER_DUPLICATE` accepts (HADR-0002); they are computed in Core (`WireRuns`), because the
 validator needs them.
 
-*1023 from K3 (W1) through X20 to E1 (W2): pieces `W1-1023` (K3:87 → X20:M.3) and `W2-1023` (X20:F.3 → E1:1), one run.*
+*1023 from relay K3 inside cabinet A30, through bulkhead X10 and inline connector X20, to lamp E1: pieces `A30-W-1023`
+(K3:87 → X10:IN.3), `W2-1023` (X10:OUT.3 → X20:M.3) and `W3-1023` (X20:F.3 → E1:1), one run.*
 
 Uses: one number per run, the system test table (D-H41), a net's route across harnesses, the network report's stub lengths.
 

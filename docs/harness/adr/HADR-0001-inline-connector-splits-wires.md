@@ -5,17 +5,17 @@
 
 ## Context
 
-A wire from relay K3 (harness W1) to lamp E1 (harness W2) cannot be built: the shop makes W1 and W2 apart and they meet
-at an inline connector X20. The shop needs two real wires, each with its own harness, terminals, length and cut list row.
-The same holds for a cable: a CAN cable from the ECU (W1) to an engine sensor (W2) is two cable pieces meeting at X20.
+A wire from the ECU A1 (harness W2, cabin) to valve Y1 (harness W3, rear) cannot be built as one wire: the shop makes W2 and
+W3 apart and they meet at an inline connector X20. The shop needs two real wires, each with its own harness, terminals, length and cut list row.
+The same holds for a cable: a CAN cable from the ECU (W2) to a sensor at the rear (W3) is two cable pieces meeting at X20.
 
 dcad's model is device-centric (ADR 0001): a wire is between two pins. An inline connector is already a device with no
 part whose functions join `M.n` and `F.n` (ADR 0023 §3, `ConnectionDevices.Inline`), so the nets pass through it.
 
 ## Decision
 
-1. *Insert inline connector* replaces the wire `W` (K3:87 → E1:1) by two wires in one transaction: `W'` (K3:87 → X20:M.3)
-   and `W''` (X20:F.3 → E1:1). The half facing `W`'s end A is `M`; *Swap halves* changes it.
+1. *Insert inline connector* replaces the wire `W` (A1:X2.5 → Y1:1) by two wires in one transaction: `W'` (A1:X2.5 → X20:M.3)
+   and `W''` (X20:F.3 → Y1:1). The half facing `W`'s end A is `M`; *Swap halves* changes it.
 2. Both pieces keep `W`'s number (they are one run, HADR-0002), colour, size, type, signal name, marker text, twist and
    shield groups, option expression and extension data. Per end data goes with its end (`EndA` to `W'`, `EndB` to `W''`).
    Cleared: `W`'s harness put by hand (the halves of X20 now decide), `LengthOverrideMm` (each piece has its own length),

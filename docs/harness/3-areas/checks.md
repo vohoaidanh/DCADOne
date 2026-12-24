@@ -70,7 +70,7 @@ One test class per rule: a case that raises it, a case that does not, and its fi
 
 | Rule | Given | Then |
 |---|---|---|
-| HARN002 | K3 housing in W1, E1 housing in W2, wire between | one E issue on the wire, fix *Insert inline connector* |
+| HARN002 | A1.X2 housing in W2, Y1.X1 housing in W3, wire between | one E issue on the wire, fix *Insert inline connector* |
 | PHYS007 | GP1 `MaxRings` 4, five rings | one E issue on GP1 |
 | PHYS010 | cut 60 mm, strip 8 + 8, allowance 50 + 50 | one W issue on the wire |
 

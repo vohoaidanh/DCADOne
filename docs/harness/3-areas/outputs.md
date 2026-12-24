@@ -60,7 +60,7 @@ harness locks the numbers of every run that has a piece in it.
 | Item | Given | When | Then |
 |---|---|---|---|
 | Cut list | W3 with 20 wires, one with an empty length in A30-W | export CSV | 20 rows, header, `;`, the empty one *measure on site* |
-| Test table | 1023 through X20 | per-harness tables of W2, W3; system table | W2 ends at X20.M:3, W3 starts at X20.F:3; the system row runs K3:87 → E1:1 through X20 |
+| Test table | 1023 from K3 in A30 through X10 and X20 to E1 | per-harness tables of A30-W, W2, W3; system table | A30-W ends at X10:IN.3; W2 runs X10:OUT.3 → X20:M.3; W3 starts at X20:F.3; the system row runs K3:87 → E1:1 through X10 and X20 |
 | Spare wire | `DE1` on Y1.X1:12 | test table | expected *insulated* |
 | OU-03 | W3 released in rev B | change a wire of W3 | *changed since rev B* on W3; W1 not flagged |
 | OU-02 | A-01's harnesses | new overview page | boxes A30, W1, W2, W3 and their joins |
