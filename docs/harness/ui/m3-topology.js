@@ -22,7 +22,7 @@ function placeables(h) {
   const items = [];
   for (const k of connectorEnds()) {
     const r = endHarness(k);
-    if (r.h === h) items.push({ type: 'end', key: k, node: (S.ends[k] || {}).node && topoOf(h).nodes[S.ends[k].node] ? S.ends[k].node : null, label: k, sub: dev(k.split('.')[0]).desc });
+    if (r.h === h) items.push({ type: 'end', key: k, node: (S.ends[k] || {}).node && topoOf(h).nodes[S.ends[k].node] ? S.ends[k].node : null, label: k, sub: dev(k.split('.')[0]).desc + (r.src === 'wires' ? ' · only from its wires' : weakEnd(k) ? ' · inside ' + cabinetOf(k.split('.')[0]) + ', no wiring yet' : '') });
   }
   const others = {}, cabs = {};
   for (const w of wiresOf(h)) {
@@ -37,6 +37,8 @@ function placeables(h) {
   for (const [c, n] of Object.entries(cabs)) items.push({ type: 'cab', cab: c, key: 'cab:' + c, node: S.other[h]['cab:' + c] || null, label: c, sub: 'cabinet entry · ' + n + ' wire' + (n > 1 ? 's' : '') });
   return items;
 }
+// an end the draft leaves alone: in h only through its wires, or inside a cabinet that has no wiring harness yet
+function weakEnd(k) { const r = endHarness(k), [d, p] = k.split('.'), c = cabinetOf(d); return r.src === 'wires' || (c && !cabinetHarness(c) && (dev(d).side || {})[p] !== 'outside' && r.src !== 'hand'); }
 function unassignedConnectors() { return connectorEnds().filter(k => !endHarness(k).h); }
 
 function shortest(h, from, to) {
@@ -108,10 +110,16 @@ function cmdRemove(h, sel) {
       for (const k of Object.keys(S.other[h])) if (S.other[h][k] === id) delete S.other[h][k]; }
   });
 }
-function cmdDraft(h) {
-  return run(`Draft drawing of ${htag(h)}`, () => {
-    const items = placeables(h).filter(i => !i.node); if (!items.length) return false;
+function cmdDraft(h) { return run(`Draft drawing of ${htag(h)}`, () => draftBody(h)); }
+// a trunk that starts at the cabinet wall, if any, and one branch per item not placed, devices in tag order
+function draftBody(h) {
+  {
+    const rank = i => i.type === 'cab' ? 0 : i.type === 'end' ? 1 : 2;
+    // an end that is in h only because of its wires (derived-data §2 step 4) is left in Not placed: it moves as soon as its
+    // location or cabinet gets a harness, so the draft neither places it nor fixes it by hand
+    const items = placeables(h).filter(i => !i.node && !(i.type === 'end' && weakEnd(i.key))).sort((a, b) => rank(a) - rank(b) || a.label.localeCompare(b.label, undefined, { numeric: true })); if (!items.length) return false;
     const t = topoOf(h); const hasAny = Object.keys(t.nodes).length;
+    if (hasAny) return draftOnto(h, items);
     const y0 = hasAny ? Math.max(...Object.values(t.nodes).map(n => n.y)) + 260 : 300;
     const per = 2, count = Math.ceil(items.length / per); let prev = null;
     for (let i = 0; i < count; i++) {
@@ -121,11 +129,53 @@ function cmdDraft(h) {
       items.slice(i * per, i * per + per).forEach((it, j) => {
         const n = newNode(h, { x: 140 + i * 200 + 70, y: y0 + (j ? 120 : -120) }, it.type === 'cab' ? 'entry' : 'end');
         const id = 's' + S.nextNode++; t.segs[id] = { id, a: b, b: n, len: DRAFT_LEN, check: true };
-        if (it.type === 'end') { S.ends[it.key] = Object.assign({}, S.ends[it.key], { node: n }); if (!S.ends[it.key].hand && endHarness13(it.key).h !== h) S.ends[it.key].hand = h; }
+        if (it.type === 'end') S.ends[it.key] = Object.assign({}, S.ends[it.key], { node: n });
         else S.other[h][itemKey(it)] = n;
       });
     }
-  });
+  }
+}
+
+// a drawing that has bundles already: each new end becomes a branch of it, from the node next to the cabinet entry (else the
+// node with most bundles), in the direction farthest from the bundles already there; the engineer turns or moves it after
+function draftOnto(h, items) {
+  const t = topoOf(h), deg = n => Object.values(t.segs).filter(s => s.a === n || s.b === n).length;
+  const entry = Object.values(t.nodes).find(n => n.kind === 'entry');
+  let anchor = entry ? neighbours(h, entry.id)[0] : null;
+  if (!anchor) anchor = Object.values(t.nodes).sort((a, b) => deg(b.id) - deg(a.id))[0].id;
+  const A = t.nodes[anchor];
+  for (const it of items) {
+    const used = neighbours(h, anchor).map(m => Math.atan2(t.nodes[m].y - A.y, t.nodes[m].x - A.x));
+    let best = 0, bestGap = -1;
+    for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; const gap = Math.min(...used.map(u => Math.abs(Math.atan2(Math.sin(a - u), Math.cos(a - u)))), 9); if (gap > bestGap) { bestGap = gap; best = a; } }
+    const n = newNode(h, { x: A.x + Math.cos(best) * 160, y: A.y + Math.sin(best) * 160 }, it.type === 'cab' ? 'entry' : 'end');
+    const id = 's' + S.nextNode++; t.segs[id] = { id, a: anchor, b: n, len: DRAFT_LEN, check: true };
+    if (it.type === 'end') S.ends[it.key] = Object.assign({}, S.ends[it.key], { node: n }); else S.other[h][itemKey(it)] = n;
+  }
+}
+// ---- how far a harness is, step by step (the step bar of its drawing and the cards of the Start page)
+function progressOf(h) {
+  const x = harness(h), is = issues();
+  const ends = connectorEnds().filter(k => endHarness(k).h === h), wires = wiresOf(h);
+  const between = Object.values(is.between).filter(g => g.pair.includes(h));
+  const walls = Object.values(is.walls).filter(g => g.outside && (g.outside === h || cabinetHarness(g.cabinet) === h));
+  const p = { ends: ends.length, wires: wires.length, between, walls, nIssues: between.concat(walls).reduce((n, g) => n + g.wires.length, 0) };
+  if (!x.topology) return p;
+  const t = topoOf(h), items = placeables(h), rs = routes(h);
+  return Object.assign(p, { items: items.length, notPlaced: items.filter(i => !i.node).length, nodes: Object.keys(t.nodes).length,
+    segs: Object.keys(t.segs).length, toType: Object.values(t.segs).filter(s => s.check).length, noPath: rs.filter(r => !r.path).length, routed: rs.filter(r => r.path).length });
+}
+function stepBar(h) {
+  const p = progressOf(h);
+  const st = (ok, n) => ok ? 'done' : n ? 'todo' : 'wait';
+  const steps = [
+    { act: 'stepEnds', state: p.ends ? 'done' : 'todo', n: 1, label: 'Connectors', val: p.ends ? p.ends + ' in ' + htag(h) : 'none yet', tip: 'Connectors of this harness: give it locations, or add connectors from the list on the left' },
+    { act: 'stepPlace', state: !p.items ? 'wait' : st(!p.notPlaced, p.notPlaced), n: 2, label: 'On the drawing', val: p.items ? (p.items - p.notPlaced) + ' / ' + p.items : '-', tip: p.notPlaced ? 'Draft places the rest; or drag them from Not placed' : 'Every end is on the drawing' },
+    { act: 'stepLengths', state: !p.segs ? 'wait' : st(!p.toType, p.toType), n: 3, label: 'Lengths', val: !p.segs ? '-' : p.toType ? p.toType + ' to type' : 'all typed', tip: 'Click to type the lengths still from the draft, one after the other (L)' },
+    { act: 'stepRouted', state: !p.wires ? 'wait' : st(!p.noPath, p.noPath), n: 4, label: 'Wires routed', val: p.wires ? p.routed + ' / ' + p.wires : '-', tip: 'A wire is routed when both its ends are on the drawing and joined by bundles' },
+    { act: 'stepIssues', state: st(!p.nIssues, p.nIssues), n: 5, label: 'Other harnesses', val: p.nIssues ? p.nIssues + (p.nIssues > 1 ? ' wires' : ' wire') + ' to fix' : 'none', tip: 'Wires between this harness and another, or through a cabinet wall: fix them in the list on the left' },
+  ];
+  return `<div class="tsteps">${steps.map(x => `<button class="tstep ${x.state}" data-act="${x.act}" title="${esc(x.tip)}"><span class="n">${x.state === 'done' ? '<span class="ms">check</span>' : x.n}</span><span><span class="l">${x.label}</span><b>${esc(x.val)}</b></span></button>`).join('<span class="ms tarrow">chevron_right</span>')}</div>`;
 }
 
 // ================= view =================
@@ -146,11 +196,13 @@ function topoDoc(h) {
     <div class="tside">
       <div class="tsh"><span class="ms">input</span>Not placed <b>${notPlaced.length}</b></div>
       ${notPlaced.map(it => itemRow(it)).join('') || `<div class="tempty">Every end of ${esc(htag(h))} is on the drawing.</div>`}
-      ${un.length ? `<div class="tsh"><span class="ms">help</span>Unassigned <b>${un.length}</b></div><div class="tempty">Drag one onto this drawing to put it in ${esc(htag(h))}.</div>${un.map(k => itemRow({ type: 'end', key: k, label: k, sub: dev(k.split('.')[0]).desc })).join('')}` : ''}
+      ${addConnectors(h, un, itemRow)}
+      ${harnessIssues(h)}
       <div class="tsh"><span class="ms">timeline</span>Wires <b>${rs.length}</b>${noPath ? `<span class="pill none" style="margin-left:auto">${noPath} without a path</span>` : rs.length ? '<span class="pill ok" style="margin-left:auto">all routed</span>' : ''}</div>
       <div class="twires">${wireRows || '<div class="tempty">No wire is in this harness yet.</div>'}</div>
       <div class="tfoot">Cut length = path + 2 × ${ALLOWANCE} mm, rounded up to ${STEP} mm. <span class="check">Orange</span>: uses a draft length.</div>
     </div>
+    <div class="tmain">${stepBar(h)}
     <div class="tcanvas" id="tcanvas">
       <div class="ttools">
         <button class="tbtn ${T.tool === 'select' ? 'on' : ''}" data-act="tool" data-id="select" title="Select and move (V)"><span class="ms">arrow_selector_tool</span></button>
@@ -169,9 +221,46 @@ function topoDoc(h) {
       </div>
       <div class="thint">${hintText(h)}</div>
       <svg id="tsvg"></svg>
+      ${emptyCard(h, notPlaced.length)}
       <input id="lenInput" class="leninput" hidden>
-    </div></div>`;
+    </div></div></div>`;
   drawSvg(h, rs, b);
+}
+// connectors in no harness, grouped as they are found on the schematic; + puts one in this harness (not placed yet),
+// "Add all" gives this harness the location (its default harness), drag places one at once
+function addConnectors(h, un, itemRow) {
+  if (!un.length) return '';
+  const groups = {}; for (const k of un) (groups[groupOf(k)] = groups[groupOf(k)] || []).push(k);
+  let html = `<div class="tsh" id="addHead"><span class="ms">add_circle</span>Add connectors <b>${un.length}</b></div><div class="tempty">In no harness yet. Open a place: <b>+</b> puts a connector in ${esc(htag(h))}, dragging it places it at once.</div>`;
+  for (const [g, keys] of Object.entries(groups)) {
+    const isLoc = g.startsWith('loc:') && g !== 'loc:-';
+    const btn = isLoc ? `<button class="link" data-act="addGroup" data-g="${esc(g)}" title="${esc(groupName(g))} gets ${esc(htag(h))} as its default harness: these and later connectors there">Add all</button>`
+      : g.startsWith('cab:') ? `<button class="link" data-act="newCabinetWiring" data-cab="${esc(g.slice(4))}" title="Connectors inside a cabinet usually go in its wiring">Cabinet wiring…</button>` : '';
+    const open = T.openGroups && T.openGroups[g];
+    html += `<div class="tgrp"><button class="tgt" data-act="toggleGroup" data-g="${esc(g)}"><span class="ms">${open ? 'expand_more' : 'chevron_right'}</span>${esc(groupName(g))} · ${keys.length}</button>${btn}</div>`;
+    if (open) html += keys.map(k => itemRow({ type: 'end', key: k, label: k, sub: dev(k.split('.')[0]).desc }, `<button class="iconbtn addone" data-act="addEnd" data-id="${esc(k)}" title="Put ${esc(k)} in ${esc(htag(h))}"><span class="ms">add</span></button>`)).join('');
+  }
+  return html;
+}
+function harnessIssues(h) {
+  const p = progressOf(h); if (!p.nIssues) return '';
+  let html = `<div class="tsh" id="issueHead"><span class="ms" style="color:var(--err)">call_split</span>Wires to other harnesses <b>${p.nIssues}</b></div>`;
+  for (const g of p.between) { const other = g.pair.find(x => x !== h);
+    html += `<div class="tiss err"><div><b>${g.wires.length}</b> wire${g.wires.length > 1 ? 's' : ''} between ${hchip(h)} and ${hchip(other)}</div><div class="dim">${g.wires.map(w => esc(w.num)).join(', ')}</div>
+      <button class="btn primary" data-act="insertInline" data-pair="${g.pair.join(',')}"><span class="ms">settings_input_component</span>Insert inline connector…</button></div>`; }
+  for (const g of p.walls) { const key = g.cabinet + '|' + (g.outside || ''); const canBulk = cabinetHarness(g.cabinet);
+    html += `<div class="tiss warn"><div><b>${g.wires.length}</b> wire${g.wires.length > 1 ? 's' : ''} through the wall of ${esc(g.cabinet)}</div><div class="dim">${g.wires.map(w => esc(w.num)).join(', ')}</div>
+      <div class="row">${canBulk ? `<button class="btn primary" data-act="throughBulkhead" data-key="${esc(key)}"><span class="ms">settings_input_component</span>Through a bulkhead…</button>` : ''}<button class="btn" data-act="throughGland" data-key="${esc(key)}">Through a gland</button></div></div>`; }
+  return html;
+}
+function emptyCard(h, notPlaced) {
+  if (Object.keys(topoOf(h).nodes).length) return '';
+  const x = harness(h);
+  if (!notPlaced) return `<div class="tcard"><div class="tct">${swatch(h)} ${esc(x.tag)} · ${esc(x.name)}</div><p>No connector is in ${esc(x.tag)} yet.</p>
+    <p class="dim">Add connectors from the list on the left (<b>+</b>, or <b>Add all</b> for a location), or drag one onto the drawing.</p></div>`;
+  return `<div class="tcard"><div class="tct">${swatch(h)} ${esc(x.tag)} · ${esc(x.name)}</div><p><b>${notPlaced}</b> connectors and ends to lay out.</p>
+    <div class="row"><button class="btn primary" data-act="draft"><span class="ms">auto_awesome</span>Draft the drawing</button><button class="btn" data-act="tool" data-id="segment"><span class="ms">polyline</span>Draw bundles myself (S)</button></div>
+    <p class="dim">Draft lays a trunk and one branch per end, 500 mm each, in orange until you type the real length.</p></div>`;
 }
 function hintText(h) {
   const t = topoOf(h);
@@ -404,12 +493,13 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'v' || e.key === 'V') { T.tool = 'select'; T.from = null; render(); }
   else if (e.key === 'f' || e.key === 'F') { fit(h); render(); }
   else if (e.key === 'r' || e.key === 'R') turnSelected(e.shiftKey ? -15 : 15);
+  else if (e.key === 'l' || e.key === 'L') ACT.stepLengths();
   else if (e.key === 'Escape') { if (T.from) T.from = null; else T.tool = 'select'; render(); }
   else if (e.key === 'Delete' && (V.sel.kind === 'node' || V.sel.kind === 'seg')) { cmdRemove(h, V.sel.kind === 'node' ? { nodes: V.sel.ids } : { segs: V.sel.ids }); V.sel = { kind: null, ids: [] }; render(); }
 });
 Object.assign(ACT, {
   tool: el => { T.tool = el.dataset.id; T.from = null; render(); },
-  draft: () => { const h = curH(); if (cmdDraft(h)) { render(); fit(h); render(); toast('Draft made: every length is 500 mm and orange until you type it', true); } else toast('Every end is already on the drawing'); },
+  draft: () => { const h = curH(); if (cmdDraft(h)) { render(); fit(h); render(); toast('Draft made: lengths are 500 mm and orange until typed. Press L (or step 3) to type them one after the other', true); } else toast('Every end is already on the drawing'); },
   fit: () => { render(); fit(curH()); render(); },
   toggleDims: () => { T.dims = T.dims === false; render(); },
   toggleInfo: () => { T.info = T.info === false; render(); },
@@ -417,9 +507,22 @@ Object.assign(ACT, {
   turn: el => turnSelected(+el.dataset.deg),
   removeSel: () => { const h = curH(); cmdRemove(h, V.sel.kind === 'node' ? { nodes: V.sel.ids } : { segs: V.sel.ids }); V.sel = { kind: null, ids: [] }; render(); },
   hiWire: el => { T.hi = T.hi === el.dataset.id ? null : el.dataset.id; V.sel = T.hi ? { kind: 'wire', ids: [T.hi] } : { kind: null, ids: [] }; render(); },
-  openDrawing: el => { V.doc = 'topo:' + el.dataset.id; render(); setTimeout(() => { fit(el.dataset.id); render(); }); },
+  openDrawing: el => { V.doc = 'topo:' + el.dataset.id; V.sel = { kind: 'harness', ids: [el.dataset.id] }; render(); setTimeout(() => { fit(el.dataset.id); render(); }); },
   unplace: el => { const h = curH(); const it = JSON.parse(el.dataset.item); cmdUnplace(h, it); render(); },
+  toggleGroup: el => { T.openGroups = T.openGroups || {}; T.openGroups[el.dataset.g] = !T.openGroups[el.dataset.g]; render(); },
+  addEnd: el => { const h = curH(); cmdSetEnds([el.dataset.id], h); done(); },
+  addGroup: el => { const h = curH(), code = el.dataset.g.slice(4); cmdLocationDefault(code, h); render(); toast(`${locName(code)} now goes to ${htag(h)}: its connectors are in Not placed`, true); },
+  stepEnds: () => { const a = $('#addHead'); if (a) { a.scrollIntoView({ block: 'start' }); flash(a); } else toast(`${progressOf(curH()).ends} connectors are in ${htag(curH())}; none is left in no harness`); },
+  stepPlace: () => { const h = curH(), p = progressOf(h);
+    if (!p.notPlaced) { toast('Every end is on the drawing'); return; }
+    if (!p.nodes || p.notPlaced > 3) { ACT.draft(); return; }
+    const first = document.querySelector('.titem'); if (first) flash(first);
+    toast(`Drag ${placeables(h).filter(i => !i.node).map(i => i.label).join(', ')} onto a node or onto a bundle (an inline connector goes into the bundle); or press Draft to hang it on as a branch`); },
+  stepLengths: () => { const h = curH(); if (!h) return; const next = Object.values(topoOf(h).segs).filter(x => x.check).sort((a, b) => a.id.localeCompare(b.id))[0]; if (next) editLength(h, next.id); else toast('No draft length is left'); },
+  stepRouted: () => { const r = routes(curH()).find(x => !x.path); if (r) { T.hi = null; toast(`Wire ${r.w.num}: ${r.why}`); } else toast('Every wire of this harness has a path'); },
+  stepIssues: () => { const a = $('#issueHead'); if (a) { a.scrollIntoView({ block: 'start' }); flash(a); } else toast('No wire goes to another harness'); },
 });
+function flash(el) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 900); }
 function topoProps(h) {
   const t = topoOf(h), rs = routes(h), b = bundles(h, rs);
   if (V.sel.kind === 'seg') {

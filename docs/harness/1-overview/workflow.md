@@ -40,6 +40,9 @@ The engineer makes the harnesses; dcad does not make them from locations or cabi
 - *New harness*: tag (W1), name, part number, whether it has a topology, the cabinet it belongs to if any (D-H25).
 - Optionally, what the next step proposes from: a location may be given a **default harness** (`chassis → W1`); a harness that
   belongs to a cabinet takes the wires that lie wholly inside it.
+- In practice both are one dialog (topology.md TP-01a): *New harness* ▸ kind, tag, name, the locations it takes, *draft its
+  drawing now*. A cabinet's wiring is best made first, so the harnesses outside do not take what lies inside the cabinet. The
+  Harness workspace opens on a Start page that shows these steps for the project and what is left to do, with a button each.
 
 ## 3. Assign
 

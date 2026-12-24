@@ -1,10 +1,10 @@
 # Mockups M1 (assignment) and M3 (harness drawing): notes
 
 Open `m1-assignment.html` in a browser (it loads `m1-*.js` and `m1-assignment.css` beside it; fonts and icons come from
-Google Fonts). Data: `samples/machine-24v.dcad` with the locations, cabinet A30 and harnesses W1, W2, W3, A30-W of
-[acceptance.md](../acceptance.md); port kinds chosen per device in `m1-data.js`. The harness of every end and wire is computed
+Google Fonts). Data: `samples/machine-24v.dcad` with the locations and cabinet A30 of [acceptance.md](../acceptance.md); it starts
+with no harness (*Start again ▾ ▸ Finished example* gives W1, W2, W3, A30-W made, their drawings empty); port kinds chosen per device in `m1-data.js`. The harness of every end and wire is computed
 by the rules of [derived-data.md](../2-design/derived-data.md) §2…§5 in `m1-model.js`, so the mockup shows what the rules
-give. Nothing is saved; *Reset mockup* starts again; Ctrl+Z / Ctrl+Y undo and redo.
+give. Nothing is saved; *Start again ▾* starts again; Ctrl+Z / Ctrl+Y undo and redo.
 
 ## What it covers
 
@@ -82,3 +82,32 @@ placed clear of each other, dragged by the title; a toggle for tables beside the
 fit includes the tables; the hint is now a thin prompt line at the bottom of the canvas instead of a box over the drawing.
 Checked: E1's branch turned 45° in three steps (three undo steps), a bend on Y2's segment left its cut length unchanged
 (1 950 mm), 7 tables with no overlap. Model: `Segment.Bends`, `Topology.Tables` (domain-model §4); topology.md TP-06a, TP-06b.
+
+### From the schematic to the harness, on the drawing side (owner 2026-12-24: "chưa thấy rõ workflow các bước tạo harness mà chỉ thấy mặc định có sẵn W1, W2")
+
+The mockup now starts where the schematic ends: no harness. The workspace opens on a **Start** tab: the steps (Schematic ✓ ·
+Make harnesses · Connectors in them · Lay out · Lengths · Between harnesses · Drawings) with a count each, a step shown done
+only when the ones before it are; a **Next** list built from the data, one button per item; the harness cards with their
+progress; *Where the connectors are* (places, connector counts, the harness each proposes, editable). **New harness** is one
+dialog and one undo step: kind (harness / cabinet wiring), tag and name proposed, the locations it takes with their connector
+and wire counts, *Draft it now*; the footer counts what would come (*W2 gets 10 connectors and 26 wires*). Each drawing has a
+**step bar** (Connectors · On the drawing · Lengths · Wires routed · Other harnesses; a click goes to what is left; L types
+the draft lengths one after the other), an **empty-drawing card** (*Draft the drawing* / *Draw bundles myself*), *Add
+connectors* folded by place with *Add all* (the place gets this harness as default) and **+** per connector, and the harness's
+own **wires to other harnesses** with their fixes.
+
+The agent's run (cabinet wiring, then Engine bay, Cabin, Chassis + Roof, all from *Next*; then X20 for W2 ⇄ W3, X10 for the
+wall wires to W2, glands for the rest; 9 undo steps):
+
+| # | Found | Kind | Done |
+|---|---|---|---|
+| 1 | The Engine bay (studs, 14 wires, one connector) was missing from *Next* | friction | Places count their wires too |
+| 2 | The draft put B1.X1 in W2 *by hand* while it was there only through its wires; making W3 for the Chassis later left it in W2 | bug | The draft leaves such ends in *Not placed* (TP-02) |
+| 3 | W2 made before the cabinet wiring took K1, K2, X10.IN inside A30 onto its drawing; they left when A30-W was made, open branches behind | order | Cabinet wiring first in *Next*; the draft leaves connectors inside a cabinet with no wiring (TP-02) |
+| 4 | Draft on a drawing that has bundles made a second, separate trunk for X20.F | bug | It hangs the end on the existing drawing as a branch |
+| 5 | Later steps showed ✓ while an earlier one was open | clarity | Done only after the steps before it |
+| 6 | *Add connectors* listed 15 connectors of other places on every drawing | noise | Folded by place |
+| 7 | Undo of New harness left it selected (script error) | bug | Fixed |
+
+Result: the same harnesses as the example (7 wires W2 ⇄ W3, 9 + 5 + 1 wall wires), every drawing one connected bundle,
+W3 13 / 13 wires routed after X20.F was hung on.

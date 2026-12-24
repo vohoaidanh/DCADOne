@@ -31,7 +31,22 @@ topology opens its wire table instead and offers *Add topology*.
 
 **TP-02 Draft topology.** *Draft topology* on an empty topology: a trunk with one branch per connector end, ends placed,
 splices on the trunk, every length the project's default (500 mm), shown *to check* until typed. *W3 with 14 ends: a trunk of
-6 nodes and 14 branches in one step.*
+6 nodes and 14 branches in one step.* The trunk starts at the cabinet entry, if the harness has one. The draft leaves in
+*Not placed* an end that is in the harness only through its wires (derived-data §2 step 4) or that lies inside a cabinet with no
+wiring harness yet: such an end moves as soon as its location or cabinet gets a harness, so the draft neither places it nor puts
+it in the harness by hand (found in mockup M3: B1.X1 stayed in W2 after W3 was made). On a topology that has nodes already, the
+draft hangs each end not placed on it as a branch, from the node next to the cabinet entry (else the node with most segments),
+never as a second trunk. *New harness* may draft at once (TP-01a).
+
+**TP-01a New harness from the drawing side.** *New harness* asks what it is (harness, or a cabinet's wiring), its tag and name
+(proposed from what is chosen), the locations it takes (each becomes the location's default harness, D-H26 - the engineer
+chooses, dcad only counts what would come: *W1 gets 1 connector and 14 wires*) and whether to draft its topology now; one undo
+step, then its drawing opens. The Start page of the Harness workspace shows the way from the schematic (schematic, make
+harnesses, connectors in them, lay out, lengths, wires between harnesses, outputs) and a *Next* list built from the data: a
+cabinet without wiring first (so the harnesses outside do not take what lies inside it), then each place whose connectors or
+wires are in no harness (*New harness for Cabin…*, *Give to ▾*), ends not placed, draft lengths, wires between harnesses and
+through cabinet walls with their fixes. Each drawing has the same steps for its harness in a bar above the canvas; a click on a
+step goes to what is left of it.
 
 **TP-03 Draw segments (`SG`).** Click a node or an empty point (a new node), click the next point, type the length (`800`
 Enter; Enter alone takes the last typed length); go on from there until Esc. Snaps to nodes; typed points as in the drawing

@@ -1,20 +1,16 @@
 // dcad harness mockup M1 - start data: samples/machine-24v.dcad (devices, wires) with the locations, cabinet A30 and
-// harnesses of docs/harness/acceptance.md. Port kinds are the mockup's choice per device (domain-model.md §5).
+// harnesses of docs/harness/acceptance.md (scenario "Finished example"; the default scenario starts with none). Port kinds are the mockup's choice per device (domain-model.md §5).
 'use strict';
 const START = {
   locations: [
-    { code: 'engine_bay', name: 'Engine bay', harness: 'h1' },
-    { code: 'cabin', name: 'Cabin', harness: 'h2' },
-    { code: 'chassis', name: 'Chassis', harness: 'h3' },
-    { code: 'roof', name: 'Roof', harness: 'h3' },
+    { code: 'engine_bay', name: 'Engine bay', harness: null },
+    { code: 'cabin', name: 'Cabin', harness: null },
+    { code: 'chassis', name: 'Chassis', harness: null },
+    { code: 'roof', name: 'Roof', harness: null },
     { code: 'rear', name: 'Rear', harness: null },
   ],
-  harnesses: [
-    { id: 'h1', tag: 'W1', name: 'Engine bay harness', pn: 'M24-W1', topology: true, cabinet: null, color: '#d9480f' },
-    { id: 'h2', tag: 'W2', name: 'Cabin harness', pn: 'M24-W2', topology: true, cabinet: null, color: '#1f6feb' },
-    { id: 'h3', tag: 'W3', name: 'Chassis and roof harness', pn: 'M24-W3', topology: true, cabinet: null, color: '#2b8a3e' },
-    { id: 'h4', tag: 'A30-W', name: 'Cabinet A30 wiring', pn: 'M24-A30-W', topology: false, cabinet: 'A30', color: '#7048e8' },
-  ],
+  // the schematic is done (step 1 of workflow.md); no harness is made yet
+  harnesses: [],
   // ports: kind = connector | stud | ground | terminal | blade; side for a bulkhead's ports
   devices: [
     { tag: 'A1', desc: 'Machine controller', loc: 'cabin', ports: { X1: 'connector', X2: 'connector' } },
@@ -65,3 +61,14 @@ const START = {
     ['71', 'A1:X1.10', 'H1:P.1', 'VT', 1, 'HORN'], ['72', 'H1:P.2', 'GP1:P.4', 'BN', 1, ''],
   ],
 };
+// scenario "Finished example": the harnesses and location defaults of acceptance.md, as an engineer would have made them
+const EXAMPLE = {
+  harnesses: [
+    { id: 'h1', tag: 'W1', name: 'Engine bay harness', pn: 'M24-W1', topology: true, cabinet: null, color: '#d9480f' },
+    { id: 'h2', tag: 'W2', name: 'Cabin harness', pn: 'M24-W2', topology: true, cabinet: null, color: '#1f6feb' },
+    { id: 'h3', tag: 'W3', name: 'Chassis and roof harness', pn: 'M24-W3', topology: true, cabinet: null, color: '#2b8a3e' },
+    { id: 'h4', tag: 'A30-W', name: 'Cabinet A30 wiring', pn: 'M24-A30-W', topology: false, cabinet: 'A30', color: '#7048e8' },
+  ],
+  defaults: { engine_bay: 'h1', cabin: 'h2', chassis: 'h3', roof: 'h3' },
+};
+const HARNESS_COLORS = ['#d9480f', '#1f6feb', '#2b8a3e', '#7048e8', '#c2255c', '#0c8599', '#5c940d', '#e67700'];

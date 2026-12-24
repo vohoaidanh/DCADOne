@@ -9,17 +9,22 @@ function parsePin(text) {
   const i = rest.indexOf('.');
   return { dev, port: rest.slice(0, i), pin: rest.slice(i + 1) };
 }
+let SCENARIO = 'scratch'; // 'scratch' = the schematic only; 'example' = the harnesses of acceptance.md already made
 function loadStart() {
   const s = JSON.parse(JSON.stringify(START));
+  if (SCENARIO === 'example') {
+    s.harnesses = JSON.parse(JSON.stringify(EXAMPLE.harnesses));
+    for (const l of s.locations) l.harness = EXAMPLE.defaults[l.code] || null;
+  }
   s.ends = {};
   s.wires = START.wires.map((w, i) => ({ id: 'w' + (i + 1), num: w[0], a: parsePin(w[1]), b: parsePin(w[2]),
     color: w[3], csa: w[4], signal: w[5], hand: null }));
   s.nextWire = s.wires.length + 1;
-  s.nextHarness = 5;
+  s.nextHarness = s.harnesses.length + 1;
   s.topo = {}; s.other = {}; s.nextNode = 1;
   return s;
 }
-function reset() { S = loadStart(); undoStack.length = 0; redoStack.length = 0; }
+function reset(scenario) { if (scenario) SCENARIO = scenario; S = loadStart(); undoStack.length = 0; redoStack.length = 0; }
 function run(description, change) {
   const before = JSON.stringify(S);
   const result = change();
@@ -151,16 +156,26 @@ function cmdSetWires(ids, h) {
     for (const w of S.wires) if (ids.includes(w.id)) w.hand = h;
   });
 }
+// One step: the harness, the locations whose connectors it takes (their default harness), and, if asked, its draft drawing.
 function cmdNewHarness(f) {
   let id = null;
   run('New harness ' + f.tag, () => {
     id = 'h' + S.nextHarness++;
-    const palette = ['#e8590c', '#0c8599', '#c2255c', '#5c940d', '#1864ab'];
-    S.harnesses.push({ id, tag: f.tag, name: f.name, pn: f.pn, topology: f.topology, cabinet: f.cabinet || null, color: palette[S.harnesses.length % palette.length] });
-    if (typeof V !== 'undefined' && f.topology) V.doc = 'topo:' + id;
+    const used = new Set(S.harnesses.map(h => h.color));
+    const color = HARNESS_COLORS.find(c => !used.has(c)) || HARNESS_COLORS[S.harnesses.length % HARNESS_COLORS.length];
+    S.harnesses.push({ id, tag: f.tag, name: f.name, pn: f.pn || '', topology: f.topology, cabinet: f.cabinet || null, color });
+    if (f.cabinet) for (const h of S.harnesses) if (h.id !== id && h.cabinet === f.cabinet) h.cabinet = null;
+    for (const code of f.locations || []) S.locations.find(l => l.code === code).harness = id;
+    for (const k of f.ends || []) S.ends[k] = Object.assign({}, S.ends[k], { hand: id });
+    if (f.draft && f.topology && typeof draftBody === 'function') draftBody(id);
   });
   return id;
 }
+// where a connector is found on the schematic: in a cabinet, else in a location, else nowhere
+function groupOf(key) { const d = key.split('.')[0]; const c = cabinetOf(d); if (c) return 'cab:' + c; return 'loc:' + (locationOf(d) || '-'); }
+function groupName(g) { if (g.startsWith('cab:')) return 'Cabinet ' + g.slice(4); const c = g.slice(4); return c === '-' ? 'No location' : locName(c); }
+function wiresInside(cab) { return S.wires.filter(w => insideOf(w.a) === cab && insideOf(w.b) === cab); }
+function harnessName(codes) { const n = codes.map(locName); return (n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1].toLowerCase() : n[0] || '') + (n.length ? ' harness' : ''); }
 function cmdUpdateHarness(id, f) {
   return run('Edit harness ' + htag(id), () => {
     if (f.tag !== undefined && S.harnesses.some(h => h.id !== id && h.tag === f.tag)) return false;

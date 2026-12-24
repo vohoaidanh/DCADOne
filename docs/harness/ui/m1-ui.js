@@ -3,7 +3,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const V = { doc: 'assign', filter: 'all', search: '', group: false, sel: { kind: null, ids: [] }, anchor: null, showOthers: false };
+const V = { doc: 'start', filter: 'all', search: '', group: false, sel: { kind: null, ids: [] }, anchor: null, showOthers: false };
 const KIND_TEXT = { connector: 'Connector', stud: 'Stud', ground: 'Ground point', terminal: 'Terminal', blade: 'Blade' };
 
 function swatch(h) { const x = harness(h); return x ? `<span class="swatch" style="background:${x.color}"></span>` : ''; }
@@ -60,6 +60,7 @@ function counts(h) {
 function nav() {
   const is = issues(); const nb = Object.values(is.between).reduce((n, g) => n + g.wires.length, 0);
   let html = `<div class="grp">Harnesses<span class="n">ends · wires</span></div>`;
+  if (!S.harnesses.length) html += `<div class="navempty">No harness yet.<br><button class="btn primary" data-act="newHarness"><span class="ms">add_box</span>New harness…</button></div>`;
   for (const h of S.harnesses) {
     const c = counts(h.id); const sel = V.sel.kind === 'harness' && V.sel.ids[0] === h.id;
     html += `<div class="nrow ${sel ? 'sel' : ''}" data-act="pickHarness" data-id="${h.id}">${swatch(h.id)}<span class="tag">${esc(h.tag)}</span><span class="desc">${esc(h.name)}</span><span class="meta" title="ends · wires">${c.ends} · ${c.wires}</span></div>`;
@@ -80,7 +81,7 @@ function nav() {
 // ---------------- documents
 function dtabs() {
   const tab = (id, icon, text) => `<div class="dtab ${V.doc === id ? 'on' : ''}" data-act="doc" data-id="${id}"><span class="ms">${icon}</span>${text}</div>`;
-  $('#dtabs').innerHTML = tab('assign', 'assignment', 'Assignment') + tab('wires', 'timeline', 'Wires')
+  $('#dtabs').innerHTML = tab('start', 'flag', 'Start') + tab('assign', 'assignment', 'Assignment') + tab('wires', 'timeline', 'Wires')
     + S.harnesses.filter(h => h.topology).map(h => tab('topo:' + h.id, 'conversion_path', `<span class="swatch" style="background:${h.color}"></span>${esc(h.tag)} drawing`)).join('');
 }
 function endRows() {
@@ -170,6 +171,76 @@ function wiresDoc() {
     <div class="scroll"><table class="grid"><thead><tr><th>Number</th><th>Piece</th><th>From</th><th>To</th><th>Colour</th><th>mm²</th><th>Signal</th><th>Harness</th><th>Why</th></tr></thead><tbody>${rows}</tbody></table></div></div>${issuesPane()}`;
 }
 
+// ---------------- start page: the way from the schematic to the harnesses, and what to do next
+function projectSteps() {
+  const is = issues(), topo = S.harnesses.filter(h => h.topology), P = topo.map(h => progressOf(h.id));
+  const cabsMissing = S.devices.filter(d => d.isCabinet && wiresInside(d.tag).length && !cabinetHarness(d.tag));
+  const withWires = connectorEnds().filter(k => wiresAt(k).length), assigned = withWires.filter(k => endHarness(k).h).length;
+  const sum = f => P.reduce((n, p) => n + (p[f] || 0), 0);
+  const nOther = Object.values(is.between).concat(Object.values(is.walls).filter(g => g.outside)).reduce((n, g) => n + g.wires.length, 0);
+  const steps = [
+    { label: 'Schematic', val: `${S.devices.length} devices · ${S.wires.length} wires`, done: true, tip: 'Devices with their locations, cabinet A30 and the devices in it, the wires' },
+    { label: 'Make harnesses', val: S.harnesses.length ? `${S.harnesses.length} made` + (cabsMissing.length ? ` · ${cabsMissing.length} cabinet without wiring` : '') : 'none yet', done: topo.length && !cabsMissing.length },
+    { label: 'Connectors in them', val: `${assigned} / ${withWires.length}` + (is.unassigned.length ? ` · ${is.unassigned.length} wires left` : ''), done: !is.ends.length && !is.unassigned.length },
+    { label: 'Lay out', val: topo.length ? (sum('notPlaced') ? `${sum('notPlaced')} not placed` : 'all placed') : '-', done: topo.length && !sum('notPlaced') && P.every(p => p.nodes) },
+    { label: 'Lengths', val: sum('segs') ? (sum('toType') ? `${sum('toType')} to type` : 'all typed') : '-', done: sum('segs') && !sum('toType') },
+    { label: 'Between harnesses', val: S.harnesses.length ? (nOther ? `${nOther} wires to fix` : 'none') : '-', done: S.harnesses.length && !nOther },
+    { label: 'Drawings, tables', val: 'M4', done: false, later: true },
+  ];
+  let current = false;
+  for (const x of steps) { x.state = current || x.later ? 'wait' : x.done ? 'done' : (current = true, 'todo'); } // a step shows done only when all before it are
+  return steps;
+}
+function todoItems() {
+  const is = issues(), items = [];
+  const b = (act, text, cls, data) => `<button class="btn ${cls || ''}" data-act="${act}" ${Object.entries(data || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')}>${text}</button>`;
+  if (!S.harnesses.length) items.push({ icon: 'add_box', text: '<b>Make the first harness.</b> Say which locations it takes; their connectors and wires come with them.', btns: b('newHarness', '<span class="ms">add_box</span>New harness…', 'primary') });
+  // a cabinet first: what lies inside it goes in its wiring, so the harnesses outside do not take it on the way
+  for (const c of S.devices.filter(d => d.isCabinet)) { const n = wiresInside(c.tag).length; if (n && !cabinetHarness(c.tag)) items.push({ icon: 'shelves', text: `<b>Cabinet ${c.tag}</b>: ${n} wires and ${connectorEnds().filter(k => groupOf(k) === 'cab:' + c.tag && (dev(k.split('.')[0]).side || {})[k.split('.')[1]] !== 'outside').length} connectors lie inside it. Make its wiring first, so the harnesses outside do not take them`, btns: b('newCabinetWiring', 'Make cabinet wiring ' + c.tag + '-W…', S.harnesses.length ? '' : 'primary', { cab: c.tag }) }); }
+  // per place on the schematic: its connectors and the wires reaching it that are in no harness (a stud's wires count too)
+  const groups = {}, gw = {}; const add = (g, f, x) => { const o = (groups[g] = groups[g] || { keys: [], wires: new Set() }); if (f === 'k') o.keys.push(x); else o.wires.add(x); };
+  for (const k of connectorEnds().filter(k => !endHarness(k).h && wiresAt(k).length)) add(groupOf(k), 'k', k);
+  for (const w of is.unassigned) for (const pin of [w.a, w.b]) { const g = groupOf(endOf(pin)); if (g.startsWith('loc:') && g !== 'loc:-') { add(g, 'w', w.num); gw[w.id] = true; } }
+  for (const [g, o] of Object.entries(groups)) {
+    if (g.startsWith('cab:') && !cabinetHarness(g.slice(4))) continue; // the cabinet's item says it
+    const code = g.slice(4), isLoc = g.startsWith('loc:') && code !== '-', keys = o.keys, nw = o.wires.size;
+    const what = [keys.length ? `${keys.length} connector${keys.length > 1 ? 's' : ''}` : '', nw ? `${nw} wire${nw > 1 ? 's' : ''}` : ''].filter(Boolean).join(' and ');
+    items.push({ icon: 'location_on', text: `<b>${esc(groupName(g))}</b>: ${what} in no harness <span class="dim mono">${keys.length ? keys.map(esc).join(' ') : 'wires ' + [...o.wires].join(' ')}</span>`,
+      btns: (isLoc ? b('newHarnessFor', 'New harness for ' + esc(groupName(g)) + '…', S.harnesses.length ? '' : 'primary', { loc: code }) + (S.harnesses.some(x => x.topology) ? b('giveLocation', 'Give to ▾', '', { loc: code }) : '') : '') + (S.harnesses.length ? b('showUnassigned', 'Assign one by one') : '') });
+  }
+  const loose = is.unassigned.filter(w => !gw[w.id] && ![w.a, w.b].some(p => { const k = endOf(p); return takesHarness(k) && !endHarness(k).h; }) && !(insideOf(w.a) && insideOf(w.a) === insideOf(w.b) && !cabinetHarness(insideOf(w.a))));
+  if (loose.length && S.harnesses.length) items.push({ icon: 'help', text: `<b>${loose.length} wire${loose.length > 1 ? 's' : ''}</b> between studs, ground points or terminals that no location decides <span class="dim mono">${loose.map(w => esc(w.num)).join(' ')}</span>`, btns: b('showUnassignedWires', 'Put them in…') });
+  for (const h of S.harnesses.filter(x => x.topology)) { const p = progressOf(h.id);
+    if (!p.ends && !p.items) items.push({ icon: 'conversion_path', text: `${hchip(h.id)} has no connector yet`, btns: b('openDrawing', 'Open its drawing', '', { id: h.id }) });
+    else if (p.notPlaced) { const np = placeables(h.id).filter(i => !i.node).map(i => i.label); items.push({ icon: 'conversion_path', text: `${hchip(h.id)} ${p.notPlaced} end${p.notPlaced > 1 ? 's' : ''} not on its drawing <span class="dim mono">${np.slice(0, 6).map(esc).join(' ')}${np.length > 6 ? ' …' : ''}</span>`, btns: (p.nodes ? '' : b('draftFor', '<span class="ms">auto_awesome</span>Draft it', 'primary', { id: h.id })) + b('openDrawing', 'Open its drawing', '', { id: h.id }) }); }
+    else if (p.toType) items.push({ icon: 'straighten', text: `${hchip(h.id)} ${p.toType} length${p.toType > 1 ? 's' : ''} still from the draft`, btns: b('typeLengthsFor', 'Type the lengths', '', { id: h.id }) }); }
+  for (const g of Object.values(is.between)) items.push({ icon: 'call_split', cls: 'err', text: `<b>${g.wires.length}</b> wires between ${hchip(g.pair[0])} and ${hchip(g.pair[1])}`, btns: b('insertInline', '<span class="ms">settings_input_component</span>Insert inline connector…', '', { pair: g.pair.join(',') }) });
+  for (const [key, g] of Object.entries(is.walls)) if (g.outside) items.push({ icon: 'door_sliding', cls: 'warn', text: `<b>${g.wires.length}</b> wire${g.wires.length > 1 ? 's' : ''} through the wall of ${esc(g.cabinet)} to ${hchip(g.outside)}`, btns: (cabinetHarness(g.cabinet) ? b('throughBulkhead', 'Through a bulkhead…', '', { key }) : '') + b('throughGland', 'Through a gland', '', { key }) });
+  if (!items.length) items.push({ icon: 'task_alt', cls: 'ok', text: '<b>Every wire is in a harness, laid out and measured.</b> Next: the harness drawing on a sheet and the tables (mockup M4).' });
+  return items;
+}
+function startDoc() {
+  const steps = projectSteps(), items = todoItems();
+  const card = h => { const p = progressOf(h.id);
+    const mini = h.topology ? [['Connectors', p.ends, p.ends ? 'done' : 'todo'], ['Placed', p.items ? (p.items - p.notPlaced) + '/' + p.items : '-', p.items && !p.notPlaced ? 'done' : 'todo'], ['Lengths', !p.segs ? '-' : p.toType ? p.toType + ' to type' : 'typed', p.segs && !p.toType ? 'done' : 'todo'], ['Other harnesses', p.nIssues || 'none', p.nIssues ? 'todo' : 'done']]
+      : [['Wires inside ' + h.cabinet, p.wires, 'done'], ['Lengths', 'per wire, may stay empty', 'done'], ['Other harnesses', p.nIssues || 'none', p.nIssues ? 'todo' : 'done']];
+    return `<div class="hcard"><div class="hbar" style="background:${h.color}"></div><div class="hcbody"><div class="hct"><b class="mono">${esc(h.tag)}</b> ${esc(h.name)}<span class="dim">${h.topology ? 'harness' : 'cabinet wiring'}</span></div>
+      <div class="hmini">${mini.map(x => `<span class="m${x[2]}">${x[2] === 'done' ? '<span class="ms">check</span>' : '<span class="ms">radio_button_unchecked</span>'}${x[0]} <b>${esc(String(x[1]))}</b></span>`).join('')}</div>
+      <div class="row">${h.topology ? `<button class="btn primary" data-act="openDrawing" data-id="${h.id}"><span class="ms">conversion_path</span>Open drawing</button>` : `<button class="btn" data-act="pickHarness" data-id="${h.id}"><span class="ms">timeline</span>Its wires</button>`}<button class="btn" data-act="pickHarnessProps" data-id="${h.id}">Properties</button></div></div></div>`; };
+  const groups = {}; for (const k of connectorEnds()) (groups[groupOf(k)] = groups[groupOf(k)] || []).push(k);
+  const srcRows = S.locations.map(l => { const n = (groups['loc:' + l.code] || []).length;
+    return `<tr><td><span class="ms" style="font-size:15px;color:var(--ink3)">location_on</span> ${esc(l.name)}</td><td class="mono">${n || '<span class="dim">0</span>'}</td><td><select data-act="srcLoc" data-loc="${l.code}"><option value="">-</option>${S.harnesses.filter(h => h.topology).map(h => `<option value="${h.id}" ${l.harness === h.id ? 'selected' : ''}>${esc(h.tag)} ${esc(h.name)}</option>`).join('')}</select></td></tr>`; }).join('')
+    + S.devices.filter(d => d.isCabinet).map(c => `<tr><td><span class="ms" style="font-size:15px;color:var(--ink3)">shelves</span> Cabinet ${c.tag} <span class="dim">${wiresInside(c.tag).length} wires inside</span></td><td class="mono">${(groups['cab:' + c.tag] || []).length}</td><td>${cabinetHarness(c.tag) ? hchip(cabinetHarness(c.tag)) : `<button class="link" data-act="newCabinetWiring" data-cab="${c.tag}">make its wiring…</button>`}</td></tr>`).join('');
+  $('#docbody').innerHTML = `<div class="startpage scroll">
+    <div class="flow">${steps.map((x, i) => `<div class="fstep ${x.state}" title="${esc(x.tip || '')}"><span class="n">${x.state === 'done' ? '<span class="ms">check</span>' : i + 1}</span><span><span class="l">${x.label}</span><b>${esc(x.val)}</b></span></div>`).join('<span class="ms tarrow">chevron_right</span>')}</div>
+    <div class="scols">
+      <section><h2>Next</h2>${items.map(x => `<div class="todo ${x.cls || ''}"><span class="ms">${x.icon}</span><div class="tx">${x.text}</div><div class="row">${x.btns || ''}</div></div>`).join('')}</section>
+      <section><h2>Harnesses <button class="btn" data-act="newHarness" style="margin-left:auto"><span class="ms">add</span>New harness…</button></h2>${S.harnesses.map(card).join('') || '<div class="empty">None yet. A harness is what the shop makes as one piece: one drawing, one part number.</div>'}
+        <h2 style="margin-top:16px">Where the connectors are <span class="dim" style="font-weight:400;font-size:11px;margin-left:6px">from the schematic · the harness each place proposes</span></h2>
+        <table class="grid"><thead><tr><th>Place</th><th>Connectors</th><th>Goes to</th></tr></thead><tbody>${srcRows}</tbody></table></section>
+    </div></div>`;
+}
+
 // ---------------- properties
 function field(label, html, hint) { return `<div class="field"><label>${label}</label><div>${html}</div>${hint ? `<div class="hint">${hint}</div>` : ''}</div>`; }
 function props() {
@@ -224,9 +295,11 @@ function status() {
     <span class="${is.ends.length ? 'warn' : ''}">Unassigned ends <b>${is.ends.length}</b></span><span style="margin-left:auto">Mockup M1 · nothing is saved</span>`;
 }
 function render() {
-  if (V.doc.startsWith('topo:') && !S.harnesses.some(h => 'topo:' + h.id === V.doc && h.topology)) V.doc = 'assign';
+  if (V.doc.startsWith('topo:') && !S.harnesses.some(h => 'topo:' + h.id === V.doc && h.topology)) V.doc = 'start';
+  if (V.sel.kind === 'harness' && !V.sel.ids.every(harness)) V.sel = { kind: null, ids: [] }; // an undo may take the harness away
+  if (V.filter.startsWith('h') && !harness(V.filter)) V.filter = 'all';
   ribbon(); nav(); dtabs();
-  if (V.doc.startsWith('topo:')) topoDoc(V.doc.slice(5)); else (V.doc === 'assign' ? assignDoc : wiresDoc)();
+  if (V.doc.startsWith('topo:')) topoDoc(V.doc.slice(5)); else ({ start: startDoc, assign: assignDoc, wires: wiresDoc })[V.doc]();
   props(); status();
   $('#qUndo').disabled = !undoStack.length; $('#qRedo').disabled = !redoStack.length;
   $('#qUndo').title = undoStack.length ? 'Undo: ' + undoStack[undoStack.length - 1].description + ' (Ctrl+Z)' : 'Nothing to undo';
@@ -247,20 +320,61 @@ function harnessItems(apply, withNew) {
 function modal(html) { const m = $('#modal'); m.innerHTML = html; m.hidden = false; const f = m.querySelector('input,select'); if (f) f.focus(); return m; }
 function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; }
 
-function newHarnessDialog(after) {
-  const tag = nextTag('W');
-  const m = modal(`<div class="dlg small"><div class="dlgHeader"><span class="ms">add_box</span>New harness</div><div class="dlgBody">
-    ${field('Tag', `<input id="nhTag" value="${tag}">`)}${field('Name', `<input id="nhName" placeholder="e.g. Rear lights harness">`)}
-    ${field('Part number', `<input id="nhPn" placeholder="optional">`)}
-    ${field('Topology', `<label><input type="checkbox" id="nhTopo" checked> has branches and lengths</label>`, 'Off for cabinet wiring or wires pulled one by one; can be added later')}
-    ${field('Belongs to', `<select id="nhCab"><option value="">(no cabinet)</option>${S.devices.filter(d => d.isCabinet).map(d => `<option>${d.tag}</option>`).join('')}</select>`)}
-    <div id="nhErr" class="warnline" hidden></div></div>
-    <div class="dlgFooter"><button class="btn" data-act="closeModal">Cancel</button><button class="btn primary" id="nhOk">Create</button></div></div>`);
+// New harness: what it is, which locations it takes (their connectors and wires come with them), and its draft drawing, in
+// one step. Connectors elsewhere are added later on its drawing. The engineer decides; dcad only counts (D-H26).
+function newHarnessDialog(opts) {
+  opts = typeof opts === 'function' ? { after: opts } : (opts || {});
+  const cabs = S.devices.filter(d => d.isCabinet);
+  const st = { kind: opts.cabinet ? 'cabinet' : 'harness', locs: new Set(opts.locations || []), cab: opts.cabinet || (cabs[0] || {}).tag, draft: true, tag: null, name: null, pn: '' };
+  const autoTag = () => st.kind === 'cabinet' ? st.cab + '-W' : nextTag('W');
+  const autoName = () => st.kind === 'cabinet' ? 'Cabinet ' + st.cab + ' wiring' : harnessName([...st.locs]) || 'New harness';
+  const fields = () => ({ tag: (st.tag ?? autoTag()).trim(), name: (st.name ?? autoName()).trim() || autoTag(), pn: st.pn, topology: st.kind === 'harness', cabinet: st.kind === 'cabinet' ? st.cab : null, locations: st.kind === 'harness' ? [...st.locs] : [], draft: st.kind === 'harness' && st.draft });
+  const preview = () => { // what the harness would hold: made on a copy, then thrown away
+    const snap = JSON.stringify(S), us = undoStack.length, rs = redoStack.slice(); const f = fields(); f.draft = false; const id = cmdNewHarness(f);
+    const r = { ends: connectorEnds().filter(k => endHarness(k).h === id).length, wires: S.wires.filter(w => wireHarness(w).h === id).length };
+    S = JSON.parse(snap); undoStack.length = us; redoStack.length = 0; redoStack.push(...rs); return r;
+  };
+  const m = modal(`<div class="dlg"><div class="dlgHeader"><span class="ms">add_box</span>New harness</div><div class="dlgBody"></div>
+    <div class="dlgFooter"><span class="left"></span><button class="btn" data-act="closeModal">Cancel</button><button class="btn primary" id="nhOk">Create</button></div></div>`);
+  const draw = () => {
+    const f = fields(), pv = preview();
+    const conn = code => connectorEnds().filter(k => groupOf(k) === 'loc:' + code);
+    const wiresAtLoc = code => S.wires.filter(w => [w.a, w.b].some(p => groupOf(endOf(p)) === 'loc:' + code)).length;
+    const locRows = S.locations.map(l => { const n = conn(l.code).length, nw = wiresAtLoc(l.code), other = l.harness;
+      return `<tr><td><label class="radio"><input type="checkbox" data-loc="${l.code}" ${st.locs.has(l.code) ? 'checked' : ''}>${esc(l.name)}</label></td><td class="mono">${n || '<span class="dim">0</span>'}</td><td class="mono">${nw || '<span class="dim">0</span>'}</td>
+        <td>${other ? (st.locs.has(l.code) ? `<span class="pill none">moves from ${esc(htag(other))}</span>` : hchip(other)) : '<span class="dim">-</span>'}</td></tr>`; }).join('');
+    m.querySelector('.dlgBody').innerHTML = `
+      <div class="kinds">
+        <label class="kind ${st.kind === 'harness' ? 'on' : ''}"><input type="radio" name="kind" value="harness" ${st.kind === 'harness' ? 'checked' : ''}><span class="ms">conversion_path</span><b>Harness</b><span class="dim">Bundles, branches and lengths, drawn on its own page</span></label>
+        <label class="kind ${st.kind === 'cabinet' ? 'on' : ''}"><input type="radio" name="kind" value="cabinet" ${st.kind === 'cabinet' ? 'checked' : ''}><span class="ms">shelves</span><b>Cabinet wiring</b><span class="dim">The wires inside a cabinet, a length per wire, no drawing</span></label>
+      </div>
+      <div class="frow">${field('Tag', `<input id="nhTag" value="${esc(f.tag)}" style="width:80px">`)}${field('Name', `<input id="nhName" value="${esc(st.name ?? autoName())}" style="width:240px">`)}${field('Part number', `<input id="nhPn" value="${esc(st.pn)}" placeholder="optional" style="width:110px">`)}</div>
+      ${st.kind === 'harness' ? `<div class="step"><div class="sh"><span class="n">1</span>Which locations does it take?</div>
+        <table class="grid"><thead><tr><th>Location</th><th>Connectors</th><th>Wires reaching it</th><th>Now in</th></tr></thead><tbody>${locRows}</tbody></table>
+        <div class="dim" style="margin-top:4px">A ticked location's connectors go in this harness, and so do the ones added there later. Connectors anywhere else are added on its drawing.</div></div>
+        <div class="step"><div class="sh"><span class="n">2</span>Its drawing</div>
+        <label class="radio"><input type="checkbox" id="nhDraft" ${st.draft ? 'checked' : ''}>Draft it now: a trunk and one branch per connector, lengths to type afterwards</label></div>`
+      : `<div class="step"><div class="sh"><span class="n">1</span>Which cabinet?</div><select id="nhCab">${cabs.map(c => `<option ${st.cab === c.tag ? 'selected' : ''}>${c.tag}</option>`).join('')}</select>
+        <span class="dim" style="margin-left:8px">${wiresInside(st.cab).length} wires lie wholly inside ${esc(st.cab)}${cabinetHarness(st.cab) ? '; now in ' + esc(htag(cabinetHarness(st.cab))) : ''}</span></div>`}`;
+    const taken = !f.tag || S.harnesses.some(h => h.tag === f.tag) || dev(f.tag);
+    m.querySelector('.dlgFooter .left').innerHTML = taken ? `<span class="warnline">${f.tag ? esc(f.tag) + ' is already used' : 'A tag is needed'}</span>` : `${esc(f.tag)} gets <b>${pv.ends}</b> connector${pv.ends === 1 ? '' : 's'} and <b>${pv.wires}</b> wire${pv.wires === 1 ? '' : 's'}`;
+    m.querySelector('#nhOk').disabled = !!taken;
+    m.querySelectorAll('input[name=kind]').forEach(r => r.onchange = () => { st.kind = r.value; st.tag = null; draw(); });
+    m.querySelectorAll('[data-loc]').forEach(c => c.onchange = () => { c.checked ? st.locs.add(c.dataset.loc) : st.locs.delete(c.dataset.loc); draw(); });
+    const tg = m.querySelector('#nhTag'); tg.oninput = () => { st.tag = tg.value; }; tg.onchange = draw;
+    const nm = m.querySelector('#nhName'); nm.oninput = () => { st.name = nm.value; };
+    const pn = m.querySelector('#nhPn'); pn.oninput = () => { st.pn = pn.value; };
+    const dr = m.querySelector('#nhDraft'); if (dr) dr.onchange = () => { st.draft = dr.checked; };
+    const cb = m.querySelector('#nhCab'); if (cb) cb.onchange = () => { st.cab = cb.value; st.tag = null; draw(); };
+  };
+  draw();
   m.querySelector('#nhOk').onclick = () => {
-    const t = m.querySelector('#nhTag').value.trim();
-    if (!t || S.harnesses.some(h => h.tag === t)) { const e = m.querySelector('#nhErr'); e.hidden = false; e.textContent = t ? `${t} is already a harness` : 'A tag is needed'; return; }
-    const id = cmdNewHarness({ tag: t, name: m.querySelector('#nhName').value.trim() || t, pn: m.querySelector('#nhPn').value.trim(), topology: m.querySelector('#nhTopo').checked, cabinet: m.querySelector('#nhCab').value });
-    closeModal(); V.sel = { kind: 'harness', ids: [id] }; if (after) after(id); done();
+    const f = fields(); if (!f.tag || S.harnesses.some(h => h.tag === f.tag)) return;
+    const id = cmdNewHarness(f); closeModal(); V.sel = { kind: 'harness', ids: [id] };
+    if (opts.after) { opts.after(id); return; }
+    if (f.topology) { V.doc = 'topo:' + id; render(); fit(id); render(); } else { V.doc = 'wires'; V.filter = id; render(); }
+    const p = progressOf(id);
+    toast(f.topology ? `${f.tag} made: ${p.ends} connector${p.ends === 1 ? '' : 's'}, ${p.wires} wires${f.draft && p.nodes ? '; drawing drafted - press L to type the lengths' : ''}` : `${f.tag} made: ${p.wires} wires inside ${f.cabinet}`, true);
   };
 }
 function locationsDialog() {
@@ -384,6 +498,16 @@ function applyHarness(h) {
 }
 const ACT = {
   newHarness: () => newHarnessDialog(),
+  newHarnessFor: el => newHarnessDialog({ locations: [el.dataset.loc] }),
+  newCabinetWiring: el => newHarnessDialog({ cabinet: el.dataset.cab }),
+  giveLocation: el => { const code = el.dataset.loc, r = el.getBoundingClientRect(); openMenu(r.left, r.bottom + 2, [{ head: locName(code) + ' goes to' }, ...harnessItems(h => { cmdLocationDefault(code, h); done(); }, false).filter((x, i) => S.harnesses[i].topology)]); },
+  showUnassigned: () => { V.doc = 'assign'; V.filter = 'unassigned'; render(); },
+  showUnassignedWires: () => { V.doc = 'wires'; V.filter = 'unassigned'; render(); },
+  draftFor: el => { const id = el.dataset.id; V.doc = 'topo:' + id; V.sel = { kind: 'harness', ids: [id] }; cmdDraft(id); render(); fit(id); render(); toast('Draft made: press L to type the lengths one after the other', true); },
+  typeLengthsFor: el => { const id = el.dataset.id; V.doc = 'topo:' + id; render(); fit(id); render(); ACT.stepLengths(); },
+  pickHarnessProps: el => { V.sel = { kind: 'harness', ids: [el.dataset.id] }; render(); },
+  scenarioMenu: el => { const r = el.getBoundingClientRect(); openMenu(r.left - 120, r.bottom + 4, [{ head: 'Start the mockup again' },
+    { icon: 'flag', text: 'From the schematic (no harness yet)', run: () => startScenario('scratch') }, { icon: 'inventory_2', text: 'Finished example (W1, W2, W3, A30-W made)', run: () => startScenario('example') }]); },
   deleteHarness: () => { const h = V.sel.ids[0]; const c = counts(h); const m = modal(`<div class="dlg small"><div class="dlgHeader"><span class="ms">delete</span>Delete harness ${esc(htag(h))}</div><div class="dlgBody">It holds ${c.ends} end(s) and ${c.wires} wire(s). They become unassigned or take the next proposal; nothing else is deleted.</div><div class="dlgFooter"><button class="btn" data-act="closeModal">Cancel</button><button class="btn primary" id="dOk">Delete</button></div></div>`); m.querySelector('#dOk').onclick = () => { cmdDeleteHarness(h); closeModal(); V.sel = { kind: null, ids: [] }; if (!S.harnesses.some(x => x.id === V.filter)) V.filter = 'all'; done(); }; },
   locations: locationsDialog,
   cabinetWiring: cabinetWiringDialog,
@@ -438,7 +562,8 @@ document.addEventListener('change', e => {
   else if (act === 'group') { V.group = t.checked; render(); }
   else if (act === 'hfield') { const v = t.type === 'checkbox' ? t.checked : t.value; const ok = cmdUpdateHarness(V.sel.ids[0], { [t.dataset.f]: t.dataset.f === 'cabinet' ? (v || null) : v }); if (!ok) toast('That tag is already used'); done(ok); }
   else if (act === 'wfield') { const ok = cmdUpdateWire(V.sel.ids[0], { [t.dataset.f]: t.value }); if (!ok) toast('Number ' + t.value + ' is already used by another run'); done(ok); }
-  else if (act === 'cabHarness') { if (t.value === '__new') { newHarnessDialog(); setTimeout(() => { const c = $('#nhCab'); if (c) c.value = t.dataset.id; const nm = $('#nhName'); if (nm) nm.value = 'Cabinet ' + t.dataset.id + ' wiring'; const tg = $('#nhTag'); if (tg) tg.value = t.dataset.id + '-W'; const tp = $('#nhTopo'); if (tp) tp.checked = false; }); } else { const cur = cabinetHarness(t.dataset.id); if (t.value) cmdUpdateHarness(t.value, { cabinet: t.dataset.id }); else if (cur) cmdUpdateHarness(cur, { cabinet: null }); done(); } }
+  else if (act === 'srcLoc') { cmdLocationDefault(t.dataset.loc, t.value || null); done(); }
+  else if (act === 'cabHarness') { if (t.value === '__new') { newHarnessDialog({ cabinet: t.dataset.id }); } else { const cur = cabinetHarness(t.dataset.id); if (t.value) cmdUpdateHarness(t.value, { cabinet: t.dataset.id }); else if (cur) cmdUpdateHarness(cur, { cabinet: null }); done(); } }
   else if (act === 'devCabinet') { cmdPutInCabinet([t.dataset.id], t.value || null); done(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'search') { V.search = e.target.value; const pos = e.target.selectionStart; render(); const s = $('#search'); s.focus(); s.setSelectionRange(pos, pos); } });
@@ -450,5 +575,6 @@ document.addEventListener('keydown', e => {
 });
 $('#qUndo').onclick = () => ACT.undo();
 $('#qRedo').onclick = () => { const d = redo(); if (d) toast('Redone: ' + d); render(); };
-$('#reset').onclick = () => { reset(); V.sel = { kind: null, ids: [] }; V.filter = 'all'; render(); toast('Back to the start'); };
+function startScenario(sc) { reset(sc); V.sel = { kind: null, ids: [] }; V.filter = 'all'; V.doc = 'start'; T.view = {}; render(); toast(sc === 'scratch' ? 'The schematic only: no harness is made yet' : 'The harnesses of the example are made; their drawings are empty'); }
+$('#reset').onclick = e => ACT.scenarioMenu(e.currentTarget);
 render();
