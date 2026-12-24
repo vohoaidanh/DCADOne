@@ -232,7 +232,7 @@ one by one).
 | # | Feature | Why | Learnt from |
 |---|---|---|---|
 | N1 | **Reuse**: a harness or a branch saved to the library with its parts, lengths and protections, dropped into another machine; Quick start matches it | most machines repeat the same branches (lamp, sensor) | SKYCAD *design by systems*, Capital |
-| N2 | **Tidy layout**: one click straightens the trunk and spreads the branches evenly, keeping the topology | after many drops by hand the drawing gets uneven | Zuken formboard |
+| N2 | **Tidy layout**: one click straightens the trunk and spreads the branches evenly, keeping the topology - **built to try** (`studio-tidy.js`, *Tidy* in the tool bar; cut lengths and the topology unchanged, one undo step) | after many drops by hand the drawing gets uneven | Zuken formboard |
 | N3 | **Clip rule**: *Add clips every 300 mm* on the selected bundles, and a check for clip spacing | shops have fixing rules per machine | Capital design rules |
 | N4 | **Bend radius check**: a bundle's minimum bend radius from its diameter against the bends drawn and the 3D route later | conduit and thick bundles crack when bent too tight | EPLAN Harness proD 3D |
 | N5 | **Strip and crimp data** per terminal in the connector tables and the cut list (strip length, crimp height) | the shop needs them at the cutting machine | Capital, Komax data |
