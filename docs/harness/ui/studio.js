@@ -207,8 +207,10 @@ function generate(sg) {
 }
 // add one part: on a free open end it was dropped on; on a bundle it was dropped on (a new branch there); near where it was
 // dropped (a branch from the nearest node); with + next to a part it is wired to. The first part of a harness stands alone.
-function addItem(h, k, at) {
-  return cmd(`Add ${label(k)} to ${htag(h)}`, () => {
+function addItem(h, k, at) { return cmd(`Add ${label(k)} to ${htag(h)}`, () => placeBody(h, k, at)); }
+// the body of adding a part, for commands that add parts as part of a bigger step (one undo step)
+function placeBody(h, k, at) {
+  {
     const t = topo(h); if (nodeOfItem(h, k)) return false;
     let n;
     if (at && at.node && !itemsAt(h, at.node).length && neighbours(h, at.node).length <= 1) n = at.node;
@@ -224,7 +226,7 @@ function addItem(h, k, at) {
       n = newNode(h, pos); addSeg(h, a, n);
     }
     putItem(h, k, n); autoName(h);
-  });
+  }
 }
 // a harness made empty takes its name from the places of its parts until the engineer names it
 function autoName(h) { const x = harness(h); if (!x.autoName && x.name !== 'New harness') return; x.autoName = true; const codes = [...new Set(placedItems(h).filter(k => !k.startsWith('cab:') && itemKind(k) !== 'ground').map(itemPlace).filter(c => c && c !== '-'))]; x.name = harnessName(codes) || 'New harness'; }
@@ -276,9 +278,12 @@ function routes(h) {
   });
 }
 function bundles(rs) { const b = {}; for (const r of rs) if (r.path) for (const id of r.path) { b[id] = b[id] || { n: 0, sq: 0, wires: [] }; b[id].n++; b[id].sq += Math.pow(OD[r.w.csa] || 2, 2); b[id].wires.push(r.w); } for (const x of Object.values(b)) x.d = Math.round(KB * Math.sqrt(x.sq) * 10) / 10; return b; }
+function mates(h, n) { // the node of the other half of an inline connector whose halves are both on this drawing
+  const out = []; for (const k of itemsAt(h, n)) { const [d, p] = k.split('.'), dv = dev(d); if (!dv || !dv.inline || dv.cabinet) continue; const o = endKey(d, p === dv.inline.M ? dv.inline.F : dv.inline.M), m = nodeOfItem(h, o); if (m) out.push(m); } return out;
+}
 function pieces(h) {
   const t = topo(h), seen = new Set(); let n = 0;
-  for (const id of Object.keys(t.nodes)) { if (seen.has(id)) continue; n++; const q = [id]; seen.add(id); while (q.length) { const u = q.pop(); for (const v of neighbours(h, u)) if (!seen.has(v)) { seen.add(v); q.push(v); } } }
+  for (const id of Object.keys(t.nodes)) { if (seen.has(id)) continue; n++; const q = [id]; seen.add(id); while (q.length) { const u = q.pop(); for (const v of neighbours(h, u).concat(mates(h, u))) if (!seen.has(v)) { seen.add(v); q.push(v); } } }
   return n;
 }
 function progress(h) {
