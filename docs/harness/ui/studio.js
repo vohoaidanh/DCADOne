@@ -15,7 +15,7 @@ const M = { ops: 0, switches: 0, views: 0, t0: null };
 // checks(h, p, ck) -> checklist lines; palette(h) -> left-panel markup; steps(h) -> [[state, label, value]];
 // toolbar(h) -> buttons; drags(e, h) -> { apply(dx, dy), description } | null; drops(h, payload, at) -> true when taken;
 // onSplit(h, oldSeg, newSeg); keys[letter](e)
-const EXT = { layers: [], itemSections: [], segSections: [], harnessSections: [], checks: [], palette: [], steps: [], toolbar: [], drags: [], drops: [], onSplit: [], keys: {} };
+const EXT = { harnessTop: [], layers: [], itemSections: [], segSections: [], harnessSections: [], checks: [], palette: [], steps: [], toolbar: [], drags: [], drops: [], onSplit: [], keys: {} };
 
 // ================= model helpers (the page's view of m1-model.js)
 // two steps the engineer did as one (make a harness by dropping its first part) become one undo step and one operation
@@ -516,6 +516,7 @@ function right() {
     html = `<div class="rhead"><span class="sw" style="background:${x.color}"></span><h3>Harness ${esc(x.tag)}</h3></div>
       <div class="field"><label>Tag</label><input data-act="hField" data-f="tag" value="${esc(x.tag)}"></div><div class="field"><label>Name</label><input data-act="hField" data-f="name" value="${esc(x.name)}"></div>
       <div class="field"><label>Part number</label><input data-act="hField" data-f="pn" value="${esc(x.pn || '')}" placeholder="optional"></div>
+      ${EXT.harnessTop.map(f => f(x.id)).join('')}
       <div class="rsec"><span class="ms">checklist</span>To finish ${esc(x.tag)}</div>
       ${ck(p.placed ? 'ok' : 'todo', p.placed ? 'check_circle' : 'radio_button_unchecked', `<b>${p.placed}</b> parts on the drawing`)}
       ${ck(p.fr.length ? 'todo' : 'ok', p.fr.length ? 'radio_button_unchecked' : 'check_circle', p.fr.length ? `<b>${p.fr.length}</b> wired parts not on it` : 'Every part wired to it is on it', p.fr.length ? p.fr.map(k => `<span class="chip">${esc(label(k))}</span>`).join('') + `<button class="btn primary" data-act="addAllWired">Add all</button>` : '')}

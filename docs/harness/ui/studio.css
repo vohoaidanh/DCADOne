@@ -197,3 +197,8 @@ select.open { border-color: var(--accent) !important; background: var(--accent-s
 .steps { flex-wrap: nowrap; } .step { white-space: nowrap; } .step.err { background: var(--err-soft); color: var(--err); font-weight: 600; } .step.err .n { background: var(--err); color: #fff; }
 .cbar { flex-wrap: nowrap; overflow: hidden; } .cbar .tb { white-space: nowrap; }
 .cbar > .tb, .cbar > .tsep { flex: none; } .cbar > .sp { flex: 1 1 0; min-width: 8px; } .cbar .steps { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+/* lengths (studio-lengths.js) */
+#svg .segno circle { fill: #1f6feb; stroke: #fff; stroke-width: 2; } #svg .segno text { font: 700 11px var(--mono); fill: #fff; }
+#svg .estl { font: italic 10px var(--font); fill: #c2410c; }
+.lent input.lenin { width: 74px; height: 22px; border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; font: 11px var(--mono); }
+.lent input.lenin.check { border-color: #e8590c; background: #fff4e6; } .lent td { padding: 2px 5px; }
