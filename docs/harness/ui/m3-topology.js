@@ -167,7 +167,7 @@ function piecesOf(h) {
   const parent = {}, find = x => { if (parent[x] === undefined) parent[x] = x; return parent[x] === x ? x : (parent[x] = find(parent[x])); };
   const keyOf = (w, pin) => { const r = wireHarness(w); return r.wall && insideOf(pin) === r.wall ? entryKey(w, r.wall) : endOf(pin); };
   for (const w of wiresOf(h)) parent[find(keyOf(w, w.a))] = find(keyOf(w, w.b));
-  for (const d of S.devices.filter(x => x.inline)) { const m = endKey(d.tag, d.inline.M), f = endKey(d.tag, d.inline.F); if (parent[m] !== undefined && parent[f] !== undefined) parent[find(m)] = find(f); }
+  for (const d of S.devices.filter(x => x.inline)) { const m = endKey(d.tag, d.inline.M), f = endKey(d.tag, d.inline.F); if (parent[m] !== undefined && parent[f] !== undefined && endHarness(m).h === h && endHarness(f).h === h) parent[find(m)] = find(f); }
   const groups = {}; for (const k of Object.keys(parent)) (groups[find(k)] = groups[find(k)] || []).push(k);
   return Object.values(groups).map(keys => [...new Set(keys.map(k => k.startsWith('cab:') ? 'main box ' + (k.split('/')[1] || 'entry') : groupName(groupOf(k))))]);
 }
@@ -254,23 +254,41 @@ function topoDoc(h) {
 }
 // connectors in no harness, grouped as they are found on the schematic; + puts one in this harness (not placed yet),
 // "Add all" gives this harness the location (its default harness), drag places one at once
+// a connector is wired to h when one of its wires reaches an end of h (a connector, stud or ground point h holds)
+function wiredTo(h, k) {
+  // what h holds: its connectors, and the studs / ground points / splices its wires end on (a wall wire's inside end is its gland)
+  const at = new Set(connectorEnds().filter(x => endHarness(x).h === h)), loose = new Set();
+  for (const w of wiresOf(h)) { const r = wireHarness(w); for (const pin of [w.a, w.b]) { if (r.wall && insideOf(pin) === r.wall) continue; const e = endOf(pin); (takesHarness(e) ? loose : at).add(e); } }
+  if (loose.has(k)) return true; // h's own wires stop at it
+  return wiresAt(k).some(w => { if (wireHarness(w).wall) return false; const o = endOf(w.a) === k ? endOf(w.b) : endOf(w.a); return at.has(o); });
+}
+// connectors in no harness: first those wired to h (they belong with it), then the others by place, folded - adding one of
+// those would make a separate piece of h (owner 2026-12-24: "tại sao E1.X1 cũng add được vào W1")
 function addConnectors(h, un, itemRow) {
   if (!un.length) return '';
-  const groups = {}; for (const k of un) (groups[groupOf(k)] = groups[groupOf(k)] || []).push(k);
-  let html = `<div class="tsh" id="addHead"><span class="ms">add_circle</span>Add connectors <b>${un.length}</b></div><div class="tempty">In no harness yet. Open a place: <b>+</b> puts a connector in ${esc(htag(h))}, dragging it places it at once.</div>`;
+  const row = (k, far) => itemRow({ type: 'end', key: k, label: k, sub: dev(k.split('.')[0]).desc + (far ? ' · no wire to ' + htag(h) : '') }, `<button class="iconbtn addone" data-act="addEnd" data-id="${esc(k)}" title="Put ${esc(k)} in ${esc(htag(h))}"><span class="ms">add</span></button>`);
+  const near = un.filter(k => wiredTo(h, k)), far = un.filter(k => !near.includes(k));
+  let html = `<div class="tsh" id="addHead"><span class="ms">add_circle</span>Add connectors <b>${un.length}</b></div>`;
+  html += near.length ? `<div class="tempty">Wired to ${esc(htag(h))}, in no harness yet: <b>+</b> puts one in, dragging places it at once.</div>` + near.map(k => row(k, false)).join('')
+    : `<div class="tempty">No connector in no harness is wired to ${esc(htag(h))}.</div>`;
+  if (!far.length) return html;
+  html += `<div class="tgrp"><button class="tgt" data-act="toggleGroup" data-g="far"><span class="ms">${T.openGroups && T.openGroups.far ? 'expand_more' : 'chevron_right'}</span>Not wired to ${esc(htag(h))} · ${far.length}</button></div>`;
+  if (!(T.openGroups && T.openGroups.far)) return html;
+  html += `<div class="tempty">These share no wire with ${esc(htag(h))}: put in, one would be a separate piece of it. Usually they go in the harness of their own place.</div>`;
+  const groups = {}; for (const k of far) (groups[groupOf(k)] = groups[groupOf(k)] || []).push(k);
   for (const [g, keys] of Object.entries(groups)) {
     const isLoc = g.startsWith('loc:') && g !== 'loc:-';
-    const btn = isLoc ? `<button class="link" data-act="addGroup" data-g="${esc(g)}" title="${esc(groupName(g))} gets ${esc(htag(h))} as its default harness: these and later connectors there">Add all</button>`
-      : g.startsWith('cab:') ? `<button class="link" data-act="newCabinetWiring" data-cab="${esc(g.slice(4))}" title="Connectors inside a cabinet usually go in its wiring">Cabinet wiring…</button>` : '';
-    const open = T.openGroups && T.openGroups[g];
-    html += `<div class="tgrp"><button class="tgt" data-act="toggleGroup" data-g="${esc(g)}"><span class="ms">${open ? 'expand_more' : 'chevron_right'}</span>${esc(groupName(g))} · ${keys.length}</button>${btn}</div>`;
-    if (open) html += keys.map(k => itemRow({ type: 'end', key: k, label: k, sub: dev(k.split('.')[0]).desc }, `<button class="iconbtn addone" data-act="addEnd" data-id="${esc(k)}" title="Put ${esc(k)} in ${esc(htag(h))}"><span class="ms">add</span></button>`)).join('');
+    const btn = isLoc ? `<button class="link" data-act="newHarnessFor" data-loc="${esc(g.slice(4))}">New harness for ${esc(groupName(g))}…</button>`
+      : g.startsWith('cab:') ? `<button class="link" data-act="newCabinetWiring" data-cab="${esc(g.slice(4))}">Cabinet wiring…</button>` : '';
+    html += `<div class="tgrp"><span>${esc(groupName(g))} · ${keys.length}</span>${btn}</div>` + keys.map(k => row(k, true)).join('');
   }
   return html;
 }
 function harnessIssues(h) {
   const p = progressOf(h), loose = looseEnds(h);
   let html = loose.length ? `<div class="tsh"><span class="ms" style="color:var(--warn)">link_off</span>Wires stop outside ${esc(htag(h))} <b>${loose.length}</b></div>` + loose.map(l => `<div class="tiss warn"><div><b class="mono">${esc(l.key)}</b> · ${esc(groupName(groupOf(l.key)))} · ${l.h ? 'in ' + esc(htag(l.h)) : 'in no harness'}</div><div class="dim">wires ${l.wires.map(esc).join(', ')}</div>${l.h ? '' : `<button class="btn" data-act="addEnd" data-id="${esc(l.key)}">Put ${esc(l.key)} in ${esc(htag(h))}</button>`}</div>`).join('') : '';
+  const pcs = piecesOf(h);
+  if (pcs.length > 1) html = `<div class="tsh"><span class="ms" style="color:var(--err)">call_split</span>${esc(htag(h))} is ${pcs.length} pieces</div><div class="tiss err">${pcs.map((x, i) => `<div><b>${i + 1}</b> ${x.map(esc).join(', ')}</div>`).join('')}<div class="dim" style="font-family:var(--font)">They share no wire. A harness is one piece: move the odd connectors to their own harness (Properties or the Assignment table).</div></div>` + html;
   if (!p.nIssues) return html;
   html += `<div class="tsh" id="issueHead"><span class="ms" style="color:var(--err)">call_split</span>Wires to other harnesses <b>${p.nIssues}</b></div>`;
   for (const g of p.between) { const other = g.pair.find(x => x !== h);
@@ -513,7 +531,8 @@ document.addEventListener('drop', e => {
   const it = T.dragItem; T.dragItem = null; const pt = targetAt(e);
   const wasUnassigned = it.type === 'end' && !endHarness(it.key).h;
   cmdPlace(h, it, pt); if (it.type === 'end') V.sel = { kind: 'end', ids: [it.key] };
-  render(); toast(wasUnassigned ? `${it.label} is now in ${htag(h)} (placed on its drawing)` : pt.node || pt.seg ? `${it.label} placed` : `${it.label} placed on a new node: join it with a segment (S)`, true);
+  const farDrop = it.type === 'end' && piecesOf(h).length > 1;
+  render(); toast(farDrop ? `${it.label} is in ${htag(h)} now, but shares no wire with the rest: a separate piece` : wasUnassigned ? `${it.label} is now in ${htag(h)} (placed on its drawing)` : pt.node || pt.seg ? `${it.label} placed` : `${it.label} placed on a new node: join it with a segment (S)`, true);
 });
 document.addEventListener('keydown', e => {
   const h = curH(); if (!h || (e.target.closest && e.target.closest('input,select'))) return;
@@ -538,7 +557,7 @@ Object.assign(ACT, {
   openDrawing: el => { V.doc = 'topo:' + el.dataset.id; V.sel = { kind: 'harness', ids: [el.dataset.id] }; render(); setTimeout(() => { fit(el.dataset.id); render(); }); },
   unplace: el => { const h = curH(); const it = JSON.parse(el.dataset.item); cmdUnplace(h, it); render(); },
   toggleGroup: el => { T.openGroups = T.openGroups || {}; T.openGroups[el.dataset.g] = !T.openGroups[el.dataset.g]; render(); },
-  addEnd: el => { const h = curH(); cmdSetEnds([el.dataset.id], h); done(); },
+  addEnd: el => { const h = curH(), k = el.dataset.id, far = !wiredTo(h, k); cmdSetEnds([k], h); done(); if (far) toast(`${k} is in ${htag(h)}, but shares no wire with it: it is a separate piece. Undo if it belongs to another harness`, true); },
   addGroup: el => { const h = curH(), code = el.dataset.g.slice(4); cmdLocationDefault(code, h); render(); toast(`${locName(code)} now goes to ${htag(h)}: its connectors are in Not placed`, true); },
   stepEnds: () => { const a = $('#addHead'); if (a) { a.scrollIntoView({ block: 'start' }); flash(a); } else toast(`${progressOf(curH()).ends} connectors are in ${htag(curH())}; none is left in no harness`); },
   stepPlace: () => { const h = curH(), p = progressOf(h);
