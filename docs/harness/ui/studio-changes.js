@@ -64,7 +64,6 @@ EXT.harnessTop.push(h => {
     ${since.length ? `<div class="chg rel">${since.map(c => `<div class="chgl"><span class="mono">${esc(c.text)}</span></div>`).join('')}<div class="dim" style="padding:2px 0">The shop builds revision ${r.rev}: release again when these are right.</div></div>` : ''}`;
   return html;
 });
-EXT.toolbar.push(() => `<span class="tsep"></span><button class="tb" data-act="schEditMenu" title="Mockup only: stands in for an edit made on the schematic"><span class="ms">edit_note</span>Schematic edit ▾</button>`);
 const SCH_EDITS = [
   { text: 'Add wire 26: S3.X1 pin 3 → GP1 (switch light ground, 0.75 BK)', run: () => S.wires.push({ id: 'w' + S.nextWire++, num: '26', a: { dev: 'S3', port: 'X1', pin: '3' }, b: { dev: 'GP1', port: 'P', pin: '6' }, color: 'BK', csa: 0.75, signal: 'ILLUM_GND', gland: null, hand: null }) },
   { text: 'Wire 18 (work light rear) from 1.5 to 2.5 mm²', run: () => S.wires.filter(w => w.num === '18').forEach(w => { w.csa = 2.5; }) },

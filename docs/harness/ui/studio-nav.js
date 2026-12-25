@@ -20,8 +20,8 @@ function deleteHarness(h) {
   return cmd('Delete harness ' + htag(h), () => {
     for (const k of Object.keys(S.ends)) if (S.ends[k].hand === h || (S.topo[h] && S.topo[h].nodes[S.ends[k].node])) S.ends[k] = Object.assign({}, S.ends[k], { hand: null, node: null });
     for (const w of S.wires) if (w.hand === h) w.hand = null; for (const l of S.locations) if (l.harness === h) l.harness = null;
-    for (const part of ['topo', 'other', 'prot', 'fix', 'meas']) if (S[part]) delete S[part][h];
-    S.harnesses = S.harnesses.filter(x => x.id !== h);
+    for (const part of ['topo', 'other', 'prot', 'meas']) if (S[part]) delete S[part][h];
+    S.harnesses = S.harnesses.filter(x => x.id !== h); sweep();
   });
 }
 // b goes into a: its drawing beside a's, joined where both have the same stud or ground point; one step (D-H51)
@@ -37,7 +37,7 @@ function mergeHarness(b, a) {
       for (const s of Object.values(ta.segs)) { if (s.a === n) s.a = keep; if (s.b === n) s.b = keep; } if (n !== keep) { const at = Object.keys(S.ends).filter(e => S.ends[e].node === n); at.forEach(e => { S.ends[e].node = keep; }); delete ta.nodes[n]; } }
     for (const k of Object.keys(S.ends)) if (S.ends[k].hand === b) S.ends[k] = Object.assign({}, S.ends[k], { hand: a });
     for (const w of S.wires) if (w.hand === b) w.hand = a; for (const l of S.locations) if (l.harness === b) l.harness = a;
-    for (const part of ['prot', 'fix']) if (S[part] && S[part][b]) { S[part][a] = Object.assign({}, S[part][b], S[part][a]); delete S[part][b]; }
+    for (const part of ['prot']) if (S[part] && S[part][b]) { S[part][a] = Object.assign({}, S[part][b], S[part][a]); delete S[part][b]; }
     if (S.meas && S.meas[b]) { S.meas[a] = (S.meas[a] || []).concat(S.meas[b]); delete S.meas[b]; }
     delete S.topo[b]; delete S.other[b]; S.harnesses = S.harnesses.filter(x => x.id !== b);
   });
@@ -54,6 +54,7 @@ const NAV = {
   remove: h => { const t = htag(h), n = wiresOfH(h).length; if (!deleteHarness(h)) return; if (ST.h === h) { ST.h = null; ST.sel = null; } render(); toast(`${t} deleted: its parts and ${n} wire${n === 1 ? '' : 's'} are in no harness now`, true); },
   moveTo: (k, from, to) => { if (moveTo(k, from, to)) { ST.hopen[to] = true; render(); toast(`${label(k)} is in ${htag(to)} now`, true); } },
   props: (h, k, at) => { openHarness(h, k); openItem(k, 'far', at || {}); }, segProps: sid => ACT.cardSeg({ dataset: { id: sid } }), segDo: (act, sid) => ACT[act]({ dataset: { id: sid } }),
+  table: (k, h) => { const off = tableHidden(h, k); setTable(h, k, off); if (off) ST.tables = true; render(); toast(off ? `The table of ${label(k)} is shown` : `The table of ${label(k)} is hidden: right click the connector to show it again`, true); },
   takeOff: (k, h) => { removeItem(h, k); ST.sel = null; render(); },
   markPart: (k, h) => { itemWires(k).filter(w => wireHarness(w).h === h).forEach(w => ST.marks.add(w.num)); ST.markOn = true; openHarness(h, k); },
   partSchematic: k => { const nums = itemWires(k).map(w => w.num), tags = [k.split('.')[0]]; openSchematic(schPageOf(tags, nums), nums, tags); },
@@ -67,11 +68,11 @@ function harnessMenu(h, x, y) {
 }
 function partMenu(k, h, x, y, at) { // at: the cavity or the wire that was pointed at
   const others = itemKind(k) === 'connector' ? S.harnesses.filter(o => o.id !== h && o.topology) : [];
-  showMenu(x, y, `<div class="mh">${esc(label(k))}</div>` + mi('tune', 'Properties…', ['props', h, k, at || null]) + mi('open_in_new', 'Show on the drawing', ['openPart', h, k]) + mi('ink_highlighter', 'Mark its wires', ['markPart', k, h]) + (k.startsWith('cab:') ? '' : mi('schema', 'Show on the schematic', ['partSchematic', k]))
+  showMenu(x, y, `<div class="mh">${esc(label(k))}</div>` + mi('tune', 'Properties…', ['props', h, k, at || null]) + (itemKind(k) === 'connector' && nodeOfItem(h, k) ? mi('table_chart', tableHidden(h, k) ? 'Show its table' : 'Hide its table', ['table', k, h]) : '') + mi('open_in_new', 'Show on the drawing', ['openPart', h, k]) + mi('ink_highlighter', 'Mark its wires', ['markPart', k, h]) + (k.startsWith('cab:') ? '' : mi('schema', 'Show on the schematic', ['partSchematic', k]))
     + (others.length ? `<div class="mh">Move to</div>` + others.map(o => mi('drive_file_move', `${esc(o.tag)} ${esc(o.name)}`, ['moveTo', k, h, o.id])).join('') : '') + `<div class="msep"></div>` + mi('remove', `Take off ${esc(htag(h))}`, ['takeOff', k, h], 'danger'));
 }
 
-function segMenu(sid, x, y) { ST.sel = { kind: 'seg', id: sid }; render(); showMenu(x, y, '<div class="mh">Bundle</div>' + mi('tune', 'Properties…', ['segProps', sid]) + mi('straighten', 'Length…', ['segDo', 'segLenAct', sid]) + mi('content_cut', 'Cut the harness here…', ['segDo', 'segCut', sid]) + mi('turn_slight_right', 'Bend', ['segDo', 'segBendAct', sid]) + '<div class="msep"></div>' + mi('delete', 'Remove', ['segDo', 'delSel', sid], 'danger')); }
+function segMenu(sid, x, y) { ST.sel = { kind: 'seg', id: sid }; render(); showMenu(x, y, '<div class="mh">Bundle</div>' + mi('tune', 'Properties…', ['segProps', sid]) + mi('straighten', 'Length…', ['segDo', 'segLenAct', sid]) + mi('shield', 'Protection…', ['cover']) + mi('content_cut', 'Cut the harness here…', ['segDo', 'segCut', sid]) + mi('turn_slight_right', 'Bend', ['segDo', 'segBendAct', sid]) + ((topo(curH()).segs[sid].bends || []).length ? mi('horizontal_rule', 'Straighten', ['straight', sid]) : '') + '<div class="msep"></div>' + mi('delete', 'Remove', ['segDo', 'delSel', sid], 'danger')); }
 // ---- the lists
 const KIND_GROUPS = [['Connectors', k => itemKind(k) === 'connector'], ['Studs and ground points', k => ['stud', 'ground', 'blade', 'terminal'].includes(itemKind(k))], ['Splices', k => itemKind(k) === 'splice'], ['Glands', k => itemKind(k) === 'gland']];
 function harnessRow(x, q, hit) {
@@ -86,6 +87,7 @@ function harnessRow(x, q, hit) {
   const list = q ? hit : items;
   for (const [title, is] of KIND_GROUPS) { const ks = list.filter(is); if (ks.length) html += `<div class="pgrp">${title} · ${ks.length}</div>` + ks.map(row).join(''); }
   const cables = q ? [] : cableList().filter(c => coresOf(c).some(w => wireHarness(w).h === h)); if (cables.length) html += `<div class="pgrp">Cables · ${cables.length}</div>` + cables.map(c => `<div class="pitem" data-act="navCable" data-h="${h}" data-id="${esc(c.tag)}"><span class="ms">cable</span><b class="mono">${esc(c.tag)}</b><span class="pd">${esc(c.name)}</span><span class="pn">${coresOf(c).length}</span></div>`).join('');
+  if (!q) html += onRows(h);
   return html + (list.length ? '<div class="pend"></div>' : '<div class="lnote" style="padding-left:34px">Empty: add its parts from <b>Parts</b>.</div>');
 }
 function harnessesList(q) {
@@ -164,9 +166,10 @@ document.addEventListener('keydown', e => {
 document.addEventListener('focusout', e => { if ((e.target.id === 'renTag' || e.target.id === 'renName') && !(e.relatedTarget && ['renTag', 'renName'].includes(e.relatedTarget.id)) && ST.rename && document.body.contains(e.target)) setTimeout(() => { if (ST.rename && $('#renTag')) endRename(true); }, 0); });
 document.addEventListener('contextmenu', e => {
   if (!e.target.closest) return; const p = e.target.closest('.pitem[data-item]'), r = e.target.closest('[data-hrow]');
-  const on = e.target.closest('#svg [data-item-on]'), tb = e.target.closest('#svg .ctable'), seg = e.target.closest('#svg [data-seg], #svg [data-prot]'); if (!p && !r && !on && !tb && !seg) return; e.preventDefault();
+  if (e.target.closest('#svg') && curH() && ST.tool === 'select' && selectMenu(e)) { e.preventDefault(); return; }
+  const on = e.target.closest('#svg [data-item-on]'), tb = e.target.closest('#svg .ctable'), seg = e.target.closest('#svg [data-seg]'); if (!p && !r && !on && !tb && !seg) return; e.preventDefault();
   if (tb) { const g = e.target.closest('.trg'); partMenu(tb.querySelector('[data-ttable]').dataset.ttable, curH(), e.clientX, e.clientY, g && { pin: g.dataset.pin, wid: g.dataset.wid }); return; }
-  if (seg && !on) { segMenu(seg.dataset.seg || seg.dataset.prot, e.clientX, e.clientY); return; }
+  if (seg && !on) { segMenu(seg.dataset.seg, e.clientX, e.clientY); return; }
   if (p) partMenu(p.dataset.item, p.dataset.from, e.clientX, e.clientY); else if (r) harnessMenu(r.dataset.hrow, e.clientX, e.clientY); else partMenu(on.dataset.itemOn, curH(), e.clientX, e.clientY);
 });
 document.addEventListener('dragstart', e => { const r = e.target.closest && e.target.closest('[data-hrow]'), it = e.target.closest && e.target.closest('[data-item]'); ST.hdrag = r ? { h: r.dataset.hrow } : it ? { k: it.dataset.item, from: it.dataset.from || null } : null; if (r) e.dataTransfer.setData('text/plain', htag(r.dataset.hrow)); if (r || it) e.dataTransfer.effectAllowed = 'copyMove'; });

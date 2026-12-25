@@ -101,7 +101,6 @@ EXT.itemSections.push(inTab('wires', (k, h) => {
   const all = nums.every(n => isMarked(n));
   return `<div class="row" style="padding:6px 10px 2px"><button class="btn" data-act="markPart" data-nums="${esc(nums.join(','))}" data-on="${all ? '' : '1'}"><span class="ms">ink_highlighter</span>${all ? 'Hide the lines of' : 'Show the lines of'} its ${nums.length} wire${nums.length > 1 ? 's' : ''}</button></div>`;
 }));
-EXT.toolbar.push(() => `<button class="tb ${markActive() ? 'on2' : ''}" data-act="markMode" title="Lines of the marked wires, from pin to pin: show or hide (H). Mark a wire in the Wires list, or in the Properties of a connector"><span class="ms">ink_highlighter</span>Marked${ST.marks.size ? ` <b>${ST.marks.size}</b>` : ''}</button>`);
 EXT.keys.h = () => ACT.markMode();
 const redrawMarks = () => { const box = $('#navlist'), y = box ? box.scrollTop : 0; render(); const b2 = $('#navlist'); if (b2) b2.scrollTop = y; if (!$('#overlay').hidden && ST.ovDraw) ST.ovDraw(); };
 Object.assign(ACT, {

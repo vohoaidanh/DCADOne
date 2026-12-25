@@ -60,7 +60,7 @@ EXT.layers.push((h, ctx) => {
 });
 EXT.harnessTop.push(h => { const ms = measOf(h); if (!ms.length) return ''; const t = topo(h);
   return `<div class="rsec"><span class="ms">straighten</span>Measured on the machine · ${ms.length}</div><div style="padding:0 8px"><table class="wt"><tbody>${ms.map((m, i) => { const p = shortest(h, nodeOfItem(h, m.a), nodeOfItem(h, m.b)), now = p ? p.reduce((n, id) => n + t.segs[id].len, 0) : null; return `<tr><td class="mono">${esc(label(m.a))} ↔ ${esc(label(m.b))}</td><td class="mono"><b>${m.mm}</b></td><td class="dim">${now !== null && Math.abs(now - m.mm) > STEP ? 'harness ' + now : '✓'}</td><td><button class="link" data-act="forgetMeas" data-i="${i}">forget</button></td></tr>`; }).join('')}</tbody></table></div>`; });
-EXT.toolbar.push(() => `<button class="tb ${ST.lenTable ? 'on2' : ''}" data-act="lenTable" title="The length table: every bundle in order; paste a column of lengths (Shift+L)"><span class="ms">table_rows</span></button>`);
+EXT.toolbar.push(Object.assign(() => `<button class="tb ${ST.lenTable ? 'on2' : ''}" data-act="lenTable" title="Every length in one table; paste a column (Shift+L). One after the other on the drawing: L"><span class="ms">straighten</span>Lengths</button>`, { at: 2 }));
 EXT.keys.l = e => { if (e.shiftKey) ACT.lenTable(); else ACT.lengths(); };
 // ---- right: the table on top of the harness card while it is open; the distance on a part
 EXT.harnessTop.push(h => {

@@ -2,7 +2,8 @@
 // cụ tương ứng, kéo thả vào vị trí chia cắt"). The tray stands on the drawing. A tool is dragged onto the harness, or picked
 // and clicked there; before anything changes the harness shows what will happen where the pointer is: the place in mm from both
 // ends, the wires cut, the part that would leave, the size of a conduit. A tool is one entry of TOOLS - an add-on adds its own.
-//   { id, title, icon, group, key, on: 'seg' | 'spot' | 'part', keep, preview(h, hit) -> svg, use(h, hit, at) }
+//   { id, fam, name, title, icon, group, key, on: 'seg' | 'spot' | 'part', keep, hint, preview(h, hit) -> svg, use(h, hit, dropped) }
+// fam: tools of one kind of work share one button of the tray; its choices stand beside the tray while one of them is in the hand.
 // on: what it takes - a place on a bundle, that or a breakout, a part; keep: it stays in the hand after use.
 'use strict';
 const TOOLS = [];
@@ -59,43 +60,58 @@ const chipAt = (p, txt, dy) => { const W = txt.length * 6.6 + 18; return `<g cla
 
 // ---- the tools
 TOOLS.push(
-  { id: 'cut', title: 'Cut the harness in two: an inline connector goes in at the cut', icon: '<span class="ms">content_cut</span>', group: 1, key: 'c', on: 'seg', preview: (h, hit) => cutSvg(h, hit, 'split'), use: (h, hit) => openCard('cut', { sid: hit.seg, mm: hit.mm, mode: 'split' }, 'far') },
-  { id: 'inline', title: 'Inline connector: a service break, still one harness', icon: '<span class="ms">settings_input_component</span>', group: 1, on: 'seg', preview: (h, hit) => cutSvg(h, hit, 'break'), use: (h, hit) => openCard('cut', { sid: hit.seg, mm: hit.mm, mode: 'break' }, 'far') },
-  { id: 'bend', title: 'Bend: a corner on a bundle, only on the drawing', icon: '<span class="ms">turn_slight_right</span>', group: 1, on: 'seg', preview: (h, hit) => `<rect x="${hit.p.x - 6}" y="${hit.p.y - 6}" width="12" height="12" class="gbend"/>`, use: (h, hit) => { if (addBend(h, hit.seg, hit.p)) toast('Drag the corner; a double click takes it out. The length does not change', true); } },
-  { id: 'measure', title: 'Measure: type a distance taken on the machine between two parts', icon: '<span class="ms">straighten</span>', group: 1, key: 'm', on: 'part',
+  { id: 'cut', fam: 'cut', name: 'Two harnesses', title: 'Cut the harness in two: an inline connector goes in at the cut', icon: '<span class="ms">content_cut</span>', group: 1, key: 'c', on: 'seg', preview: (h, hit) => cutSvg(h, hit, 'split'), use: (h, hit) => openCard('cut', { sid: hit.seg, mm: hit.mm, mode: 'split' }, 'far') },
+  { id: 'inline', fam: 'cut', name: 'Service break', title: 'Inline connector: a service break, still one harness', icon: '<span class="ms">settings_input_component</span>', group: 1, on: 'seg', preview: (h, hit) => cutSvg(h, hit, 'break'), use: (h, hit) => openCard('cut', { sid: hit.seg, mm: hit.mm, mode: 'break' }, 'far') },
+  { id: 'bend', name: 'Bend', title: 'Bend: a corner on a bundle, only on the drawing', icon: '<span class="ms">turn_slight_right</span>', group: 1, on: 'seg', preview: (h, hit) => `<rect x="${hit.p.x - 6}" y="${hit.p.y - 6}" width="12" height="12" class="gbend"/>`, use: (h, hit) => { if (addBend(h, hit.seg, hit.p)) toast('Drag the corner; a double click takes it out. The length does not change', true); } },
+  { id: 'measure', name: 'Measure', title: 'Measure: type a distance taken on the machine between two parts', icon: '<span class="ms">straighten</span>', group: 1, key: 'm', on: 'part',
     preview: (h, hit) => { const a = ST.meas1 && nodeOfItem(h, ST.meas1) && topo(h).nodes[nodeOfItem(h, ST.meas1)]; if (!a || ST.meas1 === hit.part) return `<circle cx="${hit.p.x}" cy="${hit.p.y}" r="24" class="gring"/>` + chipAt(hit.p, a ? 'now the other part' : 'from ' + label(hit.part), -44); const path = shortest(h, nodeOfItem(h, ST.meas1), nodeOfItem(h, hit.part)) || []; return path.map(id => segLine(h, id, 'gway')).join('') + `<circle cx="${a.x}" cy="${a.y}" r="24" class="gring"/><circle cx="${hit.p.x}" cy="${hit.p.y}" r="24" class="gring"/>` + chipAt(hit.p, `${label(ST.meas1)} to ${label(hit.part)}: ${path.reduce((n, id) => n + topo(h).segs[id].len, 0)} mm`, -44); },
     use: (h, hit) => { if (!ST.meas1 || ST.meas1 === hit.part) { ST.meas1 = hit.part; toast(`From ${label(hit.part)}: now click the other part`); return 'keep'; } const a = ST.meas1; ST.meas1 = null; openCard('measure', { a, b: hit.part }, 'far'); } });
-for (const [id, p] of Object.entries(LIB.protections)) TOOLS.push({ id, title: `${p.name}: on a bundle, its size follows the bundle`, icon: TOOL_ICONS[id] || '<span class="ms">texture</span>', group: 2, on: 'seg', keep: true,
-  preview: (h, hit) => segLine(h, hit.seg, 'gway') + chipAt(hit.p, `${p.name}${p.sizes ? ' ' + protSize(id, (bundles(routes(h))[hit.seg] || {}).d) + ' mm' : ''} · ${topo(h).segs[hit.seg].len} mm long`), use: (h, hit) => { EXT.drops.some(f => f(h, id, hit)); } });
-for (const [id, p] of Object.entries(LIB.fixings)) TOOLS.push({ id, title: `${p.name}: on a bundle or a breakout`, icon: TOOL_ICONS[id] || '<span class="ms">push_pin</span>', group: 3, on: 'spot', keep: true,
-  preview: (h, hit) => `<circle cx="${hit.p.x}" cy="${hit.p.y}" r="14" class="gring"/>` + (hit.seg ? dimsSvg(h, hit) : ''), use: (h, hit) => { EXT.drops.some(f => f(h, id, hit)); } });
+// a protection: click a bundle, or drag over several; where it is already, the same click takes it off
+const segsOf = h => Object.keys(topo(h).segs);
+for (const [id, p] of Object.entries(LIB.protections)) TOOLS.push({ id, fam: 'cover', name: kindName(id), title: `${p.name}: on a bundle, its size follows the bundle`, icon: TOOL_ICONS[id] || '<span class="ms">texture</span>', group: 2, on: 'seg', keep: true, hint: 'click a bundle, or drag over several · click again takes it off',
+  preview: (h, hit) => { const ids = ST.paint ? ST.paint.ids : [hit.seg], off = ST.paint ? ST.paint.off : !ST.carry && (protOf(h, hit.seg) || {}).kind === id, b = bundles(routes(h)), z = p.sizes && ids.length === 1 ? ' ' + protSize(id, (b[ids[0]] || {}).d) + ' mm' : ''; return ids.map(s => segLine(h, s, off ? 'gway goff' : 'gway')).join('') + chipAt(hit.p, off ? `take ${ids.length > 1 ? ids.length + ' off' : 'it off'}` : kindName(id) + z + (ids.length > 1 ? ` on ${ids.length} bundles` : '')); },
+  use: (h, hit, dropped) => { setCover(h, [hit.seg], !dropped && (protOf(h, hit.seg) || {}).kind === id ? null : id); } });
+for (const [id, p] of [...Object.entries(LIB.fixings), ['label', { name: 'Label' }]]) TOOLS.push({ id, fam: 'attach', name: kindName(id), title: id === 'label' ? 'Label: takes the name of the connector it is near, else the harness\'s' : `${p.name}: on a bundle`, icon: TOOL_ICONS[id] || '<span class="ms">sell</span>', group: 2, on: 'seg', keep: true, hint: 'click its place on a bundle',
+  preview: (h, hit) => (id === 'label' ? chipAt(hit.p, labelText(h, { seg: hit.seg, mm: hit.mm })) : `<circle cx="${hit.p.x}" cy="${hit.p.y}" r="14" class="gring"/>`) + dimsSvg(h, hit), use: (h, hit) => { putThing(h, id, hit.seg, hit.mm); } });
 
 // ---- the tray, picking and dragging
 const armed = () => ST.tool.startsWith('x:') ? TOOLS.find(t => t.id === ST.tool.slice(2)) : null;
-EXT.overCanvas.push(h => { let last = 0; const b = (id, icon, title, on, key) => `<button class="tool ${on ? 'on' : ''}" data-tool="${id}" title="${esc(title)}${key ? ' (' + key.toUpperCase() + ')' : ''}">${icon}</button>`;
-  return `<div class="tray" id="tray">${b('select', '<span class="ms">arrow_selector_tool</span>', 'Select, drag, open', ST.tool === 'select', 'v')}${b('bundle', '<span class="ms">polyline</span>', 'Draw a bundle: click, click', ST.tool === 'bundle', 'b')}${TOOLS.map(t => { const sep = t.group !== last ? '<i></i>' : ''; last = t.group; return sep + b(t.id, t.icon, t.title + ' - drag it onto the harness, or pick it and click', armed() === t, t.key); }).join('')}</div>`; });
-function pickTool(id) { ST.from = null; ST.ghost = null; ST.meas1 = null; ST.tool = id === 'select' || id === 'bundle' ? id : ST.tool === 'x:' + id ? 'select' : 'x:' + id; if (ST.tool !== 'select') ST.sel = null; render(); const t = armed(); if (t) $('#center .prompt').innerHTML = `<b>${esc(t.title.split(':')[0])}</b> · click ${t.on === 'part' ? 'a part' : 'the place on the harness'} · Esc puts it back`; }
+const FAMS = { cut: { name: 'Cut', title: 'Cut the harness in two, or put a service break in' }, cover: { name: 'Protect', title: 'Conduit, braid, shrink or tape on the bundles' }, attach: { name: 'Attach', title: 'Clips, grommets and labels on the bundles' } }; // an add-on may add its own
+const famTools = f => TOOLS.filter(t => t.fam === f), famNow = {}; // the one of each kind used last
+const toolButton = (id, icon, name, title, on, key) => `<button class="tool ${on ? 'on' : ''}" data-tool="${id}" title="${esc(title)}${key ? ' (' + key.toUpperCase() + ')' : ''}">${icon}<span>${esc(name)}</span></button>`;
+EXT.overCanvas.push(h => { let last = 0; const now = armed(), seen = new Set(), b = [toolButton('select', '<span class="ms">arrow_selector_tool</span>', 'Select', 'Select, drag, open. Shift + drag takes everything in a window', ST.tool === 'select', 'v'), toolButton('bundle', '<span class="ms">polyline</span>', 'Bundle', 'Draw a bundle: click, click', ST.tool === 'bundle', 'b')];
+  for (const t of TOOLS) { if (t.fam && seen.has(t.fam)) continue; seen.add(t.fam); if (t.group !== last) b.push('<i></i>'); last = t.group; const F = FAMS[t.fam], u = F ? TOOLS.find(x => x.id === famNow[t.fam]) || t : t; b.push(toolButton(u.id, u.icon, F ? F.name : u.name || u.title.split(':')[0], (F ? F.title : u.title) + ' - drag it onto the harness, or pick it and click', now && (t.fam ? now.fam === t.fam : now === t), t.key)); }
+  return `<div class="tray" id="tray">${b.join('')}</div>` + (now && now.fam ? toolChoices(h, now) : ''); });
+function toolChoices(h, now) { // what the tool in the hand can be, and all at once: put on everything, taken off everywhere
+  const n = now.fam === 'cover' ? coveredBy(h, now.id).length : now.fam === 'attach' ? thingsOf(h).filter(x => x.kind === now.id).length : 0, bare = now.fam === 'cover' ? segsOf(h).filter(s => !protOf(h, s)).length : 0;
+  return `<div class="topts" id="topts">${famTools(now.fam).map(t => `<button class="topt ${t === now ? 'on' : ''}" data-tool="${t.id}" title="${esc(t.title)}">${t.icon}${esc(t.name)}</button>`).join('')}${bare || n ? '<i></i>' : ''}${bare ? `<button class="topt" data-act="coverRest" data-id="${now.id}"><span class="ms">select_all</span>${bare === segsOf(h).length ? 'Whole harness' : `The ${bare} still bare`}</button>` : ''}${n ? `<button class="topt off" data-act="kindOff" data-id="${now.id}"><span class="ms">delete</span>Take off all ${n}</button>` : ''}</div>`;
+}
+const toolPrompt = t => { const box = $('#center .prompt'); if (box) box.innerHTML = `<b>${esc(t.title.split(':')[0])}</b> · ${t.hint || `click ${t.on === 'part' ? 'a part' : 'the place on the harness'}`} · Esc puts it back`; };
+function pickTool(id) { ST.from = null; ST.ghost = null; ST.meas1 = null; ST.tool = id === 'select' || id === 'bundle' ? id : ST.tool === 'x:' + id ? 'select' : 'x:' + id; if (ST.tool !== 'select') ST.sel = null; const t = armed(); if (t && t.fam) famNow[t.fam] = t.id; render(); if (t) toolPrompt(t); }
 function drawGhost(h) {
   const svg = $('#svg'); if (!svg || !h) return; let g = svg.querySelector('#ghost'); if (!g) { g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'ghost'; svg.appendChild(g); }
   GK = 1 / scaleOf(h); const G = ST.ghost, C = ST.card; g.innerHTML = G ? G.tool.preview(h, G.hit) : C && C.kind === 'cut' && topo(h).segs[C.sid] ? cutSvg(h, { seg: C.sid, mm: C.mm, ...placeAt(h, C.sid, C.mm) }, C.mode, C.far) : '';
 }
 EXT.drawn.push(h => drawGhost(h));
-function useTool(t, h, hit) { ST.ghost = null; const r = t.use(h, hit); if (!t.keep && r !== 'keep') ST.tool = 'select'; render(); if (r === 'keep' || t.keep) { const box = $('#center .prompt'); if (box) box.innerHTML = `<b>${esc(t.title)}</b> · Esc puts it back`; } }
+function useTool(t, h, hit, dropped) { ST.ghost = null; const r = t.use(h, hit, dropped); if (!t.keep && r !== 'keep') ST.tool = 'select'; if (t.fam) famNow[t.fam] = t.id; render(); if (r === 'keep' || t.keep) toolPrompt(t); }
 const overDrawing = e => { const el = document.elementFromPoint(e.clientX, e.clientY); return !!(el && el.closest('#svg')); };
 document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('[data-tool]'); if (!b || e.button) return; e.preventDefault(); ST.carry = { id: b.dataset.tool, x: e.clientX, y: e.clientY, moved: false }; });
 document.addEventListener('pointermove', e => {
   const C = ST.carry, h = curH(); if (!h) return;
   if (C && !C.moved && Math.hypot(e.clientX - C.x, e.clientY - C.y) > 5) { const t = TOOLS.find(x => x.id === C.id); if (t) { C.moved = true; C.tool = t; if (ST.card) { ST.card = null; renderCard(); } let f = $('#carry'); if (!f) { f = document.createElement('div'); f.id = 'carry'; document.body.appendChild(f); } f.innerHTML = t.icon; } }
   const t = C && C.moved ? C.tool : !C && armed(); if (!t) return; if (C) { const f = $('#carry'); f.style.left = e.clientX + 10 + 'px'; f.style.top = e.clientY + 10 + 'px'; }
-  const hit = overDrawing(e) ? hitFor(t, h, svgPoint(e)) : null; ST.ghost = hit && { tool: t, hit }; drawGhost(h);
+  const hit = overDrawing(e) ? hitFor(t, h, svgPoint(e)) : null, B = ST.paint; if (B && hit && !B.ids.includes(hit.seg) && ((protOf(h, hit.seg) || {}).kind === t.id) === B.off) B.ids.push(hit.seg); ST.ghost = hit && { tool: t, hit }; drawGhost(h);
 });
 document.addEventListener('pointerup', e => {
   const C = ST.carry; if (!C) return; ST.carry = null; const f = $('#carry'); if (f) f.remove(); if (!C.moved) { pickTool(C.id); return; }
   const h = curH(), hit = h && overDrawing(e) && hitFor(C.tool, h, svgPoint(e)); ST.ghost = null; if (!hit) { drawGhost(h); toast(C.tool.on === 'part' ? 'Drop it on a part of the harness' : 'Drop it on a bundle of the harness'); return; }
-  if (C.tool.on === 'part') ST.tool = 'x:' + C.tool.id; const keep = C.tool.keep; useTool(C.tool, h, hit); if (keep) { ST.tool = 'select'; render(); }
+  if (C.tool.on === 'part') ST.tool = 'x:' + C.tool.id; const keep = C.tool.keep; useTool(C.tool, h, hit, true); if (keep) { ST.tool = 'select'; render(); }
 });
+// a protection drawn over several bundles: one step when the button is let go
+document.addEventListener('pointerdown', e => { ST.painted = false; const t = armed(), h = curH(); if (!t || t.fam !== 'cover' || !h || e.button || !overDrawing(e)) return; const hit = hitFor(t, h, svgPoint(e)); if (hit) ST.paint = { ids: [hit.seg], off: (protOf(h, hit.seg) || {}).kind === t.id }; });
+document.addEventListener('pointerup', () => { const B = ST.paint, t = armed(), h = curH(); ST.paint = null; if (!B || !t || !h || B.ids.length < 2) return; ST.painted = true; ST.ghost = null; setCover(h, B.ids, B.off ? null : t.id); render(); toolPrompt(t); });
 document.addEventListener('click', e => { // the picked tool is used where the drawing is clicked
-  const t = armed(), h = curH(); if (!t || !h || !e.target.closest || !e.target.closest('#svg')) return; e.stopImmediatePropagation(); // the same click opens nothing
+  const t = armed(), h = curH(); if (!t || !h || !e.target.closest || !e.target.closest('#svg')) return; e.stopImmediatePropagation(); if (ST.painted) { ST.painted = false; return; } // the same click opens nothing
   const hit = hitFor(t, h, svgPoint(e)); if (hit) useTool(t, h, hit); else toast(t.on === 'part' ? 'Click a part of the harness' : 'Click a bundle of the harness');
 }, true);
 for (const t of TOOLS) if (t.key) EXT.keys[t.key] = () => pickTool(t.id);

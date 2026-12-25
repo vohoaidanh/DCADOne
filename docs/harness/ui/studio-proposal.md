@@ -319,3 +319,25 @@ lengths and service loops, the continuity table, the order of rings on a stud.
 The agent's runs: SP1 slid past the breakout, E1's conduit end dragged to 150 mm, a label slid, cut and merged with its harness, the 61
 branch choices of the demo machine, the runs of §13 and §14 again; undo exact. Found: the drawing wrote an empty entry into the project
 (mended); the handle of a protection's end stood beside its place (a style of the left panel had its name; mended).
+
+## 16. What is put on the harness (2026-12-25; D-H69, HR-162…HR-164)
+
+The owner put conduit on every bundle in one step and had to take it off bundle by bundle, and could not hide it. Looked at again,
+the same was true of clips, grommets and labels: they were a property of a bundle, not things.
+
+S17 `studio-select.js`: many selected at once, *Show*, the rows *On the bundles* of the harness list, the settings of a protection
+and of a clip. Clips now lie on a bundle at a number of mm, as D-H65 says (`S.things`); before, a clip cut its bundle in two.
+
+| Was | Is |
+|---|---|
+| 13 tools without a name | 7 with a name; *Cut*, *Protect*, *Attach* open their choices beside the tray |
+| two bars, 10 buttons, two of them the same as *Next* | one bar: *Next*, Show, Lengths, Tidy, Fit, Print |
+| the name of the conduit over the length in short bundles | one line on the other side of the bundle: *NW 17 Ø12.9 · 2* |
+| *n / n bundles protected* in *To do* | gone: no fault |
+
+An add-on adds an entry to `SHOW`, a family to `FAMS`.
+
+The agent's runs with pointer events on W1: whole harness on and off (1 step each), on and off by click, a drag over the trunk, row and
+Del (0 conduits, 11 bundles), eye (project unchanged, the sheet has all 11), the 110 pairs of Shift + click, window, size 29 and start
+100 mm, three clips (no bundle cut), one slid to another bundle, two changed to grommets, a label's words and place, a cut through
+a covered bundle, a bundle removed (nothing left of it), undo to the start; the runs of §13 to §15 again.

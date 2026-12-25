@@ -47,6 +47,11 @@ end) is shown empty with its name.
 **HD-06 Printing.** Through the existing PDF and print (`PdfExporter`, Output tab), the plot frame's paper; the drawing is
 light as every print (`DrawingStyle`).
 
+**HD-08 Show** (D-H69). One button of the bar lists what the drawing can show: connector tables (and their columns), lines of
+marked wires, lengths, diameter and number of wires, protection, clips and grommets, labels; *Everything*, *Only the harness*. It
+is kept per user, is no change of the project and no undo step; the button says how many are hidden. The harness sheet has every
+length, protection, clip and label whatever is hidden on the page.
+
 **HD-07 Marked wires** (D-H52, D-H55). Tick wires in the *Wires* list or in the Properties of a connector (*Wires*), *Mark its wires*
 on a part, or mark a wire on the schematic. Each marked wire is one thin line of right angles from its row in the table at one end
 to its row in the table at the other, with a dot at both and its number on it; both rows are tinted. Lines keep off the tables and

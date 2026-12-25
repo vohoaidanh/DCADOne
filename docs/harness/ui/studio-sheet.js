@@ -12,10 +12,12 @@ function sheetReadiness(h) {
   return out;
 }
 function sheetSvg(h) {
-  const x = harness(h), c = document.getElementById('content'), bb = c && c.getBBox(), rel = typeof relOf === 'function' ? relOf(h) : null;
+  const hid = ST.hide, x = harness(h); ST.hide = {}; drawSvg(h, progress(h)); // the shop gets everything, whatever the page hides now
+  const c = document.getElementById('content'), bb = c && c.getBBox(), rel = typeof relOf === 'function' ? relOf(h) : null;
   const area = { x: 13, y: 13, w: 268, h: 222 }, sc = bb && bb.width ? Math.min(area.w / bb.width, area.h / bb.height) : 1;
   const tx = bb ? area.x + (area.w - bb.width * sc) / 2 - bb.x * sc : 0, ty = bb ? area.y + (area.h - bb.height * sc) / 2 - bb.y * sc : 0;
   const drawing = c ? `<g class="hdraw" transform="translate(${tx},${ty}) scale(${sc})">${c.innerHTML.replace(/class="(seghit|nodehit|bg|selglow|hipath|nodesel)"/g, 'class="$1" visibility="hidden"')}</g>` : '';
+  ST.hide = hid; drawSvg(h, progress(h));
   const bom = typeof harnessBom === 'function' ? harnessBom(h) : { rows: [], wires: { count: 0, cut: 0, cu: 0 } };
   const cab = typeof cableList === 'function' ? cableList().map(cb => { const cores = coresOf(cb).filter(w => wireHarness(w).h === h); if (!cores.length) return null; return { group: 'Cables', name: cb.tag + ' ' + cb.name, n: Math.max(0, ...routes(h).filter(r => cores.includes(r.w)).map(r => r.cut || 0)) / 1000, unit: 'm' }; }).filter(Boolean) : [];
   const rows = bom.rows.concat(cab).concat([{ group: 'Wires', name: `${bom.wires.count} wires, cut length`, n: bom.wires.cut / 1000, unit: 'm' }]);
@@ -42,6 +44,6 @@ function openSheet(which) {
     $('#overlay').querySelectorAll('[data-sheet]').forEach(b => b.onclick = ev => { ev.stopPropagation(); ST.sheet = b.dataset.sheet; draw(); }); };
   draw(); $('#overlay').hidden = false; status();
 }
-EXT.toolbar.push(() => `<button class="tb" data-act="openSheet" title="The harness sheet on A3 and the overview of harnesses (P)"><span class="ms">print</span>Sheet</button>`);
+EXT.toolbar.push(Object.assign(() => `<button class="tb" data-act="openSheet" title="The harness sheet on A3 and the overview of harnesses (P)"><span class="ms">print</span>Print</button>`, { at: 9 }));
 EXT.keys.p = () => ACT.openSheet();
 Object.assign(ACT, { openSheet: () => openSheet(), printSheet: () => window.print() });

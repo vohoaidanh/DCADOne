@@ -22,6 +22,8 @@ const SMALL_COLS = [
 let LABEL_AT = []; // the names of the parts on the drawing, which the lines keep off
 let TABLE_AT = {}; // where the last drawing put each table: part -> { x, y, w, h, rows: { wire id: y of its row } }
 ST.tables = true;
+const tableHidden = (h, k) => !!(topo(h).noTable || {})[k];
+function setTable(h, k, on) { return cmd(`${on ? 'Show' : 'Hide'} the table of ${label(k)}`, () => { const T = topo(h); T.noTable = T.noTable || {}; if (on) delete T.noTable[k]; else T.noTable[k] = true; }); }
 function tableRows(h, k) {
   const [tag, port] = k.split('.'), gland = k.startsWith('cab:');
   return itemWires(k).filter(w => wireHarness(w).h === h).map(w => { const here = gland ? (placedKey(w, w.a) === k ? w.a : w.b) : w.a.dev === tag && w.a.port === port ? w.a : w.b, o = otherOf(w, k);
@@ -88,8 +90,6 @@ EXT.drags.push((e, h) => {
   const k = g.querySelector('[data-ttable]').dataset.ttable, m = /translate\(([-\d.]+),([-\d.]+)\)/.exec(g.getAttribute('transform')), x0 = +m[1], y0 = +m[2];
   return { description: 'Move table ' + label(k), apply: (dx, dy) => { const t = topo(h); t.tables = t.tables || {}; t.tables[k] = { x: Math.round(x0 + dx), y: Math.round(y0 + dy) }; } };
 });
-EXT.toolbar.push(() => `<span class="tsep"></span><button class="tb ${ST.tables ? 'on2' : ''}" data-act="toggleTables" title="Connector tables on the drawing (T); a part with a marked wire keeps its table"><span class="ms">table_chart</span></button>
-  <button class="tb" data-act="tableCols" title="Columns of the connector tables"><span class="ms">view_column</span></button>`);
 Object.assign(ACT, {
   toggleTables: () => { ST.tables = !ST.tables; render(); },
   tableCols: el => { const r = el.getBoundingClientRect(), m = $('#menu');

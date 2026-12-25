@@ -182,6 +182,9 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 | HR-113 | Accessories of a housing (secondary lock / TPA, cover, back shell) in the BOM (D-H45) | later | - | library, outputs |
 | HR-112 | Company part codes: one internal code for several interchangeable maker parts (Q-H03) | later | - | library |
 | HR-161 | Housings (cavities, their places, the outline), terminals and seals made and edited in the Library with their picture (D-H62; the room for it: LB-07) | later | - | library |
+| HR-162 | What is put on the bundles - each kind of protection, clips, grommets, labels - is selected, changed and taken off one by one, several together or all of a kind, in one undo step; taking a protection off never takes the bundle (D-H69) | v1 | T | protection |
+| HR-163 | Everything the drawing can show or hide is in one *Show* list, with an eye beside each kind in the harness list; hiding is the page's own, not a change of the project, and the harness sheet prints everything but tables hidden or marks switched off (D-H69) | v1 | T | harness-drawing |
+| HR-164 | Several bundles are selected with Shift + click, a window or all at once, and take one protection together (D-H69) | v1 | T | protection |
 
 ## M. Whole product
 

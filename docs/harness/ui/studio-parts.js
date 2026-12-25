@@ -36,7 +36,7 @@ const LIB = {
   },
   fixings: { clip: { name: 'Bundle clip, edge mount', short: 'clip' }, grommet: { name: 'Rubber grommet, panel pass-through', short: 'grommet' } },
 };
-const PS = () => { S.chart = S.chart || {}; S.rings = S.rings || {}; S.prot = S.prot || {}; S.fix = S.fix || {}; };
+const PS = () => { S.chart = S.chart || {}; S.rings = S.rings || {}; S.prot = S.prot || {}; };
 const chartOf = k => (S.chart || {})[k] || {};
 // a terminal takes a wire by its copper, a seal by its insulation
 const takes = p => p.od || p.mm2, sizeFor = (p, csa) => p.od ? OD[csa] || 2 : csa;
@@ -115,34 +115,31 @@ function choiceGroups(h) {
 // ---- protections and fixings
 const protOf = (h, sid) => ((S.prot || {})[h] || {})[sid] || null;
 function protSize(kind, d) { const P = LIB.protections[kind]; if (!P.sizes) return null; return P.sizes.find(x => x >= (d || 3) * P.margin) || P.sizes[P.sizes.length - 1]; }
-function protLabel(kind, d) { const P = LIB.protections[kind], sz = protSize(kind, d); return P.short + (sz ? ' ' + sz : ''); }
-const fixOf = (h, n) => ((S.fix || {})[h] || {})[n] || null;
-EXT.onSplit.push((h, oldSeg, newSeg) => { const p = protOf(h, oldSeg); if (p) { S.prot[h][newSeg] = { kind: p.kind, to: p.to }; delete p.to; } });
+const segSize = (h, sid, b) => { const p = protOf(h, sid); return p.size || protSize(p.kind, ((b || bundles(routes(h)))[sid] || {}).d); }; // chosen by hand, else from the bundle
+const protNote = (h, sid, b) => { const p = protOf(h, sid); if (!p || ST.hide[p.kind]) return ''; const z = segSize(h, sid, b); return LIB.protections[p.kind].short + (z ? ' ' + z : ''); };
+EXT.onSplit.push((h, oldSeg, newSeg) => { const p = protOf(h, oldSeg); if (p) { S.prot[h][newSeg] = Object.assign({}, p, { from: undefined }); delete p.to; } });
+function setCover(h, ids, kind) { // one kind, or none, on these bundles: one step however many
+  ids = ids.filter(s => topo(h).segs[s] && (protOf(h, s) || {}).kind !== (kind || undefined)); if (!ids.length) return 0;
+  cmd(`${kind ? LIB.protections[kind].name : 'No protection'} on ${ids.length} bundle${ids.length > 1 ? 's' : ''} of ${htag(h)}`, () => { PS(); const P = S.prot[h] = S.prot[h] || {}; for (const s of ids) if (kind) P[s] = P[s] ? { kind, from: P[s].from, to: P[s].to } : { kind }; else delete P[s]; });
+  if (kind) delete ST.hide[kind]; return ids.length;
+}
+// what lies on a bundle at a number of mm and does not cut it (D-H65): clips, grommets, labels - { id, seg, mm (from its end a), kind, text }
+const allThings = () => S.things || [], thingsOf = h => allThings().filter(x => topo(h).segs[x.seg]), thingsOn = sid => allThings().filter(x => x.seg === sid), thingById = id => allThings().find(x => x.id === id);
+function putThing(h, kind, seg, mm) { delete ST.hide[kind]; return cmd(`${kindName(kind)} on ${htag(h)}`, () => { S.things = allThings().concat([{ id: 'x' + S.nextNode++, seg, mm, kind }]); }); }
+const takeThings = ids => cmd(ids.length === 1 ? `Take a ${kindName(thingById(ids[0]).kind).toLowerCase()} off` : `Take ${ids.length} off`, () => { S.things = allThings().filter(x => !ids.includes(x.id)); });
+function sweep() { const has = id => Object.values(S.topo).some(t => t.segs[id]); if (S.things) S.things = S.things.filter(x => has(x.seg)); for (const P of Object.values(S.prot || {})) for (const id of Object.keys(P)) if (!has(id)) delete P[id]; } // nothing stays of a bundle that is gone
+const KIND_NAMES = { conduit: 'Conduit', sleeve: 'Braid', shrink: 'Shrink', tape: 'Tape', clip: 'Clip', grommet: 'Grommet', label: 'Label' }, kindName = k => KIND_NAMES[k] || (LIB.protections[k] || LIB.fixings[k] || { name: k }).name;
+ST.hide = {}; // what the page does not show now: a kind, 'len' or 'info'. The page's own, not the project's: the prints have everything
 
 // ---- the drawing: protections under the bundles, fixings on their nodes
 EXT.layers.push((h, ctx) => {
-  const t = ctx.t, b = ctx.b; let under = '', over = '';
+  const t = ctx.t, on = selIds('prot'); let under = '';
   for (const s of Object.values(t.segs)) {
-    const p = protOf(h, s.id); if (!p) continue; const pts = segPts(t, s); if (pts.some(q => !q)) continue;
+    const p = protOf(h, s.id); if (!p || ST.hide[p.kind] || segPts(t, s).some(q => !q)) continue;
     const sp = protSpan(h, s.id), P = spanPts(h, s.id, sp.a, s.len - sp.b).map(q => q.x + ',' + q.y).join(' '), w = ctx.widthOf(s.id);
-    under += `<polyline points="${P}" class="prot prot-${p.kind}" stroke-width="${w + 11}"/>`;
-    const A = pts[0], B = pts[1], x = A.x + (B.x - A.x) * 0.8, y = A.y + (B.y - A.y) * 0.8;
-    if (Math.hypot(B.x - A.x, B.y - A.y) > 110) over += `<text class="protl" data-prot="${s.id}" x="${x}" y="${y - w / 2 - 9}" text-anchor="middle">${esc(protLabel(p.kind, b[s.id] && b[s.id].d))}</text>`;
+    under += (on.includes(s.id) ? `<polyline points="${P}" class="selglow" stroke-width="${w + 22}"/>` : '') + `<polyline points="${P}" class="prot prot-${p.kind}" stroke-width="${w + 11}"/>`;
   }
-  for (const n of Object.values(t.nodes)) {
-    const f = fixOf(h, n.id); if (!f) continue;
-    over += f === 'clip' ? `<g class="fix" data-fix="${n.id}"><rect x="${n.x - 4}" y="${n.y - 13}" width="8" height="26" rx="2"/><path d="M${n.x - 4},${n.y + 13} l-6,7 h20 l-6,-7"/></g><text class="protl" x="${n.x + 10}" y="${n.y + 26}">clip</text>`
-      : `<g class="fix" data-fix="${n.id}"><circle cx="${n.x}" cy="${n.y}" r="13" class="grom"/><circle cx="${n.x}" cy="${n.y}" r="6"/></g><text class="protl" x="${n.x + 15}" y="${n.y + 24}">grommet</text>`;
-  }
-  return { under, over };
-});
-// ---- protections, clips and grommets are put on by the tools (studio-tools.js)
-EXT.drops.push((h, acc, at) => {
-  if (LIB.protections[acc]) { if (!at.seg) { toast('Drop a protection on a bundle'); return false; }
-    cmd(`${LIB.protections[acc].name} on a bundle of ${htag(h)}`, () => { PS(); S.prot[h] = S.prot[h] || {}; S.prot[h][at.seg] = { kind: acc }; }); ST.sel = { kind: 'seg', id: at.seg }; return true; }
-  if (LIB.fixings[acc]) { if (!at.seg && !at.node) { toast('Drop it on a bundle or a node'); return false; }
-    cmd(`${LIB.fixings[acc].name} on ${htag(h)}`, () => { PS(); S.fix[h] = S.fix[h] || {}; const n = at.node || splitSeg(h, at.seg, at.p); S.fix[h][n] = acc; }); return true; }
-  return false;
+  return { under };
 });
 // ---- tables on the drawing: terminal and seal columns
 TABLE_COLS.splice(4, 0,
@@ -169,11 +166,7 @@ EXT.itemSections.push(inTab('parts', (k, h) => {
   }
   return '';
 }));
-EXT.segSections.push((sid, h) => {
-  const p = protOf(h, sid), d = (bundles(routes(h))[sid] || {}).d;
-  return `<div class="field"><label>Protection</label><select data-pc="prot" data-sid="${sid}"><option value="">none</option>${Object.entries(LIB.protections).map(([id, x]) => `<option value="${id}" ${p && p.kind === id ? 'selected' : ''}>${esc(x.name)}${x.sizes ? ' ' + protSize(id, d) + ' mm' : ''}</option>`).join('')}</select></div>
-    ${p && LIB.protections[p.kind].sizes ? `<div class="field"><label></label><span class="dim">Size from the bundle: Ø ${d || '-'} mm × ${LIB.protections[p.kind].margin} → ${protSize(p.kind, d)} mm</span></div>` : ''}`;
-});
+EXT.segSections.push((sid, h) => coverSettings(h, [sid]));
 // ---- the checklist, the step bar, the tool bar, the bill of materials
 EXT.checks.push((h, p, ck) => {
   const oc = openChoices(h), groups = choiceGroups(h), open = openCount(oc);
@@ -185,12 +178,10 @@ EXT.checks.push((h, p, ck) => {
   groups.forEach((g, gi) => { x += `<div class="cgroup"><span class="dim">${g.items.length} × ${g.csa} mm² ${({ term: 'terminal', seal: 'seal', ring: 'ring terminal' })[g.kind]}${g.items.length > 1 ? 's' : ''}, one of:</span> ${g.opts.map(o => `<button class="btn" data-act="pickGroup" data-g="${gi}" data-id="${o.id}">${esc(o.short || o.name.replace('Ring terminal ', ''))}</button>`).join('')}</div>`; });
   const line = open ? ck('todo', 'radio_button_unchecked', `<b>Parts</b>: ${what} to choose`, x) : ck('ok', 'check_circle', 'Housings, terminals, seals, plugs and ring terminals chosen');
   const bad = oc.bad.length ? ck('err', 'error', `<b>${oc.bad.length}</b> chosen part${oc.bad.length > 1 ? 's' : ''} no longer fit${oc.bad.length > 1 ? ' their wires' : 's its wire'}: ${oc.bad.map(b => esc(b.k) + ' cavity ' + b.r.pin + ' (wire ' + esc(b.r.w.num) + ', ' + b.r.w.csa + ' mm²)').join(', ')}`, `<button class="btn primary" data-act="rechoose">Choose them again</button>`) : '';
-  const segs = Object.keys(topo(h).segs), prot = segs.filter(s => protOf(h, s)).length;
   const nocav = oc.nocav.map(n => ck('err', 'error', `<b>${esc(n.k)}</b>: wire ${esc(n.w.num)} is on pin ${esc(n.pin)}, the ${esc(LIB.housings[chartOf(n.k).housing].name)} has ${n.cav} cavities`, '<span class="dim">The device\'s connector and its housing do not match: change the part on the schematic, or the housing.</span>')).join('');
   const nofit = oc.nofit.length ? ck('err', 'error', `<b>${oc.nofit.length}</b> wire${oc.nofit.length > 1 ? 's' : ''} no part fits`, oc.nofit.map(n => n.r ? `<span class="dim">${esc(n.k)} cavity ${n.r.pin}: wire ${esc(n.r.w.num)} is ${n.r.w.csa} mm², no ${n.what} of ${esc(LIB.housings[chartOf(n.k).housing].name)} takes it - a larger cavity, or a smaller wire</span> <button class="btn" data-act="openSchematic" data-page="${schPageOf([], [n.r.w.num])}" data-nums="${esc(n.r.w.num)}" data-tags="">Show wire ${esc(n.r.w.num)} on the schematic</button>` : `<span class="dim">wire ${esc(n.e.w.num)} ${n.e.w.csa} mm² on ${esc(label(n.e.item))} (${n.e.stud}): no ring terminal for it</span>`).join('<br>')) : '';
-  return line + bad + nocav + nofit + (segs.length ? ck(prot === segs.length ? 'ok' : '', prot === segs.length ? 'check_circle' : 'texture', `<b>${prot}</b> / ${segs.length} bundles protected`, prot < segs.length ? `<button class="btn" data-act="protectAll">Protect the rest: conduit by Ø</button>` : '') : '');
+  return line + bad + nocav + nofit; // a bare bundle is no fault: protection is not on this list
 });
-EXT.toolbar.push(h => `<button class="tb" data-act="autoFill" title="Choose every part where exactly one fits: housings, terminals, seals, ring terminals; plugs and locks follow (A)" ${openChoices(h).auto ? '' : 'disabled'}><span class="ms">auto_fix</span>Auto-fill</button>`);
 EXT.keys.a = () => ACT.autoFill();
 // the bill of materials of a harness: { rows: [{ group, name, n, unit }], wires: { count, cut, cu } } - for the page and the sheet
 function harnessBom(h) {
@@ -201,9 +192,8 @@ function harnessBom(h) {
   const b = bundles(routes(h));
   for (const [sid, s] of Object.entries(topo(h).segs)) { const p = protOf(h, sid); if (!p) continue; const d = (b[sid] || {}).d || 3, len = protSpan(h, sid).len;
     if (p.kind === 'tape') add('Protections', LIB.protections.tape.name, Math.PI * d * len / (19 * 0.5) / 1000, 'm');
-    else add('Protections', LIB.protections[p.kind].name + ' ' + protSize(p.kind, d) + ' mm', len / 1000, 'm'); }
-  const nl = (S.labels || []).filter(l => topo(h).segs[l.seg]).length; if (nl) add('Labels', 'Bundle label', nl);
-  for (const f of Object.values((S.fix || {})[h] || {})) add('Fixings', LIB.fixings[f].name, 1);
+    else add('Protections', LIB.protections[p.kind].name + ' ' + segSize(h, sid, b) + ' mm', len / 1000, 'm'); }
+  for (const x of thingsOf(h)) if (x.kind === 'label') add('Labels', 'Bundle label', 1); else add('Fixings', LIB.fixings[x.kind].name, 1);
   const rs = routes(h).filter(r => r.cut), order = ['Housings', 'Terminals', 'Seals', 'Cavity plugs', 'Ring terminals', 'Protections', 'Fixings', 'Labels'];
   return { rows: Object.values(rows).sort((a, b2) => order.indexOf(a.group) - order.indexOf(b2.group)), wires: { count: rs.length, cut: rs.reduce((n, r) => n + r.cut, 0), cu: rs.reduce((n, r) => n + r.w.csa * r.cut * 0.00896, 0) } };
 }
@@ -220,8 +210,6 @@ Object.assign(ACT, {
     cmd(`${g.items.length} × ${g.csa} mm²: ${(g.opts.find(o => o.id === id) || {}).name}`, () => { PS(); for (const it of g.items) { if (g.kind === 'ring') S.rings[it.key] = id; else { const c = S.chart[it.k] = S.chart[it.k] || {}; c.cav = c.cav || {}; const cv = c.cav[it.pin] = c.cav[it.pin] || {}; cv[g.kind] = id; } } });
     render(); toast(`${g.items.length} chosen in one step`, true); },
   rechoose: () => { const h = curH(), bad = openChoices(h).bad; cmd(`Choose again ${bad.length} part${bad.length > 1 ? 's' : ''} of ${htag(h)}`, () => { for (const { k, r } of bad) { const cv = S.chart[k].cav[r.pin]; if (r.termBad) delete cv.term; if (r.sealBad) delete cv.seal; } }); const res = autoFill(h); render(); toast(`The parts that no longer fit are cleared${res ? '; ' + res.set + ' chosen again where one fits' : ''}`, true); },
-  protectAll: () => { const h = curH(); if (!h) return; const segs = Object.keys(topo(h).segs).filter(s => !protOf(h, s)); if (!segs.length) { toast('Every bundle has a protection'); return; }
-    cmd(`Conduit on ${segs.length} bundles of ${htag(h)}`, () => { PS(); S.prot[h] = S.prot[h] || {}; for (const s of segs) S.prot[h][s] = { kind: 'conduit' }; }); render(); toast(`Corrugated conduit on ${segs.length} bundles, each sized from its bundle`, true); },
 });
 document.addEventListener('change', e => {
   const t = e.target, pc = t.dataset && t.dataset.pc, h = curH(); if (!pc || !h) return;
@@ -229,6 +217,5 @@ document.addEventListener('change', e => {
   if (pc === 'housing') cmd(`Housing of ${t.dataset.k}`, () => { PS(); const c = S.chart[t.dataset.k] = S.chart[t.dataset.k] || {}; c.cav = c.cav || {}; c.housing = v; });
   else if (pc === 'term' || pc === 'seal') cmd(`${pc === 'term' ? 'Terminal' : 'Seal'} of ${t.dataset.k} cavity ${t.dataset.pin}`, () => { PS(); const c = S.chart[t.dataset.k] = S.chart[t.dataset.k] || {}; c.cav = c.cav || {}; const cv = c.cav[t.dataset.pin] = c.cav[t.dataset.pin] || {}; cv[pc] = v; });
   else if (pc === 'ring') cmd('Ring terminal', () => { PS(); if (v) S.rings[t.dataset.key] = v; else delete S.rings[t.dataset.key]; });
-  else if (pc === 'prot') cmd('Protection of a bundle', () => { PS(); S.prot[h] = S.prot[h] || {}; if (v) S.prot[h][t.dataset.sid] = { kind: v }; else delete S.prot[h][t.dataset.sid]; });
   render();
 });

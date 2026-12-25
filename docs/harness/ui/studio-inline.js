@@ -50,7 +50,7 @@ function cutAt(h, sid, p, newHarness, mm, tagOf, farPick) { // mm: the exact pla
       for (const [k, nid] of Object.entries(S.other[h])) if (far.has(nid)) { S.other[h2][k] = nid; delete S.other[h][k]; }
       for (const k of Object.keys(S.ends)) if (far.has(S.ends[k].node)) S.ends[k].hand = h2;
       if (t.tables) { t2.tables = {}; for (const k of Object.keys(t.tables)) if (far.has(nodeOfItem(h2, k))) { t2.tables[k] = t.tables[k]; delete t.tables[k]; } }
-      for (const bag of ['prot', 'fix']) if (S[bag] && S[bag][h]) { S[bag][h2] = {}; for (const id of Object.keys(S[bag][h])) if (t2.segs[id] || t2.nodes[id]) { S[bag][h2][id] = S[bag][h][id]; delete S[bag][h][id]; } }
+      for (const bag of ['prot']) if (S[bag] && S[bag][h]) { S[bag][h2] = {}; for (const id of Object.keys(S[bag][h])) if (t2.segs[id] || t2.nodes[id]) { S[bag][h2][id] = S[bag][h][id]; delete S[bag][h][id]; } }
       harness(h2).autoName = true; autoName(h2); if (harness(h).autoName) autoName(h); made = h2;
     }
   });

@@ -178,8 +178,6 @@ input, select { font: inherit; color: inherit; }
 .hdraw .prot { fill: none; stroke-linecap: butt; stroke-linejoin: round; opacity: .55; }
 .hdraw .prot-conduit { stroke: #6b7787; stroke-dasharray: 3 2; } .hdraw .prot-sleeve { stroke: #2f6f9f; stroke-dasharray: 1 1.5; }
 .hdraw .prot-shrink { stroke: #111; opacity: .35; } .hdraw .prot-tape { stroke: #1b1b1b; stroke-dasharray: 6 3; opacity: .3; }
-.hdraw .protl { font: 600 10px var(--mono); fill: #4a5563; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
-.hdraw .fix rect, .hdraw .fix path { fill: #2f9e44; stroke: #1d5f2b; stroke-width: 1; } .hdraw .fix circle { fill: #fff; stroke: #1d2733; stroke-width: 1.5; } .hdraw .fix .grom { fill: #343a40; }
 .wt select { height: 22px; font-size: 10.5px; max-width: 150px; border: 1px solid var(--line); border-radius: 3px; }
 .field select { height: 26px; border: 1px solid var(--line); border-radius: 4px; width: 100%; }
 select.open { border-color: var(--accent) !important; background: var(--accent-soft); } select.bad { border-color: var(--err) !important; background: var(--err-soft); }
@@ -213,7 +211,6 @@ select.open { border-color: var(--accent) !important; background: var(--accent-s
 @media print { body { background: #fff; } .app, .ovhead, .toast, .menu { display: none !important; } .overlay { position: static; background: none; display: block; } .ovbox { width: 100%; height: auto; box-shadow: none; } .sheetbody { background: none; padding: 0; } .sheetsvg { box-shadow: none; } @page { size: A3 landscape; margin: 0; } }
 .ovbar { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--surface2); min-height: 44px; font-size: 12px; } .ovbar .sp { flex: 1; }
 .sch .ssym { cursor: pointer; } .sch .swhit { cursor: pointer; }
-.stepbar { flex: none; display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-bottom: 1px solid var(--line); background: #fafbfc; overflow-x: auto; } .stepbar .dim { font-size: 11px; white-space: nowrap; }
 .rev { white-space: nowrap; }
 /* S9 marked wires */
 .hdraw .trbg { fill: transparent; cursor: pointer; }
@@ -257,7 +254,7 @@ select.open { border-color: var(--accent) !important; background: var(--accent-s
 /* what only shows something does not take the pointer from the bundle or the breakout under it */
 .hdraw .brk, .hdraw .openend, .hdraw .binfo, .hdraw .hipath, .hdraw .prot, .hdraw .estl, .hdraw .segno, .hdraw .nodesel, .hdraw .tleader { pointer-events: none; }
 .msws .link { white-space: nowrap; margin-left: auto; }
-.hdraw .protl[data-prot], .hdraw .fix, .hdraw .cabtag { cursor: pointer; } .hdraw .protl[data-prot]:hover { fill: #1f6feb; }
+.hdraw .cabtag { cursor: pointer; }
 /* the page's own signs never print; the lines of marked wires print on their own sheet only */
 .hdraw .ctable, .hdraw .ctable .thead, .hdraw .ctable .tht, .hdraw .ctable .ths { cursor: grab; } .hdraw .trbg { cursor: inherit; } .hdraw .ctable:hover .tbox { stroke: #1f6feb; }
 .sheetsvg .scr, .sheetsvg .trowhi { display: none; } .sheetsvg:not(.marksheet) .mk, .sheetsvg:not(.marksheet) .tsmall { display: none; } .sheetsvg:not(.marksheet) .trbg { fill: none !important; }
@@ -293,4 +290,19 @@ select.open { border-color: var(--accent) !important; background: var(--accent-s
 @media print { #card, #carry { display: none !important; } }
 #ghost .gblue .gchip { fill: #1f6feb; }
 .nextb { display: inline-flex; align-items: center; gap: 5px; height: 25px; padding: 0 12px; border-radius: 13px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; } .nextb:hover { background: var(--accent); color: #fff; } .nextb .ms { font-size: 16px; }
-.hdraw .lbl rect { fill: #fff; stroke: #1d2733; stroke-width: 1.2; } .hdraw .lbl text { font: 700 10.5px var(--mono); fill: #1d2733; text-anchor: middle; } .hdraw .lbl { cursor: ew-resize; } .hdraw .item.splice { cursor: ew-resize; } .hdraw .phandle { fill: #fff; stroke: #1f6feb; stroke-width: 2; cursor: ew-resize; } #ghost .gdot { fill: #1f6feb; stroke: #fff; stroke-width: 2; }
+.hdraw .item.splice { cursor: ew-resize; } .hdraw .phandle { fill: #fff; stroke: #1f6feb; stroke-width: 2; cursor: ew-resize; } #ghost .gdot { fill: #1f6feb; stroke: #fff; stroke-width: 2; }
+/* S17 many at once, show and hide, what lies on the bundles */
+.hdraw .binfo.cov { pointer-events: auto; cursor: pointer; } .hdraw .covn { font-weight: 700; fill: #3d4957; } .hdraw .binfo.cov:hover .covn { fill: #1f6feb; }
+.hdraw .thing { cursor: ew-resize; } .hdraw .t-clip rect, .hdraw .t-clip path { fill: #2f9e44; stroke: #1d5f2b; stroke-width: 1.2; } .hdraw .t-grommet rect { fill: #343a40; stroke: #111; } .hdraw .t-grommet path { stroke: #343a40; stroke-width: 3; }
+.hdraw .t-label rect { fill: #fff; stroke: #1d2733; stroke-width: 1.2; } .hdraw .t-label text { font: 700 10.5px var(--mono); fill: #1d2733; text-anchor: middle; } .hdraw .thing:hover rect, .hdraw .thing.sel rect { stroke: #1f6feb; stroke-width: 2.6; }
+.tray { width: 58px; } .tray .tool { width: 100%; height: 41px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; } .tray .tool span:not(.ms) { font-size: 9.5px; line-height: 1.1; } .tray .tool .ms { font-size: 19px; }
+.topts { position: absolute; left: 76px; top: 10px; z-index: 3; display: flex; align-items: center; gap: 2px; padding: 4px; background: #fff; border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 3px 12px #0002; } .topts i { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+.topt { height: 28px; padding: 0 9px 0 6px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px; color: var(--ink2); white-space: nowrap; } .topt .ms { font-size: 17px; } .topt:hover { background: var(--accent-soft); } .topt.on { background: var(--accent); color: #fff; } .topt.on .ti .f { fill: #6fa0f3; } .topt.off { color: var(--err); }
+#ghost .goff { stroke: #dc2626; } #ghost .gband { fill: #1f6feb14; stroke: #1f6feb; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.kic { display: inline-grid; place-items: center; width: 18px; flex: none; color: var(--ink2); } .kic .ti { width: 17px; height: 17px; } .kic .ms { font-size: 16px; } .kic.big { width: 24px; color: var(--accent-ink); } .kic.big .ti { width: 22px; height: 22px; }
+.pitem.onb button { width: 20px; height: 20px; display: none; place-items: center; border-radius: 4px; flex: none; } .pitem.onb button:hover { background: var(--line2); } .pitem.onb:hover button, .pitem.onb.on button, .pitem.onb.off .eye { display: grid; } .pitem.onb.off b, .pitem.onb.off .kic { opacity: .45; } .pitem.onb { padding-right: 6px; }
+.stept { overflow: hidden; min-width: 0; } .stn { overflow: hidden; text-overflow: ellipsis; } .cbar .nextb { flex: none; } .hidn { font-weight: 600; font-size: 11px; } .tb .ms.sm { font-size: 15px; margin-left: -2px; }
+.mcheck .mk2 { margin-left: auto; color: var(--ink3); font-size: 11px; display: flex; gap: 8px; align-items: center; } .mcheck .mk2 .link { width: auto; padding: 0; } .mcheck .mk2 .link:hover { background: none; }
+.mscope { display: flex; gap: 2px; padding: 4px; } .menu .mscope button { width: auto; padding: 4px 9px; border-radius: 5px; white-space: nowrap; background: var(--surface2); } .menu .mscope button.on { background: var(--accent); color: #fff; } .menu .crow { align-items: center; } .menu .crow.now { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.kchips { display: flex; gap: 4px; padding: 2px 12px 8px; } .kchips button { flex: 1; max-width: 74px; border: 1px solid var(--line); border-radius: 7px; padding: 5px 2px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; } .kchips button:hover { border-color: var(--accent); background: #f7faff; } .kchips button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--accent-ink); font-weight: 600; } .kchips .ms { font-size: 19px; height: 22px; color: var(--ink3); }
+.mmf { display: flex; align-items: center; gap: 6px; min-width: 0; } .field .mmin { width: 58px; flex: none; } .ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .mbt { padding: 0 8px; display: inline-flex; align-items: center; font-weight: 600; white-space: nowrap; }

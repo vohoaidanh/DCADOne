@@ -5,13 +5,12 @@
 //   it is. Each is slid along the harness by the same drag, which shows the mm from both ends.
 'use strict';
 // ---- bundles taken apart and joined again; what lies on them goes with them
-const labelsOn = sid => (S.labels || []).filter(l => l.seg === sid);
 function splitAtMm(h, sid, mm) { const t = topo(h), total = t.segs[sid].len, had = new Set(Object.keys(t.segs)), n = splitSeg(h, sid, placeAt(h, sid, mm).p), other = Object.keys(t.segs).find(x => !had.has(x)); t.segs[sid].len = mm; t.segs[other].len = total - mm; return { n, other }; }
-EXT.onSplit.push((h, a, b) => { const L = topo(h).segs[a].len; for (const l of labelsOn(a)) if (l.mm > L) { l.seg = b; l.mm -= L; } });
-function flipSeg(h, s) { [s.a, s.b] = [s.b, s.a]; if (s.bends) s.bends.reverse(); const p = protOf(h, s.id); if (p) [p.from, p.to] = [p.to, p.from]; for (const l of labelsOn(s.id)) l.mm = s.len - l.mm; }
+EXT.onSplit.push((h, a, b) => { const L = topo(h).segs[a].len; for (const l of thingsOn(a)) if (l.mm > L) { l.seg = b; l.mm -= L; } });
+function flipSeg(h, s) { [s.a, s.b] = [s.b, s.a]; if (s.bends) s.bends.reverse(); const p = protOf(h, s.id); if (p) [p.from, p.to] = [p.to, p.from]; for (const l of thingsOn(s.id)) l.mm = s.len - l.mm; }
 function joinThrough(h, n) { // a point nothing is on any more: its two bundles are one again
-  const t = topo(h), ss = Object.values(t.segs).filter(s => s.a === n || s.b === n); if (ss.length !== 2 || itemsAt(h, n).length || fixOf(h, n)) return; const [s, q] = ss; if (s.a === n) flipSeg(h, s); if (q.b === n) flipSeg(h, q);
-  const p = protOf(h, s.id), r = protOf(h, q.id); if (p || r) { S.prot[h][s.id] = { kind: (p || r).kind, from: p && p.from, to: r && r.to }; delete S.prot[h][q.id]; } for (const l of labelsOn(q.id)) { l.seg = s.id; l.mm += s.len; }
+  const t = topo(h), ss = Object.values(t.segs).filter(s => s.a === n || s.b === n); if (ss.length !== 2 || itemsAt(h, n).length) return; const [s, q] = ss; if (s.a === n) flipSeg(h, s); if (q.b === n) flipSeg(h, q);
+  const p = protOf(h, s.id), r = protOf(h, q.id); if (p || r) { S.prot[h][s.id] = { kind: (p || r).kind, size: (p || r).size, from: p && p.from, to: r && r.to }; delete S.prot[h][q.id]; } for (const l of thingsOn(q.id)) { l.seg = s.id; l.mm += s.len; }
   s.bends = [...(s.bends || []), ...(q.bends || [])]; s.b = q.b; s.len += q.len; s.check = s.check || q.check; delete t.segs[q.id]; delete t.nodes[n];
 }
 function letGo(h, n) { if (!n || !topo(h).nodes[n] || itemsAt(h, n).length) return; if (neighbours(h, n).length === 2) joinThrough(h, n); else pruneFrom(h, n); }
@@ -36,26 +35,24 @@ function spanPts(h, sid, m0, m1) { // the drawn line of a bundle between two pla
   return [placeAt(h, sid, m0).p, ...mid, placeAt(h, sid, m1).p];
 }
 EXT.layers.push((h, ctx) => { // the two ends of the protection of the selected bundle, to drag
-  const q = ST.sel && ST.sel.kind === 'seg' && ctx.t.segs[ST.sel.id] && protOf(h, ST.sel.id) && ST.sel.id; if (!q) return null; const sp = protSpan(h, q), k = 1 / viewOf(h).s;
+  const one = selIds('seg').concat(selIds('prot')), q = one.length === 1 && ctx.t.segs[one[0]] && protOf(h, one[0]) && !ST.hide[protOf(h, one[0]).kind] && one[0]; if (!q) return null; const sp = protSpan(h, q), k = 1 / viewOf(h).s;
   return { over: [['a', sp.a], ['b', ctx.t.segs[q].len - sp.b]].map(([e, mm]) => { const c = placeAt(h, q, mm); return `<rect class="scr phandle" data-pend="${q}:${e}" x="${-5 * k}" y="${-13 * k}" width="${10 * k}" height="${26 * k}" rx="${3 * k}" transform="translate(${c.p.x},${c.p.y}) rotate(${c.ang * 180 / Math.PI})"><title>Drag: where the protection ends</title></rect>`; }).join('') };
 });
 
 // ---- a label: the connector's name near a connector, else the harness's
 function labelText(h, l) { if (l.text) return l.text; const s = topo(h).segs[l.seg], near = [[s.a, l.mm], [s.b, s.len - l.mm]].map(([n, d]) => ({ k: itemsAt(h, n)[0], d })).filter(x => x.k && itemKind(x.k) !== 'splice' && x.d <= 250).sort((a, b) => a.d - b.d)[0]; return near ? label(near.k) : htag(h) + (harness(h).pn ? ' ' + harness(h).pn : ''); }
-EXT.layers.push((h, ctx) => ({ over: (S.labels || []).filter(l => ctx.t.segs[l.seg]).map(l => { const c = placeAt(h, l.seg, Math.min(l.mm, ctx.t.segs[l.seg].len - 5)), txt = labelText(h, l), W = txt.length * 6.4 + 12; let a = c.ang * 180 / Math.PI; if (a > 90) a -= 180; if (a < -90) a += 180; return `<g class="lbl" data-label="${l.id}" transform="translate(${c.p.x},${c.p.y}) rotate(${a})"><rect x="${-W / 2}" y="-8" width="${W}" height="16" rx="2"/><text y="3.7">${esc(txt)}</text></g>`; }).join('') }));
-TOOLS.push({ id: 'label', title: 'Label: takes the name of the connector it is near, else the harness\'s', icon: '<span class="ms">sell</span>', group: 3, on: 'seg', keep: true,
-  preview: (h, hit) => chipAt(hit.p, labelText(h, { seg: hit.seg, mm: hit.mm })) + dimsSvg(h, hit), use: (h, hit) => { cmd('Label on ' + htag(h), () => { S.labels = (S.labels || []).concat([{ id: 'l' + S.nextNode++, seg: hit.seg, mm: hit.mm }]); }); } });
-const labelById = id => (S.labels || []).find(l => l.id === id);
-CARDS.label = { width: 340, valid: (C, h) => !!labelById(C.id) && !!topo(h).segs[labelById(C.id).seg], title: () => '<span class="ms">sell</span><b>Label</b>',
-  html: (C, h) => { const l = labelById(C.id); return `<div class="row"><input class="biglen" style="flex:1" data-cc="label" value="${esc(l.text || '')}" placeholder="${esc(labelText(h, { seg: l.seg, mm: l.mm }))}"><button class="btn" data-act="labelOff" style="color:var(--err)"><span class="ms">delete</span>Take it off</button></div><div class="lnote" style="padding:6px 0 0">Empty: it takes its words from where it is.</div>`; } };
-ACT.labelOff = () => { const id = ST.card.id; cmd('Take a label off', () => { S.labels = S.labels.filter(l => l.id !== id); }); render(); };
-document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.cc === 'label' && ST.card) { const id = ST.card.id, v = e.target.value.trim(); cmd('Words of a label', () => { labelById(id).text = v || undefined; }); render(); } });
-
+EXT.layers.push((h, ctx) => { // clips, grommets and labels on the bundles; the ones selected in blue
+  const on = selIds('thing'); return { over: thingsOf(h).filter(x => !ST.hide[x.kind]).map(x => {
+    const s = ctx.t.segs[x.seg], c = placeAt(h, x.seg, Math.min(x.mm, s.len - 5)), w = ctx.widthOf(x.seg) / 2 + (protOf(h, x.seg) && !ST.hide[protOf(h, x.seg).kind] ? 6 : 1); let a = c.ang * 180 / Math.PI; if (a > 90) a -= 180; if (a < -90) a += 180;
+    const g = b => `<g class="thing t-${x.kind} ${on.includes(x.id) ? 'sel' : ''}" data-thing="${x.id}" transform="translate(${c.p.x},${c.p.y}) rotate(${a})">${b}</g>`;
+    if (x.kind === 'label') { const txt = labelText(h, x), W = txt.length * 6.4 + 12; return g(`<rect x="${-W / 2}" y="-8" width="${W}" height="16" rx="2"/><text y="3.7">${esc(txt)}</text>`); }
+    return g(`<title>${esc(LIB.fixings[x.kind].name)}, ${x.mm} mm</title>` + (x.kind === 'clip' ? `<rect x="-5" y="${-w - 3}" width="10" height="${2 * w + 6}" rx="2.5"/><path d="M-3,${w + 3} v7 M3,${w + 3} v7 M-8,${w + 10} h16"/>` : `<rect x="-5" y="${-w - 8}" width="10" height="${2 * w + 16}" rx="3"/><path d="M0,${-w - 14} v6 M0,${w + 8} v6"/>`)); }).join('') };
+});
 // ---- one drag for all three: along the harness, with the mm from both ends shown, one undo step when let go
 function withTopo(h, T, f) { const was = S.topo[h]; S.topo[h] = T; try { return f(); } finally { S.topo[h] = was; } }
 document.addEventListener('pointerdown', e => {
-  const h = curH(); if (!h || ST.tool !== 'select' || e.button || !e.target.closest || !e.target.closest('#svg')) return; const q = s => e.target.closest(s), end = q('[data-pend]'), lab = q('[data-label]'), it = q('[data-item-on]'), node = e.target.dataset.node, k = it ? it.dataset.itemOn : node && itemsAt(h, node).find(x => itemKind(x) === 'splice');
-  let slide = null; if (end) { const [sid, side] = end.dataset.pend.split(':'); slide = { kind: 'end', sid, side }; } else if (lab) slide = { kind: 'label', id: lab.dataset.label }; else if (k && itemKind(k) === 'splice') slide = { kind: 'splice', k }; if (!slide) return;
+  const h = curH(); if (!h || ST.tool !== 'select' || e.button || !e.target.closest || !e.target.closest('#svg')) return; const q = s => e.target.closest(s), end = q('[data-pend]'), lab = q('[data-thing]'), it = q('[data-item-on]'), node = e.target.dataset.node, k = it ? it.dataset.itemOn : node && itemsAt(h, node).find(x => itemKind(x) === 'splice');
+  let slide = null; if (end) { const [sid, side] = end.dataset.pend.split(':'); slide = { kind: 'end', sid, side }; } else if (lab) slide = { kind: 'thing', id: lab.dataset.thing }; else if (k && itemKind(k) === 'splice') slide = { kind: 'splice', k }; if (!slide) return;
   e.stopImmediatePropagation(); ST.justDragged = false; ST.slide = Object.assign(slide, { x: e.clientX, y: e.clientY, h });
 }, true);
 document.addEventListener('pointermove', e => {
@@ -68,7 +65,7 @@ document.addEventListener('pointermove', e => {
 document.addEventListener('pointerup', e => {
   const D = ST.slide; if (!D) return; ST.slide = null; if (!D.moved) return; e.stopImmediatePropagation(); ST.justDragged = true; ST.ghost = null; const h = D.h;
   if (D.kind === 'end') cmd('End of a protection', () => { S.prot[h][D.sid][D.side === 'a' ? 'from' : 'to'] = D.mm; });
-  else if (D.kind === 'label') cmd('Slide a label', () => { const at = spotOn(h, D.at, 1e9), l = labelById(D.id); l.seg = at.seg; l.mm = at.mm; });
+  else if (D.kind === 'thing') cmd('Slide a ' + kindName(thingById(D.id).kind).toLowerCase(), () => { const at = spotOn(h, D.at, 1e9), l = thingById(D.id); l.seg = at.seg; l.mm = at.mm; });
   else cmd('Slide ' + label(D.k), () => { const n = nodeOfItem(h, D.k); delete S.other[h][D.k]; letGo(h, n); const at = spotOn(h, D.at, 1e9); S.other[h][D.k] = splitAtMm(h, at.seg, at.mm).n; });
   render();
 }, true);

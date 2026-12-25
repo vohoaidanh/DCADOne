@@ -23,8 +23,9 @@ components on the bundle. dcad does the same on its 2D topology; a covering is p
 proposed: the smallest part of that kind whose size range holds the bundle diameter (conduit inner diameter ≥ bundle; sleeve
 range; heat-shrink before / after shrinking). Tape takes a coverage (*50 % overlap*, *spiral*, *spot*).
 
-**PR-01a From the parts list and for every bundle.** In the Harness Studio a protection is dropped from *Protections and
-fixings* onto a bundle; *Protect all* puts the project's default protection (corrugated conduit) on every bundle that has none,
+**PR-01a With the tool, one or all.** In the Harness Studio *Protect* is picked with its kind (conduit, braid, shrink, tape): a
+click on a bundle puts it on, the same click again takes it off, a drag over several bundles does them in one step; *Whole
+harness* (or *The n still bare*) puts it on every bundle that has none, *Take off all n* takes that kind off everywhere (D-H69),
 each sized from its own bundle - as Zuken E3.formboard adds protection and tape from the segment diameter. Until the engineer
 fixes a part, the size follows the bundle; a fixed size that becomes too small is PR-04. The BOM gives conduit and sleeve
 in metres and tape from the bundle's circumference and the overlap.
@@ -41,6 +42,13 @@ and *Resize* proposes the next part.
 
 **PR-05 Fixings.** Items on a segment: clip, cable tie, grommet, at so many mm from its end, dropped with their tool and slid by a drag;
 they do not split the segment (D-H65). A gland is the part of an entry node (CB-06).
+
+**PR-06 As things of their own** (D-H69). A click on a protection's name on the drawing (*NW 17*), on a clip, a grommet or a label
+selects it; Shift adds more; a row of the harness list (*Conduit · 11 bundles · 5.32 m*) selects all of that kind. *Del*, the bar
+beside the selection, the right button and the right panel work on everything selected, in one undo step: another kind, the size
+(from the bundle, or fixed), where it starts and stops, take off. *Del* on a selected protection never removes the bundle; *Del*
+on a selected bundle does. From a bundle, *Protection…* offers this bundle, all with the same protection, or the whole harness.
+A bundle without a protection is not something to do: the engineer decides.
 
 ## Screens
 
@@ -61,6 +69,7 @@ Proposals: MC-42.
 |---|---|---|---|
 | PR-01 | bundle Ø 9.4, conduits NW 7, 10, 13 | add conduit | NW 10 proposed |
 | PR-02 | segment 950, offsets 50 / 50 | (BOM) | 850 mm of that conduit |
+| PR-06 | conduit on 11 bundles in one step | the row *Conduit*, Del | no conduit, 11 bundles, one undo step |
 | PR-04 | NW 10 on a bundle growing to Ø 10.6 | add a wire | the protection is marked; *Resize* proposes NW 13 |
 
 ## Open questions

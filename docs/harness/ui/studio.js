@@ -357,12 +357,8 @@ function centre() {
     return;
   }
   const h = x ? x.id : null, p = h ? progress(h) : null;
-  $('#center').innerHTML = `<div class="cbar">
-      <button class="tb" data-act="fit" title="Fit (F)"><span class="ms">fit_screen</span></button>
-      <button class="tb" data-act="lengths" title="Type the draft lengths one after the other (L)" ${h && p.toType ? '' : 'disabled'}><span class="ms">straighten</span>Lengths</button>
-      ${h ? EXT.toolbar.map(f => f(h)).join('') : ''}
-      </div>
-    ${h ? `<div class="stepbar"><span class="stept"><span class="sw" style="background:${x.color}"></span><b class="mono">${esc(x.tag)}</b> ${esc(x.name)}</span>${nextStep(h, p)}</div>` : ''}
+  EXT.toolbar.sort((a, b) => (a.at || 5) - (b.at || 5));
+  $('#center').innerHTML = `${h ? `<div class="cbar"><span class="stept"><span class="sw" style="background:${x.color}"></span><b class="mono">${esc(x.tag)}</b> <span class="stn">${esc(x.name)}</span></span>${nextStep(h, p)}<span class="sp"></span>${EXT.toolbar.map(f => f(h)).join('')}</div>` : ''}
     <div class="canvas" id="canvas"><svg id="svg" class="hdraw"></svg>${h ? EXT.overCanvas.map(f => f(h)).join('') : ''}${welcome(h)}<div class="prompt">${promptText(h, p)}</div><input id="lenInput" class="leninput" hidden></div>`;
   if (h) drawSvg(h, p);
 }
@@ -379,7 +375,7 @@ function promptText(h, p) {
   if (!h) return 'Quick start on the left, or drag a part here.';
   if (ST.tool === 'bundle') return ST.from ? 'Click where the bundle goes: a node, a bundle (branches off it) or empty space · Esc to stop' : 'Click where the bundle starts';
   if (!p.placed) return 'Drag the first part of the harness here.';
-  return 'Drag to make a branch longer, shorter or go another way · <b>Shift</b> turns it · double click for Properties';
+  return 'Drag moves a branch · <b>Shift</b>: click adds to the selection, drag takes a window · double click for Properties · right click for the rest';
 }
 
 // ---- the drawing
@@ -394,7 +390,7 @@ function drawSvg(h, p) {
   let under = '', bund = '', over = '', lens = '', marks = '', hits = '';
   for (const s of Object.values(t.segs)) {
     const pts = segPts(t, s); if (pts.some(q => !q)) continue;
-    const w = widthOf(s.id), P = `points="${pts.map(q => q.x + ',' + q.y).join(' ')}"`, isSel = ST.sel && ST.sel.kind === 'seg' && ST.sel.id === s.id;
+    const w = widthOf(s.id), P = `points="${pts.map(q => q.x + ',' + q.y).join(' ')}"`, isSel = selIds('seg').includes(s.id);
     if (isSel) under += `<polyline ${P} class="selglow" stroke-width="${w + 12}"/>`;
     bund += `<polyline ${P} class="bundle" stroke-width="${w}"/><polyline ${P} class="bcore" stroke-width="${Math.max(1.5, w * .35)}"/>`;
     if (hiSegs.has(s.id)) over += `<polyline ${P} class="hipath"/>`;
@@ -405,8 +401,9 @@ function drawSvg(h, p) {
     const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, len = Math.hypot(B.x - A.x, B.y - A.y) || 1; let nx = -(B.y - A.y) / len, ny = (B.x - A.x) / len; if (ny > 0) { nx = -nx; ny = -ny; }
     let ang = Math.atan2(B.y - A.y, B.x - A.x) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
     const txt = s.len + (s.check ? ' ?' : ''), tw = txt.length * 7.6 + 10;
-    lens += `<g class="len ${s.check ? 'check' : ''}" data-len="${s.id}" transform="translate(${mx + nx * (w / 2 + 13)},${my + ny * (w / 2 + 13)}) rotate(${ang})"><rect x="${-tw / 2}" y="-9" width="${tw}" height="18" rx="3"/><text y="4">${txt}</text></g>`;
-    if (b[s.id]) lens += `<text class="binfo" transform="translate(${mx - nx * (w / 2 + 11)},${my - ny * (w / 2 + 11)}) rotate(${ang})" y="3">Ø${b[s.id].d} · ${b[s.id].n}</text>`;
+    if (!ST.hide.len) lens += `<g class="len ${s.check ? 'check' : ''}" data-len="${s.id}" transform="translate(${mx + nx * (w / 2 + 13)},${my + ny * (w / 2 + 13)}) rotate(${ang})"><rect x="${-tw / 2}" y="-9" width="${tw}" height="18" rx="3"/><text y="4">${txt}</text></g>`;
+    const note = protNote(h, s.id, b), info = b[s.id] && !ST.hide.info && (!note || len > 105) ? `Ø${b[s.id].d} · ${b[s.id].n}` : ''; // what covers it (a click selects that), its diameter and wires
+    if (note || info) lens += `<text class="binfo ${note ? 'cov' : ''}" ${note ? `data-prot="${s.id}"` : ''} transform="translate(${mx - nx * (w / 2 + (note ? 16 : 11))},${my - ny * (w / 2 + (note ? 16 : 11))}) rotate(${ang})" y="3">${note ? `<tspan class="covn">${esc(note)}</tspan>` : ''}${note && info ? '  ' : ''}${info}</text>`;
   }
   const sel = ST.sel || {};
   for (const n of Object.values(t.nodes)) {
@@ -487,7 +484,7 @@ function status() {
 function render() {
   if (ST.h && !harness(ST.h)) ST.h = null;
   if (!ST.h && S.harnesses.length) { const f = S.harnesses.find(x => x.topology) || S.harnesses[0]; ST.h = f.id; }
-  if (ST.sel && ST.sel.kind === 'seg' && !(curH() && topo(ST.h).segs[ST.sel.id])) ST.sel = null;
+  ST.sel = liveSel(ST.sel);
   left(); centre(); right(); status();
   $('#qUndo').disabled = !undoStack.length; $('#qRedo').disabled = !redoStack.length; EXT.after.forEach(f => f());
 }
@@ -543,14 +540,15 @@ const ACT = {
   lengths: () => { const h = curH(); if (!h) return; const s = Object.values(topo(h).segs).filter(x => x.check)[0]; if (s) editLength(h, s.id); },
   delSel: () => { const h = curH(), s = ST.sel; if (!h || !s) return;
     if (s.kind === 'item') removeItem(h, s.id);
-    else if (s.kind === 'seg') cmd('Remove bundle', () => { const t = topo(h), sg = t.segs[s.id]; delete t.segs[s.id]; pruneFrom(h, sg.a); pruneFrom(h, sg.b); });
-    else if (s.kind === 'node') cmd('Remove node', () => { const t = topo(h); for (const k of itemsAt(h, s.id)) { if (itemKind(k) === 'connector') S.ends[k] = Object.assign({}, S.ends[k], { node: null, hand: null }); else delete S.other[h][k]; } for (const sg of Object.values(t.segs)) if (sg.a === s.id || sg.b === s.id) delete t.segs[sg.id]; delete t.nodes[s.id]; });
+    else if (s.kind === 'group' && s.what !== 'seg') { ACT.selOff(); return; }
+    else if (s.kind === 'seg' || s.kind === 'group') removeBundles(h, selIds('seg'));
+    else if (s.kind === 'node') cmd('Remove node', () => { const t = topo(h); for (const k of itemsAt(h, s.id)) { if (itemKind(k) === 'connector') S.ends[k] = Object.assign({}, S.ends[k], { node: null, hand: null }); else delete S.other[h][k]; } for (const sg of Object.values(t.segs)) if (sg.a === s.id || sg.b === s.id) delete t.segs[sg.id]; delete t.nodes[s.id]; sweep(); });
     ST.sel = null; render(); },
   fold: el => { const id = el.dataset.id; const cur = id === 'free' ? (ST.open.free !== undefined ? ST.open.free : !curH() || !placedItems(curH()).length) : !!ST.open[id]; ST.open[id] = !cur; render(); },
   openSchematic: el => { const nums = el.dataset.nums ? el.dataset.nums.split(',').filter(Boolean) : [], tags = el.dataset.tags ? el.dataset.tags.split(',').filter(Boolean) : []; openSchematic(el.dataset.page ? +el.dataset.page : 0, nums, tags); },
   closeOverlay: () => { $('#overlay').hidden = true; },
   scenarioMenu: el => { const r = el.getBoundingClientRect(), m = $('#menu'); m.innerHTML = `<div class="mh">Start again</div><button data-sc="scratch"><span class="ms">flag</span>From the schematic (no harness)</button>`; m.hidden = false; m.style.left = (r.right - 260) + 'px'; m.style.top = (r.bottom + 4) + 'px';
-    m.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { m.hidden = true; reset(b.dataset.sc); Object.assign(ST, { h: null, page: null, sel: null, view: {}, hi: null, open: {}, search: '', lenTable: false, marks: new Set(), markCols: {}, markOn: true, card: null, ghost: null, tool: 'select', tabs: {}, nav: 'harnesses', hopen: {}, found: null, ovText: '' }); Object.assign(M, { ops: 0, switches: 0, views: 0, t0: null }); render(); }); },
+    m.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { m.hidden = true; reset(b.dataset.sc); Object.assign(ST, { h: null, page: null, sel: null, view: {}, hi: null, open: {}, search: '', lenTable: false, marks: new Set(), markCols: {}, markOn: true, card: null, ghost: null, tool: 'select', hide: {}, tabs: {}, nav: 'harnesses', hopen: {}, found: null, ovText: '' }); Object.assign(M, { ops: 0, switches: 0, views: 0, t0: null }); render(); }); },
 };
 document.addEventListener('click', e => {
   if (!e.target.closest) return;
@@ -641,8 +639,9 @@ document.addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input,select')) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); ACT.undo(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); ACT.redo(); return; }
-  if (e.key === 'Escape') { $('#overlay').hidden = true; $('#menu').hidden = true; if (ST.from) ST.from = null; else ST.tool = 'select'; render(); return; }
+  if (e.key === 'Escape') { $('#overlay').hidden = true; $('#menu').hidden = true; if (ST.from) ST.from = null; else if (ST.tool !== 'select') ST.tool = 'select'; else { ST.sel = null; ST.hi = null; } render(); return; }
   if (!curH()) return;
+  if (e.ctrlKey || e.metaKey) { if (e.key.toLowerCase() === 'a') { e.preventDefault(); ACT.selectAll(); } return; }
   const k = e.key.toLowerCase();
   if (EXT.keys[k]) { EXT.keys[k](e); return; }
   if (k === 'r') turnSelected(e.shiftKey ? -15 : 15);
