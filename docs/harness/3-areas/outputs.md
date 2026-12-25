@@ -1,7 +1,6 @@
 # Area: outputs
 
-Layer 3 of the harness design ([README](../README.md)). Status: **draft 2026-12-23 written ahead of G2 at the owner's
-request; waits for G3.** Rows: Engine `Reports` (MC-44), rendered by the existing renderers (CSV, Excel plugin, PDF; D-102).
+Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78). Rows: Engine `Reports` (MC-44), rendered by the existing renderers (CSV, Excel plugin, PDF; D-102).
 
 ## Purpose
 

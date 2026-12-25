@@ -1,7 +1,6 @@
 # Area: assignment
 
-Layer 3 of the harness design ([README](../README.md)). Status: **draft 2026-12-23 written ahead of G2 at the owner's
-request; waits for G3.** Model: [domain-model.md](../2-design/domain-model.md) §3, §5; rules: [derived-data.md](../2-design/derived-data.md) §2…§5.
+Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78). Model: [domain-model.md](../2-design/domain-model.md) §3, §5; rules: [derived-data.md](../2-design/derived-data.md) §2…§5.
 
 ## Purpose
 

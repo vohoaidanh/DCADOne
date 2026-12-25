@@ -180,10 +180,13 @@ Library data the harness needs (`docs/04-domain-model.md` §2):
 
 ## 11. The harness drawing
 
-A harness drawing is a page of kind `Formboard` naming its harness (`Sheet.HarnessId`, exists) on a plot frame. What it shows
-is made from the data each time (topology, dimensions, callouts, tables); only **where** things sit is stored: a new list
-`Sheet.Placements` of `{ Id, Kind (topology, table, notes, legend), Key (the report id or harness), Position, Scale?, Ext }`.
-Notes are the page's existing texts. Details: `3-areas/harness-drawing.md`.
+A harness with a topology has one page of kind `Formboard` naming it (`Sheet.HarnessId`, exists), made and deleted with it (D-H77). Its
+plot frame is the paper and the title block (D-H71). What it shows is made from the data each time (topology, dimensions, tables); only
+what somebody decided about a table is stored: a new list `Sheet.Placements` of `{ Report (the report's id, or `notes`), Shown, X?, Y?,
+FromRight?, FromBottom?, Columns?, Ext }`, one entry a table at most, mm from the nearer sides of the drawing area. No entry: the bill of
+materials and the notes are shown, other reports are not; no X and Y: dcad finds the place. Where the harness lies on the sheet is
+computed. Notes are the page's existing texts. Pages for tables that have no room are made when printing. Details:
+`3-areas/harness-drawing.md`.
 
 ## 12. Invariants (DocumentValidator)
 

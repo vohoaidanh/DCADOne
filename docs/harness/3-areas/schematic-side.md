@@ -1,7 +1,6 @@
 # Area: schematic side
 
-Layer 3 of the harness design ([README](../README.md)). Status: **draft 2026-12-23 written ahead of G2 at the owner's
-request; waits for G3.** What the **Schematic module** gains for the harness; it runs the harness's commands by name and
+Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78). What the **Schematic module** gains for the harness; it runs the harness's commands by name and
 reads Engine results, never the Harness module ([architecture.md](../2-design/architecture.md) §1, HADR-0007).
 
 ## Purpose

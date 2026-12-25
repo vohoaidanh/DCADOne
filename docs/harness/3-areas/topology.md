@@ -1,7 +1,6 @@
 # Area: topology
 
-Layer 3 of the harness design ([README](../README.md)). Status: **draft 2026-12-23 written ahead of G2 at the owner's
-request; waits for G3.** Model: [domain-model.md](../2-design/domain-model.md) §4; [HADR-0005](../adr/HADR-0005-harness-topology-optional.md).
+Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78). Model: [domain-model.md](../2-design/domain-model.md) §4; [HADR-0005](../adr/HADR-0005-harness-topology-optional.md).
 
 ## Purpose
 
@@ -21,6 +20,9 @@ HR-02, HR-36 (entry nodes, with [cabinets.md](cabinets.md)), HR-60…HR-62.
 | Ends | Components dragged onto bundle ends | From 3D | Dragged from a *Not placed* list onto nodes |
 
 ## Behaviour
+
+*In the Harness Studio (D-H48):* the Studio is the topology document. Parts not on the drawing are in the *Parts* list; Quick start stands
+for *Draft topology*; tools are picked or dragged from the tray (D-H58, D-H69). Where an item below says it another way, this paragraph holds.
 
 **TP-01 The topology document.** One per harness (`harness.topology`): the canvas; a *Not placed* list of the harness's ends
 with no node (connector ends, splices, rings on studs and ground points, wire ends, flying-lead joints, and one *cabinet
@@ -68,7 +70,7 @@ through it lose their path (shown at once).
 direction: the bundle it hangs from follows the pointer, what hangs beyond keeps its shape. It clicks onto the 45° directions and in
 line with the next nodes. Shift+drag turns the branch about where it hangs, in steps of 15°, its drawn length kept; Alt+drag moves
 one breakout alone. While dragging the hint says that the length stays as typed: only the drawing changes. *Turn* (R / Shift+R, or the
-tool bar) turns the selected branch 15° about where it hangs. A double click on a bundle adds a bend there (dragged like a
+tool bar) turns the selected branch 15° about where it hangs. The *Bend* tool puts a corner on a bundle (dragged like a
 node, removed by a double click); bends are drawing only. *A branch drawn the wrong way: select its first segment, R three
 times: 45°, one step each.*
 

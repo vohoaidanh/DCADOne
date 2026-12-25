@@ -19,11 +19,11 @@ Reading order: this file, then the layer being worked on. A session needs this f
 | | `2-design/architecture.md` | Projects and modules, meeting the schematic, add-ons, caching, performance, tests | **approved** G2 2026-12-25 (D-H68) |
 | | `2-design/model-changes.md` | Every change to today's code, `MC-nn`, for the plan | **approved** G2 2026-12-25 (D-H68) |
 | | `2-design/glossary.md` | Terms, English and Vietnamese | written |
-| 3 Areas | `3-areas/<area>.md` | One area each (see below) | all 13 drafted 2026-12-23 ahead of G2 at the owner's request; wait for G3 |
-| | `ui/` | Mockups (HTML) and reference pictures | M1 (assignment) and M3 (harness drawing) in one mockup `ui/m1-assignment.html`, built 2026-12-24, wait for the owner's look; notes in `ui/m1-notes.md` |
-| Delivery | `plan.md` | Steps H0…H9 and when each is done (re-cut 2026-12-25 for the Studio) | draft, waits for G4 |
+| 3 Areas | `3-areas/<area>.md` | One area each (see below) | **approved** G3 2026-12-25 (D-H78); direct-entry is out of v1 (D-H70) |
+| | `ui/` | The mockup: `ui/studio.html`, the **Harness Studio** (S1…S20), with its notes `ui/studio-proposal.md`; `ui/m1-assignment.html` is the earlier one | looked at with the owner through 2026-12-25 |
+| Delivery | `plan.md` | Steps H0…H9 and when each is done (re-cut 2026-12-25 for the Studio) | **approved** G4 2026-12-25 (D-H78) |
 | Gates | `gates-draft.md` | G1…G4 prepared for the owner: what each holds, what to update, what is open | kept up to date by the agent |
-| | `acceptance.md` | The owner's acceptance scenarios A-01…A-09 | draft, waits for G4 |
+| | `acceptance.md` | The owner's acceptance scenarios A-01…A-10 | **approved** G4 2026-12-25 (D-H78) |
 | Decisions | `adr/` | Architecture decisions of the harness, `HADR-nnnn` | HADR-0001…0008 accepted at G2 (D-H68) |
 | | `decisions.md` | Smaller decisions `D-Hnn` and change requests `CR-Hnn` | started |
 | | `open-questions.md` | Open questions, each saying which file it holds up | started |

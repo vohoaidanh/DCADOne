@@ -1,8 +1,8 @@
 # Harness - plan
 
-Delivery of the harness ([README](README.md)): steps `H0`…`H10`, each a set of changes from
+Delivery of the harness ([README](README.md)): steps `H0`…`H9`, each a set of changes from
 [model-changes.md](2-design/model-changes.md) (`MC-nn`), the layer-3 area files it needs, and when it is done. Status:
-**draft 2026-12-23, re-cut 2026-12-25 for the Harness Studio; waits for G4** (gates-draft.md). Code starts after G4 (README, Gates).
+**approved at G4, 2026-12-25** (D-H78). H0 starts after the owner has signed the Schematic (S9) and the changes of D-H78 are in.
 
 ## Rules for every step
 
@@ -30,8 +30,19 @@ and the steps after it move up by one.
 | **H5** | Protection and fixing | MC-29 (protections), MC-42 (protection size) | protection | Protections dropped or *Protect all*, sized from the bundle, short of the connectors; clips, grommets and labels on bundles |
 | **H6** | - | Direct entry left v1 (D-H70). The number stays free so that the others keep theirs | - | - |
 | **H7** | - | Design rules left v1 (D-H66): an add-on after it, MC-50. The number stays free so that the others keep theirs | - | - |
-| **H8** | Shop documents | MC-44 reports, the harness sheet on a plot frame, marked wires (HD-07), markers and labels, the paper of a harness (HD-09), the overview (OU-02), CLI export | outputs, harness-drawing | Scenario A-04: the shop prints of one harness, on the paper chosen, from data only |
+| **H8** | Shop documents | MC-44 reports, the harness sheet with its paper, title block and tables (MC-12, HD-09, HD-10; the plain sheet is there from H2), marked wires (HD-07), cut list, continuity test and markers in one prints window (OU-00) with CSV, the overview (OU-02), CLI export | outputs, harness-drawing | Scenario A-04: the shop prints of one harness, on the paper chosen, from data only |
 | **H9** | Add-ons, size, the trial drawing | MC-52 (Sdk view + test add-on), MC-52a (what an add-on adds to the Studio), a test rule that reads `HarnessNeeds` (MC-50's proof), performance tests (architecture §6), the demo machine and `machine-24v` harnesses in golden files | - | Scenarios A-01, A-05, A-06; the owner's acceptance run |
+
+## The slices of H2
+
+H2 is the largest step. It is built in four slices, each one something the owner opens and tries before the next:
+
+| Slice | What can be done in the app |
+|---|---|
+| **H2 a** | The Harness workspace with the list of harnesses; *Generate all* on the demo machine; the drawing on its sheet with the project's title block, connector tables, paper |
+| **H2 b** | Work on the drawing: select one or many, drag, turn, bend, *Tidy*, lengths typed, pasted, measured; paths, cut lengths, bundle diameters; *Show*; the Properties window |
+| **H2 c** | What belongs where: parts placed, moved to another harness, merged, a harness cut at a place, inline connectors; *Colour by harness* and the mark on the schematic |
+| **H2 d** | Cabinets: the wiring inside, the wall, glands and the wires through them, mm inside |
 
 ## Order and why
 

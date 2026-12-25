@@ -1,7 +1,6 @@
 # Area: harness drawing
 
-Layer 3 of the harness design ([README](../README.md)). Status: **draft 2026-12-23 written ahead of G2 at the owner's
-request; waits for G3.** Model: [domain-model.md](../2-design/domain-model.md) §11 (`Sheet.Placements`).
+Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78). Model: [domain-model.md](../2-design/domain-model.md) §11 (`Sheet.Placements`).
 
 ## Purpose
 
@@ -24,18 +23,17 @@ can never disagree with the harness.
 (bundles, lengths, connector tables, protections), the bill of materials, notes, the title block with its revision history; a sheet with lengths not
 typed, parts not chosen or errors carries NOT FOR PRODUCTION with the reasons. Print / PDF from the same view.
 
-**HD-01 New harness drawing.** On a harness ▸ *New harness drawing*: a page of kind `Formboard` naming the harness, with the
-project's harness plot frame (A3 landscape by default, `NewProjectDefaults`), and first placements: the topology filling the
-drawing area, the BOM at the bottom right, a notes area. A harness may have several such pages (charts on the next).
+**HD-01 The harness's sheet.** Made with the harness (D-H77): a page of kind `Formboard` naming it, on the project's harness plot frame
+(A3 landscape to begin with, `NewProjectDefaults`), with the harness in the free room, the bill of materials and the notes. It is the
+page the Studio works on, and it is in the project's list of pages like any other, so *Export* and `dcad-cli` print it too.
 
 **HD-02 The topology view.** Drawn from the topology's node positions, scaled to fit its placement (or a typed scale), never
 from lengths. Each segment shows its length as a dimension text (`800`, with tolerance if any); connector ends show a callout:
 tag, housing part number, and the device; splices a dot with tag; protections a band with kind and part; clips and grommets
 their symbol; entry nodes the cabinet tag; the view side of each connector is on its chart, not here.
 
-**HD-03 Tables.** *Place table* ▸ BOM, connector chart (one end or all), splice list, wire list, cut list, notes legend: each a
-placement whose content is the report's rows for this harness (outputs area). Drag to move; corner to change the scale of the
-text within limits. A table that does not fit its page says so in red and can be moved to another page of the harness.
+**HD-03 Tables.** Superseded by HD-10: tables are inserted and moved in the Studio. Connector tables stand beside their connectors
+(TP-06b) and move with them.
 
 **HD-04 Title block.** The harness's tag, name, part number and revision are frame fields (`{harness.tag}`,
 `{harness.partNumber}`, `{harness.revision}`) through `FrameFields` (CR-46), filled from the page's harness.
@@ -82,15 +80,15 @@ the bundles is a click on the wire in the list. *Wires 18 and 20 marked in W3: t
 
 ## Screens
 
-The Formboard page in the page editor with its placements (move, scale, delete), *Place table* menu, harness fields in the title
-block editor's field list.
+The Studio (the sheet, *Table* tools, the paper list), the prints window (OU-00), harness fields in the title block editor's field
+list.
 
 ## Data and commands
 
 | Command | Core | Change |
 |---|---|---|
-| `HARNESSDRAWING <harness>` | `AddSheet` (kind `Formboard`) + placements | MC-12 |
-| `PLACETABLE <report>` | `SetPlacements` | MC-12 |
+| (made with the harness) `PAPER <format>` | `AddTopology`, `ChangePageFrame` (exists) | MC-12 |
+| `INSERTTABLE <report>` (I), drag, columns, Del | `SetSheetTable` | MC-12 |
 
 Painters: Canvas `Rendering/Harness` (topology view, dimensions, callouts), tables drawn like the generated pages (F6). Rows:
 Engine `Reports` (MC-44).
@@ -99,7 +97,9 @@ Engine `Reports` (MC-44).
 
 | Item | Given | When | Then |
 |---|---|---|---|
-| HD-01 | W3 with a topology | new harness drawing | a `Formboard` page with topology, BOM and notes placed; title block shows W3's part number |
+| HD-01 | W3 made by *Generate* | open its page | a `Formboard` page on A3 with the harness, the bill of materials and the notes; the title block shows W3 |
+| HD-10 | W2 on A3 | put the wire list in the top right corner, then A2 | it is in that corner; nothing lies on another; undo twice restores |
+| HD-10 | W2 on A4, all four tables on | (layout) | what has no room is named and prints on its own page |
 | HD-02 | segment of 800 drawn 3 cm long | (draw) | the dimension reads 800 |
 | HD-05 | the drawing open | add a wire to W3 | BOM count and callout update; no other step |
 | HD-06 | the page | export PDF | one A3 page, light |

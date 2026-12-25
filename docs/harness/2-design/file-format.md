@@ -78,7 +78,7 @@ One file per harness with its topology, named by the harness id (as today).
 
 | Key | Change |
 |---|---|
-| `placements` | New on a `formboard` page: `[ { "id", "kind", "key", "position", "scale"?, "ext"? } ]`, sorted by id |
+| `placements` | New on a `formboard` page: `[ { "report", "shown"?, "x"?, "y"?, "fromRight"?, "fromBottom"?, "columns"?, "ext"? } ]`, sorted by report; empty when nothing was decided (D-H77) |
 
 ## 5a. `cables.json`
 
@@ -107,7 +107,7 @@ A project embeds the parts and function types it uses (ADR 0012, ADR 0023 §3), 
 
 | Key | Change |
 |---|---|
-| `settings.harness` | New, optional: `stepMm`, `draftMm`, `spareWire`, `spliceOffsetMm`, `protectionGapMm`, `labelReachMm`, `tableColumns`; a value left out is dcad's own (Q-H08). The end allowance, the bundle factor and the segment tolerance stay where they are today |
+| `settings.harness` | New, optional: `stepMm`, `draftMm`, `spareWire`, `spliceOffsetMm`, `protectionGapMm`, `labelReachMm`, `tableColumns`; a value left out is dcad's own (D-H74). The end allowance, the bundle factor and the segment tolerance stay where they are today; the end allowance of a new project is 50 mm, a project that has 30 keeps it |
 
 Revision keys (`revisions[].harnessFingerprints`) come with releases, after v1 (D-H52).
 

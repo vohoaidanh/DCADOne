@@ -1,7 +1,6 @@
 # Area: protection
 
-Layer 3 of the harness design ([README](../README.md)). Status: **draft 2026-12-23 written ahead of G2 at the owner's
-request; waits for G3.** Model: `Segment.Protections`, `TopologyNode.PartId` ([domain-model.md](../2-design/domain-model.md) §4).
+Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78). Model: `Segment.Protections`, `TopologyNode.PartId` ([domain-model.md](../2-design/domain-model.md) §4).
 
 ## Purpose
 
@@ -52,14 +51,15 @@ A bundle without a protection is not something to do: the engineer decides.
 
 ## Screens
 
-Segment contextual tab *Add protection*; protection Properties (kind, part, coverage, offsets); bands on the canvas.
+*Protect* and *Attach* tools, the rows *On the bundles* of the harness list, the settings in the right panel and the Properties window (PR-06);
+bands on the canvas.
 
 ## Data and commands
 
 | Command | Core | Change |
 |---|---|---|
 | `PROTECT`, (Properties) | `AddProtection`, `UpdateProtection`, `RemoveProtection` | MC-29 |
-| `CLIP` | `SplitSegment` + node part | MC-29 |
+| `CLIP`, `GROMMET`, `LABEL` | `PutOnSegment`, `SlideOnHarness`, `TakeOffSegment` (many at once) | MC-02a, MC-29 |
 
 Proposals: MC-42.
 

@@ -1,7 +1,6 @@
 # Area: cabinets
 
-Layer 3 of the harness design ([README](../README.md)). Status: **draft 2026-12-23 written ahead of G2 at the owner's
-request; waits for G3.** Model: [domain-model.md](../2-design/domain-model.md) §3, §4, §10; [HADR-0004](../adr/HADR-0004-slots-and-plugged-devices.md),
+Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78). Model: [domain-model.md](../2-design/domain-model.md) §3, §4, §10; [HADR-0004](../adr/HADR-0004-slots-and-plugged-devices.md),
 [HADR-0005](../adr/HADR-0005-harness-topology-optional.md).
 
 ## Purpose

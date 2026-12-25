@@ -61,10 +61,8 @@ a harness are out of v1.
 **Holds:** the 13 area files in `3-areas/`: assignment, cabinets, cables, connectors, topology, routing, protection,
 direct-entry, schematic-side, checks (what is missing, in v1; design rules, after it), harness-drawing, outputs, library.
 
-**To update before the gate:** each area gets a short *In the Harness Studio* paragraph: where its functions sit on the
-page and how many operations they take. Done: topology (TP-01a superseded, TP-02), connectors (CN-04a), protection (PR-01a),
-assignment, cables, harness-drawing, outputs, schematic-side, checks (2026-12-25). Cabinets done 2026-12-25; direct-entry left v1 (D-H70). Left: routing,
-library.
+**Ready to ask, 2026-12-25.** Every area was read again against the mockup: cabinets, routing, topology, protection, harness-drawing and outputs
+changed; library has no screen of the Studio; direct-entry is out of v1 (D-H70). How the sheet is stored changed with it (D-H77, domain-model §11).
 
 **Open:** none (Q-H08 and Q-H09 settled by D-H74).
 
@@ -78,8 +76,7 @@ to judge it.
 connectors; the shop builds from the prints; a change shows everywhere; a vehicle-sized project;
 an add-on reads a harness; cabinet, bulkhead, cables; studs, rings, spare wires).
 
-**To update before the gate:** acceptance scenarios written as Studio runs with their operation counts (A-02 Quick start
-and by hand; A-05 the changes panel; A-08 the cable on the demo machine).
+**Ready to ask, 2026-12-25.** H2 is cut into four slices the owner can try; A-10 is the Studio by hand; A-03 is out.
 
 **Before code:** CLAUDE.md - harness code starts only after the owner signs off the Schematic step S9 (acceptance.md S9);
 then after G4, with H0.

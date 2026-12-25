@@ -1,7 +1,6 @@
 # Area: routing
 
-Layer 3 of the harness design ([README](../README.md)). Status: **draft 2026-12-23 written ahead of G2 at the owner's
-request; waits for G3.** Rules: [derived-data.md](../2-design/derived-data.md) §7…§11.
+Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78). Rules: [derived-data.md](../2-design/derived-data.md) §7…§11.
 
 ## Purpose
 
@@ -21,6 +20,9 @@ HR-43 (with [cables.md](cables.md)), HR-63…HR-67.
 | Bundle diameter | Computed with a fill factor | From 3D | `k · √Σd²` with a project factor |
 
 ## Behaviour
+
+*In the Harness Studio:* paths and cut lengths are always there; the *Lengths* table and *Measure* fill the bundles; a click on a wire in the
+list shows its way; the mm inside a cabinet are typed at the gland (CB-05).
 
 **RT-01 Paths.** Computed at once for every wire with both ends on nodes of its harness: the shortest by length, the lower
 segment id on a tie (never changes between runs). Nothing to press.

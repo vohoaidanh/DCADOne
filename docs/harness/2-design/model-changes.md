@@ -32,7 +32,7 @@ Status: **approved at G2, 2026-12-25** (D-H68).
 | MC-01 | `Harness.TopologyId` optional; `CabinetId`, `Color`; validator: topology exists when named | HADR-0005 |
 | MC-02 | `NodeKind.Entry` + `TopologyNode.CabinetId`; `NODE_CABINET_MISSING`; `NodeKind.Grommet`, `Fixing`, `Label` go | D-H33, D-H65 |
 | MC-02a | `Segment.Bends`, `IsDraft`, `Items` (`SegmentItem`); `Topology.Tables`, `HiddenTables`; `SEGMENT_ITEM_OUTSIDE`; splitting and joining a segment shares and gathers items, offsets and bends (one place: `SegmentEdits`) | D-H57, D-H60, D-H61, D-H65 |
-| MC-02b | `ProjectSettings.Harness` (length step, draft length, spare wire, the three numbers of D-H61, table columns). End allowance, bundle factor and segment tolerance exist already (`DefaultWireEndAllowanceMm` 30, `BundleFactor` 1.25, `DefaultSegmentToleranceMm` 10) and are used as they are | Q-H08 |
+| MC-02b | `ProjectSettings.Harness` (length step, draft length, spare wire, the three numbers of D-H61, table columns). End allowance, bundle factor and segment tolerance exist already (`DefaultWireEndAllowanceMm` 30, `BundleFactor` 1.25, `DefaultSegmentToleranceMm` 10) ; the allowance of a new project becomes 50, a stored one stays | D-H74 |
 | MC-03 | Harness ends for connection devices (splice, ground point, inline connector, wire end) | domain-model §5 |
 | MC-04 | `RingTerminal` and `HarnessConnector.Rings`; ring invariants; `DeleteWire`, `ReconnectWireEnd`, `DeleteDevice` and part changes keep rings in step (a wire that leaves a stud leaves its ring; an empty ring goes) | HADR-0006 |
 | MC-05 | `Wire.EndA` / `EndB` (`WireEndData`), `Wire.ServiceLoopMm`; `Cable.LengthOverrideMm`, `Cable.EndA` / `EndB` (`CableEndData`), both with `EntryNodeId` (`WIRE_ENTRY_MISSING`); `CableData.SheathStripMm` | domain-model §7, §9 |
@@ -42,7 +42,7 @@ Status: **approved at G2, 2026-12-25** (D-H68).
 | MC-09 | `PortKind.Terminal`; `PortDef.Side`, `MaxRings`, `StudSize`; `SpliceData` | domain-model §5, §10 |
 | MC-10 | Device cabinet and location as used by the harness (`DeviceCabinets`) | derived-data §1 |
 | MC-11 | `WIRE_CORE_HARNESS`; `HARNESS_END_HARNESS_NOT_ALLOWED`; `END_NODE_MISSING` widened; placing an end on a node assigns it | domain-model §5, §12 |
-| MC-12 | `Sheet.Placements` for the harness drawing; `ProtectionData`, `GlandData` in parts | domain-model §10, §11 |
+| MC-12 | `Sheet.Placements` (`SheetTable`) of the harness's page; `AddTopology` makes that page and `RemoveTopology` / `DeleteHarness` ask about it; `SetSheetTable` (on, off, place, columns); `ProtectionData`, `GlandData` in parts | domain-model §10, §11, D-H77 |
 | MC-14 | Shield as core `SH`: `CableCoreDef` kind shield; `Cable.ShieldA` / `ShieldB` removed (Core, IO, schema; 15 code lines today) | D-H44 |
 | MC-13 (after v1, D-H52) | `Revision.HarnessFingerprints`; IO `ProjectFingerprint.OfHarness`; `RELEASE` lists harnesses | domain-model §3, outputs OU-03 |
 
@@ -76,21 +76,21 @@ Status: **approved at G2, 2026-12-25** (D-H68).
 | MC-41b | Quick start: whole harnesses from the schematic, one group per connected part beyond a cabinet's wall, cut at inline connectors | HR-130, D-H49, D-H64 |
 | MC-42 | Proposals: housing, terminal, seal (by the insulation's diameter), protection size, gland size | derived-data §11, HR-44, HR-70 |
 | MC-43 | Net builder: plugged pins join their slot pins; wire ends join nothing | HADR-0003, HADR-0004 |
-| MC-44 | Reports: connector chart, cut list (+ CSV), splice list, test table per harness and system test table, cable and core tables, stud table, BOM per harness, markers and labels, overview, slot overview | HR-101…HR-109 |
+| MC-44 | Reports (each also a table on the sheet, D-H77): connector chart, cut list (+ CSV), splice list, test table per harness and system test table, cable and core tables, stud table, wire list, BOM per harness, markers and labels, overview, slot overview | HR-101…HR-109 |
 
 **Other projects**
 
 | Id | Change | From |
 |---|---|---|
 | MC-50 (after v1, D-H66) | An add-on with the design rules of HR-92; v1 only proves with a test rule that it reads `HarnessRoutes` and `HarnessNeeds` from `DrcContext.Derived` | HADR-0007 |
-| MC-51 | `Dcad.Canvas` `Rendering/Harness` painters: topology, connector tables and their placing, marked wires and their router, a housing's face, terminals by kind, a bundle's section | architecture §1, LB-07 |
+| MC-51 | `Dcad.Canvas` `Rendering/Harness` painters: topology, connector tables and their placing, marked wires and their router, a housing's face, terminals by kind, a bundle's section; `SheetLayout` (pure: tables and harness on a sheet, none on another) and the sheet's tables; the plot frame is drawn by the existing `Rendering/Frames` | architecture §1, LB-07 |
 | MC-52 | `Dcad.Sdk.Harness.HarnessView` + a test add-on | HADR-0007, HR-124 |
 | MC-52a | Sdk `Harness`: `IHarnessTool`, `IPartPicture`, `IConnectorTableColumn` | HADR-0008 |
-| MC-53 | `Dcad.Modules.Harness`: the Studio, the overview, the tables | architecture §2 |
+| MC-53 | `Dcad.Modules.Harness`: the Studio, the overview, the tables, the prints window (OU-00) | architecture §2 |
 | MC-53a | Shell: the Properties window can stay open beside the drawing (*in place*), over the same contributions; a CR of `docs/ui/decisions.md` before it is built | HADR-0008 §2 |
 | MC-54 | Schematic module: *Colour by harness*, inline mark symbol, plugged device texts, commands of the harness in its menus | HR-16, HR-24, HR-32 |
 | MC-55 | IO: mappers, DTOs and `schemas/v1` for every new field | file-format |
-| MC-56 | Library: bulkhead, stud, holder and splice sleeve parts with the new data; connector parts with one `dcad/terminal` per pin; an inline mark symbol | domain-model §10 |
+| MC-56 | Library: bulkhead, stud, holder and splice sleeve parts with the new data; connector parts with one `dcad/terminal` per pin; an inline mark symbol; plot frames A1 and A0 landscape (HD-09) | domain-model §10 |
 | MC-57 | Docs: the superseded sources get their first line; `docs/04-domain-model.md` §5 item 1 points to HADR-0002 | README |
 
 ## 3. Order constraints

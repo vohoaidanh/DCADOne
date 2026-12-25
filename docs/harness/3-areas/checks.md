@@ -1,6 +1,6 @@
 # Area: checks
 
-Layer 3 of the harness design ([README](../README.md)). Status: **draft 2026-12-23, split in two 2026-12-25 (D-H66); waits for G3.**
+Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78).
 
 ## Purpose
 
