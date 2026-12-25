@@ -1,6 +1,6 @@
 # HADR-0003 - Spare wires end on a wire end device
 
-**Status:** Proposed (2026-12-23) by the agent from D-H17 ("đúng") and review finding 10; waits for G2.
+**Status:** Accepted at G2, 2026-12-25 (D-H68); proposed 2026-12-23 by the agent from D-H17 ("đúng") and review finding 10.
 
 ## Context
 

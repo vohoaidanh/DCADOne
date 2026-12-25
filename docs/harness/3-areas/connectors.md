@@ -26,7 +26,7 @@ HR-50…HR-59.
 
 **CN-01 Connector charts.** Per harness a document (`harness.charts`) with a block per end of the harness: header (end tag,
 device, housing part, the device's connector part, view side, harness) and one row per cavity: Cavity, Pin, Wire, Colour,
-Size, Terminal, Seal, Far end (`K3:87` or `X20:M.3`), Note (*twisted with 1024*, option expression). Cells edit in place;
+Size, Terminal, Seal, Far end (`K3:87` or `X20:M.3`), Note (*twisted with 1024*). Cells edit in place;
 empty cavities are shown with their plug or *spare*.
 
 **CN-02 Housing.** Proposed from the device port's mating parts (`MatingPartIds`): one → proposed, *Accept* or *Auto-fill*

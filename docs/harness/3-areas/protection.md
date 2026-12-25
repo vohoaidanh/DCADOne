@@ -39,8 +39,8 @@ lengths per part.
 **PR-04 Too small.** When the bundle grows past the protection's range (a wire added), the protection is marked (a check)
 and *Resize* proposes the next part.
 
-**PR-05 Fixings.** A node's part: clip, cable tie, grommet (and a gland at an entry node, CB-06). *Add clip* on a segment
-splits it at the click (TP-04) and puts the clip there.
+**PR-05 Fixings.** Items on a segment: clip, cable tie, grommet, at so many mm from its end, dropped with their tool and slid by a drag;
+they do not split the segment (D-H65). A gland is the part of an entry node (CB-06).
 
 ## Screens
 

@@ -79,7 +79,8 @@ the drift between two copies is the problem it exists to solve. This rests on th
 |---|---|---|
 | Company part codes: one internal code for several interchangeable maker parts | Needs its own management screens; it is for the whole project, not the harness only | Q-H03; discussed separately |
 | Versions of a harness: release, its revision, what changed since, wires taken out | The stored data may still change (D-H52) | Marked wires (§4, 11) serve a rework until then |
-| Editing variants (a harness with or without fog lamps) | Not needed for the first harnesses | v1 already prints each row's option expression and filters outputs by a configuration (D-H40) |
+| Variants (a harness with or without fog lamps), option columns, outputs for one configuration | A harness is made from what is wired on the schematic (D-H67) | The option expressions already in the model are kept |
+| Design rules of a harness (rings on a stud, gland and protection ranges, the shop's weekly mistakes) | Not settled yet; an add-on when they are (D-H66) | The core gives a rule everything it needs; what is missing or does not fit is shown while working |
 | Importing a wire list from a file | Direct entry (§2) covers the first cases | |
 | Tiled printing of a full-size board on A3 sheets | Owner: A3 prints are enough for now | |
 | Cost and production time | | |
@@ -113,4 +114,4 @@ the drift between two copies is the problem it exists to solve. This rests on th
 
 ## 6. Decisions and questions
 
-D-H04…D-H62 in [decisions.md](../decisions.md); the words in [glossary.md](../2-design/glossary.md); Q-H03 in [open-questions.md](../open-questions.md).
+D-H04…D-H68 in [decisions.md](../decisions.md); the words in [glossary.md](../2-design/glossary.md); Q-H03 in [open-questions.md](../open-questions.md).

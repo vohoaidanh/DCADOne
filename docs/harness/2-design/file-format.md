@@ -2,7 +2,7 @@
 
 Layer 2 of the harness design ([README](../README.md)). How the data of [domain-model.md](domain-model.md) is saved. The
 project file format is `docs/05-file-format.md` (ADR 0004); this file lists only what the harness adds or changes there.
-Status: **draft 2026-12-23; waits for G2.**
+Status: **approved at G2, 2026-12-25** (D-H68).
 
 ## 1. Rules that stay
 
@@ -34,7 +34,12 @@ One file per harness with its topology, named by the harness id (as today).
 | `topology` | **Optional** (today required): left out = a harness with no topology (D-H25) |
 | `cabinet` | New: device id of the cabinet the harness belongs to |
 | `color` | New: colour code for *Colour by harness* |
-| `topology.nodes[].kind` | New value `entry`, with a new key `cabinet` (device id) |
+| `topology.nodes[].kind` | New value `entry`, with a new key `cabinet` (device id); `grommet`, `fixing`, `label` go (no project uses them) |
+| `topology.segments[].bends` | New, optional: points in drawing order |
+| `topology.segments[].draft` | New, optional: `true` while the length is the draft's |
+| `topology.segments[].items` | New, optional, sorted by `atMm`, then id: `[ { "id", "kind": "label", "atMm": 120, "part"?, "text"?, "ext"? } ]` |
+| `topology.tables` | New, optional: `{ "<device id>/<port>": { "x", "y" } }`, tables moved by hand |
+| `topology.hiddenTables` | New, optional: `[ "<device id>/<port>" ]`, sorted |
 
 ## 3. `devices.json`
 
@@ -65,7 +70,7 @@ One file per harness with its topology, named by the harness id (as today).
 
 | Key | Change |
 |---|---|
-| `endA`, `endB` | New, each optional: `{ "stripLengthMm"?, "allowanceMm"?, "insideLengthMm"? }` |
+| `endA`, `endB` | New, each optional: `{ "stripLengthMm"?, "allowanceMm"?, "insideLengthMm"?, "entryNode"? }` |
 | `serviceLoopMm` | New, optional |
 | `number` | May repeat on the pieces of one run (HADR-0002); the file stays sorted by number, then id |
 
@@ -81,7 +86,7 @@ One file per harness with its topology, named by the harness id (as today).
 |---|---|
 | `lengthOverrideMm` | New, optional |
 | `shieldA`, `shieldB` | Removed (no project uses them); the shield is the `SH` core (D-H44) |
-| `endA`, `endB` | New, each optional: `{ "sheathStripMm"?, "sheathEndNode"? }` |
+| `endA`, `endB` | New, each optional: `{ "sheathStripMm"?, "sheathEndNode"?, "entryNode"? }` |
 
 ## 6. Library files (`library/parts/…`, `functions/dcad.json`)
 
@@ -102,7 +107,9 @@ A project embeds the parts and function types it uses (ADR 0012, ADR 0023 §3), 
 
 | Key | Change |
 |---|---|
-| `revisions[].harnessFingerprints` | New, optional: `{ "<harness id>": "<fingerprint>" }` beside `releasedHarnesses` |
+| `settings.harness` | New, optional: `stepMm`, `draftMm`, `spareWire`, `spliceOffsetMm`, `protectionGapMm`, `labelReachMm`, `tableColumns`; a value left out is dcad's own (Q-H08). The end allowance, the bundle factor and the segment tolerance stay where they are today |
+
+Revision keys (`revisions[].harnessFingerprints`) come with releases, after v1 (D-H52).
 
 ## 7. Golden files and samples
 

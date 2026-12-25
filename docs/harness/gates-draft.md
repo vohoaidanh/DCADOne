@@ -41,30 +41,25 @@ keep one number; studs shared by harnesses; topology optional; cabinets; two kin
 
 ## G2 - Layer 2, design: the frame everything stands on
 
+**Approved 2026-12-25** (D-H68), with D-H64 (glands on the harness only), D-H66 (design rules an add-on after v1), D-H67 (a harness is
+made from what is wired; options are no concern).
+
 **Holds:** `2-design/domain-model.md` (concepts, stored data, invariants), `derived-data.md` (a wire's harness, runs, real
 ends, paths, lengths, bundles), `file-format.md`, `architecture.md` (projects, modules, the Sdk view, caching, performance),
-`model-changes.md` (40 changes `MC-nn` to today's code), the seven HADRs (inline connector splits wires; one number per
-run; wire ends for spare wires; slots; topology optional; rings on studs; Harness module + Engine + DrcHarness + Sdk view).
+`model-changes.md` (40 changes `MC-nn` to today's code), the eight HADRs (inline connector splits wires; one number per
+run; wire ends for spare wires; slots; topology optional; rings on studs; Harness module + Engine + Sdk view; the Studio and what add-ons add).
 
-**To update before the gate:**
-- derived-data §3: D-H47 (a wire with no housing goes to the harness whose drawing holds both its ends; a gland placed on a
-  drawing decides a wall wire);
-- architecture: the Studio's extension points (studio-proposal §6 and §14: tools, windows, panel tabs, proposals, part sources, place behaviours, checks,
-  layouts, table columns, drawing layers) as Sdk interfaces - a new **HADR-0008 Harness Studio extension points**;
-- domain-model: `Segment.Bends`, `Topology.Tables` (already in §4), a connector end's chart (housing, terminal and seal per
-  cavity), a ring terminal per wire end on a stud, a protection per segment, a fixing per node (already in the area files,
-  checked against the Studio);
-- model-changes: the changes the Studio adds (the chart data if not already MC-42; split harness).
+**Updated for the Studio 2026-12-25:** D-H47 in the harness of a wire; things on a bundle that do not cut it; splices, protections and
+labels put by dcad; `HarnessNeeds` as the one answer to *what is missing*; seals by insulation; the Studio as the module's page; HADR-0008
+(tools, one Properties window that can stay open, what an add-on adds); model changes MC-02a, 02b, 41a, 41b, 52a, 53a new. Revisions of
+a harness are out of v1.
 
-**Open:** Q-H06 (the agent's proposals D-H37…D-H46 to confirm), Q-H07 (performance numbers), Q-H10 (part number per
-configuration - one harness with every option's wires taped, or one part number per option set).
-
-**Advice:** answer Q-H06 and Q-H10 first (a short session); Q-H07's numbers can stand as proposed.
+**Open:** Q-H07 (performance numbers) stands as proposed, measured in H9.
 
 ## G3 - Layer 3, the areas, one at a time
 
 **Holds:** the 13 area files in `3-areas/`: assignment, cabinets, cables, connectors, topology, routing, protection,
-direct-entry, schematic-side, checks (HARN001…HARN012, PHYS001…PHYS013), harness-drawing, outputs, library.
+direct-entry, schematic-side, checks (what is missing, in v1; design rules, after it), harness-drawing, outputs, library.
 
 **To update before the gate:** each area gets a short *In the Harness Studio* paragraph: where its functions sit on the
 page and how many operations they take. Done: topology (TP-01a superseded, TP-02), connectors (CN-04a), protection (PR-01a),

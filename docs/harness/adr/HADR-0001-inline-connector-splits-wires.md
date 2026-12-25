@@ -1,7 +1,7 @@
 # HADR-0001 - An inline connector splits wires and cables
 
-**Status:** Proposed (2026-12-23). From the owner's decisions D-H27 ("Giắc nối giữa -> Cách a") and D-H35 ("Giắc nối giữa
-đều như bạn đề xuất"); the details here are the agent's and wait for G2.
+**Status:** Accepted at G2, 2026-12-25 (D-H68); proposed 2026-12-23. From the owner's decisions D-H27 ("Giắc nối giữa -> Cách a") and D-H35 ("Giắc nối giữa
+đều như bạn đề xuất"); the details here are the agent's.
 
 ## Context
 

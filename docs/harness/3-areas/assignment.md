@@ -65,9 +65,8 @@ its reason (*W2, from A1.X2*), or the one put by hand; *(computed)* clears it. A
 (D-H32).
 
 **AS-06 Issues and their fixes.** The Assignment document has an issues pane: *Unassigned* (wires, ends), *Between
-harnesses* (wires and cables, grouped by the pair of harnesses), *Through the wall of A30* (wall wires grouped by cabinet
-and outside harness, D-H46, with *Through a bulkhead…* and *Through a gland*), *Splice across harnesses*. Each row offers its fixes:
-*Insert inline connector…*, *Put in W2*, *Put in W3*, *Assign end…*. The same issues come from the checks (HARN001…003).
+harnesses* (wires and cables, grouped by the pair of harnesses), *Splice across harnesses*. A wire through a cabinet's wall is no issue (D-H64). Each row offers its fixes:
+*Insert inline connector…*, *Put in W2*, *Put in W3*, *Assign end…*. The same come from `HarnessNeeds` (HARN001…003 in checks.md).
 
 **AS-07 Insert inline connector.** From a row, the issues pane, or the schematic (selected wires ▸ *Insert inline
 connector*). The dialog:

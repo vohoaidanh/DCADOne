@@ -52,7 +52,7 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 | HR-33 | Moving a device to another slot changes its wires' ends on the harness, not the schematic | v1 | T | cabinets |
 | HR-34 | A holder has an overview of its slots: device, value, page, free | v1 | T | cabinets, outputs |
 | HR-35 | A relay and its own socket are one device with two parts (D-H14) | v1 | T | cabinets, library |
-| HR-36 | Where wires enter a cabinet, an entry node (gland, grommet) with a length inside the cabinet per wire or cable, which may be empty (D-H33) | v1 | T | cabinets, topology |
+| HR-36 | Where wires enter a cabinet: any number of entry nodes (glands, grommets) put on the harness, each with the wires and cables that go through it (D-H64), with a length inside the cabinet per wire or cable, which may be empty (D-H33) | v1 | T | cabinets, topology |
 
 ## E. Cables
 
@@ -84,7 +84,7 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 
 | Id | Requirement | Priority | Check | Area |
 |---|---|---|---|---|
-| HR-60 | Draw a topology: segments, breakouts by splitting a segment, connector ends dragged from a *Not placed* list onto node ends; splices, clips, grommets, glands on nodes | v1 | T, A | topology |
+| HR-60 | Draw a topology: segments, breakouts by splitting a segment, connector ends dragged from a *Not placed* list onto node ends; splices and glands on nodes; clips, grommets and labels on a bundle at so many mm, not cutting it (D-H65) | v1 | T, A | topology |
 | HR-61 | A draft topology made by dcad: a trunk with one branch per connector of the harness | v1 | T | topology |
 | HR-62 | A segment's length is a number; the drawing is not to scale (D-H05) | v1 | T | topology |
 | HR-63 | Every wire gets a path: shortest by length, or forced through chosen segments; a wire with no path is listed | v1 | T | routing |
@@ -116,9 +116,9 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 
 | Id | Requirement | Priority | Check | Area |
 |---|---|---|---|---|
-| HR-90 | Harness checks run with the project's DRC; a click on an issue shows it on the schematic or the topology | v1 | T | checks |
-| HR-91 | At least: unassigned wire, wire between harnesses, splice or cable across harnesses, connector not placed, wire with no path, cavity with no terminal, incompatible terminal or seal, too many ring terminals on a stud, protection too small, terminal not fitting the wire size | v1 | T | checks |
-| HR-92 | And the shop's weekly mistakes: ring terminal hole not matching the stud; splice over its total cross-section or wire count; cut length shorter than strip lengths + allowances; housing not mating with the device's connector; terminal not fitting the cavity; one cavity used twice (a fuse rating above what its wire carries is ELEC005, which exists) | v1 | T | checks |
+| HR-90 | *Add-on after v1 (D-H66).* Harness checks run with the project's DRC; a click on an issue shows it on the schematic or the topology | later | - | checks |
+| HR-91 | Shown while working, with the way out beside it, never as a list of warnings (D-H66): parts wired and not placed, lengths to type, wires with no path, wires between harnesses or in none, housings / terminals / seals / rings to choose, a part that does not fit its wire or its cavity, two wires in a sealed cavity | v1 | T | checks |
+| HR-92 | *Add-on after v1 (D-H66).* Design rules and the shop's weekly mistakes: too many rings on a stud, protection or gland too small, ring terminal hole not matching the stud; splice over its total cross-section or wire count; cut length shorter than strip lengths + allowances; housing not mating with the device's connector; terminal not fitting the cavity; one cavity used twice (a fuse rating above what its wire carries is ELEC005, which exists) | later | - | checks |
 
 ## K. Documents and outputs
 
@@ -128,7 +128,7 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 | HR-101 | Connector charts, cut list (with a CSV for cutting machines), splice list, continuity test table, cable and core tables, stud tables, bill of materials | v1 | T | outputs |
 | HR-102 | Wire markers and harness labels; a marker prints the number, or number + harness if the project says so (D-H41) | v1 | T | outputs |
 | HR-109 | A continuity test table per harness, ending at its inline connectors; a system test table following each run across harnesses (D-H41) | v1 | T | outputs |
-| HR-128 | Every shop table row shows its option expression; outputs can be made for one configuration (D-H40) | v1 | T | outputs |
+| HR-128 | Every shop table row shows its option expression; outputs can be made for one configuration (D-H67: not a concern of v1) | later | - | outputs |
 | HR-103 | An overview from the cabinets outwards: what leaves each cabinet (wall connectors, glands), the harness behind it, the places and parts it goes to, the next harness behind an inline connector; drawn from the data, printed on A3 (D-H54) | v1 | T, A | outputs |
 | HR-104 | A harness with no topology prints its wire table and cut list | v1 | T | outputs |
 | HR-105 | Release a harness with the project's revision mechanism: its revision on its drawing and labels; a released harness that changes is flagged (D-H52) | later | - | outputs |
@@ -141,7 +141,7 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 | Id | Requirement | Priority | Check | Area |
 |---|---|---|---|---|
 | HR-129 | One page builds a harness while it is seen: harnesses, parts and wires on the left (HR-148), the drawing, the selection with a schematic preview and the harness's checklist on the right (D-H48) | v1 | A | assignment, topology |
-| HR-130 | Quick start proposes whole harnesses from the schematic, cut at cabinet walls, glands and inline connectors, ground points shared; *Generate* one or all in one step (D-H49) | v1 | T | assignment |
+| HR-130 | Quick start proposes whole harnesses from the schematic, one per connected part beyond a cabinet's wall, cut at inline connectors (D-H64), ground points shared; *Generate* one or all in one step (D-H49) | v1 | T | assignment |
 | HR-131 | Placing a part on a harness's drawing puts it in that harness; a wire with no housing goes to the harness whose drawing holds both its ends; a gland placed decides a wall wire (D-H47) | v1 | T | assignment |
 | HR-132 | Parts wired to the harness are offered first, one by one or *Add all*; a part with no wire to it may be added with a warning (D-H50) | v1 | T | assignment |
 | HR-133 | Open choices of the same kind (same parts fit, same wire size) are answered once for all of them (CN-04a) | v1 | T | connectors |

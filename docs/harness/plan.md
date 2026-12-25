@@ -22,16 +22,16 @@ and the steps after it move up by one.
 
 | Step | What | Changes | Areas (layer 3) | Done when |
 |---|---|---|---|---|
-| **H0** | Model ground | MC-01, MC-02, MC-03, MC-05, MC-14, MC-32, MC-09, MC-10, MC-11, MC-12, MC-55, MC-57 | - | Old projects open and save unchanged; every new field round-trips; validator cases of domain-model §12 pass |
+| **H0** | Model ground | MC-01, MC-02, MC-02a, MC-02b, MC-03, MC-05, MC-14, MC-32, MC-09, MC-10, MC-11, MC-12, MC-55, MC-57 | - | Old projects open and save unchanged; every new field round-trips; validator cases of domain-model §12 pass |
 | **H1** | Runs and inline connectors | MC-06, MC-21, MC-24; inline mark symbol (MC-56) and its drawing (MC-54) | assignment (part), schematic-side (part) | A wire and a cable split and join back in one step each, undo exact; numbers per run; the mark on the page |
-| **H2** | **Harness Studio**: harnesses, placing is assigning, Quick start, topology and paths | MC-20, MC-22, MC-23, MC-30 (cabinets), MC-31, MC-40, MC-29 (topology edits), MC-41, MC-51; module skeleton (MC-53: workspace, the Studio page with its extension points - HADR-0008 -, the list of harnesses (AS-00), the Assignment table as a view); *Colour by harness* (MC-54); DrcHarness first rules (MC-50: unassigned, between harnesses, separate pieces) | assignment, cabinets, topology, routing, schematic-side | Scenario A-02 on the demo machine: *Generate all* and by hand; every wire routed with its cut length; bundle diameters; the operation counts of studio-proposal §5 or fewer |
+| **H2** | **Harness Studio**: harnesses, placing is assigning, Quick start, topology and paths | MC-20, MC-22, MC-23, MC-30 (cabinets), MC-31, MC-40, MC-29 (topology edits), MC-41, MC-41a, MC-41b, MC-51; the Properties window that can stay open (MC-53a, its CR in `docs/ui` first); module skeleton (MC-53: workspace, the Studio page with its extension points - HADR-0008 -, the list of harnesses (AS-00), the Assignment table as a view); *Colour by harness* (MC-54); glands with the wires through them (MC-29b) | assignment, cabinets, topology, routing, schematic-side | Scenario A-02 on the demo machine: *Generate all* and by hand; every wire routed with its cut length; bundle diameters; the operation counts of studio-proposal §5 or fewer |
 | **H3** | Ends | MC-28, MC-42 (housing, terminal, seal), MC-29a (where a signal branches), MC-04 + MC-27 (rings), MC-07 + MC-25 (spare wires), MC-08 + MC-26 + MC-43 (slots); library parts (MC-56) | connectors, library | Charts with *Auto-fill* and choice groups (CN-04a); a stud's rings; a fuse box with slots; a spare wire |
 | **H4** | Cables | MC-30 (put in cable), cable and core tables, gland proposal (MC-42) | cables | A shielded cable through the wall connector and a CAN pair, counted by their outer diameter in bundles |
-| **H5** | Protection and fixing | MC-29 (protections), MC-42 (protection size) | protection | Protections dropped or *Protect all*, sized from the bundle; clips and grommets |
+| **H5** | Protection and fixing | MC-29 (protections), MC-42 (protection size) | protection | Protections dropped or *Protect all*, sized from the bundle, short of the connectors; clips, grommets and labels on bundles |
 | **H6** | Direct entry | Harness view: *Add connector*, *Add wire*, paste a wire list | direct-entry | Scenario A-03 (extension harness with no page) |
-| **H7** | Checks | The rest of MC-50 (HR-91, HR-92), each with its fix in the Studio's checklist | checks | Every rule's test; a click on an issue shows it on the page or the drawing |
+| **H7** | - | Design rules left v1 (D-H66): an add-on after it, MC-50. The number stays free so that the others keep theirs | - | - |
 | **H8** | Shop documents | MC-44 reports, the harness sheet on a plot frame, marked wires (HD-07), markers and labels, the overview (OU-02), CLI export | outputs, harness-drawing | Scenario A-04: the shop prints of one harness, on A3, from data only |
-| **H9** | Add-ons, size, the trial drawing | MC-52 (Sdk view + test add-on), performance tests (architecture §6), the demo machine and `machine-24v` harnesses in golden files | - | Scenarios A-01, A-05, A-06; the owner's acceptance run |
+| **H9** | Add-ons, size, the trial drawing | MC-52 (Sdk view + test add-on), MC-52a (what an add-on adds to the Studio), a test rule that reads `HarnessNeeds` (MC-50's proof), performance tests (architecture §6), the demo machine and `machine-24v` harnesses in golden files | - | Scenarios A-01, A-05, A-06; the owner's acceptance run |
 
 ## Order and why
 
@@ -41,11 +41,11 @@ and the steps after it move up by one.
 - H2 holds the Studio, assignment and the topology together: in the Studio a harness is built on its drawing.
 - H3 after H2: charts are per connector of a harness on its drawing.
 - H4 before H5: cables are counted in bundles, and protections are sized from bundles.
-- H7 is not last by accident: each step adds the checks it needs; H7 completes the list.
+- What is missing or does not fit (`HarnessNeeds`) grows with each step: lengths and routing in H2, ends in H3, cables in H4.
 - H8 after H2…H5: the sheet needs the drawing, lengths, parts and protections.
 - H9 measures a finished whole.
 
 ## Not in this plan (by decision)
 
-HR-105 and HR-107 with MC-13 (versions of a harness, D-H52), HR-108 (tiled printing), HR-112 (company part codes, Q-H03), HR-127 (editing
+HR-105 and HR-107 with MC-13 (versions of a harness, D-H52), HR-90 and HR-92 with MC-50 (design rules, D-H66), HR-128 (options, D-H67), HR-108 (tiled printing), HR-112 (company part codes, Q-H03), HR-127 (editing
 variants, wire list import, cost), HR-125 (the 1:1 formboard: an add-on).

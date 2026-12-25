@@ -78,8 +78,9 @@ and moves it outward until it overlaps no other table; dragged by its title it s
 Shown or hidden for the whole drawing; zoom to fit takes the tables in. The printed harness drawing places its own tables
 (HD-03).
 
-**TP-07 Node kinds.** Branch, Connector, Splice, Entry, Fixing (clip, cable tie), Grommet, Label; the kind follows what is put
-on the node, and a part (clip, grommet, gland, label) is chosen in Properties.
+**TP-07 Node kinds and items.** A node is a Branch, Connector, Splice, Ground or Entry; the kind follows what is put on it. Clips, cable
+ties, grommets and labels are items on a segment, at so many mm from its end (D-H65): they do not split it. Parts are chosen in
+Properties.
 
 **TP-08 What the canvas shows.** Segment labels `800 · Ø 9.4 · 14` (length, bundle diameter, wire count, routing area);
 connector callouts (tag, housing); splices as dots with their tag; protections as bands ([protection.md](protection.md));

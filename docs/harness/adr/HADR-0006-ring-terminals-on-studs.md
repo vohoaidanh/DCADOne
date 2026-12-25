@@ -1,6 +1,6 @@
 # HADR-0006 - Ring terminals are stacked on the stud's end
 
-**Status:** Proposed (2026-12-23). From D-H16 ("giới hạn số cos") and D-H30 ("có thể phân tuỳ chỉnh"); waits for G2.
+**Status:** Accepted at G2, 2026-12-25 (D-H68); proposed 2026-12-23. From D-H16 ("giới hạn số cos") and D-H30 ("có thể phân tuỳ chỉnh").
 
 ## Context
 

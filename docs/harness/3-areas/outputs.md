@@ -9,12 +9,11 @@ Every table and file the shop, purchasing and test need, for one harness or all;
 
 ## Requirements met
 
-HR-34, HR-101…HR-106, HR-109, HR-128, HR-147; HR-105 and HR-107 (release, changes since) are after v1 (D-H52).
+HR-34, HR-101…HR-106, HR-109, HR-147; HR-105 and HR-107 (release, changes since) are after v1 (D-H52).
 
 ## Reports
 
-Each is a report id of `ReportBuilder.Build`, for one harness or the project, in the export's language (`ReportText`), with
-an *Option* column (D-H40) and a configuration filter.
+Each is a report id of `ReportBuilder.Build`, for one harness or the project, in the export's language (`ReportText`).
 
 | Report (id) | One row per | Columns |
 |---|---|---|

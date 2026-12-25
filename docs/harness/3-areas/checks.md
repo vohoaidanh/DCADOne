@@ -1,16 +1,22 @@
 # Area: checks
 
-Layer 3 of the harness design ([README](../README.md)). Status: **draft 2026-12-23 written ahead of G2 at the owner's
-request; waits for G3.** Rules of the built-in plugin `Dcad.Plugins.DrcHarness` (HADR-0007); they read Engine results only.
+Layer 3 of the harness design ([README](../README.md)). Status: **draft 2026-12-23, split in two 2026-12-25 (D-H66); waits for G3.**
 
 ## Purpose
 
-Find what stops a harness from being built or makes it wrong, show it on the schematic or the topology, and fix it in one
-click where a fix exists.
+Say what stops a harness from being built, where the work is, with the way out beside it. **v1 has no list of harness warnings.** What is
+missing or does not fit is `HarnessNeeds` (derived-data §12a) and shows in *Next*, *To do*, the list of harnesses and the Properties of the
+thing. Judging a design is an add-on after v1; its first rules are kept below.
+
+| In v1, as *needs* | After v1, as design rules of an add-on |
+|---|---|
+| HARN001…HARN004, HARN006…HARN008, HARN010; PHYS001…PHYS006, PHYS008, PHYS014 | HARN005, HARN009, HARN011; PHYS007, PHYS009…PHYS013, PHYS015 |
+
+HARN012 is gone: a wire through a cabinet's wall is not asked about (D-H64).
 
 ## Requirements met
 
-HR-90…HR-92 (and HR-15 through the assignment's issues pane).
+HR-91 (and HR-15 through the list of harnesses and the assignment's issues pane). HR-90 and HR-92 are the add-on's.
 
 ## How EPLAN and Capital do it, and what dcad chooses
 
@@ -35,7 +41,6 @@ Severity: **E** error (the harness cannot be built as drawn), **W** warning (pro
 | HARN009 | W | Forced route no longer a path | *Clear route* |
 | HARN010 | I | Segment length still the draft's default (*to check*) | - |
 | HARN011 | I | Wire drawn on no page (can be turned off per project, DE-04) | - |
-| HARN012 | W | Wall wire not yet decided: one end inside a cabinet, the other outside, no bulkhead, harness not by hand (D-H46) | *Through a bulkhead…* (the cabinet's proposed first), *Through a gland* |
 | PHYS001 | W | Terminal's size range excludes the wire's size (or the sum of two wires) | *Auto-fill* / choose |
 | PHYS002 | W | Seal's diameter range excludes the wire's outer diameter | *Auto-fill* / choose |
 | PHYS003 | W | Cavity with a wire and no terminal | *Auto-fill* |
@@ -62,6 +67,8 @@ terminations, CAN wires not twisted or in a cable pair), CONN001…CONN003, DATA
 connector between them*), parts to choose (*Auto-fill*, choice groups), parts that no longer fit (*Choose them again*), a wire no
 part fits or a pin with no cavity (with *Show wire on the schematic*), a cable in two harnesses, protection; a step bar sums them.
 
+*CK-01…CK-03 are the add-on's, after v1.*
+
 **CK-01 One list.** The checks run with *Check* (`DRC`) and on demand from the harness's issues pane; the panel groups by
 rule, errors first; results are stale after an edit, as today.
 
@@ -69,8 +76,6 @@ rule, errors first; results are stale after an edit, as today.
 protection, path or end placement; else on the schematic page drawing them (`IUiHost.RevealSelection`).
 
 **CK-03 Fix.** A rule's fix runs as one step and the issue goes away; a fix that needs a choice opens its dialog.
-
-**CK-04 Per configuration.** With a configuration chosen (D-H40), entities left out by it are not checked.
 
 ## Tests
 

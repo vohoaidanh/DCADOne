@@ -1,6 +1,6 @@
 # HADR-0002 - One wire number per run
 
-**Status:** Proposed (2026-12-23) by the agent from D-H09 ("Theo bạn đề xuất") and review finding 9; waits for G2.
+**Status:** Accepted at G2, 2026-12-25 (D-H68); proposed 2026-12-23 by the agent from D-H09 ("Theo bạn đề xuất") and review finding 9.
 **Changes** the project invariant "wire numbers are unique" (`docs/04-domain-model.md` §5 item 1, `DocumentValidator`
 `WIRE_NUMBER_DUPLICATE`).
 

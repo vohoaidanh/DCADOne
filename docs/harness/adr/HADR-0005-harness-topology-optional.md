@@ -1,6 +1,6 @@
 # HADR-0005 - A harness may have no topology; cabinet wiring is a harness
 
-**Status:** Proposed (2026-12-23). From D-H11 and D-H25 ("Ok"), D-H33 ("Được"), D-H34 ("Thêm bước 3b"); waits for G2.
+**Status:** Accepted at G2, 2026-12-25 (D-H68); proposed 2026-12-23. From D-H11 and D-H25 ("Ok"), D-H33 ("Được"), D-H34 ("Thêm bước 3b").
 **Changes** the invariant "every harness has a topology" (`Harness.TopologyId` required, `HARNESS_TOPOLOGY_MISSING`).
 
 ## Context

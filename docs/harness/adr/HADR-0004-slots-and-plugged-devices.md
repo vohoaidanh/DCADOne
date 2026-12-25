@@ -1,7 +1,7 @@
 # HADR-0004 - Slots and plugged devices
 
-**Status:** Proposed (2026-12-23). From the owner's decision D-H23 ("Giá cầu chì -> như bạn đề xuất"); the model here is the
-agent's and waits for G2.
+**Status:** Accepted at G2, 2026-12-25 (D-H68); proposed 2026-12-23. From the owner's decision D-H23 ("Giá cầu chì -> như bạn đề xuất"); the model here is the
+agent's.
 
 ## Context
 

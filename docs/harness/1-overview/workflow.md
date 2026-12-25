@@ -144,7 +144,6 @@ BUS002). A click on an issue shows it on the schematic or the topology.
   and core tables, bill of materials, wire markers and harness labels; for a harness with no topology, its wire table and
   cut list. A harness's continuity test ends at the cavities of its inline connectors; a **system test table** follows each
   run across harnesses. Markers print the wire number, or number + harness if the project says so (D-H41).
-- Every row shows its **option expression** (`FOG`), and outputs can be made for one configuration (D-H40).
 - **Overview of the harnesses** (D-H54), the first page the engineer and the shop look at: from each cabinet outwards, what
   leaves it, the harness, the places and parts it goes to, the next harness. To repair the front work light, find `E1`:
   *A30 › X10 › W2 › X20 › W3 › E1*, and wire 17 *K1:87 › X10 cavity 6 › X20 cavity 1 › E1:1* - where to measure.
