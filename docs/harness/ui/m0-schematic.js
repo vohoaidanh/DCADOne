@@ -1,5 +1,5 @@
 // dcad harness mockup - the schematic pages of the mockup machine (m1-data.js), drawn by hand in mm on an A3 page so that
-// the harness cases read at a glance: the main box A30 on the left with its wall connector X10 and two glands, the places
+// the harness cases read at a glance: the main box A30 on the left with its wall connector X10, the places
 // outside framed and named, the inline connector X20 on the line between chassis and roof. Wires are drawn as the engineer
 // would draw them: one line from pin to pin through X10 / X20, each piece listed with its own two ends.
 'use strict';
@@ -8,7 +8,7 @@ const SCHEMATIC = [
   {
     n: 1, title: 'Power supply and starting',
     zones: [BOX, { name: 'Cabin', loc: 'cabin', x: 230, y: 30, w: 170, h: 85 }, { name: 'Engine bay', loc: 'engine_bay', x: 30, y: 205, w: 370, h: 68 }],
-    glands: [{ x: 60, y: 190, label: 'PG16 gland' }, { x: 120, y: 190, label: 'PG11 gland' }],
+    glands: [], // a gland is a hole and an accessory: it is put on the harness (D-H64)
     symbols: [
       { tag: 'F1', kind: 'fuse', x: 60, y: 100, pins: { 'P.2': [60, 90], 'P.1': [60, 110] } },
       { tag: 'F2', kind: 'fuse', x: 95, y: 100, pins: { 'P.2': [95, 90], 'P.1': [95, 110] } },

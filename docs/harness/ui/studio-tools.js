@@ -28,7 +28,7 @@ function placeAt(h, sid, mm) { // the point mm along a bundle, and the bundle's 
   for (let i = 0; i < L.length; i++) { if (left <= L[i] || i === L.length - 1) { const a = pts[i], b = pts[i + 1], f = Math.min(1, left / (L[i] || 1)); return { len: s.len, p: { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f }, ang: Math.atan2(b.y - a.y, b.x - a.x) }; } left -= L[i]; }
 }
 function hitFor(tool, h, p) {
-  const s = scaleOf(h), t = topo(h);
+  const s = scaleOf(h), t = topo(h); if (tool.hit) return tool.hit(h, p);
   if (tool.on === 'part') { let best = null, bd = 60 / s; for (const n of Object.values(t.nodes)) { const k = itemsAt(h, n.id)[0], d = Math.hypot(n.x - p.x, n.y - p.y); if (k && d < bd) { bd = d; best = { part: k, p: { x: n.x, y: n.y } }; } } return best; }
   if (tool.on === 'spot') for (const n of Object.values(t.nodes)) if (!itemsAt(h, n.id).length && Math.hypot(n.x - p.x, n.y - p.y) < 14 / s) return { node: n.id, p: { x: n.x, y: n.y } };
   return spotOn(h, p, 34 / s);
@@ -83,7 +83,7 @@ EXT.overCanvas.push(h => { let last = 0; const now = armed(), seen = new Set(), 
   for (const t of TOOLS) { if (t.fam && seen.has(t.fam)) continue; seen.add(t.fam); if (t.group !== last) b.push('<i></i>'); last = t.group; const F = FAMS[t.fam], u = F ? TOOLS.find(x => x.id === famNow[t.fam]) || t : t; b.push(toolButton(u.id, u.icon, F ? F.name : u.name || u.title.split(':')[0], (F ? F.title : u.title) + ' - drag it onto the harness, or pick it and click', now && (t.fam ? now.fam === t.fam : now === t), t.key)); }
   return `<div class="tray" id="tray">${b.join('')}</div>` + (now && now.fam ? toolChoices(h, now) : ''); });
 function toolChoices(h, now) { // what the tool in the hand can be, and all at once: put on everything, taken off everywhere
-  const n = now.fam === 'cover' ? coveredBy(h, now.id).length : now.fam === 'attach' ? thingsOf(h).filter(x => x.kind === now.id).length : 0, bare = now.fam === 'cover' ? segsOf(h).filter(s => !protOf(h, s)).length : 0;
+  const n = now.fam === 'cover' ? coveredBy(h, now.id).length : now.id === 'gland' ? glandsOn(h).length : now.fam === 'attach' ? thingsOf(h).filter(x => x.kind === now.id).length : 0, bare = now.fam === 'cover' ? segsOf(h).filter(s => !protOf(h, s)).length : 0;
   return `<div class="topts" id="topts">${famTools(now.fam).map(t => `<button class="topt ${t === now ? 'on' : ''}" data-tool="${t.id}" title="${esc(t.title)}">${t.icon}${esc(t.name)}</button>`).join('')}${bare || n ? '<i></i>' : ''}${bare ? `<button class="topt" data-act="coverRest" data-id="${now.id}"><span class="ms">select_all</span>${bare === segsOf(h).length ? 'Whole harness' : `The ${bare} still bare`}</button>` : ''}${n ? `<button class="topt off" data-act="kindOff" data-id="${now.id}"><span class="ms">delete</span>Take off all ${n}</button>` : ''}</div>`;
 }
 const toolPrompt = t => { const box = $('#center .prompt'); if (box) box.innerHTML = `<b>${esc(t.title.split(':')[0])}</b> · ${t.hint || `click ${t.on === 'part' ? 'a part' : 'the place on the harness'}`} · Esc puts it back`; };

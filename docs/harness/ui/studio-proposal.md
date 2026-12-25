@@ -341,3 +341,17 @@ The agent's runs with pointer events on W1: whole harness on and off (1 step eac
 Del (0 conduits, 11 bundles), eye (project unchanged, the sheet has all 11), the 110 pairs of Shift + click, window, size 29 and start
 100 mm, three clips (no bundle cut), one slid to another bundle, two changed to grommets, a label's words and place, a cut through
 a covered bundle, a bundle removed (nothing left of it), undo to the start; the runs of §13 to §15 again.
+
+## 17. Cabinets: glands on the harness (2026-12-25; D-H64, CB-05, CB-06)
+
+S18 `studio-glands.js`. The schematic of the demo machine draws no gland and its wires name none. Quick start meets *A30 wall*, one
+harness for each group of parts that hang together outside. *Attach ▸ Gland* puts one in the wall, or one more way in anywhere; its
+settings (size, ticks, mm inside) are the same in the right panel and in its window, which draws the nut with what goes through.
+
+The agent's runs: a gland at the wall (1 step, topology unchanged), a second one on M1's branch (wire 9 moves to it), ticks both ways,
+ticked wires stay when lengths change, 450 mm inside adds 450 mm to the cut length, size PG9 in the BOM, each taken off and all at
+once (40 of 40 wires still in a harness), merge and delete of the harness, no gland on the schematic; undo exact; the runs of §13 to §16
+again. The 12 branch choices of wires 4, 9, 17, 21 work.
+
+Not in the mockup: a harness that passes through a cabinet (in by one gland, out by another), glands of the maker's catalogue, more than
+one cabinet (the demo machine has one).

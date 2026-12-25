@@ -129,7 +129,7 @@ CARDS.bundle = {
       <div class="psec">On this bundle</div><div class="row"><button class="btn" data-act="cardCut"><span class="ms">content_cut</span>Cut here…</button><button class="btn" data-act="cardBend"><span class="ms">turn_slight_right</span>Bend</button><button class="btn" data-act="cardDel" style="color:var(--err)"><span class="ms">delete</span>Remove</button></div></div></div>`;
   },
 };
-// ---- a splice, a gland: its wires
+// ---- a splice: its wires
 CARDS.point = {
   width: 460, valid: (C, h) => !!nodeOfItem(h, C.k), title: C => `<span class="ms">${ICON[itemKind(C.k)]}</span><b class="mono">${esc(label(C.k))}</b><span class="dim">${esc(itemDesc(C.k))}</span>`,
   html: (C, h) => { const ws = itemWires(C.k).filter(w => wireHarness(w).h === h), sp = itemKind(C.k) === 'splice'; return ws.map(wireBox).join('') + (sp && ws.length === 2 ? `<div class="row" style="padding-top:6px"><button class="btn" data-act="dropSplice" data-tag="${esc(C.k.split('.')[0])}">Take it out: its two wires become one</button></div>` : ''); },
@@ -161,7 +161,7 @@ CARDS.measure = {
 
 // ---- what the windows do
 const boxOf = el => el ? el.getBoundingClientRect() : null;
-function openItem(k, at, more) { const kind = itemKind(k); ST.sel = { kind: 'item', id: k }; ST.hi = null; openCard(kind === 'connector' ? 'connector' : ringEnds(curH()).some(e => e.item === k) ? 'ring' : 'point', Object.assign({ k }, more), at); render(); }
+function openItem(k, at, more) { const kind = itemKind(k); ST.sel = { kind: 'item', id: k }; ST.hi = null; openCard(kind === 'connector' ? 'connector' : kind === 'gland' ? 'gland' : ringEnds(curH()).some(e => e.item === k) ? 'ring' : 'point', Object.assign({ k }, more), at); render(); }
 function setWire(num, f, what) { // a wire is one thing on the schematic and in every harness it runs through
   const before = S.harnesses.filter(x => x.topology).reduce((n, x) => n + openChoices(x.id).bad.length, 0); if (!cmd(what, () => { for (const w of S.wires) if (w.num === num) Object.assign(w, f); S.byHarness = [...new Set((S.byHarness || []).concat([num]))]; })) return;
   render(); const now = S.harnesses.filter(x => x.topology).reduce((n, x) => n + openChoices(x.id).bad.length, 0); toast(`${what}, on the schematic too${now > before ? `: ${now - before} part${now - before > 1 ? 's' : ''} on it no longer fit` : ''}`, true);

@@ -18,7 +18,7 @@ function loadStart() {
   }
   s.ends = {};
   s.wires = START.wires.map((w, i) => ({ id: 'w' + (i + 1), num: w[0], a: parsePin(w[1]), b: parsePin(w[2]),
-    color: w[3], csa: w[4], signal: w[5], gland: w[6] || null, hand: null }));
+    color: w[3], csa: w[4], signal: w[5], gland: null, hand: null }));
   s.nextWire = s.wires.length + 1;
   s.nextHarness = s.harnesses.length + 1;
   s.topo = {}; s.other = {}; s.nextNode = 1;
@@ -81,7 +81,7 @@ function wireHarness(w) {
   if (wall) r.wall = wall;
   return r;
 }
-// a wall wire enters its cabinet through the gland it passes; one entry per gland (wires with no gland share one)
+// a wall wire enters its cabinet through the gland it goes through on the harness (w.gland, studio-glands.js), else through the wall as it is
 const entryKey = (w, wall) => 'cab:' + wall + (w.gland ? '/' + w.gland : '');
 // what a wire's end is on a harness drawing: the connector / stud / ground point it is on, or the gland it enters by
 function placedKey(w, pin) { const wall = wallOf(w); return wall && insideOf(pin) === wall ? entryKey(w, wall) : endOf(pin); }

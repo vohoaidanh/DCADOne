@@ -18,13 +18,13 @@ const M = { ops: 0, switches: 0, views: 0, t0: null };
 // after each render. A section says its tab of the right panel with inTab(tab, f): studio-props.js. Tools and the dialogs of
 // the things on the drawing are lists too: TOOLS (studio-tools.js), CARDS (studio-cards.js)
 const inTab = (tab, f) => Object.assign(f, { tab });
-const EXT = { schClick: null, schBar: null, tabBadges: [], cableOf: null, harnessTop: [], layers: [], itemSections: [], segSections: [], harnessSections: [], checks: [], toolbar: [], drags: [], drops: [], onSplit: [], place: {}, overCanvas: [], drawn: [], after: [], keys: {} };
+const EXT = { schClick: null, schBar: null, tabBadges: [], cableOf: null, harnessTop: [], layers: [], itemSections: [], segSections: [], harnessSections: [], checks: [], toolbar: [], drags: [], drops: [], onSplit: [], settle: [], place: {}, overCanvas: [], drawn: [], after: [], keys: {} };
 
 // ================= model helpers (the page's view of m1-model.js)
 // two steps the engineer did as one (make a harness by dropping its first part) become one undo step and one operation
 function mergeLast(description) { const last = undoStack.pop(), prev = undoStack[undoStack.length - 1]; if (!last || !prev) { if (last) undoStack.push(last); return; } prev.description = description; M.ops--; }
 function tick() { M.ops++; if (!M.t0) M.t0 = Date.now(); }
-function cmd(description, change) { const ok = run(description, change); if (ok) tick(); return ok; }
+function cmd(description, change) { const ok = run(description, () => { const r = change(); if (r !== false) EXT.settle.forEach(f => f()); return r; }); if (ok) tick(); return ok; }
 const topo = h => { S.topo[h] = S.topo[h] || { nodes: {}, segs: {} }; S.other[h] = S.other[h] || {}; return S.topo[h]; };
 function addHarness(f) {
   const id = 'h' + S.nextHarness++, used = new Set(S.harnesses.map(x => x.color));
@@ -33,7 +33,7 @@ function addHarness(f) {
   return id;
 }
 // the parts a harness is made of: connectors (and the outside half of a wall connector, each half of an inline connector),
-// studs, ground points, splices that have wires, and the glands wires pass into a cabinet. What lies inside a cabinet is
+// studs, ground points, splices that have wires, and where wires go into a cabinet: its wall, and the glands put in it. What lies inside a cabinet is
 // its own wiring, not a part here.
 function allItems() {
   const out = [];
@@ -41,17 +41,17 @@ function allItems() {
     if (d.cabinet && (d.side || {})[p] !== 'outside') continue;
     const k = endKey(d.tag, p); if (wiresAt(k).length) out.push(k);
   }
-  const gl = new Set(); for (const w of S.wires) { const wall = wallOf(w); if (wall) gl.add(entryKey(w, wall)); }
+  const gl = new Set(); for (const w of S.wires) { const wall = wallOf(w); if (wall) gl.add(entryKey(w, wall)); } for (const o of Object.values(S.other || {})) for (const k of Object.keys(o)) if (k.startsWith('cab:')) gl.add(k); // a way in that is on a drawing stays, wires or not
   return out.concat([...gl]);
 }
 function itemKind(k) { if (k.startsWith('cab:')) return 'gland'; const [d, p] = k.split('.'); return portKind(d, p); }
 function label(k) {
-  if (k.startsWith('cab:')) { const [c, g] = k.slice(4).split('/'); return c + ' ' + (g || 'entry'); }
+  if (k.startsWith('cab:')) return k.slice(4).split('/')[0] + ' ' + glandName(k);
   const [d, p] = k.split('.'), dv = dev(d);
   return itemKind(k) === 'connector' || Object.keys(dv.ports).length > 1 ? d + '.' + p : d;
 }
 function itemDesc(k) {
-  if (k.startsWith('cab:')) return 'Gland in the wall of ' + k.slice(4).split('/')[0];
+  if (k.startsWith('cab:')) return (glandOf(k) ? 'Gland in the wall of ' : 'Where it goes into ') + k.slice(4).split('/')[0];
   const [d, p] = k.split('.'), dv = dev(d);
   return dv.desc + ((dv.side || {})[p] ? ' · ' + dv.side[p] + ' half' : dv.inline ? ' · half ' + p : '');
 }
@@ -102,17 +102,21 @@ function grow(seed, blocked) {
   }
   return order;
 }
+// what goes through a cabinet's wall by itself: one harness for each group of parts that hang together outside (D-H64)
+function wallGroups(k, blocked) {
+  const out = [], done = new Set(); for (const w of itemWires(k)) { if (wireHarness(w).h) continue; const o = otherOf(w, k); if (!o || done.has(o) || blocked(o)) continue;
+    const order = itemKind(o) === 'ground' ? [o] : grow(o, blocked); order.forEach(x => { if (itemKind(x) !== 'ground') done.add(x); }); out.push([k].concat(order.filter(x => x !== k))); } return out;
+}
 function suggestions() {
   const out = [], items = allItems();
   for (const c of S.devices.filter(d => d.isCabinet)) { const n = wiresInside(c.tag).length; if (n && !cabinetHarness(c.tag)) out.push({ kind: 'cabinet', cab: c.tag, name: 'Main box ' + c.tag + ' wiring', wires: n }); }
   const blocked = k => itemKind(k) === 'connector' && !!ownerOf(k);
-  const seeds = items.filter(k => k.startsWith('cab:') && !placedHarnesses(k).length)
-    .concat(items.filter(k => { if (k.startsWith('cab:') || blocked(k)) return false; const [d, p] = k.split('.'), dv = dev(d); return (dv.side || {})[p] === 'outside' || (dv.inline && !dv.cabinet); }));
-  const covered = new Set();
-  for (const s of seeds) {
-    if (covered.has(s)) continue;
-    const order = grow(s, blocked); if (order.length < 2) continue;
-    order.forEach(k => { if (itemKind(k) === 'connector' || k.startsWith('cab:')) covered.add(k); });
+  const seeds = items.filter(k => k.startsWith('cab:')).concat(items.filter(k => { if (k.startsWith('cab:') || blocked(k)) return false; const [d, p] = k.split('.'), dv = dev(d); return (dv.side || {})[p] === 'outside' || (dv.inline && !dv.cabinet); }));
+  const covered = new Set(), groups = seeds.flatMap(s => s.startsWith('cab:') ? wallGroups(s, blocked) : [[s]]);
+  for (const g of groups) {
+    const s = g[0]; if (covered.has(s)) continue;
+    const order = g.length > 1 ? g : grow(s, blocked); if (order.length < 2) continue;
+    order.forEach(k => { if (itemKind(k) === 'connector') covered.add(k); });
     const set = new Set(order);
     const wires = S.wires.filter(w => set.has(placedKey(w, w.a)) && set.has(placedKey(w, w.b)) && !(insideOf(w.a) && insideOf(w.b)));
     const codes = [...new Set(order.filter(k => !k.startsWith('cab:') && itemKind(k) !== 'ground').map(itemPlace).filter(c => c && c !== '-'))];
@@ -277,6 +281,7 @@ function addAllWired(h) {
 function removeItem(h, k) {
   return cmd(`Take ${label(k)} off ${htag(h)}`, () => {
     const n = nodeOfItem(h, k); if (!n) return false;
+    if (glandOf(k)) { dropGland(h, k); return; }
     if (itemKind(k) === 'connector') S.ends[k] = Object.assign({}, S.ends[k], { node: null, hand: null }); else delete S.other[h][k];
     letGo(h, n);
   });
@@ -307,7 +312,7 @@ function routes(h) {
     const path = na && nb ? shortest(h, na, nb) : null;
     const why = !na || !nb ? [!na && label(ka), !nb && label(kb)].filter(Boolean).join(', ') + ' not on the drawing' : !path ? 'the bundles do not join' : null;
     const len = path ? path.reduce((s, id) => s + t.segs[id].len, 0) : null;
-    return { w, path, why, cut: len === null ? null : Math.ceil((len + 2 * ALLOW) / STEP) * STEP, check: path ? path.some(id => t.segs[id].check) : false };
+    return { w, path, why, cut: len === null ? null : Math.ceil((len + 2 * ALLOW + (w.inside || 0)) / STEP) * STEP, check: path ? path.some(id => t.segs[id].check) : false };
   });
 }
 // bundle diameter (routing.md): KB × √Σd² over what is in the bundle - a loose wire by its outer diameter, a cable once by
@@ -416,7 +421,7 @@ function drawSvg(h, p) {
       const cx = n.x - oy * off, cy = n.y + ox * off, d = `data-item-on="${esc(k)}"`;
       if (kind === 'connector') { const half = !!dev(k.split('.')[0]).inline;
         marks += `<g class="item conn ${half ? 'half' : ''} ${isSel ? 'sel' : ''}" ${d} transform="translate(${cx},${cy}) rotate(${ang})"><line x1="0" y1="0" x2="6" y2="0" class="tail"/><rect x="6" y="-12" width="30" height="24" rx="3" class="body"/><rect x="15" y="-16" width="10" height="4" rx="1" class="latch"/><rect x="36" y="-12" width="4" height="24" class="face"/><line x1="12" y1="-5" x2="30" y2="-5" class="rib"/><line x1="12" y1="0" x2="30" y2="0" class="rib"/><line x1="12" y1="5" x2="30" y2="5" class="rib"/></g>`; }
-      else if (kind === 'gland') marks += `<g class="item" ${d} transform="translate(${cx},${cy}) rotate(${ang})"><rect x="-7" y="-9" width="10" height="18" rx="2" class="gland"/><line x1="6" y1="-30" x2="6" y2="30" class="wallline"/>${[-24, -14, -4, 6, 16].map(y => `<line x1="6" y1="${y}" x2="14" y2="${y + 8}" class="hatch"/>`).join('')}</g>`;
+      else if (kind === 'gland') marks += `<g class="item" ${d} transform="translate(${cx},${cy}) rotate(${ang})">${glandOf(k) ? '<rect x="-9" y="-8" width="15" height="16" rx="2" class="gland"/><path d="M-4,-8 v16 M1,-8 v16" class="glr"/><rect x="6" y="-11" width="4" height="22" rx="1" class="gland"/>' : '<line x1="0" y1="0" x2="16" y2="0" class="tail"/>'}<line x1="6" y1="-30" x2="6" y2="30" class="wallline"/>${[-24, -14, -4, 6, 16].map(y => `<line x1="6" y1="${y}" x2="14" y2="${y + 8}" class="hatch"/>`).join('')}</g>`;
       else if (kind === 'splice') marks += `<circle class="item splice" ${d} cx="${cx}" cy="${cy}" r="7"/>`;
       else marks += `<g class="item ring ${isSel ? 'sel' : ''}" ${d} transform="translate(${cx},${cy}) rotate(${ang})"><line x1="0" y1="0" x2="10" y2="0" class="tail"/><circle cx="19" cy="0" r="9" class="ringo"/><circle cx="19" cy="0" r="3.5" class="ringi"/></g>`;
       const dist = kind === 'connector' ? 54 : kind === 'gland' ? 30 : kind === 'splice' ? 14 : 34;

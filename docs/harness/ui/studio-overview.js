@@ -65,8 +65,8 @@ function overviewSvg() {
   let y = 0;
   for (const c of T.cabs) { const y0 = y; let ry = y;
     for (const n of c.roots) { measure(n); const es = n.entries, eh = 12.5; n.H = Math.max(n.H, es.length * eh); n.y = ry + 11;
-      es.forEach((e, i) => { const ey = ry + 6 + i * eh, id = 'e:' + n.h + ':' + e.k, gl = e.k.startsWith('cab:'), tag = gl ? (e.k.split('/')[1] || 'entry') : e.k.split('.')[0]; line(88, ey, 100, n.y, id, gl ? 'gland' : 'conn');
-        g += `<g class="oj ${gl ? 'gl' : ''} ${cls(id)}" ${gl ? '' : `data-ovfind="${esc(tag)}"`}><rect x="54" y="${ey - 5}" width="34" height="10" rx="1"/><text x="56" y="${ey - 0.6}" class="ot">${esc(tag)}</text><text x="56" y="${ey + 3.7}" class="od">${gl ? 'gland' : 'wall connector'}</text></g>`; });
+      es.forEach((e, i) => { const ey = ry + 6 + i * eh, id = 'e:' + n.h + ':' + e.k, gl = e.k.startsWith('cab:'), tag = gl ? (glandName(e.k)) : e.k.split('.')[0]; line(88, ey, 100, n.y, id, gl ? 'gland' : 'conn');
+        g += `<g class="oj ${gl ? 'gl' : ''} ${cls(id)}" ${gl ? '' : `data-ovfind="${esc(tag)}"`}><rect x="54" y="${ey - 5}" width="34" height="10" rx="1"/><text x="56" y="${ey - 0.6}" class="ot">${esc(tag)}</text><text x="56" y="${ey + 3.7}" class="od">${gl ? glandOf(e.k) ? 'gland' : 'through the wall' : 'wall connector'}</text></g>`; });
       block(n, 100, ry); ry += n.H + 9; }
     const H = Math.max(52, ry - 9 - y0), rows = []; for (let i = 0; i < c.inside.length; i += 4) rows.push(c.inside.slice(i, i + 4));
     g += `<g class="oc ${cls('c:' + c.tag)}" data-ovfind="${esc(c.tag)}"><rect x="0" y="${y0}" width="54" height="${H}" rx="1.5"/><text x="4" y="${y0 + 8}" class="oct">${esc(c.tag)}</text><text x="4" y="${y0 + 14.5}" class="od2">${esc(c.desc)}</text>${c.wiring ? `<text x="4" y="${y0 + 20.5}" class="od">${esc(htag(c.wiring))} · ${wiresOfH(c.wiring).length} wires inside</text>` : ''}</g>`;
@@ -78,7 +78,7 @@ function overviewSvg() {
   return `<svg class="sheetsvg ovs" viewBox="0 0 420 297" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="297" fill="#fff"/><rect x="5" y="5" width="410" height="287" class="fr"/><rect x="10" y="10" width="400" height="277" class="fr2"/>
     <text x="14" y="21" class="ttag">Harnesses of the machine</text><text x="14" y="27" class="st">from the cabinet outwards${way ? ' · ' + esc(way) : ''}</text><text x="406" y="21" class="st" text-anchor="end">demo machine · 2026-12-25</text>
     <g transform="translate(14,36) scale(${sc})">${g}</g>
-    <g transform="translate(14,283)"><path d="M0,0 h10" class="ow conn"/><text x="12" y="1" class="st">through a connector</text><path d="M50,0 h10" class="ow gland"/><text x="62" y="1" class="st">through a gland</text><path d="M96,0 h10" class="ow"/><text x="108" y="1" class="st">to the parts at a place</text></g></svg>`;
+    <g transform="translate(14,283)"><path d="M0,0 h10" class="ow conn"/><text x="12" y="1" class="st">through a connector</text><path d="M50,0 h10" class="ow gland"/><text x="62" y="1" class="st">through the wall or a gland</text><path d="M106,0 h10" class="ow"/><text x="118" y="1" class="st">to the parts at a place</text></g></svg>`;
 }
 // A30 › X10 › W2 › X20 › W3 › E1
 function wayText(F) {
@@ -87,7 +87,7 @@ function wayText(F) {
 }
 function wayFrom(T, h, d) {
   let n = T.nodes[h]; if (!n) return d.tag; const out = d.inline && n.via === d.tag ? [] : [d.tag];
-  while (n) { out.unshift(htag(n.h)); if (n.via) out.unshift(n.via); else if (n.entries.length) { out.unshift(n.entries.map(e => e.k.startsWith('cab:') ? e.k.split('/')[1] || 'entry' : e.k.split('.')[0]).join(' / ')); out.unshift(n.entries[0].cab); } n = T.nodes[n.parent]; }
+  while (n) { out.unshift(htag(n.h)); if (n.via) out.unshift(n.via); else if (n.entries.length) { out.unshift(n.entries.map(e => e.k.startsWith('cab:') ? glandName(e.k) : e.k.split('.')[0]).join(' / ')); out.unshift(n.entries[0].cab); } n = T.nodes[n.parent]; }
   return out.join(' › ');
 }
 // ---- the page

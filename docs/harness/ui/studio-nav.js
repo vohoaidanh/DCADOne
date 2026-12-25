@@ -74,7 +74,7 @@ function partMenu(k, h, x, y, at) { // at: the cavity or the wire that was point
 
 function segMenu(sid, x, y) { ST.sel = { kind: 'seg', id: sid }; render(); showMenu(x, y, '<div class="mh">Bundle</div>' + mi('tune', 'Properties…', ['segProps', sid]) + mi('straighten', 'Length…', ['segDo', 'segLenAct', sid]) + mi('shield', 'Protection…', ['cover']) + mi('content_cut', 'Cut the harness here…', ['segDo', 'segCut', sid]) + mi('turn_slight_right', 'Bend', ['segDo', 'segBendAct', sid]) + ((topo(curH()).segs[sid].bends || []).length ? mi('horizontal_rule', 'Straighten', ['straight', sid]) : '') + '<div class="msep"></div>' + mi('delete', 'Remove', ['segDo', 'delSel', sid], 'danger')); }
 // ---- the lists
-const KIND_GROUPS = [['Connectors', k => itemKind(k) === 'connector'], ['Studs and ground points', k => ['stud', 'ground', 'blade', 'terminal'].includes(itemKind(k))], ['Splices', k => itemKind(k) === 'splice'], ['Glands', k => itemKind(k) === 'gland']];
+const KIND_GROUPS = [['Connectors', k => itemKind(k) === 'connector'], ['Studs and ground points', k => ['stud', 'ground', 'blade', 'terminal'].includes(itemKind(k))], ['Splices', k => itemKind(k) === 'splice'], ['Into a cabinet', k => itemKind(k) === 'gland']];
 function harnessRow(x, q, hit) {
   const h = x.id, on = ST.page !== 'overview' && ST.h === h, items = x.topology ? placedItems(h) : [], open = q ? hit.length > 0 : ST.hopen[h] !== undefined ? ST.hopen[h] : on && x.topology, todo = x.topology ? sheetReadiness(h) : [], badge = EXT.tabBadges.map(f => f(h)).join('');
   if (ST.rename === h) return `<div class="hrow on ren"><span class="sw" style="background:${x.color}"></span><input id="renTag" value="${esc(x.tag)}" title="Tag"><input id="renName" value="${esc(x.name)}" title="Name"></div>`;

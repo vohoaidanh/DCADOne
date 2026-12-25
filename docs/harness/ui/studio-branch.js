@@ -42,8 +42,7 @@ function moveBranch(num, P, Q) {
   let back = way.hops.slice(k).reverse().map(x => ({ dev: x.dev, enter: x.exit, exit: x.enter, cav: freeCavity(x.dev) })), cur = parsePin(Q);
   if (back.some(x => !x.cav)) back = []; // no free cavity on the way: one wire, shown as going between harnesses
   for (const x of back) { S.wires.push(Object.assign({}, keep.w, { id: 'w' + S.nextWire++, a: cur, b: { dev: x.dev, port: x.enter, pin: x.cav }, hand: null, gland: null })); cur = { dev: x.dev, port: x.exit, pin: x.cav }; }
-  setEnd(keep.w, keep.from, cur); keep.w.hand = null; const wall = wallOf(keep.w); if (!wall) keep.w.gland = null;
-  else if (!keep.w.gland) { const by = S.wires.find(w => way.runs.includes(w.num) && w.gland && wallOf(w) === wall); if (by) keep.w.gland = by.gland; } // through the wall where the signal already goes
+  setEnd(keep.w, keep.from, cur); keep.w.hand = null; delete keep.w.glandHand; // which gland it goes through follows (studio-glands.js)
   if (kindOfPin(P) === 'splice' && wiresAt(endOf(parsePin(P))).length === 2) dropSplice(parsePin(P).dev);
 }
 // a splice that joins only two wires is not needed: they become one wire, the number of the longer run, the larger size
@@ -73,8 +72,8 @@ function branchBody(num, P, Q, splice) { if (P !== Q && moveBranch(num, P, Q) ==
 function wireFacts() {
   let mm = 0, open = 0, draft = false; for (const x of S.harnesses.filter(y => y.topology)) for (const r of routes(x.id)) { if (r.cut) { mm += r.cut; draft = draft || r.check; } else open++; }
   const cav = new Set(); for (const w of S.wires) for (const e of [w.a, w.b]) if (inlinePin(e)) cav.add(e.dev + ' cavity ' + e.pin);
-  const walls = S.wires.filter(w => wallOf(w)); // wires through a cabinet wall, and those nobody said how
-  return { none: S.wires.filter(w => { const r = wireHarness(w); return !r.h && r.src !== 'cross'; }).length, walls: walls.map(w => w.num + ' through ' + (w.gland || '?')), mm, open, draft, cav, n: S.wires.length, cross: S.wires.filter(w => wireHarness(w).src === 'cross').length, splices: S.devices.filter(d => d.ports.S === 'splice').map(d => d.tag) };
+  const walls = S.wires.filter(w => wallOf(w)); // wires through a cabinet wall
+  return { none: S.wires.filter(w => { const r = wireHarness(w); return !r.h && r.src !== 'cross'; }).length, walls: walls.map(w => w.num), mm, open, draft, cav, n: S.wires.length, cross: S.wires.filter(w => wireHarness(w).src === 'cross').length, splices: S.devices.filter(d => d.ports.S === 'splice').map(d => d.tag) };
 }
 // which wires carry the moved wire's current now, and which no longer: the wires between the signal's feed (a fuse or relay
 // in the cabinet, a stud, a ground point) and the point it branches from, after and before
@@ -86,7 +85,7 @@ function loadChange(num, P, Q) {
 }
 function effectOf(num, P, Q, splice) {
   const before = JSON.stringify(S), a = wireFacts(), { more, less } = loadChange(num, P, Q); let b = null, two = false;
-  try { if (branchBody(num, P, Q, splice) !== false) { b = wireFacts(); two = !splice && sealedPin(Q) && runsAt(Q).length > 1; } } finally { S = JSON.parse(before); }
+  try { if (branchBody(num, P, Q, splice) !== false) { EXT.settle.forEach(f => f()); b = wireFacts(); two = !splice && sealedPin(Q) && runsAt(Q).length > 1; } } finally { S = JSON.parse(before); }
   if (!b) return null; const good = [], bad = [], d = b.mm - a.mm, freed = [...a.cav].filter(c => !b.cav.has(c)), used = [...b.cav].filter(c => !a.cav.has(c));
   if (d && b.open <= a.open) (d < 0 ? good : bad).push(`${(Math.abs(d) / 1000).toFixed(2)} m of wire ${d < 0 ? 'less' : 'more'}${a.draft ? ' (lengths from the draft)' : ''}`);
   if (freed.length) good.push('frees ' + freed.join(', ')); if (used.length) bad.push('takes ' + used.join(', '));
@@ -94,7 +93,7 @@ function effectOf(num, P, Q, splice) {
   if (two) bad.push(`two wires in a sealed cavity of ${label(endOf(parsePin(Q)))}: the seal takes one`);
   if (more.length) bad.push(`wire ${more.join(', ')} now also carries the current of ${num}: check its size`);
   if (less.length) good.push(`wire ${less.join(', ')} no longer carries the current of ${num}`);
-  for (const t of b.walls.filter(x => !a.walls.includes(x))) bad.push(t.endsWith('?') ? `wire ${t.split(' ')[0]} passes the cabinet wall: say through which gland` : `wire ${t}`);
+  for (const t of b.walls.filter(x => !a.walls.includes(x))) bad.push(`wire ${t} goes through the cabinet wall`);
   if (b.none > a.none) bad.push(`${b.none - a.none} wire${b.none - a.none > 1 ? 's' : ''} would be in no harness`);
   if (b.cross > a.cross) bad.push('goes between two harnesses: needs an inline connector');
   return { good, bad, stop: two };
@@ -166,7 +165,7 @@ pageNow = function (pg) {
   const pages = SCHEMATIC.map(withSyms), me = pages[SCHEMATIC.indexOf(pg)] || withSyms(pg), notes = me.notes.slice(), wires = me.wires.filter(w => !redraw.has(w[0]));
   for (const w of S.wires.filter(x => redraw.has(x.num))) {
     const a = pinText(w.a), b = pinText(w.b), home = pages.find(z => pinAt(z, a) && pinAt(z, b));
-    if (home === me) { const pts = autoLine(me, pinAt(me, a), pinAt(me, b)); wires.push([w.num, a, b, pts]); if (w.gland && wallOf(w)) notes.push({ x: pts[1][0] + 2, y: (pts[0][1] + pts[1][1]) / 2 + 6, text: `${w.num} through ${w.gland}` }); }
+    if (home === me) { const pts = autoLine(me, pinAt(me, a), pinAt(me, b)); wires.push([w.num, a, b, pts]); }
     else if (!home) for (const [p, o] of [[a, b], [b, a]]) { const at = pinAt(me, p); if (!at || pages.find(z => pinAt(z, p)) !== me) continue; const x = at.x + (at.dx || (at.dy ? 0 : 1)) * 12, y = at.y + at.dy * 12, op = pages.find(z => pinAt(z, o)); wires.push([w.num, p, o, [[at.x, at.y], [x, y]]]); notes.push({ x: x + 1, y: y - 1, text: `${w.num} → ${o}${op ? ', page ' + op.n : ''}` }); }
   }
   const touches = d => wires.filter(w => w[3].some((p, i) => { const q = w[3][i + 1]; if (!q) return p[0] === d[0] && p[1] === d[1]; return d[0] >= Math.min(p[0], q[0]) && d[0] <= Math.max(p[0], q[0]) && d[1] >= Math.min(p[1], q[1]) && d[1] <= Math.max(p[1], q[1]); })).length;

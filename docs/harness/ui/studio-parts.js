@@ -128,7 +128,7 @@ const allThings = () => S.things || [], thingsOf = h => allThings().filter(x => 
 function putThing(h, kind, seg, mm) { delete ST.hide[kind]; return cmd(`${kindName(kind)} on ${htag(h)}`, () => { S.things = allThings().concat([{ id: 'x' + S.nextNode++, seg, mm, kind }]); }); }
 const takeThings = ids => cmd(ids.length === 1 ? `Take a ${kindName(thingById(ids[0]).kind).toLowerCase()} off` : `Take ${ids.length} off`, () => { S.things = allThings().filter(x => !ids.includes(x.id)); });
 function sweep() { const has = id => Object.values(S.topo).some(t => t.segs[id]); if (S.things) S.things = S.things.filter(x => has(x.seg)); for (const P of Object.values(S.prot || {})) for (const id of Object.keys(P)) if (!has(id)) delete P[id]; } // nothing stays of a bundle that is gone
-const KIND_NAMES = { conduit: 'Conduit', sleeve: 'Braid', shrink: 'Shrink', tape: 'Tape', clip: 'Clip', grommet: 'Grommet', label: 'Label' }, kindName = k => KIND_NAMES[k] || (LIB.protections[k] || LIB.fixings[k] || { name: k }).name;
+const KIND_NAMES = { conduit: 'Conduit', sleeve: 'Braid', shrink: 'Shrink', tape: 'Tape', clip: 'Clip', grommet: 'Grommet', label: 'Label', gland: 'Gland' }, kindName = k => KIND_NAMES[k] || (LIB.protections[k] || LIB.fixings[k] || { name: k }).name;
 ST.hide = {}; // what the page does not show now: a kind, 'len' or 'info'. The page's own, not the project's: the prints have everything
 
 // ---- the drawing: protections under the bundles, fixings on their nodes
@@ -194,7 +194,8 @@ function harnessBom(h) {
     if (p.kind === 'tape') add('Protections', LIB.protections.tape.name, Math.PI * d * len / (19 * 0.5) / 1000, 'm');
     else add('Protections', LIB.protections[p.kind].name + ' ' + segSize(h, sid, b) + ' mm', len / 1000, 'm'); }
   for (const x of thingsOf(h)) if (x.kind === 'label') add('Labels', 'Bundle label', 1); else add('Fixings', LIB.fixings[x.kind].name, 1);
-  const rs = routes(h).filter(r => r.cut), order = ['Housings', 'Terminals', 'Seals', 'Cavity plugs', 'Ring terminals', 'Protections', 'Fixings', 'Labels'];
+  for (const g of glandsOn(h)) add('Glands', glandSize(g) ? 'Cable gland ' + glandSize(g) + ' with lock nut' : 'Cable gland, no wire yet', 1);
+  const rs = routes(h).filter(r => r.cut), order = ['Housings', 'Terminals', 'Seals', 'Cavity plugs', 'Ring terminals', 'Protections', 'Fixings', 'Labels', 'Glands'];
   return { rows: Object.values(rows).sort((a, b2) => order.indexOf(a.group) - order.indexOf(b2.group)), wires: { count: rs.length, cut: rs.reduce((n, r) => n + r.cut, 0), cu: rs.reduce((n, r) => n + r.w.csa * r.cut * 0.00896, 0) } };
 }
 EXT.harnessSections.push(inTab('bom', h => {

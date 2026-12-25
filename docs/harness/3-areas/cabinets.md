@@ -40,11 +40,14 @@ devices inside A30 propose A30-W. *F3:2 → XT2:4 is in A30-W with no assignment
 location's default or a harness by hand. Each half has its housing, chart and view side (D-H19). Wires through it are runs
 (one number each side, HADR-0002). *X10, 12 pins, plugs on both sides: X10.IN in A30-W, X10.OUT in W3.*
 
-**CB-05 Entry node.** On the topology of an outside harness, a node end *Make entry ▸ A30* (kind `Entry`) with a gland or
-grommet part. A wire of that harness whose end is on a device inside A30 (XT2, not a bulkhead half) ends at the entry node;
+**CB-05 Entry node.** An outside harness meets the wall of A30 at a node of kind `Entry`, made by Quick start or by adding
+*A30 wall* from the parts; it has no gland until one is put in. A wire of that harness whose end is on a device inside A30 (XT2, not a bulkhead half) ends at the entry node;
 its *Inside A30* length is a column of the harness's wire table, may stay empty, and is added to its cut length (D-H33).
-Any number of glands may be put on the harness with the *Gland* tool; the Properties of a gland list the wires and cables into A30 with
-a tick for those that go through it, and until ticked a wire goes in by the nearest (D-H64). The schematic draws no gland.
+*Gland* (tools, *Attach*) dropped on the wall puts a gland there; dropped anywhere else on the harness it adds a bundle that ends in
+one more entry. Any number may be put on. The Properties of a gland list the wires into A30 with a tick for those that go through
+it: a tick brings the wire here, taking it away sends it by the nearest other entry; the cores of a cable go together; the only way in
+cannot be unticked. A wire not ticked by hand goes in by the nearest entry of its harness, worked out again after every change
+(D-H64). Taking the last gland off leaves the bare wall, so its wires still have a way in. The schematic draws no gland.
 *Wire c from XT2:7 to B5 through PG16 in W3: path B5 → … → entry A30, inside 450 mm.* A harness that passes **through** a
 cabinet (in by one gland, out by another, nothing wired inside) has two entry nodes of that cabinet joined by an ordinary
 segment.
@@ -53,7 +56,8 @@ segment.
 belonging to no cabinet, entry nodes lose their cabinet; deleting A20 unplugs its devices (they stay in their circuits).
 
 **CB-06 Glands.** The entry node's part is proposed from the diameter of what passes it: one cable's outer diameter, or the
-bundle's (cables area HR-44). *W10 Ø 9.8 → PG11 (clamping 5–10 mm).*
+bundle's (cables area HR-44), and follows it until the engineer fixes a size; sizes that do not hold it cannot be chosen. The BOM
+lists each with its lock nut. *W10 Ø 9.8 → PG11 (clamping 5–10 mm).*
 
 **CB-07 Plug into a slot.** A holder's part has slots (*A20: 12 slots for ATO fuses, connector X1 with 24 pins*). A device
 is plugged in by *Plug into ▸ A20 ▸ slot 3*; a selection *F1…F12 ▸ Plug into ▸ A20 from slot 1* fills slots in order;
@@ -101,6 +105,8 @@ Holder and bulkhead parts in the library: MC-56 ([library.md](library.md)).
 | CB-03 | A30-W belongs to A30; F3, XT2 in A30 | draw F3:2 → XT2:4 | the wire is in A30-W, source *cabinet* |
 | CB-04 | X10 in A30, `rear → W3` | assign nothing | X10.IN proposes A30-W, X10.OUT proposes W3 |
 | CB-05 | wire XT2:7 → B5 in W3, entry node of A30 | set inside length 450 | cut length = path + 450 + allowances |
+| CB-05 | W1 with wires 4 and 9 into A30, a gland in the wall | a second gland on M1's branch | 9 goes through it (nearer), 4 stays; tick 9 on the first: both there, its size grows |
+| CB-05 | the same | take both glands off | the wall of A30 stays with 4 and 9 |
 | CB-07 | F1…F12 selected, A20 with 12 free slots | plug from slot 1 | F1 in slot 1 … F12 in slot 12, one step |
 | CB-08 | F3 in slot 3, `S3.2` linked to X1:5 | open X1's chart | cavity 5 holds F3's wire |
 | CB-09 | F3 in slot 3, F7 in slot 5 | plug F3 into 5, swap | F3 in 5, F7 in 3; the pages unchanged |

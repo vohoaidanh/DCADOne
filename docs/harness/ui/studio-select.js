@@ -25,7 +25,7 @@ const kindIcon = k => TOOL_ICONS[k] || '<span class="ms">sell</span>', s1 = n =>
 const onHarness = h => [...Object.keys(LIB.protections).map(k => ({ k, what: 'prot', ids: coveredBy(h, k) })), ...[...Object.keys(LIB.fixings), 'label'].map(k => ({ k, what: 'thing', ids: thingsLike(h, k) }))].filter(x => x.ids.length);
 
 function removeBundles(h, ids) { return cmd(ids.length > 1 ? `Remove ${ids.length} bundles` : 'Remove bundle', () => { const t = topo(h), ends = ids.flatMap(id => [t.segs[id].a, t.segs[id].b]); for (const id of ids) delete t.segs[id]; for (const n of ends) pruneFrom(h, n); sweep(); }); }
-function takeKindOff(h, kind) { const thing = !LIB.protections[kind], ids = thing ? thingsLike(h, kind) : coveredBy(h, kind); if (!ids.length) return; if (thing) takeThings(ids); else setCover(h, ids, null); render(); toast(`${kindName(kind)} taken off: ${ids.length} ${thing ? 'piece' : 'bundle'}${s1(ids.length)}`, true); }
+function takeKindOff(h, kind) { if (kind === 'gland') { takeGlandsOff(h); return; } const thing = !LIB.protections[kind], ids = thing ? thingsLike(h, kind) : coveredBy(h, kind); if (!ids.length) return; if (thing) takeThings(ids); else setCover(h, ids, null); render(); toast(`${kindName(kind)} taken off: ${ids.length} ${thing ? 'piece' : 'bundle'}${s1(ids.length)}`, true); }
 
 // ---- the left panel: a row for each kind on the bundles; the row selects all of it, the eye hides it, the bin takes it off
 function onRows(h) {
