@@ -553,7 +553,7 @@ const ACT = {
   openSchematic: el => { const nums = el.dataset.nums ? el.dataset.nums.split(',').filter(Boolean) : [], tags = el.dataset.tags ? el.dataset.tags.split(',').filter(Boolean) : []; openSchematic(el.dataset.page ? +el.dataset.page : 0, nums, tags); },
   closeOverlay: () => { $('#overlay').hidden = true; },
   scenarioMenu: el => { const r = el.getBoundingClientRect(), m = $('#menu'); m.innerHTML = `<div class="mh">Start again</div><button data-sc="scratch"><span class="ms">flag</span>From the schematic (no harness)</button>`; m.hidden = false; m.style.left = (r.right - 260) + 'px'; m.style.top = (r.bottom + 4) + 'px';
-    m.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { m.hidden = true; reset(b.dataset.sc); Object.assign(ST, { h: null, page: null, sel: null, view: {}, hi: null, open: {}, search: '', lenTable: false, marks: new Set(), markCols: {}, markOn: true, card: null, ghost: null, tool: 'select', hide: {}, tabs: {}, nav: 'harnesses', hopen: {}, found: null, ovText: '' }); Object.assign(M, { ops: 0, switches: 0, views: 0, t0: null }); render(); }); },
+    m.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { m.hidden = true; reset(b.dataset.sc); Object.assign(ST, { h: null, page: null, sel: null, view: {}, hi: null, open: {}, search: '', lenTable: false, marks: new Set(), markCols: {}, markOn: true, card: null, ghost: null, tool: 'select', hide: {}, sheetAt: {}, tabs: {}, nav: 'harnesses', hopen: {}, found: null, ovText: '' }); Object.assign(M, { ops: 0, switches: 0, views: 0, t0: null }); render(); }); },
 };
 document.addEventListener('click', e => {
   if (!e.target.closest) return;

@@ -20,9 +20,8 @@ gives them a harness, a place on the harness, cavities, terminals, lengths. Both
 nothing to synchronise and nothing to compare.
 
 - Usually the schematic comes first and the harness is made from it.
-- A harness may also be made **directly**: connectors and wires added in the harness view (an extension harness from a
-  sensor, a repair harness, a customer's wire list). They are ordinary devices and wires of the project, shown in the
-  Devices and Wires tables; a device may later be drawn on a schematic page and its wires are already there.
+- A harness made **directly**, with no schematic, is not in v1 (D-H70): drawing the few wires of an extension or repair harness on a
+  page is as quick. The model allows it, so an add-on may bring it.
 - "A wire drawn on no schematic page" is a notice the project may turn off, never an error.
 - There is no separate "harness schematic" document.
 
@@ -57,14 +56,14 @@ the drift between two copies is the problem it exists to solve. This rests on th
    into (fuse boxes, D-H23); a relay and its own socket are one device (D-H14); cable glands and grommets on the way.
 3b. Multi-core cables, bought twisted pairs (shielded or not) included, split at inline connectors like wires (D-H24, D-H35);
    a pair the shop twists is a twist group of ordinary wires, a note only (D-H36).
-4. Connectors and wires added directly in the harness view (§2).
+4. (Connectors and wires added directly in the harness view: after v1, D-H70.)
 5. A 2D topology for a harness that has one: nodes, segments, splices, clips, grommets; branches turned and moved, bends,
    *Tidy* (D-H51). **A length is a number** typed on the segment, pasted as a column or worked out from distances measured on
    the machine; the drawing is not to scale (D-H05). Without a topology a wire or cable has a length of its own, which may be empty (D-H11).
 6. Wire paths over the topology, cut lengths, bundle diameter per segment.
 7. Protections on segments: tape, conduit, heat-shrink, with a size suggested from the bundle.
 8. Checks: a cavity with no terminal, an incompatible terminal or seal, a wire with no path, a connector not placed, …
-9. The harness drawing on a plot frame, printed on A3 (or A4), with lengths written as dimensions.
+9. The harness drawing on a plot frame, shared with the schematic, on the paper chosen for it (A4 to A0), with lengths written as dimensions (D-H71).
 10. Tables and files for the shop: connector charts with their view side, cut list (CSV for cutting machines), splice list,
     continuity test table, cable and core tables, bill of materials, wire markers and harness labels; an overview from
     the cabinets outwards, where a part or a wire is found with its way (D-H54); the part number of each harness (D-H10).
@@ -81,7 +80,7 @@ the drift between two copies is the problem it exists to solve. This rests on th
 | Versions of a harness: release, its revision, what changed since, wires taken out | The stored data may still change (D-H52) | Marked wires (§4, 11) serve a rework until then |
 | Variants (a harness with or without fog lamps), option columns, outputs for one configuration | A harness is made from what is wired on the schematic (D-H67) | The option expressions already in the model are kept |
 | Design rules of a harness (rings on a stud, gland and protection ranges, the shop's weekly mistakes) | Not settled yet; an add-on when they are (D-H66) | The core gives a rule everything it needs; what is missing or does not fit is shown while working |
-| Importing a wire list from a file | Direct entry (§2) covers the first cases | |
+| A harness with no schematic: connectors and wires added in the harness view, a wire list pasted or imported | Drawing them on a schematic page is as quick (D-H70) | An add-on may bring a customer's wire list from Excel |
 | Tiled printing of a full-size board on A3 sheets | Owner: A3 prints are enough for now | |
 | Cost and production time | | |
 | The Studio's proposals N1, N3…N10: reuse of harnesses and branches, clip rule, bend radius check, strip and crimp data, cutting-machine export, compare with a revision on the drawing, variants, weight and cost, a command box | After v1 unless the owner says (D-H51) | ui/studio-proposal.md §11 |
@@ -103,7 +102,7 @@ the drift between two copies is the problem it exists to solve. This rests on th
 1. The harnesses of the two trial drawings - `samples/machine-24v.dcad` (three on the machine and the wiring of its cabinet)
    and the demo machine of the mockups (main box, wall connector, glands, inline connector, a shielded cable, studs, a shared
    ground point, a splice) - are made from their schematics up to the shop prints (D-H51).
-2. An extension harness (two connectors, a few wires) is made directly, with no schematic page.
+2. (Taken out by D-H70: a harness made with no schematic page.)
 3. A wire changed on the schematic changes every harness table and drawing at once, with no synchronising step.
 4. A small shop builds a harness from the A3 prints without correcting them by hand.
 5. A vehicle-sized project (about 3 000 wires) stays smooth to work in.

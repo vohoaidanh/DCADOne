@@ -63,7 +63,7 @@ direct-entry, schematic-side, checks (what is missing, in v1; design rules, afte
 
 **To update before the gate:** each area gets a short *In the Harness Studio* paragraph: where its functions sit on the
 page and how many operations they take. Done: topology (TP-01a superseded, TP-02), connectors (CN-04a), protection (PR-01a),
-assignment, cables, harness-drawing, outputs, schematic-side, checks (2026-12-25). Left: cabinets, routing, direct-entry,
+assignment, cables, harness-drawing, outputs, schematic-side, checks (2026-12-25). Cabinets done 2026-12-25; direct-entry left v1 (D-H70). Left: routing,
 library.
 
 **Open:** Q-H08 (project defaults: end allowance 50 mm, length step 5 mm, bundle factor 1.25, draft segment 500 mm, spare
@@ -76,7 +76,7 @@ to judge it.
 
 **Holds:** [plan.md](plan.md) (the steps, re-cut 2026-12-25 for the Studio, owner: "như đề xuất của bạn") and
 [acceptance.md](acceptance.md) (the owner's scenarios A-01…A-09: the trial drawing to shop prints; assignment and inline
-connectors; a harness made directly; the shop builds from the prints; a change shows everywhere; a vehicle-sized project;
+connectors; the shop builds from the prints; a change shows everywhere; a vehicle-sized project;
 an add-on reads a harness; cabinet, bulkhead, cables; studs, rings, spare wires).
 
 **To update before the gate:** acceptance scenarios written as Studio runs with their operation counts (A-02 Quick start

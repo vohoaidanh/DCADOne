@@ -34,6 +34,15 @@ Each is a report id of `ReportBuilder.Build`, for one harness or the project, in
 *In the Harness Studio (S6, S7):* the overview (`studio-overview.js`) is the first row of the list of harnesses and prints on A3 (OU-02). Releasing
 a harness was tried in S7 and is switched off until versions are designed (D-H52).
 
+**OU-00 The prints of a harness** (D-H72, S20). One window: *Drawing*, *Cut list*, *Continuity*, *Markers*, *All harnesses*; *Print*
+prints the page shown, *Print all* the harness, each page at its own paper size; *CSV* saves the table shown (of the drawing: its bill
+of materials). Tables are on A4 with the project's title block and as many pages as they need.
+*Cut list:* wires of one size and colour under one heading with their number and metres, the longest first, a box to tick; both ends
+with terminal, strip length and seal; what is not chosen says *to choose*, a length from the draft has `?`; a cable is one heading with
+its cut length and its cores below. *Continuity:* one row per pair, the first point of a net against each other, across splices and
+studs; then *no connection between two groups*. *Markers:* two for each wire, the number alone or with the harness, with where that
+end and the other go; the cores of a cable take none. The wiring of a cabinet prints the same tables, its lengths *on site*.
+
 **OU-01 Export.** *Export tables* (exists) lists the harness reports; for each, *one harness* or *all*; CSV, Excel (plugin) or
 PDF. The cut list CSV is UTF-8, `;` separated, `.` decimals, one header row; its columns are the cut list's.
 

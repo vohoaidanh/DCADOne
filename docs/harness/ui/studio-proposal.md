@@ -355,3 +355,18 @@ again. The 12 branch choices of wires 4, 9, 17, 21 work.
 
 Not in the mockup: a harness that passes through a cabinet (in by one gland, out by another), glands of the maker's catalogue, more than
 one cabinet (the demo machine has one).
+
+## 18. The sheet and the shop's tables (2026-12-25; D-H71, D-H72, HR-165…HR-167)
+
+S19 `studio-sheet.js`: paper per harness, plot frame, title block (`title-blocks.js` is made from `library/titleblocks/dcad`, so the
+mockup shows the real ones), on the page and in print. The schematic's pages take the same project fields. S20 `studio-shop.js`: cut
+list, continuity test, markers, one window for the prints; an add-on adds an entry to `PRINTS`. The overview and the marked wires print
+on the same frame.
+
+The agent's runs: rows against the wires of all four harnesses (40 wires; the nets counted a second way), CSV columns, every paper size
+with the harness inside its area and no text over a border, prints change nothing in the project, the sheet stands still for a small
+move; a real PDF of the machine: 16 pages, A3 and A2 for the drawings, A4 for the tables. The runs of §13 to §17 again. Found and mended:
+every page came out as Letter; the two poles of the battery had one name; the lines of the marked wires were hidden by the new frame.
+
+Not in the mockup: strip lengths are made up (they come from the terminal's data), the system test across harnesses, printing on paper,
+choosing another plot frame than dcad's.

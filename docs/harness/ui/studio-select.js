@@ -48,7 +48,7 @@ const hideKey = (k, off) => { if (off) ST.hide[k] = true; else delete ST.hide[k]
 const showGet = x => x.get ? x.get() : !ST.hide[x.id], showSet = (x, on) => x.set ? x.set(on) : hideKey(x.id, !on);
 const hiddenCount = () => SHOW.filter(x => x.id !== 'marks' && !showGet(x)).length;
 EXT.toolbar.push(Object.assign(() => { const n = hiddenCount(); return `<button class="tb ${n ? 'on2' : ''}" data-act="showMenu" title="What the drawing shows: tables, lengths, protection, clips, labels… (S)"><span class="ms">${n ? 'visibility_off' : 'visibility'}</span>Show${n ? ` <b class="hidn">${n} hidden</b>` : ''}<span class="ms sm">expand_more</span></button>`; }, { at: 1 }));
-EXT.toolbar.push(Object.assign(() => '<button class="tb" data-act="fit" title="Fit the drawing to the page (F)"><span class="ms">fit_screen</span></button>', { at: 4 }));
+EXT.toolbar.push(Object.assign(() => '<button class="tb" data-act="fit" title="The harness, or the whole sheet (F)"><span class="ms">fit_screen</span></button>', { at: 4 }));
 EXT.keys.s = () => ACT.showMenu(document.querySelector('[data-act="showMenu"]'));
 function showList(x, y) { // it stays open while things are ticked
   showMenu(x, y, `<div class="mh">On the drawing</div>` + SHOW.map((s, i) => `<label class="mcheck"><input type="checkbox" data-show="${i}" ${showGet(s) ? 'checked' : ''}>${s.title}<span class="mk2">${s.more ? `<button class="link" data-m="${esc(JSON.stringify([s.more]))}">columns…</button>` : ''}${s.key || ''}</span></label>`).join('') + '<div class="msep"></div>' + mi('visibility', 'Everything', ['showAll', true]) + mi('conversion_path', 'Only the harness', ['showAll', false]),

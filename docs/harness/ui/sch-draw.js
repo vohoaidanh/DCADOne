@@ -109,6 +109,6 @@ function schematicSvg(pg, o) {
   const cables = (pg.cables || []).map(c => `<ellipse cx="${c.x}" cy="${c.y}" rx="3.2" ry="${c.ry}" class="cablemark"/><text x="${c.x}" y="${c.y - c.ry - 2}" class="sfn" text-anchor="middle">${esc(c.label)}</text>`).join('');
   const notes = (pg.notes || []).map(n => `<text x="${n.x}" y="${n.y}" class="note">${esc(n.text)}</text>`).join('');
   return `<rect x="20" y="20" width="400" height="272" class="sheet"/>
-    <g class="tb"><rect x="330" y="276" width="88" height="15"/><text x="333" y="282" class="tbt">${esc(pg.title)}</text><text x="333" y="288" class="tbs">demo machine · page ${pg.n} / ${SCHEMATIC.length}</text></g>
+    <g class="tb"><rect x="330" y="276" width="88" height="15"/><text x="333" y="282" class="tbt">${esc(pg.title)}</text><text x="333" y="288" class="tbs">${esc(typeof projectField === 'function' ? [projectField('LegalOwner'), projectField('ProjectName')].filter(Boolean).join(' · ') : 'demo machine')} · page ${pg.n} / ${SCHEMATIC.length}</text></g>
     ${zones}${under}${wires}${glands}${links}${syms}${dots}${cables}${labels}${notes}${hits}`;
 }

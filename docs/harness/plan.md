@@ -28,9 +28,9 @@ and the steps after it move up by one.
 | **H3** | Ends | MC-28, MC-42 (housing, terminal, seal), MC-29a (where a signal branches), MC-04 + MC-27 (rings), MC-07 + MC-25 (spare wires), MC-08 + MC-26 + MC-43 (slots); library parts (MC-56) | connectors, library | Charts with *Auto-fill* and choice groups (CN-04a); a stud's rings; a fuse box with slots; a spare wire |
 | **H4** | Cables | MC-30 (put in cable), cable and core tables, gland proposal (MC-42) | cables | A shielded cable through the wall connector and a CAN pair, counted by their outer diameter in bundles |
 | **H5** | Protection and fixing | MC-29 (protections), MC-42 (protection size) | protection | Protections dropped or *Protect all*, sized from the bundle, short of the connectors; clips, grommets and labels on bundles |
-| **H6** | Direct entry | Harness view: *Add connector*, *Add wire*, paste a wire list | direct-entry | Scenario A-03 (extension harness with no page) |
+| **H6** | - | Direct entry left v1 (D-H70). The number stays free so that the others keep theirs | - | - |
 | **H7** | - | Design rules left v1 (D-H66): an add-on after it, MC-50. The number stays free so that the others keep theirs | - | - |
-| **H8** | Shop documents | MC-44 reports, the harness sheet on a plot frame, marked wires (HD-07), markers and labels, the overview (OU-02), CLI export | outputs, harness-drawing | Scenario A-04: the shop prints of one harness, on A3, from data only |
+| **H8** | Shop documents | MC-44 reports, the harness sheet on a plot frame, marked wires (HD-07), markers and labels, the paper of a harness (HD-09), the overview (OU-02), CLI export | outputs, harness-drawing | Scenario A-04: the shop prints of one harness, on the paper chosen, from data only |
 | **H9** | Add-ons, size, the trial drawing | MC-52 (Sdk view + test add-on), MC-52a (what an add-on adds to the Studio), a test rule that reads `HarnessNeeds` (MC-50's proof), performance tests (architecture §6), the demo machine and `machine-24v` harnesses in golden files | - | Scenarios A-01, A-05, A-06; the owner's acceptance run |
 
 ## Order and why

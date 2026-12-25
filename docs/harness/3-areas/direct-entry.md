@@ -1,5 +1,8 @@
 # Area: direct entry
 
+> **Not in v1 (D-H70, 2026-12-25).** The owner: starting from the schematic and generating the harness is easier and quicker. Kept as the
+> start for an add-on; nothing here is built or reviewed for G3.
+
 Layer 3 of the harness design ([README](../README.md)). Status: **draft 2026-12-23 written ahead of G2 at the owner's
 request; waits for G3.** Principle: one model, two ways in (D-H04, vision-scope §2).
 

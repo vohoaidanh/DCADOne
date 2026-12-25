@@ -104,9 +104,9 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 
 | Id | Requirement | Priority | Check | Area |
 |---|---|---|---|---|
-| HR-80 | Add connectors and wires in the harness view, with no schematic page; they are devices and wires of the project (D-H04) | v1 | T, A | direct-entry |
-| HR-81 | Rows pasted into a harness's wire table become wires | v1 | T | direct-entry |
-| HR-82 | "Drawn on no page" is a notice the project can turn off, never an error | v1 | T | direct-entry, checks |
+| HR-80 | Add connectors and wires in the harness view, with no schematic page; they are devices and wires of the project (D-H04) | after v1 (D-H70) | T, A | direct-entry |
+| HR-81 | Rows pasted into a harness's wire table become wires | after v1 (D-H70) | T | direct-entry |
+| HR-82 | "Drawn on no page" is a notice the project can turn off, never an error (an inline connector or a splice made on the harness) | v1 | T | checks |
 | HR-83 | A second wire to a pin asks *Splice / Two wires in this cavity / Cancel*; the answer can be the default (D-H21) | v1 | T | schematic-side |
 | HR-84 | Pins of one connector drawn alone or in groups on any page, with cross-references to the others (D-H12) | v1 | T | schematic-side |
 | HR-85 | A selection shows on the schematic and on the harness, both ways; schematic and harness can be open side by side | v1 | T | schematic-side |
@@ -124,7 +124,7 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 
 | Id | Requirement | Priority | Check | Area |
 |---|---|---|---|---|
-| HR-100 | A harness drawing on an A3 or A4 plot frame: topology with lengths as dimensions, connector callouts, protections, splices, BOM, notes, title block; tables follow the data | v1 | T, A | harness-drawing |
+| HR-100 | A harness drawing on the project's plot frame: topology with lengths as dimensions, connector callouts, protections, splices, BOM, notes, title block; tables follow the data | v1 | T, A | harness-drawing |
 | HR-101 | Connector charts, cut list (with a CSV for cutting machines), splice list, continuity test table, cable and core tables, stud tables, bill of materials | v1 | T | outputs |
 | HR-102 | Wire markers and harness labels; a marker prints the number, or number + harness if the project says so (D-H41) | v1 | T | outputs |
 | HR-109 | A continuity test table per harness, ending at its inline connectors; a system test table following each run across harnesses (D-H41) | v1 | T | outputs |
@@ -185,6 +185,9 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 | HR-162 | What is put on the bundles - each kind of protection, clips, grommets, labels - is selected, changed and taken off one by one, several together or all of a kind, in one undo step; taking a protection off never takes the bundle (D-H69) | v1 | T | protection |
 | HR-163 | Everything the drawing can show or hide is in one *Show* list, with an eye beside each kind in the harness list; hiding is the page's own, not a change of the project, and the harness sheet prints everything but tables hidden or marks switched off (D-H69) | v1 | T | harness-drawing |
 | HR-164 | Several bundles are selected with Shift + click, a window or all at once, and take one protection together (D-H69) | v1 | T | protection |
+| HR-165 | The size of the sheet of a harness is chosen (A4 to A0); the sheet with the project's plot frame and title block stands on the page while the harness is built, and prints as it stands; the title block is the schematic's, its fields are filled once for the project (D-H71) | v1 | T, A | harness-drawing |
+| HR-166 | Cut list, continuity test and wire markers of a harness, a cabinet's wiring included, print on the project's title block and go to CSV; nothing is typed for them (D-H72) | v1 | T, A | outputs |
+| HR-167 | Everything the shop needs of one harness prints in one go, each page at its own paper size (D-H72) | v1 | T | outputs |
 
 ## M. Whole product
 

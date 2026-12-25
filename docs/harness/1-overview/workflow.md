@@ -13,7 +13,7 @@ once (D-H04). Each step lists what the engineer does and what dcad does for them
 | Start | When | First step |
 |---|---|---|
 | **A. From the schematic** | The usual case: the circuits are drawn | 1 |
-| **B. Directly** | An extension or repair harness, a customer's wire list | 2, adding connectors and wires in the harness view (§11) |
+| B. Directly | *After v1 (D-H70).* An extension or repair harness, a customer's wire list | - |
 | **C. Both** | A harness from the schematic, with a few wires added in the harness view | 1, then 2 |
 
 ## 1. Prepare the schematic
@@ -138,7 +138,7 @@ BUS002). A click on an issue shows it on the schematic or the topology.
 
 ## 9. Documents
 
-- **Harness drawing** on an A3 (or A4) plot frame: the topology with lengths as dimensions, connector callouts, protections,
+- **Harness drawing** on the project's plot frame, the paper chosen (D-H71): the topology with lengths as dimensions, connector callouts, protections,
   splices, BOM, notes, title block. Tables can be moved; their content follows the data.
 - **Tables and files**: connector charts, cut list (CSV for cutting machines), splice list, continuity test table, cable
   and core tables, bill of materials, wire markers and harness labels; for a harness with no topology, its wire table and
@@ -158,7 +158,7 @@ W3's sheet of marked wires, and the worker sees from which pin to which pin each
 
 Releasing a harness, its revision and what changed since then come after v1 (D-H52).
 
-## 11. A harness made directly (start B)
+## 11. A harness made directly (start B) - after v1 (D-H70), kept for then
 
 Example: an extension harness for pressure sensor B7, from a 3-pin header on the machine to the sensor's M12.
 

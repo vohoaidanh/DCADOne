@@ -130,14 +130,15 @@ function markSheetSvg(h) {
   return `<svg class="sheetsvg marksheet" viewBox="0 0 420 297" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="297" fill="#fff"/><rect x="5" y="5" width="410" height="287" class="fr"/><rect x="10" y="10" width="400" height="277" class="fr2"/>
     <text x="13" y="18" class="ttag">${esc(x.tag)}</text><text x="${15 + x.tag.length * 4}" y="18" class="sh2">${esc(ST.markNote || 'Marked wires')}</text>${drawing}
     <line x1="10" y1="${y0 - 5}" x2="410" y2="${y0 - 5}" class="fr2"/>${cols.map(c2 => `<text x="${c2[0]}" y="${y0 + 3}" class="sg">${c2[1]}</text>`).join('')}<line x1="13" y1="${y0 + 5}" x2="407" y2="${y0 + 5}" class="fr2"/>${rows}
-    <text x="13" y="284" class="st">${rs.length} of ${wiresOfH(h).length} wires of ${esc(x.tag)} ${esc(x.name)}, marked by hand · a line joins pins, its length is not the wire's${draft ? ' · ? = a length on the way is still from the draft' : ''}</text><text x="407" y="284" class="st" text-anchor="end">demo machine · 2026-12-25 · A3</text></svg>`;
+    <text x="13" y="284" class="st">${rs.length} of ${wiresOfH(h).length} wires of ${esc(x.tag)} ${esc(x.name)}, marked by hand · a line joins pins, its length is not the wire's${draft ? ' · ? = a length on the way is still from the draft' : ''}</text></svg>`;
 }
+const markPage = h => framed(markSheetSvg(h), Object.assign(sheetFields(h, 'Marked wires', '1 / 1'), ST.markNote ? { 'Sheet.Title': ST.markNote } : {}));
 function openMarkSheet(h) {
   if (!h || !markedRoutes(h).length) { toast('Mark a wire of this harness first'); return; }
   if (!ST.markOn) { ST.markOn = true; render(); }
   M.views++; ST.ovDraw = null;
-  $('#overlay').innerHTML = `<div class="ovbox"><div class="ovhead"><span class="ms">ink_highlighter</span><b>Marked wires of ${esc(htag(h))}</b><input id="markNote" class="marknote" value="${esc(ST.markNote)}" placeholder="What the sheet is for, e.g. Add the rear work light"><span class="sp"></span><button class="btn" data-act="printSheet"><span class="ms">print</span>Print / PDF</button><button class="btn" data-act="closeOverlay"><span class="ms">close</span></button></div><div class="ovbody sheetbody" id="markBody">${markSheetSvg(h)}</div></div>`;
-  $('#markNote').oninput = e => { ST.markNote = e.target.value; $('#markBody').innerHTML = markSheetSvg(h); };
+  $('#overlay').innerHTML = `<div class="ovbox"><div class="ovhead"><span class="ms">ink_highlighter</span><b>Marked wires of ${esc(htag(h))}</b><input id="markNote" class="marknote" value="${esc(ST.markNote)}" placeholder="What the sheet is for, e.g. Add the rear work light"><span class="sp"></span><button class="btn" data-act="printSheet"><span class="ms">print</span>Print / PDF</button><button class="btn" data-act="closeOverlay"><span class="ms">close</span></button></div><div class="ovbody sheetbody" id="markBody">${markPage(h)}</div></div>`;
+  $('#markNote').oninput = e => { ST.markNote = e.target.value; $('#markBody').innerHTML = markPage(h); };
   $('#overlay').hidden = false; status();
 }
 // on the schematic: a clicked wire can be marked from the bar below it

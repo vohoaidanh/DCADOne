@@ -20,8 +20,8 @@ can never disagree with the harness.
 
 ## Behaviour
 
-*In the Harness Studio (S6):* *Sheet* (P) shows the harness on A3 from the data: the drawing as on the page (bundles, lengths,
-connector tables, protections), the bill of materials, notes, the revision table, the title block; a sheet with lengths not
+*In the Harness Studio (S6, S19):* the sheet stands on the page while the harness is built; *Print* (P) shows it from the data: the drawing as on the page
+(bundles, lengths, connector tables, protections), the bill of materials, notes, the title block with its revision history; a sheet with lengths not
 typed, parts not chosen or errors carries NOT FOR PRODUCTION with the reasons. Print / PDF from the same view.
 
 **HD-01 New harness drawing.** On a harness ▸ *New harness drawing*: a page of kind `Formboard` naming the harness, with the
@@ -51,6 +51,14 @@ light as every print (`DrawingStyle`).
 marked wires, lengths, diameter and number of wires, protection, clips and grommets, labels; *Everything*, *Only the harness*. It
 is kept per user, is no change of the project and no undo step; the button says how many are hidden. The harness sheet has every
 length, protection, clip and label whatever is hidden on the page.
+
+**HD-09 Paper and title block** (D-H71). The bar shows the paper of the harness (*A3*); its list has every plot frame format, A4 to A0,
+with the height the letters of the connector tables come out at (*A4 letters 0.9 mm, small*). The plot frame and the title block are
+the project's (`PlotFrame`, `RevisionTitleBlock.For`): a company's own frame is used here too, and nothing of it is copied. The
+harness is scaled to fill the drawing area, never above 0.36 mm a unit; the sheet then stands still until the harness no longer fits.
+The bill of materials goes beside or under it, whichever draws it larger, else on the next page. *F* goes between the harness and the
+whole sheet. Double click on the title block opens the project's fields. dcad ships frames for A4, A3 and A2; A1 and A0 are to be added
+to the library. *W2 on A3: letters 1.6 mm, on A2 2.3 mm.*
 
 **HD-07 Marked wires** (D-H52, D-H55). Tick wires in the *Wires* list or in the Properties of a connector (*Wires*), *Mark its wires*
 on a part, or mark a wire on the schematic. Each marked wire is one thin line of right angles from its row in the table at one end
