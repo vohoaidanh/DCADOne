@@ -370,3 +370,7 @@ every page came out as Letter; the two poles of the battery had one name; the li
 
 Not in the mockup: strip lengths are made up (they come from the terminal's data), the system test across harnesses, printing on paper,
 choosing another plot frame than dcad's.
+
+**Tables on the sheet** (D-H73, HR-168): `SHEET_TABLES` in `studio-sheet.js`. The agent's run: every choice of the four tables on every
+paper for W1, W2 and W3 (240 sheets): the harness and the tables inside their areas, none on another, each table on the sheet or named as
+without room; ticks, right click, undo exact; about 40 ms a frame with all of them on.

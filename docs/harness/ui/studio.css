@@ -316,3 +316,4 @@ g.sheetsvg { box-shadow: none; } #paper { pointer-events: none; } #paper .pap { 
 .sheetbody.many { grid-auto-rows: max-content; gap: 16px; align-content: start; } .sheetbody.many[data-n="1"] { align-content: center; grid-auto-rows: auto; } .sheetbody.many:not([data-n="1"]) .sheetsvg { height: auto; max-height: none; }
 .ptabs2 { margin: 0 6px 0 4px; } .ovhead .segs { display: inline-flex; background: var(--surface2); border-radius: 6px; padding: 2px; } .ovhead .segs button { padding: 4px 12px; border-radius: 5px; } .ovhead .segs button.on { background: #fff; font-weight: 600; box-shadow: 0 1px 3px #0002; } .overlay + * .menu, #menu { z-index: 60; }
 .sheetbody.many[data-n="1"] .sheetsvg { width: auto; max-width: 100%; height: 100%; }
+.shhit { fill: transparent; } #paper .shtab { pointer-events: auto; } #paper .shtab:hover .shhit { fill: #1f6feb0f; }

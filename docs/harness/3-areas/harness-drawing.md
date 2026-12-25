@@ -60,6 +60,12 @@ The bill of materials goes beside or under it, whichever draws it larger, else o
 whole sheet. Double click on the title block opens the project's fields. dcad ships frames for A4, A3 and A2; A1 and A0 are to be added
 to the library. *W2 on A3: letters 1.6 mm, on A2 2.3 mm.*
 
+**HD-10 Tables on the sheet** (D-H73, in place of HD-03's *Place table* in v1). The paper button lists them with a tick: bill of materials
+and notes from the start, wire list and continuity test when ticked, connector tables; a right click on one takes it off. They stand in
+columns beside the harness or in a band under it, whichever draws the harness larger, never on it; the notes stand left of the title
+block where there is room. The last ones that find no room say *no room: own page*. The list is data an add-on adds to.
+*W2 on A3 without its connector tables: letters from 1.6 to 2.6 mm.*
+
 **HD-07 Marked wires** (D-H52, D-H55). Tick wires in the *Wires* list or in the Properties of a connector (*Wires*), *Mark its wires*
 on a part, or mark a wire on the schematic. Each marked wire is one thin line of right angles from its row in the table at one end
 to its row in the table at the other, with a dot at both and its number on it; both rows are tinted. Lines keep off the tables and
