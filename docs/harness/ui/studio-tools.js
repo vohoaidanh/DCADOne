@@ -2,7 +2,7 @@
 // cụ tương ứng, kéo thả vào vị trí chia cắt"). The tray stands on the drawing. A tool is dragged onto the harness, or picked
 // and clicked there; before anything changes the harness shows what will happen where the pointer is: the place in mm from both
 // ends, the wires cut, the part that would leave, the size of a conduit. A tool is one entry of TOOLS - an add-on adds its own.
-//   { id, fam, name, title, icon, group, key, on: 'seg' | 'spot' | 'part', keep, hint, preview(h, hit) -> svg, use(h, hit, dropped) }
+//   { id, fam, name, title, icon, group, key, on: 'seg' | 'spot' | 'part', keep, hint, hit(h, p), more(h) -> html, preview(h, hit) -> svg, use(h, hit, dropped) }
 // fam: tools of one kind of work share one button of the tray; its choices stand beside the tray while one of them is in the hand.
 // on: what it takes - a place on a bundle, that or a breakout, a part; keep: it stays in the hand after use.
 'use strict';
@@ -84,7 +84,7 @@ EXT.overCanvas.push(h => { let last = 0; const now = armed(), seen = new Set(), 
   return `<div class="tray" id="tray">${b.join('')}</div>` + (now && now.fam ? toolChoices(h, now) : ''); });
 function toolChoices(h, now) { // what the tool in the hand can be, and all at once: put on everything, taken off everywhere
   const n = now.fam === 'cover' ? coveredBy(h, now.id).length : now.id === 'gland' ? glandsOn(h).length : now.fam === 'attach' ? thingsOf(h).filter(x => x.kind === now.id).length : 0, bare = now.fam === 'cover' ? segsOf(h).filter(s => !protOf(h, s)).length : 0;
-  return `<div class="topts" id="topts">${famTools(now.fam).map(t => `<button class="topt ${t === now ? 'on' : ''}" data-tool="${t.id}" title="${esc(t.title)}">${t.icon}${esc(t.name)}</button>`).join('')}${bare || n ? '<i></i>' : ''}${bare ? `<button class="topt" data-act="coverRest" data-id="${now.id}"><span class="ms">select_all</span>${bare === segsOf(h).length ? 'Whole harness' : `The ${bare} still bare`}</button>` : ''}${n ? `<button class="topt off" data-act="kindOff" data-id="${now.id}"><span class="ms">delete</span>Take off all ${n}</button>` : ''}</div>`;
+  return `<div class="topts" id="topts">${famTools(now.fam).map(t => `<button class="topt ${t === now ? 'on' : ''}" data-tool="${t.id}" title="${esc(t.title)}">${t.icon}${esc(t.name)}</button>`).join('')}${bare || n ? '<i></i>' : ''}${bare ? `<button class="topt" data-act="coverRest" data-id="${now.id}"><span class="ms">select_all</span>${bare === segsOf(h).length ? 'Whole harness' : `The ${bare} still bare`}</button>` : ''}${n ? `<button class="topt off" data-act="kindOff" data-id="${now.id}"><span class="ms">delete</span>Take off all ${n}</button>` : ''}${now.more ? now.more(h) : ''}</div>`;
 }
 const toolPrompt = t => { const box = $('#center .prompt'); if (box) box.innerHTML = `<b>${esc(t.title.split(':')[0])}</b> · ${t.hint || `click ${t.on === 'part' ? 'a part' : 'the place on the harness'}`} · Esc puts it back`; };
 function pickTool(id) { ST.from = null; ST.ghost = null; ST.meas1 = null; ST.tool = id === 'select' || id === 'bundle' ? id : ST.tool === 'x:' + id ? 'select' : 'x:' + id; if (ST.tool !== 'select') ST.sel = null; const t = armed(); if (t && t.fam) famNow[t.fam] = t.id; render(); if (t) toolPrompt(t); }

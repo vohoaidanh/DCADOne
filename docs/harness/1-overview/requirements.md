@@ -188,7 +188,8 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 | HR-165 | The size of the sheet of a harness is chosen (A4 to A0); the sheet with the project's plot frame and title block stands on the page while the harness is built, and prints as it stands; the title block is the schematic's, its fields are filled once for the project (D-H71) | v1 | T, A | harness-drawing |
 | HR-166 | Cut list, continuity test and wire markers of a harness, a cabinet's wiring included, print on the project's title block and go to CSV; nothing is typed for them (D-H72) | v1 | T, A | outputs |
 | HR-167 | Everything the shop needs of one harness prints in one go, each page at its own paper size (D-H72) | v1 | T | outputs |
-| HR-168 | Which tables stand on a harness's sheet is chosen table by table (bill of materials, wire list, continuity test, notes, connector tables); dcad places them, and one that is off or finds no room prints on its own page (D-H73) | v1 | T, A | harness-drawing |
+| HR-168 | Which tables stand on a harness's sheet is chosen table by table (bill of materials, wire list, continuity test, notes, connector tables); they are inserted, moved and set in columns by hand, or dcad places them; one that is off or finds no room prints on its own page (D-H73) | v1 | T, A | harness-drawing |
+| HR-169 | Wire sizes show in mm² or AWG by the project's setting, everywhere on the harness as on the schematic; where two sizes share a gauge and a mistake would cost a wire, both are shown (D-H76) | v1 | T | outputs, connectors |
 
 ## M. Whole product
 

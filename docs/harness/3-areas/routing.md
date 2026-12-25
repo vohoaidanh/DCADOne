@@ -46,9 +46,10 @@ length at each end (else the terminal's), marker text, service loop.
 **RT-07 Without a path.** The issues pane and the checks list wires with no path, each with its reason: *end not placed*
 (which), *topology cut between N3 and N7*, *forced route broken*.
 
-**RT-07a Units.** Lengths are typed and shown in the project's display units (mm or inch, CR-24) and stored in mm.
+**RT-07a Units.** Lengths are typed and shown in the project's display units (mm or inch, CR-24) and stored in mm. Wire sizes show in mm² or as AWG
+by the same settings, through Core `WireSizes` (D-H76).
 
-**RT-08 Settings ▸ Harness.** Project values: end allowance (50 mm), length step (5 mm), bundle factor (1.25), default
+**RT-08 Settings ▸ Harness.** Project values: end allowance (50 mm at each end), length step (5 mm), bundle factor (1.25), default
 segment length (500 mm), spare wire length and values (300 mm), the question when plugging a placed fuse (on). A settings
 page of the module (`ISettingsPage`, scope project).
 

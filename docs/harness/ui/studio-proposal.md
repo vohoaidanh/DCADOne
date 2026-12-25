@@ -371,6 +371,7 @@ every page came out as Letter; the two poles of the battery had one name; the li
 Not in the mockup: strip lengths are made up (they come from the terminal's data), the system test across harnesses, printing on paper,
 choosing another plot frame than dcad's.
 
-**Tables on the sheet** (D-H73, HR-168): `SHEET_TABLES` in `studio-sheet.js`. The agent's run: every choice of the four tables on every
-paper for W1, W2 and W3 (240 sheets): the harness and the tables inside their areas, none on another, each table on the sheet or named as
-without room; ticks, right click, undo exact; about 40 ms a frame with all of them on.
+**Tables on the sheet, wire sizes** (D-H73, D-H75, D-H76, HR-168, HR-169): `SHEET_TABLES` and the *Table* tools in `studio-sheet.js`; *Show* ▸ *Wire
+sizes in*. The agent's runs: 264 sheets (every choice of the four tables on A4 to A1, and tables put at random places): nothing on another,
+nothing outside, no table lost; insert, drag, columns, Del, another paper, undo exact, with pointer events; AWG in every list, window
+and print of W2. Mended on the way: a table with no room was put on another one; `WH 16` in a list did not say which unit.

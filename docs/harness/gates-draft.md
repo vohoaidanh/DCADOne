@@ -66,8 +66,7 @@ page and how many operations they take. Done: topology (TP-01a superseded, TP-02
 assignment, cables, harness-drawing, outputs, schematic-side, checks (2026-12-25). Cabinets done 2026-12-25; direct-entry left v1 (D-H70). Left: routing,
 library.
 
-**Open:** Q-H08 (project defaults: end allowance 50 mm, length step 5 mm, bundle factor 1.25, draft segment 500 mm, spare
-wire 300 mm), Q-H09 (smaller choices listed in each area).
+**Open:** none (Q-H08 and Q-H09 settled by D-H74).
 
 **Advice:** review in the order of the plan, one or two areas per sitting; the mockup page of each area is the easiest way
 to judge it.

@@ -5,6 +5,10 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// a wire's size as shown: stored in mm², shown in mm² or as the nearest automotive gauge - the rules of Core WireSizes (CR-24), a setting of the project
+const GAUGES = [30, 28, 26, 24, 22, 20, 18, 16, 14, 12, 10, 8, 6, 4, 2, 1, 0, -1, -2, -3], awgMm2 = g => Math.PI / 4 * Math.pow(0.127 * Math.pow(92, (36 - g) / 39), 2), nearestAwg = mm2 => GAUGES.reduce((a, g) => Math.abs(awgMm2(g) - mm2) < Math.abs(awgMm2(a) - mm2) ? g : a), gaugeName = g => g > 0 ? String(g) : (1 - g) + '/0';
+const awg = () => S.wireSize === 'awg', sizeUnit = () => awg() ? 'AWG' : 'mm²', sizeNo = c => awg() ? gaugeName(nearestAwg(c)) : String(c), sizeLabel = c => awg() ? gaugeName(nearestAwg(c)) + ' AWG' : String(c), sizeText = c => sizeNo(c) + ' ' + sizeUnit(), partSizes = t => awg() ? t.replace(/([\d.]+)–([\d.]+) mm²/g, (m, a, b) => `${gaugeName(nearestAwg(+a))}–${gaugeName(nearestAwg(+b))} AWG`) : t, sizeFull = c => awg() ? `${sizeText(c)} (${c} mm²)` : sizeText(c); // full: where a wrong reel would be taken, two sizes may have one gauge
+const sizesText = t => String(t).split('/').map(c => sizeNo(+c)).join('/'); // of a run whose pieces differ
 const DRAFT = 500, ALLOW = 50, STEP = 5, KB = 1.25;
 const OD = { 0.5: 1.6, 0.75: 1.9, 1: 2.1, 1.5: 2.4, 2.5: 3.0, 4: 3.7, 6: 4.3, 10: 5.6, 16: 7.0, 25: 8.6, 35: 9.9, 50: 11.8, 70: 14.0 };
 const WIRE_RGB = { SH: '#9aa5b1', RD: '#d62828', BK: '#1b1b1b', BN: '#7f4f24', WH: '#ffffff', YE: '#f2c94c', GN: '#2b9348', BU: '#1d4ed8', GY: '#8d99ae', OG: '#f77f00', VT: '#7b2cbf', PK: '#f4a6c6' };
@@ -357,8 +361,8 @@ function centre() {
   if (x && !x.topology) { // a cabinet's wiring: its wire list
     const ws = wiresOfH(x.id);
     $('#center').innerHTML = `<div class="cbar"><b>${esc(x.tag)}</b>&nbsp;${esc(x.name)} · ${ws.length} wires inside ${esc(x.cabinet)} · a length per wire, may stay empty</div>
-      <div class="cabtable"><table class="grid"><thead><tr><th>Wire</th><th>From</th><th>To</th><th>Colour</th><th>mm²</th><th>Length mm</th></tr></thead><tbody>
-      ${ws.map(w => `<tr><td class="mono"><b>${esc(x.tag)}-${esc(w.num)}</b></td><td class="mono">${esc(pinText(w.a))}</td><td class="mono">${esc(pinText(w.b))}</td><td><span class="swc" style="background:${WIRE_RGB[w.color] || '#ccc'}"></span>${esc(w.color)}</td><td>${w.csa}</td><td><input placeholder="on site"></td></tr>`).join('')}</tbody></table></div>`;
+      <div class="cabtable"><table class="grid"><thead><tr><th>Wire</th><th>From</th><th>To</th><th>Colour</th><th>${sizeUnit()}</th><th>Length mm</th></tr></thead><tbody>
+      ${ws.map(w => `<tr><td class="mono"><b>${esc(x.tag)}-${esc(w.num)}</b></td><td class="mono">${esc(pinText(w.a))}</td><td class="mono">${esc(pinText(w.b))}</td><td><span class="swc" style="background:${WIRE_RGB[w.color] || '#ccc'}"></span>${esc(w.color)}</td><td>${sizeNo(w.csa)}</td><td><input placeholder="on site"></td></tr>`).join('')}</tbody></table></div>`;
     return;
   }
   const h = x ? x.id : null, p = h ? progress(h) : null;
@@ -469,14 +473,14 @@ function wireRows(k, h) {
     const far = o ? label(o) : endOf(here === w.a ? w.b : w.a) + ' (inside)';
     const status = r.src === 'cross' ? '<span class="pill cross">between ' + r.cross.map(htag).join('/') + '</span>' : r.h ? chip(r.h) : '<span class="pill none">none</span>';
     const add = h && o && !nodeOfItem(h, o) && !(ownerOf(o) && ownerOf(o) !== h) ? `<button class="link" data-act="addOne" data-id="${esc(o)}">+ add</button>` : '';
-    return `<tr class="${ST.hi === w.id ? 'hi' : ''}" data-act="hiWire" data-id="${w.id}"><td class="mono">${k.startsWith('cab:') ? '' : esc(here.pin)}</td><td class="mono"><b>${esc(w.num)}</b></td><td><span class="swc" style="background:${WIRE_RGB[w.color] || '#ccc'}"></span>${esc(w.color)} ${w.csa}</td><td class="mono">${esc(far)} ${add}</td><td>${status}</td></tr>`; }).join('');
+    return `<tr class="${ST.hi === w.id ? 'hi' : ''}" data-act="hiWire" data-id="${w.id}"><td class="mono">${k.startsWith('cab:') ? '' : esc(here.pin)}</td><td class="mono"><b>${esc(w.num)}</b></td><td><span class="swc" style="background:${WIRE_RGB[w.color] || '#ccc'}"></span>${esc(w.color)} ${sizeLabel(w.csa)}</td><td class="mono">${esc(far)} ${add}</td><td>${status}</td></tr>`; }).join('');
 }
 function story(num) {
   const ch = chainOf(num); if (!ch.length) return '';
   const end = p => { const d = dev(p.dev), inl = d.inline && (p.port === d.inline.M || p.port === d.inline.F); return `<div class="send ${inl ? 'inl' : ''}"><span class="ms">${inl ? 'settings_input_component' : 'memory'}</span><span><b class="mono">${esc(p.dev)}</b> <span class="mono">${esc(p.port)} · ${esc(p.pin)}</span> <span class="dim">${esc(d.desc.split(',')[0])}</span></span></div>`; };
   let html = `<div class="story">${end(ch[0].from)}`;
   ch.forEach((c, i) => { const r = wireHarness(c.w), cut = r.h && harness(r.h).topology ? (routes(r.h).find(x => x.w.id === c.w.id) || {}).cut : null;
-    html += `<div class="spiece" style="border-color:${r.h ? harness(r.h).color : '#c8372d'}"><div>${r.h ? chip(r.h) + ' <b class="mono">' + esc(htag(r.h) + '-' + c.w.num) + '</b>' : '<span class="pill none">no harness</span>'}</div><div class="dim">${esc(c.w.color)} · ${c.w.csa} mm²${cut ? ' · cut <b>' + cut + ' mm</b>' : ''}</div></div>`;
+    html += `<div class="spiece" style="border-color:${r.h ? harness(r.h).color : '#c8372d'}"><div>${r.h ? chip(r.h) + ' <b class="mono">' + esc(htag(r.h) + '-' + c.w.num) + '</b>' : '<span class="pill none">no harness</span>'}</div><div class="dim">${esc(c.w.color)} · ${sizeText(c.w.csa)}${cut ? ' · cut <b>' + cut + ' mm</b>' : ''}</div></div>`;
     if (i < ch.length - 1) html += end(c.to) + end(ch[i + 1].from); });
   return html + end(ch[ch.length - 1].to) + '</div>';
 }

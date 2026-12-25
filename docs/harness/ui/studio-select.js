@@ -51,7 +51,7 @@ EXT.toolbar.push(Object.assign(() => { const n = hiddenCount(); return `<button 
 EXT.toolbar.push(Object.assign(() => '<button class="tb" data-act="fit" title="The harness, or the whole sheet (F)"><span class="ms">fit_screen</span></button>', { at: 4 }));
 EXT.keys.s = () => ACT.showMenu(document.querySelector('[data-act="showMenu"]'));
 function showList(x, y) { // it stays open while things are ticked
-  showMenu(x, y, `<div class="mh">On the drawing</div>` + SHOW.map((s, i) => `<label class="mcheck"><input type="checkbox" data-show="${i}" ${showGet(s) ? 'checked' : ''}>${s.title}<span class="mk2">${s.more ? `<button class="link" data-m="${esc(JSON.stringify([s.more]))}">columns…</button>` : ''}${s.key || ''}</span></label>`).join('') + '<div class="msep"></div>' + mi('visibility', 'Everything', ['showAll', true]) + mi('conversion_path', 'Only the harness', ['showAll', false]),
+  showMenu(x, y, `<div class="mh">On the drawing</div>` + SHOW.map((s, i) => `<label class="mcheck"><input type="checkbox" data-show="${i}" ${showGet(s) ? 'checked' : ''}>${s.title}<span class="mk2">${s.more ? `<button class="link" data-m="${esc(JSON.stringify([s.more]))}">columns…</button>` : ''}${s.key || ''}</span></label>`).join('') + `<div class="msep"></div><div class="mrow">Wire sizes in <span class="segs">${[['mm2', 'mm²'], ['awg', 'AWG']].map(([id, t]) => `<button class="${(S.wireSize || 'mm2') === id ? 'on' : ''}" data-m="${esc(JSON.stringify(['wireSize', id]))}">${t}</button>`).join('')}</span></div><div class="msep"></div>` + mi('visibility', 'Everything', ['showAll', true]) + mi('conversion_path', 'Only the harness', ['showAll', false]),
     m => m.querySelectorAll('[data-show]').forEach(c => { c.onchange = () => { showSet(SHOW[+c.dataset.show], c.checked); render(); }; }));
 }
 Object.assign(NAV, {
@@ -60,6 +60,7 @@ Object.assign(NAV, {
   coverSet: kind => { const ids = coverTargets()[ST.coverScope || 'sel'].ids; applyCover(ids, kind || null); }, straight: sid => { cmd('Straighten a bundle', () => { delete topo(curH()).segs[sid].bends; }); render(); },
   kindSel: k => ACT.kindSel({ dataset: { h: curH(), id: k } }), kindEye: k => ACT.kindEye({ dataset: { id: k } }), selOff: () => ACT.selOff(), selProps: () => ACT.selProps(), all: () => ACT.selectAll(), fit: () => ACT.fit(), tidy: () => ACT.tidy(), delSel: () => ACT.delSel(),
   show: () => showList(coverMenu.x, coverMenu.y),
+  wireSize: id => { if ((S.wireSize || 'mm2') !== id) cmd(`Wire sizes in ${id === 'awg' ? 'AWG' : 'mm²'}`, () => { S.wireSize = id; }); render(); ACT.showMenu(document.querySelector('[data-act="showMenu"]')); }, // of the project: the schematic shows the same
 });
 
 // ---- the protection of what is selected: for it, for all of the same kind, or for the whole harness
@@ -136,7 +137,7 @@ function selectMenu(e) {
   if (th || pr) { const what = th ? 'thing' : 'prot', id = th ? th.dataset.thing : pr.dataset.prot; if (!selIds(what).includes(id)) setSel(what, [id]); render(); const kind = th ? thingById(id).kind : protOf(h, id).kind, n = selIds(what).length, all = th ? thingsLike(h, kind).length : coveredBy(h, kind).length;
     showMenu(x, y, `<div class="mh">${esc(kindName(kind))}${n > 1 ? ' · ' + n : ''}</div>` + (n === 1 ? mi('tune', 'Properties…', ['selProps']) : '') + (all > n ? mi('select_all', `Select all ${all}`, ['kindSel', kind]) : '') + (pr ? mi('shield', 'Another protection…', ['cover']) : '') + mi('visibility_off', 'Hide ' + kindName(kind).toLowerCase(), ['kindEye', kind]) + '<div class="msep"></div>' + mi('delete', n > 1 ? `Take ${n} off` : 'Take it off', ['selOff'], 'danger')); return true; }
   if (sid && selIds('seg').length > 1 && selIds('seg').includes(sid)) { const n = selIds('seg').length; showMenu(x, y, `<div class="mh">${n} bundles</div>` + mi('shield', 'Protection…', ['cover']) + '<div class="msep"></div>' + mi('delete', `Remove ${n} bundles`, ['delSel'], 'danger')); return true; }
-  if (e.target.classList.contains('bg')) { showMenu(x, y, mi('visibility', 'Show…<span class="mk2">S</span>', ['show']) + mi('select_all', 'Select every bundle<span class="mk2">Ctrl+A</span>', ['all']) + mi('checklist', 'Tables on the sheet…', ['sheetTabs']) + mi('auto_fix_normal', 'Tidy', ['tidy']) + mi('fit_screen', 'Fit<span class="mk2">F</span>', ['fit'])); return true; }
+  if (e.target.classList.contains('bg')) { showMenu(x, y, mi('visibility', 'Show…<span class="mk2">S</span>', ['show']) + mi('select_all', 'Select every bundle<span class="mk2">Ctrl+A</span>', ['all']) + mi('auto_fix_normal', 'Tidy', ['tidy']) + mi('fit_screen', 'Fit<span class="mk2">F</span>', ['fit'])); return true; }
   return false;
 }
 // ---- Shift + drag on the empty page: every bundle the window touches

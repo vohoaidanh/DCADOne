@@ -60,11 +60,14 @@ The bill of materials goes beside or under it, whichever draws it larger, else o
 whole sheet. Double click on the title block opens the project's fields. dcad ships frames for A4, A3 and A2; A1 and A0 are to be added
 to the library. *W2 on A3: letters 1.6 mm, on A2 2.3 mm.*
 
-**HD-10 Tables on the sheet** (D-H73, in place of HD-03's *Place table* in v1). The paper button lists them with a tick: bill of materials
-and notes from the start, wire list and continuity test when ticked, connector tables; a right click on one takes it off. They stand in
-columns beside the harness or in a band under it, whichever draws the harness larger, never on it; the notes stand left of the title
-block where there is room. The last ones that find no room say *no room: own page*. The list is data an add-on adds to.
-*W2 on A3 without its connector tables: letters from 1.6 to 2.6 mm.*
+**HD-10 Tables on the sheet** (D-H73, D-H75, in place of HD-03's *Place table* in v1). Bill of materials and notes stand on a new sheet.
+*Table* (I) in the tools shows the whole sheet and its choices; the outline of the table follows the pointer and a click puts it there, or
+*Where there is room*. A click selects a table, a drag moves it (its edges click onto the frame and the other tables), *+* and *-* set its
+columns, Del or a right click takes it off; one undo step each. Tables not moved stand beside the harness or under it, whichever draws
+it larger, the notes left of the title block. None lies on another; where there is no room it says so, and the table prints on its own page.
+The harness stands still while no table touches what is drawn of it (an empty corner between branches may be used), else it is fitted into the
+largest free room. Stored per harness: table id, mm from the nearer sides, columns. The list is data an add-on adds to.
+*W2 on A3: the wire list dragged into the top right corner; on A2 it is in that corner still.*
 
 **HD-07 Marked wires** (D-H52, D-H55). Tick wires in the *Wires* list or in the Properties of a connector (*Wires*), *Mark its wires*
 on a part, or mark a wire on the schematic. Each marked wire is one thin line of right angles from its row in the table at one end

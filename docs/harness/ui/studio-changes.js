@@ -17,7 +17,7 @@ function diffFacts(a, b) {
   for (const [n, f] of Object.entries(b.runs)) { const o = a.runs[n];
     if (!o) out.push({ kind: 'add', num: n, text: `wire ${n} added: ${f.ends.join(' → ')}` });
     else { if (o.ends.join() !== f.ends.join()) out.push({ kind: 'move', num: n, text: `wire ${n} now ${f.ends.join(' → ')} (was ${o.ends.join(' → ')})` });
-      if (o.csa !== f.csa) out.push({ kind: 'size', num: n, text: `wire ${n} ${o.csa} → ${f.csa} mm²` });
+      if (o.csa !== f.csa) out.push({ kind: 'size', num: n, text: `wire ${n} ${sizesText(o.csa)} → ${sizesText(f.csa)} ${sizeUnit()}` });
       if (o.color !== f.color) out.push({ kind: 'colour', num: n, text: `wire ${n} ${o.color} → ${f.color}` }); } }
   for (const n of Object.keys(a.runs)) if (!b.runs[n]) out.push({ kind: 'remove', num: n, text: `wire ${n} removed (was ${a.runs[n].ends.join(' → ')})` });
   for (const [t, d] of Object.entries(b.devs)) { const o = a.devs[t]; if (!o) out.push({ kind: 'device', tag: t, text: `${t} added` }); else if (o.loc !== d.loc || o.cabinet !== d.cabinet) out.push({ kind: 'device', tag: t, text: `${t} moved: ${locName(o.loc || '-')} → ${locName(d.loc || '-')}` }); }

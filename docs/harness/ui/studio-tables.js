@@ -9,7 +9,7 @@ const TABLE_COLS = [
   { id: 'cav', title: 'Cav', w: 26, on: true, get: r => r.pin },
   { id: 'wire', title: 'Wire', w: 36, on: true, get: r => r.w.num, bold: true },
   { id: 'colour', title: 'Colour', w: 44, on: true, get: r => r.w.color, swatch: r => WIRE_RGB[r.w.color] || '#ccc' },
-  { id: 'mm2', title: 'mm²', w: 30, on: true, get: r => String(r.w.csa) },
+  { id: 'mm2', get title() { return sizeUnit(); }, w: 30, on: true, get: r => sizeNo(r.w.csa) },
   { id: 'signal', title: 'Signal', w: 78, on: false, get: r => r.w.signal || '' },
   { id: 'to', title: 'To', w: 74, on: true, get: r => r.to, dim: true },
 ];
