@@ -2,7 +2,7 @@
 
 Layer 1 of the harness design ([README](../README.md)). How a harness engineer works, from start to end, and what a change
 does. It follows [vision-scope.md](vision-scope.md) and the decisions D-H04...D-H25; words as in the
-[glossary](../2-design/glossary.md). Status: **draft 2026-12-23, corrected the same day (D-H26...D-H41); waits for G1.**
+[glossary](../2-design/glossary.md). Status: **approved at G1, 2026-12-25** (D-H51); draft 2026-12-23 (D-H26...D-H41), the Studio added at G1 (D-H48).
 
 The steps are an order that usually works, not a wizard: every step can be done again at any time, in any order (the connector
 charts of step 4 before or after the layout of step 6, or in turns, D-H26), and every table and drawing follows the data at

@@ -12,6 +12,8 @@ it are listed per gate under *To update before the gate*; the agent makes them b
 
 ## G1 - Layer 1, overview: the problem and the scope
 
+**Approved 2026-12-25** (D-H51): the updates below are made; HR-129…HR-141 added; HR-107 in v1.
+
 **Holds:** `1-overview/vision-scope.md` (the problem, one model with two ways in, users, what v1 does and leaves out, how
 success is judged), `workflow.md` (the work from schematic to shop prints, and what a change does), `requirements.md`
 (85 requirement rows `HR-xx`, each with a priority and how it is checked).

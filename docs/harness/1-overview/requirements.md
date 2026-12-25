@@ -2,7 +2,7 @@
 
 Layer 1 of the harness design ([README](../README.md)). What the harness part of dcad must let its users do, from
 [vision-scope.md](vision-scope.md) and [workflow.md](workflow.md) and the decisions D-H04...D-H41; words as in the
-[glossary](../2-design/glossary.md). Status: **draft 2026-12-23; waits for G1.**
+[glossary](../2-design/glossary.md). Status: **approved at G1, 2026-12-25** (D-H51); draft 2026-12-23, rows HR-129…HR-140 added at G1 for the Harness Studio.
 
 Each requirement says what a user can do or what must hold, not how. **Priority**: **v1** = in version 1; **later** = after
 v1, by decision; **add-on** = done by an add-on, the core only makes it possible. **Check**: how it is shown to hold - a
@@ -133,8 +133,26 @@ test (T), the owner's acceptance run (A), a measurement (M). **Area**: the layer
 | HR-104 | A harness with no topology prints its wire table and cut list | v1 | T | outputs |
 | HR-105 | Release a harness with the project's revision mechanism; part number and revision on its drawing and labels; a released harness that changes is flagged | v1 | T | outputs |
 | HR-106 | Printed and exported with the project's outputs (PDF, CSV, Excel) and `dcad-cli` | v1 | T | outputs |
-| HR-107 | What changed in one harness since its release (D-H20) | later | - | outputs |
+| HR-107 | What changed in one harness since its release, listed and marked on the harness (D-H20, in v1 by D-H51) | v1 | T | outputs |
 | HR-108 | Tiled printing of a full-size board on A3 sheets | later | - | harness-drawing |
+
+## N. The Harness Studio (added at G1, D-H47…D-H51)
+
+| Id | Requirement | Priority | Check | Area |
+|---|---|---|---|---|
+| HR-129 | One page builds a harness while it is seen: harness tabs, parts and Quick start on the left, the drawing, the selection with a schematic preview and the harness's checklist on the right (D-H48) | v1 | A | assignment, topology |
+| HR-130 | Quick start proposes whole harnesses from the schematic, cut at cabinet walls, glands and inline connectors, ground points shared; *Generate* one or all in one step (D-H49) | v1 | T | assignment |
+| HR-131 | Placing a part on a harness's drawing puts it in that harness; a wire with no housing goes to the harness whose drawing holds both its ends; a gland placed decides a wall wire (D-H47) | v1 | T | assignment |
+| HR-132 | Parts wired to the harness are offered first, one by one or *Add all*; a part with no wire to it may be added with a warning (D-H50) | v1 | T | assignment |
+| HR-133 | Open choices of the same kind (same parts fit, same wire size) are answered once for all of them (CN-04a) | v1 | T | connectors |
+| HR-134 | *Protect all*: the project's default protection on every bundle that has none, sized from each bundle (PR-01a) | v1 | T | protection |
+| HR-135 | The length table: every bundle in order, a pasted column fills it in one step | v1 | T | topology |
+| HR-136 | Distances measured on the machine between two parts are kept and solved together; the bundles they fix are set, the rest estimated and marked | v1 | T | topology |
+| HR-137 | An inline connector dropped on a bundle splits the harness there or makes a service break, the wires cut into runs, one step | v1 | T | assignment |
+| HR-138 | Changes made on the schematic since the engineer looked are listed with their effect per harness and marked on the harness tabs | v1 | T | schematic-side |
+| HR-139 | A harness sheet that is not ready (lengths not typed, parts not chosen, errors) carries NOT FOR PRODUCTION and why | v1 | T | harness-drawing |
+| HR-140 | *Tidy*: a straight trunk and branches at right angles, the topology and lengths unchanged, one step (D-H51) | v1 | T | topology |
+| HR-141 | Operations, page switches and time to a finished harness are measured on the demo machine and do not exceed the mockup's (vision-scope §5.7) | v1 | M | all |
 
 ## L. Library
 

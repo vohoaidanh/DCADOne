@@ -1,7 +1,7 @@
 # Harness - vision and scope
 
-Layer 1 of the harness design ([README](../README.md)). Status: **written 2026-12-23 after the owner's answers, updated the same day (D-H08…D-H41); waits for G1**
-together with `workflow.md` and `requirements.md`.
+Layer 1 of the harness design ([README](../README.md)). Status: **approved at G1, 2026-12-25** (D-H51), with `workflow.md` and `requirements.md`; written 2026-12-23 (D-H08…D-H41),
+updated for the Harness Studio (D-H47…D-H50) at G1.
 
 ## 1. The problem
 
@@ -42,6 +42,9 @@ the drift between two copies is the problem it exists to solve. This rests on th
 
 **In v1**
 
+0. **The Harness Studio** (D-H48): one page where a harness is built while it is seen - Quick start proposes whole harnesses
+   from the schematic (D-H49), or parts are dropped one by one and placing is assigning (D-H47); parts picked on the
+   schematic over the page; the checklist with a fix on each line (ui/studio-proposal.md).
 1. Harnesses (D-H25): what the shop makes and delivers as one item, with or without a topology; cabinet wiring is a harness
    with none. A harness is assigned per connector, a mounting location only proposing one (D-H08); a wire may be put in a
    harness by hand; harnesses can be split and merged.
@@ -55,8 +58,9 @@ the drift between two copies is the problem it exists to solve. This rests on th
 3b. Multi-core cables, bought twisted pairs (shielded or not) included, split at inline connectors like wires (D-H24, D-H35);
    a pair the shop twists is a twist group of ordinary wires, a note only (D-H36).
 4. Connectors and wires added directly in the harness view (§2).
-5. A 2D topology for a harness that has one: nodes, segments, splices, clips, grommets. **A length is a number** typed on the
-   segment; the drawing is not to scale (D-H05). Without a topology a wire or cable has a length of its own, which may be empty (D-H11).
+5. A 2D topology for a harness that has one: nodes, segments, splices, clips, grommets; branches turned and moved, bends,
+   *Tidy* (D-H51). **A length is a number** typed on the segment, pasted as a column or worked out from distances measured on
+   the machine; the drawing is not to scale (D-H05). Without a topology a wire or cable has a length of its own, which may be empty (D-H11).
 6. Wire paths over the topology, cut lengths, bundle diameter per segment.
 7. Protections on segments: tape, conduit, heat-shrink, with a size suggested from the bundle.
 8. Checks: a cavity with no terminal, an incompatible terminal or seal, a wire with no path, a connector not placed, …
@@ -64,7 +68,8 @@ the drift between two copies is the problem it exists to solve. This rests on th
 10. Tables and files for the shop: connector charts with their view side, cut list (CSV for cutting machines), splice list,
     continuity test table, cable and core tables, bill of materials, wire markers and harness labels; an overview of the
     harnesses and how they mate; part number and revision of each harness (D-H10).
-11. Release of a harness with the project's existing revision mechanism.
+11. Release of a harness with the project's existing revision mechanism, and **what changed since its release** listed and
+    marked (D-H20, brought into v1 by D-H51).
 12. Selection shown on both sides (schematic ⇄ harness). On the schematic: a second wire to a pin asks splice or two wires in
     the cavity (D-H21); pins of one connector may be drawn apart on several pages (D-H12) and bridged across pages (D-H22).
 
@@ -75,9 +80,9 @@ the drift between two copies is the problem it exists to solve. This rests on th
 | Company part codes: one internal code for several interchangeable maker parts | Needs its own management screens; it is for the whole project, not the harness only | Q-H03; discussed separately |
 | Editing variants (a harness with or without fog lamps) | Not needed for the first harnesses | v1 already prints each row's option expression and filters outputs by a configuration (D-H40) |
 | Importing a wire list from a file | Direct entry (§2) covers the first cases | |
-| What changed in one harness since its release | | D-H20 |
 | Tiled printing of a full-size board on A3 sheets | Owner: A3 prints are enough for now | |
 | Cost and production time | | |
+| The Studio's proposals N1, N3…N10: reuse of harnesses and branches, clip rule, bend radius check, strip and crimp data, cutting-machine export, compare with a revision on the drawing, variants, weight and cost, a command box | After v1 unless the owner says (D-H51) | ui/studio-proposal.md §11 |
 
 **As an add-on, not in the core**
 
@@ -93,14 +98,18 @@ the drift between two copies is the problem it exists to solve. This rests on th
 
 ## 5. How success is judged
 
-1. The harnesses of the trial drawing `samples/machine-24v.dcad` (three on the machine and the wiring of its cabinet) are made
-   from its schematic up to the shop prints.
+1. The harnesses of the two trial drawings - `samples/machine-24v.dcad` (three on the machine and the wiring of its cabinet)
+   and the demo machine of the mockups (main box, wall connector, glands, inline connector, a shielded cable, studs, a shared
+   ground point, a splice) - are made from their schematics up to the shop prints (D-H51).
 2. An extension harness (two connectors, a few wires) is made directly, with no schematic page.
 3. A wire changed on the schematic changes every harness table and drawing at once, with no synchronising step.
 4. A small shop builds a harness from the A3 prints without correcting them by hand.
 5. A vehicle-sized project (about 3 000 wires) stays smooth to work in.
 6. An add-on can read the whole harness through the Sdk (proved by a test add-on, as `SamplePluginTests` does for plugins).
+7. **Few operations** (owner 2026-12-24): operations, page switches, time and steps to a finished harness are measured on the
+   demo machine; the mockup's figure - the whole machine production-ready in 15 operations, 2 tab switches, 0 dialogs - is
+   the mark the product must not exceed.
 
 ## 6. Decisions and questions
 
-D-H04…D-H41 in [decisions.md](../decisions.md); the words in [glossary.md](../2-design/glossary.md); Q-H03 in [open-questions.md](../open-questions.md).
+D-H04…D-H51 in [decisions.md](../decisions.md); the words in [glossary.md](../2-design/glossary.md); Q-H03 in [open-questions.md](../open-questions.md).
