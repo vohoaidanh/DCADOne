@@ -49,6 +49,8 @@ Severity: **E** error (the harness cannot be built as drawn), **W** warning (pro
 | PHYS011 | W | Protection too small for its bundle | *Resize* |
 | PHYS012 | W | Gland's clamping range excludes what passes it | choose |
 | PHYS013 | I | Empty cavity of a sealed housing with no cavity plug part in the housing | - |
+| PHYS014 | E | Two wires in a sealed cavity: the seal takes one (D-H53) | *Splice before it* |
+| PHYS015 | W | Splice that joins only two wires | *Take it out* |
 
 The project's own rules still apply and are not repeated: ELEC005 (fuse rating against wire size), BUS001…BUS003 (CAN
 terminations, CAN wires not twisted or in a cable pair), CONN001…CONN003, DATA001 (now per run, HADR-0002), DATA002.

@@ -64,8 +64,10 @@ ends may share a node. Dragging an end off returns it to *Not placed*.
 filled in from the keyboard; the hint says how many are left (*11 lengths still from the draft*). Deleting a node deletes its segments; ends on it go back to *Not placed*; wires
 through it lose their path (shown at once).
 
-**TP-06a Shape and direction.** Dragging a node turns its branch about the node it hangs from, in steps of 15° (Alt: free),
-the drawn length kept; Shift+drag moves the node with everything beyond it (the whole branch); *Turn* (R / Shift+R, or the
+**TP-06a Shape and direction** (D-H57). Dragging a part, a breakout or a bundle makes its branch longer or shorter, in any
+direction: the bundle it hangs from follows the pointer, what hangs beyond keeps its shape. It clicks onto the 45° directions and in
+line with the next nodes. Shift+drag turns the branch about where it hangs, in steps of 15°, its drawn length kept; Alt+drag moves
+one breakout alone. While dragging the hint says that the length stays as typed: only the drawing changes. *Turn* (R / Shift+R, or the
 tool bar) turns the selected branch 15° about where it hangs. A double click on a bundle adds a bend there (dragged like a
 node, removed by a double click); bends are drawing only. *A branch drawn the wrong way: select its first segment, R three
 times: 45°, one step each.*

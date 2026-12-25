@@ -19,7 +19,7 @@ const LIB = {
     DT16P: [{ id: 'dt16p-a', name: 'Size 16 pin, 0.5–1.0 mm²', short: 'P16 .5-1', mm2: [0.5, 1.0] }, { id: 'dt16p-b', name: 'Size 16 pin, 1.0–2.0 mm²', short: 'P16 1-2', mm2: [1.0, 2.0] }],
     SS15S: [{ id: 'ss-a', name: 'Superseal socket, 0.5–1.0 mm²', short: 'SS .5-1', mm2: [0.5, 1.0] }, { id: 'ss-b', name: 'Superseal socket, 1.5–2.5 mm²', short: 'SS 1.5-2.5', mm2: [1.5, 2.5] }],
   },
-  seals: { SS: [{ id: 'ssl-y', name: 'Superseal wire seal, 0.5–1.0 mm²', short: 'seal .5-1', mm2: [0.5, 1.0] }, { id: 'ssl-r', name: 'Superseal wire seal, 1.5–2.5 mm²', short: 'seal 1.5-2.5', mm2: [1.5, 2.5] }] },
+  seals: { SS: [{ id: 'ssl-y', name: 'Superseal wire seal, Ø 1.2–2.1 mm', short: 'Ø1.2-2.1', od: [1.2, 2.1] }, { id: 'ssl-r', name: 'Superseal wire seal, Ø 2.2–3.0 mm', short: 'Ø2.2-3.0', od: [2.2, 3.0] }] },
   rings: [
     { id: 'r10-35', name: 'Ring terminal M10, 25–35 mm²', stud: 'M10', mm2: [25, 35] }, { id: 'r8-35', name: 'Ring terminal M8, 25–35 mm²', stud: 'M8', mm2: [25, 35] },
     { id: 'r8-6', name: 'Ring terminal M8, 4–6 mm²', stud: 'M8', mm2: [4, 6] }, { id: 'r8-2', name: 'Ring terminal M8, 0.5–2.5 mm²', stud: 'M8', mm2: [0.5, 2.5] },
@@ -38,7 +38,9 @@ const LIB = {
 };
 const PS = () => { S.chart = S.chart || {}; S.rings = S.rings || {}; S.prot = S.prot || {}; S.fix = S.fix || {}; };
 const chartOf = k => (S.chart || {})[k] || {};
-const fits = (part, w) => w.csa >= part.mm2[0] && w.csa <= part.mm2[1];
+// a terminal takes a wire by its copper, a seal by its insulation
+const takes = p => p.od || p.mm2, sizeFor = (p, csa) => p.od ? OD[csa] || 2 : csa;
+const fits = (part, w) => sizeFor(part, w.csa) >= takes(part)[0] && sizeFor(part, w.csa) <= takes(part)[1];
 const termById = id => Object.values(LIB.terminals).flat().find(t => t.id === id);
 const sealById = id => Object.values(LIB.seals).flat().find(t => t.id === id);
 const ringById = id => LIB.rings.find(r => r.id === id);
@@ -115,33 +117,26 @@ const protOf = (h, sid) => ((S.prot || {})[h] || {})[sid] || null;
 function protSize(kind, d) { const P = LIB.protections[kind]; if (!P.sizes) return null; return P.sizes.find(x => x >= (d || 3) * P.margin) || P.sizes[P.sizes.length - 1]; }
 function protLabel(kind, d) { const P = LIB.protections[kind], sz = protSize(kind, d); return P.short + (sz ? ' ' + sz : ''); }
 const fixOf = (h, n) => ((S.fix || {})[h] || {})[n] || null;
-EXT.onSplit.push((h, oldSeg, newSeg) => { const p = protOf(h, oldSeg); if (p) S.prot[h][newSeg] = Object.assign({}, p); });
+EXT.onSplit.push((h, oldSeg, newSeg) => { const p = protOf(h, oldSeg); if (p) { S.prot[h][newSeg] = { kind: p.kind, to: p.to }; delete p.to; } });
 
 // ---- the drawing: protections under the bundles, fixings on their nodes
 EXT.layers.push((h, ctx) => {
   const t = ctx.t, b = ctx.b; let under = '', over = '';
   for (const s of Object.values(t.segs)) {
     const p = protOf(h, s.id); if (!p) continue; const pts = segPts(t, s); if (pts.some(q => !q)) continue;
-    const P = pts.map(q => q.x + ',' + q.y).join(' '), w = ctx.widthOf(s.id);
+    const sp = protSpan(h, s.id), P = spanPts(h, s.id, sp.a, s.len - sp.b).map(q => q.x + ',' + q.y).join(' '), w = ctx.widthOf(s.id);
     under += `<polyline points="${P}" class="prot prot-${p.kind}" stroke-width="${w + 11}"/>`;
     const A = pts[0], B = pts[1], x = A.x + (B.x - A.x) * 0.8, y = A.y + (B.y - A.y) * 0.8;
-    over += `<text class="protl" x="${x}" y="${y - w / 2 - 9}" text-anchor="middle">${esc(protLabel(p.kind, b[s.id] && b[s.id].d))}</text>`;
+    if (Math.hypot(B.x - A.x, B.y - A.y) > 110) over += `<text class="protl" data-prot="${s.id}" x="${x}" y="${y - w / 2 - 9}" text-anchor="middle">${esc(protLabel(p.kind, b[s.id] && b[s.id].d))}</text>`;
   }
   for (const n of Object.values(t.nodes)) {
     const f = fixOf(h, n.id); if (!f) continue;
-    over += f === 'clip' ? `<g class="fix"><rect x="${n.x - 4}" y="${n.y - 13}" width="8" height="26" rx="2"/><path d="M${n.x - 4},${n.y + 13} l-6,7 h20 l-6,-7"/></g><text class="protl" x="${n.x + 10}" y="${n.y + 26}">clip</text>`
-      : `<g class="fix"><circle cx="${n.x}" cy="${n.y}" r="13" class="grom"/><circle cx="${n.x}" cy="${n.y}" r="6"/></g><text class="protl" x="${n.x + 15}" y="${n.y + 24}">grommet</text>`;
+    over += f === 'clip' ? `<g class="fix" data-fix="${n.id}"><rect x="${n.x - 4}" y="${n.y - 13}" width="8" height="26" rx="2"/><path d="M${n.x - 4},${n.y + 13} l-6,7 h20 l-6,-7"/></g><text class="protl" x="${n.x + 10}" y="${n.y + 26}">clip</text>`
+      : `<g class="fix" data-fix="${n.id}"><circle cx="${n.x}" cy="${n.y}" r="13" class="grom"/><circle cx="${n.x}" cy="${n.y}" r="6"/></g><text class="protl" x="${n.x + 15}" y="${n.y + 24}">grommet</text>`;
   }
   return { under, over };
 });
-// ---- accessories on the left, dropped on a bundle (protection) or on a bundle / node (clip, grommet)
-EXT.palette.push(() => {
-  const o = !!ST.open.acc;
-  return `<div class="grp"><button data-act="fold" data-id="acc"><span class="ms">${o ? 'expand_more' : 'chevron_right'}</span>Protections and fixings</button><button class="link" data-act="protectAll" title="Corrugated conduit, sized from each bundle's diameter, on every bundle with no protection">Protect all</button></div>`
-    + (o ? `<div class="lnote">Drop a protection on a bundle (its size follows the bundle); a clip or a grommet on a bundle or a node.</div>`
-      + Object.entries(LIB.protections).map(([id, p]) => `<div class="part" draggable="true" data-acc="${id}"><span class="ms">texture</span><span><span class="k">${esc(p.name)}</span><br><span class="d">${p.sizes ? 'sizes ' + p.sizes.join(', ') + ' mm, from the bundle' : 'quantity from the bundle'}</span></span></div>`).join('')
-      + Object.entries(LIB.fixings).map(([id, p]) => `<div class="part" draggable="true" data-acc="${id}"><span class="ms">${id === 'clip' ? 'push_pin' : 'radio_button_unchecked'}</span><span><span class="k">${esc(p.name)}</span><br><span class="d">on a bundle or a node</span></span></div>`).join('') : '');
-});
+// ---- protections, clips and grommets are put on by the tools (studio-tools.js)
 EXT.drops.push((h, acc, at) => {
   if (LIB.protections[acc]) { if (!at.seg) { toast('Drop a protection on a bundle'); return false; }
     cmd(`${LIB.protections[acc].name} on a bundle of ${htag(h)}`, () => { PS(); S.prot[h] = S.prot[h] || {}; S.prot[h][at.seg] = { kind: acc }; }); ST.sel = { kind: 'seg', id: at.seg }; return true; }
@@ -151,10 +146,10 @@ EXT.drops.push((h, acc, at) => {
 });
 // ---- tables on the drawing: terminal and seal columns
 TABLE_COLS.splice(4, 0,
-  { id: 'term', title: 'Terminal', w: 62, on: true, get: r => { const c = chartOf(r.k).cav || {}, t = c[r.pin] && termById(c[r.pin].term); return t ? t.short : chartOf(r.k).housing ? '?' : ''; }, warn: r => { const c = chartOf(r.k).cav || {}; return !!chartOf(r.k).housing && !(c[r.pin] && c[r.pin].term); } },
+  { id: 'term', title: 'Terminal', w: 74, on: true, get: r => { const c = chartOf(r.k).cav || {}, t = c[r.pin] && termById(c[r.pin].term); return t ? t.short : ''; } },
   { id: 'seal', title: 'Seal', w: 64, on: false, get: r => { const c = chartOf(r.k).cav || {}, t = c[r.pin] && sealById(c[r.pin].seal); return t ? t.short : ''; } });
 // ---- right panel: the chart of a connector, the ring terminals of a stud, the protection of a bundle
-EXT.itemSections.push((k, h) => {
+EXT.itemSections.push(inTab('parts', (k, h) => {
   if (!h || !nodeOfItem(h, k)) return '';
   const kind = itemKind(k);
   if (kind === 'connector') {
@@ -173,7 +168,7 @@ EXT.itemSections.push((k, h) => {
       <td><select data-pc="ring" data-key="${e.key}" class="${S.rings && S.rings[e.key] ? '' : 'open'}"><option value="">${e.opts.length > 1 ? e.opts.length + ' fit - choose' : e.opts.length ? '-' : 'none fits'}</option>${e.opts.map(r => `<option value="${r.id}" ${S.rings && S.rings[e.key] === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`;
   }
   return '';
-});
+}));
 EXT.segSections.push((sid, h) => {
   const p = protOf(h, sid), d = (bundles(routes(h))[sid] || {}).d;
   return `<div class="field"><label>Protection</label><select data-pc="prot" data-sid="${sid}"><option value="">none</option>${Object.entries(LIB.protections).map(([id, x]) => `<option value="${id}" ${p && p.kind === id ? 'selected' : ''}>${esc(x.name)}${x.sizes ? ' ' + protSize(id, d) + ' mm' : ''}</option>`).join('')}</select></div>
@@ -195,7 +190,6 @@ EXT.checks.push((h, p, ck) => {
   const nofit = oc.nofit.length ? ck('err', 'error', `<b>${oc.nofit.length}</b> wire${oc.nofit.length > 1 ? 's' : ''} no part fits`, oc.nofit.map(n => n.r ? `<span class="dim">${esc(n.k)} cavity ${n.r.pin}: wire ${esc(n.r.w.num)} is ${n.r.w.csa} mm², no ${n.what} of ${esc(LIB.housings[chartOf(n.k).housing].name)} takes it - a larger cavity, or a smaller wire</span> <button class="btn" data-act="openSchematic" data-page="${schPageOf([], [n.r.w.num])}" data-nums="${esc(n.r.w.num)}" data-tags="">Show wire ${esc(n.r.w.num)} on the schematic</button>` : `<span class="dim">wire ${esc(n.e.w.num)} ${n.e.w.csa} mm² on ${esc(label(n.e.item))} (${n.e.stud}): no ring terminal for it</span>`).join('<br>')) : '';
   return line + bad + nocav + nofit + (segs.length ? ck(prot === segs.length ? 'ok' : '', prot === segs.length ? 'check_circle' : 'texture', `<b>${prot}</b> / ${segs.length} bundles protected`, prot < segs.length ? `<button class="btn" data-act="protectAll">Protect the rest: conduit by Ø</button>` : '') : '');
 });
-EXT.steps.push(h => { if (!connectorsOf(h).length) return []; const oc = openChoices(h), n = openCount(oc); return [[oc.nofit.length ? 'err' : n ? 'todo' : 'done', 'To choose', oc.nofit.length ? n + ' · ' + oc.nofit.length + ' no fit' : n]]; });
 EXT.toolbar.push(h => `<button class="tb" data-act="autoFill" title="Choose every part where exactly one fits: housings, terminals, seals, ring terminals; plugs and locks follow (A)" ${openChoices(h).auto ? '' : 'disabled'}><span class="ms">auto_fix</span>Auto-fill</button>`);
 EXT.keys.a = () => ACT.autoFill();
 // the bill of materials of a harness: { rows: [{ group, name, n, unit }], wires: { count, cut, cu } } - for the page and the sheet
@@ -205,19 +199,20 @@ function harnessBom(h) {
     for (const r of chartRows(h, k)) { if (r.term) add('Terminals', termById(r.term).name, 1); if (r.seal) add('Seals', sealById(r.seal).name, 1); if (r.plug) add('Cavity plugs', H.plug, 1); } }
   for (const e of ringEnds(h)) if (S.rings && S.rings[e.key]) add('Ring terminals', ringById(S.rings[e.key]).name, 1);
   const b = bundles(routes(h));
-  for (const [sid, s] of Object.entries(topo(h).segs)) { const p = protOf(h, sid); if (!p) continue; const d = (b[sid] || {}).d || 3;
-    if (p.kind === 'tape') add('Protections', LIB.protections.tape.name, Math.PI * d * s.len / (19 * 0.5) / 1000, 'm');
-    else add('Protections', LIB.protections[p.kind].name + ' ' + protSize(p.kind, d) + ' mm', s.len / 1000, 'm'); }
+  for (const [sid, s] of Object.entries(topo(h).segs)) { const p = protOf(h, sid); if (!p) continue; const d = (b[sid] || {}).d || 3, len = protSpan(h, sid).len;
+    if (p.kind === 'tape') add('Protections', LIB.protections.tape.name, Math.PI * d * len / (19 * 0.5) / 1000, 'm');
+    else add('Protections', LIB.protections[p.kind].name + ' ' + protSize(p.kind, d) + ' mm', len / 1000, 'm'); }
+  const nl = (S.labels || []).filter(l => topo(h).segs[l.seg]).length; if (nl) add('Labels', 'Bundle label', nl);
   for (const f of Object.values((S.fix || {})[h] || {})) add('Fixings', LIB.fixings[f].name, 1);
-  const rs = routes(h).filter(r => r.cut), order = ['Housings', 'Terminals', 'Seals', 'Cavity plugs', 'Ring terminals', 'Protections', 'Fixings'];
+  const rs = routes(h).filter(r => r.cut), order = ['Housings', 'Terminals', 'Seals', 'Cavity plugs', 'Ring terminals', 'Protections', 'Fixings', 'Labels'];
   return { rows: Object.values(rows).sort((a, b2) => order.indexOf(a.group) - order.indexOf(b2.group)), wires: { count: rs.length, cut: rs.reduce((n, r) => n + r.cut, 0), cu: rs.reduce((n, r) => n + r.w.csa * r.cut * 0.00896, 0) } };
 }
-EXT.harnessSections.push(h => {
+EXT.harnessSections.push(inTab('bom', h => {
   const bom = harnessBom(h), list = bom.rows;
   return `<div class="rsec"><span class="ms">inventory_2</span>Bill of materials</div><div style="padding:0 8px"><table class="wt bom"><tbody>
     ${list.length ? list.map((r, i) => `${i === 0 || list[i - 1].group !== r.group ? `<tr class="g"><td colspan="2">${esc(r.group)}</td></tr>` : ''}<tr><td>${esc(r.name)}</td><td class="mono">${r.unit === 'm' ? r.n.toFixed(2) + ' m' : r.n}</td></tr>`).join('') : '<tr><td class="dim" colspan="2">No part chosen yet: Auto-fill (A)</td></tr>'}
     <tr class="g"><td colspan="2">Wires</td></tr><tr><td>${bom.wires.count} wires, cut length</td><td class="mono">${(bom.wires.cut / 1000).toFixed(2)} m</td></tr><tr><td>Copper, about</td><td class="mono">${(bom.wires.cu / 1000).toFixed(2)} kg</td></tr></tbody></table></div>`;
-});
+}));
 // ---- commands
 Object.assign(ACT, {
   autoFill: () => { const h = curH(); if (!h) return; const r = autoFill(h); if (!r) { toast('No open choice has exactly one fitting part: choose in the checklist or the chart'); return; } render(); toast(`${r.set} part${r.set === 1 ? '' : 's'} chosen where exactly one fits${r.left ? '; ' + r.left + ' left with a choice (checklist)' : ''}${r.nofit ? '; ' + r.nofit + ' where none fits' : ''}`, true); },

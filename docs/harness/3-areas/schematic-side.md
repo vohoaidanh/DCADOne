@@ -43,6 +43,10 @@ several pages gets its mark on the page of its end A.
 this cavity / [C]ancel* (D-H21); *Splice* inserts a splice on the harness side (the drawing gets a splice dot), *Two wires*
 keeps both wires on the pin. The Settings answer can be the default.
 
+**SS-04a The schematic follows the branch point** (D-H53). A wire picked on a page offers *Branches at K1:87 ▾* (CN-07a). When a
+wire's end moves, its drawing is made again from pin to pin on the page that has both pins, a new splice stands before its pin,
+and where no page has both pins each end is an off-page arrow; wires that did not change keep their drawing.
+
 **SS-05 Connector pins drawn apart.** Each pin of a connector is a `dcad/terminal` function (library area); pins are placed
 alone or as a group symbol on any page; each shows where its neighbours are drawn (cross-references, as for other devices);
 a pin drawn nowhere is a spare cavity, not an error (D-H12). Two pins on two pages are joined by an off-page wire (exists) or

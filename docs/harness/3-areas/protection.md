@@ -29,7 +29,8 @@ each sized from its own bundle - as Zuken E3.formboard adds protection and tape 
 fixes a part, the size follows the bundle; a fixed size that becomes too small is PR-04. The BOM gives conduit and sleeve
 in metres and tape from the bundle's circumference and the overlap.
 
-**PR-02 Offsets.** A protection covers its whole segment unless start and end offsets are typed (from node A, from node B).
+**PR-02 Offsets.** A protection covers its segment and stops 30 mm short of a connector or a ring by itself (D-H61); its ends are
+dragged on the selected bundle, or typed (from node A, from node B).
 *Conduit on S4 (950 mm), 50 mm short of the connector at each end.*
 
 **PR-03 Over several segments.** Selected segments in a row take one protection each, shown as one band; the BOM sums the

@@ -46,6 +46,17 @@ nobody could check stays out. The first set: the housings, terminals and seals o
 parts, ATO / mini fuse holders, common ring terminals and ferrules, conduits NW 7…NW 29, PG / M glands. Each part with its
 datasheet line, tested by `BundledPartsTests`.
 
+**LB-07 Room for making parts later** (D-H62, HR-161). Not built in v1; what v1 builds must not stand in its way:
+1. *The picture comes from the data.* The face of a housing is read in one place, from `Cavities[].Position`, `SizeMm`,
+   `FaceOutline` and `FaceViewDirection` (already in Core); a housing without places is a grid in the order of its cavities. The
+   Properties window and the print use this one reader, nobody else looks at the fields.
+2. *A terminal is drawn by its kind* (`TerminalKind`) and sizes, from a list of pictures by kind that an add-on can add to.
+   The pictures on the harness drawing (a connector, half of an inline connector, a ring, a splice, a gland, a clip, a grommet)
+   are such a list too, by what stands there (TP-07), never by a certain part; a part may later name a picture of its own.
+3. *Editing stays in the Library.* The later form is one more `IPartSectionContribution` over `IPartEdit` (LB-05), its free drawing the
+   kit `Dcad.Drawing` (ADR 0022). The harness opens a part by command name (`EDITPART <id>`), it never writes one.
+4. *A part that changes is met as any library update is* (`UPDATEPARTS`); cavities are found by their id, so the wires stay.
+
 ## Screens
 
 Component editor sections (Library module): Slots, Port (side, stud), Splice, Protection, Gland.

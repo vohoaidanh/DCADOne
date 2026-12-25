@@ -14,7 +14,7 @@ EXT.layers.push((h, ctx) => {
   for (const c of cableList()) {
     const ids = new Set(); for (const r of ctx.rs) if (r.path && cableOfWire(r.w) === c) r.path.forEach(id => ids.add(id));
     for (const id of ids) { const p = segPts(ctx.t, ctx.t.segs[id]), A = p[0], B = p[p.length - 1], x = A.x + (B.x - A.x) * 0.62, y = A.y + (B.y - A.y) * 0.62;
-      over += `<g class="cabtag"><rect x="${x - 17}" y="${y - 8}" width="34" height="16" rx="8"/><text x="${x}" y="${y + 4}" text-anchor="middle">${esc(c.tag)}</text></g>`; }
+      over += `<g class="cabtag" data-cable="${esc(c.tag)}"><rect x="${x - 17}" y="${y - 8}" width="34" height="16" rx="8"/><text x="${x}" y="${y + 4}" text-anchor="middle">${esc(c.tag)}</text></g>`; }
   }
   return { over };
 });
@@ -35,8 +35,8 @@ EXT.checks.push((h, p, ck) => {
   return bad.map(c => { const hs = [...new Set(coresOf(c).map(w => wireHarness(w).h))]; return ck('err', 'cable', `Cable <b>${esc(c.tag)}</b> has cores in ${hs.map(x => x ? esc(htag(x)) : 'no harness').join(' and ')}`, '<span class="dim">A cable is put in one harness as a whole (D-H32): put the connectors at its ends in the same harness.</span>'); }).join('');
 });
 // ---- the BOM: cables by length
-EXT.harnessSections.push(h => {
+EXT.harnessSections.push(inTab('bom', h => {
   const rows = cableList().map(c => { const cores = coresOf(c).filter(w => wireHarness(w).h === h); if (!cores.length) return null; const r = routes(h).filter(x => cores.includes(x.w)), len = Math.max(0, ...r.map(x => x.cut || 0)); return { c, len }; }).filter(Boolean);
   if (!rows.length) return '';
   return `<div style="padding:0 8px"><table class="wt bom"><tbody><tr class="g"><td colspan="2">Cables</td></tr>${rows.map(r => `<tr><td>${esc(r.c.tag)} ${esc(r.c.name)}</td><td class="mono">${(r.len / 1000).toFixed(2)} m</td></tr>`).join('')}</tbody></table></div>`;
-});
+}));

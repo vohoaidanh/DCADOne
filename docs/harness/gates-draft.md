@@ -12,7 +12,12 @@ it are listed per gate under *To update before the gate*; the agent makes them b
 
 ## G1 - Layer 1, overview: the problem and the scope
 
-**Approved 2026-12-25** (D-H51): the updates below are made; HR-129…HR-141 added; HR-107 in v1.
+**Approved 2026-12-25** (D-H51, and again D-H63). Between the two it changed the same day with the owner: marked wires in and versions out of v1 (D-H52), where a
+signal branches (D-H53), the overview from the cabinet outwards (D-H54), marked wires as thin lines from pin to pin (D-H55),
+the harnesses managed in the left panel (D-H56), dragging makes a branch longer or shorter (D-H57), work on the harness itself with tools and windows (D-H58), the right panel in
+tabs (D-H59), nothing of the page on a print (D-H60), only what is needed
+and no more steps for it (D-H61); making parts in the app later (D-H62); HR-142…HR-161 new, HR-103 rewritten, HR-105 and HR-107
+after v1. The mockup (S1…S16) was looked at with it.
 
 **Holds:** `1-overview/vision-scope.md` (the problem, one model with two ways in, users, what v1 does and leaves out, how
 success is judged), `workflow.md` (the work from schematic to shop prints, and what a change does), `requirements.md`
@@ -44,7 +49,7 @@ run; wire ends for spare wires; slots; topology optional; rings on studs; Harnes
 **To update before the gate:**
 - derived-data §3: D-H47 (a wire with no housing goes to the harness whose drawing holds both its ends; a gland placed on a
   drawing decides a wall wire);
-- architecture: the Studio's extension points (studio-proposal §6: proposals, part sources, place behaviours, checks,
+- architecture: the Studio's extension points (studio-proposal §6 and §14: tools, windows, panel tabs, proposals, part sources, place behaviours, checks,
   layouts, table columns, drawing layers) as Sdk interfaces - a new **HADR-0008 Harness Studio extension points**;
 - domain-model: `Segment.Bends`, `Topology.Tables` (already in §4), a connector end's chart (housing, terminal and seal per
   cavity), a ring terminal per wire end on a stud, a protection per segment, a fixing per node (already in the area files,

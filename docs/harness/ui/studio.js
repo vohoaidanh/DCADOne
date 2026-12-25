@@ -12,10 +12,13 @@ const ST = { h: null, sel: null, view: {}, tool: 'select', from: null, open: {},
 const M = { ops: 0, switches: 0, views: 0, t0: null };
 // extension points of the page (studio-proposal §6): a feature adds to these lists from its own file, never edits the page.
 // layers(h, ctx) -> { under, over } markup; itemSections(k, h) / segSections(sid, h) / harnessSections(h) -> markup;
-// checks(h, p, ck) -> checklist lines; palette(h) -> left-panel markup; steps(h) -> [[state, label, value]];
+// checks(h, p, ck) -> checklist lines; place[kind](h, k) -> the node a part of that kind goes to by itself, or null;
 // toolbar(h) -> buttons; drags(e, h) -> { apply(dx, dy), description } | null; drops(h, payload, at) -> true when taken;
-// onSplit(h, oldSeg, newSeg); keys[letter](e)
-const EXT = { schClick: null, schBar: null, tabBadges: [], cableOf: null, harnessTop: [], layers: [], itemSections: [], segSections: [], harnessSections: [], checks: [], palette: [], steps: [], toolbar: [], drags: [], drops: [], onSplit: [], keys: {} };
+// onSplit(h, oldSeg, newSeg); keys[letter](e); overCanvas(h) -> markup over the drawing; drawn(h) after each drawing; after()
+// after each render. A section says its tab of the right panel with inTab(tab, f): studio-props.js. Tools and the dialogs of
+// the things on the drawing are lists too: TOOLS (studio-tools.js), CARDS (studio-cards.js)
+const inTab = (tab, f) => Object.assign(f, { tab });
+const EXT = { schClick: null, schBar: null, tabBadges: [], cableOf: null, harnessTop: [], layers: [], itemSections: [], segSections: [], harnessSections: [], checks: [], toolbar: [], drags: [], drops: [], onSplit: [], place: {}, overCanvas: [], drawn: [], after: [], keys: {} };
 
 // ================= model helpers (the page's view of m1-model.js)
 // two steps the engineer did as one (make a harness by dropping its first part) become one undo step and one operation
@@ -145,7 +148,8 @@ function splitSeg(h, sid, p) {
   EXT.onSplit.forEach(f => f(h, sid, s2.id));
   return n;
 }
-// ---- the shape of the drawing (owner 2026-12-24; Zuken E3.formboard: branch rotation). Positions are only the drawing.
+// ---- the shape of the drawing (owner 2026-12-24; Zuken E3.formboard: branch rotation; owner 2026-12-25: dragging makes a
+// branch longer or shorter again, it had been left to turning alone). Positions are only the drawing: a length stays as typed.
 function sideOf(h, n, cut) { const seen = new Set([n]), q = [n]; while (q.length) { const u = q.pop(); for (const m of neighbours(h, u)) { if (u === n && m === cut) continue; if (!seen.has(m)) { seen.add(m); q.push(m); } } } return seen; }
 // the branch hanging at node n: n and everything beyond it, seen from the larger rest; pivot = the node it hangs from
 function branchAt(h, n) {
@@ -167,17 +171,43 @@ function rotateNodes(h, nodes, pivot, deg) {
   for (const s of Object.values(t.segs)) if (nodes.has(s.a) || nodes.has(s.b)) (s.bends || []).forEach(rot);
   for (const k of attachedKeys(h, nodes)) rot(t.tables[k]);
 }
+// node n, and what hangs beyond it, follows the pointer: the bundle it hangs from gets longer, shorter or takes another
+// direction, what is beyond keeps its shape. It clicks onto the 45° directions and in line with the next nodes.
+function dragBranch(h, n, br, dx, dy, near) {
+  const t = topo(h), N = t.nodes[n]; let x = N.x + dx, y = N.y + dy; const P = br.pivot && t.nodes[br.pivot];
+  if (P) {
+    let vx = x - P.x, vy = y - P.y; const L = Math.hypot(vx, vy) || 1, a = Math.round(Math.atan2(vy, vx) / (Math.PI / 4)) * (Math.PI / 4), c = Math.cos(a), sn = Math.sin(a), along = vx * c + vy * sn;
+    if (Math.abs(-vx * sn + vy * c) < near) { vx = c * along; vy = sn * along; }
+    else for (const m of Object.values(t.nodes)) { if (br.nodes.has(m.id)) continue; if (Math.abs(m.x - x) < near / 2) vx = m.x - P.x; if (Math.abs(m.y - y) < near / 2) vy = m.y - P.y; }
+    if (L < 40) { const k = 40 / L; vx = (x - P.x) * k; vy = (y - P.y) * k; }
+    x = P.x + vx; y = P.y + vy;
+  }
+  moveNodes(h, br.nodes, Math.round(x - N.x), Math.round(y - N.y));
+}
+// the free end of a bundle: dragging the bundle drags the branch it leads to
+function farNode(h, sid) { const s = topo(h).segs[sid]; return sideOf(h, s.b, s.a).size <= sideOf(h, s.a, s.b).size ? s.b : s.a; }
+function addBend(h, sid, p) {
+  const ok = cmd('Add bend', () => { const t = topo(h), sg = t.segs[sid], pts = segPts(t, sg); let bi = 0, bd = Infinity;
+    for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1, tt = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)), dd = Math.hypot(a.x + dx * tt - p.x, a.y + dy * tt - p.y); if (dd < bd) { bd = dd; bi = i; } }
+    sg.bends = sg.bends || []; sg.bends.splice(bi, 0, { x: Math.round(p.x), y: Math.round(p.y) }); });
+  ST.sel = { kind: 'seg', id: sid }; return ok;
+}
 function turnSelected(deg) {
   const h = curH(), sel = ST.sel; if (!h || !sel) { toast('Select a part, a node or a bundle of the branch to turn'); return; }
   let n = sel.kind === 'node' ? sel.id : sel.kind === 'item' ? nodeOfItem(h, sel.id) : null;
-  if (sel.kind === 'seg') { const sg = topo(h).segs[sel.id]; if (!sg) return; n = sideOf(h, sg.b, sg.a).size <= sideOf(h, sg.a, sg.b).size ? sg.b : sg.a; }
+  if (sel.kind === 'seg') { if (!topo(h).segs[sel.id]) return; n = farNode(h, sel.id); }
   const br = n && branchAt(h, n); if (!br || !br.pivot) { toast('That part hangs on nothing to turn about'); return; }
   cmd(`Turn branch ${deg > 0 ? '+' : ''}${deg}°`, () => rotateNodes(h, br.nodes, br.pivot, deg)); render();
+}
+// which way a part's symbol and name stand at a node: on from the end of its branch; beside the bundle where it lies in one
+function outDir(h, n) {
+  const t = topo(h), N = t.nodes[n], nb = neighbours(h, n); let dx = 0, dy = 0, ux = 0, uy = 0; for (const m of nb) { const o = t.nodes[m], l = Math.hypot(o.x - N.x, o.y - N.y) || 1; ux = (o.x - N.x) / l; uy = (o.y - N.y) / l; dx += ux; dy += uy; }
+  const l = Math.hypot(dx, dy); if (nb.length === 2 && l < 0.9) return uy * uy > .8 ? { x: 1, y: 0 } : ux > 0 ? { x: uy, y: -ux } : { x: -uy, y: ux }; return l ? { x: -dx / l, y: -dy / l } : { x: 1, y: 0 };
 }
 // where a new branch hangs: a node with a part on it gets a breakout next to it, so parts stay at branch ends
 function attachPoint(h, n, toward) {
   const t = topo(h); if (!itemsAt(h, n).length) return n;
-  const nb = neighbours(h, n);
+  const nb = neighbours(h, n); if (nb.length === 2) return nb.find(m => !itemsAt(h, m).length) || nb[0]; // never on what lies in a bundle
   if (!nb.length) { const N = t.nodes[n]; let dx = toward ? toward.x - N.x : 1, dy = toward ? toward.y - N.y : 0; const l = Math.hypot(dx, dy); if (!toward || l < 5) { dx = 1; dy = 0; } else { dx /= l; dy /= l; } const b = newNode(h, { x: N.x + dx * 90, y: N.y + dy * 90 }); addSeg(h, n, b); return b; }
   if (nb.length === 1) { const m = nb[0]; if (!itemsAt(h, m).length) return m; const s = segBetween(h, n, m), N = t.nodes[n], Mn = t.nodes[m]; return splitSeg(h, s.id, { x: (N.x + Mn.x) / 2, y: (N.y + Mn.y) / 2 }); }
   return n;
@@ -193,11 +223,12 @@ function trunkStart(h) { const ns = Object.values(topo(h).nodes); return ns.leng
 // a whole harness from a quick start: its first part at the start of a trunk, the others on branches, two per breakout
 function layoutTrunk(h, items) {
   const x0 = 120, y0 = 300, n0 = newNode(h, { x: x0, y: y0 }); putItem(h, items[0], n0);
-  let prev = n0; const rest = items.slice(1);
+  let prev = n0; const rest = items.slice(1).filter(k => !EXT.place[itemKind(k)]), inBundle = items.slice(1).filter(k => EXT.place[itemKind(k)]);
   for (let i = 0; i < Math.ceil(rest.length / 2); i++) {
     const bx = x0 + 170 + i * 190, b = newNode(h, { x: bx, y: y0 }); addSeg(h, prev, b); prev = b;
     rest.slice(i * 2, i * 2 + 2).forEach((k, j) => { const n = newNode(h, { x: bx + 70, y: y0 + (j ? 130 : -130) }); addSeg(h, b, n); putItem(h, k, n); });
   }
+  for (const k of inBundle) placeBody(h, k);
 }
 function buildFrom(sg) { const id = addHarness({ tag: nextTag('W'), name: sg.name }); topo(id); layoutTrunk(id, sg.items); return id; }
 function generate(sg) {
@@ -207,13 +238,14 @@ function generate(sg) {
 }
 // add one part: on a free open end it was dropped on; on a bundle it was dropped on (a new branch there); near where it was
 // dropped (a branch from the nearest node); with + next to a part it is wired to. The first part of a harness stands alone.
-function addItem(h, k, at) { return cmd(`Add ${label(k)} to ${htag(h)}`, () => placeBody(h, k, at)); }
+function addItem(h, k, at) { return cmd(`Add ${label(k)} to ${htag(h)}`, () => { if (nodeOfItem(h, k)) return false; const o = ownerOf(k); if (o && o !== h && harness(o).topology) { const n = nodeOfItem(o, k); S.ends[k] = Object.assign({}, S.ends[k], { node: null, hand: null }); if (n) pruneFrom(o, n); } return placeBody(h, k, at); }); }
 // the body of adding a part, for commands that add parts as part of a bigger step (one undo step)
 function placeBody(h, k, at) {
   {
     const t = topo(h); if (nodeOfItem(h, k)) return false;
-    let n;
-    if (at && at.node && !itemsAt(h, at.node).length && neighbours(h, at.node).length <= 1) n = at.node;
+    let n; const own = EXT.place[itemKind(k)] && EXT.place[itemKind(k)](h, k);
+    if (own) n = own;
+    else if (at && at.node && !itemsAt(h, at.node).length && neighbours(h, at.node).length <= 1) n = at.node;
     else if (at && at.seg) { const m = splitSeg(h, at.seg, at.p); n = newNode(h, freeSpot(h, m, 130)); addSeg(h, m, n); }
     else if (!Object.keys(t.nodes).length) n = newNode(h, at && at.p ? at.p : { x: 300, y: 300 });
     else {
@@ -234,6 +266,7 @@ function addAllWired(h) {
   const list = frontier(h); if (!list.length) return false;
   return cmd(`Add ${list.length} wired part${list.length > 1 ? 's' : ''} to ${htag(h)}`, () => {
     for (const k of list) {
+      if (EXT.place[itemKind(k)]) { placeBody(h, k); continue; }
       const wired = itemWires(k).map(w => otherOf(w, k)).filter(o => o && nodeOfItem(h, o));
       const a = attachPoint(h, wired.length ? nodeOfItem(h, wired[0]) : trunkStart(h));
       const n = newNode(h, freeSpot(h, a)); addSeg(h, a, n); putItem(h, k, n);
@@ -245,7 +278,7 @@ function removeItem(h, k) {
   return cmd(`Take ${label(k)} off ${htag(h)}`, () => {
     const n = nodeOfItem(h, k); if (!n) return false;
     if (itemKind(k) === 'connector') S.ends[k] = Object.assign({}, S.ends[k], { node: null, hand: null }); else delete S.other[h][k];
-    pruneFrom(h, n);
+    letGo(h, n);
   });
 }
 function pruneFrom(h, n) { // an empty open end left behind goes, and so does the bare stub it hung on
@@ -305,60 +338,14 @@ function progress(h) {
 const chip = h => h ? `<span class="hchip"><i style="background:${harness(h).color}"></i>${esc(htag(h))}</span>` : '<span class="pill none">none</span>';
 const ICON = { connector: 'power', stud: 'radio_button_checked', ground: 'vertical_align_bottom', splice: 'fiber_manual_record', gland: 'shelves', blade: 'power', terminal: 'power' };
 function toast(text, undoable) { const t = $('#toast'); t.innerHTML = esc(text) + (undoable ? '<span class="link" data-act="undo">Undo</span>' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 4200); }
-function setHarness(h) { if (h !== ST.h) { if (ST.h !== null) M.switches++; ST.h = h; ST.sel = null; ST.hi = null; } }
+function setHarness(h) { ST.page = null; if (h !== ST.h) { if (ST.h !== null) M.switches++; ST.h = h; ST.sel = null; ST.hi = null; } }
 
-function hbar() {
-  const tabs = S.harnesses.map(x => { const n = x.topology ? placedItems(x.id).length : wiresOfH(x.id).length;
-    return `<button class="htab ${ST.h === x.id ? 'on' : ''}" data-act="tab" data-id="${x.id}"><span class="sw" style="background:${x.color}"></span>${esc(x.tag)}${EXT.tabBadges.map(f => f(x.id)).join('')} <span class="n">${esc(x.name)} · ${n} ${x.topology ? 'parts' : 'wires'}</span></button>`; }).join('');
-  $('#hbar').innerHTML = tabs + `<button class="htab add" data-act="newHarness" title="A new, empty harness: drag its parts onto it"><span class="ms">add</span>New harness</button><span class="sp"></span><span class="hint">Drag parts from the left onto the drawing · Ctrl+Z undoes any step</span>`;
-}
 function partRow(k, h, opts) {
   const n = itemWires(k).length, o = ownerOf(k), on = placedHarnesses(k);
   const state = opts.far ? ' · no wire to ' + htag(h) : o && o !== h ? ' · in ' + htag(o) : on.length && !on.includes(h) ? ' · also on ' + on.map(htag).join(', ') : '';
   return `<div class="part ${opts.far ? 'far' : ''}" draggable="true" data-item="${esc(k)}" title="Drag onto the drawing, or + to add it next to what it is wired to">
     <span class="ms">${ICON[itemKind(k)] || 'power'}</span><span><span class="k">${esc(label(k))}</span><br><span class="d">${esc(itemDesc(k))} · ${n} wire${n > 1 ? 's' : ''}${esc(state)}</span></span>
     ${h ? `<button class="add" data-act="addOne" data-id="${esc(k)}" title="Add to ${esc(htag(h))}"><span class="ms">add</span></button>` : ''}</div>`;
-}
-function left() {
-  const h = curH(), q = ST.search.trim().toLowerCase();
-  const match = k => !q || (label(k) + ' ' + itemDesc(k) + ' ' + placeName(k)).toLowerCase().includes(q);
-  let html = `<div class="search"><span class="ms" style="color:var(--ink3)">search</span><input id="search" placeholder="Find a part: X10, lamp, roof…" value="${esc(ST.search)}"></div>`;
-  const sg = suggestions();
-  if (sg.length && !q) {
-    html += `<div class="lsec"><span class="ms">auto_awesome</span>Quick start <b>${sg.length}</b>${sg.length > 1 ? `<span class="r"><button class="btn primary" data-act="genAll" title="Every proposal below, in one step">Generate all</button></span>` : ''}</div>
-      <div class="lnote">Harnesses read from the schematic, cut where they meet the main box (wall connector, glands) and at inline connectors.</div>`;
-    sg.forEach((s, i) => {
-      if (s.kind === 'cabinet') html += `<div class="sugg"><div class="t"><span class="ms">shelves</span>${esc(s.name)}</div><div class="m">${s.wires} wires inside the main box · a wire list, no drawing</div><div class="row"><button class="btn" data-act="gen" data-i="${i}">Make it</button></div></div>`;
-      else html += `<div class="sugg"><div class="t"><span class="ms">conversion_path</span>${esc(s.name)}</div>
-        <div class="ends">${s.items.map(k => `<span class="chip ${s.edges.includes(k) ? 'b' : ''}" title="${esc(itemDesc(k))}">${esc(label(k))}</span>`).join('')}</div>
-        <div class="m">from ${esc(label(s.seed))} · ${s.items.length} parts · ${s.wires} wires · orange: where it meets the box or another harness</div>
-        <div class="row"><button class="btn primary" data-act="gen" data-i="${i}"><span class="ms">auto_awesome</span>Generate</button><button class="btn" data-act="genShow" data-i="${i}" title="Show these parts on the schematic">Show</button></div></div>`;
-    });
-  }
-  if (h) {
-    const fr = frontier(h).filter(match);
-    html += `<div class="lsec"><span class="ms">link</span>Wired to ${esc(htag(h))} <b>${fr.length}</b>${fr.length ? `<span class="r"><button class="btn" data-act="addAllWired">Add all</button></span>` : ''}</div>`;
-    html += fr.length ? fr.map(k => partRow(k, h, {})).join('') : `<div class="lnote">${placedItems(h).length ? 'Every part wired to it is on the drawing.' : 'Drag its first part onto the drawing, e.g. <b>X10.OUT</b> where it leaves the main box.'}</div>`;
-    const vg = viaGround(h).filter(match);
-    if (vg.length) { const o = !!ST.open.ground; html += `<div class="grp"><button data-act="fold" data-id="ground"><span class="ms">${o ? 'expand_more' : 'chevron_right'}</span>Only through a shared ground point · ${vg.length}</button></div>` + (o ? `<div class="lnote">Wired to a ground point ${esc(htag(h))} also lands on: they usually belong to another harness.</div>` + vg.map(k => partRow(k, h, {})).join('') : ''); }
-  }
-  if (h) html += EXT.palette.map(f => f(h)).join('');
-  const fr = h ? frontier(h) : [];
-  const vgs = h ? viaGround(h) : [], rest = allItems().filter(match).filter(k => !(h && (nodeOfItem(h, k) || fr.includes(k) || vgs.includes(k))));
-  const free = rest.filter(k => !ownerOf(k) && !placedHarnesses(k).length);
-  const taken = rest.filter(k => !free.includes(k));
-  const openFree = ST.open.free !== undefined ? ST.open.free : !h || !placedItems(h).length || !!q;
-  html += `<div class="grp"><button data-act="fold" data-id="free"><span class="ms">${openFree ? 'expand_more' : 'chevron_right'}</span>${h && placedItems(h).length ? 'Other parts in no harness' : 'Parts in no harness'} · ${free.length}</button></div>`;
-  if (openFree) {
-    const byPlace = {}; for (const k of free) (byPlace[placeName(k)] = byPlace[placeName(k)] || []).push(k);
-    for (const [p, ks] of Object.entries(byPlace)) html += `<div class="grp" style="font-weight:500;color:var(--ink3)">${esc(p)}</div>` + ks.map(k => partRow(k, h, { far: !!h && placedItems(h).length > 0 })).join('');
-  }
-  if (taken.length) {
-    const o = !!ST.open.taken;
-    html += `<div class="grp"><button data-act="fold" data-id="taken"><span class="ms">${o ? 'expand_more' : 'chevron_right'}</span>On other harnesses · ${taken.length}</button></div>`;
-    if (o) html += taken.map(k => partRow(k, h, {})).join('');
-  }
-  $('#left').innerHTML = html;
 }
 function centre() {
   const x = ST.h && harness(ST.h);
@@ -370,20 +357,13 @@ function centre() {
     return;
   }
   const h = x ? x.id : null, p = h ? progress(h) : null;
-  const st = (ok, todo) => ok ? 'done' : todo ? 'todo' : '';
-  const steps = h ? [[p.placed ? 'done' : 'todo', 'Parts', p.placed], [st(!p.fr.length && p.placed, p.fr.length), 'Not placed', p.fr.length], [st(p.segs && !p.toType, p.toType), 'Lengths', p.toType], [st(p.rs.length && p.routed === p.rs.length, p.rs.length - p.routed), 'Routed', p.routed + '/' + p.rs.length], ...EXT.steps.flatMap(f => f(h) || [])] : [];
   $('#center').innerHTML = `<div class="cbar">
-      <button class="tb ${ST.tool === 'select' ? 'on' : ''}" data-act="tool" data-id="select" title="Select, move (V)"><span class="ms">arrow_selector_tool</span></button>
-      <button class="tb ${ST.tool === 'bundle' ? 'on' : ''}" data-act="tool" data-id="bundle" title="Draw a bundle by hand (B): click, click"><span class="ms">polyline</span></button>
-      <span class="tsep"></span><button class="tb" data-act="fit" title="Fit (F)"><span class="ms">fit_screen</span></button>
+      <button class="tb" data-act="fit" title="Fit (F)"><span class="ms">fit_screen</span></button>
       <button class="tb" data-act="lengths" title="Type the draft lengths one after the other (L)" ${h && p.toType ? '' : 'disabled'}><span class="ms">straighten</span>Lengths</button>
-      <button class="tb" data-act="turn" data-deg="-15" title="Turn the selected branch 15° left (Shift+R)" ${ST.sel && h ? '' : 'disabled'}><span class="ms">rotate_left</span></button>
-      <button class="tb" data-act="turn" data-deg="15" title="Turn the selected branch 15° right (R)" ${ST.sel && h ? '' : 'disabled'}><span class="ms">rotate_right</span></button>
-      <button class="tb" data-act="delSel" title="Remove the selection (Del)" ${ST.sel && h ? '' : 'disabled'}><span class="ms">delete</span></button>
       ${h ? EXT.toolbar.map(f => f(h)).join('') : ''}
       </div>
-    ${steps.length ? `<div class="stepbar"><span class="dim">To finish ${esc(htag(h))}:</span><div class="steps">${steps.map((s, i) => `<span class="step ${s[0]}"><span class="n">${s[0] === 'done' ? '<span class="ms">check</span>' : i + 1}</span>${s[1]} <b>${s[2]}</b></span>`).join('')}</div></div>` : ''}
-    <div class="canvas" id="canvas"><svg id="svg" class="hdraw"></svg>${welcome(h)}<div class="prompt">${promptText(h, p)}</div><input id="lenInput" class="leninput" hidden></div>`;
+    ${h ? `<div class="stepbar"><span class="stept"><span class="sw" style="background:${x.color}"></span><b class="mono">${esc(x.tag)}</b> ${esc(x.name)}</span>${nextStep(h, p)}</div>` : ''}
+    <div class="canvas" id="canvas"><svg id="svg" class="hdraw"></svg>${h ? EXT.overCanvas.map(f => f(h)).join('') : ''}${welcome(h)}<div class="prompt">${promptText(h, p)}</div><input id="lenInput" class="leninput" hidden></div>`;
   if (h) drawSvg(h, p);
 }
 function welcome(h) {
@@ -399,9 +379,7 @@ function promptText(h, p) {
   if (!h) return 'Quick start on the left, or drag a part here.';
   if (ST.tool === 'bundle') return ST.from ? 'Click where the bundle goes: a node, a bundle (branches off it) or empty space · Esc to stop' : 'Click where the bundle starts';
   if (!p.placed) return 'Drag the first part of the harness here.';
-  if (p.fr.length) return `<b>${p.fr.length}</b> part${p.fr.length > 1 ? 's are' : ' is'} wired to ${esc(htag(h))} and not on it: drag them here (onto a bundle, a node or near one), <b>+</b>, or <b>Add all</b> on the left.`;
-  if (p.toType) return `<b>${p.toType}</b> length${p.toType > 1 ? 's' : ''} still from the draft (orange): press <b>L</b> and type them one after the other, Enter to go on.`;
-  return 'Drag a node to reshape · click a length to change it · click a part to see its wires and where they go on the schematic.';
+  return 'Drag to make a branch longer, shorter or go another way · <b>Shift</b> turns it · double click for Properties';
 }
 
 // ---- the drawing
@@ -433,8 +411,7 @@ function drawSvg(h, p) {
   const sel = ST.sel || {};
   for (const n of Object.values(t.nodes)) {
     const nb = neighbours(h, n.id), items = itemsAt(h, n.id);
-    let dx = 0, dy = 0; for (const m of nb) { const o = t.nodes[m]; const l = Math.hypot(o.x - n.x, o.y - n.y) || 1; dx += (o.x - n.x) / l; dy += (o.y - n.y) / l; }
-    const l = Math.hypot(dx, dy), ox = l ? -dx / l : 1, oy = l ? -dy / l : 0, ang = Math.atan2(oy, ox) * 180 / Math.PI;
+    const O = outDir(h, n.id), ox = O.x, oy = O.y, ang = Math.atan2(oy, ox) * 180 / Math.PI;
     if (!items.length) marks += nb.length >= 3 ? `<circle class="brk" cx="${n.x}" cy="${n.y}" r="5"/>` : nb.length <= 1 ? `<circle class="openend" cx="${n.x}" cy="${n.y}" r="7"/>` : '';
     if (sel.kind === 'node' && sel.id === n.id) marks += `<circle class="nodesel" cx="${n.x}" cy="${n.y}" r="13"/>`;
     items.forEach((k, i) => {
@@ -447,7 +424,7 @@ function drawSvg(h, p) {
       else marks += `<g class="item ring ${isSel ? 'sel' : ''}" ${d} transform="translate(${cx},${cy}) rotate(${ang})"><line x1="0" y1="0" x2="10" y2="0" class="tail"/><circle cx="19" cy="0" r="9" class="ringo"/><circle cx="19" cy="0" r="3.5" class="ringi"/></g>`;
       const dist = kind === 'connector' ? 54 : kind === 'gland' ? 30 : kind === 'splice' ? 14 : 34;
       const lx = cx + ox * dist, ly = cy + oy * dist, anchor = ox > 0.35 ? 'start' : ox < -0.35 ? 'end' : 'middle', ty = oy > 0.35 ? ly + 10 : oy < -0.35 ? ly - 14 : ly - 3;
-      marks += `<g class="item" ${d}><text class="ctag" x="${lx}" y="${ty}" text-anchor="${anchor}">${esc(label(k))}</text><text class="csub" x="${lx}" y="${ty + 13}" text-anchor="${anchor}">${esc(itemDesc(k).split(' · ')[0])}</text></g>`;
+      marks += `<g class="item" ${d}><text class="ctag" x="${lx}" y="${ty}" text-anchor="${anchor}">${esc(label(k))}</text><text class="csub" x="${lx}" y="${ty + 13}" text-anchor="${anchor}">${kind === 'splice' ? '' : esc(itemDesc(k).split(' · ')[0])}</text></g>`;
     });
     hits += `<circle class="nodehit" data-node="${n.id}" cx="${n.x}" cy="${n.y}" r="10"/>`;
   }
@@ -457,7 +434,7 @@ function drawSvg(h, p) {
   svg.innerHTML = `<defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#e2e6eb"/></pattern>
     <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#cfd5dc"/></linearGradient></defs>
     <rect class="bg" x="${v.x - 5000}" y="${v.y - 5000}" width="20000" height="20000" fill="url(#dots)"/><g id="content">${under}${bund}${over}${hits}${lens}${marks}</g>`;
-  svg.classList.toggle('drawing', ST.tool === 'bundle');
+  svg.classList.toggle('drawing', ST.tool !== 'select'); EXT.drawn.forEach(f => f(h));
 }
 // bring a node into view without changing the zoom (the drawing does not jump under the engineer's hand)
 function showNode(h, n) {
@@ -470,11 +447,11 @@ function fit(h) {
   const t = topo(h), ns = Object.values(t.nodes), box = $('#canvas'); if (!ns.length || !box) return;
   let x0 = Math.min(...ns.map(n => n.x)) - 230, x1 = Math.max(...ns.map(n => n.x)) + 230, y0 = Math.min(...ns.map(n => n.y)) - 90, y1 = Math.max(...ns.map(n => n.y)) + 90;
   const c = document.getElementById('content'); if (c && curH() === h) { const bb = c.getBBox(); if (bb.width) { x0 = Math.min(x0, bb.x - 20); x1 = Math.max(x1, bb.x + bb.width + 20); y0 = Math.min(y0, bb.y - 20); y1 = Math.max(y1, bb.y + bb.height + 20); } }
-  const s = Math.min(box.clientWidth / (x1 - x0), (box.clientHeight - 30) / (y1 - y0), 1.4);
-  ST.view[h] = { s, x: x0 - (box.clientWidth / s - (x1 - x0)) / 2, y: y0 - ((box.clientHeight - 30) / s - (y1 - y0)) / 2 };
+  const TRAY = 62, s = Math.min((box.clientWidth - TRAY) / (x1 - x0), (box.clientHeight - 30) / (y1 - y0), 1.4); // the tools stand on the left
+  ST.view[h] = { s, x: x0 - ((box.clientWidth - TRAY) / s - (x1 - x0)) / 2 - TRAY / s, y: y0 - ((box.clientHeight - 30) / s - (y1 - y0)) / 2 };
 }
 
-// ---- right: the selection, or the harness and its checklist
+// ---- the schematic beside the harness, a part's wires, a wire end to end (used by studio-props.js)
 function schPageOf(tags, nums) { let i = SCHEMATIC.findIndex(p => p.wires.some(w => nums.includes(w[0]))); if (i < 0) i = SCHEMATIC.findIndex(p => p.symbols.some(s => tags.includes(s.tag))); return Math.max(0, i); }
 function schOpts(nums, tags) {
   return { colour: true, hiNums: new Set(nums), hiDevs: new Set(tags), pinHarness: k => endHarness(k).h,
@@ -501,57 +478,18 @@ function story(num) {
     if (i < ch.length - 1) html += end(c.to) + end(ch[i + 1].from); });
   return html + end(ch[ch.length - 1].to) + '</div>';
 }
-function right() {
-  const x = ST.h && harness(ST.h), sel = ST.sel; let html = '';
-  if (sel && sel.kind === 'item') {
-    const k = sel.id, h = curH(), tag = k.startsWith('cab:') ? k.slice(4).split('/')[0] : k.split('.')[0], ws = itemWires(k), hw = ST.hi && S.wires.find(w => w.id === ST.hi);
-    html = `<div class="rhead"><span class="ms" style="color:var(--accent-ink)">${ICON[itemKind(k)] || 'power'}</span><h3 class="mono">${esc(label(k))}</h3></div>
-      <div class="field"><label>What</label><span>${esc(itemDesc(k))}</span></div><div class="field"><label>Where</label><span>${esc(placeName(k))}</span></div>
-      <div class="field"><label>Harness</label><span>${ownerOf(k) ? chip(ownerOf(k)) : placedHarnesses(k).length ? placedHarnesses(k).map(chip).join(' ') + ' <span class="dim">(rings of each)</span>' : '<span class="pill none">none</span>'}</span></div>
-      <div class="rsec"><span class="ms">timeline</span>Its wires · ${ws.length}</div><div style="padding:0 8px"><table class="wt"><thead><tr><th>${k.startsWith('cab:') ? '' : 'Pin'}</th><th>Wire</th><th>Colour</th><th>Goes to</th><th>Harness</th></tr></thead><tbody>${wireRows(k, h)}</tbody></table></div>
-      ${EXT.itemSections.map(f => f(k, h)).join('')}
-      ${hw ? `<div class="rsec"><span class="ms">route</span>Wire ${esc(hw.num)} end to end</div>${story(hw.num)}` : ''}
-      ${peek(ws.map(w => w.num), [tag], label(k) + ' and its wires')}
-      ${h && nodeOfItem(h, k) ? `<div class="row" style="padding:0 10px 12px"><button class="btn" data-act="removeItem" data-id="${esc(k)}"><span class="ms">remove</span>Take off ${esc(htag(h))}</button></div>` : h ? `<div class="row" style="padding:0 10px 12px"><button class="btn primary" data-act="addOne" data-id="${esc(k)}"><span class="ms">add</span>Add to ${esc(htag(h))}</button></div>` : ''}`;
-  } else if (sel && sel.kind === 'seg' && curH()) {
-    const s = topo(x.id).segs[sel.id], b = bundles(routes(x.id))[sel.id];
-    html = s ? `<div class="rhead"><span class="ms">polyline</span><h3>Bundle</h3></div><div class="field"><label>Length mm</label><input data-act="segLen" value="${s.len}"></div>
-      <div class="field"><label>Bundle</label><span>${b ? 'Ø ' + b.d + ' mm · ' + b.n + ' wires' : '<span class="dim">no wire yet</span>'}</span></div>
-      ${EXT.segSections.map(f => f(sel.id, x.id)).join('')}
-      <div class="rsec">Wires in it</div><div style="padding:0 8px"><table class="wt"><tbody>${(b ? b.wires : []).map(w => `<tr data-act="hiWire" data-id="${w.id}"><td class="mono"><b>${esc(w.num)}</b></td><td class="mono">${esc(pinText(w.a))} → ${esc(pinText(w.b))}</td></tr>`).join('')}</tbody></table></div>` : '';
-  } else if (x && x.topology) {
-    const p = progress(x.id);
-    const ck = (cls, icon, text, x2) => `<div class="check ${cls}"><span class="ms">${icon}</span><div>${text}</div>${x2 ? `<div class="x">${x2}</div>` : ''}</div>`;
-    html = `<div class="rhead"><span class="sw" style="background:${x.color}"></span><h3>Harness ${esc(x.tag)}</h3></div>
-      <div class="field"><label>Tag</label><input data-act="hField" data-f="tag" value="${esc(x.tag)}"></div><div class="field"><label>Name</label><input data-act="hField" data-f="name" value="${esc(x.name)}"></div>
-      <div class="field"><label>Part number</label><input data-act="hField" data-f="pn" value="${esc(x.pn || '')}" placeholder="optional"></div>
-      ${EXT.harnessTop.map(f => f(x.id)).join('')}
-      <div class="rsec"><span class="ms">checklist</span>To finish ${esc(x.tag)}</div>
-      ${ck(p.placed ? 'ok' : 'todo', p.placed ? 'check_circle' : 'radio_button_unchecked', `<b>${p.placed}</b> parts on the drawing`)}
-      ${ck(p.fr.length ? 'todo' : 'ok', p.fr.length ? 'radio_button_unchecked' : 'check_circle', p.fr.length ? `<b>${p.fr.length}</b> wired parts not on it` : 'Every part wired to it is on it', p.fr.length ? p.fr.map(k => `<span class="chip">${esc(label(k))}</span>`).join('') + `<button class="btn primary" data-act="addAllWired">Add all</button>` : '')}
-      ${ck(p.toType ? 'todo' : p.segs ? 'ok' : '', p.toType ? 'radio_button_unchecked' : 'check_circle', p.toType ? `<b>${p.toType}</b> lengths from the draft` : p.segs ? 'Every length typed' : 'No bundle yet', p.toType ? `<button class="btn" data-act="lengths"><span class="ms">straighten</span>Type them (L)</button>` : '')}
-      ${ck(p.rs.length && p.routed === p.rs.length ? 'ok' : 'todo', p.rs.length && p.routed === p.rs.length ? 'check_circle' : 'radio_button_unchecked', `<b>${p.routed}</b> / ${p.rs.length} wires routed`, p.outside.length ? p.outside.slice(0, 6).map(r => `<span class="dim">${esc(r.w.num)}: ${esc(r.why)}</span>`).join('<br>') : '')}
-      ${p.pieces > 1 ? ck('warn', 'call_split', `<b>${p.pieces}</b> separate pieces on the drawing`, '<span class="dim">Join them with a bundle (B), or take the odd part off: a harness is one piece the shop builds.</span>') : ''}
-      ${p.cross.length ? ck('err', 'error', `<b>${p.cross.length}</b> wire${p.cross.length > 1 ? 's' : ''} between ${esc(x.tag)} and another harness`, p.cross.map(w => `<span class="dim">${esc(w.num)}: ${esc(pinText(w.a))} → ${esc(pinText(w.b))}</span>`).join('<br>') + '<span class="dim">Move one end to the other harness, or put an inline connector between them.</span>') : ''}
-      ${EXT.checks.map(f => f(x.id, p, ck)).join('')}
-      ${EXT.harnessSections.map(f => f(x.id)).join('')}
-      ${peek(wiresOfH(x.id).map(w => w.num), placedItems(x.id).filter(k => !k.startsWith('cab:')).map(k => k.split('.')[0]), 'the wires of ' + x.tag)}`;
-  } else if (x) html = `<div class="rhead"><span class="sw" style="background:${x.color}"></span><h3>${esc(x.tag)}</h3></div><div class="field"><label>Name</label><span>${esc(x.name)}</span></div>${peek(wiresOfH(x.id).map(w => w.num), [x.cabinet], 'inside ' + x.cabinet)}`;
-  else html = `<div class="empty">Select a part or a bundle.<br>Without a harness yet: start on the left.</div>${peek([], [], 'the machine')}`;
-  $('#right').innerHTML = html;
-}
 function status() {
   const inH = S.wires.filter(w => wireHarness(w).h).length, toType = S.harnesses.filter(x => x.topology).reduce((n, x) => n + Object.values(topo(x.id).segs).filter(s => s.check).length, 0);
   const sec = M.t0 ? Math.round((Date.now() - M.t0) / 1000) : 0;
   $('#status').innerHTML = `<span>Harnesses <b>${S.harnesses.length}</b></span><span>Wires in a harness <b>${inH} / ${S.wires.length}</b></span><span>Lengths to type <b>${toType}</b></span>
-    <span class="m"><span title="Every change you made (each is one undo step)">Operations <b>${M.ops}</b></span><span title="Changes of harness tab">Tab switches <b>${M.switches}</b></span><span title="Schematic opened over the page">Schematic views <b>${M.views}</b></span><span>Time <b>${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}</b></span></span>`;
+    <span class="m"><span title="Every change you made (each is one undo step)">Operations <b>${M.ops}</b></span><span title="Changes of harness or page">Harness switches <b>${M.switches}</b></span><span title="Schematic opened over the page">Schematic views <b>${M.views}</b></span><span>Time <b>${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}</b></span></span>`;
 }
 function render() {
   if (ST.h && !harness(ST.h)) ST.h = null;
   if (!ST.h && S.harnesses.length) { const f = S.harnesses.find(x => x.topology) || S.harnesses[0]; ST.h = f.id; }
   if (ST.sel && ST.sel.kind === 'seg' && !(curH() && topo(ST.h).segs[ST.sel.id])) ST.sel = null;
-  hbar(); left(); centre(); right(); status();
-  $('#qUndo').disabled = !undoStack.length; $('#qRedo').disabled = !redoStack.length;
+  left(); centre(); right(); status();
+  $('#qUndo').disabled = !undoStack.length; $('#qRedo').disabled = !redoStack.length; EXT.after.forEach(f => f());
 }
 function openSchematic(page, nums, tags) {
   M.views++; ST.overlayPage = page;
@@ -583,7 +521,7 @@ function editLength(h, sid) {
     const next = Object.values(topo(h).segs).filter(s => s.check)[0]; if (next) editLength(h, next.id); else toast('Every length of ' + htag(h) + ' is typed');
   });
 }
-function curH() { return ST.h && harness(ST.h) && harness(ST.h).topology ? ST.h : null; }
+function curH() { return ST.page !== 'overview' && ST.h && harness(ST.h) && harness(ST.h).topology ? ST.h : null; }
 const ACT = {
   undo: () => { const d = undo(); if (d) { tick(); toast('Undone: ' + d); } render(); },
   redo: () => { const d = redo(); if (d) { tick(); toast('Redone: ' + d); } render(); },
@@ -612,7 +550,7 @@ const ACT = {
   openSchematic: el => { const nums = el.dataset.nums ? el.dataset.nums.split(',').filter(Boolean) : [], tags = el.dataset.tags ? el.dataset.tags.split(',').filter(Boolean) : []; openSchematic(el.dataset.page ? +el.dataset.page : 0, nums, tags); },
   closeOverlay: () => { $('#overlay').hidden = true; },
   scenarioMenu: el => { const r = el.getBoundingClientRect(), m = $('#menu'); m.innerHTML = `<div class="mh">Start again</div><button data-sc="scratch"><span class="ms">flag</span>From the schematic (no harness)</button>`; m.hidden = false; m.style.left = (r.right - 260) + 'px'; m.style.top = (r.bottom + 4) + 'px';
-    m.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { m.hidden = true; reset(b.dataset.sc); Object.assign(ST, { h: null, sel: null, view: {}, hi: null, open: {}, search: '', lenTable: false }); Object.assign(M, { ops: 0, switches: 0, views: 0, t0: null }); render(); }); },
+    m.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { m.hidden = true; reset(b.dataset.sc); Object.assign(ST, { h: null, page: null, sel: null, view: {}, hi: null, open: {}, search: '', lenTable: false, marks: new Set(), markCols: {}, markOn: true, card: null, ghost: null, tool: 'select', tabs: {}, nav: 'harnesses', hopen: {}, found: null, ovText: '' }); Object.assign(M, { ops: 0, switches: 0, views: 0, t0: null }); render(); }); },
 };
 document.addEventListener('click', e => {
   if (!e.target.closest) return;
@@ -637,12 +575,13 @@ document.addEventListener('click', e => {
   ST.sel = null; ST.hi = null; render();
 });
 document.addEventListener('pointerdown', e => {
+  ST.justDragged = false;
   const h = curH(); if (!h || !e.target.closest || !e.target.closest('#svg') || e.button !== 0 || ST.tool !== 'select') return;
   const before = JSON.stringify(topo(h)), start = svgPoint(e);
   for (const f of EXT.drags) { const d = f(e, h); if (d) { ST.drag = Object.assign(d, { kind: 'ext', before, start, moved: false }); return; } }
   if (e.target.dataset.bend) { const [sid, i] = e.target.dataset.bend.split(':'); ST.drag = { kind: 'ext', before, start, moved: false, description: 'Move bend', apply: (dx, dy) => { const q = topo(h).segs[sid].bends[+i]; q.x = Math.round(q.x + dx); q.y = Math.round(q.y + dy); } }; return; }
-  const itemEl = e.target.closest('[data-item-on]'), n = e.target.dataset.node || (itemEl ? nodeOfItem(h, itemEl.dataset.itemOn) : null);
-  if (n) { const br = branchAt(h, n); ST.drag = { kind: 'node', id: n, shift: e.shiftKey, pivot: br.pivot, nodes: br.nodes, before, start, moved: false }; }
+  const itemEl = e.target.closest('[data-item-on]'), n = e.target.dataset.node || (itemEl ? nodeOfItem(h, itemEl.dataset.itemOn) : e.target.dataset.seg ? farNode(h, e.target.dataset.seg) : null);
+  if (n) { const br = branchAt(h, n); ST.drag = { kind: 'node', id: n, br, before, start, moved: false }; }
   else if (e.target.classList.contains('bg')) ST.drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, v: Object.assign({}, viewOf(h)), moved: false };
 });
 document.addEventListener('pointermove', e => {
@@ -654,25 +593,23 @@ document.addEventListener('pointermove', e => {
     const p = svgPoint(e), dx = p.x - D.start.x, dy = p.y - D.start.y; if (!D.moved && Math.hypot(dx, dy) < 3) return;
     S.topo[h] = JSON.parse(D.before); D.moved = true;
     if (D.kind === 'ext') D.apply(dx, dy);
-    else if (D.shift) moveNodes(h, D.nodes, Math.round(dx), Math.round(dy));
-    else if (D.pivot && !e.altKey) { // the branch turns about where it hangs, in steps of 15°, its drawn length kept
-      const t = topo(h), P = t.nodes[D.pivot], N = t.nodes[D.id], a0 = Math.atan2(N.y - P.y, N.x - P.x), a1 = Math.atan2(N.y + dy - P.y, N.x + dx - P.x);
-      const snap = Math.round(a1 / (Math.PI / 12)) * (Math.PI / 12); rotateNodes(h, D.nodes, D.pivot, (snap - a0) * 180 / Math.PI);
-    } else { const nd = topo(h).nodes[D.id]; nd.x = Math.round(nd.x + dx); nd.y = Math.round(nd.y + dy); }
+    else if (e.altKey) { D.how = 'Move breakout'; const nd = topo(h).nodes[D.id]; nd.x = Math.round(nd.x + dx); nd.y = Math.round(nd.y + dy); }
+    else if (e.shiftKey && D.br.pivot) { // the branch turns about where it hangs, in steps of 15°, its drawn length kept
+      D.how = 'Turn branch'; const t = topo(h), P = t.nodes[D.br.pivot], N = t.nodes[D.id], a0 = Math.atan2(N.y - P.y, N.x - P.x), a1 = Math.atan2(N.y + dy - P.y, N.x + dx - P.x);
+      const snap = Math.round(a1 / (Math.PI / 12)) * (Math.PI / 12); rotateNodes(h, D.br.nodes, D.br.pivot, (snap - a0) * 180 / Math.PI);
+    } else { D.how = 'Move branch'; dragBranch(h, D.id, D.br, dx, dy, 9 / viewOf(h).s); }
+    if (D.kind === 'node') { const s = D.br.pivot && segBetween(h, D.id, D.br.pivot), box = $('#center .prompt'); if (box) box.innerHTML = (s ? `Only the drawing changes: this bundle stays <b>${s.len} mm</b> · ` : '') + '<b>Shift</b> turns the branch' + (D.br.nodes.size > 1 ? ' · <b>Alt</b> moves this breakout alone' : ''); }
   }
   drawSvg(h, progress(h));
 });
 document.addEventListener('pointerup', () => {
   const h = curH(), D = ST.drag; ST.drag = null; if (!h || !D) return; if (D.moved) ST.justDragged = true;
-  if (D.kind !== 'pan' && D.moved) { const after = JSON.stringify(S.topo[h]); S.topo[h] = JSON.parse(D.before); cmd(D.kind === 'ext' ? D.description : D.shift ? 'Move branch' : D.pivot ? 'Turn branch' : 'Move node', () => { S.topo[h] = JSON.parse(after); }); render(); }
+  if (D.kind !== 'pan' && D.moved) { const after = JSON.stringify(S.topo[h]); S.topo[h] = JSON.parse(D.before); cmd(D.kind === 'ext' ? D.description : D.how, () => { S.topo[h] = JSON.parse(after); }); render(); }
 });
 document.addEventListener('dblclick', e => {
   const h = curH(); if (!h || !e.target.closest || !e.target.closest('#svg') || ST.tool !== 'select') return; const d = e.target.dataset || {};
   if (d.bend) { const [sid, i] = d.bend.split(':'); cmd('Remove bend', () => { topo(h).segs[sid].bends.splice(+i, 1); }); render(); return; }
-  if (d.seg) { const p = svgPoint(e); cmd('Add bend', () => { const t = topo(h), sg = t.segs[d.seg], pts = segPts(t, sg); let bi = 0, bd = Infinity;
-      for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1, tt = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)), dd = Math.hypot(a.x + dx * tt - p.x, a.y + dy * tt - p.y); if (dd < bd) { bd = dd; bi = i; } }
-      sg.bends = sg.bends || []; sg.bends.splice(bi, 0, { x: Math.round(p.x), y: Math.round(p.y) }); });
-    ST.sel = { kind: 'seg', id: d.seg }; render(); toast('Bend added: drag it; double-click it to remove. The length does not change', true); }
+
 });
 document.addEventListener('wheel', e => {
   const h = curH(); if (!h || !e.target.closest || !e.target.closest('#svg')) return; e.preventDefault();

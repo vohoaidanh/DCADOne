@@ -39,7 +39,10 @@ function effectIn(c, h) {
   return '';
 }
 const SEEN = { base: null };
-const unseen = () => SEEN.base ? diffFacts(SEEN.base, runFacts()) : [];
+// what was changed here (studio-branch.js) is not a change to look at
+const unseen = () => SEEN.base ? diffFacts(SEEN.base, runFacts()).filter(c => !(S.byHarness || []).includes(c.num)) : [];
+// revisions and what changed since one come later (owner 2026-12-25, D-H52): the page does not offer them
+const RELEASES = false;
 // ---- releases: a harness's revision keeps the facts of its runs at that time (stored: S.rel[h] = { rev, at, facts, nums })
 const relOf = h => (S.rel || {})[h] || null;
 function sinceRelease(h) { const r = relOf(h); if (!r) return []; return diffFacts(r.facts, runFacts()).filter(c => (c.num && (r.nums.includes(c.num) || changeHarnesses(c).includes(h))) || (c.tag && changeHarnesses(c).includes(h))); }
@@ -57,7 +60,7 @@ EXT.harnessTop.push(h => {
   let html = '';
   if (all.length) html += `<div class="chg"><div class="chgh"><span class="ms">sync_problem</span><b>Changed on the schematic</b> · ${all.length}${mine.length !== all.length ? ` (${mine.length} in ${esc(htag(h))})` : ''}<button class="btn" data-act="seen" style="margin-left:auto">Seen</button></div>
     ${all.map(c => { const hs = changeHarnesses(c); return `<div class="chgl ${hs.includes(h) ? '' : 'other'}"><span class="mono">${esc(c.text)}</span>${hs.length ? ' · ' + hs.map(x => esc(htag(x))).join(', ') : ' · <span class="pill none">in no harness</span>'}${hs.includes(h) ? `<br><span class="dim">${esc(effectIn(c, h))}</span>` : ''}</div>`; }).join('')}</div>`;
-  html += `<div class="relrow">${r ? `<span class="rev ${since.length ? 'changed' : ''}">rev ${r.rev}</span>&nbsp;released ${r.at}${since.length ? `&nbsp;· <b>${since.length} change${since.length > 1 ? 's' : ''} since</b>` : '&nbsp;· unchanged'}` : '<span class="dim">Not released</span>'}<button class="btn" data-act="release" style="margin-left:auto"><span class="ms">verified</span>Release ${r ? 'rev ' + String.fromCharCode(r.rev.charCodeAt(0) + 1) : 'rev A'}</button></div>
+  if (RELEASES) html += `<div class="relrow">${r ? `<span class="rev ${since.length ? 'changed' : ''}">rev ${r.rev}</span>&nbsp;released ${r.at}${since.length ? `&nbsp;· <b>${since.length} change${since.length > 1 ? 's' : ''} since</b>` : '&nbsp;· unchanged'}` : '<span class="dim">Not released</span>'}<button class="btn" data-act="release" style="margin-left:auto"><span class="ms">verified</span>Release ${r ? 'rev ' + String.fromCharCode(r.rev.charCodeAt(0) + 1) : 'rev A'}</button></div>
     ${since.length ? `<div class="chg rel">${since.map(c => `<div class="chgl"><span class="mono">${esc(c.text)}</span></div>`).join('')}<div class="dim" style="padding:2px 0">The shop builds revision ${r.rev}: release again when these are right.</div></div>` : ''}`;
   return html;
 });

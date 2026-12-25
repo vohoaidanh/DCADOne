@@ -33,7 +33,7 @@ time, steps to a finished harness; flexibility to extend.
 └────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Harness tabs** across the top: one per harness; *+ New harness* makes an empty one at once (no dialog; its name
+- **Harness tabs** across the top (since 2026-12-25 the list of harnesses on the left, §13): one per harness; *+ New harness* makes an empty one at once (no dialog; its name
   follows the places of its parts until the engineer types one). A cabinet's wiring is a tab with its wire list.
 - **Left, Build:**
   - **Quick start**: whole harnesses read from the schematic (§3). *Generate* makes one with its drawing drafted; *Generate
@@ -241,3 +241,81 @@ one by one).
 | N8 | **Variants** (Q-H10): wires and parts with an option expression shown and filtered by configuration | one drawing for several machine options | Capital, EPLAN |
 | N9 | **Weight and cost** per harness from the library (parts' weight and price, copper) | quoting and the vehicle's weight budget | Capital |
 | N10 | **Command box** ("/") with every Studio action, as on the schematic | keyboard users, the action table is already one list | dcad schematic (CR-30) |
+
+## 12. S9…S11 (owner 2026-12-25: marked wires, where a signal branches, the overview; "Ok, duyệt")
+
+| Slice | File | What |
+|---|---|---|
+| S9 Marked wires | `studio-mark.js` | the chosen wires on the drawing (first as thick lines with the rest pale; since §13 thin lines from pin to pin); from the list, a table row, a part, the schematic, the overview; an A3 sheet with their table; not stored (D-H52) |
+| S10 Where a signal branches | `studio-branch.js` | *Branch at…* on a part and on a wire of the schematic: another point of the signal or a splice before a cavity, each with its effect first; the schematic is drawn again (D-H53) |
+| S11 Overview | `studio-overview.js` | the first row of the list (O): cabinet → what leaves it → harness → places and parts → next harness; find with the way and the cavities; prints on A3; takes the place of the round overview of S6 (D-H54) |
+
+Releases (S7) are switched off (`RELEASES` in `studio-changes.js`): versions come after v1. The figure of 15 operations in §11
+counted them and is to be measured again.
+
+### The agent's runs (2026-12-25)
+
+Every choice of every branch point of the demo machine, and every choice again after each of them (2 360 changes): the net of
+every pin unchanged, no run broken, no cavity with two pieces, each undone exactly. Found on the way:
+
+| # | Found | Done |
+|---|---|---|
+| 1 | *Now also carries the current* was said of a wire that carried less | worked out from where the signal is fed |
+| 2 | A run through one connector twice was read as broken | the piece's pin is compared, not only its side |
+| 3 | A wire moved out of the cabinet lost its harness without a word | it takes the gland the signal goes through, and the choice says so |
+| 4 | Two wires on E1's pin: its housing has single wire seals | an error, and *Splice before it*; the menu says so before |
+| 5 | *work light* found only F1; GP1 showed one of its two harnesses | a list to choose from; a way per harness |
+
+## 13. After the owner's look (2026-12-25): dragging, lines from pin to pin, the harness manager
+
+| The owner said | What was wrong | Now |
+|---|---|---|
+| dragging a branch longer or shorter was gone | slice 1 had left it to Alt when it added turning; and a breakout could not be taken by the pointer at all, its dot lay over it | a drag of a part, a breakout or a bundle makes the branch longer or shorter in any direction; Shift turns, Alt moves one breakout (D-H57) |
+| the highlight should be thin lines, green, from exactly which pin to which pin, into the tables | S9 drew the way along the bundles and made the rest pale | `studio-mark.js` again: right-angled lines row to row, round the tables, colours to choose, small tables for parts with none (D-H55) |
+| the left panel was too simple, and the harnesses crowded the top | tabs were the only place of a harness | S12 `studio-nav.js`: Harnesses / Parts / Wires; the tabs are gone (D-H56) |
+
+### The agent's runs (2026-12-25)
+
+| # | Run | Result |
+|---|---|---|
+| 1 | Drag: an end longer (148 → 369 on the drawing), shorter, another way; a breakout with what hangs on it; a breakout alone; a bundle; a turn | each one undo step; typed lengths and cut lengths unchanged |
+| 2 | 120 random shapes of W1, W2, W3 with every wire marked (1 000 lines) | every line ends in its two rows, none runs through a table, no table lies on another; 2 pieces of line on top of another in crowded shapes |
+| 3 | W3 merged into W2, W1 into W2 (both on GP1), W3 deleted, E1 dropped on W2, a rename, a tag in use | every wire kept its path after merging, the 5 wires of W3 free after deleting and W3 proposed again, each undone exactly; the tag in use refused |
+
+Not in the mockup: merging does not offer to take out the inline connector between the two (AS-11); it stays as a service break.
+A drawing with every wire marked takes about 0.07 s to draw: enough here, to be measured in the product (Q-H07).
+
+## 14. Work on the harness itself (owner 2026-12-25; built to try, D-H58, D-H59)
+
+| Slice | File | What | An add-on adds |
+|---|---|---|---|
+| S13 Right panel | `studio-props.js` | tabs: a part *Parts / Wires / More*, the harness *To do / Info / Materials*; what is missing on top | a section with `inTab(tab, f)` |
+| S14 Tools | `studio-tools.js` | a tray on the drawing: cut, inline connector, bend, measure, four protections, clip, grommet; drag or pick and click, with a preview (mm from both ends, wires, the part that leaves in its new colour) | an entry of `TOOLS` |
+| S15 Windows | `studio-cards.js` | connector face, stud with its rings, cut through a bundle, cable, splice / gland, clip, cut, measure; placed where it hides least of the harness; a bar beside what is selected | an entry of `CARDS` |
+
+One place for each thing: the lists of protections and the inline connector left the *Parts* list, select / draw / turn / delete left the
+tool bar. A double click on a bundle opens it now; a corner is the *Bend* tool.
+
+The agent's runs: cut at 320 mm (320 + 180, 9 wires, both harnesses routed, ends of every wire unchanged), service break, conduit, clip, bend,
+measure, a miss, rings for all of one size, wire 17 to 2.5 mm² (two terminals said not to fit), every window of every part of W1, W2, W3;
+undo exact; the runs of §13 again. Found: a tool's click also opened a window; the window covered the place of the cut; a breakout at the
+cabinet could have lost its tag to the new harness.
+
+Not in the mockup: the numbering of cavities is drawn in plain rows, the library has to give the real face of each housing (Q for G2);
+tools on a touch screen.
+
+## 15. After the owner's second look (2026-12-25; D-H60, D-H61)
+
+Tables carry nothing to work the page with; everything of a table is in the Properties window of its connector (*Cavities*, *Wires*,
+*Table on the drawing*; an add-on adds a tab to `CARD_TABS`). A click selects, a double click or *Properties* opens - everywhere.
+
+S16 `studio-inplace.js`: splices in the bundle, the ends of protections, labels - one drag for all three, along the harness, with the mm
+from both ends. The step bar became one *Next* button; hints are one short line.
+
+Looked at as someone who builds harnesses, and left out on purpose until the owner asks: the order of assembly (what is threaded before a
+connector goes on), the turn of a connector on its branch, copying or mirroring a branch. Already designed and not in the mockup: strip
+lengths and service loops, the continuity table, the order of rings on a stud.
+
+The agent's runs: SP1 slid past the breakout, E1's conduit end dragged to 150 mm, a label slid, cut and merged with its harness, the 61
+branch choices of the demo machine, the runs of §13 and §14 again; undo exact. Found: the drawing wrote an empty entry into the project
+(mended); the handle of a protection's end stood beside its place (a style of the left panel had its name; mended).

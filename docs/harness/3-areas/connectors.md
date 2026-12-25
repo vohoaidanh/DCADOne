@@ -55,6 +55,14 @@ nothing is stored (HR-54).
 default 300 mm) and its wire end `DE1`, placed on the connector's node; in the cut list and test table like any wire, tested
 *insulated* (HADR-0003).
 
+**CN-07a Where a signal branches** (D-H53). A part lists the points where its signals branch, each with its wires and *Branch at…*:
+any point of the same signal, or *Splice before* a cavity. *K1:87 feeds E1 by wire 17 and E2 by wire 18, both through X10 and
+X20. Wire 18 branched before E1: 18 now runs from splice SP2 to E2 inside W3; X10 cavity 7 and X20 cavity 2 are free.* The
+wire goes the way the signal goes: pieces up to the last connector both wires pass are dropped; on a way back each connector
+gives a free cavity; through a cabinet wall it takes the signal's gland. A splice left with two wires goes and they become one.
+Each choice shows its effect first (HR-145). Two wires in a sealed cavity are an error, fixed by *Splice before it*. EPLAN
+decides the same at the T-node of the schematic.
+
 **CN-07 Two wires in a cavity, bridges.** A second wire to a pin on the schematic asks *Splice / Two wires in this cavity /
 Cancel* (D-H21, schematic-side). Two wires in one cavity need a terminal whose range holds both. *Bridge* on cavities 1, 3, 4
 of a chart makes the shop's jumper wires 1–3 and 3–4 (D-H22), numbered in the net's way. A bridge built into a part is its

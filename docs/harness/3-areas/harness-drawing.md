@@ -10,7 +10,7 @@ scale, D-H05), connector callouts, protections, splices, the BOM and notes, the 
 
 ## Requirements met
 
-HR-100, HR-105 (fields on the drawing); HR-108 (tiled printing) is later.
+HR-100, HR-142, HR-143; HR-105 (revision on the drawing) is after v1 (D-H52); HR-108 (tiled printing) is later.
 
 ## How EPLAN and Capital do it, and what dcad chooses
 
@@ -47,6 +47,17 @@ end) is shown empty with its name.
 **HD-06 Printing.** Through the existing PDF and print (`PdfExporter`, Output tab), the plot frame's paper; the drawing is
 light as every print (`DrawingStyle`).
 
+**HD-07 Marked wires** (D-H52, D-H55). Tick wires in the *Wires* list or in the Properties of a connector (*Wires*), *Mark its wires*
+on a part, or mark a wire on the schematic. Each marked wire is one thin line of right angles from its row in the table at one end
+to its row in the table at the other, with a dot at both and its number on it; both rows are tinted. Lines keep off the tables and
+the names of the parts, have few bends and never lie on each other while there is room. Green, unless another colour is chosen for all of
+them, one for each, or for one wire. A gland, a stud, a ground point or a splice shows a small table of its marked wires (at, wire,
+colour, to), so a line always ends in a row; with the tables hidden (T) the ones with a marked wire stay. Nothing else of the
+drawing changes. H hides or shows the lines. The mark is on the wire's number, so it shows on every harness of the run. *Print the
+marked wires*: this drawing and a table (from, to, colour, size, cut length with `?` while a length is a draft, signal, the other
+harnesses). The harness sheet leaves the lines out (D-H60). Marks are the page's state: not in the project, no undo step. The line says which pins, not which way: the way along
+the bundles is a click on the wire in the list. *Wires 18 and 20 marked in W3: the sheet for adding the rear work light.*
+
 ## Screens
 
 The Formboard page in the page editor with its placements (move, scale, delete), *Place table* menu, harness fields in the title
@@ -70,6 +81,7 @@ Engine `Reports` (MC-44).
 | HD-02 | segment of 800 drawn 3 cm long | (draw) | the dimension reads 800 |
 | HD-05 | the drawing open | add a wire to W3 | BOM count and callout update; no other step |
 | HD-06 | the page | export PDF | one A3 page, light |
+| HD-07 | W3 with 5 wires | mark 18 and 20 | two green lines: X20.F cavity 2 to E2.X1 cavity 1, E2.X1 cavity 2 to SP1; none crosses a table; the printed table has two rows; the project is unchanged |
 
 ## Open questions
 

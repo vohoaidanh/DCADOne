@@ -9,7 +9,7 @@ Every table and file the shop, purchasing and test need, for one harness or all;
 
 ## Requirements met
 
-HR-34, HR-101…HR-106, HR-109, HR-128; HR-107 (changes since release) is later (D-H20).
+HR-34, HR-101…HR-106, HR-109, HR-128, HR-147; HR-105 and HR-107 (release, changes since) are after v1 (D-H52).
 
 ## Reports
 
@@ -32,21 +32,23 @@ an *Option* column (D-H40) and a configuration filter.
 
 ## Behaviour
 
-*In the Harness Studio (S6, S7):* the overview of harnesses (which harness meets which through a wall connector, an inline
-connector, a gland or a shared ground point) is generated from the data; a harness is released as revision A, B… from its
-card, and the changes since its release are listed and marked on its tab (D-H20).
+*In the Harness Studio (S6, S7):* the overview (`studio-overview.js`) is the first row of the list of harnesses and prints on A3 (OU-02). Releasing
+a harness was tried in S7 and is switched off until versions are designed (D-H52).
 
 **OU-01 Export.** *Export tables* (exists) lists the harness reports; for each, *one harness* or *all*; CSV, Excel (plugin) or
 PDF. The cut list CSV is UTF-8, `;` separated, `.` decimals, one header row; its columns are the cut list's.
 
 **OU-02 Overview page.** A page dcad draws by itself, like Contents and the Device list (F6, `SheetKind`, Canvas
-`GeneratedPages`): cabinets and harnesses as boxes, joined by the inline and bulkhead connectors, glands and studs they meet
-at, each with its tag. *A30 ⇄ W2 through X10; W2 ⇄ W3 through X20; W1, W2 on GP1.* `NEWOVERVIEW` adds it.
+`GeneratedPages`), and a page of the Harness workspace: from the left each cabinet, what leaves it (wall connectors, glands), the
+harness, its places with their parts, and behind an inline connector the next harness (D-H54). A part on two harnesses says so.
+*A30 – X10 – W2 – Cabin: S2, S3 … X20 – W3 – Roof: E1, E2.* **Find** takes a part, a connector, a wire number, a harness or words
+of a description: the way lights up, the wires are listed end to end with the cavity at each connector; from there *Open its
+harness*, *Mark its wires*. `NEWOVERVIEW` adds the printed page.
 
-**OU-03 Release.** `RELEASE` (CR-48) gets a *Harnesses* list: the harnesses released with this revision
+**OU-03 Release - after v1 (D-H52), kept for then.** `RELEASE` (CR-48) gets a *Harnesses* list: the harnesses released with this revision
 (`Revision.ReleasedHarnessIds`, exists) and, per harness, a fingerprint of its data (`Revision.HarnessFingerprints`, new) made
 by IO `ProjectFingerprint.OfHarness`. A harness's revision is the newest row that released it (domain-model §3). A released
-harness whose fingerprint differs now shows *changed since rev B* on its tab and in the status bar (HR-105). Releasing a
+harness whose fingerprint differs now shows *changed since rev B* in the list of harnesses and in the status bar (HR-105). Releasing a
 harness locks the numbers of every run that has a piece in it.
 
 **OU-04 CLI.** `dcad-cli export tables --report cut-list --harness W3` (and every report above), with plugins as today.
@@ -57,7 +59,7 @@ harness locks the numbers of every run that has a piece in it.
 |---|---|---|
 | `EXPORTTABLES <report>` (exists) | the harness reports added | MC-44 |
 | `NEWOVERVIEW` | the overview page | MC-44, MC-51 |
-| `RELEASE` (exists) | harness list and fingerprints | MC-13 |
+| `RELEASE` (exists) | harness list and fingerprints, after v1 | MC-13 |
 
 ## Tests
 
@@ -66,7 +68,8 @@ harness locks the numbers of every run that has a piece in it.
 | Cut list | W3 with 20 wires, one with an empty length in A30-W | export CSV | 20 rows, header, `;`, the empty one *measure on site* |
 | Test table | 1023 from K3 in A30 through X10 and X20 to E1 | per-harness tables of A30-W, W2, W3; system table | A30-W ends at X10:IN.3; W2 runs X10:OUT.3 → X20:M.3; W3 starts at X20:F.3; the system row runs K3:87 → E1:1 through X10 and X20 |
 | Spare wire | `DE1` on Y1.X1:12 | test table | expected *insulated* |
-| OU-03 | W3 released in rev B | change a wire of W3 | *changed since rev B* on W3; W1 not flagged |
+| OU-03 (after v1) | W3 released in rev B | change a wire of W3 | *changed since rev B* on W3; W1 not flagged |
+| OU-02 | the demo machine | find `E1` | way A30 › X10 › W2 › X20 › W3 › E1; wire 17 with X10 cavity 6, X20 cavity 1 |
 | OU-02 | A-01's harnesses | new overview page | boxes A30, W1, W2, W3 and their joins |
 
 ## Open questions

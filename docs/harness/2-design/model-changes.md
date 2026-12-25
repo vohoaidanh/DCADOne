@@ -41,7 +41,7 @@ Status: **draft 2026-12-23; waits for G2.**
 | MC-11 | `WIRE_CORE_HARNESS`; `HARNESS_END_HARNESS_NOT_ALLOWED`; `END_NODE_MISSING` widened; placing an end on a node assigns it | domain-model §5, §12 |
 | MC-12 | `Sheet.Placements` for the harness drawing; `ProtectionData`, `GlandData` in parts | domain-model §10, §11 |
 | MC-14 | Shield as core `SH`: `CableCoreDef` kind shield; `Cable.ShieldA` / `ShieldB` removed (Core, IO, schema; 15 code lines today) | D-H44 |
-| MC-13 | `Revision.HarnessFingerprints`; IO `ProjectFingerprint.OfHarness`; `RELEASE` lists harnesses | domain-model §3, outputs OU-03 |
+| MC-13 (after v1, D-H52) | `Revision.HarnessFingerprints`; IO `ProjectFingerprint.OfHarness`; `RELEASE` lists harnesses | domain-model §3, outputs OU-03 |
 
 **Core - commands** (each one transaction, test-first)
 
@@ -57,6 +57,7 @@ Status: **draft 2026-12-23; waits for G2.**
 | MC-27 | Ring edits: `ShareRing`, `OwnRing`, `MoveRing`, `SetRingTerminal` | HADR-0006 |
 | MC-28 | Cavity edits: `SetHousing`, `SetCavity` (number, terminal, seal), `AutoFillCavities`, `BridgeCavities` | HR-50…HR-55 |
 | MC-29 | Topology edits: `SplitSegment`, `SetRouteVia`, `AddProtection` / `UpdateProtection` / `RemoveProtection`, `PlaceOnNode` for splices, rings, wire ends; `DraftTopology` | HR-60…HR-71 |
+| MC-29a | `BranchAt` (a wire's end to another point of its signal, through free cavities, dropping the pieces it no longer needs), `SpliceBefore`, `RemoveSplice` (two wires into one); each redraws its wires on their pages in the same step; the effect of a choice is worked out in Engine without changing the document | HR-144…HR-146, D-H53 |
 | MC-30 | `PutInCabinet` (many devices), `PutInCable` / `TakeOutOfCable` | HR-30, HR-41 |
 | MC-31 | Paste (`SheetClipboard`) clears on the copies: ends' harness by hand and node, rings, `PlugIn`, `RouteViaSegments`, `InsideLengthMm`; keeps housings, terminals, seals | review 2026-12-24 B3 |
 | MC-32 | Deletes keep references whole: `DeleteHarness` asks to delete its harness drawing pages (today it leaves them: `SHEET_HARNESS_MISSING`, an existing fault) and keeps revision rows as history; `DeleteDevice` of a cabinet clears `Harness.CabinetId` and entry nodes' cabinet; of a holder unplugs its devices; it says how many | review 2026-12-24 A3, A4 |

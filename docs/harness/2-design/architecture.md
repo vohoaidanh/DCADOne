@@ -29,7 +29,7 @@ action table).
 | Piece | Content |
 |---|---|
 | Workspace | `harness`, its ribbon tabs (from `docs/ui/harness/harness.md`, re-decided in layer 3) |
-| Navigator tab | Harnesses ▸ ends / wires / cables; cabinets ▸ devices; *Not placed* list of a harness |
+| Left panel | three lists: Harnesses ▸ connectors / rings / splices / glands / cables, Parts, Wires of the open harness (AS-00, D-H56); cabinets ▸ devices |
 | Document kinds | `harness.topology` (one per harness, a canvas), `harness.assignment`, `harness.charts` (per harness), `harness.wires` (per harness; the table of a harness with no topology), `harness.cables`, `harness.studs`, `harness.overview`, `harness.slots` (per holder) |
 | Property sections | harness, node, segment, protection, harness end, ring, cavity (Sdk `IPropertySectionContribution`, CR-12 / CR-25) |
 | Topology tools | State machines like the Library's draw tools (`IDrawTool` style), over the Canvas interaction state: segment, split, place end, move node, route via, add protection. A topology is a graph, not free drawing, so it does not use the `Dcad.Drawing` kit (ADR 0022), only its snap and typed points where they fit |

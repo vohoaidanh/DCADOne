@@ -31,6 +31,16 @@ from the checklist (*Put … in …*, *Inline connector between them*); an inlin
 there or makes a service break (S3); parts are picked on the schematic over the page and added in one step (S8). AS-01's dialog
 and the Assignment table stay as the second way and a view to check.
 
+**AS-00 The list of harnesses** (D-H56). The left panel has three lists. *Harnesses*: the overview first, then a row per harness -
+colour, tag, name, parts, wires, what is left to do or *ready*, the badge of changes - opened to its connectors, studs and ground
+points, splices, glands and cables. A click opens it, a double click or F2 renames it in place (tag and name), its menu (or a right
+click) has *Rename*, colour, *Mark all its wires*, *Show on the schematic*, *Harness sheet*, *Merge into ▸*, *Delete*; PgUp / PgDn
+go to the next one. A part's menu has *Show on the drawing*, *Mark its wires*, *Show on the schematic*, *Move to ▸*, *Take off*. A
+part dragged onto another harness goes there; a harness dragged onto another is merged into it (AS-11). Below: what the schematic
+proposes, and *In no harness* with its parts and wires. *Parts*: what can be put on the open harness (wired to it first, then
+protections, fixings, inline connector, other parts). *Wires*: its wires with ends, colour, size and the marks (HD-07). Typing in
+the find box narrows the list shown. *E1 is on the wrong harness: drag it from W3 to W2, one step.*
+
 **AS-01 New harness.** *New harness* asks tag (next free `W`), name, part number, *with topology* (on by default) and,
 optionally, the cabinet it belongs to. *W2 "Cabin harness", PN M24-W2, topology on.* One step; the harness's colour is the
 next of the palette.

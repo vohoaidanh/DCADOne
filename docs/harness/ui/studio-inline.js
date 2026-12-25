@@ -25,14 +25,17 @@ function makeInline(wires, nearOf, place) {
   return tag;
 }
 // cut the harness h on bundle sid at point p; newHarness: the far side becomes a harness of its own
-function cutAt(h, sid, p, newHarness) {
+// which side of a cut leaves (0 = the bundle's end a, 1 = b): never the side at the cabinet, else the one with fewer parts
+function leavingSide(items) { const e = items.map(ks => ks.some(isEntry)); return e[0] !== e[1] ? (e[0] ? 1 : 0) : items[0].length <= items[1].length ? 0 : 1; }
+function cutAt(h, sid, p, newHarness, mm, tagOf, farPick) { // mm: the exact place, from the bundle's end a; tagOf: the new harness's tag
   const crossing = routes(h).filter(r => r.path && r.path.includes(sid)).map(r => r.w);
   if (!crossing.length) { toast('No wire goes through that bundle'); return null; }
   let made = null;
   cmd(newHarness ? `Split ${htag(h)} with an inline connector` : `Service break in ${htag(h)}`, () => {
-    const t = topo(h), n = splitSeg(h, sid, p), nb = neighbours(h, n);
-    const sides = nb.map(m => sideOf(h, m, n)), count = set => [...set].reduce((x, id) => x + itemsAt(h, id).length, 0);
-    const fi = count(sides[0]) <= count(sides[1]) ? 0 : 1, far = sides[fi], farNb = nb[fi];
+    const t = topo(h), total = t.segs[sid].len, before = new Set(Object.keys(t.segs)), n = splitSeg(h, sid, p); if (mm) { t.segs[sid].len = mm; t.segs[Object.keys(t.segs).find(x => !before.has(x))].len = total - mm; }
+    const nb = neighbours(h, n);
+    const sides = nb.map(m => sideOf(h, m, n));
+    const fi = farPick !== undefined ? farPick : leavingSide(sides.map(x => [...x].flatMap(id => itemsAt(h, id)))), far = sides[fi], farNb = nb[fi];
     const N = t.nodes[n], F = t.nodes[farNb], l = Math.hypot(F.x - N.x, F.y - N.y) || 1, nF = newNode(h, { x: N.x + (F.x - N.x) / l * 30, y: N.y + (F.y - N.y) / l * 30 });
     const sg = segBetween(h, n, farNb); if (sg.a === n) sg.a = nF; else sg.b = nF;
     far.add(nF);
@@ -41,7 +44,7 @@ function cutAt(h, sid, p, newHarness) {
     const tag = makeInline(crossing, w => far.has(nodeOfItem(h, placedKey(w, w.a))) ? w.b : w.a, { m: placeOf(nearItems), f: placeOf(farItems) });
     S.ends[tag + '.M'] = { hand: h, node: n }; S.ends[tag + '.F'] = { hand: h, node: nF };
     if (newHarness) { // the far side, with its parts and what is drawn on it, moves to a new harness
-      const h2 = addHarness({ tag: nextTag('W'), name: 'New harness' }), t2 = topo(h2);
+      const h2 = addHarness({ tag: tagOf || nextTag('W'), name: 'New harness' }), t2 = topo(h2);
       for (const id of far) { t2.nodes[id] = t.nodes[id]; delete t.nodes[id]; }
       for (const s of Object.values(t.segs)) if (far.has(s.a) && far.has(s.b)) { t2.segs[s.id] = s; delete t.segs[s.id]; }
       for (const [k, nid] of Object.entries(S.other[h])) if (far.has(nid)) { S.other[h2][k] = nid; delete S.other[h][k]; }
@@ -77,19 +80,7 @@ function inlineBetween(h, other) {
   });
   return tag;
 }
-// ---- page: a part to drop, a menu at the drop, checklist lines
-EXT.palette.push(() => `<div class="part" draggable="true" data-acc="inline" title="Drop on a bundle: the wires through it are cut there into two wires with one number"><span class="ms">settings_input_component</span><span><span class="k">Inline connector</span><br><span class="d">drop on a bundle: split the harness there, or a service break</span></span></div>`);
-EXT.drops.push((h, acc, at) => {
-  if (acc !== 'inline') return false;
-  if (!at.seg) { toast('Drop the inline connector on a bundle'); return false; }
-  const n = routes(h).filter(r => r.path && r.path.includes(at.seg)).length; if (!n) { toast('No wire goes through that bundle'); return false; }
-  const m = $('#menu'), r = $('#svg').getScreenCTM(), x = r.a * at.p.x + r.e, y = r.d * at.p.y + r.f;
-  m.innerHTML = `<div class="mh">Inline connector here · ${n} wire${n > 1 ? 's' : ''} cut</div><button data-cut="split"><span class="ms">call_split</span>Split ${esc(htag(h))} here: the part beyond becomes a new harness</button><button data-cut="break"><span class="ms">link</span>Service break: both halves stay in ${esc(htag(h))}</button>`;
-  m.hidden = false; m.style.left = Math.min(x, innerWidth - 380) + 'px'; m.style.top = Math.min(y, innerHeight - 120) + 'px';
-  m.querySelectorAll('[data-cut]').forEach(b => b.onclick = ev => { ev.stopPropagation(); m.hidden = true; const res = cutAt(h, at.seg, at.p, b.dataset.cut === 'split'); if (!res) return;
-    render(); toast(res.h2 ? `${htag(h)} split: ${res.n} wire${res.n > 1 ? 's' : ''} cut into runs, the part beyond is ${htag(res.h2)}` : `Service break in ${htag(h)}: ${res.n} wire${res.n > 1 ? 's' : ''} cut into runs`, true); });
-  return false; // nothing changed yet: the menu does it
-});
+// ---- page: the checklist lines; the cut itself is a tool with its dialog (studio-tools.js)
 EXT.checks.push((h, p, ck) => {
   const fx = crossFixes(h); if (!fx.length) return '';
   const byOther = {}; for (const f of fx) (byOther[f.other] = byOther[f.other] || []).push(f);

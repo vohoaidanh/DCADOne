@@ -11,7 +11,7 @@ function chainOf(num) {
     seen.add(cur.id); const to = cur.a === from ? cur.b : cur.a; out.push({ w: cur, from, to });
     if (!inl(to)) break; const d = dev(to.dev), other = to.port === d.inline.M ? d.inline.F : d.inline.M;
     const next = ps.find(x => !seen.has(x.id) && [x.a, x.b].some(e => e.dev === to.dev && e.port === other && e.pin === to.pin));
-    if (!next) break; from = next.a.dev === to.dev && next.a.port === other ? next.a : next.b; cur = next;
+    if (!next) break; from = next.a.dev === to.dev && next.a.port === other && next.a.pin === to.pin ? next.a : next.b; cur = next;
   }
   return out;
 }
@@ -62,7 +62,10 @@ function pieceOfGraphic(num, a, b) {
   return S.wires.find(w => w.num === num && ((same(w.a, a) && same(w.b, b)) || (same(w.a, b) && same(w.b, a))));
 }
 // o: { colour, hiNums: Set of wire numbers, hiDevs: Set of tags, zoneHarnesses(zone) -> [harness id], pinHarness(endKey) -> id | null }
+// the page as the wires are now (studio-branch.js draws wires changed on the harness side again); as drawn otherwise
+let pageNow = pg => pg;
 function schematicSvg(pg, o) {
+  pg = pageNow(pg);
   const col = w => { if (!w) return '#9aa5b1'; const r = wireHarness(w); return !o.colour ? '#1d2733' : r.h ? harness(r.h).color : r.src === 'cross' ? '#c8372d' : '#9aa5b1'; };
   const dash = w => { if (!w) return '1.2 1.2'; const r = wireHarness(w); return o.colour && !r.h ? (r.src === 'cross' ? '2.4 1.2' : '1.2 1.2') : 'none'; };
   const P = pts => pts.map(p => p[0] + ',' + p[1]).join(' ');

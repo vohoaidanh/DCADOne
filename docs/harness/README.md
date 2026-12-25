@@ -10,9 +10,9 @@ Reading order: this file, then the layer being worked on. A session needs this f
 
 | Layer | File | What it says | Status |
 |---|---|---|---|
-| 1 Overview | `1-overview/vision-scope.md` | The problem, the users, what v1 does and leaves out, how success is judged | **approved G1 2026-12-25** |
-| | `1-overview/workflow.md` | The work from start to end, and what a change does | **approved G1 2026-12-25** |
-| | `1-overview/requirements.md` | Requirements `HR-xx`, each with a priority and how it is checked; a table to the area items and tests | **approved G1 2026-12-25** |
+| 1 Overview | `1-overview/vision-scope.md` | The problem, the users, what v1 does and leaves out, how success is judged | **approved** G1 2026-12-25 (D-H51, D-H63) |
+| | `1-overview/workflow.md` | The work from start to end, and what a change does | **approved** G1 2026-12-25 (D-H51, D-H63) |
+| | `1-overview/requirements.md` | Requirements `HR-xx`, each with a priority and how it is checked; a table to the area items and tests | **approved** G1 2026-12-25 (D-H51, D-H63) |
 | 2 Design | `2-design/domain-model.md` | Concepts and stored data, invariants | draft, waits for G2 |
 | | `2-design/derived-data.md` | What is computed: a wire's harness, runs, real ends, paths, lengths, bundles | draft, waits for G2 |
 | | `2-design/file-format.md` | What the project files gain | draft, waits for G2 |

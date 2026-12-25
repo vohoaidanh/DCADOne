@@ -2,7 +2,7 @@
 
 Layer 1 of the harness design ([README](../README.md)). How a harness engineer works, from start to end, and what a change
 does. It follows [vision-scope.md](vision-scope.md) and the decisions D-H04...D-H25; words as in the
-[glossary](../2-design/glossary.md). Status: **approved at G1, 2026-12-25** (D-H51); draft 2026-12-23 (D-H26...D-H41), the Studio added at G1 (D-H48).
+[glossary](../2-design/glossary.md). Status: **approved at G1, 2026-12-25** (D-H51; with D-H52…D-H62: D-H63); draft 2026-12-23 (D-H26...D-H41), the Studio added at G1 (D-H48).
 
 The steps are an order that usually works, not a wizard: every step can be done again at any time, in any order (the connector
 charts of step 4 before or after the layout of step 6, or in turns, D-H26), and every table and drawing follows the data at
@@ -145,14 +145,19 @@ BUS002). A click on an issue shows it on the schematic or the topology.
   cut list. A harness's continuity test ends at the cavities of its inline connectors; a **system test table** follows each
   run across harnesses. Markers print the wire number, or number + harness if the project says so (D-H41).
 - Every row shows its **option expression** (`FOG`), and outputs can be made for one configuration (D-H40).
-- **Overview of the harnesses**: cabinets and harnesses and the connectors they mate through - the first page the engineer
-  and the shop look at.
+- **Overview of the harnesses** (D-H54), the first page the engineer and the shop look at: from each cabinet outwards, what
+  leaves it, the harness, the places and parts it goes to, the next harness. To repair the front work light, find `E1`:
+  *A30 › X10 › W2 › X20 › W3 › E1*, and wire 17 *K1:87 › X10 cavity 6 › X20 cavity 1 › E1:1* - where to measure.
+- **Marked wires** (D-H52): the wires the engineer picks as thin lines from pin to pin between the connector tables (D-H55), with
+  their table, for a rework.
 - Printed and exported with the project's outputs (PDF, CSV, Excel).
 
-## 10. Release
+## 10. Rework a harness; release
 
-*Release* a harness with the project's revision mechanism: its part number and revision go on its drawing and labels. A
-released harness that changes shows a warning; the list of what changed since the release comes after v1 (D-H20).
+Example: the rear work light E2 is added to machines already built. The engineer marks wires 18 and 20 (*Mark wires*), prints
+W3's sheet of marked wires, and the worker sees from which pin to which pin each goes, and its cut length (D-H52, D-H55).
+
+Releasing a harness, its revision and what changed since then come after v1 (D-H52).
 
 ## 11. A harness made directly (start B)
 
@@ -195,7 +200,7 @@ Nothing is synchronised: every change is to the one model, so the tables and dra
 | A device's part changes (another connector) | The chart compares old and new cavities; wires on pins that are gone are marked |
 | A segment's length changes | Cut lengths, the drawing's dimensions and the tables follow |
 | A harness is split or merged | Ends are re-assigned in one step; inline connectors are proposed (step 3) |
-| A released harness changes | A warning on it; the next release records the change (D-H20) |
+| A signal branches at another point (*Branch at…*) | The wire's end moves there in one step; pieces it no longer needs go and free their cavities; the schematic is drawn after the real wires; the net stays (D-H53) |
 | A device is deleted | Its connector ends go; the housings on them leave their harness; its wires go with it as on the schematic |
 | A wire end moves to another pin | It moves to the matching cavity; the old cavity is left empty, the new one asks for a terminal |
 | A harness is deleted | Its wires and housings become unassigned; nothing else is deleted |

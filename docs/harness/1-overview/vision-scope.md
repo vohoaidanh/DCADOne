@@ -1,6 +1,6 @@
 # Harness - vision and scope
 
-Layer 1 of the harness design ([README](../README.md)). Status: **approved at G1, 2026-12-25** (D-H51), with `workflow.md` and `requirements.md`; written 2026-12-23 (D-H08…D-H41),
+Layer 1 of the harness design ([README](../README.md)). Status: **approved at G1, 2026-12-25** (D-H51; with D-H52…D-H62: D-H63); with `workflow.md` and `requirements.md`; written 2026-12-23 (D-H08…D-H41),
 updated for the Harness Studio (D-H47…D-H50) at G1.
 
 ## 1. The problem
@@ -66,10 +66,10 @@ the drift between two copies is the problem it exists to solve. This rests on th
 8. Checks: a cavity with no terminal, an incompatible terminal or seal, a wire with no path, a connector not placed, …
 9. The harness drawing on a plot frame, printed on A3 (or A4), with lengths written as dimensions.
 10. Tables and files for the shop: connector charts with their view side, cut list (CSV for cutting machines), splice list,
-    continuity test table, cable and core tables, bill of materials, wire markers and harness labels; an overview of the
-    harnesses and how they mate; part number and revision of each harness (D-H10).
-11. Release of a harness with the project's existing revision mechanism, and **what changed since its release** listed and
-    marked (D-H20, brought into v1 by D-H51).
+    continuity test table, cable and core tables, bill of materials, wire markers and harness labels; an overview from
+    the cabinets outwards, where a part or a wire is found with its way (D-H54); the part number of each harness (D-H10).
+11. **Marked wires**: any wires the engineer picks drawn as thin lines from pin to pin between the connector tables, and printed, for the people who
+    rework a harness (D-H52). **Where a shared signal branches** is chosen: at a pin, a stud or a splice (D-H53).
 12. Selection shown on both sides (schematic ⇄ harness). On the schematic: a second wire to a pin asks splice or two wires in
     the cavity (D-H21); pins of one connector may be drawn apart on several pages (D-H12) and bridged across pages (D-H22).
 
@@ -78,6 +78,7 @@ the drift between two copies is the problem it exists to solve. This rests on th
 | Item | Why later | Note |
 |---|---|---|
 | Company part codes: one internal code for several interchangeable maker parts | Needs its own management screens; it is for the whole project, not the harness only | Q-H03; discussed separately |
+| Versions of a harness: release, its revision, what changed since, wires taken out | The stored data may still change (D-H52) | Marked wires (§4, 11) serve a rework until then |
 | Editing variants (a harness with or without fog lamps) | Not needed for the first harnesses | v1 already prints each row's option expression and filters outputs by a configuration (D-H40) |
 | Importing a wire list from a file | Direct entry (§2) covers the first cases | |
 | Tiled printing of a full-size board on A3 sheets | Owner: A3 prints are enough for now | |
@@ -108,8 +109,8 @@ the drift between two copies is the problem it exists to solve. This rests on th
 6. An add-on can read the whole harness through the Sdk (proved by a test add-on, as `SamplePluginTests` does for plugins).
 7. **Few operations** (owner 2026-12-24): operations, page switches, time and steps to a finished harness are measured on the
    demo machine; the mockup's figure - the whole machine production-ready in 15 operations, 2 tab switches, 0 dialogs - is
-   the mark the product must not exceed.
+   the mark the product must not exceed (it counted the releases, now after v1: to be measured again without them).
 
 ## 6. Decisions and questions
 
-D-H04…D-H51 in [decisions.md](../decisions.md); the words in [glossary.md](../2-design/glossary.md); Q-H03 in [open-questions.md](../open-questions.md).
+D-H04…D-H62 in [decisions.md](../decisions.md); the words in [glossary.md](../2-design/glossary.md); Q-H03 in [open-questions.md](../open-questions.md).
