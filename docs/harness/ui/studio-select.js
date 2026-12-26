@@ -5,8 +5,8 @@
 //   Selection - a click, Shift + click for more, Shift + drag for a window, Ctrl+A for every bundle, a row of the left panel
 //               for all of one kind. Del, the small bar, the right button and the right panel work on all that is selected.
 //               Del takes the protection off when the protection is selected; the bundle goes only when the bundle is.
-//   Show      - one button with everything the page can show or hide; an eye on each row of the left panel. It is a matter of
-//               the page: no undo step, and the prints have everything.
+//   Show      - one button with everything the page can show or hide; an eye on each row of the left panel. It belongs to
+//               the harness: an undo step, and it is printed as it is shown (studio-look.js).
 // ST.sel is one { kind: 'seg' | 'node' | 'item', id } or { kind: 'group', what: 'seg' | 'prot' | 'thing', ids }.
 'use strict';
 const selIds = what => { const s = ST.sel; return !s ? [] : s.kind === 'group' ? s.what === what ? s.ids : [] : what === 'seg' && s.kind === 'seg' ? [s.id] : []; };
@@ -24,43 +24,33 @@ const kindIcon = k => TOOL_ICONS[k] || '<span class="ms">sell</span>', s1 = n =>
 // what is on the bundles of a harness: one entry per kind
 const onHarness = h => [...Object.keys(LIB.protections).map(k => ({ k, what: 'prot', ids: coveredBy(h, k) })), ...[...Object.keys(LIB.fixings), 'label'].map(k => ({ k, what: 'thing', ids: thingsLike(h, k) }))].filter(x => x.ids.length);
 
-function removeBundles(h, ids) { return cmd(ids.length > 1 ? `Remove ${ids.length} bundles` : 'Remove bundle', () => { const t = topo(h), ends = ids.flatMap(id => [t.segs[id].a, t.segs[id].b]); for (const id of ids) delete t.segs[id]; for (const n of ends) pruneFrom(h, n); sweep(); }); }
 function takeKindOff(h, kind) { if (kind === 'gland') { takeGlandsOff(h); return; } const thing = !LIB.protections[kind], ids = thing ? thingsLike(h, kind) : coveredBy(h, kind); if (!ids.length) return; if (thing) takeThings(ids); else setCover(h, ids, null); render(); toast(`${kindName(kind)} taken off: ${ids.length} ${thing ? 'piece' : 'bundle'}${s1(ids.length)}`, true); }
 
 // ---- the left panel: a row for each kind on the bundles; the row selects all of it, the eye hides it, the bin takes it off
 function onRows(h) {
   const list = onHarness(h), here = ST.h === h && ST.page !== 'overview'; if (!list.length) return '';
-  return '<div class="pgrp">On the bundles</div>' + list.map(({ k, what, ids }) => { const off = ST.hide[k], sel = here && selIds(what), on = sel && ids.every(id => sel.includes(id));
+  return '<div class="pgrp">On the bundles</div>' + list.map(({ k, what, ids }) => { const off = hid(h, k), sel = here && selIds(what), on = sel && ids.every(id => sel.includes(id));
     return `<div class="pitem onb ${on ? 'on' : ''} ${off ? 'off' : ''}" data-act="kindSel" data-h="${h}" data-id="${k}" title="Click: select all of it"><span class="kic">${kindIcon(k)}</span><b>${esc(kindName(k))}</b><span class="pd">${what === 'prot' ? `${ids.length} bundle${s1(ids.length)} · ${metres(h, ids)}` : ids.length}</span>
-      <button data-act="kindEye" data-id="${k}" class="eye" title="${off ? 'Show' : 'Hide'} it on the page"><span class="ms">${off ? 'visibility_off' : 'visibility'}</span></button><button data-act="kindOff" data-h="${h}" data-id="${k}" title="Take all of it off"><span class="ms">delete</span></button></div>`; }).join('');
+      <button data-act="kindEye" data-h="${h}" data-id="${k}" class="eye" title="${off ? 'Show' : 'Hide'} it on this harness"><span class="ms">${off ? 'visibility_off' : 'visibility'}</span></button><button data-act="kindOff" data-h="${h}" data-id="${k}" title="Take all of it off"><span class="ms">delete</span></button></div>`; }).join('');
 }
 
 // ---- Show: everything the page can show or hide, in one place
 const COVERS = () => Object.keys(LIB.protections);
-const SHOW = [ // an add-on adds its own: { id, title, key, get(), set(on) }
-  { id: 'tables', title: 'Connector tables', key: 'T', get: () => !!ST.tables, set: on => { ST.tables = on; }, more: 'showCols' },
+const SHOW = [ // of the harness that is open (studio-look.js); an add-on adds its own: { id, title, key, keys() -> what is hidden with it }, or get() and set(on) for what is not the harness's
+  { id: 'tables', title: 'Tables of connectors and rings', key: 'T' },
   { id: 'marks', title: 'Lines of marked wires', key: 'H', get: () => ST.markOn, set: on => { ST.markOn = on; } },
   { id: 'len', title: 'Lengths' }, { id: 'info', title: 'Diameter and number of wires' },
-  { id: 'prot', title: 'Protection', get: () => COVERS().some(k => !ST.hide[k]), set: on => COVERS().forEach(k => hideKey(k, !on)) },
-  { id: 'fix', title: 'Clips and grommets', get: () => Object.keys(LIB.fixings).some(k => !ST.hide[k]), set: on => Object.keys(LIB.fixings).forEach(k => hideKey(k, !on)) }, { id: 'label', title: 'Labels' },
+  { id: 'prot', title: 'Protection', keys: () => COVERS() },
+  { id: 'fix', title: 'Clips and grommets', keys: () => Object.keys(LIB.fixings) }, { id: 'label', title: 'Labels' }, { id: 'cable', title: 'Tags of the cables' },
 ];
-const hideKey = (k, off) => { if (off) ST.hide[k] = true; else delete ST.hide[k]; };
-const showGet = x => x.get ? x.get() : !ST.hide[x.id], showSet = (x, on) => x.set ? x.set(on) : hideKey(x.id, !on);
-const hiddenCount = () => SHOW.filter(x => x.id !== 'marks' && !showGet(x)).length;
-EXT.toolbar.push(Object.assign(() => { const n = hiddenCount(); return `<button class="tb ${n ? 'on2' : ''}" data-act="showMenu" title="What the drawing shows: tables, lengths, protection, clips, labels… (S)"><span class="ms">${n ? 'visibility_off' : 'visibility'}</span>Show${n ? ` <b class="hidn">${n} hidden</b>` : ''}<span class="ms sm">expand_more</span></button>`; }, { at: 1 }));
-EXT.toolbar.push(Object.assign(() => '<button class="tb" data-act="fit" title="The harness, or the whole sheet (F)"><span class="ms">fit_screen</span></button>', { at: 4 }));
-EXT.keys.s = () => ACT.showMenu(document.querySelector('[data-act="showMenu"]'));
-function showList(x, y) { // it stays open while things are ticked
-  showMenu(x, y, `<div class="mh">On the drawing</div>` + SHOW.map((s, i) => `<label class="mcheck"><input type="checkbox" data-show="${i}" ${showGet(s) ? 'checked' : ''}>${s.title}<span class="mk2">${s.more ? `<button class="link" data-m="${esc(JSON.stringify([s.more]))}">columns…</button>` : ''}${s.key || ''}</span></label>`).join('') + `<div class="msep"></div><div class="mrow">Wire sizes in <span class="segs">${[['mm2', 'mm²'], ['awg', 'AWG']].map(([id, t]) => `<button class="${(S.wireSize || 'mm2') === id ? 'on' : ''}" data-m="${esc(JSON.stringify(['wireSize', id]))}">${t}</button>`).join('')}</span></div><div class="msep"></div>` + mi('visibility', 'Everything', ['showAll', true]) + mi('conversion_path', 'Only the harness', ['showAll', false]),
-    m => m.querySelectorAll('[data-show]').forEach(c => { c.onchange = () => { showSet(SHOW[+c.dataset.show], c.checked); render(); }; }));
-}
+const showKeys = x => x.keys ? x.keys() : [x.id], showGet = x => x.get ? x.get() : showKeys(x).some(k => !hid(curH(), k)), showSet = (x, on) => x.set ? x.set(on) : setShown(curH(), showKeys(x), on, x.title.toLowerCase());
+const hiddenCount = () => curH() ? SHOW.filter(x => !x.get && !showGet(x)).length : 0;
+// its list is the View menu (studio-menu.js), which says how many are hidden
 Object.assign(NAV, {
-  showAll: on => { for (const x of SHOW) if (on || x.id !== 'marks') showSet(x, on); render(); }, showCols: () => ACT.tableCols(document.querySelector('[data-act="showMenu"]')),
+  showAll: on => { setShown(curH(), SHOW.filter(x => !x.get).flatMap(showKeys), on, 'everything'); if (on) ST.markOn = true; render(); },
   cover: () => { const m = $('#menu').getBoundingClientRect(); coverMenu(m.left || coverMenu.x, m.top || coverMenu.y); }, coverScope: id => { ST.coverScope = id; coverMenu(coverMenu.x, coverMenu.y, true); },
   coverSet: kind => { const ids = coverTargets()[ST.coverScope || 'sel'].ids; applyCover(ids, kind || null); }, straight: sid => { cmd('Straighten a bundle', () => { delete topo(curH()).segs[sid].bends; }); render(); },
   kindSel: k => ACT.kindSel({ dataset: { h: curH(), id: k } }), kindEye: k => ACT.kindEye({ dataset: { id: k } }), selOff: () => ACT.selOff(), selProps: () => ACT.selProps(), all: () => ACT.selectAll(), fit: () => ACT.fit(), tidy: () => ACT.tidy(), delSel: () => ACT.delSel(),
-  show: () => showList(coverMenu.x, coverMenu.y),
-  wireSize: id => { if ((S.wireSize || 'mm2') !== id) cmd(`Wire sizes in ${id === 'awg' ? 'AWG' : 'mm²'}`, () => { S.wireSize = id; }); render(); ACT.showMenu(document.querySelector('[data-act="showMenu"]')); }, // of the project: the schematic shows the same
 });
 
 // ---- the protection of what is selected: for it, for all of the same kind, or for the whole harness
@@ -99,25 +89,16 @@ function groupPanel(sel, x) {
 }
 const rightBefore = right;
 right = function () { const x = ST.h && harness(ST.h); if (!(ST.sel && ST.sel.kind === 'group' && curH())) { rightBefore(); return; } $('#right').innerHTML = groupPanel(ST.sel, x); };
-// the small bar beside a selection of this kind
-function groupBar(h, s, b) {
-  const n = s.ids.length;
-  if (s.what === 'seg') return `<span class="mbt">${n} bundles</span>` + b('coverMenu', 'shield', 'Conduit, braid, shrink, tape, none', '', 'Protection') + b('delSel', 'delete', 'Remove the bundles (Del)');
-  const kind = same(s.ids.map(id => s.what === 'prot' ? protOf(h, id).kind : thingById(id).kind)), all = kind ? s.what === 'prot' ? coveredBy(h, kind) : thingsLike(h, kind) : [];
-  return `<span class="mbt">${kind ? esc(kindName(kind)) : ''}${n > 1 ? ' · ' + n : ''}</span>` + (all.length > n ? b('kindSel', 'select_all', 'Select every one of this harness', `data-h="${h}" data-id="${kind}"`, 'All ' + all.length) : '') + (s.what === 'prot' ? b('coverMenu', 'swap_horiz', 'Another protection') : '') + (kind ? b('kindEye', 'visibility_off', 'Hide this kind; the left panel or Show brings it back', `data-id="${kind}"`) : '') + b('selOff', 'delete', 'Take off (Del)');
-}
-
 // ---- what the buttons do
 const targetIds = what => { const C = ST.card; return what === 'thing' && C && C.kind === 'thing' ? [C.id] : what === 'seg' ? selIds('seg').concat(selIds('prot')) : selIds(what); };
 Object.assign(ACT, {
-  showMenu: el => { const r = el.getBoundingClientRect(); showList(r.left, r.bottom + 4); },
-  kindSel: el => { const k = el.dataset.id, h = el.dataset.h; if (h !== curH()) openHarness(h); delete ST.hide[k]; ST.hi = null; ST.tool = 'select'; if (LIB.protections[k]) setSel('prot', coveredBy(h, k)); else setSel('thing', thingsLike(h, k)); render(); },
-  kindEye: el => { const k = el.dataset.id; hideKey(k, !ST.hide[k]); if (ST.hide[k] && ST.sel && ST.sel.kind === 'group' && ST.sel.what !== 'seg') ST.sel = null; render(); },
+  kindSel: el => { const k = el.dataset.id, h = el.dataset.h; if (h !== curH()) openHarness(h); setShown(h, [k], true, kindName(k).toLowerCase()); ST.hi = null; ST.tool = 'select'; if (LIB.protections[k]) setSel('prot', coveredBy(h, k)); else setSel('thing', thingsLike(h, k)); render(); },
+  kindEye: el => { const k = el.dataset.id, h = el.dataset.h || curH(); setShown(h, [k], hid(h, k), kindName(k).toLowerCase()); if (hid(h, k) && ST.sel && ST.sel.kind === 'group' && ST.sel.what !== 'seg') ST.sel = null; render(); },
   kindOff: el => { takeKindOff(el.dataset.h || curH(), el.dataset.id); const t = armed(); if (t) toolPrompt(t); },
   coverRest: el => { const h = curH(), bare = Object.keys(topo(h).segs).filter(s => !protOf(h, s)); applyCover(bare, el.dataset.id); const t = armed(); if (t) toolPrompt(t); },
   coverPick: el => applyCover(targetIds('seg'), el.dataset.id || null),
   coverMenu: el => { const r = el.getBoundingClientRect(); coverMenu(r.left, r.bottom + 4); },
-  thingKind: el => { const ids = targetIds('thing'), k = el.dataset.id; if (ids.every(id => thingById(id).kind === k)) return; delete ST.hide[k]; cmd(`${kindName(k)} instead`, () => { for (const id of ids) thingById(id).kind = k; }); render(); },
+  thingKind: el => { const ids = targetIds('thing'), k = el.dataset.id; if (ids.every(id => thingById(id).kind === k)) return; cmd(`${kindName(k)} instead`, () => { unhide(curH(), k); for (const id of ids) thingById(id).kind = k; }); render(); },
   selOff: () => { const h = curH(), P = selIds('prot'), T = targetIds('thing'), n = (P.length || T.length); if (P.length) setCover(h, P, null); else if (T.length) takeThings(T); else return; ST.sel = null; render(); toast(`Taken off: ${n} ${P.length ? 'bundle' : 'piece'}${s1(n)}`, true); },
   selProps: () => { const T = selIds('thing'), P = selIds('prot'); if (T.length) openCard('thing', { id: T[0] }, 'far'); else if (P.length) openCard('bundle', { sid: P[0] }, 'far'); },
   selectAll: () => { const h = curH(); if (!h) return; ST.tool = 'select'; setSel('seg', Object.keys(topo(h).segs)); render(); },
@@ -130,16 +111,6 @@ document.addEventListener('change', e => {
   else if (f === 'text') { const ids = targetIds('thing'); cmd('Words of a label', () => { for (const id of ids) if (v) thingById(id).text = v; else delete thingById(id).text; }); }
   render();
 });
-// ---- the right button on what is selected here, and on the empty page
-function selectMenu(e) {
-  const h = curH(), q = s => e.target.closest(s), th = q('[data-thing]'), pr = q('[data-prot]'), sid = e.target.dataset.seg, x = e.clientX, y = e.clientY; Object.assign(coverMenu, { x, y });
-  if (q('[data-item-on]') || q('.ctable') || q('[data-cable]')) return false;
-  if (th || pr) { const what = th ? 'thing' : 'prot', id = th ? th.dataset.thing : pr.dataset.prot; if (!selIds(what).includes(id)) setSel(what, [id]); render(); const kind = th ? thingById(id).kind : protOf(h, id).kind, n = selIds(what).length, all = th ? thingsLike(h, kind).length : coveredBy(h, kind).length;
-    showMenu(x, y, `<div class="mh">${esc(kindName(kind))}${n > 1 ? ' · ' + n : ''}</div>` + (n === 1 ? mi('tune', 'Properties…', ['selProps']) : '') + (all > n ? mi('select_all', `Select all ${all}`, ['kindSel', kind]) : '') + (pr ? mi('shield', 'Another protection…', ['cover']) : '') + mi('visibility_off', 'Hide ' + kindName(kind).toLowerCase(), ['kindEye', kind]) + '<div class="msep"></div>' + mi('delete', n > 1 ? `Take ${n} off` : 'Take it off', ['selOff'], 'danger')); return true; }
-  if (sid && selIds('seg').length > 1 && selIds('seg').includes(sid)) { const n = selIds('seg').length; showMenu(x, y, `<div class="mh">${n} bundles</div>` + mi('shield', 'Protection…', ['cover']) + '<div class="msep"></div>' + mi('delete', `Remove ${n} bundles`, ['delSel'], 'danger')); return true; }
-  if (e.target.classList.contains('bg')) { showMenu(x, y, mi('visibility', 'Show…<span class="mk2">S</span>', ['show']) + mi('select_all', 'Select every bundle<span class="mk2">Ctrl+A</span>', ['all']) + mi('auto_fix_normal', 'Tidy', ['tidy']) + mi('fit_screen', 'Fit<span class="mk2">F</span>', ['fit'])); return true; }
-  return false;
-}
 // ---- Shift + drag on the empty page: every bundle the window touches
 document.addEventListener('pointerdown', e => { const h = curH(); if (!h || !e.shiftKey || e.button || ST.tool !== 'select' || !e.target.classList || !e.target.classList.contains('bg')) return; e.stopImmediatePropagation(); ST.justDragged = false; ST.band = { a: svgPoint(e), h }; }, true);
 document.addEventListener('pointermove', e => { const B = ST.band; if (!B) return; e.stopImmediatePropagation(); const p = B.b = svgPoint(e), x = Math.min(B.a.x, p.x), y = Math.min(B.a.y, p.y); ST.ghost = { tool: { preview: () => inBand(B).map(s => segLine(B.h, s, 'gway')).join('') + `<rect x="${x}" y="${y}" width="${Math.abs(p.x - B.a.x)}" height="${Math.abs(p.y - B.a.y)}" class="gband"/>` }, hit: {} }; drawGhost(B.h); }, true);

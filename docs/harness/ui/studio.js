@@ -9,6 +9,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const GAUGES = [30, 28, 26, 24, 22, 20, 18, 16, 14, 12, 10, 8, 6, 4, 2, 1, 0, -1, -2, -3], awgMm2 = g => Math.PI / 4 * Math.pow(0.127 * Math.pow(92, (36 - g) / 39), 2), nearestAwg = mm2 => GAUGES.reduce((a, g) => Math.abs(awgMm2(g) - mm2) < Math.abs(awgMm2(a) - mm2) ? g : a), gaugeName = g => g > 0 ? String(g) : (1 - g) + '/0';
 const awg = () => S.wireSize === 'awg', sizeUnit = () => awg() ? 'AWG' : 'mm²', sizeNo = c => awg() ? gaugeName(nearestAwg(c)) : String(c), sizeLabel = c => awg() ? gaugeName(nearestAwg(c)) + ' AWG' : String(c), sizeText = c => sizeNo(c) + ' ' + sizeUnit(), partSizes = t => awg() ? t.replace(/([\d.]+)–([\d.]+) mm²/g, (m, a, b) => `${gaugeName(nearestAwg(+a))}–${gaugeName(nearestAwg(+b))} AWG`) : t, sizeFull = c => awg() ? `${sizeText(c)} (${c} mm²)` : sizeText(c); // full: where a wrong reel would be taken, two sizes may have one gauge
 const sizesText = t => String(t).split('/').map(c => sizeNo(+c)).join('/'); // of a run whose pieces differ
+// the wire type: a part of the library, chosen on the schematic (Wire.WireTypePartId); FLRY-B where nobody chose
+const WIRE_TYPES = ['FLRY-A', 'FLRY-B', 'FLR2X-B', 'TXL'], wireType = w => w.type || 'FLRY-B';
 const DRAFT = 500, ALLOW = 50, STEP = 5, KB = 1.25;
 const OD = { 0.5: 1.6, 0.75: 1.9, 1: 2.1, 1.5: 2.4, 2.5: 3.0, 4: 3.7, 6: 4.3, 10: 5.6, 16: 7.0, 25: 8.6, 35: 9.9, 50: 11.8, 70: 14.0 };
 const WIRE_RGB = { SH: '#9aa5b1', RD: '#d62828', BK: '#1b1b1b', BN: '#7f4f24', WH: '#ffffff', YE: '#f2c94c', GN: '#2b9348', BU: '#1d4ed8', GY: '#8d99ae', OG: '#f77f00', VT: '#7b2cbf', PK: '#f4a6c6' };
@@ -251,8 +253,8 @@ function addItem(h, k, at) { return cmd(`Add ${label(k)} to ${htag(h)}`, () => {
 function placeBody(h, k, at) {
   {
     const t = topo(h); if (nodeOfItem(h, k)) return false;
-    let n; const own = EXT.place[itemKind(k)] && EXT.place[itemKind(k)](h, k);
-    if (own) n = own;
+    let n; const old = !at && endOfOld(h, k), own = !old && EXT.place[itemKind(k)] && EXT.place[itemKind(k)](h, k);
+    if (old) { n = old; delete t.nodes[n].was; } else if (own) n = own; // back on the end it was taken from
     else if (at && at.node && !itemsAt(h, at.node).length && neighbours(h, at.node).length <= 1) n = at.node;
     else if (at && at.seg) { const m = splitSeg(h, at.seg, at.p); n = newNode(h, freeSpot(h, m, 130)); addSeg(h, m, n); }
     else if (!Object.keys(t.nodes).length) n = newNode(h, at && at.p ? at.p : { x: 300, y: 300 });
@@ -274,20 +276,12 @@ function addAllWired(h) {
   const list = frontier(h); if (!list.length) return false;
   return cmd(`Add ${list.length} wired part${list.length > 1 ? 's' : ''} to ${htag(h)}`, () => {
     for (const k of list) {
-      if (EXT.place[itemKind(k)]) { placeBody(h, k); continue; }
+      if (endOfOld(h, k) || EXT.place[itemKind(k)]) { placeBody(h, k); continue; }
       const wired = itemWires(k).map(w => otherOf(w, k)).filter(o => o && nodeOfItem(h, o));
       const a = attachPoint(h, wired.length ? nodeOfItem(h, wired[0]) : trunkStart(h));
       const n = newNode(h, freeSpot(h, a)); addSeg(h, a, n); putItem(h, k, n);
     }
     autoName(h);
-  });
-}
-function removeItem(h, k) {
-  return cmd(`Take ${label(k)} off ${htag(h)}`, () => {
-    const n = nodeOfItem(h, k); if (!n) return false;
-    if (glandOf(k)) { dropGland(h, k); return; }
-    if (itemKind(k) === 'connector') S.ends[k] = Object.assign({}, S.ends[k], { node: null, hand: null }); else delete S.other[h][k];
-    letGo(h, n);
   });
 }
 function pruneFrom(h, n) { // an empty open end left behind goes, and so does the bare stub it hung on
@@ -404,14 +398,14 @@ function drawSvg(h, p) {
     bund += `<polyline ${P} class="bundle" stroke-width="${w}"/><polyline ${P} class="bcore" stroke-width="${Math.max(1.5, w * .35)}"/>`;
     if (hiSegs.has(s.id)) over += `<polyline ${P} class="hipath"/>`;
     hits += `<polyline ${P} class="seghit" data-seg="${s.id}" stroke-width="${w + 14}"/>`;
-    if (isSel) (s.bends || []).forEach((q, i) => { hits += `<rect class="bendh" data-bend="${s.id}:${i}" x="${q.x - 6}" y="${q.y - 6}" width="12" height="12"/>`; });
+    if (isSel) (s.bends || []).forEach((q, i) => { hits += `<rect class="bendh ${(cornerNow() || {}).i === i ? 'on' : ''}" data-bend="${s.id}:${i}" x="${q.x - 6}" y="${q.y - 6}" width="12" height="12"/>`; });
     let bi = 0, bl = -1; for (let i = 0; i < pts.length - 1; i++) { const d = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y); if (d > bl) { bl = d; bi = i; } }
     const A = pts[bi], B = pts[bi + 1];
     const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, len = Math.hypot(B.x - A.x, B.y - A.y) || 1; let nx = -(B.y - A.y) / len, ny = (B.x - A.x) / len; if (ny > 0) { nx = -nx; ny = -ny; }
     let ang = Math.atan2(B.y - A.y, B.x - A.x) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
     const txt = s.len + (s.check ? ' ?' : ''), tw = txt.length * 7.6 + 10;
-    if (!ST.hide.len) lens += `<g class="len ${s.check ? 'check' : ''}" data-len="${s.id}" transform="translate(${mx + nx * (w / 2 + 13)},${my + ny * (w / 2 + 13)}) rotate(${ang})"><rect x="${-tw / 2}" y="-9" width="${tw}" height="18" rx="3"/><text y="4">${txt}</text></g>`;
-    const note = protNote(h, s.id, b), info = b[s.id] && !ST.hide.info && (!note || len > 105) ? `Ø${b[s.id].d} · ${b[s.id].n}` : ''; // what covers it (a click selects that), its diameter and wires
+    if (!hid(h, 'len')) lens += `<g class="len ${s.check ? 'check' : ''}" data-len="${s.id}" transform="translate(${mx + nx * (w / 2 + 13)},${my + ny * (w / 2 + 13)}) rotate(${ang})"><rect x="${-tw / 2}" y="-9" width="${tw}" height="18" rx="3"/><text y="4">${txt}</text></g>`;
+    const note = protNote(h, s.id, b), info = b[s.id] && !hid(h, 'info') && (!note || len > 105) ? `Ø${b[s.id].d} · ${b[s.id].n}` : ''; // what covers it (a click selects that), its diameter and wires
     if (note || info) lens += `<text class="binfo ${note ? 'cov' : ''}" ${note ? `data-prot="${s.id}"` : ''} transform="translate(${mx - nx * (w / 2 + (note ? 16 : 11))},${my - ny * (w / 2 + (note ? 16 : 11))}) rotate(${ang})" y="3">${note ? `<tspan class="covn">${esc(note)}</tspan>` : ''}${note && info ? '  ' : ''}${info}</text>`;
   }
   const sel = ST.sel || {};
@@ -541,18 +535,12 @@ const ACT = {
     const far = placedItems(h).length && !itemWires(k).some(w => { const o = otherOf(w, k); return o && nodeOfItem(h, o); });
     if (addItem(h, k)) { if (made) mergeLast(`New harness ${htag(h)} with ${label(k)}`); ST.sel = { kind: 'item', id: k }; render(); if (showNode(h, nodeOfItem(h, k))) render(); toast(far ? `${label(k)} is on ${htag(h)} but shares no wire with it: a separate piece` : `${label(k)} added to ${htag(h)}`, true); } },
   addAllWired: () => { const h = curH(), n = frontier(h).length; if (addAllWired(h)) { render(); fit(h); render(); toast(`${n} part${n > 1 ? 's' : ''} added to ${htag(h)}`, true); } },
-  removeItem: el => { removeItem(curH(), el.dataset.id); ST.sel = null; render(); },
+
   hiWire: el => { ST.hi = ST.hi === el.dataset.id ? null : el.dataset.id; render(); },
   tool: el => { ST.tool = el.dataset.id; ST.from = null; render(); },
   fit: () => { const h = curH(); if (h) { fit(h); render(); } },
   turn: el => turnSelected(+el.dataset.deg),
   lengths: () => { const h = curH(); if (!h) return; const s = Object.values(topo(h).segs).filter(x => x.check)[0]; if (s) editLength(h, s.id); },
-  delSel: () => { const h = curH(), s = ST.sel; if (!h || !s) return;
-    if (s.kind === 'item') removeItem(h, s.id);
-    else if (s.kind === 'group' && s.what !== 'seg') { ACT.selOff(); return; }
-    else if (s.kind === 'seg' || s.kind === 'group') removeBundles(h, selIds('seg'));
-    else if (s.kind === 'node') cmd('Remove node', () => { const t = topo(h); for (const k of itemsAt(h, s.id)) { if (itemKind(k) === 'connector') S.ends[k] = Object.assign({}, S.ends[k], { node: null, hand: null }); else delete S.other[h][k]; } for (const sg of Object.values(t.segs)) if (sg.a === s.id || sg.b === s.id) delete t.segs[sg.id]; delete t.nodes[s.id]; sweep(); });
-    ST.sel = null; render(); },
   fold: el => { const id = el.dataset.id; const cur = id === 'free' ? (ST.open.free !== undefined ? ST.open.free : !curH() || !placedItems(curH()).length) : !!ST.open[id]; ST.open[id] = !cur; render(); },
   openSchematic: el => { const nums = el.dataset.nums ? el.dataset.nums.split(',').filter(Boolean) : [], tags = el.dataset.tags ? el.dataset.tags.split(',').filter(Boolean) : []; openSchematic(el.dataset.page ? +el.dataset.page : 0, nums, tags); },
   closeOverlay: () => { $('#overlay').hidden = true; },
@@ -615,7 +603,7 @@ document.addEventListener('pointerup', () => {
 });
 document.addEventListener('dblclick', e => {
   const h = curH(); if (!h || !e.target.closest || !e.target.closest('#svg') || ST.tool !== 'select') return; const d = e.target.dataset || {};
-  if (d.bend) { const [sid, i] = d.bend.split(':'); cmd('Remove bend', () => { topo(h).segs[sid].bends.splice(+i, 1); }); render(); return; }
+  if (d.bend) { const [sid, i] = d.bend.split(':'); cmd('Take a corner out', () => { topo(h).segs[sid].bends.splice(+i, 1); }); ST.part = null; render(); return; }
 
 });
 document.addEventListener('wheel', e => {
@@ -646,16 +634,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input,select')) return;
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); ACT.undo(); return; }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); ACT.redo(); return; }
   if (e.key === 'Escape') { $('#overlay').hidden = true; $('#menu').hidden = true; if (ST.from) ST.from = null; else if (ST.tool !== 'select') ST.tool = 'select'; else { ST.sel = null; ST.hi = null; } render(); return; }
-  if (!curH()) return;
-  if (e.ctrlKey || e.metaKey) { if (e.key.toLowerCase() === 'a') { e.preventDefault(); ACT.selectAll(); } return; }
-  const k = e.key.toLowerCase();
-  if (EXT.keys[k]) { EXT.keys[k](e); return; }
-  if (k === 'r') turnSelected(e.shiftKey ? -15 : 15);
-  else if (k === 'l') ACT.lengths(); else if (k === 'f') ACT.fit(); else if (k === 'b') { ST.tool = 'bundle'; ST.from = null; render(); } else if (k === 'v') { ST.tool = 'select'; ST.from = null; render(); }
-  else if (e.key === 'Delete') ACT.delSel();
 });
 $('#qUndo').onclick = () => ACT.undo(); $('#qRedo').onclick = () => ACT.redo();
 setInterval(() => { if (M.t0) status(); }, 1000);

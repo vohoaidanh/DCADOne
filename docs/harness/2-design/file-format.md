@@ -39,7 +39,8 @@ One file per harness with its topology, named by the harness id (as today).
 | `topology.segments[].draft` | New, optional: `true` while the length is the draft's |
 | `topology.segments[].items` | New, optional, sorted by `atMm`, then id: `[ { "id", "kind": "label", "atMm": 120, "part"?, "text"?, "ext"? } ]` |
 | `topology.tables` | New, optional: `{ "<device id>/<port>": { "x", "y" } }`, tables moved by hand |
-| `topology.hiddenTables` | New, optional: `[ "<device id>/<port>" ]`, sorted |
+| `topology.tableShown` | New, optional: `{ "<device id>/<port>": false }`, only the ends that differ from the rule (D-H80) |
+| `display` | New, optional: `{ "hidden": ["info", "conduit"], "columns": { "seal": true } }`, sorted, only what differs from the default; a name dcad does not know is kept (D-H82) |
 
 ## 3. `devices.json`
 
@@ -107,7 +108,8 @@ A project embeds the parts and function types it uses (ADR 0012, ADR 0023 §3), 
 
 | Key | Change |
 |---|---|
-| `settings.harness` | New, optional: `stepMm`, `draftMm`, `spareWire`, `spliceOffsetMm`, `protectionGapMm`, `labelReachMm`, `tableColumns`; a value left out is dcad's own (D-H74). The end allowance, the bundle factor and the segment tolerance stay where they are today; the end allowance of a new project is 50 mm, a project that has 30 keeps it |
+| `settings.harness` | New, optional: `stepMm`, `draftMm`, `spareWire`, `spliceOffsetMm`, `protectionGapMm`, `labelReachMm`; a value left out is dcad's own (D-H74). The end allowance, the bundle factor and the segment tolerance stay where they are today; the end allowance of a new project is 50 mm, a project that has 30 keeps it |
+| `settings.harnessDisplay` | New, optional: as `display` of a harness, for every harness with none of its own (D-H82) |
 
 Revision keys (`revisions[].harnessFingerprints`) come with releases, after v1 (D-H52).
 

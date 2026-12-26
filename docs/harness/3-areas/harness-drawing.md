@@ -45,12 +45,13 @@ end) is shown empty with its name.
 **HD-06 Printing.** Through the existing PDF and print (`PdfExporter`, Output tab), the plot frame's paper; the drawing is
 light as every print (`DrawingStyle`).
 
-**HD-08 Show** (D-H69). One button of the bar lists what the drawing can show: connector tables (and their columns), lines of
+**HD-08 Show** (D-H69; the *View* menu since D-H81). One list of what the drawing can show: tables of connectors and rings (and their columns; *Tables* in the bar too, D-H80), lines of
 marked wires, lengths, diameter and number of wires, protection, clips and grommets, labels; *Everything*, *Only the harness*. It
-is kept per user, is no change of the project and no undo step; the button says how many are hidden. The harness sheet has every
-length, protection, clip and label whatever is hidden on the page.
+belongs to the harness that is open (D-H82): stored with it, an undo step, printed as it is shown; the menu's name and the prints window say
+how many are hidden. **Settings** of the harness (its button at the right, *Harness ▸ Settings*, its right click) has all of it in one window:
+*General*, *On the drawing*, *Tables at the ends* (which parts, which columns), *Sheet* (paper, tables, title block); *Same for every harness*.
 
-**HD-09 Paper and title block** (D-H71). The bar shows the paper of the harness (*A3*); its list has every plot frame format, A4 to A0,
+**HD-09 Paper and title block** (D-H71). *Output ▸ Paper* shows the paper of the harness (*A3*); its list has every plot frame format, A4 to A0,
 with the height the letters of the connector tables come out at (*A4 letters 0.9 mm, small*). The plot frame and the title block are
 the project's (`PlotFrame`, `RevisionTitleBlock.For`): a company's own frame is used here too, and nothing of it is copied. The
 harness is scaled to fill the drawing area, never above 0.36 mm a unit; the sheet then stands still until the harness no longer fits.

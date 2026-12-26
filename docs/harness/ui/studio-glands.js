@@ -44,9 +44,9 @@ function putGland(h, at) { // at the wall: the gland goes in there; else a branc
     S.other[h][glandKey(g)] = n; });
   return g;
 }
-function dropGland(h, k) { // the body of taking one off: the last way in leaves the bare wall, so its wires still go in there
+function dropGland(h, k, keep) { // the body of taking one off: the last way in leaves the bare wall, so its wires still go in there
   const g = glandOf(k), n = S.other[h][k], used = glandWires(g).length; delete S.other[h][k]; for (const w of S.wires) if (w.gland === g.id) { w.gland = null; delete w.glandHand; }
-  S.glands = S.glands.filter(x => x !== g); if (used && !waysIn(h, g.cab).length) S.other[h]['cab:' + g.cab] = n; else letGo(h, n);
+  S.glands = S.glands.filter(x => x !== g); if (used && !waysIn(h, g.cab).length) S.other[h]['cab:' + g.cab] = n; else if (keep) leaveEnd(h, n); else letGo(h, n); // keep: its bundle stays (studio-delete.js)
 }
 function takeGlandsOff(h) { const list = glandsOn(h); if (!list.length) return; cmd(`Take ${list.length} gland${s1(list.length)} off ${htag(h)}`, () => { for (const g of list) dropGland(h, glandKey(S.glands.find(x => x.id === g.id))); }); render(); toast(`Glands taken off: ${list.length}`, true); }
 TOOL_ICONS.gland = sv('<path d="M7 6h10l3 6-3 6H7l-3-6z" class="f"/><circle cx="12" cy="12" r="3.6" class="w"/>');

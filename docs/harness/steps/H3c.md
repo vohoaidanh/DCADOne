@@ -1,0 +1,39 @@
+# H3c - Fuse boxes and spare wires
+
+| | |
+|---|---|
+| **You can then** | A fuse is plugged into a slot of its box; a spare wire has its dead end |
+| **Status** | Not started |
+| **Accepted** | - |
+| **Needs** | [H3b](H3b.md) |
+| **Changes** | MC-07, MC-08, MC-25, MC-26, MC-43, MC-54 (plugged devices), MC-56 (holder parts) |
+| **Read** | CB-07 CB-08 CB-09 CB-10 CB-11 CN-06 LB-03 LB-04 SS-07 |
+| **Functions** | - |
+
+## Built in this order
+
+- [ ] slots; `RealEnd` answers through them
+- [ ] the net builder
+- [ ] plug in, swap, free; spare wire
+
+## Requirements it finishes, and the test of each
+
+| Requirement | Shown by |
+|---|---|
+| HR-31 | CB-07 |
+| HR-32 | CB-08 |
+| HR-33 | CB-09 |
+| HR-34 | 12 slots: 3 taken with value and page, 9 free |
+| HR-35 | one device, two part numbers in the BOM |
+| HR-54 | CN-05, CN-06 |
+| HR-111 | LB-02, LB-03 |
+
+## The owner tries
+
+1. Plug F1…F6 into a fuse box in one step, swap two.
+2. The harness shows the wires on the connector of the box.
+3. Add a spare wire to an empty cavity.
+
+## What happened
+
+-

@@ -375,3 +375,28 @@ choosing another plot frame than dcad's.
 sizes in*. The agent's runs: 264 sheets (every choice of the four tables on A4 to A1, and tables put at random places): nothing on another,
 nothing outside, no table lost; insert, drag, columns, Del, another paper, undo exact, with pointer events; AWG in every list, window
 and print of W2. Mended on the way: a table with no room was put on another one; `WH 16` in a list did not say which unit.
+
+**Wires by reel** (D-H79, 2026-12-26): `wireGroups` in `studio-parts.js` serves the bill of materials and the cut list. The agent's runs: in W1, W2, W3
+the rows add up to the cut lengths, the headings of both are the same, a type changed and undone; the runs of §13 to §18 again.
+
+**Tables at the rings** (D-H80, 2026-12-26): `colsOf`, `tableOn`, `setTable` in `studio-tables.js`. The agent's runs: W1 has six tables of rings, each switch
+with pointer events, undo exact, no table on another and no dashed line through one, 15 sheets (A4 to A0) with no table on the harness; the runs of §13 to §18.
+
+## 19. The menus (2026-12-26; D-H81)
+
+S21 `studio-menu.js`: `COMMANDS` is the one table; `TOOLS`, `SHOW` and `PRINTS` come into their menu by themselves, an add-on's too. The agent's runs: 73
+commands, each opened from its menu in nine situations (nothing, a connector, a stud, a bundle selected; a cabinet; the overview; work in
+hand; parts missing; one harness): 466 runs, no error, each possible in at least one; keys, search, sliding from menu to menu; the runs of §13 to §18.
+Found and mended: printing a harness's drawing from the overview page failed.
+
+**Each harness's own look** (D-H82): S22 `studio-look.js`; read through `hid` / `colOn`, changed through `setShown` / `setCol`, pages of the window in
+`SETTINGS`. The agent's runs: W2 without lengths and conduit leaves W1 as it was, prints alike, columns, one table off, paper, the same for all and
+a new harness, each undone exactly; every command and the runs of §13 to §18 again.
+
+**Commands and layout apart** (D-H84): `studio-layout.js` is lists only; `studio-menu.js` has the commands and draws every surface. The agent's runs: with
+the layout alone changed, *Tidy* went from Home to View, the bar, the tray, the small bar, a context menu, the order of the menus and a key changed,
+and an add-on's command came into Output; every command again, and the runs of §13 to §18.
+
+**One thing at a time** (D-H85): S23 `studio-delete.js`, the table `DELETE`. The agent's runs: each kind of thing deleted with what else changed measured
+(bundles, lengths, routed wires, cut lengths, protection, clips, parts, tables), one step, undone exactly; a part off and on again gives the same
+harness; a service break in and out gives the same wires. Mended on the way: a click on a corner lost the selection.

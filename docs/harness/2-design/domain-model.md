@@ -64,7 +64,8 @@ Kept as today (`Topology`, `TopologyNode`, `Segment`, `Protection`), one per har
 | Node | `Id, Name, Kind, Position, PartId?, Ext` | A node is where a harness branches or something ends: `Branch`, `Connector`, `Splice`, `Ground` and new **`Entry`** (where wires enter a cabinet: gland, grommet, D-H33) with a new field `CabinetId`; a wire end is a device placed on a node like a splice (§8). `Grommet`, `Fixing` and `Label` go: what only sits on a bundle is a segment's item (below) |
 | Segment | `Id, NodeA, NodeB, LengthMm, ToleranceMm?, Protections, Ext` | New `Bends` (list of points): where the drawn bundle bends between its nodes; drawing only, the length does not change. `LengthMm` is the real length, `Position`s are only the drawing (D-H05). New `IsDraft` (bool): the length is still the draft's, not typed. New `Items` (list `SegmentItem`): what sits on the bundle |
 | Segment item (new) | `Id, Kind (clip, tie, grommet, label), PositionMm (from NodeA), PartId?, Text? (a label's own words), Ext` | A clip or a label does not cut the bundle, so it never adds a length to type (D-H65). A split of the segment gives each item to its half; joining two halves gives them back |
-| Topology | `Id, Nodes, Segments` | New `Tables` (end → point): where a connector table sits on the topology drawing once moved by hand; empty = placed by dcad beside its connector. New `HiddenTables` (list of ends): the connectors with no table on the drawing (D-H60) |
+| Topology | `Id, Nodes, Segments` | New `Tables` (end → point): where a connector table sits on the topology drawing once moved by hand; empty = placed by dcad beside its connector. New `TableShown` (end → yes / no): only the ends that differ from the rule - connectors, studs and ground points have a table, splices and glands none (D-H60, D-H80) |
+| Harness | - | New `Display` (`HarnessDisplay { Hidden, Columns }`, D-H82): the names of what its drawing does not show and the columns that differ from the default; a name dcad does not know is kept. `ProjectSettings.HarnessDisplay`: the same for a harness with none of its own |
 | Protection | `Kind, PartId?, Coverage?, StartOffsetMm?, EndOffsetMm?` | None stored; an empty offset is no longer 0 but the project's rule: 30 mm short of a connector or a ring, 0 elsewhere (D-H61) |
 
 What sits on a node is stored on the thing that sits there (a harness end's `NodeId`, a ring terminal's `NodeId`), never
@@ -214,6 +215,6 @@ rules (too many rings, protection too small, the shop's weekly mistakes) are an 
 
 ## 13. What the pages keep that is not the model
 
-Marked wires, the open harness, the tabs and the zoom are the page's state: not in the project, no undo step (D-H52). The columns of
-the connector tables are a harness setting of the project, since they are printed (D-H60). The datum of lengths is a rule, not
+Marked wires, the open harness, the tabs and the zoom are the page's state: not in the project, no undo step (D-H52). What a harness's
+drawing shows and the columns of its tables are the harness's own and are stored (§4, D-H82). The datum of lengths is a rule, not
 data: centre of a breakout, back of a housing, centre of a ring or splice (D-H61).

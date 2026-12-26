@@ -63,8 +63,11 @@ ends may share a node. Dragging an end off returns it to *Not placed*.
 
 **TP-06 Move and edit.** Dragging nodes changes the drawing only; a segment's length is typed by **one click on its label**
 (or in Properties), with an optional tolerance. **Enter goes on to the next length still from the draft**, so a draft is
-filled in from the keyboard; the hint says how many are left (*11 lengths still from the draft*). Deleting a node deletes its segments; ends on it go back to *Not placed*; wires
-through it lose their path (shown at once).
+filled in from the keyboard; the hint says how many are left (*11 lengths still from the draft*). 
+**Deleting takes only the thing itself** (D-H85). A node between two segments: they become one, the sum of their lengths, with the items, bends and
+protections of both where they were. A node of three or more cannot go: it says so. A part: back to *Not placed*, its segment stays with a free
+end, which takes the part again when it is put back. A segment: only that one; parts at its ends stay on the drawing, wires through it lose
+their path (shown at once). An inline connector whose halves are both here: out, its wires and segments joined.
 
 **TP-06a Shape and direction** (D-H57). Dragging a part, a breakout or a bundle makes its branch longer or shorter, in any
 direction: the bundle it hangs from follows the pointer, what hangs beyond keeps its shape. It clicks onto the 45° directions and in
@@ -74,10 +77,11 @@ tool bar) turns the selected branch 15° about where it hangs. The *Bend* tool p
 node, removed by a double click); bends are drawing only. *A branch drawn the wrong way: select its first segment, R three
 times: 45°, one step each.*
 
-**TP-06b Connector tables.** Each connector end can show its table beside it on the drawing: cavity, wire, colour (with a
-swatch), size, far end, one row per wire; a dashed leader joins it to the connector. dcad puts it beyond the connector's label
+**TP-06b Tables at the ends** (D-H80). Each connector, stud and ground point shows its table beside it on the drawing, a splice or a gland when
+asked: cavity or stud, wire, colour (with a swatch), size, terminal or ring, far end, one row per wire of this harness; a dashed leader, through
+no other table, joins it to the part. dcad puts it beyond the connector's label
 and moves it outward until it overlaps no other table; dragged by its title it stays where it was put (`Topology.Tables`).
-Shown or hidden for the whole drawing; zoom to fit takes the tables in. The printed harness drawing places its own tables
+Shown or hidden for the whole drawing (*Tables*, T) or one by one (*Table* in the small bar of the part, its row at the left, its right click); zoom to fit takes the tables in. The printed harness drawing places its own tables
 (HD-03).
 
 **TP-07 Node kinds and items.** A node is a Branch, Connector, Splice, Ground or Entry; the kind follows what is put on it. Clips, cable
@@ -122,7 +126,9 @@ Painters: `Dcad.Canvas/Rendering/Harness` (MC-51); tools in the module (architec
 | TP-03 | empty topology | click, click, `800` Enter | two nodes, one segment of 800 mm |
 | TP-04 | segment 1 000 mm | split at 30 % | 300 + 700 |
 | TP-05 | Y1.X1 unassigned | drag onto a node end of W3 | Y1.X1 in W3 by hand, on that node |
-| TP-06 | wire 1023 through node N4 | delete N4 | 1023 has no path; its end back in *Not placed* if it was on N4 |
+| TP-06 | node N4 between segments of 200 and 300 mm, conduit on both, a clip at 50 mm of the second | delete N4 | one segment of 500 mm, conduit on it, the clip at 250 mm; every wire keeps its path and cut length |
+| TP-06 | N2 where four segments meet | delete N2 | refused, with the reason |
+| TP-06 | connector S2 at the end of a segment | delete S2, put it back | the segment stays with a free end; S2 is on it again, the topology as before |
 | TP-10 | W3 with lengths | remove topology, keep lengths | every wire of W3 has its last cut length as `LengthOverrideMm` |
 
 ## Open questions

@@ -27,7 +27,7 @@ match wins:
 | 5 | None | *unassigned* |
 
 Steps 2, 3 and 4 only **propose**: changing a device's location or cabinet changes them, an end set by hand stays (D-H08,
-D-H26, workflow §13). Ports of kind `Stud`, `Terminal`, `Blade`, `Solder` and ground points have no harness (D-H29). The
+D-H26, workflow §13). Ports of kind `Stud`, `Terminal`, `Blade`, `Solder` and ground points have no harness (D-H29). A device with no part has the kind its functions' type says, or the one said in its Properties (CR-54 of docs/ui): a battery drawn before its part is chosen has studs. The
 harness of a splice, a wire end and a `FlyingLead` end comes from their wires (§3).
 
 ## 3. The harness of a wire
@@ -153,7 +153,7 @@ parts, type the lengths, fill in what has one choice, choose the rest, what does
 | Ends of a protection | its offsets; else 30 mm short of a connector or ring, 0 elsewhere; nothing is left out when under 20 mm would stay covered | D-H61 |
 | The side that leaves at a cut | never the side at the cabinet; else the one with fewer parts; the engineer may swap | D-H58 |
 
-Splices are **placed** by a command (stored node); the rest is computed. The numbers are project settings (Q-H08).
+Splices are **placed** by a command (stored node); the rest is computed. The numbers are project settings (D-H74).
 
 ## 13. What is computed where
 

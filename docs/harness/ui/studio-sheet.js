@@ -14,7 +14,7 @@ function sheetReadiness(h) {
 }
 // ---- paper, plot frame, title block
 const PAPERS = { A4: { w: 297, h: 210, c: 6, r: 4 }, A3: { w: 420, h: 297, c: 8, r: 6 }, A2: { w: 594, h: 420, c: 12, r: 8 }, A1: { w: 841, h: 594, c: 16, r: 12 }, A0: { w: 1189, h: 841, c: 24, r: 16 } };
-const paperOf = h => (S.paper || {})[h] || 'A3';
+const paperOf = h => (S.paper || {})[h] || (S.paper || {}).std || 'A3'; // std: for every harness with none of its own
 const PROJECT = { ProjectName: 'Demo machine 24 V', LegalOwner: '', DocumentNumber: '', Customer: '', CreatedBy: '', CreatedDate: '2026-12-25', CheckedBy: '', ApprovedBy: '', DateOfIssue: '' }; // of the project: Project properties in dcad
 const projectField = f => ((S.project || {})[f] !== undefined ? S.project[f] : PROJECT[f]) || '';
 function frameOf(id) { // the drawing area inside the frame, as PageFormat has it: 20 mm to bind, 5 mm round, a 5 mm strip of zones
@@ -38,7 +38,7 @@ const sheetFields = (h, type, page) => ({ 'Sheet.Title': htag(h) + ' ' + harness
 const NOTES = ['Lengths in mm along the bundle: centre of a breakout, back of a housing, centre of a ring or splice; ±10 mm up to 1 m, ±1 % above.', 'Cut lengths include 2 × 50 mm to strip and crimp.', 'Protection covers its whole bundle unless an offset is shown; tape half overlap.', 'Connector tables are viewed from the wire side.'];
 function bomRows(h) {
   const bom = harnessBom(h), rs = routes(h), cab = cableList().map(c => { const cores = coresOf(c).filter(w => wireHarness(w).h === h); return cores.length ? { group: 'Cables', name: c.tag + ' ' + c.name, n: Math.max(0, ...rs.filter(r => cores.includes(r.w)).map(r => r.cut || 0)) / 1000, unit: 'm' } : null; }).filter(Boolean);
-  return bom.rows.concat(cab).concat([{ group: 'Wires', name: `${bom.wires.count} wires, cut length`, n: bom.wires.cut / 1000, unit: 'm' }]);
+  return bom.rows.concat(cab).concat(bom.wires);
 }
 const wrapText = (s, n) => s.split(' ').reduce((L, w) => { if ((L[L.length - 1] + ' ' + w).trim().length > n) L.push(w); else L[L.length - 1] = (L[L.length - 1] + ' ' + w).trim(); return L; }, ['']);
 function bomLines(rows) { const out = []; rows.forEach((r, i) => { if (!i || rows[i - 1].group !== r.group) out.push({ head: r.group }); out.push(r); }); return out; }
@@ -48,13 +48,13 @@ function bomLines(rows) { const out = []; rows.forEach((r, i) => { if (!i || row
 //   SHEET_TABLES: { id, title, on: there from the start, cols: [[part of the width, 'end'?]], caps, lines(h, rows) } - an add-on adds its own
 //   S.onSheet[h][id]: false, true (its own place), or { x, y (mm from the nearer sides, ax, ay), k: columns }
 const SHEET_TABLES = [
-  { id: 'bom', title: 'Bill of materials', on: true, cols: [[.86], [.14, 'end']], lines: (h, rows) => bomLines(rows || bomRows(h)).map(l => l.head ? l : { cells: [l.name, l.unit === 'm' ? l.n.toFixed(2) + ' m' : l.n], in: 1.5 }) },
+  { id: 'bom', title: 'Bill of materials', on: true, cols: [[.86], [.14, 'end']], lines: (h, rows) => bomLines(rows || bomRows(h)).map(l => l.head ? l : { cells: [l.name + (l.more ? ' · ' + l.more : ''), l.unit === 'm' ? l.n.toFixed(2) + ' m' : l.n], in: 1.5, sw: l.sw, swAt: 0 }) },
   { id: 'wires', title: 'Wire list', on: false, cols: [[.1], [.12], [.1], [.14, 'end'], [.27], [.27]], caps: () => ['Wire', 'Colour', sizeUnit(), 'mm', 'From', 'To'], lines: h => shopWires(h).map(r => ({ cells: [r.w.num, r.w.color, sizeNo(r.w.csa), cutText(r), r.a.text, r.b.text], sw: r.w.color })) },
   { id: 'test', title: 'Continuity test', on: false, cols: [[.1], [.32], [.32], [.26]], caps: () => ['Group', 'From', 'To', 'Wires'], lines: h => testRows(h).map(r => ({ cells: [r.first ? r.net : '', r.from.text, r.to.text, r.wires.join(', ')] })) },
   { id: 'notes', title: 'Notes', on: true, cols: [[1]], lines: (h, rows, w) => NOTES.flatMap((t, i) => wrapText(`${i + 1}. ${t}`, Math.floor(((w || COLW) - 6) / 1.32)).map(l => ({ cells: [l] }))) },
 ];
 const LH = 4.1, COLW = 92, tableOf = id => SHEET_TABLES.find(t => t.id === id);
-const sheetSet = (h, id) => { const v = ((S.onSheet || {})[h] || {})[id]; return v === undefined ? tableOf(id).on : v; }, onSheet = (h, id) => !!sheetSet(h, id);
+const sheetSet = (h, id) => { const v = ((S.onSheet || {})[h] || {})[id]; const d = ((S.onSheet || {}).std || {})[id]; return v !== undefined ? v : d !== undefined ? d : tableOf(id).on; }, onSheet = (h, id) => !!sheetSet(h, id);
 function setOnSheet(h, id, v, what) { return cmd(what || `${tableOf(id).title} ${v ? 'on' : 'off'} the sheet of ${htag(h)}`, () => { S.onSheet = Object.assign({}, S.onSheet, { [h]: Object.assign({}, (S.onSheet || {})[h], { [id]: v }) }); }); }
 function tableBlock(h, t, k, rows, w) { // a table in k columns: its size in mm, its lines by column
   const L = t.lines(h, rows, w), cap = t.caps ? 1 : 0; k = Math.max(1, Math.min(k, 4, Math.ceil(L.length / 2) || 1)); let per = Math.ceil(L.length / k), cols;
@@ -97,16 +97,15 @@ function placeOnSheet(h, bb) { // kept while the harness still fits, so the shee
 function planNow(h) { if (ST.sheetPlan && ST.sheetPlan.h === h) return ST.sheetPlan; const c = document.getElementById('content'), bb = c && c.getBBox(); return placeOnSheet(h, bb && bb.width ? bb : { x: 0, y: 0, width: 100, height: 100 }); }
 function blockSvg(b, on) {
   const t = b.t, w = b.w / b.cols.length, wi = w - 6; let g = `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" class="shhit ${on ? 'on' : ''}"/><text x="${b.x + 3}" y="${b.y + 5}" class="sh2">${esc(t.title.toUpperCase())}</text>`;
-  b.cols.forEach((c, i) => { const x = b.x + i * w + 3; let y = b.y + 6; const row = (cells, cap, l) => { y += LH; let cx = x; cells.forEach((v, j) => { const [cw, end] = t.cols[j], ww = cw * wi, s1x = String(v), sw = l && l.sw && j === 1, room = ww - 1 - (sw ? 4 : 0), fs = cap ? 2.5 : Math.min(2.6, room / Math.max(1, s1x.length * .56)); if (sw) g += `<rect x="${cx}" y="${y - 2.3}" width="3" height="2.4" fill="${WIRE_RGB[l.sw] || '#ccc'}" stroke="#1d2733" stroke-width=".2"/>`; if (s1x) g += `<text x="${end ? cx + ww - (j === t.cols.length - 1 ? 0 : 3) : cx + (sw ? 4 : 0) + (l && l.in && !j ? l.in : 0)}" y="${y}" ${end ? 'text-anchor="end"' : ''} class="${cap ? 'sg' : 'st'}" style="font-size:${fs.toFixed(2)}px">${esc(s1x)}</text>`; cx += ww; }); };
+  b.cols.forEach((c, i) => { const x = b.x + i * w + 3; let y = b.y + 6; const row = (cells, cap, l) => { y += LH; let cx = x; cells.forEach((v, j) => { const [cw, end] = t.cols[j], ww = cw * wi, s1x = String(v), pad = l && l.in && !j ? l.in : 0, sw = l && l.sw && j === (l.swAt === undefined ? 1 : l.swAt), room = ww - 1 - pad - (sw ? 4 : 0), fs = cap ? 2.5 : Math.min(2.6, room / Math.max(1, s1x.length * .56)); if (sw) g += `<rect x="${cx + pad}" y="${y - 2.3}" width="3" height="2.4" fill="${WIRE_RGB[l.sw] || '#ccc'}" stroke="#1d2733" stroke-width=".2"/>`; if (s1x) g += `<text x="${end ? cx + ww - (j === t.cols.length - 1 ? 0 : 3) : cx + (sw ? 4 : 0) + pad}" y="${y}" ${end ? 'text-anchor="end"' : ''} class="${cap ? 'sg' : 'st'}" style="font-size:${fs.toFixed(2)}px">${esc(s1x)}</text>`; cx += ww; }); };
     if (t.caps) row(t.caps(), true); for (const l of c) if (l.head) { y += LH; g += `<text x="${x}" y="${y}" class="sg">${esc(l.head)}</text>`; } else row(l.cells, false, l); });
   return `<g class="shtab" data-sheettab="${t.id}">${g}</g>`;
 }
 function sheetParts(h, P, page) { const on = page ? [] : selIds('sheet'); return frameSvg(P.F, sheetFields(h, 'Harness drawing', page)) + P.blocks.map(b => blockSvg(b, on.includes(b.t.id))).join(''); } // all but the harness itself
 const letterMm = sc => 10 * sc * .72; // the letters of the connector tables, on paper
 function sheetSvg(h, page) {
-  const hid = ST.hide; ST.hide = {}; drawSvg(h, progress(h)); // the shop gets everything, whatever the page hides now
+  drawSvg(h, progress(h)); // what the harness shows is what is printed (D-H82)
   const c = document.getElementById('content'), bb = c.getBBox(), P = placeOnSheet(h, bb.width ? bb : { x: 0, y: 0, width: 100, height: 100 }), html = c.innerHTML.replace(/class="(seghit|nodehit|bg|selglow|hipath|nodesel)[^"]*"/g, 'class="$1" visibility="hidden"');
-  ST.hide = hid; drawSvg(h, progress(h));
   const ready = sheetReadiness(h), A = P.area, mx = A.x + A.w / 2, my = A.y + A.h / 2;
   return sheetPage(P.F, `${sheetParts(h, P, page)}<g class="hdraw" transform="translate(${P.tx},${P.ty}) scale(${P.sc})">${html}</g>` + (ready.length ? `<g class="nfp"><text x="${mx}" y="${my}" text-anchor="middle" transform="rotate(-18 ${mx} ${my})">NOT FOR PRODUCTION</text><text x="${mx}" y="${my + 13}" text-anchor="middle" class="why" transform="rotate(-18 ${mx} ${my + 13})">${esc(ready.join(' · '))}</text></g>` : ''));
 }
@@ -116,9 +115,9 @@ function framed(svg, v) { const F = frameOf('A3'), k = Math.min((F.R - F.L - 4) 
   return sheetPage(F, frameSvg(F, v) + `<g class="${cls}" transform="translate(${F.L + 2 + ((F.R - F.L - 4) - 400 * k) / 2 - 10 * k},${F.T + 1.5 - 10 * k}) scale(${k})">${inner}</g>`, /marksheet/.test(cls) ? 'marksheet' : ''); }
 
 // ---- the sheet on the page while the harness is built
-const paperShown = h => !!h && !ST.hide.paper && !!(ST.sheetAt || {})[h];
+const paperShown = h => !!h && !hid(h, 'paper') && !!(ST.sheetAt || {})[h];
 EXT.drawn.push(h => {
-  const c = document.getElementById('content'); if (!c || ST.hide.paper || !Object.keys(topo(h).segs).length) return; if (!(ST.drag && ST.drag.moved && ST.drag.kind !== 'pan')) { const bb = c.getBBox(); if (bb.width) placeOnSheet(h, bb); }
+  const c = document.getElementById('content'); if (!c || hid(h, 'paper') || !Object.keys(topo(h).segs).length) return; if (!(ST.drag && ST.drag.moved && ST.drag.kind !== 'pan')) { const bb = c.getBBox(); if (bb.width) placeOnSheet(h, bb); }
   const at = (ST.sheetAt || {})[h]; if (!at) return; const P = planNow(h), g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'paper'; g.setAttribute('class', 'sheetsvg live'); g.setAttribute('transform', `scale(${1 / at.sc}) translate(${-at.tx},${-at.ty})`); g.innerHTML = sheetParts(h, P); c.parentNode.insertBefore(g, c);
 });
 // F: the harness alone, F again: the whole sheet
@@ -127,12 +126,11 @@ function fitSheet(h) {
   const F = frameOf(at.id), TRAY = 72, W = F.w / at.sc, H = F.h / at.sc, s = Math.min((box.clientWidth - TRAY - 14) / W, (box.clientHeight - 48) / H, 1.4); ST.view[h] = { s, x: -at.tx / at.sc - ((box.clientWidth - TRAY) / s - W) / 2 - TRAY / s, y: -at.ty / at.sc - ((box.clientHeight - 30) / s - H) / 2 };
 }
 ACT.fit = () => { const h = curH(); if (!h) return; const was = Object.assign({}, viewOf(h)); fit(h); const v = ST.view[h]; if (Math.abs(was.s - v.s) < 1e-3 && Math.abs(was.x - v.x) < 2 && Math.abs(was.y - v.y) < 2) fitSheet(h); render(); };
-EXT.toolbar.push(Object.assign(h => `<button class="tb" data-act="paperMenu" title="The size of the sheet this harness is drawn on"><span class="ms">description</span>${paperOf(h)}<span class="ms sm">expand_more</span></button>`, { at: 5 }));
 function letterOn(h, id) { const c = document.getElementById('content'), bb = c && c.getBBox(); if (!bb || !bb.width) return null; const was = S.paper; S.paper = Object.assign({}, was, { [h]: id }); const sc = sheetPlans(h, bb)[0].area.sc; if (was) S.paper = was; else delete S.paper; return letterMm(sc); }
-Object.assign(NAV, { paper: id => { const h = curH(); if (paperOf(h) !== id) { cmd(`${htag(h)} on ${id}`, () => { S.paper = Object.assign({}, S.paper, { [h]: id }); }); delete (ST.sheetAt || {})[h]; delete ST.hide.paper; } render(); fitSheet(h); render(); if (!$('#overlay').hidden) openPrints(); }, paperShow: () => { hideKey('paper', !ST.hide.paper); render(); (ST.hide.paper ? fit : fitSheet)(curH()); render(); }, titleBlock: () => ACT.titleBlock() });
+Object.assign(NAV, { paper: id => { const h = curH(); if (paperOf(h) !== id) { cmd(`${htag(h)} on ${id}`, () => { S.paper = Object.assign({}, S.paper, { [h]: id }); unhide(h, 'paper'); }); delete (ST.sheetAt || {})[h]; } render(); fitSheet(h); render(); if (!$('#overlay').hidden) openPrints(); }, paperShow: () => { setShown(curH(), ['paper'], hid(curH(), 'paper'), 'the sheet'); render(); (hid(curH(), 'paper') ? fit : fitSheet)(curH()); render(); }, titleBlock: () => ACT.titleBlock() });
 Object.assign(ACT, {
   paperMenu: el => { const h = curH(), r = el.getBoundingClientRect(); showMenu(r.left, r.bottom + 4, `<div class="mh">Paper of ${esc(htag(h))}</div>` + Object.keys(PAPERS).map(id => { const mm = letterOn(h, id); return mi(id === paperOf(h) ? 'radio_button_checked' : 'radio_button_unchecked', `${id}<span class="mk2">${mm ? `letters ${mm.toFixed(1)} mm${mm < 1.5 ? ', small' : ''}` : ''}</span>`, ['paper', id]); }).join('')
-      + '<div class="msep"></div>' + mi('visibility', ST.hide.paper ? 'Show the sheet here' : 'Hide the sheet here', ['paperShow']) + mi('edit_note', 'Title block…', ['titleBlock'])); },
+      + '<div class="msep"></div>' + mi('visibility', hid(h, 'paper') ? 'Show the sheet here' : 'Hide the sheet here', ['paperShow']) + mi('edit_note', 'Title block…', ['titleBlock'])); },
   titleBlock: () => { $('#overlay').hidden = true; ST.sel = null; ST.tabs.harness = 'info'; render(); const e = document.querySelector('#right [data-tb]'); if (e) e.focus(); },
   printSheet: () => window.print(),
 });
@@ -155,8 +153,7 @@ FAMS.table = { name: 'Table', title: 'Put a table on the sheet: bill of material
 for (const t of SHEET_TABLES) TOOLS.push({ id: 'tab:' + t.id, fam: 'table', name: t.title, title: `${t.title}: on the sheet`, icon: '<span class="ms">table_view</span>', group: 4, on: 'seg', key: t.id === 'bom' ? 'i' : undefined, hint: 'click where it stands on the sheet, or drag it there',
   hit: (h, p) => ST.sheetAt && ST.sheetAt[h] ? { p, mm: toMm(h, p) } : null, preview: (h, hit) => { const b = newBlock(h, t.id); return outline(h, b, spotFor(h, b, hit.mm.x - b.w / 2, hit.mm.y - 3)); }, use: (h, hit) => { const b = newBlock(h, t.id); putTable(h, t.id, hit.mm.x - b.w / 2, hit.mm.y - 3); sheetChanged(h); },
   more: h => `<i></i><button class="topt" data-act="tabAuto" data-id="${t.id}"><span class="ms">auto_awesome</span>Where there is room</button>` + (onSheet(h, t.id) ? `<button class="topt off" data-act="tabOff" data-id="${t.id}"><span class="ms">delete</span>Take it off</button>` : '') });
-EXT.keys.i = () => pickTool(famNow.table || 'tab:bom');
-const pickBeforeTables = pickTool; pickTool = function (id) { if (id.startsWith('tab:') && curH()) { const h = curH(); delete ST.hide.paper; drawSvg(h, progress(h)); if (!wholeSheet()) fitSheet(h); } pickBeforeTables(id); };
+const pickBeforeTables = pickTool; pickTool = function (id) { if (id.startsWith('tab:') && curH()) { const h = curH(); setShown(h, ['paper'], true, 'the sheet'); drawSvg(h, progress(h)); if (!wholeSheet()) fitSheet(h); } pickBeforeTables(id); };
 const wholeSheet = () => { const p = document.querySelector('#paper .pap'), c = $('#canvas'); if (!p || !c) return false; const r = p.getBoundingClientRect(), q = c.getBoundingClientRect(); return r.left >= q.left - 2 && r.right <= q.right + 2 && r.top >= q.top - 2 && r.bottom <= q.bottom + 2; };
 function sheetChanged(h) { const whole = wholeSheet(); ST.sheetPlan = null; render(); if (whole && !wholeSheet()) { fitSheet(h); render(); } if (!$('#overlay').hidden) openPrints(); }
 const noRoom = (h, id) => planNow(h).out.some(t => t.id === id);
@@ -166,19 +163,17 @@ Object.assign(ACT, {
   tabCols: el => { const h = curH(), id = el.dataset.id, v = sheetSet(h, id), b = blockIn(h, id), k = Math.max(1, Math.min(4, (b ? b.k : 1) + +el.dataset.d)), set = v === true ? { k } : Object.assign({}, v, { k }); if (v !== true && v.x !== undefined) { const nb = tableBlock(h, tableOf(id), k, bomRows(h)); Object.assign(set, stored(planNow(h).F, nb, spotFor(h, nb, b.x, b.y))); } setOnSheet(h, id, set, `${tableOf(id).title} in ${k} column${s1(k)}`); sheetChanged(h); },
 });
 NAV.tabDo = (act, id, d) => ACT[act]({ dataset: { id, d } });
-document.addEventListener('contextmenu', e => { const t = e.target.closest && e.target.closest('#svg [data-sheettab]'); if (!t || ST.tool !== 'select') return; e.preventDefault(); e.stopImmediatePropagation(); const T = tableOf(t.dataset.sheettab), h = curH(), v = sheetSet(h, T.id); ST.sel = { kind: 'group', what: 'sheet', ids: [T.id] }; render(); showMenu(e.clientX, e.clientY, `<div class="mh">${T.title}</div>` + mi('view_column_2', 'One column more', ['tabDo', 'tabCols', T.id, 1]) + mi('view_agenda', 'One column fewer', ['tabDo', 'tabCols', T.id, -1]) + (v.x !== undefined ? mi('auto_awesome', 'Back to where there is room', ['tabDo', 'tabAuto', T.id]) : '') + '<div class="msep"></div>' + mi('delete', 'Take it off the sheet', ['tabDo', 'tabOff', T.id], 'danger')); }, true);
 // dragging one; a click selects it
 document.addEventListener('pointerdown', e => { const g = e.target.closest && e.target.closest('#svg [data-sheettab]'), h = curH(); if (!g || !h || e.button || ST.tool !== 'select') return; e.stopImmediatePropagation(); const p = toMm(h, svgPoint(e)), b = blockIn(h, g.dataset.sheettab); if (b) ST.tabDrag = { h, id: b.t.id, b, dx: p.x - b.x, dy: p.y - b.y, x: e.clientX, y: e.clientY }; }, true);
 document.addEventListener('pointermove', e => { const D = ST.tabDrag; if (!D) return; e.stopImmediatePropagation(); if (!D.moved && Math.hypot(e.clientX - D.x, e.clientY - D.y) < 4) return; if (!D.moved) { D.moved = true; D.nb = newBlock(D.h, D.id); if (D.b.below) { D.dx = D.nb.w / 2; D.dy = 3; } } const p = toMm(D.h, svgPoint(e)); D.at = spotFor(D.h, D.nb, p.x - D.dx, p.y - D.dy); ST.ghost = { tool: { preview: () => outline(D.h, D.nb, D.at) }, hit: {} }; drawGhost(D.h); }, true);
 document.addEventListener('pointerup', e => { const D = ST.tabDrag; if (!D) return; ST.tabDrag = null; ST.ghost = null; e.stopImmediatePropagation(); ST.tabUp = true; if (D.moved) { putTable(D.h, D.id, D.at.x, D.at.y, 'Move ' + tableOf(D.id).title.toLowerCase()); sheetChanged(D.h); } else { ST.sel = { kind: 'group', what: 'sheet', ids: [D.id] }; ST.hi = null; render(); } }, true);
 document.addEventListener('click', e => { if (!ST.tabUp) return; ST.tabUp = false; if (e.target.closest && e.target.closest('#svg')) e.stopImmediatePropagation(); }, true);
 // the selection of studio-select.js knows them too
-const liveBeforeTables = liveSel, barBeforeTables = groupBar, panelBeforeTables = groupPanel, offBeforeTables = ACT.selOff, bareName = id => tableOf(id).title;
+const liveBeforeTables = liveSel, panelBeforeTables = groupPanel, offBeforeTables = ACT.selOff, bareName = id => tableOf(id).title;
 liveSel = s => s && s.kind === 'group' && s.what === 'sheet' ? curH() && onSheet(curH(), s.ids[0]) ? s : null : liveBeforeTables(s);
-groupBar = (h, s, b) => { if (s.what !== 'sheet') return barBeforeTables(h, s, b); const id = s.ids[0], v = sheetSet(h, id); return `<span class="mbt">${bareName(id)}</span>` + b('tabCols', 'remove', 'One column fewer', `data-id="${id}" data-d="-1"`) + b('tabCols', 'view_column', 'One column more', `data-id="${id}" data-d="1"`) + (v.x !== undefined ? b('tabAuto', 'auto_awesome', 'Back to where there is room', `data-id="${id}"`) : '') + b('tabOff', 'delete', 'Take it off the sheet (Del)', `data-id="${id}"`); };
 groupPanel = (sel, x) => { if (sel.what !== 'sheet') return panelBeforeTables(sel, x); const id = sel.ids[0], h = x.id, b = blockIn(h, id), v = sheetSet(h, id); return `<div class="rhead"><span class="ms" style="color:var(--accent-ink)">table_view</span><h3>${bareName(id)}</h3></div><div class="rsub">${b ? `on the sheet of ${esc(htag(h))}, ${paperOf(h)}` : `no room on ${paperOf(h)}: it prints on its own page`}</div>${b && !b.below ? `<div class="field"><label>Columns</label><span class="row"><button class="btn" data-act="tabCols" data-id="${id}" data-d="-1" ${b.k < 2 ? 'disabled' : ''}>−</button><b style="padding:0 8px">${b.k}</b><button class="btn" data-act="tabCols" data-id="${id}" data-d="1" ${b.k > 3 ? 'disabled' : ''}>+</button></span></div>` : ''}<div class="field"><label>Place</label><span>${v.x !== undefined ? `by hand <button class="link" data-act="tabAuto" data-id="${id}">where there is room</button>` : 'where there is room; drag it to move it'}</span></div><div class="row" style="padding:12px 12px 0"><button class="btn" data-act="tabOff" data-id="${id}" style="color:var(--err)"><span class="ms">delete</span>Take it off the sheet</button></div>`; };
 ACT.selOff = () => { const id = selIds('sheet')[0]; if (id) ACT.tabOff({ dataset: { id } }); else offBeforeTables(); };
 SHOW.unshift({ id: 'paper', title: 'Sheet and title block' });
-EXT.harnessSections.push(inTab('info', () => `<div class="rsec"><span class="ms">edit_note</span>Title block</div><div class="lnote" style="padding:0 12px 4px">Of the project: the same on every page, the schematic's too. The title, number and page come from the harness.</div>` + [['LegalOwner', 'Company'], ['ProjectName', 'Project'], ['DocumentNumber', 'Number'], ['Customer', 'Customer'], ['CreatedBy', 'Drawn by'], ['CheckedBy', 'Checked by'], ['ApprovedBy', 'Approved by'], ['DateOfIssue', 'Issued']].map(([f, t]) => `<div class="field"><label>${t}</label><input data-tb="${f}" value="${esc(projectField(f))}"></div>`).join('')));
+const titleBlockFields = inTab('info', () => `<div class="rsec"><span class="ms">edit_note</span>Title block</div><div class="lnote" style="padding:0 12px 4px">Of the project: the same on every page, the schematic's too. The title, number and page come from the harness.</div>` + [['LegalOwner', 'Company'], ['ProjectName', 'Project'], ['DocumentNumber', 'Number'], ['Customer', 'Customer'], ['CreatedBy', 'Drawn by'], ['CheckedBy', 'Checked by'], ['ApprovedBy', 'Approved by'], ['DateOfIssue', 'Issued']].map(([f, t]) => `<div class="field"><label>${t}</label><input data-tb="${f}" value="${esc(projectField(f))}"></div>`).join('')); titleBlockFields.titleBlock = true; EXT.harnessSections.push(titleBlockFields);
 document.addEventListener('change', e => { const f = e.target.dataset && e.target.dataset.tb; if (!f) return; const v = e.target.value.trim(); cmd('Title block: ' + f, () => { S.project = Object.assign({}, S.project, { [f]: v }); }); render(); });
 document.addEventListener('dblclick', e => { if (e.target.closest && e.target.closest('#svg [data-tblock]')) ACT.titleBlock(); });

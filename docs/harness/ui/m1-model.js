@@ -17,7 +17,7 @@ function loadStart() {
     for (const l of s.locations) l.harness = EXAMPLE.defaults[l.code] || null;
   }
   s.ends = {};
-  s.wires = START.wires.map((w, i) => ({ id: 'w' + (i + 1), num: w[0], a: parsePin(w[1]), b: parsePin(w[2]),
+  s.wires = START.wires.map((w, i) => ({ id: 'w' + (i + 1), num: w[0], ...(w[6] ? { type: w[6] } : {}), a: parsePin(w[1]), b: parsePin(w[2]),
     color: w[3], csa: w[4], signal: w[5], gland: null, hand: null }));
   s.nextWire = s.wires.length + 1;
   s.nextHarness = s.harnesses.length + 1;

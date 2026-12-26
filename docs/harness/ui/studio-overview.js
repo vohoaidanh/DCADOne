@@ -131,4 +131,3 @@ document.addEventListener('click', e => {
   else showFound(''); render();
 });
 document.addEventListener('input', e => { if (e.target.id !== 'ovFind') return; showFound(e.target.value); const at = e.target.selectionStart; $('#ovpage').innerHTML = overviewSvg(); right(); document.querySelector('[data-act="ovFindClear"]').disabled = !ST.found; e.target.setSelectionRange(at, at); });
-document.addEventListener('keydown', e => { if (e.key.toLowerCase() === 'o' && !e.ctrlKey && !e.metaKey && !(e.target.closest && e.target.closest('input,select,textarea')) && $('#overlay').hidden) ACT.overview(); });

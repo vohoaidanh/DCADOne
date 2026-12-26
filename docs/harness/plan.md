@@ -1,62 +1,79 @@
 # Harness - plan
 
-Delivery of the harness ([README](README.md)): steps `H0`…`H9`, each a set of changes from
-[model-changes.md](2-design/model-changes.md) (`MC-nn`), the layer-3 area files it needs, and when it is done. Status:
-**approved at G4, 2026-12-25** (D-H78). H0 starts after the owner has signed the Schematic (S9) and the changes of D-H78 are in.
+The order of the work and the rules of a step ([README](README.md)). Each step has one sheet in `steps/`: what you can do after it, the changes it
+makes, the requirements it finishes with the test of each, the order it is built in and what the owner tries. Where we are: [STATUS.md](STATUS.md).
+Status: approved at G4, 2026-12-25 (D-H78); cut into smaller steps 2026-12-26 (D-H86), waits for the owner's word.
 
-## Rules for every step
+## How a step goes
 
-- Before a step's code: its area files are written and approved (G3). A step changes no area that is not approved.
-- Core and Engine test-first; zero warnings; `dotnet format` clean; architecture tests green; en + vi strings.
-- Each model change lands with its file mapping and schema (MC-55) in the same commit; golden files only through
-  `DCAD_UPDATE_GOLDEN=1`.
-- A small slice runs its related tests; the full suite runs at the end of each step; timing tests run alone.
-- At the end of a step: the agent runs the step's scenarios through `WholeAppRun` (en, vi), screenshots go to
-  `docs/ui/shots/H<n>/`, and the owner's gate row in [acceptance.md](acceptance.md) is filled by the owner.
+1. **Start.** Its *Needs* are accepted, or built and only waiting for the owner. Read the sheet, the items under *Read*, nothing more. `check-docs.mjs` is clean.
+   Set the sheet to *Building*.
+2. **Tests first.** Each requirement on the sheet gets its test with the case written there, carrying its id: `[Trait("Harness", "HR-60")]`. A function
+   of the register gets one with its `F-` id.
+3. **Build** in the order of the sheet: Core and Engine before any screen. Tick each task; one commit a task, the app builds after each. A model change
+   lands with its file mapping and schema (MC-55); golden files only through `DCAD_UPDATE_GOLDEN=1`.
+4. **The agent's run.** Related tests at each task; at the end the full suite, zero warnings, `dotnet format`, architecture tests, timing tests alone. The
+   agent does what is under *The owner tries* in the app itself, en and vi, pictures in `docs/ui/shots/H<step>/`. What was found goes under
+   *What happened*. Set the sheet to *Built*, `check-docs.mjs --write`.
+5. **The owner tries** the list on the sheet: five to ten minutes. The words and the date go to *Accepted*. What is not right is mended in the same
+   step; what is new becomes a decision and, when it is work, a task or a step of its own.
+6. **The next step** starts after that. At most one step waits for the owner at a time; P6 may run beside the others.
 
-## Steps
+A step never grows while it is built. When it does, it is cut: the rest gets a sheet of its own.
 
-Re-cut 2026-12-25 for the Harness Studio (D-H48), as the agent proposed and the owner approved ("như đề xuất của bạn"): the
-Studio needs a harness's drawing from its first part, so assignment (old H2) and topology and paths (old H5) are one step,
-and the steps after it move up by one.
+## Before the harness
 
-| Step | What | Changes | Areas (layer 3) | Done when |
-|---|---|---|---|---|
-| **H0** | Model ground | MC-01, MC-02, MC-02a, MC-02b, MC-03, MC-05, MC-14, MC-32, MC-09, MC-10, MC-11, MC-12, MC-55, MC-57 | - | Old projects open and save unchanged; every new field round-trips; validator cases of domain-model §12 pass |
-| **H1** | Runs and inline connectors | MC-06, MC-21, MC-24; inline mark symbol (MC-56) and its drawing (MC-54) | assignment (part), schematic-side (part) | A wire and a cable split and join back in one step each, undo exact; numbers per run; the mark on the page |
-| **H2** | **Harness Studio**: harnesses, placing is assigning, Quick start, topology and paths | MC-20, MC-22, MC-23, MC-30 (cabinets), MC-31, MC-40, MC-29 (topology edits), MC-41, MC-41a, MC-41b, MC-51; the Properties window that can stay open (MC-53a, its CR in `docs/ui` first); module skeleton (MC-53: workspace, the Studio page with its extension points - HADR-0008 -, the list of harnesses (AS-00), the Assignment table as a view); *Colour by harness* (MC-54); glands with the wires through them (MC-29b) | assignment, cabinets, topology, routing, schematic-side | Scenario A-02 on the demo machine: *Generate all* and by hand; every wire routed with its cut length; bundle diameters; the operation counts of studio-proposal §5 or fewer |
-| **H3** | Ends | MC-28, MC-42 (housing, terminal, seal), MC-29a (where a signal branches), MC-04 + MC-27 (rings), MC-07 + MC-25 (spare wires), MC-08 + MC-26 + MC-43 (slots); library parts (MC-56) | connectors, library | Charts with *Auto-fill* and choice groups (CN-04a); a stud's rings; a fuse box with slots; a spare wire |
-| **H4** | Cables | MC-30 (put in cable), cable and core tables, gland proposal (MC-42) | cables | A shielded cable through the wall connector and a CAN pair, counted by their outer diameter in bundles |
-| **H5** | Protection and fixing | MC-29 (protections), MC-42 (protection size) | protection | Protections dropped or *Protect all*, sized from the bundle, short of the connectors; clips, grommets and labels on bundles |
-| **H6** | - | Direct entry left v1 (D-H70). The number stays free so that the others keep theirs | - | - |
-| **H7** | - | Design rules left v1 (D-H66): an add-on after it, MC-50. The number stays free so that the others keep theirs | - | - |
-| **H8** | Shop documents | MC-44 reports, the harness sheet with its paper, title block and tables (MC-12, HD-09, HD-10; the plain sheet is there from H2), marked wires (HD-07), cut list, continuity test and markers in one prints window (OU-00) with CSV, the overview (OU-02), CLI export | outputs, harness-drawing | Scenario A-04: the shop prints of one harness, on the paper chosen, from data only |
-| **H9** | Add-ons, size, the trial drawing | MC-52 (Sdk view + test add-on), MC-52a (what an add-on adds to the Studio), a test rule that reads `HarnessNeeds` (MC-50's proof), performance tests (architecture §6), the demo machine and `machine-24v` harnesses in golden files | - | Scenarios A-01, A-05, A-06; the owner's acceptance run |
+| Step | What | Needs |
+|---|---|---|
+| **[P1](steps/P1.md)** | A device with no part says what wires land on | - |
+| **[P2](steps/P2.md)** | Cabinets on the schematic | P1 |
+| **[P3](steps/P3.md)** | The owner signs the Schematic (S9) | P2 |
+| **[P4](steps/P4.md)** | One canvas for both workspaces | P3 |
+| **[P5](steps/P5.md)** | The Properties window can stay open | P4 |
+| **[P6](steps/P6.md)** | Connector families in the library | P1 |
 
-## The slices of H2
+## The harness
 
-H2 is the largest step. It is built in four slices, each one something the owner opens and tries before the next:
+| Step | What | Needs |
+|---|---|---|
+| **[H0a](steps/H0a.md)** | A harness and its topology in the file | P4 |
+| **[H0b](steps/H0b.md)** | Ends, wires, cables and the sheet in the file | H0a |
+| **[H0c](steps/H0c.md)** | The rules that always hold | H0b |
+| **[H1a](steps/H1a.md)** | One number for a wire through connectors | H0b |
+| **[H1b](steps/H1b.md)** | Inline connector: put in, take out | H1a, H0c |
+| **[H2a](steps/H2a.md)** | The harnesses are found | H1b, P5 |
+| **[H2b](steps/H2b.md)** | See the drawing | H2a |
+| **[H2c](steps/H2c.md)** | Work on the drawing | H2b |
+| **[H2d](steps/H2d.md)** | What belongs to which harness | H2c |
+| **[H2e](steps/H2e.md)** | Cabinets and glands | H2d, P2 |
+| **[H3a](steps/H3a.md)** | Connectors: housing, terminals, seals | H2d, P6 |
+| **[H3b](steps/H3b.md)** | Rings, splices, branches | H3a |
+| **[H3c](steps/H3c.md)** | Fuse boxes and spare wires | H3b |
+| **[H4](steps/H4.md)** | Cables | H3a, H2e |
+| **[H5](steps/H5.md)** | Protection and what is on the bundles | H3a |
+| **[H8a](steps/H8a.md)** | The tables of the shop | H3c, H4, H5 |
+| **[H8b](steps/H8b.md)** | The sheet and the prints | H8a |
+| **[H8c](steps/H8c.md)** | Marked wires and the overview | H8b |
+| **[H9a](steps/H9a.md)** | Add-ons can read and add | H8c |
+| **[H9b](steps/H9b.md)** | The whole, measured and signed | H9a |
 
-| Slice | What can be done in the app |
-|---|---|
-| **H2 a** | The Harness workspace with the list of harnesses; *Generate all* on the demo machine; the drawing on its sheet with the project's title block, connector tables, paper |
-| **H2 b** | Work on the drawing: select one or many, drag, turn, bend, *Tidy*, lengths typed, pasted, measured; paths, cut lengths, bundle diameters; *Show*; the Properties window |
-| **H2 c** | What belongs where: parts placed, moved to another harness, merged, a harness cut at a place, inline connectors; *Colour by harness* and the mark on the schematic |
-| **H2 d** | Cabinets: the wiring inside, the wall, glands and the wires through them, mm inside |
+H6 and H7 left v1 (D-H70, D-H66); the numbers are not used again.
 
-## Order and why
+## Why in this order
 
-- H0 first: everything stands on the model, and old projects must keep opening.
-- H1 before H2: the Studio offers an inline connector as the fix for a wire between harnesses, so it must exist; the number
-  rule must change first.
-- H2 holds the Studio, assignment and the topology together: in the Studio a harness is built on its drawing.
-- H3 after H2: charts are per connector of a harness on its drawing.
-- H4 before H5: cables are counted in bundles, and protections are sized from bundles.
-- What is missing or does not fit (`HarnessNeeds`) grows with each step: lengths and routing in H2, ends in H3, cables in H4.
-- H8 after H2…H5: the sheet needs the drawing, lengths, parts and protections.
-- H9 measures a finished whole.
+- **H0** first and in three: the file, then what hangs on it, then the rules. Nothing is seen, so the owner's check is one question: do old projects open
+  and save unchanged?
+- **H1** before the Studio: it offers an inline connector as the fix for a wire between two harnesses, and one number for both sides must hold first.
+- **H2** in five: the harnesses are found and right before one is drawn (H2a), drawn before it can be changed (H2b); then work on it (H2c), who it belongs
+  to (H2d), cabinets (H2e).
+- **H3** after that: a chart is about a connector of a harness on its drawing. Slots come last of the three; until then `HarnessEnds.RealEnd` answers with
+  the pin as drawn (MC-08a), so nothing written before has to change.
+- **H4** and **H5** need the terminals and the bundles; a cable counts in the bundle that protections are sized from.
+- **H8** prints what is there: rows first (H8a), the sheet (H8b), marked wires and the overview (H8c).
+- **H9** measures and signs the whole.
 
-## Not in this plan (by decision)
+What is missing on a harness (`HarnessNeeds`) grows with the steps: lengths and paths in H2c, wires between harnesses in H2d, ends in H3, all of it by H5 (HR-91).
 
-HR-105 and HR-107 with MC-13 (versions of a harness, D-H52), HR-90 and HR-92 with MC-50 (design rules, D-H66), HR-128 (options, D-H67), HR-108 (tiled printing), HR-112 (company part codes, Q-H03), HR-127 (editing
-variants, wire list import, cost), HR-125 (the 1:1 formboard: an add-on).
+## Not in this plan
+
+The requirements under *Not in version 1* in [requirements.md](1-overview/requirements.md), with MC-13 and MC-50.

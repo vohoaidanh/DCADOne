@@ -37,7 +37,7 @@ function harnessPanel(x) {
   const rank = { err: 0, todo: 1, warn: 2, '': 3 }, open = lines.filter(l => l.cls !== 'ok').sort((a, b) => rank[a.cls] - rank[b.cls]), ok = lines.filter(l => l.cls === 'ok'), errs = open.filter(l => l.cls === 'err').length;
   const todo = EXT.harnessTop.map(f => f(h)).join('') + open.map(l => l.html).join('') + (ok.length ? `<div class="donel"><b>Done</b>${ok.map(l => `<div><span class="ms">check_circle</span>${l.text}</div>`).join('')}</div>` : '');
   const field = (f, t, ph) => `<div class="field"><label>${t}</label><input data-act="hField" data-f="${f}" value="${esc(x[f] || '')}" placeholder="${ph || ''}"></div>`;
-  return `<div class="rhead"><span class="sw" style="background:${x.color}"></span><h3><span class="mono">${esc(x.tag)}</span> ${esc(x.name)}</h3></div>`
+  return `<div class="rhead"><span class="sw" style="background:${x.color}"></span><h3><span class="mono">${esc(x.tag)}</span> ${esc(x.name)}</h3><button class="btn" style="margin-left:auto" data-act="settings" title="What this harness shows, its tables, its sheet"><span class="ms">settings</span>Settings</button></div>`
     + tabbed('harness', [{ id: 'todo', title: 'To do', n: open.length, cls: errs ? 'err' : '', html: todo },
       { id: 'info', title: 'Info', html: field('tag', 'Tag') + field('name', 'Name') + field('pn', 'Part number', 'optional') + sections(EXT.harnessSections, 'info', h) + peek(wiresOfH(h).map(w => w.num), placedItems(h).filter(k => !k.startsWith('cab:')).map(k => k.split('.')[0]), 'the wires of ' + x.tag) },
       { id: 'bom', title: 'Materials', html: sections(EXT.harnessSections, 'bom', h) }]);

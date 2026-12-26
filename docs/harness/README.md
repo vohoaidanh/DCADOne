@@ -1,62 +1,54 @@
-# Harness design (dcad)
+# Harness (dcad)
 
-The one place for the harness part of dcad: its requirements, design, decisions, plan and acceptance. It is written
-on its own, from the general to the detail; older documents are read once, discussed with the owner, and what is kept
-is written here (changed where needed). Elsewhere a document is only referred to, never copied.
+The one place for the harness part of dcad: what it must do, how it is made, in which steps, and where we are.
 
-Reading order: this file, then the layer being worked on. A session needs this file and the file it works on, no more.
+**Where we are: [STATUS.md](STATUS.md). What to do next: the sheet of the next step in `steps/`.**
 
-## Structure
+## Which file for what
 
-| Layer | File | What it says | Status |
-|---|---|---|---|
-| 1 Overview | `1-overview/vision-scope.md` | The problem, the users, what v1 does and leaves out, how success is judged | **approved** G1 2026-12-25 (D-H51, D-H63) |
-| | `1-overview/workflow.md` | The work from start to end, and what a change does | **approved** G1 2026-12-25 (D-H51, D-H63) |
-| | `1-overview/requirements.md` | Requirements `HR-xx`, each with a priority and how it is checked; a table to the area items and tests | **approved** G1 2026-12-25 (D-H51, D-H63) |
-| 2 Design | `2-design/domain-model.md` | Concepts and stored data, invariants | **approved** G2 2026-12-25 (D-H68) |
-| | `2-design/derived-data.md` | What is computed: a wire's harness, runs, real ends, paths, lengths, bundles | **approved** G2 2026-12-25 (D-H68) |
-| | `2-design/file-format.md` | What the project files gain | **approved** G2 2026-12-25 (D-H68) |
-| | `2-design/architecture.md` | Projects and modules, meeting the schematic, add-ons, caching, performance, tests | **approved** G2 2026-12-25 (D-H68) |
-| | `2-design/model-changes.md` | Every change to today's code, `MC-nn`, for the plan | **approved** G2 2026-12-25 (D-H68) |
-| | `2-design/glossary.md` | Terms, English and Vietnamese | written |
-| 3 Areas | `3-areas/<area>.md` | One area each (see below) | **approved** G3 2026-12-25 (D-H78); direct-entry is out of v1 (D-H70) |
-| | `ui/` | The mockup: `ui/studio.html`, the **Harness Studio** (S1…S20), with its notes `ui/studio-proposal.md`; `ui/m1-assignment.html` is the earlier one | looked at with the owner through 2026-12-25 |
-| Delivery | `plan.md` | Steps H0…H9 and when each is done (re-cut 2026-12-25 for the Studio) | **approved** G4 2026-12-25 (D-H78) |
-| Gates | `gates-draft.md` | G1…G4 prepared for the owner: what each holds, what to update, what is open | kept up to date by the agent |
-| | `acceptance.md` | The owner's acceptance scenarios A-01…A-10 | **approved** G4 2026-12-25 (D-H78) |
-| Decisions | `adr/` | Architecture decisions of the harness, `HADR-nnnn` | HADR-0001…0008 accepted at G2 (D-H68) |
-| | `decisions.md` | Smaller decisions `D-Hnn` and change requests `CR-Hnn` | started |
-| | `open-questions.md` | Open questions, each saying which file it holds up | started |
+| You want to | Open |
+|---|---|
+| know where we are | [STATUS.md](STATUS.md) (made from the sheets) |
+| build or try a step | its sheet, `steps/<step>.md`: what comes out, changes, tests, tasks, what the owner tries |
+| see the order and the rules of a step | [plan.md](plan.md) |
+| know what must be possible, and in which step | [1-overview/requirements.md](1-overview/requirements.md) (`HR-nn`) |
+| know what is in v1 and why | [1-overview/vision-scope.md](1-overview/vision-scope.md), [workflow.md](1-overview/workflow.md) |
+| look up what is stored, computed, saved | [2-design/domain-model.md](2-design/domain-model.md), [derived-data.md](2-design/derived-data.md), [file-format.md](2-design/file-format.md) |
+| see where the code goes | [2-design/architecture.md](2-design/architecture.md); each change and its step: [model-changes.md](2-design/model-changes.md) (`MC-nn`) |
+| know how one thing behaves, with cases | `3-areas/`: `AS` assignment, `CB` cabinets, `CA` cables, `CN` connectors, `TP` topology, `RT` routing, `PR` protection, `SS` schematic-side, `CK` checks, `HD` harness-drawing, `OU` outputs, `LB` library (`DE` direct-entry is after v1) |
+| know every function and its place in the menus | [features.md](features.md) (`F-nn`) |
+| try the whole | [acceptance.md](acceptance.md) (`A-nn`) |
+| know why | [decisions.md](decisions.md) (`D-Hnn`), `adr/` (`HADR-nnnn`), [open-questions.md](open-questions.md) |
+| see it | `ui/studio.html`, the mockup, S1…S23; notes in `ui/studio-proposal.md` |
 
-Areas (layer 3, D-H28), one file each, written in this order once layer 2 is approved: assignment, cabinets, cables,
-connectors, topology, routing, protection, direct-entry, schematic-side, checks, harness-drawing, outputs, library.
+## How they hang together
 
-## Gates
+```
+requirement HR ──► step sheet ◄── change MC        the sheet is what one works with;
+      │               │  ▲                          layers 1 to 3 are looked up from it
+      ▼               ▼  │
+  area item       test [Trait("Harness", "HR-60")]
+                      │
+                      ▼
+                 STATUS.md ──► the owner tries ──► Accepted
+```
 
-| Gate | Written | The owner approves |
-|---|---|---|
-| G1 | Layer 1 | the problem and the scope |
-| G2 | Layer 2 (and any HADR it needs) | the frame everything stands on |
-| G3 | Layer 3, one area at a time | each area |
-| G4 | `plan.md`, `acceptance.md` | the order of the work |
+Two checks hold it, run before each commit of these files:
 
-Code starts after G4, with H0.
+- `node docs/harness/check-docs.mjs`: every requirement of v1, change, item and function has its step; the order holds; every name and link exists; a built
+  step has a test for each of its requirements. `--write` makes STATUS.md.
+- `node docs/harness/ui/check-features.mjs`: no function of the Studio is lost, unnamed or in two places.
 
-## Conventions
+## Rules of these documents
 
-- English; discussions with the owner are in Vietnamese. A file stays under about 300 lines; a longer one is split.
-- Ids: requirements `HR-01`; area items by area (`TP-01` topology, `CN-01` connectors, …); decisions `D-H01`, change requests
-  `CR-H01`, architecture decisions `HADR-0001`.
-- Every area file has the same headings: Purpose · Requirements met · How EPLAN Harness / Capital do it, and what dcad
-  chooses · Behaviour (numbered items, each with a concrete case) · Screens · Data and commands · Tests (Given / When / Then)
-  · Open questions.
-- Decisions of the whole project (ADRs in `docs/adr/`, `docs/11-agent-guide.md`) still hold; a harness document refers to
-  them by link. A harness decision that would change one of them is a HADR that says so.
+- English; talks with the owner in Vietnamese. A file stays under about 300 lines.
+- **Each fact in one file.** A sheet points to an item or a rule, it does not tell it again. What a decision changes is changed in every file it touches,
+  the same day.
+- Ids never change and are never used again.
+- Layers 1 and 2 (approved at G1 and G2, D-H63, D-H68), 3 (G3) and the plan (G4, D-H78) change only through a row in `decisions.md` with the owner's words.
+- An area file has: Purpose · Requirements met · How EPLAN Harness / Capital do it, and what dcad chooses · Behaviour (numbered items, each with a case) ·
+  Screens · Data and commands · Tests (Given / When / Then) · Open questions.
+- Decisions of the whole project (`docs/adr/`, `docs/11-agent-guide.md`) hold; a harness decision that would change one of them is a HADR that says so.
 - Reference apps: EPLAN Harness proD and Siemens Capital Harness, adapted to dcad's rules.
-
-## Sources read once, then replaced here
-
-`docs/01-product-vision.md` (harness parts), `docs/04-domain-model.md` (harness parts), `docs/06-harness-engine.md`,
-`docs/12-harness-workflow.md`, `docs/13-shop-documents.md`, `docs/ui/harness/` (workspace spec and mockups), the U4 rows
-of `docs/ui/PLAN.md`, harness items of `docs/ui/core-changes.md`. When the matching file here is approved, the source gets
-a line at its top: "Superseded by docs/harness/…".
+- Older harness documents (`docs/06-harness-engine.md`, `docs/12-harness-workflow.md`, `docs/13-shop-documents.md`, `docs/ui/harness/`, the harness parts of
+  `docs/01` and `docs/04`, the U4 rows of `docs/ui/PLAN.md`) are replaced by this folder.

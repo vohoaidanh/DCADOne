@@ -36,11 +36,15 @@ a harness was tried in S7 and is switched off until versions are designed (D-H52
 **OU-00 The prints of a harness** (D-H72, S20). One window: *Drawing*, *Cut list*, *Continuity*, *Markers*, *All harnesses*; *Print*
 prints the page shown, *Print all* the harness, each page at its own paper size; *CSV* saves the table shown (of the drawing: its bill
 of materials). Tables are on A4 with the project's title block and as many pages as they need.
-*Cut list:* wires of one size and colour under one heading with their number and metres, the longest first, a box to tick; both ends
+*Cut list:* wires of one type, size and colour (one reel) under one heading with their number and metres, the longest first, a box to tick; both ends
 with terminal, strip length and seal; what is not chosen says *to choose*, a length from the draft has `?`; a cable is one heading with
 its cut length and its cores below. *Continuity:* one row per pair, the first point of a net against each other, across splices and
 studs; then *no connection between two groups*. *Markers:* two for each wire, the number alone or with the harness, with where that
 end and the other go; the cores of a cable take none. The wiring of a cabinet prints the same tables, its lengths *on site*.
+
+*Bill of materials, wires* (D-H79): one row per type, size and colour with the number of wires and metres, the same groups as the cut list's
+headings; no row that adds different wires up (the page shows the sum beside the group's name). A core of a cable is bought with its
+cable: it is in no wire row.
 
 **OU-01 Export.** *Export tables* (exists) lists the harness reports; for each, *one harness* or *all*; CSV, Excel (plugin) or
 PDF. The cut list CSV is UTF-8, `;` separated, `.` decimals, one header row; its columns are the cut list's.
@@ -73,6 +77,7 @@ harness locks the numbers of every run that has a piece in it.
 | Item | Given | When | Then |
 |---|---|---|---|
 | Cut list | W3 with 20 wires, one with an empty length in A30-W | export CSV | 20 rows, header, `;`, the empty one *measure on site* |
+| Harness BOM, wires | W2: 9 loose wires of 6 type / size / colour groups, 4 cores of cable W10 | build `harness-bom` | 6 wire rows whose metres add up to the 9 cut lengths, W10 once by its length; the cut list has the same 6 headings |
 | Test table | 1023 from K3 in A30 through X10 and X20 to E1 | per-harness tables of A30-W, W2, W3; system table | A30-W ends at X10:IN.3; W2 runs X10:OUT.3 → X20:M.3; W3 starts at X20:F.3; the system row runs K3:87 → E1:1 through X10 and X20 |
 | Spare wire | `DE1` on Y1.X1:12 | test table | expected *insulated* |
 | OU-03 (after v1) | W3 released in rev B | change a wire of W3 | *changed since rev B* on W3; W1 not flagged |

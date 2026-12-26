@@ -10,7 +10,7 @@ EXT.cableOf = cableOfWire;
 const coresOf = c => S.wires.filter(w => cableOfWire(w) === c);
 // ---- the cable on the drawing: its tag along the bundles it runs in
 EXT.layers.push((h, ctx) => {
-  let over = '';
+  let over = ''; if (hid(h, 'cable')) return null;
   for (const c of cableList()) {
     const ids = new Set(); for (const r of ctx.rs) if (r.path && cableOfWire(r.w) === c) r.path.forEach(id => ids.add(id));
     for (const id of ids) { const p = segPts(ctx.t, ctx.t.segs[id]), A = p[0], B = p[p.length - 1], x = A.x + (B.x - A.x) * 0.62, y = A.y + (B.y - A.y) * 0.62;

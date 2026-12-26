@@ -27,7 +27,7 @@ action table).
 
 | Piece | Content |
 |---|---|
-| Workspace | `harness`; the tools stand on the drawing (D-H58), the ribbon holds what is about the whole harness or the project |
+| Workspace | `harness`; one table of commands (D-H81, [features.md](../features.md)): each has one home in a ribbon tab - Home, Insert, Harness, Wiring, View, Output -, and the tools on the drawing (D-H58), the bar, the small bar and the right button are short cuts to the same commands. **Where a command stands is data, not code** (D-H84): one layout file of the module names, by command id, the content of the ribbon, the bar, the tray, the small bars, the context menus and the keys; the ribbon part is made by the generator the Schematic uses. No view holds a button of its own for a command (architecture test) |
 | Left panel | three lists: Harnesses ▸ connectors / rings / splices / glands / cables, Parts, Wires of the open harness (AS-00, D-H56); cabinets ▸ devices |
 | Document kinds | **`harness.studio`** (one for the project: the harness opened in it is chosen on the left, D-H48, D-H56), `harness.overview` (D-H54); as views to check and to edit in bulk: `harness.assignment`, `harness.charts` (per harness), `harness.wires` (per harness; the table of a harness with no topology), `harness.cables`, `harness.studs`, `harness.slots` (per holder) |
 | Property sections | harness, node, segment, protection, harness end, ring, cavity (Sdk `IPropertySectionContribution`, CR-12 / CR-25); the right column and the Properties window of the Studio are both made of them (HADR-0008 §2) |

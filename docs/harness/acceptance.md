@@ -1,8 +1,9 @@
 # Harness - acceptance
 
 The owner's acceptance scenarios of the harness ([README](README.md)), from the success criteria of
-[vision-scope.md §5](1-overview/vision-scope.md). The agent runs each one through `WholeAppRun` (en, vi) before asking;
-the owner runs them in the app and signs the gate rows. Status: **approved at G4, 2026-12-25** (D-H78).
+[vision-scope.md §5](1-overview/vision-scope.md). They are about the **whole**, run
+in [H9b](steps/H9b.md); a single step is tried by the list on its own sheet. The agent runs each one through `WholeAppRun` (en, vi) before asking; the
+owner runs them in the app. Status: **approved at G4, 2026-12-25** (D-H78).
 
 The trial drawing `samples/machine-24v.dcad` has 23 devices, 46 wires, 9 locations and no harness yet. The scenarios
 first give its devices locations and a cabinet: G1, S1, F1, F4, M1, G2 in `engine_bay`; A1, S2…S4, K1…K3, F2, F3, H1 in
@@ -26,10 +27,12 @@ holder part with slots, MC-56) inside A30; E1…E3, Y1, Y2, B1 in `rear` and `ro
 
 ## Gates
 
-| Step | Date | The agent's run | The owner's words |
+The design. The steps are accepted on their sheets and gathered in [STATUS.md](STATUS.md).
+
+| Gate | Date | The agent's run | The owner's words |
 |---|---|---|---|
 | G1 (layer 1) | 2026-12-25 | mockup S1…S16 | "Ok, duyệt G1" (D-H63) |
 | G2 (layer 2) | 2026-12-25 | cross-checks of the documents | approved with D-H64…D-H67 (D-H68) |
 | G3 (areas) | 2026-12-25 | mockup S1…S20, ids and links cross-checked | "Theo ý bạn" (D-H78) |
 | G4 (plan, acceptance) | 2026-12-25 | - | "Theo ý bạn" (D-H78) |
-| H0 … H9 | | | |
+| Documents cut for the work (D-H86) | | `check-docs.mjs` clean 2026-12-26 | |

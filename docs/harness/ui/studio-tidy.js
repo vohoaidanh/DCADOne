@@ -26,5 +26,4 @@ function tidy(h) {
     t2.tables = {};
   });
 }
-EXT.toolbar.push(Object.assign(() => `<button class="tb" data-act="tidy" title="Tidy the drawing: a straight trunk, branches at right angles, spacing by length; the harness itself does not change"><span class="ms">auto_fix_normal</span>Tidy</button>`, { at: 3 }));
 Object.assign(ACT, { tidy: () => { const h = curH(); if (!h) return; if (tidy(h)) { render(); fit(h); render(); toast('Drawing tidied: the harness itself is unchanged; Ctrl+Z brings the old drawing back', true); } } });

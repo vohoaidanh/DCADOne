@@ -113,4 +113,4 @@ the drift between two copies is the problem it exists to solve. This rests on th
 
 ## 6. Decisions and questions
 
-D-H04…D-H68 in [decisions.md](../decisions.md); the words in [glossary.md](../2-design/glossary.md); Q-H03 in [open-questions.md](../open-questions.md).
+All in [decisions.md](../decisions.md); the words in [glossary.md](../2-design/glossary.md); Q-H03 in [open-questions.md](../open-questions.md).

@@ -1,6 +1,6 @@
 // Harness Studio feature: connector tables on the drawing (owner 2026-12-24: "bảng thông tin của tên dây tại các đầu mút";
-// Zuken E3.formboard and Capital place them by themselves, with columns the engineer chooses). One table per connector of
-// the harness, beside it with a dashed leader, placed clear of the others; dragged by its title it stays where it is put
+// Zuken E3.formboard and Capital place them by themselves, with columns the engineer chooses). One table per connector, stud and
+// ground point of the harness, beside it with a dashed leader, placed clear of the others; dragged by its title it stays where it is put
 // (Topology.Tables). Columns are a list other features add to (TABLE_COLS); the engineer picks them in the tool bar.
 'use strict';
 // The table is printed, so it holds what the shop needs and nothing to work the page with (owner 2026-12-25): no boxes, no
@@ -13,17 +13,22 @@ const TABLE_COLS = [
   { id: 'signal', title: 'Signal', w: 78, on: false, get: r => r.w.signal || '' },
   { id: 'to', title: 'To', w: 74, on: true, get: r => r.to, dim: true },
 ];
-// a gland, a stud, a ground point or a splice shows a small table of its marked wires only (studio-mark.js), so that a line
-// of a marked wire always ends in the row that says what it is
-const SMALL_COLS = [
-  { id: 'pin', title: 'At', w: 56, get: r => r.pin }, { id: 'wire', title: 'Wire', w: 32, get: r => r.w.num, bold: true },
-  { id: 'colour', title: 'Colour', w: 40, get: r => r.w.color, swatch: r => WIRE_RGB[r.w.color] || '#ccc' }, { id: 'to', title: 'To', w: 60, get: r => r.to, dim: true },
-];
+// A connector, a stud and a ground point have their table from the start (owner 2026-12-26: "bảng thông tin này không hiển thị tại các đầu
+// nối ring, hãy sửa"); a splice and a gland when it is asked for. A table that is off still shows the rows of its marked wires
+// (studio-mark.js), so that a line always ends in the row that says what it is.
+const TABLE_KINDS = ['connector', 'stud', 'ground'];
+function colsOf(h, k, rows) { // the columns the engineer chose, less those that say nothing at this kind of end
+  const kind = itemKind(k), on = TABLE_COLS.filter(c => colOn(h, c)); if (kind === 'connector') return on;
+  return on.filter(c => c.id !== 'seal' && !(c.id === 'term' && (kind === 'splice' || kind === 'gland')) && !(c.id === 'cav' && kind === 'splice') && !(c.id === 'cable' && !rows.some(r => c.get(r)))).map(c => c.id === 'cav' ? { ...c, title: 'At', w: kind === 'gland' ? 56 : 26 } : c);
+}
 let LABEL_AT = []; // the names of the parts on the drawing, which the lines keep off
 let TABLE_AT = {}; // where the last drawing put each table: part -> { x, y, w, h, rows: { wire id: y of its row } }
-ST.tables = true;
-const tableHidden = (h, k) => !!(topo(h).noTable || {})[k];
-function setTable(h, k, on) { return cmd(`${on ? 'Show' : 'Hide'} the table of ${label(k)}`, () => { const T = topo(h); T.noTable = T.noTable || {}; if (on) delete T.noTable[k]; else T.noTable[k] = true; }); }
+// Topology.noTable: only where it differs from the rule above; all of them at once (T): 'tables' of the harness's look (studio-look.js)
+const tableSet = (h, k) => { const v = (topo(h).noTable || {})[k]; return v === undefined ? TABLE_KINDS.includes(itemKind(k)) : !v; }, tableOn = (h, k) => !hid(h, 'tables') && tableSet(h, k);
+function setTable(h, k, on) { // one table; when all are off, showing one shows that one only
+  const alone = on && hid(h, 'tables'), put = (T, x, v) => { if (v === TABLE_KINDS.includes(itemKind(x))) delete T[x]; else T[x] = !v; };
+  return cmd(`${on ? 'Show' : 'Hide'} the table of ${label(k)}`, () => { const T = topo(h).noTable = topo(h).noTable || {}; if (alone) for (const x of placedItems(h)) put(T, x, false); put(T, k, on); if (on) unhide(h, 'tables'); });
+}
 function tableRows(h, k) {
   const [tag, port] = k.split('.'), gland = k.startsWith('cab:');
   return itemWires(k).filter(w => wireHarness(w).h === h).map(w => { const here = gland ? (placedKey(w, w.a) === k ? w.a : w.b) : w.a.dev === tag && w.a.port === port ? w.a : w.b, o = otherOf(w, k);
@@ -36,19 +41,21 @@ function lineInBox(a, b, x0, y0, x1, y1) { // does the line a-b touch the box
 }
 function tableSvg(h, k, at, ox, oy, labelAt, taken, small) {
   const rows = small ? tableRows(h, k).filter(r => isMarked(r.w.num)) : tableRows(h, k); if (!rows.length) return '';
-  const cols = small ? SMALL_COLS : TABLE_COLS.filter(c => c.on), W = cols.reduce((n, c) => n + c.w, 0), RH = 14, HH = 18, Hh = HH + 14 + rows.length * RH;
+  const cols = colsOf(h, k, rows), W = cols.reduce((n, c) => n + c.w, 0), RH = 14, HH = 18, Hh = HH + 14 + rows.length * RH;
   const t = topo(h);
+  const foot = p => ({ x: Math.max(p.x, Math.min(labelAt.x, p.x + W)), y: Math.max(p.y, Math.min(labelAt.y, p.y + Hh)) }), leads = taken.leads = taken.leads || []; // where its dashed line ends; the lines of the tables before it
   let pos = (t.tables || {})[k]; // drawing never writes into the project
   if (!pos) { // not moved by hand: beyond the label, then outward until it overlaps no other table
     pos = { x: Math.round(at.x + ox * 130 - (ox < -0.35 ? W : ox > 0.35 ? 0 : W / 2)), y: Math.round(at.y + oy * 95 - (oy < -0.35 ? Hh : oy > 0.35 ? 0 : Hh / 2)) };
     // the nearest free place, outward first, then to the side: clear of tables, labels and bundles, with room for the lines
     const flat = Math.abs(oy) >= Math.abs(ox), out = flat ? { x: 0, y: Math.sign(oy || 1) } : { x: Math.sign(ox), y: 0 }, p0 = pos, bs = Object.values(t.segs).map(s => segPts(t, s)).filter(p => !p.some(q => !q)).flatMap(p => p.slice(1).map((q, i) => [p[i], q]));
     const free = p => !taken.some(r => p.x < r.x + r.w + 24 && p.x + W + 24 > r.x && p.y < r.y + r.h + 18 && p.y + Hh + 18 > r.y) && !bs.some(([a, b]) => lineInBox(a, b, p.x - 12, p.y - 12, p.x + W + 12, p.y + Hh + 12));
-    search: for (let r = 0; r < 70; r++) for (let side = 0; side <= r; side++) for (const sg of side ? [1, -1] : [1]) { const a = (r - side) * 14, b = side * sg * 14, p = { x: p0.x + out.x * a + (flat ? b : 0), y: p0.y + out.y * a + (flat ? 0 : b) }; if (free(p)) { pos = p; break search; } }
+    const clear = p => free(p) && !taken.some(r => r.tab && lineInBox(labelAt, foot(p), r.x - 4, r.y - 4, r.x + r.w + 4, r.y + r.h + 4)) && !leads.some(([a, b]) => lineInBox(a, b, p.x - 6, p.y - 6, p.x + W + 6, p.y + Hh + 6)); // no dashed line through a table
+    search: for (const ok of [clear, free]) for (let r = 0; r < 70; r++) for (let side = 0; side <= r; side++) for (const sg of side ? [1, -1] : [1]) { const a = (r - side) * 14, b = side * sg * 14, p = { x: p0.x + out.x * a + (flat ? b : 0), y: p0.y + out.y * a + (flat ? 0 : b) }; if (ok(p)) { pos = p; break search; } }
   }
-  taken.push({ x: pos.x, y: pos.y, w: W, h: Hh });
+  taken.push({ x: pos.x, y: pos.y, w: W, h: Hh, tab: true });
   TABLE_AT[k] = { x: pos.x, y: pos.y, w: W, h: Hh, rows: Object.fromEntries(rows.map((r, i) => [r.w.id, pos.y + HH + 14 + i * RH + RH / 2])) };
-  const cx = Math.max(pos.x, Math.min(labelAt.x, pos.x + W)), cy = Math.max(pos.y, Math.min(labelAt.y, pos.y + Hh));
+  const { x: cx, y: cy } = foot(pos); leads.push([labelAt, { x: cx, y: cy }]);
   let g = `<g class="${small ? 'tsmall' : ''}"><line class="tleader" x1="${labelAt.x}" y1="${labelAt.y}" x2="${cx}" y2="${cy}"/><g class="ctable" transform="translate(${pos.x},${pos.y})">
     <rect width="${W}" height="${Hh}" class="tbox"/><rect width="${W}" height="${HH}" class="thead" data-ttable="${esc(k)}"/>
     <text x="6" y="13" class="tht" data-ttable="${esc(k)}">${esc(label(k))}</text><text x="${W - 6}" y="13" class="ths" text-anchor="end" data-ttable="${esc(k)}">${esc(itemDesc(k).split(' · ')[0].slice(0, 26))}</text>`;
@@ -66,7 +73,7 @@ function tableSvg(h, k, at, ox, oy, labelAt, taken, small) {
   return g + '</g></g>';
 }
 EXT.layers.push((h, ctx) => {
-  TABLE_AT = {}; if (!ST.tables && !markActive()) return null;
+  TABLE_AT = {}; if (hid(h, 'tables') && !markActive()) return null;
   const t = ctx.t, taken = []; let over = '';
   // the labels of the parts are taken first, so no table covers one (placed as studio.js draws them)
   for (const n of Object.values(t.nodes)) {
@@ -77,8 +84,8 @@ EXT.layers.push((h, ctx) => {
   }
   LABEL_AT = taken.map(r => r.w === 150 ? { x: r.x, y: r.y, w: 130, h: r.h } : r);
   const has = k => itemWires(k).some(w => isMarked(w.num) && wireHarness(w).h === h);
-  for (const small of [false, true]) for (const n of Object.values(t.nodes)) {
-    const ks = itemsAt(h, n.id).filter(k => small ? itemKind(k) !== 'connector' && has(k) : itemKind(k) === 'connector' && (ST.tables ? !(t.noTable || {})[k] || has(k) : has(k))); if (!ks.length) continue;
+  for (const small of [false, true]) for (const n of Object.values(t.nodes)) { // small: off, its marked wires only
+    const ks = itemsAt(h, n.id).filter(k => tableOn(h, k) ? !small : small && has(k)); if (!ks.length) continue;
     const O = outDir(h, n.id), ox = O.x, oy = O.y;
     for (const k of ks) over += tableSvg(h, k, n, ox, oy, { x: n.x + ox * 60, y: n.y + oy * 46 }, taken, small);
   }
@@ -91,10 +98,6 @@ EXT.drags.push((e, h) => {
   return { description: 'Move table ' + label(k), apply: (dx, dy) => { const t = topo(h); t.tables = t.tables || {}; t.tables[k] = { x: Math.round(x0 + dx), y: Math.round(y0 + dy) }; } };
 });
 Object.assign(ACT, {
-  toggleTables: () => { ST.tables = !ST.tables; render(); },
-  tableCols: el => { const r = el.getBoundingClientRect(), m = $('#menu');
-    m.innerHTML = `<div class="mh">Columns of the connector tables</div>` + TABLE_COLS.map((c, i) => `<label class="mcheck"><input type="checkbox" data-col="${i}" ${c.on ? 'checked' : ''}>${esc(c.title)}</label>`).join('');
-    m.hidden = false; m.style.left = r.left + 'px'; m.style.top = (r.bottom + 4) + 'px';
-    m.querySelectorAll('[data-col]').forEach(cb => cb.onchange = () => { TABLE_COLS[+cb.dataset.col].on = cb.checked; render(); }); },
+  toggleTables: () => { const h = curH(); if (!h) return; setShown(h, ['tables'], hid(h, 'tables'), 'the tables'); render(); },
+  tableOf: el => { const h = curH(), k = el.dataset.id, on = !tableOn(h, k); setTable(h, k, on); render(); toast(`The table of ${label(k)} is ${on ? 'shown' : 'hidden'}`, true); },
 });
-EXT.keys.t = () => ACT.toggleTables();

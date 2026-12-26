@@ -145,7 +145,10 @@ for automotive electrical schematics and wiring harness design.
    canvas previews the symbols its functions are drawn by; drawings are made only in the symbol editor, `EDITSYMBOL`); docs
    follow ADR 0023; `MachineScenarioTests` rebuild `machine-24v` part-first and symbol-first. **Waits for the owner's gate; next: P11.**
    Harness (U4) starts only after S9 is signed off. **Harness (from 2026-12-23): its design is written anew in `docs/harness/`
-   (start at its README; its own ADRs in `docs/harness/adr/`); older harness documents are only sources until replaced there.**
+   (start at its README; its own ADRs in `docs/harness/adr/`); older harness documents are only sources until replaced there. Before the Harness Studio
+   (mockup or code) is changed read `docs/harness/features.md`, after it run `node docs/harness/ui/check-features.mjs`: no function leaves or moves its
+   home in the menus without the owner (D-H81). **Harness work goes step by step: `docs/harness/STATUS.md` says where we are, `plan.md` how a step goes, `steps/<step>.md`
+   is the sheet to work from; a requirement's test carries `[Trait("Harness", "HR-nn")]`; run `node docs/harness/check-docs.mjs` at the start and end of each (D-H86).**
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)
 
