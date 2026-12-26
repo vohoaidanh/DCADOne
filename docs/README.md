@@ -46,6 +46,7 @@ background (not binding) · **Prop** proposal (not binding). Precedence and mean
 | 14 | [14-library-sharing.md](14-library-sharing.md) | Spec | Library format, packages, sharing, updates |
 | 15 | [15-extensibility.md](15-extensibility.md) | Spec | Plugin package, extension points, domain packs (automation, panel) |
 | — | [doc-conventions.md](doc-conventions.md) | Rules | How documents are classified, where each topic lives, spec templates |
+| — | [build-history.md](build-history.md) | Bg | What was built, step by step, until 2026-12-26 |
 | — | [glossary.md](glossary.md) | Bg | English ↔ Vietnamese domain terms |
 | — | [open-questions.md](open-questions.md) | Track | Open decisions, unverified facts, measured deviations |
 | — | [need_to_fix/](need_to_fix/) | Track | Review findings per milestone (closed files in `done/`) |
