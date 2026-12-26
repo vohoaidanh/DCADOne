@@ -90,6 +90,7 @@
   <data name="ContextCopy" xml:space="preserve"><value>Sao chép</value></data>
   <data name="ContextCut" xml:space="preserve"><value>Cắt</value></data>
   <data name="ContextPaste" xml:space="preserve"><value>Dán</value></data>
+  <data name="ContextPasteMultiple" xml:space="preserve"><value>Dán nhiều bản</value></data>
   <data name="ContextDeleteDevice" xml:space="preserve"><value>Xoá thiết bị</value></data>
   <data name="ContextSelectDevice" xml:space="preserve"><value>Chọn mọi ký hiệu của thiết bị này</value></data>
   <data name="ContextSelectPart" xml:space="preserve"><value>Chọn mọi ký hiệu cùng linh kiện</value></data>

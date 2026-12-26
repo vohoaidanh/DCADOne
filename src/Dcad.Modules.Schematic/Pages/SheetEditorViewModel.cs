@@ -951,8 +951,8 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// <summary>WR-17: wires in their colours, on or off for the whole project, one undo step.</summary>
     public void ToggleWireColours() => ChangeDrawing(d => d with { ShowWireColours = !d.ShowWireColours });
 
-    /// <summary>WR-17: CSA and colour beside the wire numbers, on or off for the whole project, one undo step.</summary>
-    public void ToggleWireSpecs() => ChangeDrawing(d => d with { ShowWireSpecs = !d.ShowWireSpecs });
+    /// <summary>WR-17: CSA and colour beside the wire numbers (CR-58: which come on with them), on or off for the whole project, one undo step.</summary>
+    public void ToggleWireSpecs() => ChangeDrawing(d => d with { ShowWireSpecs = !(d.ShowWireNumbers && d.ShowWireSpecs), ShowWireNumbers = true });
 
     private void ChangeDrawing(Func<DrawingSettings, DrawingSettings> change)
     {

@@ -164,6 +164,7 @@ export const ICONS = {
   'pick-pin': [...[5.5, 11.5, 17.5].flatMap((y, i) => [FS(circle(5, y, 1.8), i === 1 ? 'blue' : 'paper', 'ink', 1.2), S(line(9, y, 20, y), i === 1 ? 'blue' : 'ink', i === 1 ? 2.2 : 1.3)])],
   'csa': [F(circle(12, 12, 9), 'ink', 0.14), S(circle(12, 12, 9), 'ink', 1.5), FS(circle(12, 12, 5.2), 'orange', 'ink', 1.2), S(line(8.4, 12, 15.6, 12), 'white', 1), S(line(12, 8.4, 12, 15.6), 'white', 1)],
   'wire-colour': [S(line(3, 6, 21, 6), 'red', 3, { cap: 'round' }), S(line(3, 12, 21, 12), 'yellow', 3, { cap: 'round' }), S(line(3, 18, 21, 18), 'blue', 3, { cap: 'round' })],
+  'wire-data': [wirePath(line(2, 19, 22, 19)), FS(rect(2.5, 4, 19, 10, 1.2), 'paper', 'ink', 1.3), S(line(5.5, 9, 11, 9), 'ink', 1.6), F(rect(13, 6.5, 6, 5, 0.8), 'red')],
   'wire-number': [wirePath(line(2, 17, 22, 17)), FS(rect(6, 4, 12, 8, 1.2), 'paper', 'ink', 1.3), S(line(10, 6.3, 11.3, 5.6, 11.3, 10.2), 'ink', 1.3), S(line(13, 5.6, 15.2, 5.6, 13.6, 10.2), 'ink', 1.3)],
   'reset-routing': [wirePath(line(3, 19, 10, 19, 10, 8, 21, 8)), FS('M17 12.5L18 15L20.5 16L18 17L17 19.5L16 17L13.5 16L16 15Z', 'yellow', 'ink', 0.8)],
   'edit-segment': [wirePath(line(3, 18, 9, 18, 9, 6, 21, 6)), S(line(9, 18, 9, 6), 'orange', 3.6, { cap: 'round' }), arrowHead(3.5, 12, 'l', 'ink', 2.6), arrowHead(14.5, 12, 'r', 'ink', 2.6)],
@@ -248,6 +249,8 @@ export const ICONS = {
   'renumber-wires': [...[6, 12].flatMap(y => [wirePath(line(2, y, 14, y), 1.8), FS(rect(5, y - 3.8, 5, 3.4, 0.6), 'paper', 'ink', 1)]), ...badge.renumber()],
 
   // view
+  'view-back': [...brackets(), S(line(17, 12, 8.5, 12), 'blue', 2.4, { cap: 'round' }), S(line(11.5, 8, 7.5, 12, 11.5, 16), 'blue', 2.4, { cap: 'round', join: 'round' })],
+  'view-forward': [...brackets(), S(line(7, 12, 15.5, 12), 'blue', 2.4, { cap: 'round' }), S(line(12.5, 8, 16.5, 12, 12.5, 16), 'blue', 2.4, { cap: 'round', join: 'round' })],
   'fit-page': [...brackets(), FS(rect(7, 6.5, 10, 11, 0.6), 'paper', 'ink', 1.2), F(rect(11.5, 14.5, 5, 2.5), 'blue')],
   'fit-content': [...brackets(), FS(rect(8, 8, 8, 8, 1), 'paper'), soft(rect(8, 8, 8, 8, 1)), F(rect(8.6, 8.6, 6.8, 2), 'teal')],
   'zoom-selection': [S(rect(2.5, 2.5, 12, 12, 0.6), 'blue', 1.5, { dash: [2, 1.5] }), FS(circle(13.5, 13.5, 4.5), 'paper', 'ink', 1.8), F(circle(13.5, 13.5, 4.5), 'blue', 0.22), S(line(16.8, 16.8, 21, 21), 'ink', 2.8, { cap: 'round' })],

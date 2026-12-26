@@ -213,7 +213,7 @@ public static class PageCommands
                 }
             }),
             // SE-11: "3 10,0" = three more copies, each 10 mm further right.
-            // DP-G3: an empty answer opens the Paste multiple dialog; the typed form stays.
+            // DP-G3: an empty answer opens the Paste multiple dialog, "?" too (the menu's, CR-58); the typed form stays.
             new PageCommand("PASTEMULTIPLE", [], host =>
             {
                 SheetEditorViewModel? page = null;
@@ -221,7 +221,7 @@ public static class PageCommands
                     () => (page = Page(host, "PASTEMULTIPLE")) is null ? null : SchematicStrings.PasteMultiplePrompt,
                     input =>
                     {
-                        if (input.Trim().Length == 0)
+                        if (input.Trim() is "" or "?")
                         {
                             BackgroundTask.Run(ShowPasteMultipleAsync(host, page!));
                         }

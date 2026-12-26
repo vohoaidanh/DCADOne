@@ -242,6 +242,8 @@ internal static class SchematicRibbonLayout
                 new("SR-VIEW-03", null, "zoom-selection", RibbonItemKind.Small, "SR_VIEW_03") { Shortcut = "Ctrl+7", AvailableIn = "U3.1" },
                 new("SR-VIEW-04", null, "zoom-window", RibbonItemKind.Small, "SR_VIEW_04") { Shortcut = "Z W", AvailableIn = "U3.1" },
                 new("SR-VIEW-05", null, "zoom-100", RibbonItemKind.Small, "SR_VIEW_05") { Shortcut = "Ctrl+0", AvailableIn = "U3.1" },
+                new("SR-VIEW-13", null, "view-back", RibbonItemKind.Small, "SR_VIEW_13") { AvailableIn = "S9" },
+                new("SR-VIEW-14", null, "view-forward", RibbonItemKind.Small, "SR_VIEW_14") { AvailableIn = "S9" },
             ]),
             new("view.show", "RibbonGroup_view_show", 20,
             [
@@ -252,6 +254,7 @@ internal static class SchematicRibbonLayout
                 new("SR-VIEW-12", null, "signal-name", RibbonItemKind.Toggle, "SR_VIEW_12") { AvailableIn = "S9" },
                 new("SR-VIEW-10", null, "grid", RibbonItemKind.Toggle, "SR_VIEW_10") { AvailableIn = "U3.1" },
                 new("SR-VIEW-11", null, "drc-markers", RibbonItemKind.Toggle, "SR_VIEW_11") { AvailableIn = "U3.10" },
+                new("SR-VIEW-15", null, "wire-data", RibbonItemKind.Toggle, "SR_VIEW_15") { AvailableIn = "S9" },
             ]),
             new("view.snap", "RibbonGroup_view_snap", 30,
             [

@@ -30,14 +30,10 @@ public sealed partial class CommandPlacesTests
         ["REPLACE"] = "FINDREPLACE (Ctrl+H) is its dialog",
         ["FRAMEEDIT"] = "the frame editor's ribbon tab, whose items are made from its actions",
         ["PARTEDIT"] = "the component editor's ribbon tab, the same",
+        ["SELFILTER"] = "Home, Select: the box Selection filter (SR-HOME-08), which sets the kinds itself",
 
-        // Nothing on the screen does it: the owner decides whether it gets a place (CR-57).
-        ["NAVIGATEBACK"] = "no place yet",
-        ["NAVIGATEFORWARD"] = "no place yet",
-        ["PASTEMULTIPLE"] = "no place yet",
-        ["SELFILTER"] = "no place yet",
-        ["SHIELD"] = "no place yet",
-        ["WIRESPECS"] = "no place yet",
+        // Nothing on the screen does it, by decision.
+        ["SHIELD"] = "CR-32 d: not offered until a shield group shows somewhere; comes with the cable work",
     };
 
     [AvaloniaFact]

@@ -196,6 +196,8 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-VIEW-03 | Zoom | Zoom selection | Vừa vùng chọn | `Ctrl+7` | small | U3.1 | Selection in view. | CV-02 |
 | SR-VIEW-04 | Zoom | Zoom window | Phóng khung | `Z W` | small | U3.1 | Drag a rectangle to zoom into. | CV-02 |
 | SR-VIEW-05 | Zoom | 100 % | 100 % | `Ctrl+0` | small | U3.1 | Real size on screen. | CV-02 |
+| SR-VIEW-13 | Zoom | Back | Quay lại |  | small | S9 | CR-58: to the place seen before the last jump (page, view, selection). | XR-06 |
+| SR-VIEW-14 | Zoom | Forward | Đi tiếp |  | small | S9 | CR-58: to the place Back came from. | XR-06 |
 | SR-VIEW-06 | Show | Pin numbers | Số chân |  | toggle | U3.2 | Show / hide pin numbers (project setting). | SY-13 |
 | SR-VIEW-07 | Show | Wire numbers | Số dây |  | toggle | U3.4 | Show / hide wire numbers. | WR-16 |
 | SR-VIEW-08 | Show | Wire colours | Màu dây |  | toggle | U3.4 | Draw wires in their colour (0.5 mm). | WR-17 |
@@ -203,6 +205,7 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-VIEW-12 | Show | Signal names | Tên tín hiệu |  | toggle | S9 | CR-32: show / hide the signal names (project setting, print too). |  |
 | SR-VIEW-10 | Show | Grid | Lưới |  | toggle | U3.1 | Show / hide the grid (snap independent). | CV-04 |
 | SR-VIEW-11 | Show | DRC markers | Dấu lỗi DRC |  | toggle | U3.10 | Same setting as Check ▸ Show markers. |  |
+| SR-VIEW-15 | Show | Wire data | Thông số dây |  | toggle | S9 | CR-58: size and colour written beside the wire numbers (project setting, print too); turns the wire numbers on when they are off. | WR-17 |
 | SR-HOME-17 | Snap | Grid snap | Bắt lưới | `F7` | toggle | U2.5 | Toggle grid snap. | CV-05 |
 | SR-HOME-18 | Snap | Object snap | Bắt đối tượng | `F3` | toggle | U2.5 | Toggle pin / endpoint / segment snap. | CV-05 |
 | SR-HOME-19 | Snap | Ortho | Vuông góc | `F8` | toggle | U2.5 | Constrain moves to horizontal / vertical. | SE-05 |
@@ -447,7 +450,7 @@ item are the same command; an entry appears in the step of its command.
 <!-- BEGIN GENERATED: ctx -->
 | ID | Target (en · vi) | Step | Entries in order |
 |---|---|---|---|
-| SC-CTX-01 | Empty canvas · Vùng trống | U2.5 | Repeat <last command> · Paste (SR-HOME-01) · Place device (SR-INS-01) · New device (SR-INS-02) · Text (SR-INS-10) · Fit page (SR-VIEW-01) · Page properties (SR-PAGE-08) |
+| SC-CTX-01 | Empty canvas · Vùng trống | U2.5 | Repeat <last command> · Paste (SR-HOME-01) · Paste multiple… · Place device (SR-INS-01) · New device (SR-INS-02) · Text (SR-INS-10) · Fit page (SR-VIEW-01) · Page properties (SR-PAGE-08) |
 | SC-CTX-02 | Symbol · Ký hiệu | U2.5 | Move (SR-HOME-09) · Rotate (SR-HOME-10) · Mirror (SR-HOME-11) · Variant (SR-SYM-05) · Reset texts (SR-SYM-07) · Lock position (SR-SYM-04) · Show all locations (SR-DEV-05) · Go to related (SR-DEV-07) · Show in Design tab (SR-DEV-06) · Copy (SR-HOME-03) · Device properties (SR-DEV-01) · Delete symbol (Del) · Delete device (Shift+Del) |
 | SC-CTX-03 | Wire · Dây | U2.5 | Highlight net (SR-WIRE-10) · Insert splice (SR-WT-07) · Reset routing (SR-WIRE-07) · Signal name (SR-WIRE-11) · Twisted pair (SR-WIRE-14) · Go to other end (SR-WT-09) · Apply to net (SR-WIRE-13) · Match properties (SR-HOME-15) · Wire properties… (DL-03) · Delete wire (Del) |
 | SC-CTX-04 | Wire segment · Đoạn dây | U3.4 | Edit segment (SR-WIRE-08) · Add bend (SR-WIRE-09) · Remove bend · Reset routing (SR-WIRE-07) |

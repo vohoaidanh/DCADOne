@@ -616,6 +616,8 @@ public static class SchematicStrings
     public static string ContextCopy => Get(nameof(ContextCopy));
     public static string ContextCut => Get(nameof(ContextCut));
     public static string ContextPaste => Get(nameof(ContextPaste));
+
+    public static string ContextPasteMultiple => Get(nameof(ContextPasteMultiple));
     public static string ContextDeleteDevice => Get(nameof(ContextDeleteDevice));
     public static string ContextSelectDevice => Get(nameof(ContextSelectDevice));
     public static string ContextSelectPart => Get(nameof(ContextSelectPart));

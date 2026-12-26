@@ -258,6 +258,10 @@ Mọi số dây được khoá, nên đánh lại số không làm đổi số �
   <data name="SR_VIEW_04_Help" xml:space="preserve"><value>Kéo một khung để phóng to vào đó.</value></data>
   <data name="SR_VIEW_05" xml:space="preserve"><value>100 %</value></data>
   <data name="SR_VIEW_05_Help" xml:space="preserve"><value>Xem trang ở kích thước thật.</value></data>
+  <data name="SR_VIEW_13" xml:space="preserve"><value>Quay lại</value></data>
+  <data name="SR_VIEW_13_Help" xml:space="preserve"><value>Sau khi nhảy tới chỗ khác (tham chiếu chéo, tới phần liên quan, xem mọi vị trí, bấm vào một lỗi kiểm tra), bấm để quay lại đúng trang và chỗ đang xem trước đó.</value></data>
+  <data name="SR_VIEW_14" xml:space="preserve"><value>Đi tiếp</value></data>
+  <data name="SR_VIEW_14_Help" xml:space="preserve"><value>Đi lại tới chỗ vừa rời đi bằng Quay lại.</value></data>
   <data name="RibbonGroup_view_show" xml:space="preserve"><value>Hiển thị</value></data>
   <data name="SR_VIEW_06" xml:space="preserve"><value>Số chân</value></data>
   <data name="SR_VIEW_06_Help" xml:space="preserve"><value>Hiện hoặc ẩn số chân.</value></data>
@@ -273,6 +277,8 @@ Mọi số dây được khoá, nên đánh lại số không làm đổi số �
   <data name="SR_VIEW_10_Help" xml:space="preserve"><value>Hiện hoặc ẩn lưới; bám lưới bật riêng (F7).</value></data>
   <data name="SR_VIEW_11" xml:space="preserve"><value>Dấu lỗi DRC</value></data>
   <data name="SR_VIEW_11_Help" xml:space="preserve"><value>Hiện dấu lỗi kiểm tra trên các mục có lỗi.</value></data>
+  <data name="SR_VIEW_15" xml:space="preserve"><value>Thông số dây</value></data>
+  <data name="SR_VIEW_15_Help" xml:space="preserve"><value>Ghi tiết diện và màu của từng dây cạnh số dây, trên màn hình và bản in. Số dây được bật cùng lúc.</value></data>
   <data name="RibbonGroup_view_snap" xml:space="preserve"><value>Bắt điểm</value></data>
   <data name="SR_HOME_17" xml:space="preserve"><value>Bắt lưới</value></data>
   <data name="SR_HOME_17_Help" xml:space="preserve"><value>Bật: điểm nhấp và kéo bám vào lưới (F7).</value></data>

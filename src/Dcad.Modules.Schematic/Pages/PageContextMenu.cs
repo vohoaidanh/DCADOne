@@ -35,6 +35,7 @@ public static class PageContextMenu
             if (SchematicPages.For(host).Clipboard is not null)
             {
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextPaste, "Ctrl+V", "PASTE"));
+                entries.Add(new PageMenuEntry(SchematicStrings.ContextPasteMultiple + "…", null, "PASTEMULTIPLE ?"));
             }
 
             // SC-CTX-01.

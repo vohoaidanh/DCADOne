@@ -258,6 +258,10 @@ Every wire number is locked, so a renumber never changes a released number. The 
   <data name="SR_VIEW_04_Help" xml:space="preserve"><value>Drag a rectangle to zoom into it.</value></data>
   <data name="SR_VIEW_05" xml:space="preserve"><value>100 %</value></data>
   <data name="SR_VIEW_05_Help" xml:space="preserve"><value>Show the page at its real size.</value></data>
+  <data name="SR_VIEW_13" xml:space="preserve"><value>Back</value></data>
+  <data name="SR_VIEW_13_Help" xml:space="preserve"><value>After a jump (a cross-reference, Go to related, Show all locations, a click on a check result) this goes back to the page and place you came from.</value></data>
+  <data name="SR_VIEW_14" xml:space="preserve"><value>Forward</value></data>
+  <data name="SR_VIEW_14_Help" xml:space="preserve"><value>Go again to the place Back came from.</value></data>
   <data name="RibbonGroup_view_show" xml:space="preserve"><value>Show</value></data>
   <data name="SR_VIEW_06" xml:space="preserve"><value>Pin numbers</value></data>
   <data name="SR_VIEW_06_Help" xml:space="preserve"><value>Show or hide pin numbers.</value></data>
@@ -273,6 +277,8 @@ Every wire number is locked, so a renumber never changes a released number. The 
   <data name="SR_VIEW_10_Help" xml:space="preserve"><value>Show or hide the grid; snapping is set apart (F7).</value></data>
   <data name="SR_VIEW_11" xml:space="preserve"><value>DRC markers</value></data>
   <data name="SR_VIEW_11_Help" xml:space="preserve"><value>Show the check marks on the items that have issues.</value></data>
+  <data name="SR_VIEW_15" xml:space="preserve"><value>Wire data</value></data>
+  <data name="SR_VIEW_15_Help" xml:space="preserve"><value>Write the size and colour of each wire beside its number, on screen and in print. Wire numbers are turned on with it.</value></data>
   <data name="RibbonGroup_view_snap" xml:space="preserve"><value>Snap</value></data>
   <data name="SR_HOME_17" xml:space="preserve"><value>Grid snap</value></data>
   <data name="SR_HOME_17_Help" xml:space="preserve"><value>On: points you click and drag land on the grid (F7).</value></data>

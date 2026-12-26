@@ -147,6 +147,9 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-VIEW-08"] = "WIRECOLOURS",
         ["SR-VIEW-09"] = "XREFS",
         ["SR-VIEW-12"] = "SIGNALNAMES",
+        ["SR-VIEW-13"] = "NAVIGATEBACK",
+        ["SR-VIEW-14"] = "NAVIGATEFORWARD",
+        ["SR-VIEW-15"] = "WIRESPECS",
 
         // Symbol Tools (contextual)
         ["SR-SYM-01"] = "ROTATE",
@@ -207,6 +210,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         "SR-VIEW-06" => new PageToggle(host, (_, d) => d?.Settings.Drawing.ShowPinNumbers == true),
         "SR-VIEW-07" => new PageToggle(host, (_, d) => d?.Settings.Drawing.ShowWireNumbers == true),
         "SR-VIEW-12" => new PageToggle(host, (_, d) => d?.Settings.Drawing.ShowSignalNames == true),
+        "SR-VIEW-15" => new PageToggle(host, (_, d) => d?.Settings.Drawing is { ShowWireNumbers: true, ShowWireSpecs: true }),
         "SR-VIEW-08" => new PageToggle(host, (_, d) => d?.Settings.Drawing.ShowWireColours == true),
         "SR-VIEW-09" => new PageToggle(host, (p, _) => p.ShowCrossReferences),
         "SR-SYM-04" => new PageToggle(host, (p, _) => p.Active?.SelectionIsLocked == true),

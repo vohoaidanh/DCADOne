@@ -1964,9 +1964,21 @@ Built 2026-12-26:  1 = `CrashGuard`, `BackgroundTask.Run`, `NothingFailsUnseenTe
                    5, first of three: `SchematicPages` from 2236 to 625 lines, its work in seven classes with one task each (`PageListActions`, `PageNavigation`,
                    `PlacingActions`, `DeviceActions`, `PageDialogs`, `NumberingActions`, `CheckActions`); no behaviour changed, tests changed by names only. No file may
                    grow past 800 lines or past what it is (`FileSizeTests`). `SheetEditorViewModel` and `MainWindowViewModel` follow before the harness.
-                   Found by 3: six commands have no place to press - NAVIGATEBACK, NAVIGATEFORWARD, PASTEMULTIPLE, SELFILTER, SHIELD, WIRESPECS. The owner decides.
+                   Found by 3: six commands named by no button - NAVIGATEBACK, NAVIGATEFORWARD, PASTEMULTIPLE, SELFILTER, SHIELD, WIRESPECS: CR-58.
 Order:             1, 3, 4 before the next change of a screen, 5 before the harness, the plugin part of CR-49 when something needs it.
 File format:       no change.
+
+### CR-58  A place to press for what was only typed    Status: Built 2026-12-26 (owner: "Ok làm đi")
+Raised:            2026-12-26, by `CommandPlacesTests` (CR-57): six commands named by no button or menu.
+Built:             1. View ▸ Zoom, in the two free places under *100 %*: **Back** (SR-VIEW-13, `NAVIGATEBACK`) and **Forward** (SR-VIEW-14, `NAVIGATEFORWARD`), the history
+                      of jumps of XR-06. A group of their own made the tab wider, and groups after it lose their texts on a 1366 screen.
+                   2. View ▸ Show ▸ **Wire data** (SR-VIEW-15, `WIRESPECS`), last in the group: size and colour beside the wire numbers. It turns the numbers on when they
+                      are off (alone it drew nothing) and is pressed only when both show. No other item moved.
+                   3. Right click on the empty page, under *Paste*: **Paste multiple…**, straight to its dialog (`PASTEMULTIPLE ?`); there when something is copied.
+Not needed:        `SELFILTER`: Home ▸ Select ▸ *Selection filter* (SR-HOME-08) has done it since S7; the box sets the kinds itself, so the test did not see it.
+Held back:         `SHIELD` in the menu of a wire. A shield group still shows nowhere (no drawing, table or field), and CR-32 d keeps it off the screen until it does.
+Not in it:         the keys Alt+Left / Alt+Right and mouse buttons 4 / 5 of XR-06; a page opened by its tab or in the list is no jump and is not in the history.
+File format:       none.
 
 ### CR-49  Ready for a second workspace and for plugins    Status: Proposed 2026-12-19
 Raised:            2026-12-19, as CR-47. Comes after the Schematic sign-off (S9), before U4 (harness).

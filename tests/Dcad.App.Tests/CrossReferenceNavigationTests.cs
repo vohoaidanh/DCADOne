@@ -121,6 +121,12 @@ public sealed class CrossReferenceNavigationTests
         Assert.Equal(setup.Sheet2, pages.Active?.SheetId);
         Assert.True(pages.Navigation.CanNavigateBack);
         Assert.False(pages.Navigation.CanNavigateForward);
+
+        // CR-58: the buttons on View do the same.
+        setup.Shell.Ribbon.FindItem("SR-VIEW-13")!.Command.Execute(null);
+        Assert.Equal(setup.Sheet1, pages.Active?.SheetId);
+        setup.Shell.Ribbon.FindItem("SR-VIEW-14")!.Command.Execute(null);
+        Assert.Equal(setup.Sheet2, pages.Active?.SheetId);
     }
 
     [AvaloniaFact]

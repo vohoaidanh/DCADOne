@@ -90,6 +90,7 @@
   <data name="ContextCopy" xml:space="preserve"><value>Copy</value></data>
   <data name="ContextCut" xml:space="preserve"><value>Cut</value></data>
   <data name="ContextPaste" xml:space="preserve"><value>Paste</value></data>
+  <data name="ContextPasteMultiple" xml:space="preserve"><value>Paste multiple</value></data>
   <data name="ContextDeleteDevice" xml:space="preserve"><value>Delete device</value></data>
   <data name="ContextSelectDevice" xml:space="preserve"><value>Select all symbols of this device</value></data>
   <data name="ContextSelectPart" xml:space="preserve"><value>Select all of this part</value></data>

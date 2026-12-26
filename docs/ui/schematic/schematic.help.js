@@ -250,6 +250,11 @@
     'SR-VIEW-12': H('Show or hide the signal names drawn on the wires, on screen and in print. The names stay in the tables either way.',
       'Hiện hoặc ẩn tên tín hiệu vẽ trên dây, cả trên màn hình và bản in. Tên vẫn có trong các bảng dù hiện hay ẩn.'),
     'SR-VIEW-09': H('Show or hide the cross-references (where the other end or piece is drawn).', 'Hiện hoặc ẩn tham chiếu chéo (nơi vẽ đầu dây hoặc phần còn lại).'),
+    'SR-VIEW-13': H('After a jump (a cross-reference, Go to related, Show all locations, a click on a check result) this goes back to the page and place you came from.',
+      'Sau khi nhảy tới chỗ khác (tham chiếu chéo, tới phần liên quan, xem mọi vị trí, bấm vào một lỗi kiểm tra), bấm để quay lại đúng trang và chỗ đang xem trước đó.'),
+    'SR-VIEW-14': H('Go again to the place Back came from.', 'Đi lại tới chỗ vừa rời đi bằng Quay lại.'),
+    'SR-VIEW-15': H('Write the size and colour of each wire beside its number, on screen and in print. Wire numbers are turned on with it.',
+      'Ghi tiết diện và màu của từng dây cạnh số dây, trên màn hình và bản in. Số dây được bật cùng lúc.'),
     'SR-VIEW-10': H('Show or hide the grid; snapping is set apart (F7).', 'Hiện hoặc ẩn lưới; bám lưới bật riêng (F7).'),
     'SR-VIEW-11': H('Show the check marks on the items that have issues.', 'Hiện dấu lỗi kiểm tra trên các mục có lỗi.'),
 

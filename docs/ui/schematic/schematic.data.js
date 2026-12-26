@@ -149,7 +149,9 @@ ribbon: [
    { id:'SR-VIEW-02', en:'Fit content', vi:'Vừa nội dung', icon:'fit-content', size:'S', key:'Ctrl+8', step:'U2.5', spec:'CV-02', does:'All content in view (ZOOM E).' },
    { id:'SR-VIEW-03', en:'Zoom selection', vi:'Vừa vùng chọn', icon:'zoom-selection', size:'S', key:'Ctrl+7', step:'U3.1', spec:'CV-02', does:'Selection in view.' },
    { id:'SR-VIEW-04', en:'Zoom window', vi:'Phóng khung', icon:'zoom-window', size:'S', key:'Z W', step:'U3.1', spec:'CV-02', does:'Drag a rectangle to zoom into.' },
-   { id:'SR-VIEW-05', en:'100 %', vi:'100 %', icon:'zoom-100', size:'S', key:'Ctrl+0', step:'U3.1', spec:'CV-02', does:'Real size on screen.' } ]},
+   { id:'SR-VIEW-05', en:'100 %', vi:'100 %', icon:'zoom-100', size:'S', key:'Ctrl+0', step:'U3.1', spec:'CV-02', does:'Real size on screen.' },
+   { id:'SR-VIEW-13', en:'Back', vi:'Quay lại', icon:'view-back', size:'S', step:'S9', spec:'XR-06', does:'CR-58: to the place seen before the last jump (page, view, selection).' },
+   { id:'SR-VIEW-14', en:'Forward', vi:'Đi tiếp', icon:'view-forward', size:'S', step:'S9', spec:'XR-06', does:'CR-58: to the place Back came from.' } ]},
   { id:'show', en:'Show', vi:'Hiển thị', items:[
    { id:'SR-VIEW-06', en:'Pin numbers', vi:'Số chân', icon:'pin-numbers', size:'T', step:'U3.2', spec:'SY-13', does:'Show / hide pin numbers (project setting).' },
    { id:'SR-VIEW-07', en:'Wire numbers', vi:'Số dây', icon:'wire-number', size:'T', step:'U3.4', spec:'WR-16', does:'Show / hide wire numbers.' },
@@ -157,7 +159,8 @@ ribbon: [
    { id:'SR-VIEW-09', en:'Cross-references', vi:'Tham chiếu chéo', icon:'cross-references', size:'T', step:'U3.8', spec:'XR-03', does:'Show / hide cross-reference texts.' },
    { id:'SR-VIEW-12', en:'Signal names', vi:'Tên tín hiệu', icon:'signal-name', size:'T', step:'S9', does:'CR-32: show / hide the signal names (project setting, print too).' },
    { id:'SR-VIEW-10', en:'Grid', vi:'Lưới', icon:'grid', size:'T', step:'U3.1', spec:'CV-04', does:'Show / hide the grid (snap independent).' },
-   { id:'SR-VIEW-11', en:'DRC markers', vi:'Dấu lỗi DRC', icon:'drc-markers', size:'T', step:'U3.10', does:'Same setting as Check ▸ Show markers.' } ]},
+   { id:'SR-VIEW-11', en:'DRC markers', vi:'Dấu lỗi DRC', icon:'drc-markers', size:'T', step:'U3.10', does:'Same setting as Check ▸ Show markers.' },
+   { id:'SR-VIEW-15', en:'Wire data', vi:'Thông số dây', icon:'wire-data', size:'T', step:'S9', spec:'WR-17', does:'CR-58: size and colour written beside the wire numbers (project setting, print too); turns the wire numbers on when they are off.' } ]},
   { id:'snap', en:'Snap', vi:'Bắt điểm', items:[
    { id:'SR-HOME-17', en:'Grid snap', vi:'Bắt lưới', icon:'grid-snap', size:'T', key:'F7', step:'U2.5', spec:'CV-05', does:'Toggle grid snap.' },
    { id:'SR-HOME-18', en:'Object snap', vi:'Bắt đối tượng', icon:'object-snap', size:'T', key:'F3', step:'U2.5', spec:'CV-05', does:'Toggle pin / endpoint / segment snap.' },
@@ -241,7 +244,7 @@ tools: [
    secs:[['Tool options',[['Device','(new) F3 ▾'],['Part','(generic) Fuse ▾'],['Value','20 ▾ A'],['Rotation','0° ▾'],['Then place remaining symbols','on']]],['Keys',[['V','edit the value'],['Space / R','rotate'],['M','mirror'],['Tab','next role'],['Esc','back, then leave']]]] }
 ],
 ctx: [
- { id:'SC-CTX-01', en:'Empty canvas', vi:'Vùng trống', step:'U2.5', entries:['Repeat <last command>','SR-HOME-01','SR-INS-01','SR-INS-02','SR-INS-10','SR-VIEW-01','SR-PAGE-08'] },
+ { id:'SC-CTX-01', en:'Empty canvas', vi:'Vùng trống', step:'U2.5', entries:['Repeat <last command>','SR-HOME-01','Paste multiple…','SR-INS-01','SR-INS-02','SR-INS-10','SR-VIEW-01','SR-PAGE-08'] },
  { id:'SC-CTX-02', en:'Symbol', vi:'Ký hiệu', step:'U2.5', entries:['SR-HOME-09','SR-HOME-10','SR-HOME-11','SR-SYM-05','SR-SYM-07','SR-SYM-04','SR-DEV-05','SR-DEV-07','SR-DEV-06','SR-HOME-03','SR-DEV-01','Delete symbol (Del)','Delete device (Shift+Del)'] },
  { id:'SC-CTX-03', en:'Wire', vi:'Dây', step:'U2.5', entries:['SR-WIRE-10','SR-WT-07','SR-WIRE-07','SR-WIRE-11','SR-WIRE-14','SR-WT-09','SR-WIRE-13','SR-HOME-15','Wire properties… (DL-03)','Delete wire (Del)'] },
  { id:'SC-CTX-04', en:'Wire segment', vi:'Đoạn dây', step:'U3.4', entries:['SR-WIRE-08','SR-WIRE-09','Remove bend','SR-WIRE-07'] },

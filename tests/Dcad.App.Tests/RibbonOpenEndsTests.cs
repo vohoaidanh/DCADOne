@@ -162,6 +162,31 @@ public sealed class RibbonOpenEndsTests
     }
 
     [AvaloniaFact]
+    public void WireData_WritesSizeAndColourBesideTheNumbers_WhichComeOnWithThem_OneStep()
+    {
+        var p = NewProject();
+        var data = p.Shell.Ribbon.FindItem("SR-VIEW-15")!;
+        var numbers = p.Shell.Ribbon.FindItem("SR-VIEW-07")!;
+        Assert.True(data.IsAvailable);
+        Assert.False(data.IsChecked);
+        numbers.IsChecked = false;
+        var steps = p.Store.UndoSteps.Count;
+
+        data.IsChecked = true; // runs WIRESPECS: with the numbers hidden it would show nothing
+        Assert.True(p.Store.Current.Settings.Drawing is { ShowWireSpecs: true, ShowWireNumbers: true });
+        Assert.True(data.IsChecked && numbers.IsChecked);
+        Assert.Equal(steps + 1, p.Store.UndoSteps.Count);
+
+        numbers.IsChecked = false; // what is not on the page is not shown pressed
+        Assert.False(data.IsChecked);
+        data.IsChecked = true;
+        Assert.True(p.Store.Current.Settings.Drawing is { ShowWireSpecs: true, ShowWireNumbers: true });
+
+        data.IsChecked = false;
+        Assert.True(p.Store.Current.Settings.Drawing is { ShowWireSpecs: false, ShowWireNumbers: true });
+    }
+
+    [AvaloniaFact]
     public void LockPosition_TogglesBySelection_AndShowsPressed()
     {
         var p = NewProject();

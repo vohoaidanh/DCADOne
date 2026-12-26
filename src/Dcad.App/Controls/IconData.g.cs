@@ -1086,6 +1086,20 @@ public static class IconData
             new("M15 6.5H20.5V11", null, IconRole.Orange, 1.8, 1, null, false, false),
             new("M20.5 13.2L22.42 10.8L18.58 10.8Z", IconRole.Orange, null, 0, 1, null, false, false),
             new("M20.5 17.5H15.5", null, IconRole.Orange, 1.8, 1, null, false, false)], 0, 0, 24),
+        ["view-back"] = new([
+            new("M3 8L3 3L8 3", null, IconRole.Blue, 2, 1, null, false, false),
+            new("M16 3L21 3L21 8", null, IconRole.Blue, 2, 1, null, false, false),
+            new("M21 16L21 21L16 21", null, IconRole.Blue, 2, 1, null, false, false),
+            new("M8 21L3 21L3 16", null, IconRole.Blue, 2, 1, null, false, false),
+            new("M17 12L8.5 12", null, IconRole.Blue, 2.4, 1, null, true, false),
+            new("M11.5 8L7.5 12L11.5 16", null, IconRole.Blue, 2.4, 1, null, true, true)], 0, 0, 24),
+        ["view-forward"] = new([
+            new("M3 8L3 3L8 3", null, IconRole.Blue, 2, 1, null, false, false),
+            new("M16 3L21 3L21 8", null, IconRole.Blue, 2, 1, null, false, false),
+            new("M21 16L21 21L16 21", null, IconRole.Blue, 2, 1, null, false, false),
+            new("M8 21L3 21L3 16", null, IconRole.Blue, 2, 1, null, false, false),
+            new("M7 12L15.5 12", null, IconRole.Blue, 2.4, 1, null, true, false),
+            new("M12.5 8L16.5 12L12.5 16", null, IconRole.Blue, 2.4, 1, null, true, true)], 0, 0, 24),
         ["welcome"] = new([
             new("M4.2 3H9.8A1.2 1.2 0 0 1 11 4.2V9.8A1.2 1.2 0 0 1 9.8 11H4.2A1.2 1.2 0 0 1 3 9.8V4.2A1.2 1.2 0 0 1 4.2 3Z", IconRole.Blue, IconRole.Ink, 1, 1, null, false, false),
             new("M14.2 3H19.8A1.2 1.2 0 0 1 21 4.2V9.8A1.2 1.2 0 0 1 19.8 11H14.2A1.2 1.2 0 0 1 13 9.8V4.2A1.2 1.2 0 0 1 14.2 3Z", IconRole.Teal, IconRole.Ink, 1, 1, null, false, false),
@@ -1099,6 +1113,11 @@ public static class IconData
             new("M3 6L21 6", null, IconRole.Red, 3, 1, null, true, false),
             new("M3 12L21 12", null, IconRole.Yellow, 3, 1, null, true, false),
             new("M3 18L21 18", null, IconRole.Blue, 3, 1, null, true, false)], 0, 0, 24),
+        ["wire-data"] = new([
+            new("M2 19L22 19", null, IconRole.Blue, 2.2, 1, null, true, true),
+            new("M3.7 4H20.3A1.2 1.2 0 0 1 21.5 5.2V12.8A1.2 1.2 0 0 1 20.3 14H3.7A1.2 1.2 0 0 1 2.5 12.8V5.2A1.2 1.2 0 0 1 3.7 4Z", IconRole.Paper, IconRole.Ink, 1.3, 1, null, false, false),
+            new("M5.5 9L11 9", null, IconRole.Ink, 1.6, 1, null, false, false),
+            new("M13.8 6.5H18.2A0.8 0.8 0 0 1 19 7.3V10.7A0.8 0.8 0 0 1 18.2 11.5H13.8A0.8 0.8 0 0 1 13 10.7V7.3A0.8 0.8 0 0 1 13.8 6.5Z", IconRole.Red, null, 0, 1, null, false, false)], 0, 0, 24),
         ["wire-list"] = new([
             new("M4.2 3H18.8A1.2 1.2 0 0 1 20 4.2V18.8A1.2 1.2 0 0 1 18.8 20H4.2A1.2 1.2 0 0 1 3 18.8V4.2A1.2 1.2 0 0 1 4.2 3Z", IconRole.Paper, IconRole.Ink, 1.5, 1, null, false, false),
             new("M3.75 3.75H19.25V7.25H3.75Z", IconRole.Blue, null, 0, 1, null, false, false),

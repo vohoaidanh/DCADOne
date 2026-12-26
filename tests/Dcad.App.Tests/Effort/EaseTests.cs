@@ -72,6 +72,40 @@ public sealed class EaseTests
         Assert.Contains(palette.Groups[0].Items, i => i.Title == part.Title);
     }
 
+    [AvaloniaTheory]
+    [InlineData("en", 1366)]
+    [InlineData("vi", 1366)]
+    public void WhatWasOnlyTyped_IsOnTheViewTab_AndInTheMenuOfThePage(string language, double width)
+    {
+        using var app = Open(language, "places-" + language, width);
+        var page = SchematicPages.For(app.Shell.Host).Active!;
+        app.Shell.Ribbon.SelectedTab = app.Shell.Ribbon.Tabs.Single(t => t.Id == "view");
+        app.Window.Settle();
+        app.Look("view tab");
+        foreach (var id in new[] { "SR-VIEW-13", "SR-VIEW-14", "SR-VIEW-15" })
+        {
+            Assert.True(app.Shell.Ribbon.FindItem(id)!.IsAvailable);
+        }
+
+        // Nothing copied: nothing to paste many times.
+        Assert.DoesNotContain(PageContextMenu.Entries(app.Shell.Host, page), e => e.CommandLine.StartsWith("PASTEMULTIPLE", StringComparison.Ordinal));
+        Assert.True(app.Shell.Session.Store!.Execute(new Core.Commands.Sheets.AddText(page.SheetId, new TextNote { Id = TextNoteId.New(), Text = "note", Position = new Point2(60, 60) })).Succeeded);
+        app.Run("SELECTALL");
+        app.Run("COPY");
+        page.State.ReplaceSelection([]);
+
+        var entry = PageContextMenu.Entries(app.Shell.Host, page).Single(e => e.CommandLine.StartsWith("PASTEMULTIPLE", StringComparison.Ordinal));
+        app.Answer<PasteMultipleViewModel>(d =>
+        {
+            d.Count = 3;
+            d.PasteCommand.Execute(null);
+        });
+        app.Run(entry.CommandLine);
+        WholeAppRun.Settle();
+        Assert.Contains(nameof(PasteMultipleDialog), app.Dialogs);
+        Assert.Equal(4, app.Shell.Session.Store!.Current.Sheets[page.SheetId].Texts.Count);
+    }
+
     [AvaloniaFact]
     public void APickedGround_IsAPlaceOfTheProjectsGroundPoint_InItsOwnStyle()
     {
