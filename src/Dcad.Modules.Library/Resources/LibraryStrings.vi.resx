@@ -819,4 +819,5 @@
   <data name="ChannelsAlso" xml:space="preserve"><value>Cũng dùng làm…</value></data>
   <data name="ChannelAlsoTitle" xml:space="preserve"><value>Kênh này còn chuyển được sang:</value></data>
   <data name="ChannelAlsoTip" xml:space="preserve"><value>Các loại khác mà kênh này chuyển sang được trong dự án</value></data>
+  <data name="VocabularyConnection" xml:space="preserve"><value>Dây bắt vào</value></data>
 </root>

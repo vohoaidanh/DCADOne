@@ -26,7 +26,8 @@
         "W",
         "DF"
       ],
-      "source": true
+      "source": true,
+      "connection": "stud"
     },
     {
       "id": "dcad/battery",
@@ -42,7 +43,8 @@
         "voltage",
         "capacity"
       ],
-      "source": true
+      "source": true,
+      "connection": "stud"
     },
     {
       "id": "dcad/circuit-breaker",
@@ -63,7 +65,8 @@
       ],
       "properties": [
         "rating"
-      ]
+      ],
+      "connection": "blade"
     },
     {
       "id": "dcad/coil",
@@ -87,7 +90,8 @@
         "coilResistance",
         "coilPower"
       ],
-      "main": true
+      "main": true,
+      "connection": "blade"
     },
     {
       "id": "dcad/contact-co",
@@ -116,7 +120,8 @@
         "ratedCurrentNO",
         "ratedCurrentNC",
         "ratedVoltage"
-      ]
+      ],
+      "connection": "blade"
     },
     {
       "id": "dcad/contact-nc",
@@ -139,7 +144,8 @@
         "ratedCurrentNC",
         "ratedVoltage"
       ],
-      "startsIn": "electrical/relays"
+      "startsIn": "electrical/relays",
+      "connection": "blade"
     },
     {
       "id": "dcad/contact-no",
@@ -162,7 +168,8 @@
         "ratedCurrentNO",
         "ratedVoltage"
       ],
-      "startsIn": "electrical/relays"
+      "startsIn": "electrical/relays",
+      "connection": "blade"
     },
     {
       "id": "dcad/emergency-stop",
@@ -180,7 +187,8 @@
           "b": "12",
           "kind": "contactNC"
         }
-      ]
+      ],
+      "connection": "blade"
     },
     {
       "id": "dcad/fuse",
@@ -201,7 +209,8 @@
       ],
       "properties": [
         "rating"
-      ]
+      ],
+      "connection": "blade"
     },
     {
       "id": "dcad/fusible-link",
@@ -222,7 +231,8 @@
       ],
       "properties": [
         "rating"
-      ]
+      ],
+      "connection": "stud"
     },
     {
       "id": "dcad/horn",
@@ -243,7 +253,8 @@
       ],
       "properties": [
         "ratedCurrent"
-      ]
+      ],
+      "connection": "blade"
     },
     {
       "id": "dcad/io-ai",
@@ -500,7 +511,8 @@
       "optional": [
         "45"
       ],
-      "startsIn": "electrical/loads/motor"
+      "startsIn": "electrical/loads/motor",
+      "connection": "stud"
     },
     {
       "id": "dcad/switch-ignition",
@@ -531,7 +543,8 @@
           "b": "2",
           "kind": "contactNO"
         }
-      ]
+      ],
+      "connection": "blade"
     }
   ]
 }

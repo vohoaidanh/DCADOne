@@ -819,4 +819,5 @@
   <data name="ChannelsAlso" xml:space="preserve"><value>Can also be…</value></data>
   <data name="ChannelAlsoTitle" xml:space="preserve"><value>The channel can also be set to:</value></data>
   <data name="ChannelAlsoTip" xml:space="preserve"><value>The other kinds this channel can be set to in a project</value></data>
+  <data name="VocabularyConnection" xml:space="preserve"><value>Wires land on</value></data>
 </root>

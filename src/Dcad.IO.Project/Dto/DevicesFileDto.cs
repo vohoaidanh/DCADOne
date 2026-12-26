@@ -34,6 +34,9 @@ internal sealed class DeviceDto
 
     public Guid? Parent { get; set; }
 
+    /// <summary>CR-54: what wires land on, said for a device with no part.</summary>
+    public PortKind? Connection { get; set; }
+
     public string? Variant { get; set; }
 
 

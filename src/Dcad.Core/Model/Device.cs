@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using Dcad.Core.Collections;
+using Dcad.Core.Library;
 
 namespace Dcad.Core.Model;
 
@@ -31,6 +32,10 @@ public sealed record Device
     public string? Location { get; init; }
 
     public DeviceId? ParentId { get; init; }
+
+    /// <summary>CR-54: what wires land on, said by the engineer for a device with no part; null = as its functions' type says
+    /// (<see cref="DeviceParts.ConnectionOf"/>). A part's ports say it themselves, so this waits while the device has one.</summary>
+    public PortKind? Connection { get; init; }
 
     public string? VariantExpr { get; init; }
 

@@ -35,6 +35,7 @@ public static class FunctionTypesFile
             Main = f.Main ?? false,
             Source = f.Source ?? f.Group == "source",
             StartsIn = f.StartsIn,
+            Connection = f.Connection,
             Io = f.Io,
             Ext = Map.Strings(f.Ext),
         })];
@@ -61,6 +62,7 @@ public static class FunctionTypesFile
             Main = Map.Flag(t.Main),
             Source = Map.Flag(t.Source),
             StartsIn = t.StartsIn,
+            Connection = t.Connection,
             Io = t.Io,
             Ext = Map.Strings(t.Ext),
         })],

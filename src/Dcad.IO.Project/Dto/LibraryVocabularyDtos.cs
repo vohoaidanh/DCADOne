@@ -45,6 +45,9 @@ internal sealed class FunctionTypeDto
     /// <summary>The product group a part or device of this type starts in, when no group starts with it.</summary>
     public ProductGroupId? StartsIn { get; set; }
 
+    /// <summary>CR-54: what a wire lands on at a device of this type with no part; absent = a connector.</summary>
+    public PortKind? Connection { get; set; }
+
     public IoKind? Io { get; set; }
 
     public SortedDictionary<string, string>? Ext { get; set; }

@@ -49,7 +49,7 @@ public static class DeviceParts
         if (!Bodies.TryGetValue(device, out var cached) || !ReferenceEquals(cached.Types, document.LocalFunctionTypes)
             || !ReferenceEquals(cached.Revision, catalog.Revision))
         {
-            cached = new BodyEntry(document.LocalFunctionTypes, catalog.Revision, MakeBody(device, PartFunctions.BlockLookup(document, catalog), catalog));
+            cached = new BodyEntry(document.LocalFunctionTypes, catalog.Revision, MakeBody(document, device, PartFunctions.BlockLookup(document, catalog), catalog));
             Bodies.AddOrUpdate(device, cached);
         }
 
@@ -67,6 +67,13 @@ public static class DeviceParts
         return device.Parts.Count == 0 && !ConnectionDevices.Is(device);
     }
 
+    /// <summary>
+    /// CR-54: what wires land on at the device - its main part's first port; for a device with no part what the engineer said,
+    /// else what its first function's type says. Null when nothing is known of it (a part that cannot be found, no function).
+    /// </summary>
+    public static PortKind? ConnectionOf(ProjectDocument document, IPartCatalog catalog, Device device) =>
+        TryBody(document, catalog, device, out var body) && body.ConnectionPoints.Count > 0 ? body.ConnectionPoints[0].Kind : null;
+
     /// <summary>True for the part <see cref="TryBody"/> makes of a device with no part (never a real part).</summary>
     public static bool IsBody(Part part)
     {
@@ -80,9 +87,9 @@ public static class DeviceParts
 
     private sealed record BodyEntry(object Types, object Revision, Part Body);
 
-    private static Part MakeBody(Device device, Func<FunctionTypeId, FunctionDefinition?> find, IPartCatalog catalog)
+    private static Part MakeBody(ProjectDocument document, Device device, Func<FunctionTypeId, FunctionDefinition?> find, IPartCatalog catalog)
     {
-        var ports = new List<(string Port, List<string> Pins)>();
+        var ports = new List<(string Port, List<string> Pins, PortKind Kind)>();
         var functions = new List<PartFunction>();
         foreach (var (id, function) in device.Functions)
         {
@@ -92,7 +99,7 @@ public static class DeviceParts
                 var port = ports.FirstOrDefault(p => p.Port == pin.Port);
                 if (port.Pins is null)
                 {
-                    port = (pin.Port, []);
+                    port = (pin.Port, [], device.Connection ?? FunctionTypes.ConnectionOf(document, catalog, function.Type));
                     ports.Add(port);
                 }
 
@@ -113,7 +120,7 @@ public static class DeviceParts
             Group = ConnectionDevices.Is(device) || device.Functions.Count == 0
                 ? ConnectionDevices.GroupOf(device)
                 : ProductGroups.StartingWith(catalog, device.Functions.Values.First().Type) ?? ProductGroupId.Generic,
-            ConnectionPoints = [.. ports.Select(p => new PortDef { Id = p.Port, Pins = [.. p.Pins.Select(pin => new PinDef { Id = pin })] })],
+            ConnectionPoints = [.. ports.Select(p => new PortDef { Id = p.Port, Kind = p.Kind, Pins = [.. p.Pins.Select(pin => new PinDef { Id = pin })] })],
             Functions = [.. functions],
         };
     }

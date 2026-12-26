@@ -47,6 +47,7 @@ internal static class DeviceMapper
         Description = Map.Text(d.Description),
         Location = d.Location,
         Parent = d.ParentId?.Value,
+        Connection = d.Connection,
         Variant = d.VariantExpr,
         PinNotes = Map.List(d.PinNotes, n => new PinNoteDto { Port = n.Key.Port, Pin = n.Key.Pin, Note = n.Value }),
         HarnessConnectors = Map.List(d.HarnessConnectors, c => new HarnessConnectorDto
@@ -91,6 +92,7 @@ internal static class DeviceMapper
         Description = d.Description ?? string.Empty,
         Location = d.Location,
         ParentId = d.Parent is { } parent ? new DeviceId(parent) : null,
+        Connection = d.Connection,
         VariantExpr = d.Variant,
         PinNotes = Map.Dictionary(
             (d.PinNotes ?? []).Select(n => new KeyValuePair<LocalPinRef, string>(new LocalPinRef(n.Port, n.Pin), n.Note)),

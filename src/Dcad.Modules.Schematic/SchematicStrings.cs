@@ -456,6 +456,20 @@ public static class SchematicStrings
 
     public static string HintDeviceParent => Get(nameof(HintDeviceParent));
 
+    public static string DeviceConnection => Get(nameof(DeviceConnection));
+
+    public static string HintDeviceConnection => Get(nameof(HintDeviceConnection));
+
+    public static string ConnectionConnector => Get(nameof(ConnectionConnector));
+
+    public static string ConnectionStud => Get(nameof(ConnectionStud));
+
+    public static string ConnectionBlade => Get(nameof(ConnectionBlade));
+
+    public static string ConnectionSolder => Get(nameof(ConnectionSolder));
+
+    public static string ConnectionFlyingLead => Get(nameof(ConnectionFlyingLead));
+
     public static string IoKindName(Dcad.Core.Library.IoKind kind) => Get("IoKind" + kind.ToString());
 
     public static string DeviceFullyPlaced => Get(nameof(DeviceFullyPlaced));

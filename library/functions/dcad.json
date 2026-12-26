@@ -26,7 +26,8 @@
         "W",
         "DF"
       ],
-      "source": true
+      "source": true,
+      "connection": "stud"
     },
     {
       "id": "dcad/battery",
@@ -42,7 +43,8 @@
         "voltage",
         "capacity"
       ],
-      "source": true
+      "source": true,
+      "connection": "stud"
     },
     {
       "id": "dcad/battery-disconnect",
@@ -64,7 +66,8 @@
       "properties": [
         "ratedCurrentNO",
         "ratedVoltage"
-      ]
+      ],
+      "connection": "stud"
     },
     {
       "id": "dcad/can-node",
@@ -108,7 +111,8 @@
       ],
       "properties": [
         "capacitance"
-      ]
+      ],
+      "connection": "solder"
     },
     {
       "id": "dcad/capacitor-polarized",
@@ -123,7 +127,8 @@
       "properties": [
         "capacitance"
       ],
-      "startsIn": "electrical/electronic/capacitor"
+      "startsIn": "electrical/electronic/capacitor",
+      "connection": "solder"
     },
     {
       "id": "dcad/circuit-breaker",
@@ -144,7 +149,8 @@
       ],
       "properties": [
         "rating"
-      ]
+      ],
+      "connection": "blade"
     },
     {
       "id": "dcad/coil",
@@ -168,7 +174,8 @@
         "coilResistance",
         "coilPower"
       ],
-      "main": true
+      "main": true,
+      "connection": "blade"
     },
     {
       "id": "dcad/contact-co",
@@ -197,7 +204,8 @@
         "ratedCurrentNO",
         "ratedCurrentNC",
         "ratedVoltage"
-      ]
+      ],
+      "connection": "blade"
     },
     {
       "id": "dcad/contact-nc",
@@ -220,7 +228,8 @@
         "ratedCurrentNC",
         "ratedVoltage"
       ],
-      "startsIn": "electrical/relays"
+      "startsIn": "electrical/relays",
+      "connection": "blade"
     },
     {
       "id": "dcad/contact-no",
@@ -243,7 +252,8 @@
         "ratedCurrentNO",
         "ratedVoltage"
       ],
-      "startsIn": "electrical/relays"
+      "startsIn": "electrical/relays",
+      "connection": "blade"
     },
     {
       "id": "dcad/contact-power-no",
@@ -265,7 +275,8 @@
       "properties": [
         "ratedCurrentNO",
         "ratedVoltage"
-      ]
+      ],
+      "connection": "stud"
     },
     {
       "id": "dcad/dc-dc",
@@ -364,7 +375,8 @@
       "points": [
         "A",
         "K"
-      ]
+      ],
+      "connection": "solder"
     },
     {
       "id": "dcad/diode-zener",
@@ -376,7 +388,8 @@
         "A",
         "K"
       ],
-      "startsIn": "electrical/electronic/diode"
+      "startsIn": "electrical/electronic/diode",
+      "connection": "solder"
     },
     {
       "id": "dcad/emergency-stop",
@@ -394,7 +407,8 @@
           "b": "12",
           "kind": "contactNC"
         }
-      ]
+      ],
+      "connection": "blade"
     },
     {
       "id": "dcad/fuse",
@@ -415,7 +429,8 @@
       ],
       "properties": [
         "rating"
-      ]
+      ],
+      "connection": "blade"
     },
     {
       "id": "dcad/fusible-link",
@@ -436,7 +451,8 @@
       ],
       "properties": [
         "rating"
-      ]
+      ],
+      "connection": "stud"
     },
     {
       "id": "dcad/heater",
@@ -479,7 +495,8 @@
       ],
       "properties": [
         "ratedCurrent"
-      ]
+      ],
+      "connection": "blade"
     },
     {
       "id": "dcad/inductor",
@@ -500,7 +517,8 @@
       ],
       "properties": [
         "inductance"
-      ]
+      ],
+      "connection": "solder"
     },
     {
       "id": "dcad/io-ai",
@@ -910,7 +928,8 @@
       ],
       "properties": [
         "ratedCurrent"
-      ]
+      ],
+      "connection": "solder"
     },
     {
       "id": "dcad/limit-switch-nc",
@@ -969,7 +988,8 @@
         "D",
         "S"
       ],
-      "startsIn": "electrical/electronic/transistor"
+      "startsIn": "electrical/electronic/transistor",
+      "connection": "solder"
     },
     {
       "id": "dcad/mosfet-p",
@@ -982,7 +1002,8 @@
         "S",
         "D"
       ],
-      "startsIn": "electrical/electronic/transistor"
+      "startsIn": "electrical/electronic/transistor",
+      "connection": "solder"
     },
     {
       "id": "dcad/motor",
@@ -1075,7 +1096,8 @@
         "2",
         "3"
       ],
-      "startsIn": "electrical/electronic/resistor"
+      "startsIn": "electrical/electronic/resistor",
+      "connection": "solder"
     },
     {
       "id": "dcad/pressure-switch",
@@ -1116,7 +1138,8 @@
           "b": "2",
           "kind": "contactNO"
         }
-      ]
+      ],
+      "connection": "blade"
     },
     {
       "id": "dcad/push-button-nc",
@@ -1139,7 +1162,8 @@
         "ratedCurrentNC",
         "ratedVoltage"
       ],
-      "startsIn": "electrical/switches/push-button"
+      "startsIn": "electrical/switches/push-button",
+      "connection": "blade"
     },
     {
       "id": "dcad/resistor",
@@ -1160,7 +1184,8 @@
       ],
       "properties": [
         "resistance"
-      ]
+      ],
+      "connection": "solder"
     },
     {
       "id": "dcad/safety-input",
@@ -1231,7 +1256,8 @@
         "resistance",
         "maxCurrent"
       ],
-      "startsIn": "electrical/sensing"
+      "startsIn": "electrical/sensing",
+      "connection": "stud"
     },
     {
       "id": "dcad/solenoid",
@@ -1291,7 +1317,8 @@
       "optional": [
         "45"
       ],
-      "startsIn": "electrical/loads/motor"
+      "startsIn": "electrical/loads/motor",
+      "connection": "stud"
     },
     {
       "id": "dcad/switch-changeover",
@@ -1321,7 +1348,8 @@
         "ratedCurrentNC",
         "ratedVoltage"
       ],
-      "startsIn": "electrical/switches/toggle"
+      "startsIn": "electrical/switches/toggle",
+      "connection": "blade"
     },
     {
       "id": "dcad/switch-ignition",
@@ -1365,7 +1393,8 @@
           "b": "2",
           "kind": "contactNO"
         }
-      ]
+      ],
+      "connection": "blade"
     },
     {
       "id": "dcad/terminal",
@@ -1387,7 +1416,8 @@
         "B",
         "C",
         "E"
-      ]
+      ],
+      "connection": "solder"
     },
     {
       "id": "dcad/transistor-pnp",
@@ -1400,7 +1430,8 @@
         "E",
         "C"
       ],
-      "startsIn": "electrical/electronic/transistor"
+      "startsIn": "electrical/electronic/transistor",
+      "connection": "solder"
     },
     {
       "id": "dcad/tvs",
@@ -1414,7 +1445,8 @@
       ],
       "properties": [
         "voltage"
-      ]
+      ],
+      "connection": "solder"
     }
   ]
 }

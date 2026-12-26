@@ -9,11 +9,14 @@ using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.Canvas.Rendering;
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Devices;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Commands.Wires;
+using Dcad.Core.Library;
 using Dcad.Core.Model;
+using Dcad.Modules.Schematic;
 using Dcad.Modules.Schematic.Devices;
 using Dcad.Modules.Schematic.Navigation;
 using Dcad.Modules.Schematic.Pages;
@@ -149,6 +152,37 @@ public sealed class SelectionAndPropertiesTests
 
         // The origin canvas keeps exactly what the user picked (no feedback adding E1's other symbol).
         Assert.Equal([EntityRef.Of(s.E1OnSheet1)], s.Editor1.State.Selected);
+    }
+
+    /// <summary>CR-54: a device with no part says what wires land on; one with a part has it from the part and shows no field.</summary>
+    [Fact]
+    public void WhatWiresLandOn_IsAFieldOfADeviceWithNoPart()
+    {
+        var s = NewSetup();
+        var bare = DeviceId.New();
+        Assert.True(s.Store.Execute(new AddDevice(new Device
+        {
+            Id = bare,
+            Tag = "G1",
+            Functions = ValueDictionary<string, DeviceFunction>.Empty.SetItem("f1", new DeviceFunction
+            {
+                Type = FunctionTypes.BlackBox,
+                Points = ValueDictionary<string, LocalPinRef>.Empty.SetItem("1", new LocalPinRef("P", "1")),
+            }),
+        })).Succeeded);
+
+        s.Tree.SelectDevice(bare);
+        var field = s.Field(SchematicStrings.PropertiesDevice, SchematicStrings.DeviceConnection);
+        Assert.Equal(SchematicStrings.ConnectionConnector, field.Value);
+
+        field.Value = SchematicStrings.ConnectionStud;
+        Assert.Equal(PortKind.Stud, s.Store.Current.Devices[bare].Connection);
+
+        s.Field(SchematicStrings.PropertiesDevice, SchematicStrings.DeviceConnection).Value = SchematicStrings.ConnectionConnector;
+        Assert.Null(s.Store.Current.Devices[bare].Connection);
+
+        s.Tree.SelectDevice(s.E1);
+        Assert.DoesNotContain(s.Properties.Sections.SelectMany(x => x.Fields), f => f.Label == SchematicStrings.DeviceConnection);
     }
 
     [Fact]

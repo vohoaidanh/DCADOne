@@ -163,7 +163,7 @@ public sealed class ProjectStorageTests
     public void CrashWhileWritingTemporaryFiles_LeavesThePreviousVersionIntact()
     {
         using var temp = new TempFolder();
-        var doc = RandomDocuments.Create(12);
+        var doc = Enumerable.Range(12, 50).Select(RandomDocuments.Create).First(d => d.Wires.Count > 0); // wires.json has to change
         Storage().Save(temp.Project, doc);
         Directory.CreateDirectory(temp.File("wires.json.tmp"));
         var changed = doc with { Meta = doc.Meta with { Name = "new" }, Wires = ValueDictionary<WireId, Wire>.Empty };

@@ -15,7 +15,8 @@
         "voltage",
         "capacity"
       ],
-      "source": true
+      "source": true,
+      "connection": "stud"
     },
     {
       "id": "dcad/coil",
@@ -39,7 +40,8 @@
         "coilResistance",
         "coilPower"
       ],
-      "main": true
+      "main": true,
+      "connection": "blade"
     },
     {
       "id": "dcad/contact-co",
@@ -68,7 +70,8 @@
         "ratedCurrentNO",
         "ratedCurrentNC",
         "ratedVoltage"
-      ]
+      ],
+      "connection": "blade"
     },
     {
       "id": "dcad/fuse",
@@ -89,7 +92,8 @@
       ],
       "properties": [
         "rating"
-      ]
+      ],
+      "connection": "blade"
     },
     {
       "id": "dcad/lamp",

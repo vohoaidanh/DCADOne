@@ -55,6 +55,10 @@ public sealed record FunctionDefinition
     /// <see cref="ProductGroups.StartingWith"/> asks it.</summary>
     public ProductGroupId? StartsIn { get; init; }
 
+    /// <summary>CR-54: what a wire lands on at a device of this type that has no part yet (a battery's studs, a fuse's blades);
+    /// null = a connector. A part says it itself, by its ports (<see cref="PortDef.Kind"/>).</summary>
+    public PortKind? Connection { get; init; }
+
     /// <summary>The I/O channel kind this type is (ADR 0015); null for any other piece.</summary>
     public IoKind? Io { get; init; }
 
@@ -191,8 +195,8 @@ public static class FunctionTypes
 
     public static IReadOnlyList<FunctionDefinition> BuiltIn { get; } =
     [
-        Dynamic(Splice, "Splice", "Mối nối", 2, shortAll: true),
-        Dynamic(GroundPoint, "Ground point", "Điểm nối mát", 1, shortAll: true),
+        Dynamic(Splice, "Splice", "Mối nối", 2, shortAll: true) with { Connection = PortKind.Solder },
+        Dynamic(GroundPoint, "Ground point", "Điểm nối mát", 1, shortAll: true) with { Connection = PortKind.Stud },
         new()
         {
             // One mated cavity of an inline connector: point 1 on one half, point 2 on the other (EPLAN's plug / socket pin).
@@ -209,6 +213,16 @@ public static class FunctionTypes
     {
         ArgumentNullException.ThrowIfNull(catalog);
         return catalog.FunctionTypes.FirstOrDefault(t => t.Id == id) ?? BuiltIn.FirstOrDefault(t => t.Id == id);
+    }
+
+    /// <summary>
+    /// CR-54: what a wire lands on at a piece of type <paramref name="id"/> with no part. A project's copy made before the types
+    /// said so has nothing: then the catalog's is asked, so an old drawing knows it too.
+    /// </summary>
+    public static PortKind ConnectionOf(ProjectDocument document, IPartCatalog catalog, FunctionTypeId id)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return document.LocalFunctionTypes.GetValueOrDefault(id)?.Connection ?? Find(catalog, id)?.Connection ?? PortKind.Connector;
     }
 
     /// <summary>A function type from the project's copies, else the catalog, else the built-in ones.</summary>

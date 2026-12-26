@@ -1850,6 +1850,20 @@ Not in it:         other values of a new channel (PWM frequency, range), which a
 File format:       none.
 Affected:          `items/part-editor.md` PE-01.
 
+### CR-54  What wires land on at a device with no part    Status: Approved and built 2026-12-25 (owner: "Theo ý bạn")
+Raised:            2026-12-25, from the review of the Schematic before the harness (docs/harness D-H78).
+Found:             A device with no part was a part with one connector, whatever it is. A battery, a fuse and a relay drawn before a part
+                      is chosen would each ask the harness for a plug.
+Decision:          1. A function type says what a wire lands on at a device of it that has no part (`FunctionDefinition.Connection`: connector,
+                      stud, blade, solder, flying leads; nothing said = a connector). It is library data, a column of Library ▸ Function
+                      types. A new part of a group starts with it too.
+                   2. Properties of a device with no part has *Wires land on*. Another choice is kept on the device
+                      (`Device.Connection`); choosing what the kind says anyway keeps nothing.
+                   3. A part's ports say it themselves, so the field is not there for a device with a part.
+                   4. A project's copy of a type made before this says nothing: the library's type is asked (`FunctionTypes.ConnectionOf`).
+Read it through:   Core `DeviceParts.ConnectionOf`, or the ports of `DeviceParts.TryBody`; never the fields.
+Affected:          docs/05-file-format.md §7, `functions` and `devices` schemas, library/functions/dcad.json.
+
 ### CR-49  Ready for a second workspace and for plugins    Status: Proposed 2026-12-19
 Raised:            2026-12-19, as CR-47. Comes after the Schematic sign-off (S9), before U4 (harness).
 Found:             1. The registry takes `Tools` and `Representations` and nothing reads them; of an `EntityKinds` entry only its existence

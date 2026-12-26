@@ -132,9 +132,11 @@ public static class ProductGroups
         ArgumentNullException.ThrowIfNull(mpn);
         var pins = new List<PinDef>();
         var functions = new List<PartFunction>();
+        PortKind? connection = null; // CR-54: a new battery starts with studs, a new relay with blades
         foreach (var type in StartingFunctionsOf(catalog, group))
         {
             var block = FunctionTypes.Find(catalog, type);
+            connection ??= block?.Connection;
             var points = block?.PointNames(block.MinPoints ?? 0) ?? [];
             var map = new List<KeyValuePair<string, LocalPinRef>>();
             foreach (var point in points)
@@ -160,7 +162,7 @@ public static class ProductGroups
             Mpn = mpn.Trim(),
             Group = group,
             Provenance = new Provenance("manual"),
-            ConnectionPoints = pins.Count == 0 ? [] : [new PortDef { Id = "P", Kind = PortKind.Connector, Pins = [.. pins] }],
+            ConnectionPoints = pins.Count == 0 ? [] : [new PortDef { Id = "P", Kind = connection ?? PortKind.Connector, Pins = [.. pins] }],
             Functions = [.. functions],
         };
     }

@@ -48,7 +48,7 @@ internal sealed class RandomDocuments(int seed)
             Topologies = ValueDictionary.FromValues(topologies, t => t.Id),
             LocalParts = ValueDictionary.FromValues(Many(3, Part).Append(Part() with { Id = PartId.Parse("nul/con.x") }).DistinctBy(p => p.Id), p => p.Id),
             LocalSymbols = ValueDictionary.FromValues(Many(2, LibrarySymbolOf).Append(LibrarySymbolOf() with { Id = SymbolRef.Parse("nul/con.x") }).DistinctBy(s => s.Id), s => s.Id),
-            LocalFunctionTypes = ValueDictionary.FromValues(Many(2, () => new FunctionDefinition { Id = FunctionTypeId.Parse($"dcad/t{_r.Next(5)}"), Points = ["1", Key()] }).DistinctBy(t => t.Id), t => t.Id),
+            LocalFunctionTypes = ValueDictionary.FromValues(Many(2, () => new FunctionDefinition { Connection = Bool() ? Pick<PortKind>() : null, Id = FunctionTypeId.Parse($"dcad/t{_r.Next(5)}"), Points = ["1", Key()] }).DistinctBy(t => t.Id), t => t.Id),
             LocalProductGroups = ValueDictionary.FromValues(Many(2, () => new ProductGroup { Id = ProductGroupId.Parse($"electrical/g{_r.Next(5)}"), Kind = PartKind.Device, TagPrefix = Maybe(() => "K") }).DistinctBy(g => g.Id), g => g.Id),
             ExtFiles = ValueDictionary.Create(Many(2, () => new KeyValuePair<string, string>($"plugin-{_r.Next(3)}.x/{Key().ToLowerInvariant()}.json", Json())).DistinctBy(p => p.Key)),
         };
@@ -153,6 +153,7 @@ internal sealed class RandomDocuments(int seed)
         Description = Maybe(Text) ?? string.Empty,
         Location = Maybe(Key),
         ParentId = MaybeId(g => new DeviceId(g)),
+        Connection = Bool() ? Pick<PortKind>() : null,
         VariantExpr = Maybe(Text),
         PinNotes = ValueDictionary.Create(Many(2, () => new KeyValuePair<LocalPinRef, string>(Local(), Text())).DistinctBy(p => p.Key)),
         HarnessConnectors = ValueDictionary.FromValues(Many(2, Connector).DistinctBy(c => c.PortId), c => c.PortId),

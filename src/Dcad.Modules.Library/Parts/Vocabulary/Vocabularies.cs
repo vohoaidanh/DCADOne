@@ -174,6 +174,8 @@ public sealed class FunctionTypeVocabulary : IVocabulary
             (f, t) => VocabularyText.ReadYesNo(t) is { } on ? f with { Source = on } : null),
         VocabularyText.Column<FunctionDefinition>("startsIn", LibraryStrings.VocabularyStartsIn, f => f.StartsIn?.Value ?? string.Empty,
             (f, t) => t.Trim().Length == 0 ? f with { StartsIn = null } : ProductGroupId.TryParse(t.Trim(), out var group) ? f with { StartsIn = group } : null),
+        VocabularyText.Column<FunctionDefinition>("connection", LibraryStrings.VocabularyConnection, f => f.Connection?.ToString() ?? string.Empty,
+            (f, t) => t.Trim().Length == 0 ? f with { Connection = null } : Enum.TryParse<PortKind>(t.Trim(), true, out var kind) && Enum.IsDefined(kind) ? f with { Connection = kind } : null),
         VocabularyText.Column<FunctionDefinition>("io", LibraryStrings.VocabularyIo, f => f.Io?.ToString() ?? string.Empty,
             (f, t) => t.Trim().Length == 0 ? f with { Io = null } : Enum.TryParse<IoKind>(t.Trim(), true, out var io) && Enum.IsDefined(io) ? f with { Io = io } : null),
         VocabularyText.Column<FunctionDefinition>("shortAll", LibraryStrings.VocabularyShortAll, f => VocabularyText.YesNo(f.ShortAll),

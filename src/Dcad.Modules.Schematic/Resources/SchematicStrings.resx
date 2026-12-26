@@ -996,4 +996,11 @@
   <data name="RevisionRemove" xml:space="preserve"><value>Remove this row</value></data>
   <data name="RevisionNoIndex" xml:space="preserve"><value>Every row needs a revision, such as A or 1.</value></data>
   <data name="RevisionTwice" xml:space="preserve"><value>Revision {0} is there twice.</value></data>
+  <data name="DeviceConnection" xml:space="preserve"><value>Wires land on</value></data>
+  <data name="HintDeviceConnection" xml:space="preserve"><value>A device with no part: a connector, a stud, a blade… The kind of device says it; change it here when this one is different. The harness reads it.</value></data>
+  <data name="ConnectionConnector" xml:space="preserve"><value>Connector</value></data>
+  <data name="ConnectionStud" xml:space="preserve"><value>Stud</value></data>
+  <data name="ConnectionBlade" xml:space="preserve"><value>Blade</value></data>
+  <data name="ConnectionSolder" xml:space="preserve"><value>Solder joint</value></data>
+  <data name="ConnectionFlyingLead" xml:space="preserve"><value>Flying leads</value></data>
 </root>

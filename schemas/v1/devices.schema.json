@@ -126,6 +126,16 @@
           "parent": {
             "$ref": "common.schema.json#/definitions/uuid"
           },
+          "connection": {
+            "enum": [
+              "connector",
+              "stud",
+              "blade",
+              "solder",
+              "flyingLead"
+            ],
+            "description": "CR-54: what wires land on, said by the engineer for a device with no part."
+          },
           "variant": {
             "type": "string"
           },

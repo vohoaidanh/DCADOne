@@ -996,4 +996,11 @@
   <data name="RevisionRemove" xml:space="preserve"><value>Xoá dòng này</value></data>
   <data name="RevisionNoIndex" xml:space="preserve"><value>Mỗi dòng cần có bản sửa đổi, ví dụ A hoặc 1.</value></data>
   <data name="RevisionTwice" xml:space="preserve"><value>Bản {0} bị ghi hai lần.</value></data>
+  <data name="DeviceConnection" xml:space="preserve"><value>Dây bắt vào</value></data>
+  <data name="HintDeviceConnection" xml:space="preserve"><value>Thiết bị chưa có linh kiện: đầu nối, cọc bắt vít, chân cắm… Loại thiết bị tự cho biết; đổi ở đây khi thiết bị này khác. Bộ dây dựa vào mục này.</value></data>
+  <data name="ConnectionConnector" xml:space="preserve"><value>Đầu nối</value></data>
+  <data name="ConnectionStud" xml:space="preserve"><value>Cọc bắt vít</value></data>
+  <data name="ConnectionBlade" xml:space="preserve"><value>Chân cắm dẹt</value></data>
+  <data name="ConnectionSolder" xml:space="preserve"><value>Mối hàn</value></data>
+  <data name="ConnectionFlyingLead" xml:space="preserve"><value>Dây chờ sẵn</value></data>
 </root>

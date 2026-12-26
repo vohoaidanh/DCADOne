@@ -59,6 +59,7 @@ internal sealed partial class SchematicPropertyBuilder
                 (d, v) => Update(d, x => x with { Location = v.Length == 0 ? null : v }), locations, hint: SchematicStrings.HintDeviceLocation),
             Field(SchematicStrings.DeviceColumnParent, d => Read(d, x => x.ParentId is { } p && d.Devices.TryGetValue(p, out var parent) ? parent.Tag : string.Empty),
                 (d, v) => SetParent(d, ids, v), hint: SchematicStrings.HintDeviceParent, suggestions: d => [.. d.Devices.Values.Select(x => x.Tag).Order(StringComparer.OrdinalIgnoreCase)]),
+            .. ConnectionFields(ids),
         ]);
     }
 
@@ -136,6 +137,36 @@ internal sealed partial class SchematicPropertyBuilder
 
         yield return Field(SchematicStrings.DeviceColumnParts, d => [.. ids.Where(d.Devices.ContainsKey).Select(id => DeviceParts.ListText(d.Devices[id]))]);
     }
+
+    /// <summary>CR-54: what wires land on, for devices with no part (a part's ports say it). Choosing what the kind of device says
+    /// anyway stores nothing, so the device follows its kind.</summary>
+    private IEnumerable<PropertyField> ConnectionFields(List<DeviceId> ids)
+    {
+        var current = _store.Current;
+        var catalog = _store.Context.Parts;
+        if (!ids.All(id => current.Devices.TryGetValue(id, out var device) && DeviceParts.LacksPart(device)))
+        {
+            yield break;
+        }
+
+        var names = Enum.GetValues<PortKind>().ToDictionary(ConnectionName, StringComparer.Ordinal);
+        yield return Field(SchematicStrings.DeviceConnection,
+            d => [.. ids.Where(d.Devices.ContainsKey).Select(id => DeviceParts.ConnectionOf(d, catalog, d.Devices[id]) is { } kind ? ConnectionName(kind) : string.Empty)],
+            (d, v) => !names.TryGetValue(v, out var kind) ? PropertyEdit.None
+                : PropertyEdit.Of(ids.Where(d.Devices.ContainsKey).Select(id => d.Devices[id])
+                    .Select(old => (Old: old, New: old with { Connection = DeviceParts.ConnectionOf(d, catalog, old with { Connection = null }) == kind ? null : kind }))
+                    .Where(p => p.New != p.Old).Select(p => (IDocumentCommand)new UpdateDevice(p.New))),
+            [.. names.Keys], hint: SchematicStrings.HintDeviceConnection);
+    }
+
+    private static string ConnectionName(PortKind kind) => kind switch
+    {
+        PortKind.Stud => SchematicStrings.ConnectionStud,
+        PortKind.Blade => SchematicStrings.ConnectionBlade,
+        PortKind.Solder => SchematicStrings.ConnectionSolder,
+        PortKind.FlyingLead => SchematicStrings.ConnectionFlyingLead,
+        _ => SchematicStrings.ConnectionConnector,
+    };
 
     /// <summary>The Value field (SF-04): shown when some selected device has a value (its function's value field); devices with
     /// none are skipped.</summary>

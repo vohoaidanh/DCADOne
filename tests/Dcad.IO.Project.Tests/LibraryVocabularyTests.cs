@@ -39,6 +39,24 @@ public sealed class LibraryVocabularyTests
             store.FunctionTypes.Concat(FunctionTypes.BuiltIn).Single(t => t.Id == s.Function).Accepts(s.Pins.Select(p => p.Id)), s.Id.Value));
     }
 
+    /// <summary>CR-54: a drawing with no parts yet must not ask for a plug on a battery's studs; and what a type says agrees with the parts of it.</summary>
+    [Fact]
+    public void TheKindsOfDevices_SayWhatWiresLandOn_AsTheirPartsDo()
+    {
+        var store = LibraryStore.Load([Repo.Library]);
+        PortKind? Of(string type) => store.FunctionTypes.Single(t => t.Id == FunctionTypeId.Parse($"dcad/{type}")).Connection;
+
+        Assert.Equal((PortKind.Stud, PortKind.Blade, PortKind.Blade), (Of("battery"), Of("fuse"), Of("coil")));
+        Assert.Equal((null, null, null), (Of("lamp"), Of("solenoid"), Of("io-can")));
+        // A kind may come both ways (an ATO fuse has blades, a MEGA fuse studs): what the type says is then one of them. Leads that
+        // hang out are how one part comes, not its kind.
+        var differing = store.Parts.Where(p => ProductGroups.KindOf(store, p.Group) == PartKind.Device && p.ConnectionPoints is [{ Kind: not PortKind.FlyingLead }] && p.Functions.Count > 0)
+            .GroupBy(p => p.Functions[0].Type, p => p.ConnectionPoints[0].Kind)
+            .Select(g => (Type: g.Key, Kinds: g.Distinct().Order().ToList(), Says: store.FunctionTypes.FirstOrDefault(t => t.Id == g.Key)?.Connection ?? PortKind.Connector))
+            .Where(x => !x.Kinds.Contains(x.Says)).Select(x => $"{x.Type} says {x.Says}, its parts have {string.Join(", ", x.Kinds)}");
+        Assert.Equal([], differing);
+    }
+
     [Fact]
     public void TheFiles_AreWrittenBackByteForByte()
     {

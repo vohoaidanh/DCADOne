@@ -104,6 +104,16 @@
             "$ref": "common.schema.json#/definitions/productGroupId",
             "description": "The product group a part or device made of this block starts in, when no group lists it among its starting functions."
           },
+          "connection": {
+            "enum": [
+              "connector",
+              "stud",
+              "blade",
+              "solder",
+              "flyingLead"
+            ],
+            "description": "CR-54: what a wire lands on at a device of this type that has no part; absent = a connector."
+          },
           "io": {
             "$ref": "common.schema.json#/definitions/ioKind",
             "description": "ADR 0023 §8: a block with an I/O kind is an ECU channel."
