@@ -72,6 +72,7 @@ Ask these, never the fields behind them; most are kept by architecture tests (`P
 - **Project tables** derive from `Electrical.ProjectTableViewModel`; editors of drawn elements stand on `Dcad.Modules.Library/Frames`. A tab that edits: `IEditHistory`, `ISaveableDocument` (with `IsEditing`).
 - **Nothing fails unseen** (CR-57): a task not waited for goes to `BackgroundTask.Run`; what nothing caught ends in `CrashGuard` (autosave, `logs/errors.log`, a message). `WholeAppRun` fails on a binding that finds
   nothing; a grid's `Cells[i]` needs a type with an indexer of its own (not `IReadOnlyList` from a collection expression).
+- **A file does not grow without end** (`FileSizeTests`, 800 lines): what is new goes into a class of its own with one task, as the parts of `SchematicPages`; the long ones may only get shorter.
 - **Operations are counted** by `tests/Dcad.App.Tests/Effort` (a `Hand` that presses only what is on the screen): run it after a change of a screen; a job never gets longer without the owner. Find a field in a
   test by its name, not by its position.
 
@@ -96,6 +97,6 @@ Library parts of real makers are entered by hand from a datasheet that `library/
 - `Dcad.Core` model, commands, validation; `Dcad.Engine` nets, numbering, cross references, reports; `Dcad.IO.Project` files (`ProjectFormat`, `ProjectStorage`, `LibraryStore`, `AutosaveStore`).
 - `Dcad.Sdk` what modules and plugins use: `IUiHost`, `Ui` contributions, `Library.ILibraryService`, `Drc`, `Reports`; `Dcad.Plugins.*` rules and formats.
 - `Dcad.Canvas` rendering, tools, routing (no Avalonia); `Dcad.Canvas.Avalonia` its control, previews, `SymbolPinBoard`; `Dcad.Drawing` the 2D kit.
-- `Dcad.Modules.Schematic`: `Pages` (`SchematicPages` = the open pages, `SheetEditorViewModel` = one page, `PageCommands`), `Navigation` (palette, pages, devices), `Properties`, `Devices`, `Wires`, `Electrical`.
+- `Dcad.Modules.Schematic`: `Pages` (`SchematicPages` = the open pages and its parts: `List`, `Navigation`, `Placing`, `Devices`, `Dialogs`, `Numbering`, `Checks`; `SheetEditorViewModel` = one page, `PageCommands`), `Navigation` (palette, pages, devices), `Properties`, `Devices`, `Wires`, `Electrical`.
 - `Dcad.Modules.Library`: `Browser` (the Library page), `PartEditor` (`Editor/NewPartViewModel*`, `Editing` = plain C#), `Parts` (table for many), `PlotFrames`, `TitleBlocks`, `Upkeep`, `Sources`.
 - `Dcad.App`: the shell (`MainWindowViewModel`, ribbon, docking, command line, settings), `ProjectSessionViewModel` (open, save, autosave), `Parts/LibraryService`, `Services/CrashGuard`.

@@ -198,7 +198,7 @@ internal sealed class PlotFrameChoices(IUiHost host) : PageItemState(host), IRib
 
         if (choice == SchematicStrings.PlotFrameMore || Pages.Active is not { Sheet: { } sheet })
         {
-            BackgroundTask.Run(Pages.ShowPlotFrameDialogAsync());
+            BackgroundTask.Run(Pages.Dialogs.ShowPlotFrameDialogAsync());
             return;
         }
 
@@ -210,7 +210,7 @@ internal sealed class PlotFrameChoices(IUiHost host) : PageItemState(host), IRib
         var change = PlotFrameChange.Plan(store, frame, [sheet.Id]);
         if (change.Outside > 0)
         {
-            BackgroundTask.Run(Pages.ShowPlotFrameDialogAsync(choice));
+            BackgroundTask.Run(Pages.Dialogs.ShowPlotFrameDialogAsync(choice));
             return;
         }
 

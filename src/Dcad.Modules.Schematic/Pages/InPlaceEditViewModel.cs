@@ -99,7 +99,7 @@ public sealed partial class InPlaceEditViewModel : ObservableObject
                 // Same tag = same device (ADR 0023): another device's tag joins this symbol to it when it can, as in Properties.
                 var tag = f[0].Text.Trim();
                 var join = store.Current.Devices.Values.FirstOrDefault(d => d.Id != device.Id && string.Equals(d.Tag, tag, StringComparison.Ordinal)) is { } other
-                    ? SchematicPages.JoinCommand(store.Current, catalog, sheet, symbolId, other)
+                    ? DeviceActions.JoinCommand(store.Current, catalog, sheet, symbolId, other)
                     : null;
                 commands.Add(join ?? new RenameDeviceTag(device.Id, tag));
             }

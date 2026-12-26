@@ -605,17 +605,17 @@ public sealed partial class DesignTabViewModel : ObservableObject
 
         if (!node.IsFree && node.SheetId is { } sheet && node.Symbol is { } symbol)
         {
-            SchematicPages.For(_host).NavigateTo(sheet, node.Position, EntityRef.Of(symbol));
+            SchematicPages.For(_host).Navigation.NavigateTo(sheet, node.Position, EntityRef.Of(symbol));
         }
         else if (node.Role is { } role)
         {
-            SchematicPages.For(_host).PlaceDevice(node.Device, role);
+            SchematicPages.For(_host).Placing.PlaceDevice(node.Device, role);
         }
         else
         {
             // The free pins of a part with no piece for them: the generated box of the device (ADR 0023: a drawing never
             // makes a piece the part lacks).
-            SchematicPages.For(_host).PlaceDevice(node.Device);
+            SchematicPages.For(_host).Placing.PlaceDevice(node.Device);
         }
     }
 
@@ -666,7 +666,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
         var target = node ?? SelectedDevice;
         if (target is not null)
         {
-            SchematicPages.For(_host).PlaceDevice(target.Id);
+            SchematicPages.For(_host).Placing.PlaceDevice(target.Id);
         }
     }
 
@@ -676,13 +676,13 @@ public sealed partial class DesignTabViewModel : ObservableObject
         var target = node ?? SelectedDevice;
         if (target is not null)
         {
-            await SchematicPages.For(_host).ShowAllLocationsAsync(target.Id).ConfigureAwait(true);
+            await SchematicPages.For(_host).Navigation.ShowAllLocationsAsync(target.Id).ConfigureAwait(true);
         }
     }
 
     /// <summary>
     /// CR-37 b: *Assign part…* - the devices selected (when the row is one of them) or the row's device get a part: one device through
-    /// Change part, several at once (<see cref="SchematicPages.AssignPartAsync"/>).
+    /// Change part, several at once (<see cref="DeviceActions.AssignPartAsync"/>).
     /// </summary>
     [RelayCommand]
     public async Task AssignPartAsync(DesignDeviceNode? node)
@@ -695,7 +695,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
 
         var selected = _host.Selection.Devices;
         IReadOnlyList<DeviceId> devices = selected.Contains(target.Id) && selected.Count > 1 ? [.. selected] : [target.Id];
-        await SchematicPages.For(_host).AssignPartAsync(devices).ConfigureAwait(true);
+        await SchematicPages.For(_host).Devices.AssignPartAsync(devices).ConfigureAwait(true);
     }
 
     /// <summary>
@@ -757,7 +757,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
         {
             if (sheet.Symbols.Values.FirstOrDefault(s => s.DeviceId == target.Id) is { } sym)
             {
-                SchematicPages.For(_host).NavigateTo(sheetId, sym.Position, EntityRef.Of(sym.Id));
+                SchematicPages.For(_host).Navigation.NavigateTo(sheetId, sym.Position, EntityRef.Of(sym.Id));
                 return;
             }
         }
@@ -765,7 +765,7 @@ public sealed partial class DesignTabViewModel : ObservableObject
         // Otherwise the first piece drawn anywhere.
         if (target.Functions.FirstOrDefault(f => f.SheetId is not null && f.Symbol is not null) is { SheetId: { } firstSheet, Symbol: { } firstSymbol } first)
         {
-            SchematicPages.For(_host).NavigateTo(firstSheet, first.Position, EntityRef.Of(firstSymbol));
+            SchematicPages.For(_host).Navigation.NavigateTo(firstSheet, first.Position, EntityRef.Of(firstSymbol));
         }
     }
 

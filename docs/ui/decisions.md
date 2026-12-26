@@ -1961,6 +1961,9 @@ Proposed:          1. **Safety net**: one handler of what nothing caught (autosa
 Built 2026-12-26:  1 = `CrashGuard`, `BackgroundTask.Run`, `NothingFailsUnseenTests` (tried on a real window: without it a click that throws closes the app). 3 =
                    `CommandPlacesTests`, `BindingWatch` in `WholeAppRun` (it finds the empty parts table when that defect is put back). 4 = `CLAUDE.md` from 57 000
                    to 10 500 characters, the history word for word in [build-history.md](../build-history.md).
+                   5, first of three: `SchematicPages` from 2236 to 625 lines, its work in seven classes with one task each (`PageListActions`, `PageNavigation`,
+                   `PlacingActions`, `DeviceActions`, `PageDialogs`, `NumberingActions`, `CheckActions`); no behaviour changed, tests changed by names only. No file may
+                   grow past 800 lines or past what it is (`FileSizeTests`). `SheetEditorViewModel` and `MainWindowViewModel` follow before the harness.
                    Found by 3: six commands have no place to press - NAVIGATEBACK, NAVIGATEFORWARD, PASTEMULTIPLE, SELFILTER, SHIELD, WIRESPECS. The owner decides.
 Order:             1, 3, 4 before the next change of a screen, 5 before the harness, the plugin part of CR-49 when something needs it.
 File format:       no change.

@@ -112,7 +112,7 @@ public sealed partial class SheetView : UserControl
             var world = Canvas.Viewport.ScreenToWorld(new Point2(at.X, at.Y));
             if (Editor?.CrossReferenceAt(world) is { } xref && xref.TargetSheet is { } targetSheet && Host is not null)
             {
-                SchematicPages.For(Host).NavigateTo(targetSheet, xref.TargetPosition, xref.TargetEntity);
+                SchematicPages.For(Host).Navigation.NavigateTo(targetSheet, xref.TargetPosition, xref.TargetEntity);
                 return;
             }
 
@@ -439,7 +439,7 @@ public sealed partial class SheetView : UserControl
                 {
                     if (Editor?.CrossReferenceAt(e.WorldPoint) is { } xref && xref.TargetSheet is { } targetSheet)
                     {
-                        SchematicPages.For(Host).NavigateTo(targetSheet, xref.TargetPosition, xref.TargetEntity);
+                        SchematicPages.For(Host).Navigation.NavigateTo(targetSheet, xref.TargetPosition, xref.TargetEntity);
                         return;
                     }
                 }

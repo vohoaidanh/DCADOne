@@ -53,7 +53,7 @@ public sealed class FasterDrawingTests
     public void Repeat_AfterAPartChosenOnce_TakesTheSamePartAgain()
     {
         var p = NewProject();
-        SchematicPages.For(p.Shell.Host).PlacePart(TestParts.Lamp.Id);
+        SchematicPages.For(p.Shell.Host).Placing.PlacePart(TestParts.Lamp.Id);
 
         Assert.Equal($"PLACEPART {TestParts.Lamp.Id}", p.Shell.CommandLine.LastCommand);
     }

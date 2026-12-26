@@ -160,10 +160,10 @@ public sealed class DialogsAndChecksTests
         DesignFilter? requestedFilter = null;
         pages.DesignFilterRequested += f => requestedFilter = f;
 
-        pages.FilterOpenPins();
+        pages.Checks.FilterOpenPins();
         Assert.Equal(DesignFilter.OpenPins, requestedFilter);
 
-        pages.FilterUnplaced();
+        pages.Checks.FilterUnplaced();
         Assert.Equal(DesignFilter.NotPlaced, requestedFilter);
 
         // DuplicateDevice
@@ -171,7 +171,7 @@ public sealed class DialogsAndChecksTests
         store.Execute(new AddDevice(new Device { Id = devId, Tag = "K1", Parts = DeviceParts.Only(TestParts.Relay.Id) }));
         host.Selection.SelectEntities(new SelectionTarget { Devices = ImmutableHashSet.Create(devId) });
 
-        var duplicated = pages.DuplicateDevice();
+        var duplicated = pages.Devices.DuplicateDevice();
         Assert.True(duplicated);
         Assert.Equal(2, store.Current.Devices.Count);
         Assert.Contains(store.Current.Devices.Values, d => d.Tag == "K2");
@@ -221,7 +221,7 @@ public sealed class DialogsAndChecksTests
         Assert.True(store.Current.Sheets.ContainsKey(sheet1));
         Assert.True(store.Current.Sheets[sheet1].WireGraphics.ContainsKey(offG1));
 
-        pages.FindDanglingOffSheet();
+        pages.Checks.FindDanglingOffSheet();
         Assert.Contains(cmd.History, msg => msg.Contains("DANGLING: found 1 dangling off-sheet end(s)."));
     }
 }

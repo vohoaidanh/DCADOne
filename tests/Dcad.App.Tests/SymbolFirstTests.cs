@@ -21,7 +21,7 @@ namespace Dcad.App.Tests;
 /// <summary>CR-07, Step S2, CR-10: symbol-first drafting, the Symbol selection dialog (DL-09) and generic parts.</summary>
 public sealed class SymbolFirstTests
 {
-    private static CatalogSelectionViewModel Tab(MainWindowViewModel vm) => SchematicPages.For(vm.Host).NewSymbolSelection()!;
+    private static CatalogSelectionViewModel Tab(MainWindowViewModel vm) => SchematicPages.For(vm.Host).Placing.NewSymbolSelection()!;
 
     private static SymbolRef Id(CatalogRow row) => (SymbolRef)row.Key;
 
@@ -425,7 +425,7 @@ public sealed class SymbolFirstTests
         Click(editor, 100, 50);
         editor.Cancel();
 
-        SchematicPages.For(vm.Host).SelectGenericParts();
+        SchematicPages.For(vm.Host).Checks.SelectGenericParts();
 
         var generic = Assert.Single(vm.Host.Selection.Devices);
         Assert.Equal("F1", store.Current.Devices[generic].Tag);
@@ -589,7 +589,7 @@ public sealed class SymbolFirstTests
         var loose = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values, s => s.DeviceId != k1);
         var provisional = loose.DeviceId;
 
-        Assert.True(SchematicPages.For(vm.Host).JoinSymbol(editor.SheetId, loose.Id, k1));
+        Assert.True(SchematicPages.For(vm.Host).Devices.JoinSymbol(editor.SheetId, loose.Id, k1));
 
         var joined = store.Current.Sheets[editor.SheetId].Symbols[loose.Id];
         Assert.Equal(k1, joined.DeviceId);
@@ -705,7 +705,7 @@ public sealed class SymbolFirstTests
         var loose = Assert.Single(store.Current.Sheets[editor.SheetId].Symbols.Values);
         var provisional = loose.DeviceId;
 
-        Assert.True(SchematicPages.For(vm.Host).JoinSymbol(editor.SheetId, loose.Id, a1));
+        Assert.True(SchematicPages.For(vm.Host).Devices.JoinSymbol(editor.SheetId, loose.Id, a1));
 
         var joined = store.Current.Sheets[editor.SheetId].Symbols[loose.Id];
         Assert.Equal(a1, joined.DeviceId);

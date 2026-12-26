@@ -96,7 +96,7 @@ public sealed partial class DeviceLinksViewModel : ObservableObject, IPropertyPa
     {
         if (SelectedSymbol is { } row)
         {
-            SchematicPages.For(_host).NavigateTo(row.SheetId, row.Position, EntityRef.Of(row.SymbolId));
+            SchematicPages.For(_host).Navigation.NavigateTo(row.SheetId, row.Position, EntityRef.Of(row.SymbolId));
             CloseRequested?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -150,7 +150,7 @@ public sealed partial class WireEndsViewModel : ObservableObject, IPropertyPageC
         {
             if (sheet.Symbols.Values.FirstOrDefault(s => s.DeviceId == pin.Device) is { } symbol)
             {
-                SchematicPages.For(_host).NavigateTo(sheet.Id, symbol.Position, EntityRef.Of(symbol.Id));
+                SchematicPages.For(_host).Navigation.NavigateTo(sheet.Id, symbol.Position, EntityRef.Of(symbol.Id));
                 CloseRequested?.Invoke(this, EventArgs.Empty);
                 return;
             }

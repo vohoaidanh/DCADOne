@@ -90,7 +90,7 @@ public sealed partial class ProjectTabViewModel : ObservableObject
     [RelayCommand]
     private async Task NewPageAsync()
     {
-        await SchematicPages.For(_host).ShowNewPageDialogAsync();
+        await SchematicPages.For(_host).Dialogs.ShowNewPageDialogAsync();
     }
 
     [RelayCommand]
@@ -99,7 +99,7 @@ public sealed partial class ProjectTabViewModel : ObservableObject
         var target = sheet ?? SelectedSheet;
         if (target is not null)
         {
-            SchematicPages.For(_host).DuplicatePage(target.Id);
+            SchematicPages.For(_host).List.DuplicatePage(target.Id);
         }
     }
 
@@ -109,14 +109,14 @@ public sealed partial class ProjectTabViewModel : ObservableObject
         var target = sheet ?? SelectedSheet;
         if (target is not null)
         {
-            SchematicPages.For(_host).DeletePage(target.Id);
+            SchematicPages.For(_host).List.DeletePage(target.Id);
         }
     }
 
     [RelayCommand]
     private void RenumberPages()
     {
-        SchematicPages.For(_host).RenumberPages();
+        SchematicPages.For(_host).List.RenumberPages();
     }
 
     [RelayCommand]
@@ -125,7 +125,7 @@ public sealed partial class ProjectTabViewModel : ObservableObject
         var target = sheet ?? SelectedSheet;
         if (target is not null)
         {
-            await SchematicPages.For(_host).ShowPagePropertiesAsync(target.Id);
+            await SchematicPages.For(_host).Dialogs.ShowPagePropertiesAsync(target.Id);
         }
     }
 

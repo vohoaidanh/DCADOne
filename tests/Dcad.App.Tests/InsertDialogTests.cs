@@ -34,7 +34,7 @@ public sealed class InsertDialogTests
         return shell;
     }
 
-    private static CatalogSelectionViewModel Open(string tab) => SchematicPages.For(NewShell().Host).InsertSelection(tab)!;
+    private static CatalogSelectionViewModel Open(string tab) => SchematicPages.For(NewShell().Host).Placing.InsertSelection(tab)!;
 
     private static string RepoRoot()
     {
@@ -52,7 +52,7 @@ public sealed class InsertDialogTests
     [AvaloniaFact]
     public void TheSymbolTree_IsTheLibrariesGroups_InTheirOrder_AndCountsEachSymbolOnce()
     {
-        var dialog = Open(SchematicPages.InsertSymbolTab);
+        var dialog = Open(PlacingActions.InsertSymbolTab);
 
         var root = dialog.Categories[0];
         Assert.True(root.IsExpanded);
@@ -112,7 +112,7 @@ public sealed class InsertDialogTests
     [AvaloniaFact]
     public void AboveTheTree_StandRecentFavouritesAndInThisProject_OnBothTabs()
     {
-        var dialog = Open(SchematicPages.InsertSymbolTab);
+        var dialog = Open(PlacingActions.InsertSymbolTab);
 
         Assert.Equal([CatalogList.Recent, CatalogList.Favourites, CatalogList.Project, CatalogList.None], dialog.Tree.Select(n => n.List));
         Assert.Same(dialog.Categories[0], dialog.SelectedCategory); // All, as before
@@ -129,12 +129,12 @@ public sealed class InsertDialogTests
     {
         var shell = NewShell();
         var pages = SchematicPages.For(shell.Host);
-        pages.PlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"));
-        pages.PlacePart(PartId.Parse("generic/lamp-h7-12v-55w"));
+        pages.Placing.PlaceSymbol(SymbolRef.Parse("dcad.iec/fuse"));
+        pages.Placing.PlacePart(PartId.Parse("generic/lamp-h7-12v-55w"));
         Assert.True(DropSymbol(pages, "dcad.iec/lamp"));
         Assert.False(pages.Active!.UsePlacePart(PartId.Parse("generic/unknown")));
 
-        var dialog = pages.InsertSelection(SchematicPages.InsertSymbolTab)!;
+        var dialog = pages.Placing.InsertSelection(PlacingActions.InsertSymbolTab)!;
         dialog.SelectedCategory = List(dialog, CatalogList.Recent);
         Assert.Equal(["dcad.iec/lamp", "dcad.iec/fuse"], dialog.Rows.Select(r => r.Key.ToString()));
         Assert.Equal(2, dialog.SelectedCategory.Count);
@@ -152,12 +152,12 @@ public sealed class InsertDialogTests
     {
         var shell = NewShell();
         var pages = SchematicPages.For(shell.Host);
-        var dialog = pages.InsertSelection(SchematicPages.InsertSymbolTab)!;
+        var dialog = pages.Placing.InsertSelection(PlacingActions.InsertSymbolTab)!;
         dialog.ToggleFavouriteCommand.Execute(Row(dialog, "dcad.iec/fuse"));
         Assert.Equal(1, List(dialog, CatalogList.Favourites).Count);
         Assert.True(Dcad.Sdk.Library.Favourites.For(shell.Host.Settings).Contains("symbol|dcad.iec/fuse"));
 
-        dialog = pages.InsertSelection(SchematicPages.InsertSymbolTab)!;
+        dialog = pages.Placing.InsertSelection(PlacingActions.InsertSymbolTab)!;
         dialog.SelectedCategory = List(dialog, CatalogList.Favourites);
         Assert.True(Assert.Single(dialog.Rows).IsFavourite);
         dialog.SearchText = "lamp"; // a search looks everywhere
@@ -197,20 +197,20 @@ public sealed class InsertDialogTests
         var shell = NewShell();
         var pages = SchematicPages.For(shell.Host);
         Assert.True(DropSymbol(pages, "dcad.iec/fuse"));
-        var dialog = pages.InsertSelection(SchematicPages.InsertSymbolTab)!;
+        var dialog = pages.Placing.InsertSelection(PlacingActions.InsertSymbolTab)!;
         dialog.SelectedCategory = List(dialog, CatalogList.Project);
         Assert.Equal("dcad.iec/fuse", Assert.Single(dialog.Rows).Key.ToString());
         dialog.Reload();
         Assert.Equal(CatalogList.Project, dialog.SelectedCategory!.List); // stays when the libraries change
         dialog.AcceptCommand.Execute(null);
 
-        Assert.Equal(CatalogList.Project, pages.InsertSelection(SchematicPages.InsertSymbolTab)!.SelectedCategory!.List);
+        Assert.Equal(CatalogList.Project, pages.Placing.InsertSelection(PlacingActions.InsertSymbolTab)!.SelectedCategory!.List);
     }
 
     [AvaloniaFact]
     public void TheStandardFilter_IsTheSymbolTabsOnly()
     {
-        var symbols = Open(SchematicPages.InsertSymbolTab);
+        var symbols = Open(PlacingActions.InsertSymbolTab);
         Assert.Equal(["IEC 60617"], symbols.Standards.Skip(1));
         symbols.SelectedStandard = symbols.Standards[1];
         Assert.True(symbols.IsFiltered);
@@ -224,7 +224,7 @@ public sealed class InsertDialogTests
     [AvaloniaFact]
     public void TheRatingsOfASeries_StandInTheOrderOfTheirNumbers()
     {
-        var ratings = Open(SchematicPages.InsertPartTab).Rows.Select(r => r.Key.ToString()!).Where(k => k.StartsWith("generic/ato-fuse-", StringComparison.Ordinal));
+        var ratings = Open(PlacingActions.InsertPartTab).Rows.Select(r => r.Key.ToString()!).Where(k => k.StartsWith("generic/ato-fuse-", StringComparison.Ordinal));
 
         Assert.Equal(["1a", "2a", "3a", "5a", "7.5a", "10a", "15a", "20a", "25a", "30a", "40a"], ratings.Select(k => k["generic/ato-fuse-".Length..]));
     }
@@ -232,7 +232,7 @@ public sealed class InsertDialogTests
     [AvaloniaFact]
     public void ThePartTree_FollowsTheProductGroups_AndAGroupHoldsThoseUnderIt()
     {
-        var dialog = Open(SchematicPages.InsertPartTab);
+        var dialog = Open(PlacingActions.InsertPartTab);
 
         var loads = dialog.Categories[0].Children.Single(c => c.Value == "electrical/loads");
         Assert.NotEmpty(loads.Children);
@@ -245,7 +245,7 @@ public sealed class InsertDialogTests
     [AvaloniaFact]
     public void ASymbolRow_SaysItsPinsStandardVariantAndTags_AndItsFacts()
     {
-        var dialog = Open(SchematicPages.InsertSymbolTab);
+        var dialog = Open(PlacingActions.InsertSymbolTab);
 
         var block = Row(dialog, "dcad.iec/io-block-8-di");
         Assert.Equal(("9 pins", "IEC 60617", "A"), (block.Cells.First, block.Cells.Second, block.Cells.Third));
@@ -261,7 +261,7 @@ public sealed class InsertDialogTests
     [AvaloniaFact]
     public void TheFilter_KeepsRowsByPins_ShowsItIsOn_AndClears()
     {
-        var dialog = Open(SchematicPages.InsertSymbolTab);
+        var dialog = Open(PlacingActions.InsertSymbolTab);
         var all = dialog.Rows.Count;
         Assert.False(dialog.IsFiltered);
 
@@ -284,7 +284,7 @@ public sealed class InsertDialogTests
         page.PointerDown(new Point2(50, 50));
         page.PointerUp(new Point2(50, 50));
         page.UseSelect();
-        var dialog = SchematicPages.For(shell.Host).InsertSelection(SchematicPages.InsertSymbolTab)!;
+        var dialog = SchematicPages.For(shell.Host).Placing.InsertSelection(PlacingActions.InsertSymbolTab)!;
 
         dialog.SelectedSource = Dcad.Modules.Schematic.SchematicStrings.SourceProject;
 

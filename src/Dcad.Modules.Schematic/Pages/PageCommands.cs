@@ -168,18 +168,18 @@ public static class PageCommands
                     BackgroundTask.Run(PickDeviceAsync(host, SchematicPages.For(host), page));
                 }
             })) with { ValuesFrom = DeviceTags },
-            WithProject("NEWSHEET", pages => pages.NewPage()),
-            WithProject("NEWPAGEDLG", pages => BackgroundTask.Run(pages.ShowNewPageDialogAsync())) with { Aliases = ["NEWPAGE", "NP"] },
-            WithProject("DUPSHEET", pages => pages.DuplicatePage()) with { Aliases = ["DUPP", "DUPLICATEPAGE"] },
-            WithProject("DELETEPAGE", pages => pages.DeletePage()) with { Aliases = ["DELPAGE"] },
-            WithProject("PAGEPROPERTIES", pages => BackgroundTask.Run(pages.ShowPagePropertiesAsync())),
-            WithProject("PAGEVALUES", pages => BackgroundTask.Run(pages.ShowApplyPageValuesAsync())), // CR-46
+            WithProject("NEWSHEET", pages => pages.List.NewPage()),
+            WithProject("NEWPAGEDLG", pages => BackgroundTask.Run(pages.Dialogs.ShowNewPageDialogAsync())) with { Aliases = ["NEWPAGE", "NP"] },
+            WithProject("DUPSHEET", pages => pages.List.DuplicatePage()) with { Aliases = ["DUPP", "DUPLICATEPAGE"] },
+            WithProject("DELETEPAGE", pages => pages.List.DeletePage()) with { Aliases = ["DELPAGE"] },
+            WithProject("PAGEPROPERTIES", pages => BackgroundTask.Run(pages.Dialogs.ShowPagePropertiesAsync())),
+            WithProject("PAGEVALUES", pages => BackgroundTask.Run(pages.Dialogs.ShowApplyPageValuesAsync())), // CR-46
             // CR-36 a: the Plot frame dialog; PLOTFRAME <id> starts on that frame.
-            WithProjectArguments("PLOTFRAME", (pages, id) => BackgroundTask.Run(pages.ShowPlotFrameDialogAsync(id.Length == 0 ? null : id))) with { ValuesFrom = ProjectFrames },
-            WithProject("PROJECTPROPERTIES", pages => BackgroundTask.Run(pages.ShowProjectPropertiesAsync())) with { Aliases = ["PRJPROP"] },
-            WithProject("REVISIONS", pages => BackgroundTask.Run(pages.ShowProjectPropertiesAsync(ProjectPropertiesViewModel.HistoryPage))),
-            WithProject("NEXTPAGE", pages => pages.Step(+1)) with { IsTransparent = true },
-            WithProject("PREVPAGE", pages => pages.Step(-1)) with { IsTransparent = true },
+            WithProjectArguments("PLOTFRAME", (pages, id) => BackgroundTask.Run(pages.Dialogs.ShowPlotFrameDialogAsync(id.Length == 0 ? null : id))) with { ValuesFrom = ProjectFrames },
+            WithProject("PROJECTPROPERTIES", pages => BackgroundTask.Run(pages.Dialogs.ShowProjectPropertiesAsync())) with { Aliases = ["PRJPROP"] },
+            WithProject("REVISIONS", pages => BackgroundTask.Run(pages.Dialogs.ShowProjectPropertiesAsync(ProjectPropertiesViewModel.HistoryPage))),
+            WithProject("NEXTPAGE", pages => pages.List.Step(+1)) with { IsTransparent = true },
+            WithProject("PREVPAGE", pages => pages.List.Step(-1)) with { IsTransparent = true },
             Immediate("DEVICES", [], host => host.OpenView(DevicesDocumentKind.KindId)),
             Immediate("WIRES", [], host => host.OpenView(WiresDocumentKind.KindId)),
             Immediate("IOLIST", [], host => host.OpenView(Electrical.IoListDocumentKind.KindId)), // CR-31
@@ -258,33 +258,33 @@ public static class PageCommands
                     host.Report(SchematicStrings.Said("PLACEAGAIN", SchematicStrings.MsgPlaceDeviceFirst), MessageSeverity.Warning);
                 }
             }),
-            WithProject("CHANNELBOX", pages => BackgroundTask.Run(pages.ChannelBoxAsync())) with { Aliases = ["PLCBOX"] }, // CR-50
+            WithProject("CHANNELBOX", pages => BackgroundTask.Run(pages.Placing.ChannelBoxAsync())) with { Aliases = ["PLCBOX"] }, // CR-50
             WithProjectArguments("PLACEPART", (pages, id) =>
             {
                 if (id.Length == 0)
                 {
-                    BackgroundTask.Run(pages.ChoosePartAsync());
+                    BackgroundTask.Run(pages.Placing.ChoosePartAsync());
                 }
                 else
                 {
-                    pages.PlaceById("PLACEPART", id, symbol: false);
+                    pages.Placing.PlaceById("PLACEPART", id, symbol: false);
                 }
             }) with { Hotkey = "P" },
             WithProjectArguments("PLACESYM", (pages, id) =>
             {
                 if (id.Length == 0)
                 {
-                    BackgroundTask.Run(pages.ChooseSymbolAsync());
+                    BackgroundTask.Run(pages.Placing.ChooseSymbolAsync());
                 }
                 else
                 {
-                    pages.PlaceById("PLACESYM", id, symbol: true);
+                    pages.Placing.PlaceById("PLACESYM", id, symbol: true);
                 }
             }) with { Hotkey = "Y" },
             WithProject("INSERT", pages => pages.FindInPalette()) with { Hotkey = "I" }, // CR-55: the palette, ready to type in
-            WithProject("CHANGEPART", pages => BackgroundTask.Run(pages.ChangePartAsync())),
+            WithProject("CHANGEPART", pages => BackgroundTask.Run(pages.Devices.ChangePartAsync())),
             // D-74: New device is the module's (NEWDEVICE <part id> opens it with that part; IUiHost.NewDevice lands here).
-            WithProjectArguments("NEWDEVICE", (pages, id) => BackgroundTask.Run(pages.NewDeviceAsync(id))) with { Aliases = ["ND"] },
+            WithProjectArguments("NEWDEVICE", (pages, id) => BackgroundTask.Run(pages.Placing.NewDeviceAsync(id))) with { Aliases = ["ND"] },
             JoinCommand(),
             ResetRoutingCommand(),
             OnPage("RESETTEXTS", [], (host, p) =>
@@ -414,8 +414,8 @@ public static class PageCommands
             OnPage("ELLIPSE", ["EL"], (_, p) => p.UseEllipse()),
             OnPage("POLYLINE", ["PL"], (_, p) => p.UsePolyline()),
             Asking("ZOOM", ["Z"], SchematicStrings.ZoomPrompt, Zoom) with { IsGlobal = true, IsTransparent = true },
-            WithProject("RENUMBER", pages => BackgroundTask.Run(pages.RenumberWiresAsync())) with { Aliases = ["RN"] },
-            WithProject("LOCKNUMBERS", pages => pages.LockNumbers()) with { Aliases = ["LOCKWIRES"] },
+            WithProject("RENUMBER", pages => BackgroundTask.Run(pages.Numbering.RenumberWiresAsync())) with { Aliases = ["RN"] },
+            WithProject("LOCKNUMBERS", pages => pages.Numbering.LockNumbers()) with { Aliases = ["LOCKWIRES"] },
             WithProjectAsking("RENUMBERPAGES",
                 _ => SchematicStrings.PromptStartNumber,
                 (host, input) =>
@@ -427,37 +427,37 @@ public static class PageCommands
                         return;
                     }
 
-                    SchematicPages.For(host).RenumberPages(start);
+                    SchematicPages.For(host).List.RenumberPages(start);
                 }) with { Aliases = ["RNP"] },
             WithProjectAsking("GOTOPAGE",
                 _ => SchematicStrings.PromptGoToPage,
                 (host, input) =>
                 {
-                    if (!SchematicPages.For(host).GoToPage(input))
+                    if (!SchematicPages.For(host).Navigation.GoToPage(input))
                     {
                         host.Report(SchematicStrings.Said("GOTOPAGE", SchematicStrings.MsgPageNotFound, input), MessageSeverity.Warning);
                     }
                 }) with { Aliases = ["GP", "G"], ValuesFrom = PageValues },
-            WithProject("NEWCOVER", pages => pages.CreateCoverPage()) with { Aliases = ["COVERPAGE"] },
-            WithProject("NEWCONTENTS", pages => pages.CreateGeneratedPage(SheetKind.Contents, "NEWCONTENTS")) with { Aliases = ["CONTENTSPAGE"] },
-            WithProject("NEWDEVICELIST", pages => pages.CreateGeneratedPage(SheetKind.DeviceList, "NEWDEVICELIST")) with { Aliases = ["DEVICELISTPAGE"] },
-            WithProject("LOCATIONS", pages => BackgroundTask.Run(pages.ShowLocationsDialogAsync())) with { Aliases = ["LOC", "LOCATIONSMANAGER"] },
-            WithProject("COLORTABLE", pages => BackgroundTask.Run(pages.ShowWireColoursDialogAsync())) with { Aliases = ["COLOURTABLE", "COLORTBL", "COLORS"] },
-            WithProject("NAVIGATEBACK", pages => pages.NavigateBack()) with { Aliases = ["BACK"] },
-            WithProject("NAVIGATEFORWARD", pages => pages.NavigateForward()) with { Aliases = ["FORWARD"] },
-            WithProject("SHOWLOCATIONS", pages => BackgroundTask.Run(pages.ShowAllLocationsAsync())) with { Aliases = ["ALLLOCATIONS"] },
-            WithProject("SHOWINDESIGN", pages => pages.ShowInDesign()) with { Aliases = ["DESIGNTAB"] },
-            WithProject("DEVICEPROPERTIES", pages => BackgroundTask.Run(pages.ShowDevicePropertiesAsync())) with { Aliases = ["DEVPROP", "DEVICEPROP"] },
-            WithProject("WIREPROPERTIES", pages => BackgroundTask.Run(pages.ShowWirePropertiesAsync())) with { Aliases = ["WIREPROP"] },
-            WithProject("OPENPINS", pages => pages.FilterOpenPins()) with { Aliases = ["CHECKOPENPINS"] },
-            WithProject("DRCRULES", pages => pages.ShowRules()) with { Aliases = ["RULES"] },
-            WithProject("UNPLACED", pages => pages.FilterUnplaced()) with { Aliases = ["CHECKUNPLACED"] },
+            WithProject("NEWCOVER", pages => pages.List.CreateCoverPage()) with { Aliases = ["COVERPAGE"] },
+            WithProject("NEWCONTENTS", pages => pages.List.CreateGeneratedPage(SheetKind.Contents, "NEWCONTENTS")) with { Aliases = ["CONTENTSPAGE"] },
+            WithProject("NEWDEVICELIST", pages => pages.List.CreateGeneratedPage(SheetKind.DeviceList, "NEWDEVICELIST")) with { Aliases = ["DEVICELISTPAGE"] },
+            WithProject("LOCATIONS", pages => BackgroundTask.Run(pages.Dialogs.ShowLocationsDialogAsync())) with { Aliases = ["LOC", "LOCATIONSMANAGER"] },
+            WithProject("COLORTABLE", pages => BackgroundTask.Run(pages.Dialogs.ShowWireColoursDialogAsync())) with { Aliases = ["COLOURTABLE", "COLORTBL", "COLORS"] },
+            WithProject("NAVIGATEBACK", pages => pages.Navigation.NavigateBack()) with { Aliases = ["BACK"] },
+            WithProject("NAVIGATEFORWARD", pages => pages.Navigation.NavigateForward()) with { Aliases = ["FORWARD"] },
+            WithProject("SHOWLOCATIONS", pages => BackgroundTask.Run(pages.Navigation.ShowAllLocationsAsync())) with { Aliases = ["ALLLOCATIONS"] },
+            WithProject("SHOWINDESIGN", pages => pages.Navigation.ShowInDesign()) with { Aliases = ["DESIGNTAB"] },
+            WithProject("DEVICEPROPERTIES", pages => BackgroundTask.Run(pages.Dialogs.ShowDevicePropertiesAsync())) with { Aliases = ["DEVPROP", "DEVICEPROP"] },
+            WithProject("WIREPROPERTIES", pages => BackgroundTask.Run(pages.Dialogs.ShowWirePropertiesAsync())) with { Aliases = ["WIREPROP"] },
+            WithProject("OPENPINS", pages => pages.Checks.FilterOpenPins()) with { Aliases = ["CHECKOPENPINS"] },
+            WithProject("DRCRULES", pages => pages.Checks.ShowRules()) with { Aliases = ["RULES"] },
+            WithProject("UNPLACED", pages => pages.Checks.FilterUnplaced()) with { Aliases = ["CHECKUNPLACED"] },
             Immediate("LIBRELOAD", ["RELOADLIB"], host => BackgroundTask.Run(ReloadLibrariesAsync(host))) with { IsGlobal = true },
-            WithProject("GENERICPARTS", pages => pages.SelectGenericParts()) with { Aliases = ["NOREALPART"] },
-            WithProject("DANGLINGOFFSHEET", pages => pages.FindDanglingOffSheet()) with { Aliases = ["DANGLING"] },
-            WithProject("DUPLICATEDEVICE", pages => pages.DuplicateDevice()) with { Aliases = ["DUPDEVICE"] },
-            WithProject("GOTORELATED", pages => pages.GoToRelated()) with { Aliases = ["RELATED"] },
-            WithProject("GOTOOTHEREND", pages => pages.GoToOtherEnd()) with { Aliases = ["OTHEREND"] },
+            WithProject("GENERICPARTS", pages => pages.Checks.SelectGenericParts()) with { Aliases = ["NOREALPART"] },
+            WithProject("DANGLINGOFFSHEET", pages => pages.Checks.FindDanglingOffSheet()) with { Aliases = ["DANGLING"] },
+            WithProject("DUPLICATEDEVICE", pages => pages.Devices.DuplicateDevice()) with { Aliases = ["DUPDEVICE"] },
+            WithProject("GOTORELATED", pages => pages.Navigation.GoToRelated()) with { Aliases = ["RELATED"] },
+            WithProject("GOTOOTHEREND", pages => pages.Navigation.GoToOtherEnd()) with { Aliases = ["OTHEREND"] },
 
             // S7 DP-G1: the ribbon items that ran nothing.
             OnPage("SELECTALL", [], (host, p) =>
@@ -468,7 +468,7 @@ public static class PageCommands
                 }
             }),
             Immediate("SELFILTER", [], AskSelectionFilter),
-            WithProject("RETAG", pages => BackgroundTask.Run(pages.RetagAsync())) with { Aliases = ["RENUMBERTAGS"] },
+            WithProject("RETAG", pages => BackgroundTask.Run(pages.Numbering.RetagAsync())) with { Aliases = ["RENUMBERTAGS"] },
             WithProject("FINDREPLACE", pages => BackgroundTask.Run(ShowReplaceAsync(pages.Host, null))) with { Aliases = ["FR"] },
             OnPage("MATCHPROP", ["MA"], (host, p) =>
             {
@@ -805,7 +805,7 @@ public static class PageCommands
             return;
         }
 
-        if (SchematicPages.For(host).PlaceOn(page, device.Id, parts.Length > 1 ? parts[1] : null))
+        if (SchematicPages.For(host).Placing.PlaceOn(page, device.Id, parts.Length > 1 ? parts[1] : null))
         {
             host.Report(SchematicStrings.Said("PLACEDEVICE", SchematicStrings.MsgClickToPlace, device.Tag));
         }
@@ -889,7 +889,7 @@ public static class PageCommands
     {
         try
         {
-            await pages.PickDeviceAsync(target).ConfigureAwait(true);
+            await pages.Dialogs.PickDeviceAsync(target).ConfigureAwait(true);
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {
@@ -901,7 +901,7 @@ public static class PageCommands
     {
         try
         {
-            await pages.PickPinAsync(target).ConfigureAwait(true);
+            await pages.Dialogs.PickPinAsync(target).ConfigureAwait(true);
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException))
         {
@@ -946,7 +946,7 @@ public static class PageCommands
     });
 
     // GROUND / GND (SR-INS-07, CR-29, CR-30): a ground symbol in hand at once - of the ground point used last (the first
-    // click then asks which one it is on) or the one typed (GROUND G2, offered in a list); SchematicPages.PlaceGround.
+    // click then asks which one it is on) or the one typed (GROUND G2, offered in a list); PlacingActions.PlaceGround.
     private static PageCommand GroundCommand()
     {
         var command = new PageCommand("GROUND", ["GND"], host => new ArgumentSession(arguments =>
@@ -957,7 +957,7 @@ public static class PageCommands
                 return;
             }
 
-            SchematicPages.For(host).PlaceGround(arguments.Trim());
+            SchematicPages.For(host).Placing.PlaceGround(arguments.Trim());
         }));
         return command with { ValuesFrom = GroundValues };
     }
@@ -1036,7 +1036,7 @@ public static class PageCommands
                     return null;
                 }
 
-                SchematicPages.For(host).JoinSymbol(page!.SheetId, symbol, target.Id);
+                SchematicPages.For(host).Devices.JoinSymbol(page!.SheetId, symbol, target.Id);
                 return null;
             });
     });
@@ -1118,7 +1118,7 @@ public static class PageCommands
             .Select(s => new CommandValue(s.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), string.IsNullOrWhiteSpace(s.Title) ? null : s.Title))];
 
     private static IReadOnlyList<CommandValue> GroundValues(ProjectDocument document, IPartCatalog parts) =>
-        [.. SchematicPages.GroundValues(document, parts)];
+        [.. PlacingActions.GroundValues(document, parts)];
 
     /// <summary>Runs once with the text typed after the command's name (empty when none) and ends.</summary>
     private sealed class ArgumentSession(Action<string> run) : ICommandSession

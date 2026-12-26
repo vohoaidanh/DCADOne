@@ -67,7 +67,7 @@ public static class PageContextMenu
             entries.Add(new PageMenuEntry(SchematicStrings.ContextMove, PageCommands.FirstAliases.GetValueOrDefault("MOVE"), "MOVE"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextRotate, PageCommands.FirstAliases.GetValueOrDefault("ROTATE"), "ROTATE"));
             entries.Add(new PageMenuEntry(SchematicStrings.ContextMirror, PageCommands.FirstAliases.GetValueOrDefault("MIRROR"), "MIRROR"));
-            if (page.SelectedBox is null && SchematicPages.For(host).ChannelsSelected(page) is not null)
+            if (page.SelectedBox is null && SchematicPages.For(host).Placing.ChannelsSelected(page) is not null)
             {
                 entries.Add(new PageMenuEntry(SchematicStrings.ContextGatherBox + "…", null, "CHANNELBOX", IsSeparatorBefore: true));
             }

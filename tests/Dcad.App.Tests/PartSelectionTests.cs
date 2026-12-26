@@ -25,7 +25,7 @@ namespace Dcad.App.Tests;
 /// <summary>DL-10, SY-18, SY-19, SY-20, CR-10: choosing a part in the Part selection dialog and placing it.</summary>
 public sealed class PartSelectionTests
 {
-    private static CatalogSelectionViewModel Tab(MainWindowViewModel vm) => SchematicPages.For(vm.Host).NewPartSelection()!;
+    private static CatalogSelectionViewModel Tab(MainWindowViewModel vm) => SchematicPages.For(vm.Host).Placing.NewPartSelection()!;
 
     private static PartId Id(CatalogRow row) => (PartId)row.Key;
 
@@ -315,7 +315,7 @@ public sealed class PartSelectionTests
         tab.SelectedCategory = tab.Categories.Single(c => c.Value == ProductGroupId.Lamp.Value);
         tab.SelectedRow = tab.Rows[0];
         var others = tab.Categories.Where(c => c.Value is { } v && v != ProductGroupId.Lamp.Value).Select(c => c.Value).ToHashSet();
-        var all = SchematicPages.For(NewViewModel().Host).NewPartSelection()!;
+        var all = SchematicPages.For(NewViewModel().Host).Placing.NewPartSelection()!;
         all.SearchText = string.Empty;
         all.SelectedCategory = all.Categories[0];
         var kept = all.Rows.Where(r => others.Contains(r.Category)).ToList();

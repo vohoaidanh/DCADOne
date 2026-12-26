@@ -28,7 +28,7 @@ internal sealed partial class SchematicPropertyBuilder
     /// on a duplicate tag. True when the question was asked (the rename does not run).
     /// </summary>
     private bool JoinInstead(ProjectDocument document, DeviceId device, string tag) =>
-        _symbols.Count == 1 && SchematicPages.For(_host).AskJoinByTag(document, device, _symbols[0], tag);
+        _symbols.Count == 1 && SchematicPages.For(_host).Devices.AskJoinByTag(document, device, _symbols[0], tag);
 
     private PropertySection DeviceSection(List<DeviceId> ids)
     {

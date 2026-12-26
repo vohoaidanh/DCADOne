@@ -102,25 +102,25 @@ public sealed class CrossReferenceNavigationTests
         // Navigate to sheet 2
         var targetPos = new Point2(200, 150);
         var targetEntity = EntityRef.Of(setup.K1Contact);
-        var navResult = pages.NavigateTo(setup.Sheet2, targetPos, targetEntity);
+        var navResult = pages.Navigation.NavigateTo(setup.Sheet2, targetPos, targetEntity);
         Assert.True(navResult);
         Assert.Equal(setup.Sheet2, pages.Active?.SheetId);
-        Assert.True(pages.CanNavigateBack);
-        Assert.False(pages.CanNavigateForward);
+        Assert.True(pages.Navigation.CanNavigateBack);
+        Assert.False(pages.Navigation.CanNavigateForward);
 
         // Navigate Back to sheet 1
-        var backResult = pages.NavigateBack();
+        var backResult = pages.Navigation.NavigateBack();
         Assert.True(backResult);
         Assert.Equal(setup.Sheet1, pages.Active?.SheetId);
-        Assert.False(pages.CanNavigateBack);
-        Assert.True(pages.CanNavigateForward);
+        Assert.False(pages.Navigation.CanNavigateBack);
+        Assert.True(pages.Navigation.CanNavigateForward);
 
         // Navigate Forward to sheet 2
-        var fwdResult = pages.NavigateForward();
+        var fwdResult = pages.Navigation.NavigateForward();
         Assert.True(fwdResult);
         Assert.Equal(setup.Sheet2, pages.Active?.SheetId);
-        Assert.True(pages.CanNavigateBack);
-        Assert.False(pages.CanNavigateForward);
+        Assert.True(pages.Navigation.CanNavigateBack);
+        Assert.False(pages.Navigation.CanNavigateForward);
     }
 
     [AvaloniaFact]
@@ -133,7 +133,7 @@ public sealed class CrossReferenceNavigationTests
         var before = setup.Store.Current.Sheets[setup.Sheet1].Symbols[setup.K1Coil].Position;
 
         editor.PointerDown(before); // the second press of the double click, on the selected coil
-        Assert.True(pages.NavigateTo(setup.Sheet1, new Point2(350, 250)));
+        Assert.True(pages.Navigation.NavigateTo(setup.Sheet1, new Point2(350, 250)));
         editor.PointerMove(new Point2(before.X + 120, before.Y + 60)); // the view moved: the held button is far off now
         editor.PointerUp(new Point2(before.X + 120, before.Y + 60));
 
@@ -186,18 +186,18 @@ public sealed class CrossReferenceNavigationTests
         editor1.Select(EntityRef.Of(setup.K1Coil));
 
         // GoToRelated jumps to contact on sheet 2
-        var jumpResult = pages.GoToRelated();
+        var jumpResult = pages.Navigation.GoToRelated();
         Assert.True(jumpResult);
         Assert.Equal(setup.Sheet2, pages.Active?.SheetId);
 
         // From sheet 2, GoToRelated jumps back to coil on sheet 1
-        var jumpBack = pages.GoToRelated();
+        var jumpBack = pages.Navigation.GoToRelated();
         Assert.True(jumpBack);
         Assert.Equal(setup.Sheet1, pages.Active?.SheetId);
 
         // Select the off-sheet wire
         editor1.Select(EntityRef.Of(setup.Wire1));
-        var wireJump = pages.GoToOtherEnd();
+        var wireJump = pages.Navigation.GoToOtherEnd();
         Assert.True(wireJump);
         Assert.Equal(setup.Sheet2, pages.Active?.SheetId);
     }

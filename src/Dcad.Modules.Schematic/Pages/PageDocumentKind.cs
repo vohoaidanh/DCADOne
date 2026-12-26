@@ -79,7 +79,7 @@ public sealed class PageDocumentKind : IDocumentKind, IHostAttachable
             : null;
     }
 
-    public bool Reveal(IUiHost host) => SchematicPages.For(host).Reveal();
+    public bool Reveal(IUiHost host) => SchematicPages.For(host).Navigation.Reveal();
 
     public string? ViewStateOf(IUiHost host, string? key) => SchematicPages.For(host).ViewStateOf(key);
 
