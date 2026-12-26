@@ -1908,7 +1908,7 @@ Read it through:   `CatalogSearch.Find` for what a search finds first; `Schemati
                    control at each pin; `NewPartViewModel.EditSession` for what the page saves.
 File format:       none.
 
-### CR-56  One window for a component, one table for its pins, each button once    Status: Built 2026-12-26 (owner's request, to be tried by the owner)
+### CR-56  One window for a component, one table for its pins, each button once    Status: Built 2026-12-26 (owner, same day: "tạm thời ổn rồi")
 Raised:            2026-12-26, owner, with a picture of the ADDPINS question: "quá trình add chân ECU, còn quá phức tạp, nhất là sau khi ta save và vào edit
                    lại … vào edit ta cũng phải vào được cửa sổ như lúc đầu khai báo … Đánh giá lại mức độ của các thành phần trong trang library, loại bỏ tất
                    cả các button dư thừa".
@@ -1939,6 +1939,27 @@ Gone:              ribbon SR-LIB-04 (*Connector wizard* = New component ▸ Conn
 Read it through:   `PinTable.Read` for a copied table, `PinKinds.Of` for what a name says, `PartChannels.PlainPin` for a line that is only a pin (never written to a part).
 Not in it:         the symbol editor; the fields of the inspector stay editable in place. Not tried by a person yet.
 File format:       none.
+
+### CR-57  The screens go on changing and nothing breaks    Status: Approved 2026-12-26 without point 2 (owner: "đang dev nên bỏ, tạo lại project. Còn lại làm theo ý bạn")
+Raised:            2026-12-26, owner: "tương lai ta sẽ hoàn thiện tiếp giao diện và các thao tác trên app nên bạn rà soát lại kiến trúc để chuẩn bị cho các việc
+                   phát sinh mà không bị vỡ app". The review with its measurements: [architecture-review-2026-12-26.md](../need_to_fix/architecture-review-2026-12-26.md).
+Found:             1. The layers hold: CR-55 and CR-56 changed no file of Core, Engine or IO.
+                   2. None of the six projects the owner had saved opens any more: the format changes in place at version 1 (CR-04), and an unknown field refuses the file.
+                   3. Nothing catches an exception that no barrier did: a click handler that throws ends the app, with no log. 66 tasks are started and
+                      forgotten: what they throw is seen by nobody.
+                   4. A screen can go blank or a command lose its last button with every test green (the parts table, empty from 2026-12-13 to 12-26).
+                   5. Three classes hold most of what changes: `MainWindowViewModel`, `SchematicPages`, `SheetEditorViewModel`.
+Proposed:          1. **Safety net**: one handler of what nothing caught (autosave at once, a log file, say it, go on when possible); a task is started through one
+                      function that says its failure; an architecture test forbids `_ = …Async()`.
+                   2. *Not taken (owner)*: a promise that saved projects open in every later version. CR-04 stands: the format changes in place, a project of an
+                      older form is made again. To be asked again before the first release.
+                   3. **Guards for screens**: every command has a place to press or is on a list of typed ones; a command run by name exists; a broken binding
+                      fails the tests that run the whole app; tests find a field by its name, not by its position.
+                   4. `CLAUDE.md` keeps the rules and the map of the code; the history goes to docs.
+                   5. **The three classes are split** as CR-49 says, slice by slice with no change of behaviour, what every canvas needs first (harness); a file may
+                      not grow past what it is.
+Order:             1, 3, 4 before the next change of a screen, 5 before the harness, the plugin part of CR-49 when something needs it.
+File format:       no change.
 
 ### CR-49  Ready for a second workspace and for plugins    Status: Proposed 2026-12-19
 Raised:            2026-12-19, as CR-47. Comes after the Schematic sign-off (S9), before U4 (harness).
