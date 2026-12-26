@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+using Dcad.Core;
 using Dcad.Modules.Library.PartEditor.Editor;
 using Dcad.Modules.Library.PlotFrames;
 using Dcad.Modules.Library.PlotFrames.Editor;
@@ -27,12 +28,12 @@ public sealed class LibraryModule : IDcadPlugin
         registry.SettingsPages.Add(new SourcesSettingsPage());
         registry.DocumentKinds.Add(new LibraryManagerDocumentKind());
         registry.Commands.Add(new LibraryCommand("LIBRARY", ["LIB"], host => host.OpenView(LibraryManagerDocumentKind.KindId)));
-        registry.Commands.Add(new LibraryCommand("LIBSOURCES", [], host => _ = host.ShowSettingsAsync(SourcesSettingsPage.PageId)));
+        registry.Commands.Add(new LibraryCommand("LIBSOURCES", [], host => BackgroundTask.Run(host.ShowSettingsAsync(SourcesSettingsPage.PageId))));
 
         // CR-34 T3: the plot frames - the page that manages them, and the form that makes one.
         registry.DocumentKinds.Add(new PlotFramesDocumentKind());
         registry.Commands.Add(new LibraryCommand("PLOTFRAMES", ["PF"], host => host.OpenView(PlotFramesDocumentKind.KindId)));
-        registry.Commands.Add(new LibraryCommand("NEWPLOTFRAME", [], host => _ = NewPlotFrameAsync(host)));
+        registry.Commands.Add(new LibraryCommand("NEWPLOTFRAME", [], host => BackgroundTask.Run(NewPlotFrameAsync(host))));
         registry.DocumentKinds.Add(new PlotFrameEditorDocumentKind());
         registry.Commands.Add(new LibraryCommand("EDITPLOTFRAME", ["DESIGNFRAME"], (host, id) => PlotFrameEditorOpening.OpenById(host, id)));
         registry.DocumentKinds.Add(new TitleBlocks.TitleBlockEditorDocumentKind());
@@ -56,8 +57,8 @@ public sealed class LibraryModule : IDcadPlugin
         // S4 (PE-01): the part editor, opened by name from any module (D-70).
         registry.DocumentKinds.Add(new PartEditorDocumentKind());
         registry.Commands.Add(new LibraryCommand("EDITCOMPONENT", ["EDITPART"], (host, id) => PartEditorOpening.EditComponent(host, id))); // CR-55, CR-56: one page
-        registry.Commands.Add(new LibraryCommand("NEWPART", [], host => _ = PartEditorOpening.NewPartAsync(host)));
-        registry.Commands.Add(new LibraryCommand("NEWCONNECTOR", [], host => _ = PartEditorOpening.NewPartAsync(host, startId: "connector"))); // PE-10, SR-LIB-04
+        registry.Commands.Add(new LibraryCommand("NEWPART", [], host => BackgroundTask.Run(PartEditorOpening.NewPartAsync(host))));
+        registry.Commands.Add(new LibraryCommand("NEWCONNECTOR", [], host => BackgroundTask.Run(PartEditorOpening.NewPartAsync(host, startId: "connector")))); // PE-10, SR-LIB-04
 
         // K-07 (D-89): a library symbol on its own in the same editor.
         registry.DocumentKinds.Add(new SymbolEditorDocumentKind());
@@ -65,11 +66,11 @@ public sealed class LibraryModule : IDcadPlugin
         registry.Commands.Add(new LibraryCommand("NEWSYMBOL", [], (host, id) => PartEditorOpening.NewSymbol(host, id)));
 
         // S6 (LB-30): the project's parts and symbols brought up to their library.
-        registry.Commands.Add(new LibraryCommand("UPDATEPARTS", [], host => _ = Upkeep.UpdateFromLibraryViewModel.RunAsync(host)));
-        registry.Commands.Add(new LibraryCommand("PURGEPARTS", [], host => _ = Upkeep.PurgeViewModel.RunAsync(host)));
-        registry.Commands.Add(new LibraryCommand("PROMOTE", [], (host, id) => _ = Upkeep.PromoteViewModel.RunAsync(host, id))); // LB-31
-        registry.Commands.Add(new LibraryCommand("LIBEXPORT", [], (host, source) => _ = Upkeep.ExportPackageViewModel.RunAsync(host, source)));
-        registry.Commands.Add(new LibraryCommand("LIBIMPORT", [], host => _ = Upkeep.ImportPackageViewModel.RunAsync(host)));
+        registry.Commands.Add(new LibraryCommand("UPDATEPARTS", [], host => BackgroundTask.Run(Upkeep.UpdateFromLibraryViewModel.RunAsync(host))));
+        registry.Commands.Add(new LibraryCommand("PURGEPARTS", [], host => BackgroundTask.Run(Upkeep.PurgeViewModel.RunAsync(host))));
+        registry.Commands.Add(new LibraryCommand("PROMOTE", [], (host, id) => BackgroundTask.Run(Upkeep.PromoteViewModel.RunAsync(host, id)))); // LB-31
+        registry.Commands.Add(new LibraryCommand("LIBEXPORT", [], (host, source) => BackgroundTask.Run(Upkeep.ExportPackageViewModel.RunAsync(host, source))));
+        registry.Commands.Add(new LibraryCommand("LIBIMPORT", [], host => BackgroundTask.Run(Upkeep.ImportPackageViewModel.RunAsync(host))));
         registry.Commands.Add(new LibraryCommand("WHEREUSED", [], (host, id) => Upkeep.PurgeViewModel.WhereUsed(host, id)));
 
         // CR-14 (D-84): the component editor's contextual Component and Draw tabs run PARTEDIT on the active editor.

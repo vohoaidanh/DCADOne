@@ -84,9 +84,9 @@ public sealed partial class SymbolEditorView : UserControl, IDisposable
         }
     }
 
-    private void OnDuplicate(object? sender, RoutedEventArgs e) => _ = _viewModel?.SaveAsAsync();
+    private void OnDuplicate(object? sender, RoutedEventArgs e) => BackgroundTask.Run(_viewModel?.SaveAsAsync());
 
-    private void OnImportSvgRequested(object? sender, EventArgs e) => _ = ImportAsync();
+    private void OnImportSvgRequested(object? sender, EventArgs e) => BackgroundTask.Run(ImportAsync());
 
     private async Task ImportAsync()
     {

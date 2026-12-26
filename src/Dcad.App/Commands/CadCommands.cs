@@ -5,6 +5,7 @@
 using System.Globalization;
 using Dcad.App.Localization;
 using Dcad.App.ViewModels;
+using Dcad.Core;
 using Dcad.Sdk.Ui;
 
 namespace Dcad.App.Commands;
@@ -69,11 +70,11 @@ public static class CadCommands
                 report($"DRC: {summary}", severity);
             })),
             Immediate("PROPERTIES", [], () => shell?.ShowProperties()),
-            Immediate("EXPORTPDF", [], () => WithProject("EXPORTPDF", () => _ = shell!.ExportPdfAsync(print: false))),
-            Immediate("PRINT", [], () => WithProject("PRINT", () => _ = shell!.ExportPdfAsync(print: true))),
-            Immediate("RELEASE", [], () => WithProject("RELEASE", () => _ = shell!.ReleaseAsync())),
+            Immediate("EXPORTPDF", [], () => WithProject("EXPORTPDF", () => BackgroundTask.Run(shell!.ExportPdfAsync(print: false)))),
+            Immediate("PRINT", [], () => WithProject("PRINT", () => BackgroundTask.Run(shell!.ExportPdfAsync(print: true)))),
+            Immediate("RELEASE", [], () => WithProject("RELEASE", () => BackgroundTask.Run(shell!.ReleaseAsync()))),
             new("EXPORTTABLES", ["EXPORTEXCEL"], () => new ActionCommandSession(arguments =>
-                WithProject("EXPORTTABLES", () => _ = shell!.ExportTablesAsync(arguments.Trim().Length == 0 ? null : arguments.Trim().ToLowerInvariant())))),
+                WithProject("EXPORTTABLES", () => BackgroundTask.Run(shell!.ExportTablesAsync(arguments.Trim().Length == 0 ? null : arguments.Trim().ToLowerInvariant()))))),
         ];
     }
 }

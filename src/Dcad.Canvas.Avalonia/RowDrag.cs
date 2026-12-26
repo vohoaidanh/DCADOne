@@ -68,7 +68,7 @@ public static class RowDrag
                     pressed = null;
                     if (textOf(row) is { } text)
                     {
-                        _ = StartAsync(press, text, failed);
+                        _ = StartAsync(press, text, failed); // never throws: it says a failure itself
                     }
                 }
             },

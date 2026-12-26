@@ -1849,7 +1849,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShellComman
         }
 
         e.Cancel = true;
-        _ = ConfirmCloseAsync(tab, document);
+        BackgroundTask.Run(ConfirmCloseAsync(tab, document));
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Fault barrier around a prompt whose task is discarded; reported on the Output line.")]

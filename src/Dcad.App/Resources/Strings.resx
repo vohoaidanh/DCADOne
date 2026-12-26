@@ -280,4 +280,6 @@
   <data name="ViewNeedsItem" xml:space="preserve"><value>The view '{0}' needs an item to show.</value></data>
   <data name="AutosaveFailed" xml:space="preserve"><value>Autosave failed: {0}</value></data>
   <data name="UndoSetField" xml:space="preserve"><value>Set {0}</value></data>
+  <data name="CrashCaught" xml:space="preserve"><value>Something in dcad failed and was stopped: {0} You can go on. {1} Details: {2}</value></data>
+  <data name="CrashSaved" xml:space="preserve"><value>What was not saved has been autosaved.</value></data>
 </root>

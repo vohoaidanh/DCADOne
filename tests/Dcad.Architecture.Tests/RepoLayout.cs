@@ -11,6 +11,8 @@ internal static class RepoLayout
 {
     public static string Root { get; } = FindRoot();
 
+    private static readonly string[] SourceFolders = ["src", "plugins"];
+
     public static IReadOnlyList<ProjectInfo> SourceProjects { get; } = Load("src", "plugins");
 
     public static IReadOnlyList<ProjectInfo> AllProjects { get; } = Load("src", "plugins", "tests");
@@ -37,6 +39,13 @@ internal static class RepoLayout
             .Select(ProjectInfo.Read)
             .OrderBy(p => p.Name, StringComparer.Ordinal)
             .ToList();
+
+    /// <summary>The code of the application and its plugins, without what tools write.</summary>
+    public static IEnumerable<string> Sources(string pattern = "*.cs") => SourceFolders
+        .Select(f => Path.Combine(Root, f))
+        .Where(Directory.Exists)
+        .SelectMany(f => Directory.EnumerateFiles(f, pattern, SearchOption.AllDirectories))
+        .Where(f => !IsBuildOutput(f) && !f.EndsWith(".g.cs", StringComparison.Ordinal));
 
     private static bool IsBuildOutput(string path)
     {

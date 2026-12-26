@@ -92,10 +92,10 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
                         PartEditor.Editor.PartEditorOpening.EditComponent(_host, e.Part!, e.SourceId);
                     }
                 }),
-            New("newpart", LibraryStrings.ActionNewPart, "Ctrl+N", () => _ = NewPartAsync(null), EntryKind.Part),
-            New("newsymbol", LibraryStrings.ActionNewSymbol, "Ctrl+Shift+N", () => _ = PartEditor.Editor.PartEditorOpening.NewSymbolAsync(_host), EntryKind.Symbol),
+            New("newpart", LibraryStrings.ActionNewPart, "Ctrl+N", () => BackgroundTask.Run(NewPartAsync(null)), EntryKind.Part),
+            New("newsymbol", LibraryStrings.ActionNewSymbol, "Ctrl+Shift+N", () => BackgroundTask.Run(PartEditor.Editor.PartEditorOpening.NewSymbolAsync(_host)), EntryKind.Symbol),
             Action("duplicate", LibraryStrings.ActionDuplicate, "Ctrl+Shift+D", e => e.Part is not null && PartEditor.Editor.PartEditorOpening.Targets(_host).Count > 0,
-                e => _ = NewPartAsync(e.Part), kind: EntryKind.Part),
+                e => BackgroundTask.Run(NewPartAsync(e.Part)), kind: EntryKind.Part),
             // LB-31: a part made in the project goes to a library, and the project copy names it as its source.
             Action("promote", LibraryStrings.ActionPromote, null, e => _store is not null && e is { SourceId: LibraryIndex.ProjectId, Part.SourceLibrary: null } && CopyTargets(e).Any(t => !t.IsProject),
                 OpenPromote, inToolbar: false),

@@ -194,7 +194,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
                 var backup = $"{root}.bak-{DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)}";
                 Directory.Move(root, backup);
                 LibraryPackage.Extract(package, root);
-                _ = ReloadAsync();
+                BackgroundTask.Run(ReloadAsync());
                 return new LibraryResult(true, null);
             }
 
@@ -1056,7 +1056,7 @@ public sealed class LibraryService : ILibraryService, IDisposable
                 return;
             }
 
-            _quiet ??= _time.CreateTimer(_ => _ = ReloadAsync(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+            _quiet ??= _time.CreateTimer(_ => BackgroundTask.Run(ReloadAsync()), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
             _quiet.Change(QuietTime, Timeout.InfiniteTimeSpan);
         }
     }

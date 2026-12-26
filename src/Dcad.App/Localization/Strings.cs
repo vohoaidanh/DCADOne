@@ -30,6 +30,10 @@ public static class Strings
 
     public static string AutosaveFailed => Get(nameof(AutosaveFailed));
 
+    public static string CrashCaught => Get(nameof(CrashCaught));
+
+    public static string CrashSaved => Get(nameof(CrashSaved));
+
     public static string MenuViewThemeLight => Get(nameof(MenuViewThemeLight));
 
     public static string MenuViewThemeDark => Get(nameof(MenuViewThemeDark));

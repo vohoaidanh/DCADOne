@@ -10,6 +10,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Dcad.Core;
 using Dcad.Modules.Library.PartEditor.Editor;
 
 namespace Dcad.Modules.Library.PartEditor.Views;
@@ -100,7 +101,7 @@ public sealed partial class PartEditorView : UserControl, IDisposable
     /// <summary>D-93: the navigation rows under the cards open a table below the canvas.</summary>
     private void OnTableRequested(object? sender, int index) => BottomTabs.SelectedIndex = index;
 
-    private void OnDuplicate(object? sender, RoutedEventArgs e) => _ = _viewModel?.SaveAsAsync();
+    private void OnDuplicate(object? sender, RoutedEventArgs e) => BackgroundTask.Run(_viewModel?.SaveAsAsync());
 
     // §5: Ctrl+V pastes rows into the pin table, Del deletes the selected row.
     private async void OnPinsKeyDown(object? sender, KeyEventArgs e)

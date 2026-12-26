@@ -6,6 +6,8 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
+using Dcad.App.Services;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.App.Views;
@@ -29,7 +31,11 @@ public sealed class App : Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow { DataContext = new MainWindowViewModel() };
+            var guard = new CrashGuard(CrashGuard.DefaultLogPath); // before the window: what fails while it is made is written down too (CR-57)
+            guard.Attach(Dispatcher.UIThread);
+            var shell = new MainWindowViewModel();
+            guard.Watch(shell);
+            desktop.MainWindow = new MainWindow { DataContext = shell };
         }
 
         base.OnFrameworkInitializationCompleted();

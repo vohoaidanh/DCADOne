@@ -13,6 +13,7 @@ using Dcad.App.Services;
 using Dcad.App.Settings;
 using Dcad.App.ViewModels;
 using Dcad.Canvas.Avalonia;
+using Dcad.Core;
 
 namespace Dcad.App.Views;
 
@@ -268,7 +269,7 @@ public sealed partial class MainWindow : Window
         {
             if (ViewModel is { UsesCommandInput: false } asking && asking.CommandLine.ActivePrompt is not null)
             {
-                Dispatcher.UIThread.Post(() => _ = AskInDialogAsync()); // after the step that asked has ended (its choice keys set)
+                Dispatcher.UIThread.Post(() => BackgroundTask.Run(AskInDialogAsync())); // after the step that asked has ended (its choice keys set)
                 return;
             }
 

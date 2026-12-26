@@ -80,7 +80,7 @@ public static class PartEditorOpening
         ArgumentNullException.ThrowIfNull(text);
         if (string.IsNullOrWhiteSpace(text))
         {
-            _ = NewSymbolAsync(host);
+            BackgroundTask.Run(NewSymbolAsync(host));
             return true;
         }
 
@@ -258,14 +258,14 @@ public static class PartEditorOpening
         {
             var library = host.Library.SourceOf(part.Id) is { } from && !TargetOf(host, from).IsReadOnly && HeldBy(host, from, part.Id) is not null
                 ? new FieldChoice(from, TargetOf(host, from).Name) : null;
-            _ = ShowNewPartAsync(host, new NewPartViewModel(host, edited: new EditedPart(part, source, library)));
+            BackgroundTask.Run(ShowNewPartAsync(host, new NewPartViewModel(host, edited: new EditedPart(part, source, library))));
             return true;
         }
 
         var project = HeldBy(host, LibraryIndex.ProjectId, part.Id) is null ? null : new FieldChoice(LibraryIndex.ProjectId, LibraryStrings.ThisProject);
         if (!TargetOf(host, source).IsReadOnly)
         {
-            _ = ShowNewPartAsync(host, new NewPartViewModel(host, edited: new EditedPart(part, source, project)));
+            BackgroundTask.Run(ShowNewPartAsync(host, new NewPartViewModel(host, edited: new EditedPart(part, source, project))));
             return true;
         }
 
@@ -275,10 +275,10 @@ public static class PartEditorOpening
             return false;
         }
 
-        _ = ShowNewPartAsync(host, new NewPartViewModel(host, edited: new EditedPart(part, own.Value, own.Value == LibraryIndex.ProjectId ? null : project))
+        BackgroundTask.Run(ShowNewPartAsync(host, new NewPartViewModel(host, edited: new EditedPart(part, own.Value, own.Value == LibraryIndex.ProjectId ? null : project))
         {
             Note = LibraryStrings.Format(LibraryStrings.EditPartCopied, TargetOf(host, source).Name, own.Label),
-        });
+        }));
         return true;
     }
 

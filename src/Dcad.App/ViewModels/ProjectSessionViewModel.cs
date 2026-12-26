@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using Dcad.App.Localization;
 using Dcad.App.Services;
 using Dcad.App.Settings;
+using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Library;
 using Dcad.Core.Model;
@@ -111,11 +112,11 @@ public sealed partial class ProjectSessionViewModel : ObservableObject
     {
         if (_uiContext is { } context)
         {
-            context.Post(_ => _ = AutosaveAsync(), null);
+            context.Post(_ => BackgroundTask.Run(AutosaveAsync()), null);
         }
         else
         {
-            _ = AutosaveAsync();
+            BackgroundTask.Run(AutosaveAsync());
         }
     }
 

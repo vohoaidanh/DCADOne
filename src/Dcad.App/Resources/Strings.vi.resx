@@ -280,4 +280,6 @@
   <data name="ViewNeedsItem" xml:space="preserve"><value>Trang '{0}' cần một mục để hiển thị.</value></data>
   <data name="AutosaveFailed" xml:space="preserve"><value>Tự động lưu không được: {0}</value></data>
   <data name="UndoSetField" xml:space="preserve"><value>Đặt {0}</value></data>
+  <data name="CrashCaught" xml:space="preserve"><value>Một phần của dcad bị lỗi và đã được chặn lại: {0} Bạn làm tiếp được. {1} Chi tiết: {2}</value></data>
+  <data name="CrashSaved" xml:space="preserve"><value>Phần chưa lưu đã được tự động lưu.</value></data>
 </root>

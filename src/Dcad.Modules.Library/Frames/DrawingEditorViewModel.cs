@@ -271,7 +271,7 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
                 ShowExpressions = !ShowExpressions;
                 return true;
             case "save":
-                _ = SaveAsync();
+                BackgroundTask.Run(SaveAsync());
                 return true;
             default:
                 return false;
@@ -330,7 +330,7 @@ public abstract partial class DrawingEditorViewModel : ObservableObject, IEditHi
     private void RedoStep() => Redo();
 
     [RelayCommand]
-    private void Save() => _ = SaveAsync();
+    private void Save() => BackgroundTask.Run(SaveAsync());
 
     /// <summary>Arms a tool by id (<see cref="DrawTools.Ids"/>), or selects with an empty id.</summary>
     [RelayCommand]

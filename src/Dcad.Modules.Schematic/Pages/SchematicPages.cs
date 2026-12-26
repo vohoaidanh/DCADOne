@@ -1660,7 +1660,7 @@ public sealed class SchematicPages
         if (role is null && _host.Store is { } store && store.Current.Devices.TryGetValue(deviceId, out var device)
             && DeviceParts.TryBody(store.Current, store.Context.Parts, device, out var part) && ChannelBox.Suits(store.Current, store.Context.Parts, part))
         {
-            _ = NewBoxAsync(page, part, deviceId, []);
+            BackgroundTask.Run(NewBoxAsync(page, part, deviceId, []));
             return false;
         }
 
@@ -1856,7 +1856,7 @@ public sealed class SchematicPages
         if (_host.Store is { } store && PartResolver.TryResolve(store.Current, store.Context.Parts, partId, out var part) && ChannelBox.Suits(store.Current, store.Context.Parts, part))
         {
             _host.RepeatWith($"PLACEPART {partId}");
-            _ = NewBoxAsync(page, part, null, []); // CR-50: a controller asks which channels this page draws
+            BackgroundTask.Run(NewBoxAsync(page, part, null, [])); // CR-50: a controller asks which channels this page draws
             return;
         }
 

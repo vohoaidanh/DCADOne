@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Platform.Storage;
 
+using Dcad.Core;
 namespace Dcad.Modules.Library.Sources;
 
 /// <summary>The Libraries page's view: the window side of <see cref="ISourcesShell"/> (folder picker, file manager).
@@ -32,7 +33,7 @@ public sealed partial class SourcesView : UserControl, ISourcesShell, IDisposabl
     {
         if (TopLevel.GetTopLevel(this)?.Launcher is { } launcher && Directory.Exists(path))
         {
-            _ = launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path));
+            BackgroundTask.Run(launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path)));
         }
     }
 

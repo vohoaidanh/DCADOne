@@ -179,7 +179,7 @@ public sealed partial class PartEditorViewModel
                 FitRequested?.Invoke(this, EventArgs.Empty);
                 break;
             case "addsymbol":
-                _ = AddFunctionFromSymbolAsync();
+                BackgroundTask.Run(AddFunctionFromSymbolAsync());
                 break;
             case "svg":
                 if (CanDraw)
@@ -193,7 +193,7 @@ public sealed partial class PartEditorViewModel
 
                 break;
             case "insertsym":
-                _ = InsertGraphicsFromSymbolAsync();
+                BackgroundTask.Run(InsertGraphicsFromSymbolAsync());
                 break;
             default:
                 if (action is SelectTool or PinMode or PinRowMode or PropertyTextMode or LinkMode || DrawTools.Ids.Contains(action))

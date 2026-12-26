@@ -527,7 +527,7 @@ public sealed partial class PartEditorViewModel : ObservableObject, IEditHistory
                 BarText = LibraryStrings.BarNoFunction;
                 if (editable && !IsSymbolMode)
                 {
-                    BarActions.Add(new SectionAction(LibraryStrings.ActionAddFromSymbol, new RelayCommand(() => _ = AddFunctionFromSymbolAsync())));
+                    BarActions.Add(new SectionAction(LibraryStrings.ActionAddFromSymbol, new RelayCommand(() => BackgroundTask.Run(AddFunctionFromSymbolAsync()))));
                 }
 
                 break;

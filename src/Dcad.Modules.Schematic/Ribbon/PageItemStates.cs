@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System.Globalization;
+using Dcad.Core;
 using Dcad.Core.Commands;
 using Dcad.Core.Commands.Sheets;
 using Dcad.Core.Library;
@@ -197,7 +198,7 @@ internal sealed class PlotFrameChoices(IUiHost host) : PageItemState(host), IRib
 
         if (choice == SchematicStrings.PlotFrameMore || Pages.Active is not { Sheet: { } sheet })
         {
-            _ = Pages.ShowPlotFrameDialogAsync();
+            BackgroundTask.Run(Pages.ShowPlotFrameDialogAsync());
             return;
         }
 
@@ -209,7 +210,7 @@ internal sealed class PlotFrameChoices(IUiHost host) : PageItemState(host), IRib
         var change = PlotFrameChange.Plan(store, frame, [sheet.Id]);
         if (change.Outside > 0)
         {
-            _ = Pages.ShowPlotFrameDialogAsync(choice);
+            BackgroundTask.Run(Pages.ShowPlotFrameDialogAsync(choice));
             return;
         }
 
