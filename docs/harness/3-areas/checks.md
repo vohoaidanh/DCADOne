@@ -10,7 +10,7 @@ thing. Judging a design is an add-on after v1; its first rules are kept below.
 
 | In v1, as *needs* | After v1, as design rules of an add-on |
 |---|---|
-| HARN001…HARN004, HARN006…HARN008, HARN010; PHYS001…PHYS006, PHYS008, PHYS014 | HARN005, HARN009, HARN011; PHYS007, PHYS009…PHYS013, PHYS015 |
+| HARN001…HARN004, HARN006…HARN008, HARN010; PHYS001…PHYS006, PHYS008, PHYS014 | HARN005, HARN011; PHYS007, PHYS009…PHYS013, PHYS015 |
 
 HARN012 is gone: a wire through a cabinet's wall is not asked about (D-H64).
 
@@ -38,7 +38,7 @@ Severity: **E** error (the harness cannot be built as drawn), **W** warning (pro
 | HARN006 | W | Connector end with no housing | *Auto-fill* (one choice) / choose |
 | HARN007 | W | End not placed on its harness's topology | (opens *Not placed*) |
 | HARN008 | W | Wire with no path, with the reason | depends on the reason |
-| HARN009 | W | Forced route no longer a path | *Clear route* |
+| HARN009 | - | (gone with *Route via*, D-H90) | - |
 | HARN010 | I | Segment length still the draft's default (*to check*) | - |
 | HARN011 | I | Wire drawn on no page (can be turned off per project, DE-04) | - |
 | PHYS001 | W | Terminal's size range excludes the wire's size (or the sum of two wires) | *Auto-fill* / choose |
@@ -84,7 +84,7 @@ One test class per rule: a case that raises it, a case that does not, and its fi
 | Rule | Given | Then |
 |---|---|---|
 | HARN002 | A1.X2 housing in W2, Y1.X1 housing in W3, wire between | one E issue on the wire, fix *Insert inline connector* |
-| PHYS007 | GP1 `MaxRings` 4, five rings | one E issue on GP1 |
+| PHYS007 | GP1 `MaxTerminals` 4, five rings | one E issue on GP1 |
 | PHYS010 | cut 60 mm, strip 8 + 8, allowance 50 + 50 | one W issue on the wire |
 
 ## Open questions

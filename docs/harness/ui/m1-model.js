@@ -10,21 +10,24 @@ function parsePin(text) {
   return { dev, port: rest.slice(0, i), pin: rest.slice(i + 1) };
 }
 let SCENARIO = 'scratch'; // 'scratch' = the schematic only; 'example' = the harnesses of acceptance.md already made
+// the machines the mockup can open: the demo machine (every case on two pages) and a real one of a real size (m2-telehandler.js adds itself)
+const MACHINES = { demo: { name: 'demo machine', start: START } };
+let MACHINE = 'demo';
 function loadStart() {
-  const s = JSON.parse(JSON.stringify(START));
-  if (SCENARIO === 'example') {
+  const M0 = MACHINES[MACHINE].start, s = JSON.parse(JSON.stringify(M0)); delete s.list;
+  if (SCENARIO === 'example' && MACHINE === 'demo') {
     s.harnesses = JSON.parse(JSON.stringify(EXAMPLE.harnesses));
     for (const l of s.locations) l.harness = EXAMPLE.defaults[l.code] || null;
   }
   s.ends = {};
-  s.wires = START.wires.map((w, i) => ({ id: 'w' + (i + 1), num: w[0], ...(w[6] ? { type: w[6] } : {}), a: parsePin(w[1]), b: parsePin(w[2]),
+  s.wires = M0.wires.map((w, i) => ({ id: 'w' + (i + 1), num: w[0], ...(w[6] ? { type: w[6] } : {}), a: parsePin(w[1]), b: parsePin(w[2]),
     color: w[3], csa: w[4], signal: w[5], gland: null, hand: null }));
   s.nextWire = s.wires.length + 1;
   s.nextHarness = s.harnesses.length + 1;
   s.topo = {}; s.other = {}; s.nextNode = 1;
   return s;
 }
-function reset(scenario) { if (scenario) SCENARIO = scenario; S = loadStart(); undoStack.length = 0; redoStack.length = 0; }
+function reset(scenario, machine) { if (machine) MACHINE = machine; if (scenario) SCENARIO = scenario; S = loadStart(); undoStack.length = 0; redoStack.length = 0; }
 function run(description, change) {
   const before = JSON.stringify(S);
   const result = change();

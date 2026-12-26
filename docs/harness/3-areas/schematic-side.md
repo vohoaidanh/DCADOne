@@ -1,6 +1,6 @@
 # Area: schematic side
 
-Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78). What the **Schematic module** gains for the harness; it runs the harness's commands by name and
+Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78); changed 2026-12-26 (D-H96, D-H100). What the **Schematic module** gains for the harness; it runs the harness's commands by name and
 reads Engine results, never the Harness module ([architecture.md](../2-design/architecture.md) §1, HADR-0007).
 
 ## Purpose
@@ -66,6 +66,9 @@ into ▸* is in the device's right-click menu; placing a fuse may ask (CB-07).
 **SS-10 Both ways.** Selection is shared: a wire picked on a page is shown on its harness's topology when that is open, and
 back (HR-85). The schematic and a topology can be docked side by side.
 
+**SS-11 Harness data go with the pin** (D-H96). Joining two symbols into one device, splitting one, or changing a part takes along what the harness knows of each pin: its cavity, terminal, seal, the terminal it
+lands with, its place. It is refused only when two pins would come into one cavity, and says which. Today any terminal on the pin refuses the edit. *K1's coil joined to K4: the ring of wire 16 is K4's now.*
+
 ## Screens
 
 View toggle, right-click entries, the inline mark symbol, the cable mark tool, the changed second-wire question and setting,
@@ -90,6 +93,7 @@ the Wires and Devices table columns.
 | SS-03 | 1023 drawn on page 3 | insert X20 | two drawings joined by the mark on page 3; one step |
 | SS-04 | K3:87 has 1023 | draw a second wire, answer *Splice* | a splice with three wires; the page shows a dot |
 | SS-05 | X10 pins 1-2 on page 1, 3-5 on page 2 | (draw) | each group shows where the other pins are; pins 6-12 are spare |
+| SS-11 | F3 with a push-on on each tab, joined into F7 | join | F7 has both push-ons; one undo |
 | SS-09 | 1023 split by X20 | open Wires | two rows, Harness W2 / W3, Run `W2-1023` / `W3-1023` |
 
 ## Open questions

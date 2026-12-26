@@ -5,10 +5,11 @@
 | **You can then** | A wire is split by a connector and joined again, in one step |
 | **Status** | Not started |
 | **Accepted** | - |
-| **Needs** | [H1a](H1a.md), [H0c](H0c.md) |
+| **Needs** | [H1a](H1a.md), [H0c](H0c.md), [H8a](H8a.md) |
 | **Changes** | MC-21, MC-54 (inline mark), MC-56 (inline mark symbol) |
 | **Read** | AS-07 AS-08 SS-03 |
 | **Functions** | - |
+| **No screen of the Studio** | on the pages of the schematic |
 
 ## Built in this order
 

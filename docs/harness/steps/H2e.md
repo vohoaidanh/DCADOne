@@ -5,7 +5,7 @@
 | **You can then** | The wiring inside a box is a harness of its own; wires go in by glands or a wall connector |
 | **Status** | Not started |
 | **Accepted** | - |
-| **Needs** | [H2d](H2d.md), [P2](P2.md) |
+| **Needs** | [H2g](H2g.md), [P2](P2.md) |
 | **Changes** | MC-29b, MC-56 (bulkhead parts) |
 | **Read** | CB-03 CB-04 CB-05 CB-06 CB-12 RT-04 |
 | **Functions** | F-13 |

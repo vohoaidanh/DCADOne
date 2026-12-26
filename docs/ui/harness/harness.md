@@ -1,5 +1,7 @@
 # Harness workspace
 
+> **Replaced by [docs/harness](../../harness/README.md) and its mockup `docs/harness/ui/studio.html` (2026-12-26, D-H03, D-H48, D-H100).** Kept as a source; nothing here is to be built.
+
 Mockups: [harness.html](harness.html) (workspace) and [formboard.html](formboard.html) (formboard drawing and
 connector tables) — canonical for layout. Catalogue data: [harness.data.js](harness.data.js); the tables marked
 *generated* are produced by `node docs/ui/tools/gen-md.mjs`. Plan: **U4.1…U4.11** ([PLAN.md](../PLAN.md)),

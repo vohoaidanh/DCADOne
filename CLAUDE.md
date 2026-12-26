@@ -148,7 +148,8 @@ for automotive electrical schematics and wiring harness design.
    (start at its README; its own ADRs in `docs/harness/adr/`); older harness documents are only sources until replaced there. Before the Harness Studio
    (mockup or code) is changed read `docs/harness/features.md`, after it run `node docs/harness/ui/check-features.mjs`: no function leaves or moves its
    home in the menus without the owner (D-H81). **Harness work goes step by step: `docs/harness/STATUS.md` says where we are, `plan.md` how a step goes, `steps/<step>.md`
-   is the sheet to work from; a requirement's test carries `[Trait("Harness", "HR-nn")]`; run `node docs/harness/check-docs.mjs` at the start and end of each (D-H86).**
+   is the sheet to work from; a requirement's test carries `[Trait("Harness", "HR-nn")]`; run `node docs/harness/check-docs.mjs` at the start and end of each (D-H86). Three milestones, the first harness on paper first (D-H101);
+   anything about whole harnesses is tried on the reference machine too: `docs/harness/reference-machine.md`, `ui/studio.html?machine=telehandler`.**
 
 ## Non-negotiable rules (summary — full list in docs/11-agent-guide.md)
 

@@ -49,10 +49,10 @@ const ringById = id => LIB.rings.find(r => r.id === id);
 function pinsOf(h, k) { const [tag, port] = k.split('.'), out = {}; for (const w of itemWires(k).filter(x => wireHarness(x).h === h)) { const here = w.a.dev === tag && w.a.port === port ? w.a : w.b; (out[here.pin] = out[here.pin] || []).push(w); } return out; }
 function chartRows(h, k) {
   const c = chartOf(k), H = c.housing && LIB.housings[c.housing], pins = pinsOf(h, k);
-  const n = H ? H.cav : Math.max(0, ...Object.keys(pins).map(x => parseInt(x) || 0));
+  const names = H ? (H.names ? [...H.names] : Array.from({ length: H.cav }, (_, i) => String(i + 1))) : Object.keys(pins).every(x => /^\d+$/.test(x)) ? Array.from({ length: Math.max(0, ...Object.keys(pins).map(Number)) }, (_, i) => String(i + 1)) : Object.keys(pins).sort(); // numbers, or letters
   const rows = [];
-  for (let i = 1; i <= n; i++) {
-    const p = String(i), ws = pins[p] || [], w = ws[0], cav = (c.cav || {})[p] || {};
+  for (const p of names) {
+    const ws = pins[p] || [], w = ws[0], cav = (c.cav || {})[p] || {};
     const termOpts = H && w ? LIB.terminals[H.term].filter(t => fits(t, w)) : [], sealOpts = H && w && H.seal === 'single' ? LIB.seals[H.sealFam].filter(t => fits(t, w)) : [];
     rows.push({ pin: p, w, ws, term: cav.term || null, seal: cav.seal || null, termOpts, sealOpts, plug: !!(H && !w && H.seal !== 'none'),
       termBad: !!(cav.term && w && !termOpts.some(t => t.id === cav.term)), sealBad: !!(cav.seal && w && !sealOpts.some(t => t.id === cav.seal)) });
@@ -77,7 +77,7 @@ function openChoices(h) {
   for (const k of connectorsOf(h)) {
     const c = chartOf(k), opts = LIB.mating[k] || [];
     if (!c.housing) { out.housing.push(k); if (opts.length === 1) out.auto++; continue; }
-    const H = LIB.housings[c.housing]; for (const [pin, ws] of Object.entries(pinsOf(h, k))) if ((parseInt(pin) || 0) > H.cav) out.nocav.push({ k, pin, w: ws[0], cav: H.cav });
+    const H = LIB.housings[c.housing]; for (const [pin, ws] of Object.entries(pinsOf(h, k))) if (H.names ? !H.names.includes(pin) : (parseInt(pin) || 0) > H.cav) out.nocav.push({ k, pin, w: ws[0], cav: H.cav });
     for (const r of chartRows(h, k)) {
       if (!r.w) continue;
       if (r.termBad || r.sealBad) out.bad.push({ k, r });
@@ -86,7 +86,7 @@ function openChoices(h) {
       if (r.sealOpts.length && !r.seal) { out.seal.push({ k, r }); if (r.sealOpts.length === 1) out.auto++; }
     }
   }
-  for (const e of ringEnds(h)) if (!S.rings || !S.rings[e.key]) { if (!e.opts.length) out.nofit.push({ e, what: 'ring terminal' }); else { out.ring.push(e); if (e.opts.length === 1) out.auto++; } }
+  for (const e of ringEnds(h)) if (!S.rings || !S.rings[e.key]) { if (!e.opts.length) out.nofit.push({ e, what: 'terminal' }); else { out.ring.push(e); if (e.opts.length === 1) out.auto++; } }
   return out;
 }
 const openCount = oc => oc.housing.length + oc.term.length + oc.seal.length + oc.ring.length;
@@ -171,14 +171,14 @@ EXT.checks.push((h, p, ck) => {
   const oc = openChoices(h), groups = choiceGroups(h), open = openCount(oc);
   if (!connectorsOf(h).length && !ringEnds(h).length) return '';
   const pl = (n, w) => n ? n + ' ' + w + (n > 1 ? 's' : '') : '';
-  const what = [pl(oc.housing.length, 'housing'), pl(oc.term.length, 'terminal'), pl(oc.seal.length, 'seal'), pl(oc.ring.length, 'ring terminal')].filter(Boolean).join(', ');
+  const what = [pl(oc.housing.length, 'housing'), pl(oc.term.length, 'terminal'), pl(oc.seal.length, 'seal'), pl(oc.ring.length, 'ring or push-on')].filter(Boolean).join(', ');
   let x = '';
   if (oc.auto) x += `<button class="btn primary" data-act="autoFill"><span class="ms">auto_fix</span>Auto-fill (${oc.auto} where one part fits)</button>`;
-  groups.forEach((g, gi) => { x += `<div class="cgroup"><span class="dim">${g.items.length} × ${sizeText(g.csa)} ${({ term: 'terminal', seal: 'seal', ring: 'ring terminal' })[g.kind]}${g.items.length > 1 ? 's' : ''}, one of:</span> ${g.opts.map(o => `<button class="btn" data-act="pickGroup" data-g="${gi}" data-id="${o.id}">${esc(o.short || o.name.replace('Ring terminal ', ''))}</button>`).join('')}</div>`; });
-  const line = open ? ck('todo', 'radio_button_unchecked', `<b>Parts</b>: ${what} to choose`, x) : ck('ok', 'check_circle', 'Housings, terminals, seals, plugs and ring terminals chosen');
+  groups.forEach((g, gi) => { x += `<div class="cgroup"><span class="dim">${g.items.length} × ${sizeText(g.csa)} ${({ term: 'terminal', seal: 'seal', ring: 'ring or push-on' })[g.kind]}${g.items.length > 1 ? 's' : ''}, one of:</span> ${g.opts.map(o => `<button class="btn" data-act="pickGroup" data-g="${gi}" data-id="${o.id}">${esc(o.short || o.name.replace('Ring terminal ', ''))}</button>`).join('')}</div>`; });
+  const line = open ? ck('todo', 'radio_button_unchecked', `<b>Parts</b>: ${what} to choose`, x) : ck('ok', 'check_circle', 'Housings, terminals, seals and plugs chosen');
   const bad = oc.bad.length ? ck('err', 'error', `<b>${oc.bad.length}</b> chosen part${oc.bad.length > 1 ? 's' : ''} no longer fit${oc.bad.length > 1 ? ' their wires' : 's its wire'}: ${oc.bad.map(b => esc(b.k) + ' cavity ' + b.r.pin + ' (wire ' + esc(b.r.w.num) + ', ' + sizeText(b.r.w.csa) + ')').join(', ')}`, `<button class="btn primary" data-act="rechoose">Choose them again</button>`) : '';
   const nocav = oc.nocav.map(n => ck('err', 'error', `<b>${esc(n.k)}</b>: wire ${esc(n.w.num)} is on pin ${esc(n.pin)}, the ${esc(LIB.housings[chartOf(n.k).housing].name)} has ${n.cav} cavities`, '<span class="dim">The device\'s connector and its housing do not match: change the part on the schematic, or the housing.</span>')).join('');
-  const nofit = oc.nofit.length ? ck('err', 'error', `<b>${oc.nofit.length}</b> wire${oc.nofit.length > 1 ? 's' : ''} no part fits`, oc.nofit.map(n => n.r ? `<span class="dim">${esc(n.k)} cavity ${n.r.pin}: wire ${esc(n.r.w.num)} is ${sizeText(n.r.w.csa)}, no ${n.what} of ${esc(LIB.housings[chartOf(n.k).housing].name)} takes it - a larger cavity, or a smaller wire</span> <button class="btn" data-act="openSchematic" data-page="${schPageOf([], [n.r.w.num])}" data-nums="${esc(n.r.w.num)}" data-tags="">Show wire ${esc(n.r.w.num)} on the schematic</button>` : `<span class="dim">wire ${esc(n.e.w.num)} ${sizeText(n.e.w.csa)} on ${esc(label(n.e.item))} (${n.e.stud}): no ring terminal for it</span>`).join('<br>')) : '';
+  const nofit = oc.nofit.length ? ck('err', 'error', `<b>${oc.nofit.length}</b> wire${oc.nofit.length > 1 ? 's' : ''} no part fits`, oc.nofit.map(n => n.r ? `<span class="dim">${esc(n.k)} cavity ${n.r.pin}: wire ${esc(n.r.w.num)} is ${sizeText(n.r.w.csa)}, no ${n.what} of ${esc(LIB.housings[chartOf(n.k).housing].name)} takes it - a larger cavity, or a smaller wire</span> <button class="btn" data-act="openSchematic" data-page="${schPageOf([], [n.r.w.num])}" data-nums="${esc(n.r.w.num)}" data-tags="">Show wire ${esc(n.r.w.num)} on the schematic</button>` : `<span class="dim">wire ${esc(n.e.w.num)} ${sizeText(n.e.w.csa)} on ${esc(label(n.e.item))} (${n.e.stud}): no terminal for it</span>`).join('<br>')) : '';
   return line + bad + nocav + nofit; // a bare bundle is no fault: protection is not on this list
 });
 // loose wires alike (type, size, colour) = one reel: what is bought and what is cut together; a core of a cable is bought with its cable
@@ -192,14 +192,14 @@ function harnessBom(h) {
   const rows = {}, add = (group, name0, n, unit) => { const name = partSizes(name0), key = group + '|' + name; rows[key] = rows[key] || { group, name, n: 0, unit: unit || 'pc' }; rows[key].n += n; };
   for (const k of connectorsOf(h)) { const c = chartOf(k), H = c.housing && LIB.housings[c.housing]; if (!H) continue; add('Housings', H.name, 1); if (H.lock) add('Housings', H.lock, 1);
     for (const r of chartRows(h, k)) { if (r.term) add('Terminals', termById(r.term).name, 1); if (r.seal) add('Seals', sealById(r.seal).name, 1); if (r.plug) add('Cavity plugs', H.plug, 1); } }
-  for (const e of ringEnds(h)) if (S.rings && S.rings[e.key]) add('Ring terminals', ringById(S.rings[e.key]).name, 1);
+  for (const e of ringEnds(h)) if (S.rings && S.rings[e.key]) add('Rings, push-ons, forks', ringById(S.rings[e.key]).name, 1);
   const b = bundles(routes(h));
   for (const [sid, s] of Object.entries(topo(h).segs)) { const p = protOf(h, sid); if (!p) continue; const d = (b[sid] || {}).d || 3, len = protSpan(h, sid).len;
     if (p.kind === 'tape') add('Protections', LIB.protections.tape.name, Math.PI * d * len / (19 * 0.5) / 1000, 'm');
     else add('Protections', LIB.protections[p.kind].name + ' ' + segSize(h, sid, b) + ' mm', len / 1000, 'm'); }
   for (const x of thingsOf(h)) if (x.kind === 'label') add('Labels', 'Bundle label', 1); else add('Fixings', LIB.fixings[x.kind].name, 1);
   for (const g of glandsOn(h)) add('Glands', glandSize(g) ? 'Cable gland ' + glandSize(g) + ' with lock nut' : 'Cable gland, no wire yet', 1);
-  const all = routes(h), rs = all.filter(r => r.cut), reels = wireGroups(all), order = ['Housings', 'Terminals', 'Seals', 'Cavity plugs', 'Ring terminals', 'Protections', 'Fixings', 'Labels', 'Glands'];
+  const all = routes(h), rs = all.filter(r => r.cut), reels = wireGroups(all), order = ['Housings', 'Terminals', 'Seals', 'Cavity plugs', 'Rings, push-ons, forks', 'Protections', 'Fixings', 'Labels', 'Glands'];
   return { rows: Object.values(rows).sort((a, b2) => order.indexOf(a.group) - order.indexOf(b2.group)), wires: reels.map(g => { const lost = g.rs.filter(r => !r.cut).length; return { group: 'Wires', name: reelName(g), more: `${g.rs.length} wire${s1(g.rs.length)}${lost ? `, ${lost} with no path` : ''}`, n: g.mm / 1000, unit: 'm', sw: g.color }; }), count: reels.reduce((n, g) => n + g.rs.length, 0), cut: reels.reduce((n, g) => n + g.mm, 0), cu: rs.reduce((n, r) => n + r.w.csa * r.cut * 0.00896, 0) };
 }
 EXT.harnessSections.push(inTab('bom', h => {

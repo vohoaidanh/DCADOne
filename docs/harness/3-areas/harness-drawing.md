@@ -1,6 +1,6 @@
 # Area: harness drawing
 
-Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78). Model: [domain-model.md](../2-design/domain-model.md) §11 (`Sheet.Placements`).
+Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78); changed 2026-12-26 (D-H88, D-H91). Model: [domain-model.md](../2-design/domain-model.md) §11 (`Sheet.Placements`).
 
 ## Purpose
 
@@ -9,7 +9,7 @@ scale, D-H05), connector callouts, protections, splices, the BOM and notes, the 
 
 ## Requirements met
 
-HR-100, HR-142, HR-143; HR-105 (revision on the drawing) is after v1 (D-H52); HR-108 (tiled printing) is later.
+HR-100, HR-142, HR-143, HR-180, HR-182; HR-105 (revision on the drawing) is after v1 (D-H52); HR-108 (tiled printing) is later.
 
 ## How EPLAN and Capital do it, and what dcad chooses
 
@@ -29,7 +29,7 @@ page the Studio works on, and it is in the project's list of pages like any othe
 
 **HD-02 The topology view.** Drawn from the topology's node positions, scaled to fit its placement (or a typed scale), never
 from lengths. Each segment shows its length as a dimension text (`800`, with tolerance if any); connector ends show a callout:
-tag, housing part number, and the device; splices a dot with tag; protections a band with kind and part; clips and grommets
+tag, housing part number, and the device; ends without a housing their tails (TP-06c); splices a dot with tag; protections a band with kind and part; clips and grommets
 their symbol; entry nodes the cabinet tag; the view side of each connector is on its chart, not here.
 
 **HD-03 Tables.** Superseded by HD-10: tables are inserted and moved in the Studio. Connector tables stand beside their connectors
@@ -79,6 +79,15 @@ marked wires*: this drawing and a table (from, to, colour, size, cut length with
 harnesses). The harness sheet leaves the lines out (D-H60). Marks are the page's state: not in the project, no undo step. The line says which pins, not which way: the way along
 the bundles is a click on the wire in the list. *Wires 18 and 20 marked in W3: the sheet for adding the rear work light.*
 
+**HD-11 Several sheets** (D-H91, HR-182). A harness too large for its paper goes over two to six sheets of it, cut between two rows of its trunk; each has the frame, the title block with its page
+(*2 / 3*), the notes, and at the edge a mark where the bundle goes on (*sheet 3*). They stand one under the other on the page, so one works on the whole harness as before; the bill of materials gets a page of its
+own. *Output ▸ On n sheets* says what the letters become. Under 1.8 mm *To do* says it - *Letters 0.9 mm on A3: too small to read* - with the ways out: the next paper, one sheet more, *Connector tables on their
+own page*. dcad changes none of it by itself. What is not on the drawing prints on the page after it, connector tables as other tables (D-H73). *Frame harness of the telehandler, 53 ends: A3 0.9 mm, three
+sheets 1.8, four 2.3; A1 2.3.*
+
+**HD-12 Millimetres where the drawing is not to scale** (D-H91, HR-180). A clip, a grommet, a label has its distance beside it with an arrow to the end it is taken from, the nearer one (*← 137*); a protection
+where it starts or stops, when that is not the rule. They go with *Lengths* in *Show*. Note 3 says the rule: 30 mm short of a connector or a ring, the rest of the bundle covered.
+
 ## Screens
 
 The Studio (the sheet, *Table* tools, the paper list), the prints window (OU-00), harness fields in the title block editor's field
@@ -103,6 +112,8 @@ Engine `Reports` (MC-44).
 | HD-10 | W2 on A4, all four tables on | (layout) | what has no room is named and prints on its own page |
 | HD-02 | segment of 800 drawn 3 cm long | (draw) | the dimension reads 800 |
 | HD-05 | the drawing open | add a wire to W3 | BOM count and callout update; no other step |
+| HD-11 | the frame harness of the reference machine on A3 | 3 sheets | nothing on anything else, nothing outside its sheet, the trunk goes on *sheet 2* and *sheet 3*; one undo |
+| HD-12 | a clip at 137 mm, conduit from 213 mm | print | `← 137`, `← 213`; conduit left to the rule: no number |
 | HD-06 | the page | export PDF | one A3 page, light |
 | HD-07 | W3 with 5 wires | mark 18 and 20 | two green lines: X20.F cavity 2 to E2.X1 cavity 1, E2.X1 cavity 2 to SP1; none crosses a table; the printed table has two rows; the project is unchanged |
 

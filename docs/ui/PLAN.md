@@ -17,6 +17,8 @@ No version has been released, so the format stays `formatVersion: 1` and changes
 (CR-04); it is frozen by the first public release. Where this file or core-changes.md says "format v2" or
 "migration", read: the same change, made directly to format 1.
 
+> **The U4 rows are replaced by the steps of [docs/harness/plan.md](../harness/plan.md) (2026-12-26, D-H101)**; U4.1 (changing the workspace) is its step P7.
+
 | Step | Core items built in the step (from [core-changes.md](core-changes.md)) | Decisions confirmed at its gate |
 |---|---|---|
 | U2.A | none — ribbon from data, left column, document area, Output, status bar on today's App | — |

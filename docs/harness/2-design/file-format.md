@@ -2,14 +2,14 @@
 
 Layer 2 of the harness design ([README](../README.md)). How the data of [domain-model.md](domain-model.md) is saved. The
 project file format is `docs/05-file-format.md` (ADR 0004); this file lists only what the harness adds or changes there.
-Status: **approved at G2, 2026-12-25** (D-H68).
+Status: **approved at G2, 2026-12-25** (D-H68). Changed 2026-12-26 (D-H87…D-H101).
 
 ## 1. Rules that stay
 
 - Format version stays **1**, changed in place with no migrator, until the first release (CR-04). Every new field is
   optional, so every project saved today opens unchanged and saves byte for byte the same if nothing harness-related changed.
 - Deterministic JSON (`docs/05-file-format.md` §2): maps sorted by key, optional values left out, LF. **Lists whose order
-  means something keep it**: the ring terminals of a stud (stacking order), the segments of a forced route.
+  means something keep it**: the terminals on a stud (stacking order).
 - Derived data is never written (paths, lengths, bundle diameters, a wire's computed harness, runs).
 - Extension data on every new object (`ext`, ADR 0013), kept when the plugin is missing.
 
@@ -34,13 +34,15 @@ One file per harness with its topology, named by the harness id (as today).
 | `topology` | **Optional** (today required): left out = a harness with no topology (D-H25) |
 | `cabinet` | New: device id of the cabinet the harness belongs to |
 | `color` | New: colour code for *Colour by harness* |
-| `topology.nodes[].kind` | New value `entry`, with a new key `cabinet` (device id); `grommet`, `fixing`, `label` go (no project uses them) |
+| `topology.nodes[].kind` | New value `entry`, with new keys `cabinet` (device id) and `insideLengthMm?`; `grommet`, `fixing`, `label` go (no project uses them) |
 | `topology.segments[].bends` | New, optional: points in drawing order |
 | `topology.segments[].draft` | New, optional: `true` while the length is the draft's |
-| `topology.segments[].items` | New, optional, sorted by `atMm`, then id: `[ { "id", "kind": "label", "atMm": 120, "part"?, "text"?, "ext"? } ]` |
+| `topology.segments[].items` | New, optional, sorted by `atMm`, then id: `[ { "id", "group": "electrical/harness/fixing/label", "atMm": 120, "part"?, "text"?, "ext"? } ]` |
+| `topology.segments[].protections[]` | New `id`, `group` (in place of `kind`), `ext?` (D-H97) |
+| `topology.measures` | New, optional: `[ { "id", "a", "b", "mm" } ]`, distances taken on the machine |
 | `topology.tables` | New, optional: `{ "<device id>/<port>": { "x", "y" } }`, tables moved by hand |
 | `topology.tableShown` | New, optional: `{ "<device id>/<port>": false }`, only the ends that differ from the rule (D-H80) |
-| `display` | New, optional: `{ "hidden": ["info", "conduit"], "columns": { "seal": true } }`, sorted, only what differs from the default; a name dcad does not know is kept (D-H82) |
+| `display` | New, optional: `{ "hidden": ["info", "conduit"], "columns": { "seal": true }, "sheets": 3 }`, sorted, only what differs from the default; a name dcad does not know is kept (D-H82) |
 
 ## 3. `devices.json`
 
@@ -51,9 +53,9 @@ One file per harness with its topology, named by the harness id (as today).
     {
       "port": "P",
       "tag": "GP1.P",
-      "rings": [
-        { "id": "1", "wires": ["…-0003-…11", "…-0003-…12"], "terminal": "te/34149", "node": "…-0008-…07" },
-        { "id": "2", "wires": ["…-0003-…31"] }
+      "direct": [
+        { "id": "1", "pin": "1", "wires": ["…-0003-…11", "…-0003-…12"], "terminal": "te/34149", "node": "…-0008-…07" },
+        { "id": "2", "pin": "1", "wires": ["…-0003-…31"] }
       ]
     }
   ]
@@ -63,7 +65,8 @@ One file per harness with its topology, named by the harness id (as today).
 | Key | Change |
 |---|---|
 | `harnessConnectors[]` | Also written for connection devices (splice, ground point, inline connector, wire end) once they hold data |
-| `harnessConnectors[].rings` | New, list in stacking order: `id`, `wires` (wire ids, sorted), `terminal?`, `node?`, `ext?` |
+| `harnessConnectors[].direct` | New, terminals without a housing, on a stud in stacking order: `id`, `pin`, `wires` (wire ids, sorted), `terminal?`, `node?`, `ext?` |
+| `builtIn`, `contactSize` | New on a device, optional (D-H92, D-H88) |
 | `plugIn` | New on a device: `{ "holder": "<device id>", "slot": "3" }` |
 | `parent` | Unchanged key; it now means the cabinet the device is put in |
 
@@ -72,7 +75,7 @@ One file per harness with its topology, named by the harness id (as today).
 | Key | Change |
 |---|---|
 | `endA`, `endB` | New, each optional: `{ "stripLengthMm"?, "allowanceMm"?, "insideLengthMm"?, "entryNode"? }` |
-| `serviceLoopMm` | New, optional |
+| `serviceLoopMm`, `ownLengthMm` | New, optional; `lengthOverrideMm` stays what its name says (D-H90) |
 | `number` | May repeat on the pieces of one run (HADR-0002); the file stays sorted by number, then id |
 
 ## 5. `sheets/<sheet-id>.json`
@@ -85,7 +88,7 @@ One file per harness with its topology, named by the harness id (as today).
 
 | Key | Change |
 |---|---|
-| `lengthOverrideMm` | New, optional |
+| `ownLengthMm` | New, optional |
 | `shieldA`, `shieldB` | Removed (no project uses them); the shield is the `SH` core (D-H44) |
 | `endA`, `endB` | New, each optional: `{ "sheathStripMm"?, "sheathEndNode"?, "entryNode"? }` |
 
@@ -95,10 +98,10 @@ One file per harness with its topology, named by the harness id (as today).
 |---|---|
 | port `kind` | New value `terminal` (terminal blocks, screw terminals) |
 | port `side` | New: `inside` / `outside` on a bulkhead part's ports |
-| port `maxRings`, `studSize` | New on stud ports |
+| port `contactSize`, `maxTerminals` | New on ports without a housing |
 | part `slots` | New: `[ { "id": "3", "pins": ["S3.1", "S3.2"], "accepts": ["electrical/protection/fuse"] } ]` |
 | part `splice` | New section: `{ "csaMaxMm2": 6, "wiresMax": 8 }` for splice sleeves |
-| part `protection`, `gland` | New sections: `{ "kind", "diaMinMm", "diaMaxMm" }`, `{ "clampMinMm", "clampMaxMm", "thread" }` |
+| part `protection`, `gland` | New sections: `{ "diaMinMm", "diaMaxMm" }` (its kind is its product group), `{ "clampMinMm", "clampMaxMm", "thread" }` |
 | function type `dcad/wire-end` | New built-in block with one point `1`, like `dcad/splice` (Core `FunctionTypes`) |
 
 A project embeds the parts and function types it uses (ADR 0012, ADR 0023 §3), so these keys also appear in its

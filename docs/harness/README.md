@@ -19,7 +19,8 @@ The one place for the harness part of dcad: what it must do, how it is made, in 
 | know every function and its place in the menus | [features.md](features.md) (`F-nn`) |
 | try the whole | [acceptance.md](acceptance.md) (`A-nn`) |
 | know why | [decisions.md](decisions.md) (`D-Hnn`), `adr/` (`HADR-nnnn`), [open-questions.md](open-questions.md) |
-| see it | `ui/studio.html`, the mockup, S1…S23; notes in `ui/studio-proposal.md` |
+| see it | `ui/studio.html`, the mockup, S1…S26; `?machine=telehandler` opens the real one; notes in `ui/studio-proposal.md` |
+| see what a machine as it is built asks for | [reference-machine.md](reference-machine.md) |
 
 ## How they hang together
 
@@ -45,7 +46,7 @@ Two checks hold it, run before each commit of these files:
 - **Each fact in one file.** A sheet points to an item or a rule, it does not tell it again. What a decision changes is changed in every file it touches,
   the same day.
 - Ids never change and are never used again.
-- Layers 1 and 2 (approved at G1 and G2, D-H63, D-H68), 3 (G3) and the plan (G4, D-H78) change only through a row in `decisions.md` with the owner's words.
+- Layers 1 and 2 (approved at G1 and G2, D-H63, D-H68), 3 (G3) and the plan (G4, D-H78), changed after the review of 2026-12-26 (D-H87…D-H101, waits for the owner's G5), change only through a row in `decisions.md` with the owner's words.
 - An area file has: Purpose · Requirements met · How EPLAN Harness / Capital do it, and what dcad chooses · Behaviour (numbered items, each with a case) ·
   Screens · Data and commands · Tests (Given / When / Then) · Open questions.
 - Decisions of the whole project (`docs/adr/`, `docs/11-agent-guide.md`) hold; a harness decision that would change one of them is a HADR that says so.

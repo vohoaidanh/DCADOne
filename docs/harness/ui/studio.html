@@ -18,7 +18,7 @@
     <div class="logo"><span class="ms">cable</span>dcad</div>
     <div class="qat"><button class="ms" id="qUndo" title="Undo (Ctrl+Z)">undo</button><button class="ms" id="qRedo" title="Redo (Ctrl+Y)">redo</button></div>
     <div class="ws"><button data-act="openSchematic" title="The schematic, over this page">Schematic</button><button class="on">Harness</button></div>
-    <div class="doc"><b>demo machine</b> - Harness Studio</div>
+    <div class="doc"><b id="docName">demo machine</b> - Harness Studio</div>
     <button class="resetbtn" data-act="schEditMenu" title="Mockup only: stands in for an edit made on the schematic">Edit the schematic ▾</button>
     <button class="resetbtn" data-act="scenarioMenu">Start again ▾</button>
   </header>
@@ -37,11 +37,13 @@
 <script src="m1-data.js"></script>
 <script src="m1-model.js"></script>
 <script src="sch-draw.js"></script>
+<script src="m2-telehandler.js"></script>
 <script src="studio.js"></script>
 <script src="studio-props.js"></script>
 <!-- features: each adds to the page through EXT (studio-proposal §6) -->
 <script src="studio-tables.js"></script>
 <script src="studio-parts.js"></script>
+<script src="studio-direct.js"></script>
 <script src="studio-inline.js"></script>
 <script src="studio-lengths.js"></script>
 <script src="studio-cables.js"></script>
@@ -63,6 +65,8 @@
 <script src="studio-look.js"></script>
 <script src="studio-delete.js"></script>
 <script src="studio-layout.js"></script>
+<script src="studio-arrange.js"></script>
+<script src="studio-wires.js"></script>
 <script src="studio-menu.js"></script>
 </body>
 </html>

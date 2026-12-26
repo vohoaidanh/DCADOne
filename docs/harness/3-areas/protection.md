@@ -1,6 +1,6 @@
 # Area: protection
 
-Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78). Model: `Segment.Protections`, `TopologyNode.PartId` ([domain-model.md](../2-design/domain-model.md) §4).
+Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78); changed 2026-12-26 (D-H97). Model: `Segment.Protections`, `TopologyNode.PartId` ([domain-model.md](../2-design/domain-model.md) §4).
 
 ## Purpose
 
@@ -9,7 +9,7 @@ proposed from the bundle.
 
 ## Requirements met
 
-HR-70, HR-71.
+HR-70, HR-71, HR-134, HR-158, HR-159, HR-162, HR-164, HR-180.
 
 ## How EPLAN and Capital do it, and what dcad chooses
 
@@ -21,6 +21,9 @@ components on the bundle. dcad does the same on its 2D topology; a covering is p
 **PR-01 Add protection.** Select segments ▸ *Add protection* ▸ kind (tape, conduit, braided sleeve, heat-shrink) ▸ part,
 proposed: the smallest part of that kind whose size range holds the bundle diameter (conduit inner diameter ≥ bundle; sleeve
 range; heat-shrink before / after shrinking). Tape takes a coverage (*50 % overlap*, *spiral*, *spot*).
+
+**PR-07 Kinds are data** (D-H97). Tape, conduit, braided sleeve, heat-shrink, clip, tie, grommet, label are product groups of the library. A group a company adds under `harness/protection` or `harness/fixing` - *Spiral
+wrap*, with its picture and how it is counted - is in the tray, in *Show* and in the bill of materials at once.
 
 **PR-01a With the tool, one or all.** In the Harness Studio *Protect* is picked with its kind (conduit, braid, shrink, tape): a
 click on a bundle puts it on, the same click again takes it off, a drag over several bundles does them in one step; *Whole
@@ -70,6 +73,7 @@ Proposals: MC-42.
 | PR-01 | bundle Ø 9.4, conduits NW 7, 10, 13 | add conduit | NW 10 proposed |
 | PR-02 | segment 950, offsets 50 / 50 | (BOM) | 850 mm of that conduit |
 | PR-06 | conduit on 11 bundles in one step | the row *Conduit*, Del | no conduit, 11 bundles, one undo step |
+| PR-07 | a group *Spiral wrap* in a user's library | open the tray | it is there; put on, sized, counted in metres |
 | PR-04 | NW 10 on a bundle growing to Ø 10.6 | add a wire | the protection is marked; *Resize* proposes NW 13 |
 
 ## Open questions

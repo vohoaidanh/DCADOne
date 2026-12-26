@@ -20,7 +20,7 @@ the first is dcad's. Status: started 2026-12-23 in the discussion of layer 1; co
 | **unassigned wire** | dây chưa gán | A wire in no harness |
 | **wire between harnesses** (cross-harness wire) | dây qua hai bó | A wire whose ends are in housings of two harnesses; fixed by an inline connector |
 | **entry node** | nút vào tủ | A node where wires enter a cabinet (gland, grommet); each wire has a length inside (D-H33) |
-| **path** (route) | đường đi của dây | The segments a wire runs along, found by dcad or forced (*Route via*) |
+| **path** (route) | đường đi của dây | The segments a wire runs along, found by dcad |
 
 ## Wires and cables
 
@@ -57,7 +57,13 @@ the first is dcad's. Status: started 2026-12-23 in the discussion of layer 1; co
 | **housing** (connector housing) | vỏ giắc | The plastic body with cavities; a part |
 | **cavity** | lỗ giắc | One place in a housing for a terminal; numbered like the pin by default (D-H15) |
 | **terminal** (crimp terminal, contact) | đầu cos, chân bấm | Crimped on the wire end and pushed into a cavity |
+| **terminal without a housing** (direct terminal) | cos đấu trực tiếp | Lands on the device itself: ring, push-on, fork, one-way connector, ferrule, bare end (HADR-0009) |
 | **ring terminal** (eyelet) | cos vòng | A terminal for a stud |
+| **push-on** (receptacle, faston) | cos ghim | A terminal for a tab |
+| **fork terminal** (spade) | cos chỉa | A terminal for a screw |
+| **one-way connector** | giắc một chân | One wire, one contact: the lead of a lamp |
+| **tail** | đuôi dây | A wire of an end without a housing as the drawing shows it, with its terminal, pin and number |
+| **component built into the harness** | linh kiện lắp trong bó | A diode, a resistor, an inline fuse holder the shop crimps into the wires (D-H92) |
 | **ferrule** (wire-end ferrule) | cos pin (đầu cos ống) | A terminal for a screw terminal block |
 | **wire seal** | gioăng dây | Seals a wire in a sealed housing |
 | **cavity plug** (blind plug) | nút bịt lỗ | Closes an empty cavity |

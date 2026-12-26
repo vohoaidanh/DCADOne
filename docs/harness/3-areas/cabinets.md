@@ -1,6 +1,6 @@
 # Area: cabinets
 
-Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78). Model: [domain-model.md](../2-design/domain-model.md) §3, §4, §10; [HADR-0004](../adr/HADR-0004-slots-and-plugged-devices.md),
+Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78); changed 2026-12-26 (D-H90, D-H96, D-H100). Model: [domain-model.md](../2-design/domain-model.md) §3, §4, §10; [HADR-0004](../adr/HADR-0004-slots-and-plugged-devices.md),
 [HADR-0005](../adr/HADR-0005-harness-topology-optional.md).
 
 ## Purpose
@@ -35,13 +35,13 @@ A30 (or an existing harness is chosen). From then on, wires with both ends insid
 devices inside A30 propose A30-W. *F3:2 → XT2:4 is in A30-W with no assignment.*
 
 **CB-04 Bulkhead connector.** A device whose part has two connector ports marked *Inside* and *Outside*, with one
-`dcad/inline-connector` function per pin pair. Put in A30: the inside half proposes A30-W, the outside half takes the
-location's default or a harness by hand. Each half has its housing, chart and view side (D-H19). Wires through it are runs
+`dcad/inline-connector` function per pin pair. Put in A30: the inside half proposes A30-W, the outside half starts a harness of its own (AS-12). Each half has its housing, chart and view side (D-H19). Wires through it are runs
 (one number each side, HADR-0002). *X10, 12 pins, plugs on both sides: X10.IN in A30-W, X10.OUT in W3.*
 
 **CB-05 Entry node.** An outside harness meets the wall of A30 at a node of kind `Entry`, made by Quick start or by adding
 *A30 wall* from the parts; it has no gland until one is put in. A wire of that harness whose end is on a device inside A30 (XT2, not a bulkhead half) ends at the entry node;
-its *Inside A30* length is a column of the harness's wire table, may stay empty, and is added to its cut length (D-H33).
+how far it goes on inside is typed at the wall once for every wire, or for one wire (*Inside A30* in its window and in the tables), and added to its cut length (D-H33). While
+neither is said the cut length says so: `1100 + A30 ?`, a line in *To do*, NOT FOR PRODUCTION (D-H90).
 *Gland* (tools, *Attach*) dropped on the wall puts a gland there; dropped anywhere else on the harness it adds a bundle that ends in
 one more entry. Any number may be put on. The Properties of a gland list the wires into A30 with a tick for those that go through
 it: a tick brings the wire here, taking it away sends it by the nearest other entry; the cores of a cable go together; the only way in
@@ -70,12 +70,12 @@ and `X1:5` next to pin 2 (TextField, CR-19). Its wires stay drawn to its own pin
 **CB-09 Moving and freeing.** *Plug into* another slot moves it; a taken slot asks *Swap with F7 / Cancel*. *Unplug* frees
 the slot; deleting the device frees it. The schematic does not change (HR-33).
 
-**CB-10 Slot overview.** Per holder (`harness.slots`): slot, accepts, device, value (`15 A`), page, real pins; free slots
-marked; dragging a row to another slot moves the device. Printed with the box (outputs area).
+**CB-10 Slot overview.** The window of the holder shows its face: each slot with the device in it, its value and page, free ones empty; a device is dragged onto a slot or to another one. The same as a table:
+*Tables ▸ Slots*. Printed with the box (outputs area).
 
-**CB-11 A relay and its own socket.** One device with two parts (D-H14): the relay is the main part, the socket the second;
-the socket's port kind says what the harness sees (`Connector`: a socket with a housing for crimped wires, takes a harness;
-`Terminal`: a DIN-rail socket with screws, takes none).
+**CB-11 A relay and its own socket.** One device with two parts (D-H14): the relay is the main part, the socket the second. The engineer sees one device. A socket with a housing for crimped wires **is the
+housing of the relay's port** (D-H96): the wire on relay pin 87 is in the socket's cavity 87, by name; its terminals are chosen there, and the harness it is in is the socket's. A DIN-rail socket has screws: its
+terminals are without a housing (HADR-0009). Both parts are in a bill of materials: the relay in the machine's, the socket in the harness's.
 
 **CB-12 The cabinet wiring's tables.** A30-W has a wire table (From, To, number, colour, size, type, terminals, length; empty
 length shown as *on site*) and a cut list; with no topology there is no path and no *not placed* check (HADR-0005 §5).
@@ -83,7 +83,7 @@ length shown as *on site*) and a cut list; with no topology there is no path and
 ## Screens
 
 Devices navigator cabinet tree and *Put in cabinet* (Schematic module, by command); cabinet Properties *Wiring harness*;
-topology *Make entry*; *Plug into* menu and question; slot overview document; plugged texts on symbols.
+*Plug into* menu and question; the window of the holder; plugged texts on symbols.
 
 ## Data and commands
 
@@ -91,7 +91,7 @@ topology *Make entry*; *Plug into* menu and question; slot overview document; pl
 |---|---|---|
 | `PUTIN <cabinet>`, `TAKEOUT` | `PutInCabinet` | MC-30 |
 | `PLUGIN <holder> [slot]`, `UNPLUG` | `PlugInto`, `Unplug` | MC-26 |
-| `SLOTS <holder>` | (opens the overview) | - |
+| `SLOTS <holder>` | (opens its window) | - |
 | `ENTRY <cabinet>` | `PlaceOnNode` + node kind | MC-02, MC-29 |
 
 Holder and bulkhead parts in the library: MC-56 ([library.md](library.md)).
@@ -102,9 +102,11 @@ Holder and bulkhead parts in the library: MC-56 ([library.md](library.md)).
 |---|---|---|---|
 | CB-02 | K1 in `chassis` with no location of its own | put K1 in A30 (`cabin`) | K1's location is `cabin`; undo restores |
 | CB-03 | A30-W belongs to A30; F3, XT2 in A30 | draw F3:2 → XT2:4 | the wire is in A30-W, source *cabinet* |
-| CB-04 | X10 in A30, `rear → W3` | assign nothing | X10.IN proposes A30-W, X10.OUT proposes W3 |
+| CB-04 | X10 in A30 | assign nothing | X10.IN proposes A30-W, X10.OUT is in no harness until *Generate* or a drag |
 | CB-05 | wire XT2:7 → B5 in W3, entry node of A30 | set inside length 450 | cut length = path + 450 + allowances |
 | CB-05 | W1 with wires 4 and 9 into A30, a gland in the wall | a second gland on M1's branch | 9 goes through it (nearer), 4 stays; tick 9 on the first: both there, its size grows |
+| CB-05 | 4 and 9 into A30, nothing said | (cut list) | `1100 + A30 ?`; 450 typed at the wall: 1 550 for both |
+| CB-11 | relay K1 with a socket of 5 cavities named 30, 85, 86, 87, 87a | open K1 on the harness | its face is the socket's; the wire on 87 in cavity 87 |
 | CB-05 | the same | take both glands off | the wall of A30 stays with 4 and 9 |
 | CB-07 | F1…F12 selected, A20 with 12 free slots | plug from slot 1 | F1 in slot 1 … F12 in slot 12, one step |
 | CB-08 | F3 in slot 3, `S3.2` linked to X1:5 | open X1's chart | cavity 5 holds F3's wire |

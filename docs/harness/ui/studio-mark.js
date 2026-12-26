@@ -41,7 +41,7 @@ function routeLines(links, boxes, soft) {
     const push = (d, s) => { let i = heap.length; const c = s >> 2, x = X[c % nx], y = Y[(c - c % nx) / nx]; heap.push([d + Math.min(Math.abs(x - l.to.x), Math.abs(x - l.to.x - l.to.w)) * .9 + Math.abs(y - l.y2) * .9, s, d]); while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
     const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[i][0] <= heap[c][0]) break; [heap[c], heap[i]] = [heap[i], heap[c]]; i = c; } } return top; };
     const eh = new Float64Array(nx * ny).fill(-1), ev = new Float64Array(nx * ny).fill(-1); // the price of the lines already drawn, once per piece of the grid
-    const j1 = Y.indexOf(l.y1), j2 = Y.indexOf(l.y2), sides = b => [[X.indexOf(b.x - GAP), 2], [X.indexOf(b.x + b.w + GAP), 0]], goals = {};
+    const j1 = Y.indexOf(l.y1), j2 = Y.indexOf(l.y2), sides = b => { const q = (b.sides && b.sides[l.w.id]) || b.side; return [['l', X.indexOf(b.x - GAP), 2], ['r', X.indexOf(b.x + b.w + GAP), 0]].filter(z => !q || z[0] === q).map(z => z.slice(1)); }, goals = {}; // tails, and a table in two parts, are left on one side only
     for (const [i, d] of sides(l.from)) { const s = at(i, j1) * 4 + d; dist[s] = 0; push(0, s); }
     for (const [i, d] of sides(l.to)) goals[at(i, j2)] = d; // it leaves there to the left / right, so it comes in the other way
     let end = -1;
@@ -121,7 +121,7 @@ function markSheetSvg(h) {
   const tx = bb ? area.x + (area.w - bb.width * sc) / 2 - bb.x * sc : 0, ty = bb ? area.y + (area.h - bb.height * sc) / 2 - bb.y * sc : 0;
   const drawing = c ? `<g class="hdraw" transform="translate(${tx},${ty}) scale(${sc})">${c.innerHTML.replace(/class="(seghit|nodehit|selglow|hipath|nodesel)[^"]*"/g, 'class="$1" visibility="hidden"')}</g>` : '';
   const cols = [[13, 'Wire'], [32, 'Colour'], [54, sizeUnit()], [70, 'From'], [150, 'To'], [230, 'Cut length'], [262, 'Signal'], [312, 'The same wire goes on in']], y0 = area.y + area.h + 8;
-  const ends = (w, p) => { const k = placedKey(w, p); return k.startsWith('cab:') ? `${label(k)} (to ${pinText(p)})` : `${label(k)} · ${p.pin}`; };
+  const ends = (w, p) => { const k = placedKey(w, p); return k.startsWith('cab:') ? `${pinAtName(p)}, by ${label(k)}` : pinAtName(p); };
   const draft = rs.some(r => r.check);
   const rows = rs.map((r, i) => { const y = y0 + 6 + (i + 1) * rowH, w = r.w, others = chainOf(w.num).filter(q => q.w.id !== w.id).map(q => pieceLabel(q.w)).join(', ');
     return `<line x1="13" y1="${y + 1.4}" x2="407" y2="${y + 1.4}" class="mkr"/><rect x="13" y="${y - 3}" width="1.6" height="4" fill="${markColour(w.num)}"/><text x="16" y="${y}" class="st b">${esc(w.num)}</text><rect x="32" y="${y - 2.4}" width="4" height="2.8" fill="${WIRE_RGB[w.color] || '#ccc'}" stroke="#1d2733" stroke-width=".2"/><text x="38" y="${y}" class="st">${esc(w.color)}</text><text x="54" y="${y}" class="st">${sizeNo(w.csa)}</text>

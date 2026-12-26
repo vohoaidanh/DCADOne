@@ -74,11 +74,11 @@ const SCH_EDITS = [
 Object.assign(ACT, {
   seen: () => { SEEN.base = runFacts(); render(); },
   release: () => { const h = curH(); const rev = release(h); render(); toast(`${htag(h)} released as revision ${rev}: later changes show against it`, true); },
-  schEditMenu: el => { const r = el.getBoundingClientRect(), m = $('#menu'); m.innerHTML = `<div class="mh">Mockup: an edit on the schematic</div>` + SCH_EDITS.map((x, i) => `<button data-se="${i}"><span class="ms">edit</span>${esc(x.text)}</button>`).join('');
+  schEditMenu: el => { if (MACHINE !== 'demo') { toast('These edits are of the demo machine: Start again ▸ demo machine'); return; } const r = el.getBoundingClientRect(), m = $('#menu'); m.innerHTML = `<div class="mh">Mockup: an edit on the schematic</div>` + SCH_EDITS.map((x, i) => `<button data-se="${i}"><span class="ms">edit</span>${esc(x.text)}</button>`).join('');
     m.hidden = false; m.style.left = Math.max(10, r.right - 420) + 'px'; m.style.top = (r.bottom + 4) + 'px';
     m.querySelectorAll('[data-se]').forEach(b => b.onclick = ev => { ev.stopPropagation(); m.hidden = true; const e = SCH_EDITS[+b.dataset.se]; cmd('Schematic: ' + e.text, e.run); render(); toast('On the schematic: ' + e.text + ' - see the harnesses', true); }); },
 });
 // the engineer has seen the project as it is when the Studio opens (and after Start again)
 SEEN.base = runFacts();
 const resetBeforeChanges = reset;
-reset = function (sc) { resetBeforeChanges(sc); SEEN.base = runFacts(); };
+reset = function (sc, machine) { resetBeforeChanges(sc, machine); SEEN.base = runFacts(); };

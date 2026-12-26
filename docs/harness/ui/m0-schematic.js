@@ -4,7 +4,7 @@
 // would draw them: one line from pin to pin through X10 / X20, each piece listed with its own two ends.
 'use strict';
 const BOX = { name: '+A30 Main box', cabinet: 'A30', x: 30, y: 30, w: 161, h: 160 };
-const SCHEMATIC = [
+let SCHEMATIC = [
   {
     n: 1, title: 'Power supply and starting',
     zones: [BOX, { name: 'Cabin', loc: 'cabin', x: 230, y: 30, w: 170, h: 85 }, { name: 'Engine bay', loc: 'engine_bay', x: 30, y: 205, w: 370, h: 68 }],

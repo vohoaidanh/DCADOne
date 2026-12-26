@@ -11,8 +11,8 @@ const need = (todo, err) => err.length ? `<div class="need err"><span class="ms"
 // what one part still needs, from the same data as the checklist
 function itemNeeds(h, k) {
   const oc = openChoices(h), c = (list, f) => list.filter(f).length, todo = [], err = []; let count = 0; const pl = (n, w) => { count += n; if (n) todo.push(`${n} ${w}${n > 1 ? 's' : ''}`); };
-  if (oc.housing.includes(k)) { todo.push('housing'); count++; } pl(c(oc.term, x => x.k === k), 'terminal'); pl(c(oc.seal, x => x.k === k), 'seal'); pl(c(oc.ring, e => e.item === k), 'ring terminal');
-  for (const x of oc.nofit) if (x.k === k) err.push(`no ${x.what} fits wire ${x.r.w.num}`); else if (x.e && x.e.item === k) err.push(`no ring terminal fits wire ${x.e.w.num}`);
+  if (oc.housing.includes(k)) { todo.push('housing'); count++; } pl(c(oc.term, x => x.k === k), 'terminal'); pl(c(oc.seal, x => x.k === k), 'seal'); pl(c(oc.ring, e => e.item === k), 'terminal');
+  for (const x of oc.nofit) if (x.k === k) err.push(`no ${x.what} fits wire ${x.r.w.num}`); else if (x.e && x.e.item === k) err.push(`no terminal fits wire ${x.e.w.num}`);
   for (const x of oc.bad) if (x.k === k) err.push(`cavity ${x.r.pin}: the part no longer fits`); for (const x of oc.nocav) if (x.k === k) err.push(`no cavity ${x.pin}`);
   return { todo, err, n: count + err.length };
 }
@@ -32,7 +32,7 @@ function harnessPanel(x) {
   if (p.segs) ck(p.toType ? 'todo' : 'ok', 'radio_button_unchecked', p.toType ? `<b>${p.toType}</b> length${s(p.toType)} to type` : 'Every length typed', p.toType ? `<button class="btn" data-act="lengths"><span class="ms">straighten</span>Type them (L)</button>` : '');
   const done = p.rs.length && p.routed === p.rs.length; ck(done ? 'ok' : 'todo', 'radio_button_unchecked', `<b>${p.routed}</b> / ${p.rs.length} wires routed`, p.outside.length ? p.outside.slice(0, 6).map(r => `<span class="dim">${esc(r.w.num)}: ${esc(r.why)}</span>`).join('<br>') : '');
   if (p.pieces > 1) ck('warn', 'call_split', `<b>${p.pieces}</b> separate pieces on the drawing`, '<span class="dim">Join them with a bundle (B), or take the odd part off: a harness is one piece the shop builds.</span>');
-  if (p.cross.length) ck('err', 'error', `<b>${p.cross.length}</b> wire${s(p.cross.length)} between ${esc(x.tag)} and another harness`, p.cross.map(w => `<span class="dim">${esc(w.num)}: ${esc(pinText(w.a))} → ${esc(pinText(w.b))}</span>`).join('<br>'));
+  if (p.cross.length) ck('err', 'error', `<b>${p.cross.length}</b> wire${s(p.cross.length)} between ${esc(x.tag)} and another harness`, p.cross.map(w => `<span class="dim">${esc(w.num)}: ${esc(pinAtName(w.a))} → ${esc(pinAtName(w.b))}</span>`).join('<br>'));
   EXT.checks.forEach(f => f(h, p, ck));
   const rank = { err: 0, todo: 1, warn: 2, '': 3 }, open = lines.filter(l => l.cls !== 'ok').sort((a, b) => rank[a.cls] - rank[b.cls]), ok = lines.filter(l => l.cls === 'ok'), errs = open.filter(l => l.cls === 'err').length;
   const todo = EXT.harnessTop.map(f => f(h)).join('') + open.map(l => l.html).join('') + (ok.length ? `<div class="donel"><b>Done</b>${ok.map(l => `<div><span class="ms">check_circle</span>${l.text}</div>`).join('')}</div>` : '');
@@ -55,7 +55,7 @@ function segPanel(sid, x) {
   const s = topo(x.id).segs[sid], b = bundles(routes(x.id))[sid]; if (!s) return '';
   return `<div class="rhead"><span class="ms" style="color:var(--accent-ink)">polyline</span><h3>Bundle</h3><button class="btn" style="margin-left:auto" data-act="cardSeg" data-id="${sid}"><span class="ms">tune</span>Properties</button></div><div class="rsub">${b ? 'Ø ' + b.d + ' mm · ' + b.n + ' wires' : 'no wire yet'}</div>${need(s.check ? ['length'] : [], [])}
     <div class="field"><label>Length mm</label><input data-act="segLen" value="${s.len}" class="${s.check ? 'open' : ''}"></div>${EXT.segSections.map(f => f(sid, x.id)).join('')}
-    <div class="rsec">Wires in it</div><div style="padding:0 8px"><table class="wt"><tbody>${(b ? b.wires : []).map(w => `<tr data-act="hiWire" data-id="${w.id}"><td class="mono"><b>${esc(w.num)}</b></td><td class="mono">${esc(pinText(w.a))} → ${esc(pinText(w.b))}</td></tr>`).join('')}</tbody></table></div>`;
+    <div class="rsec">Wires in it</div><div style="padding:0 8px"><table class="wt"><tbody>${(b ? b.wires : []).map(w => `<tr data-act="hiWire" data-id="${w.id}"><td class="mono"><b>${esc(w.num)}</b></td><td class="mono">${esc(pinAtName(w.a))} → ${esc(pinAtName(w.b))}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function right() {
   const x = ST.h && harness(ST.h), sel = ST.sel, box = $('#right'), y = box.scrollTop, key = JSON.stringify([ST.h, sel, ST.tabs]);

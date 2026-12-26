@@ -400,3 +400,14 @@ and an add-on's command came into Output; every command again, and the runs of �
 **One thing at a time** (D-H85): S23 `studio-delete.js`, the table `DELETE`. The agent's runs: each kind of thing deleted with what else changed measured
 (bundles, lengths, routed wires, cut lengths, protection, clips, parts, tables), one step, undone exactly; a part off and on again gives the same
 harness; a service break in and out gives the same wires. Mended on the way: a click on a corner lost the selection.
+
+## 20. A machine as it is built (2026-12-26; D-H87…D-H91)
+
+*Start again ▾* has a second machine, the telehandler of [reference-machine.md](../reference-machine.md) (`m2-telehandler.js`; `studio.html?machine=telehandler`). It has no drawn schematic pages: a line for each wire. What it asked for:
+
+- **S24 `studio-direct.js`** - terminals without a housing: tails (TP-06c), one window, what an end lands on. `ringEnds` gives one entry for each of them.
+- **S25 `studio-arrange.js`** - the layout (TP-11) for *Generate*, *Add all*, *Tidy*; several sheets (HD-11); what is asked many times while the page is drawn is worked out once (`withMemo`): the three harnesses of the telehandler are made in 1.5 s, they took 12 s.
+- **S26 `studio-wires.js`** - wires as things (CN-15), finding, one length for many bundles, lengths that say what is not known (RT-03), millimetres where the drawing is not to scale (HD-12), letters too small.
+
+The agent's runs: both machines, each harness on one to four sheets, 21 cases: nothing on anything else, nothing outside its sheet; 41 lines of marked wires, none through a table or a tail; the older runs of S1 to S23 again. A branch
+dragged by hand onto another end lies on it until it is moved or tidied. Not drawn yet: the rows *Still to be drawn* of features.md.

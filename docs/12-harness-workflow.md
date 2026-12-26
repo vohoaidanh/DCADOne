@@ -1,5 +1,7 @@
 # 12 — Harness Workflow (user scenario)
 
+> **Replaced by [docs/harness/1-overview/workflow.md](harness/1-overview/workflow.md) (2026-12-26, D-H03, D-H100).** Kept as a source; nothing here is to be built.
+
 Example: headlamp circuit already drawn. Engine bay: battery G1, fuse box A20, relay K3,
 lamps E1/E2, ground GP101. Dash: switch S1. Target harnesses **W1** (engine bay) and **W2** (dash).
 

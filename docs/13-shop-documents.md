@@ -1,5 +1,7 @@
 # 13 — Shop Floor Documents (printouts for harness workers)
 
+> **Replaced by [docs/harness/3-areas/outputs.md](harness/3-areas/outputs.md) and [harness-drawing.md](harness/3-areas/harness-drawing.md) (2026-12-26, D-H03, D-H100).** Kept as a source; nothing here is to be built.
+
 Principle: **each manufacturing station gets the document for its job**, not one overloaded drawing.
 
 | Station | Document | Format |

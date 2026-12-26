@@ -26,15 +26,16 @@ const LAYOUT = {
       ['Its parts', ['addWired', 'moveTo', 'autoFill', 'rechoose', 'todo']],
       ['The whole machine', ['overview', 'schematic', 'nextHarness', 'prevHarness']]] },
     { id: 'wiring', title: 'Wiring', groups: [
+      ['Wires', ['wireFind', 'wireAll', 'wireSame', 'wireSize', 'wireColour', 'wireType', 'wireTerm']],
       ['Lengths', ['lengths', 'lengthOf', 'lenTable', 'tool:measure']],
       ['Branches', ['branch']],
-      ['Lines of marked wires', ['markPart', 'markHarness', 'markEach', 'markClear']]] },
+      ['Lines of marked wires', ['wireLine', 'markPart', 'markHarness', 'markEach', 'markClear']]] },
     { id: 'view', title: 'View', groups: [
       ['Zoom', ['fit']],
       ['Shown on the drawing', ['show:tables', 'tableOf', 'columns', '*show', 'hideKind', 'showAll', 'showNone']],
       ['Wire sizes', ['mm2', 'awg']]] },
     { id: 'output', title: 'Output', groups: [
-      ['Sheet', ['paper', 'titleBlock']],
+      ['Sheet', ['paper', 'sheets', 'titleBlock']],
       ['Print and export', ['print:drawing', '*print', 'printMarked', 'printOverview', 'printAll']]] },
   ],
   bar: [['show:tables', 'Tables'], ['lenTable', 'Lengths', 'straighten'], ['tidy', 'Tidy'], 'fit', ['print:drawing', 'Print', 'print']], // above the drawing
@@ -46,6 +47,7 @@ const LAYOUT = {
     endTable: [['properties', 'Properties'], 'columns', 'delete'], // the table beside a part
     corner: ['straighten', 'delete'], // of a bundle
     breakout: ['turnLeft', 'turnRight', 'delete'],
+    wires: [['wireSize', 'Size'], ['wireColour', 'Colour'], ['wireType', 'Type'], ['wireTerm', 'Terminal'], ['wireSame', 'Alike'], 'wireLine', ['properties', 'Properties']], // one or many
     protection: ['selectSame', 'protection', 'hideKind', 'delete'],
     thing: ['selectSame', 'hideKind', 'delete'],
     sheetTable: ['sheetLess', 'sheetMore', 'sheetAuto', 'delete'],
@@ -57,12 +59,13 @@ const LAYOUT = {
     endTable: ['properties', ['markPart', 'Lines of its wires'], 'columns', '-', 'delete'],
     corner: ['straighten', '-', 'delete'],
     breakout: ['turnLeft', 'turnRight', '-', 'delete'],
+    wires: ['properties', ['wireSize', 'Size'], ['wireColour', 'Colour'], ['wireType', 'Type'], ['wireTerm', 'Terminal'], '-', ['wireSame', 'All like it'], 'wireLine'],
     bundle: ['properties', ['lengthOf', 'Length…'], ['protection', 'Protection…'], ['cutHere', 'Cut the harness here…'], ['bendHere', 'Corner in the middle'], 'straighten', '-', 'delete'],
     bundles: [['protection', 'Protection…'], '-', 'delete'],
     protection: ['properties', 'selectSame', ['protection', 'Another protection…'], 'hideKind', '-', 'delete'],
     thing: ['properties', 'selectSame', 'hideKind', '-', 'delete'],
     sheetTable: [['sheetMore', 'One column more'], ['sheetLess', 'One column fewer'], ['sheetAuto', 'Back to where there is room'], '-', 'delete'],
   },
-  keys: { 'Ctrl+Z': 'undo', 'Ctrl+Y': 'redo', 'Ctrl+A': 'selectAll', 'Del': 'delete', 'V': 'select', 'R': 'turnRight', 'Shift+R': 'turnLeft', 'B': 'bundle', 'C': 'tool:cut', 'M': 'tool:measure', 'I': 'tool:tab:bom', 'A': 'autoFill', 'L': 'lengths', 'Shift+L': 'lenTable',
+  keys: { 'Ctrl+Z': 'undo', 'Ctrl+Y': 'redo', 'Ctrl+A': 'selectAll', 'Del': 'delete', 'V': 'select', 'R': 'turnRight', 'Shift+R': 'turnLeft', 'B': 'bundle', 'C': 'tool:cut', 'M': 'tool:measure', 'I': 'tool:tab:bom', 'A': 'autoFill', 'L': 'lengths', 'Shift+L': 'lenTable', 'W': 'wireFind',
     'F': 'fit', 'T': 'show:tables', 'H': 'show:marks', 'S': '>view', 'P': 'print:drawing', 'O': 'overview', 'F2': 'rename', 'PageDown': 'nextHarness', 'PageUp': 'prevHarness' }, // '>view' opens a menu
 };

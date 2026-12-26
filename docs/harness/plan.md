@@ -2,7 +2,7 @@
 
 The order of the work and the rules of a step ([README](README.md)). Each step has one sheet in `steps/`: what you can do after it, the changes it
 makes, the requirements it finishes with the test of each, the order it is built in and what the owner tries. Where we are: [STATUS.md](STATUS.md).
-Status: approved at G4, 2026-12-25 (D-H78); cut into smaller steps 2026-12-26 (D-H86), waits for the owner's word.
+Status: approved at G4, 2026-12-25 (D-H78); cut into smaller steps 2026-12-26 (D-H86) and put in three milestones the same day (D-H101); waits for the owner's word.
 
 ## How a step goes
 
@@ -17,62 +17,79 @@ Status: approved at G4, 2026-12-25 (D-H78); cut into smaller steps 2026-12-26 (D
    *What happened*. Set the sheet to *Built*, `check-docs.mjs --write`.
 5. **The owner tries** the list on the sheet: five to ten minutes. The words and the date go to *Accepted*. What is not right is mended in the same
    step; what is new becomes a decision and, when it is work, a task or a step of its own.
-6. **The next step** starts after that. At most one step waits for the owner at a time; P6 may run beside the others.
+6. **The next step** starts after that. At most one step waits for the owner at a time; P6 and P8 may run beside the others. A step with nothing to see (*Accepted by: its tests* on the sheet) waits for nobody.
+7. **At the end of a milestone** the owner makes one harness of their own with it, up to the paper.
 
 A step never grows while it is built. When it does, it is cut: the rest gets a sheet of its own.
 
-## Before the harness
+## Milestone 1 - the first harness on paper
+
+From a schematic to a drawing, a bill of materials and a cut list the shop can work from. Tried on the frame harness of the [reference machine](reference-machine.md) (A-11) and on one of the owner's own.
 
 | Step | What | Needs |
 |---|---|---|
 | **[P1](steps/P1.md)** | A device with no part says what wires land on | - |
-| **[P2](steps/P2.md)** | Cabinets on the schematic | P1 |
-| **[P3](steps/P3.md)** | The owner signs the Schematic (S9) | P2 |
-| **[P4](steps/P4.md)** | One canvas for both workspaces | P3 |
+| **[P3](steps/P3.md)** | The owner signs the Schematic (S9) | P1 |
+| **[P7](steps/P7.md)** | The app changes between Schematic and Harness | P3 |
+| **[P4](steps/P4.md)** | One kit for both workspaces | P7 |
 | **[P5](steps/P5.md)** | The Properties window can stay open | P4 |
-| **[P6](steps/P6.md)** | Connector families in the library | P1 |
-
-## The harness
-
-| Step | What | Needs |
-|---|---|---|
-| **[H0a](steps/H0a.md)** | A harness and its topology in the file | P4 |
+| **[P8](steps/P8.md)** | Housings, terminals, seals and cables made in the app | P1 |
+| **[P6](steps/P6.md)** | The connector families of the shop | P8 |
+| **[H0a](steps/H0a.md)** | A harness and its topology in the file | - |
 | **[H0b](steps/H0b.md)** | Ends, wires, cables and the sheet in the file | H0a |
 | **[H0c](steps/H0c.md)** | The rules that always hold | H0b |
 | **[H1a](steps/H1a.md)** | One number for a wire through connectors | H0b |
-| **[H1b](steps/H1b.md)** | Inline connector: put in, take out | H1a, H0c |
-| **[H2a](steps/H2a.md)** | The harnesses are found | H1b, P5 |
+| **[H2a](steps/H2a.md)** | The harnesses are found | H1a, H0c, P5 |
 | **[H2b](steps/H2b.md)** | See the drawing | H2a |
-| **[H2c](steps/H2c.md)** | Work on the drawing | H2b |
-| **[H2d](steps/H2d.md)** | What belongs to which harness | H2c |
-| **[H2e](steps/H2e.md)** | Cabinets and glands | H2d, P2 |
-| **[H3a](steps/H3a.md)** | Connectors: housing, terminals, seals | H2d, P6 |
-| **[H3b](steps/H3b.md)** | Rings, splices, branches | H3a |
-| **[H3c](steps/H3c.md)** | Fuse boxes and spare wires | H3b |
-| **[H4](steps/H4.md)** | Cables | H3a, H2e |
-| **[H5](steps/H5.md)** | Protection and what is on the bundles | H3a |
-| **[H8a](steps/H8a.md)** | The tables of the shop | H3c, H4, H5 |
-| **[H8b](steps/H8b.md)** | The sheet and the prints | H8a |
-| **[H8c](steps/H8c.md)** | Marked wires and the overview | H8b |
-| **[H9a](steps/H9a.md)** | Add-ons can read and add | H8c |
-| **[H9b](steps/H9b.md)** | The whole, measured and signed | H9a |
+| **[H2c](steps/H2c.md)** | Shape the drawing | H2b |
+| **[H2f](steps/H2f.md)** | Lengths | H2c |
+| **[H3d](steps/H3d.md)** | Wires: pick, find, change many | H2f |
+| **[H3a](steps/H3a.md)** | Connectors: housing, terminals, seals | H3d, P6 |
+| **[H3e](steps/H3e.md)** | Ends without a housing | H3a |
+| **[H8a](steps/H8a.md)** | The first papers | H3e |
 
-H6 and H7 left v1 (D-H70, D-H66); the numbers are not used again.
+H0a, H0b, H0c and P8 touch no screen of the Schematic: they may be built while P3 waits for the owner.
+
+## Milestone 2 - the whole machine
+
+Harnesses that meet, boxes and their wiring, fuses, cables, what is on the bundles. Tried on the demo machine and `machine-24v` (A-01, A-02, A-05, A-08 to A-10).
+
+| Step | What | Needs |
+|---|---|---|
+| **[H1b](steps/H1b.md)** | Inline connector: put in, take out | H1a, H0c, H8a |
+| **[H2d](steps/H2d.md)** | What belongs to which harness | H1b |
+| **[H2g](steps/H2g.md)** | Cut, split and merge a harness | H2d |
+| **[P2](steps/P2.md)** | Cabinets on the schematic | P3 |
+| **[H2e](steps/H2e.md)** | Cabinets and glands | H2g, P2 |
+| **[H3b](steps/H3b.md)** | Splices, branches, built-in components | H2g |
+| **[H3c](steps/H3c.md)** | Fuse boxes and spare wires | H3b, H2e |
+| **[H4](steps/H4.md)** | Cables | H2e |
+| **[H5](steps/H5.md)** | Protection and what is on the bundles | H8a |
+
+## Milestone 3 - the shop, companies and add-ons
+
+| Step | What | Needs |
+|---|---|---|
+| **[H8d](steps/H8d.md)** | All tables of the shop | H3c, H4, H5 |
+| **[H8b](steps/H8b.md)** | The sheet and the prints window | H8d |
+| **[H8c](steps/H8c.md)** | Marked wires and the overview | H8b |
+| **[H9c](steps/H9c.md)** | A company's library | H8d |
+| **[H9a](steps/H9a.md)** | Add-ons from a folder | H8c |
+| **[H9b](steps/H9b.md)** | The whole, measured and signed | H9a, H9c |
+
+H6 and H7 left v1 (D-H70, D-H66); the numbers are not used again. Until 2026-12-26 the plan had 26 steps, the first cut list at the 22nd (D-H101).
 
 ## Why in this order
 
-- **H0** first and in three: the file, then what hangs on it, then the rules. Nothing is seen, so the owner's check is one question: do old projects open
-  and save unchanged?
-- **H1** before the Studio: it offers an inline connector as the fix for a wire between two harnesses, and one number for both sides must hold first.
-- **H2** in five: the harnesses are found and right before one is drawn (H2a), drawn before it can be changed (H2b); then work on it (H2c), who it belongs
-  to (H2d), cabinets (H2e).
-- **H3** after that: a chart is about a connector of a harness on its drawing. Slots come last of the three; until then `HarnessEnds.RealEnd` answers with
-  the pin as drawn (MC-08a), so nothing written before has to change.
-- **H4** and **H5** need the terminals and the bundles; a cable counts in the bundle that protections are sized from.
-- **H8** prints what is there: rows first (H8a), the sheet (H8b), marked wires and the overview (H8c).
-- **H9** measures and signs the whole.
+- **What can go wrong most comes first**: can somebody build a harness from these papers? Milestone 1 answers it, with one harness that has no box, no cable and no conduit.
+- **P7** before the module: a second workspace has to have a place. **P4** before it too: what the harness pages need of the Schematic is taken out of it, not copied.
+- **P8, P6** before H3a: there is something to choose.
+- **H2a** finds the harnesses and is right before one is drawn (H2b); then its shape (H2c), its lengths (H2f), its wires (H3d), its ends (H3a, H3e), its papers (H8a).
+- **Milestone 2** adds one kind of thing a step. Cabinets on the schematic (P2) come where the harness first needs them (H2e). Until H3c `HarnessEnds.RealEnd` answers with the pin as drawn (MC-08a).
+- **Milestone 3** is what a shop that works with it every day needs: every table, prints in one go, its own values and columns, add-ons.
 
-What is missing on a harness (`HarnessNeeds`) grows with the steps: lengths and paths in H2c, wires between harnesses in H2d, ends in H3, all of it by H5 (HR-91).
+A screen that is not in the mockup yet (features.md, *Still to be drawn*) is drawn there and shown before its step is coded (D-H93). What is missing on a harness (`HarnessNeeds`) grows with the steps;
+all of it by H5 (HR-91).
 
 ## Not in this plan
 

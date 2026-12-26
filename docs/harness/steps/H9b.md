@@ -5,10 +5,11 @@
 | **You can then** | The trial machine from schematic to prints; a vehicle-sized project stays quick |
 | **Status** | Not started |
 | **Accepted** | - |
-| **Needs** | [H9a](H9a.md) |
+| **Needs** | [H9a](H9a.md), [H9c](H9c.md) |
 | **Changes** | - |
 | **Read** | - |
 | **Functions** | - |
+| **No screen of the Studio** | measures and signs what is there |
 
 ## Built in this order
 

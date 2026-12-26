@@ -1,6 +1,6 @@
 # Area: assignment
 
-Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78). Model: [domain-model.md](../2-design/domain-model.md) §3, §5; rules: [derived-data.md](../2-design/derived-data.md) §2…§5.
+Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78); changed 2026-12-26 (D-H91, D-H97, D-H100). Model: [domain-model.md](../2-design/domain-model.md) §3, §5; rules: [derived-data.md](../2-design/derived-data.md) §2…§5.
 
 ## Purpose
 
@@ -9,7 +9,7 @@ wires between two harnesses fixed with inline connectors, harnesses split and me
 
 ## Requirements met
 
-HR-01…HR-05, HR-10…HR-15, HR-20…HR-22, HR-26 (cables through connectors: [cables.md](cables.md); the schematic's part:
+HR-01…HR-03, HR-05, HR-11…HR-15, HR-20…HR-22, HR-26 (cables through connectors: [cables.md](cables.md); the schematic's part:
 [schematic-side.md](schematic-side.md)).
 
 ## How EPLAN and Capital do it, and what dcad chooses
@@ -18,7 +18,7 @@ HR-01…HR-05, HR-10…HR-15, HR-20…HR-22, HR-26 (cables through connectors: [
 |---|---|---|---|
 | What is assigned | Logic objects get a harness; each harness is transferred to a harness design of its own | Connections and devices carry a harness / structure identifier | The harness-side **housing** (D-H29); wires and cables follow their ends |
 | Wire between harnesses | Must pass an inline connector before transfer | Handled per connection | Listed with its fix; *Insert inline connector* splits it (HADR-0001) |
-| Proposals | Rules by location | Structure identifiers | Only from what the engineer set: a cabinet's harness, a location's default (D-H26) |
+| Proposals | Rules by location | Structure identifiers | Whole harnesses read from the wiring (*Generate*, AS-12); the engineer takes them or not |
 | Keeping in step | Synchronise logic ⇄ harness | One project | Nothing to synchronise: one model (D-H04) |
 
 ## Behaviour
@@ -27,8 +27,8 @@ HR-01…HR-05, HR-10…HR-15, HR-20…HR-22, HR-26 (cables through connectors: [
 whole harnesses cut at cabinet walls, glands and inline connectors (*Generate*, *Generate all*: one step), or parts are dropped
 one by one and placing is assigning; parts wired to the harness are offered first, *Add all*; a wire between harnesses is fixed
 from the checklist (*Put … in …*, *Inline connector between them*); an inline connector dropped on a bundle splits the harness
-there or makes a service break (S3); parts are picked on the schematic over the page and added in one step (S8). AS-01's dialog
-and the Assignment table stay as the second way and a view to check.
+there or makes a service break (S3); parts are picked on the schematic over the page and added in one step (S8).
+There is no second way beside it (D-H100).
 
 **AS-00 The list of harnesses** (D-H56). The left panel has three lists. *Harnesses*: the overview first, then a row per harness -
 colour, tag, name, parts, wires, what is left to do or *ready*, the badge of changes - opened to its connectors, studs and ground
@@ -49,23 +49,17 @@ ends, wires and harness drawing pages it holds, then deletes the harness and its
 engineer agrees (else they stay with no harness and say so); its ends lose their harness put by hand; its wires show as
 unassigned or take the next proposal; revision rows that released it stay as history. Nothing else is deleted (workflow §13).
 
-**AS-03 Default harness of a location.** The Locations dialog (CR-23) gets a *Default harness* column. *`cabin → W2`.* An end
-whose device is in `cabin` and has no harness by hand shows *W2 (from location cabin)*.
+**AS-03 Default harness of a location - after v1** (D-H100). `Location.HarnessId` stays in the file and proposes nothing.
 
-**AS-04 The Assignment table.** One row per `Connector` end of the project (a device connector, each half of an inline or
-bulkhead connector): End (`A1.X1`), Device, Description, Location, Cabinet, **Harness**, Source (*by hand*, *from cabinet
-A30*, *from location cabin*, *unassigned*), Wires, Placed (its node, if any). Choosing a harness in a cell, or for many
-selected rows at once (*Set harness ▸ W2*), sets it by hand; *Use proposal* clears it. Filter chips: *Unassigned*, *By
-hand*, per harness; group by harness. Source may also be *from its wires* (D-H43). Splices, wire ends and flying-lead ends are listed below, read-only, with their computed
-harness. *Select the 9 rows of `cabin`, Set harness ▸ W2: one step, 9 ends by hand.*
+**AS-04 The assignment table - after v1** (D-H100). Which harness a connector is in shows in the list of harnesses, on the schematic (*Colour by harness*) and as a
+column of the page *Tables*; many at once: *Assign to harness* on the schematic, or a drag of several rows.
 
 **AS-05 A wire's or cable's harness by hand.** Properties of a wire or cable has *Harness*: the computed one in grey with
 its reason (*W2, from A1.X2*), or the one put by hand; *(computed)* clears it. A core shows its cable's and cannot be set
 (D-H32).
 
-**AS-06 Issues and their fixes.** The Assignment document has an issues pane: *Unassigned* (wires, ends), *Between
-harnesses* (wires and cables, grouped by the pair of harnesses), *Splice across harnesses*. A wire through a cabinet's wall is no issue (D-H64). Each row offers its fixes:
-*Insert inline connector…*, *Put in W2*, *Put in W3*, *Assign end…*. The same come from `HarnessNeeds` (HARN001…003 in checks.md).
+**AS-06 What is in no harness, and between two.** In the list of harnesses *In no harness* has its parts and wires; *To do* of a harness its wires to another one, grouped by the pair. A wire through a
+cabinet's wall is no issue (D-H64). Each has its fixes beside it: *Insert inline connector…*, *Put in W2*, *Put in W3*, *New harness*. The same come from `HarnessNeeds` (HARN001…003 in checks.md).
 
 **AS-07 Insert inline connector.** From a row, the issues pane, or the schematic (selected wires ▸ *Insert inline
 connector*). The dialog:
@@ -89,6 +83,10 @@ in W3: the table asks for size and colour.*
 **AS-09 Numbers of a run.** Typing a number on a piece renumbers the run; the Wires table has a *Harness* column and *Group by
 run*; search finds every piece (HADR-0002).
 
+**AS-12 Quick start** (D-H49, D-H64, D-H91). *Proposed from the schematic*, below the harnesses: one card for each harness dcad reads from the wiring (derived-data §12c), with its parts, those where it meets
+a box or another harness in orange, and how many wires; *Show* lights it on the schematic, *Generate* makes one, *Generate all* the rest, one step. A machine with no cabinet has its harnesses too. After
+*Generate all* no wire is left without a word: *244 of 244 wires in a harness*. *The telehandler: frame, cab and joystick harness, as its maker divides it; the ground bolts of the tail lights go with their leads.*
+
 **AS-10 Split harness.** Select ends (rows, or a region of the topology) ▸ *Split harness*: a new harness (tag, name) takes
 them by hand; the wires now between the two harnesses are listed with *Insert inline connector* proposed, and their segments
 move to the new harness's topology if they serve only its ends. One step.
@@ -99,7 +97,7 @@ dropped, as asked. One step.
 
 ## Screens
 
-Assignment document (`harness.assignment`): table + issues pane, the table look of CR-31 (`tableBar`, chips). Dialogs: New
+The list of harnesses, *To do*. Dialogs: New
 harness, Insert inline connector (five sections above), Join pieces, Split harness, Merge harnesses. Properties sections:
 harness, harness end, wire's *Harness* field.
 
@@ -122,8 +120,8 @@ Every command offers its values (CR-30: the harnesses of the project) and has a 
 | Item | Given | When | Then |
 |---|---|---|---|
 | AS-02 | W2 with 9 ends by hand and a topology | delete W2 | the 9 ends have no harness, their wires are unassigned or proposed, W2's topology is gone; undo restores all |
-| AS-03 | A1 in `cabin`, no harness by hand | set `cabin → W2` | A1.X1 and A1.X2 show W2 *from location* |
-| AS-04 | 9 rows selected | *Set harness ▸ W2* | one undo step; Source *by hand* on all 9 |
+| AS-12 | the reference machine | *Generate all* | three harnesses of 77, 154 and 13 wires, none left over, one step |
+| AS-12 | `machine-24v`, no cabinet | *Generate all* | every wire in a harness |
 | AS-07 | 6 wires W2 ⇄ W3 | insert new X20 with 2 spares | 12 pieces, numbers kept, halves in W2 / W3, no wire *between harnesses* left |
 | AS-08 | pieces differing in size | remove X20, keep end A | one wire 2.5 mm², number kept, X20 gone |
 | AS-08 | pieces identical | remove X20 | no question |
@@ -131,4 +129,4 @@ Every command offers its values (CR-30: the harnesses of the project) and has a 
 
 ## Open questions
 
-None. (Whether *Assign to harness* on a device with two connectors assigns both: yes, both; the table is for one connector.)
+None. (Whether *Assign to harness* on a device with two connectors assigns both: yes, both; one alone: a drag of its row.)

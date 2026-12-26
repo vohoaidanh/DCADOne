@@ -1,5 +1,8 @@
 # 06 — Connectivity & Harness Engine
 
+> **Its harness parts are replaced by [docs/harness](harness/README.md) (2026-12-26, D-H03, D-H100):** assignment by location, routing with forced routes and the harness algorithms
+> here are not to be built. What it says of connectivity and nets holds.
+
 All algorithms live in `Dcad.Engine`, operate on an immutable `ProjectDocument` snapshot,
 and are deterministic (same input → same output, including ordering).
 

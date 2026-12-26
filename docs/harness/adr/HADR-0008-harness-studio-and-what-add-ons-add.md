@@ -32,6 +32,10 @@ extend. The mockup did this with lists anyone can add to (`TOOLS`, `CARDS`, `CAR
 5. **The page works out nothing.** Tools, windows and lists read Engine (`HarnessRoutes`, `HarnessNeeds`, `Placing`) and run Core commands;
    the preview and the command read the same plan, so what is shown is what is done.
 
+6. **Each of these interfaces is made with the first thing of dcad's own that uses it** (D-H98): the column with the tables at the ends (H2b), the tool with the first tool (H2c), the picture with the
+   faces of connectors (H3a), the report with the first table (H8a). The test add-on gets one more thing each time.
+7. **What an add-on or a check reads is `HarnessView`**, never the types of the Engine (D-H98).
+
 ## Consequences
 
 - A small change in the shell (MC-53a) with its own CR in `docs/ui/decisions.md`; the schematic may use *in place* later, or never.

@@ -20,7 +20,7 @@ once (D-H04). Each step lists what the engineer does and what dcad does for them
 
 Done while drawing, by the same engineer; nothing here is drawn only for the harness.
 
-1. **Mounting locations** on devices (`chassis`, `cabin`, `engine`). Optional: a location only proposes a harness (D-H08).
+1. **Mounting locations** on devices (`chassis`, `cabin`, `engine`). Optional: parts of one location stand together on the harness's drawing, in the order of the list.
 2. **Cabinets and boxes.** A cabinet is a device; devices inside it are put in it (*Put in cabinet ▸ A30*, or dragged onto
    it in the Devices navigator) and take its location. A bought fuse / relay box is a device made from its part, with slots.
 3. **Plugged devices.** A fuse is drawn in its circuit and *plugged into* a slot of its box (one at a time, a run at once,
@@ -35,42 +35,27 @@ Done while drawing, by the same engineer; nothing here is drawn only for the har
 
 ## 2. Make the harnesses
 
-The engineer makes the harnesses; dcad does not make them from locations or cabinets (D-H08, D-H26).
+In the Harness Studio (D-H48) harnesses are made, filled and laid out on one page.
 
-- *New harness*: tag (W1), name, part number, whether it has a topology, the cabinet it belongs to if any (D-H25).
-- Optionally, what the next step proposes from: a location may be given a **default harness** (`chassis → W1`); a harness that
-  belongs to a cabinet takes the wires that lie wholly inside it.
-- **In the Harness Studio (D-H48)** steps 2, 3 and 6 are one page: Quick start proposes whole harnesses from the schematic (D-H49), or the engineer drops parts on a harness's drawing - placing is assigning (D-H47) - and types the lengths. Earlier design, kept for the table: one dialog (topology.md TP-01a): *New harness* ▸ kind, tag, name, the locations it takes, *draft its
-  drawing now*. A cabinet's wiring is best made first, so the harnesses outside do not take what lies inside the cabinet. The
-  Harness workspace opens on a Start page that shows these steps for the project and what is left to do, with a button each.
+- **From the wiring:** *Generate all*, or one proposal at a time (D-H49, D-H91): the wiring inside each cabinet, a harness beyond each wall and inline connector, then every group of parts that is left. No wire stays outside without a
+  word. Where dcad drew the line differently from the engineer: drag, cut, merge.
+- **By hand:** *New harness*, then its parts: the ones wired to it are offered first. Placing is assigning (D-H47).
+- What it is called, its part number, colour, what its drawing shows: *Settings* of the harness.
 
-## 3. Assign
+## 3. What belongs to which
 
-A harness holds what the shop makes into it; devices, studs, ground points and terminal blocks belong to none (D-H29).
-**Assigning means assigning harness-side housings.** The **Assignment** table lists every connector of the project that
-takes one (a device connector, each side of an inline or bulkhead connector), with its device, location, cabinet and harness;
-two connectors of one device may go to two harnesses.
+A harness holds what the shop makes into it: wires, terminals, housings, splices, what is on the bundles, a diode crimped into the wires (D-H92). Devices, studs, ground points, relays belong to none (D-H29).
 
-1. dcad proposes only from what the engineer set in step 2: a connector of a device inside a cabinet that has a harness
-   gets that harness (not the outside half of a bulkhead connector), an end in a location with a default harness gets that
-   harness, a wire wholly inside a cabinet goes to the cabinet's harness. Everything else shows as *unassigned* until
-   assigned by hand.
-2. The engineer assigns ends: in the table (one cell, or several rows at once), from the schematic (select devices ▸
-   *Assign to harness ▸ W1*), or in a harness's topology by placing the connector on it (step 6).
-3. A wire's harness follows from its ends, in this order (D-H29): put by hand; else the harness of the housing its ends are
-   in (an end on a stud, a ground point or a terminal block says nothing); housings of two harnesses make a wire between
-   harnesses (next item); both ends inside one cabinet that has a harness take that harness (D-H34); no end in a housing
-   (stud to stud) takes a location's default harness, else stays unassigned.
-4. **Wires between two harnesses** are listed with a fix: insert an inline connector (an existing one or a new one, its
-   free pins proposed), or put the wire in one of the two harnesses by hand. The wire becomes two pieces, one per harness,
-   that keep one number: a **run** (D-H09, D-H37). A cable is split the same way (D-H35).
-5. *Split harness* (choose connectors or segments) and *Merge harnesses* re-assign in one step, proposing inline
-   connectors to insert or remove.
-6. *Colour by harness* on the schematic shows the result; an unassigned wire is drawn in the warning colour.
+1. A connector is in one harness; two connectors of one device may be in two. It is moved by a drag, or from the schematic (*Assign to harness ▸ W1*).
+2. A wire's harness follows (derived-data §3): put by hand; else its connectors'; else the harness that holds both its devices; else the cabinet's both its ends are in.
+3. **A wire between two harnesses** is in *To do* with its fix: an inline connector (an existing one or a new one, its free pins proposed), or one of the two harnesses by hand. The wire becomes two pieces with one number, a **run** (D-H09,
+   D-H37). A cable is split the same way (D-H35).
+4. *Cut* parts a harness at a place, to the millimetre; *Merge* makes two into one; inline connectors come and go with it.
+5. *Colour by harness* on the schematic shows the result; an unassigned wire is drawn in the warning colour.
 
 ## 4. The ends: connector charts
 
-One chart per connector end of a harness: one row per cavity - cavity, wire, colour, size, terminal, seal, far end.
+A wire is picked where it is seen and its size, colour, type and terminals changed there, one or many (D-H89). One chart per connector end of a harness: one row per cavity - cavity, wire, colour, size, terminal, seal, far end.
 
 1. **Housing**: proposed from the mating parts of the device's connector; chosen once per kind of connector, offered again
    for the next device of the same part.
@@ -80,8 +65,8 @@ One chart per connector end of a harness: one row per cavity - cavity, wire, col
 4. **Empty cavities** of a sealed housing get a cavity plug. A **spare wire** goes from a cavity to a **wire end** (dead end)
    that dcad tags itself; the wire end is placed on the topology where the folded end lies (D-H17, D-H38).
 5. **Two wires in one cavity** (a bridge, a double crimp) need a terminal that takes both (D-H13).
-6. Other ends: ring terminals on a stud or ground point, ferrules on a terminal block, splices. A stud is shared by
-   harnesses: its table lists its ring terminals in stacking order, each with its harness and wires; whether wires of one
+6. Ends without a housing (D-H88): rings on a stud or ground point, push-ons on tabs, forks, one-way connectors, ferrules; each wire is drawn with its terminal. A stud is shared by
+   harnesses: its window lists its ring terminals in stacking order, each with its harness and wires; whether wires of one
    harness share a ring terminal is decided per stud (D-H30); more than the stud takes is an error (D-H16).
 7. *Bridge* on chosen cavities makes the jumper wires (D-H22).
 8. A device whose connector sits at the end of its flying leads is like any other; bare flying leads are joined to the
@@ -106,15 +91,15 @@ Each chart shows its **view side** ("viewed from the wire side"); a bulkhead con
 
 ## 6. Lay out the harness (a harness with a topology)
 
-1. *Draft topology*: dcad makes a trunk with one branch per connector end of the harness; the engineer reshapes it. Or
+1. dcad has laid it out: a trunk, the parts of one location together, nothing on anything else (D-H91); the engineer reshapes it. Or
    the engineer draws it: segment by segment, a click splits a segment into a breakout.
 2. **Lengths are numbers** typed on the segments; the drawing is not to scale (D-H05).
 3. Connector ends are dragged from the *Not placed* list onto node ends; splices, clips, grommets and glands are placed on
    nodes.
-4. dcad finds every wire's path (shortest by length; *Route via* forces one), and shows per segment the wire count and the
+4. dcad finds every wire's path (the shortest), and shows per segment the wire count and the
    bundle diameter (`Ø 9.4 · 14 wires`). Selecting a wire shows its path; selecting on the schematic shows it here, and back.
 5. Where wires enter a cabinet (through a gland or grommet) the topology ends at an **entry node**; each wire or cable
-   through it has a length inside the cabinet, which may be empty (D-H33).
+   through it has a length inside the cabinet, said once at the wall or for one wire; until it is said the cut length says so (D-H33, D-H90).
 6. Cut length = the segments of its path + the length inside a cabinet + the end allowance at each end (+ service loop),
    rounded up to the project step.
 
@@ -179,7 +164,7 @@ B5 (M12), lamp E3, and the valves Y1...Y3 4 m away, reached by cable W10 (7 core
 |---|---|
 | 1 | K1, F3, XT2, X10 put in A30. F3:2 → X10:1 inside; X10:1 outside → B5:1. Cores of W10 from XT2 to Y1...Y3, marked as cable W10 |
 | 2 | The engineer makes *A30-W cabinet wiring* (no topology, belongs to A30) and *W1 chassis* (topology); W10's cores go where the engineer says: W1, or a harness W5 of their own |
-| 3 | The wires wholly inside A30 go to A30-W by themselves; X10 outside, B5, E3 are assigned to W1 by hand (or by `chassis → W1`) |
+| 3 | The wires wholly inside A30 go to A30-W by themselves; X10 outside, B5 and E3 are W1, found by *Generate* |
 | 4 | Charts: X10 inside and X10 outside (two housings), B5's M12 mate, XT2 with ferrules |
 | 5 | W10 gets its cable part, a gland PG16 on A30 |
 | 6 | W1: trunk from A30 to B5 and E3, lengths typed; A30 wiring: lengths per wire, some empty |
@@ -194,7 +179,8 @@ Nothing is synchronised: every change is to the one model, so the tables and dra
 | A wire is added on the schematic | Its harness follows from its ends; it gets a path if both ends are on the topology, else it is listed as having none |
 | A wire is deleted | It leaves its harness, its path and its cavities; a cavity left empty is marked if the housing is sealed |
 | A wire's colour, size or type changes | The same value everywhere; a terminal that no longer fits is marked (D-H18) |
-| A device's location changes, or it is put in another cabinet | An end whose harness came from a default harness or a cabinet is proposed again; an end assigned by hand stays. New wires between harnesses are listed with their fix |
+| A device is put in another cabinet | An end whose harness came from the cabinet is proposed again; an end assigned by hand stays. New wires between harnesses are listed with their fix |
+| Two symbols are joined into one device, or a device is split | The terminals, cavities and places of its pins go with them (D-H96) |
 | A fuse moves to another slot | Its wires end at the new slot on the harness; the schematic does not change (D-H23) |
 | A device's part changes (another connector) | The chart compares old and new cavities; wires on pins that are gone are marked |
 | A segment's length changes | Cut lengths, the drawing's dimensions and the tables follow |

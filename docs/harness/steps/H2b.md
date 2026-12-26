@@ -6,13 +6,14 @@
 | **Status** | Not started |
 | **Accepted** | - |
 | **Needs** | [H2a](H2a.md) |
-| **Changes** | MC-51 (topology, tables at the ends, plain sheet), MC-53 (drawing page), MC-56 (plot frames A1, A0) |
-| **Read** | TP-01 TP-01a TP-06b TP-08 TP-09 RT-07a HD-01 HD-02 HD-04 HD-09 SS-10 |
+| **Changes** | MC-51 (topology, tables and tails at the ends, plain sheet), MC-52 (the view, first test add-on), MC-52a (column), MC-53 (drawing page), MC-56 (plot frames A1, A0), MC-61 (layout) |
+| **Read** | TP-01 TP-06b TP-06c TP-08 TP-09 TP-11 RT-07a HD-01 HD-02 HD-04 HD-09 SS-10 |
 | **Functions** | F-01 F-29 F-41 F-42 F-43 F-46 F-47 |
 | **Not in it** | Changing the drawing (H2c), terminals and seals (H3a). |
 
 ## Built in this order
 
+- [ ] the layout, without a screen: random harnesses, the reference machine
 - [ ] painters, checked by pictures
 - [ ] the page: zoom, the sheet with its title block, tables at the ends
 - [ ] selection both ways with the schematic
@@ -30,6 +31,7 @@
 | HR-165 | HD-01; A2 chosen, saved, opened |
 | HR-169 | 2.5 mm² reads 14 AWG in list, table and window |
 | HR-174 | studs, ground points and connectors have a table; one off, all off |
+| HR-176 | TP-11, both cases; 200 random harnesses of 5 to 80 ends |
 
 ## The owner tries
 

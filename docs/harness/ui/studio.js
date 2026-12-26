@@ -103,7 +103,7 @@ function grow(seed, blocked) {
     const k = q.shift(), kind = itemKind(k);
     if (k !== seed && (kind === 'ground' || kind === 'gland')) continue;
     const next = itemWires(k).map(w => otherOf(w, k)).filter(Boolean);
-    if (kind === 'stud') { const [d] = k.split('.'); for (const p of Object.keys(dev(d).ports)) { const s2 = endKey(d, p); if (s2 !== k && wiresAt(s2).length && ['stud', 'ground'].includes(dev(d).ports[p])) next.push(s2); } }
+    if (isDirect(k)) { const [d] = k.split('.'); for (const p of Object.keys(dev(d).ports)) { const s2 = endKey(d, p); if (s2 !== k && wiresAt(s2).length && isDirect(s2)) next.push(s2); } } // the ground bolt of a lamp whose leads are in it
     for (const o of next) { if (set.has(o) || blocked(o)) continue; set.add(o); order.push(o); q.push(o); }
   }
   return order;
@@ -118,17 +118,19 @@ function suggestions() {
   for (const c of S.devices.filter(d => d.isCabinet)) { const n = wiresInside(c.tag).length; if (n && !cabinetHarness(c.tag)) out.push({ kind: 'cabinet', cab: c.tag, name: 'Main box ' + c.tag + ' wiring', wires: n }); }
   const blocked = k => itemKind(k) === 'connector' && !!ownerOf(k);
   const seeds = items.filter(k => k.startsWith('cab:')).concat(items.filter(k => { if (k.startsWith('cab:') || blocked(k)) return false; const [d, p] = k.split('.'), dv = dev(d); return (dv.side || {})[p] === 'outside' || (dv.inline && !dv.cabinet); }));
-  const covered = new Set(), groups = seeds.flatMap(s => s.startsWith('cab:') ? wallGroups(s, blocked) : [[s]]);
-  for (const g of groups) {
-    const s = g[0]; if (covered.has(s)) continue;
-    const order = g.length > 1 ? g : grow(s, blocked); if (order.length < 2) continue;
-    order.forEach(k => { if (itemKind(k) === 'connector') covered.add(k); });
+  const covered = new Set(), used = new Set(), groups = seeds.flatMap(s => s.startsWith('cab:') ? wallGroups(s, blocked) : [[s]]);
+  const propose = (s, order) => {
+    order.forEach(k => { if (itemKind(k) === 'connector') covered.add(k); if (!['ground', 'gland'].includes(itemKind(k))) used.add(k); });
     const set = new Set(order);
     const wires = S.wires.filter(w => set.has(placedKey(w, w.a)) && set.has(placedKey(w, w.b)) && !(insideOf(w.a) && insideOf(w.b)));
     const codes = [...new Set(order.filter(k => !k.startsWith('cab:') && itemKind(k) !== 'ground').map(itemPlace).filter(c => c && c !== '-'))];
     const edges = order.filter(k => k.startsWith('cab:') || itemKind(k) === 'ground' || !!dev(k.split('.')[0]).inline);
     out.push({ kind: 'harness', seed: s, items: order, wires: wires.length, name: harnessName(codes) || 'Harness', edges });
-  }
+  };
+  for (const g of groups) { const s = g[0]; if (covered.has(s)) continue; const order = g.length > 1 ? g : grow(s, blocked); if (order.length > 1) propose(s, order); }
+  // what is left: each group of parts that hang together, from the connector with the most wires - a machine with no cabinet and no inline connector has harnesses too
+  const rest = items.filter(k => !used.has(k) && !['ground', 'gland'].includes(itemKind(k)) && !blocked(k) && !placedHarnesses(k).length && itemWires(k).some(w => !wireHarness(w).h)).sort((a, b) => (itemKind(b) === 'connector') - (itemKind(a) === 'connector') || itemWires(b).length - itemWires(a).length);
+  for (const s of rest) { if (used.has(s)) continue; const order = grow(s, k => blocked(k) || used.has(k)); if (order.length > 1) propose(s, order); }
   return out;
 }
 
@@ -211,7 +213,7 @@ function turnSelected(deg) {
 }
 // which way a part's symbol and name stand at a node: on from the end of its branch; beside the bundle where it lies in one
 function outDir(h, n) {
-  const t = topo(h), N = t.nodes[n], nb = neighbours(h, n); let dx = 0, dy = 0, ux = 0, uy = 0; for (const m of nb) { const o = t.nodes[m], l = Math.hypot(o.x - N.x, o.y - N.y) || 1; ux = (o.x - N.x) / l; uy = (o.y - N.y) / l; dx += ux; dy += uy; }
+  const t = topo(h), N = t.nodes[n], nb = Object.values(t.segs).filter(x => x.a === n || x.b === n).map(x => { const p = segPts(t, x); return x.a === n ? p[1] : p[p.length - 2]; }); let dx = 0, dy = 0, ux = 0, uy = 0; for (const o of nb) { const l = Math.hypot(o.x - N.x, o.y - N.y) || 1; ux = (o.x - N.x) / l; uy = (o.y - N.y) / l; dx += ux; dy += uy; }
   const l = Math.hypot(dx, dy); if (nb.length === 2 && l < 0.9) return uy * uy > .8 ? { x: 1, y: 0 } : ux > 0 ? { x: uy, y: -ux } : { x: -uy, y: ux }; return l ? { x: -dx / l, y: -dy / l } : { x: 1, y: 0 };
 }
 // where a new branch hangs: a node with a part on it gets a breakout next to it, so parts stay at branch ends
@@ -303,6 +305,8 @@ function shortest(h, from, to) {
   }
   const path = []; let n = to; while (n !== from) { const s = t.segs[prev[n]]; path.unshift(s.id); n = s.a === n ? s.b : s.a; } return path;
 }
+// how far a wire goes on inside a cabinet: { mm, open: the cabinet, while nobody said it } - studio-wires.js
+let insideMm = (h, w) => ({ mm: w.inside || 0 });
 function routes(h) {
   const t = topo(h);
   return wiresOfH(h).map(w => {
@@ -310,7 +314,8 @@ function routes(h) {
     const path = na && nb ? shortest(h, na, nb) : null;
     const why = !na || !nb ? [!na && label(ka), !nb && label(kb)].filter(Boolean).join(', ') + ' not on the drawing' : !path ? 'the bundles do not join' : null;
     const len = path ? path.reduce((s, id) => s + t.segs[id].len, 0) : null;
-    return { w, path, why, cut: len === null ? null : Math.ceil((len + 2 * ALLOW + (w.inside || 0)) / STEP) * STEP, check: path ? path.some(id => t.segs[id].check) : false };
+    const ins = insideMm(h, w), allow = w.allow !== undefined ? w.allow : ALLOW;
+    return { w, path, why, inside: ins.mm, inOpen: ins.open, cut: len === null ? null : Math.ceil((len + 2 * allow + ins.mm + (w.loop || 0)) / STEP) * STEP, check: path ? path.some(id => t.segs[id].check) : false };
   });
 }
 // bundle diameter (routing.md): KB × √Σd² over what is in the bundle - a loose wire by its outer diameter, a cable once by
@@ -356,7 +361,7 @@ function centre() {
     const ws = wiresOfH(x.id);
     $('#center').innerHTML = `<div class="cbar"><b>${esc(x.tag)}</b>&nbsp;${esc(x.name)} · ${ws.length} wires inside ${esc(x.cabinet)} · a length per wire, may stay empty</div>
       <div class="cabtable"><table class="grid"><thead><tr><th>Wire</th><th>From</th><th>To</th><th>Colour</th><th>${sizeUnit()}</th><th>Length mm</th></tr></thead><tbody>
-      ${ws.map(w => `<tr><td class="mono"><b>${esc(x.tag)}-${esc(w.num)}</b></td><td class="mono">${esc(pinText(w.a))}</td><td class="mono">${esc(pinText(w.b))}</td><td><span class="swc" style="background:${WIRE_RGB[w.color] || '#ccc'}"></span>${esc(w.color)}</td><td>${sizeNo(w.csa)}</td><td><input placeholder="on site"></td></tr>`).join('')}</tbody></table></div>`;
+      ${ws.map(w => `<tr><td class="mono"><b>${esc(x.tag)}-${esc(w.num)}</b></td><td class="mono">${esc(pinAtName(w.a))}</td><td class="mono">${esc(pinAtName(w.b))}</td><td><span class="swc" style="background:${WIRE_RGB[w.color] || '#ccc'}"></span>${esc(w.color)}</td><td>${sizeNo(w.csa)}</td><td><input placeholder="on site"></td></tr>`).join('')}</tbody></table></div>`;
     return;
   }
   const h = x ? x.id : null, p = h ? progress(h) : null;
@@ -387,7 +392,7 @@ function drawSvg(h, p) {
   const svg = $('#svg'), box = $('#canvas'); if (!svg) return;
   const t = topo(h), v = viewOf(h), W = box.clientWidth, H = box.clientHeight, rs = p.rs, b = bundles(rs);
   svg.setAttribute('viewBox', `${v.x} ${v.y} ${W / v.s} ${H / v.s}`);
-  const hiIds = ST.hi ? [ST.hi] : ST.sel && ST.sel.kind === 'item' ? itemWires(ST.sel.id).map(w => w.id) : [];
+  const hiIds = selIds('wire').length ? selIds('wire') : ST.hi ? [ST.hi] : ST.sel && ST.sel.kind === 'item' ? itemWires(ST.sel.id).map(w => w.id) : [];
   const hiSegs = new Set(); for (const r of rs) if (hiIds.includes(r.w.id) && r.path) r.path.forEach(id => hiSegs.add(id));
   const widthOf = id => b[id] ? Math.max(6, Math.min(16, 3 + b[id].d * 0.9)) : 6;
   let under = '', bund = '', over = '', lens = '', marks = '', hits = '';
@@ -415,6 +420,7 @@ function drawSvg(h, p) {
     if (!items.length) marks += nb.length >= 3 ? `<circle class="brk" cx="${n.x}" cy="${n.y}" r="5"/>` : nb.length <= 1 ? `<circle class="openend" cx="${n.x}" cy="${n.y}" r="7"/>` : '';
     if (sel.kind === 'node' && sel.id === n.id) marks += `<circle class="nodesel" cx="${n.x}" cy="${n.y}" r="13"/>`;
     items.forEach((k, i) => {
+      if (isDirect(k)) { if (firstOf(h, n.id, k)) marks += tailsSvg(h, n.id, k, sel.kind === 'item' && items.includes(sel.id) && sel.id.split('.')[0] === k.split('.')[0]); return; }
       const kind = itemKind(k), isSel = sel.kind === 'item' && sel.id === k, off = (i - (items.length - 1) / 2) * 36;
       const cx = n.x - oy * off, cy = n.y + ox * off, d = `data-item-on="${esc(k)}"`;
       if (kind === 'connector') { const half = !!dev(k.split('.')[0]).inline;
@@ -464,7 +470,7 @@ function peek(nums, tags, caption) {
 }
 function wireRows(k, h) {
   return itemWires(k).map(w => { const o = otherOf(w, k), r = wireHarness(w), tag = k.split('.')[0], here = w.a.dev === tag ? w.a : w.b;
-    const far = o ? label(o) : endOf(here === w.a ? w.b : w.a) + ' (inside)';
+    const far = pinAtName(here === w.a ? w.b : w.a) + (!o ? ' (inside)' : o.startsWith('cab:') ? ', by ' + label(o) : '');
     const status = r.src === 'cross' ? '<span class="pill cross">between ' + r.cross.map(htag).join('/') + '</span>' : r.h ? chip(r.h) : '<span class="pill none">none</span>';
     const add = h && o && !nodeOfItem(h, o) && !(ownerOf(o) && ownerOf(o) !== h) ? `<button class="link" data-act="addOne" data-id="${esc(o)}">+ add</button>` : '';
     return `<tr class="${ST.hi === w.id ? 'hi' : ''}" data-act="hiWire" data-id="${w.id}"><td class="mono">${k.startsWith('cab:') ? '' : esc(here.pin)}</td><td class="mono"><b>${esc(w.num)}</b></td><td><span class="swc" style="background:${WIRE_RGB[w.color] || '#ccc'}"></span>${esc(w.color)} ${sizeLabel(w.csa)}</td><td class="mono">${esc(far)} ${add}</td><td>${status}</td></tr>`; }).join('');
@@ -521,6 +527,8 @@ function editLength(h, sid) {
     const next = Object.values(topo(h).segs).filter(s => s.check)[0]; if (next) editLength(h, next.id); else toast('Every length of ' + htag(h) + ' is typed');
   });
 }
+// another machine: its data, its pages, its name; a real one is in studio.html?machine=telehandler too
+function openMachine(id, scenario) { reset(scenario || 'scratch', MACHINES[id] ? id : 'demo'); SCHEMATIC = MACHINES[MACHINE].pages; $('#docName').textContent = MACHINES[MACHINE].name; }
 function curH() { return ST.page !== 'overview' && ST.h && harness(ST.h) && harness(ST.h).topology ? ST.h : null; }
 const ACT = {
   undo: () => { const d = undo(); if (d) { tick(); toast('Undone: ' + d); } render(); },
@@ -544,8 +552,8 @@ const ACT = {
   fold: el => { const id = el.dataset.id; const cur = id === 'free' ? (ST.open.free !== undefined ? ST.open.free : !curH() || !placedItems(curH()).length) : !!ST.open[id]; ST.open[id] = !cur; render(); },
   openSchematic: el => { const nums = el.dataset.nums ? el.dataset.nums.split(',').filter(Boolean) : [], tags = el.dataset.tags ? el.dataset.tags.split(',').filter(Boolean) : []; openSchematic(el.dataset.page ? +el.dataset.page : 0, nums, tags); },
   closeOverlay: () => { $('#overlay').hidden = true; },
-  scenarioMenu: el => { const r = el.getBoundingClientRect(), m = $('#menu'); m.innerHTML = `<div class="mh">Start again</div><button data-sc="scratch"><span class="ms">flag</span>From the schematic (no harness)</button>`; m.hidden = false; m.style.left = (r.right - 260) + 'px'; m.style.top = (r.bottom + 4) + 'px';
-    m.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { m.hidden = true; reset(b.dataset.sc); Object.assign(ST, { h: null, page: null, sel: null, view: {}, hi: null, open: {}, search: '', lenTable: false, marks: new Set(), markCols: {}, markOn: true, card: null, ghost: null, tool: 'select', hide: {}, sheetAt: {}, tabs: {}, nav: 'harnesses', hopen: {}, found: null, ovText: '' }); Object.assign(M, { ops: 0, switches: 0, views: 0, t0: null }); render(); }); },
+  scenarioMenu: el => { const r = el.getBoundingClientRect(), m = $('#menu'); m.innerHTML = `<div class="mh">Start again, from the schematic (no harness)</div>${Object.entries(MACHINES).map(([id, x]) => `<button data-sc="scratch" data-machine="${id}"><span class="ms">${id === MACHINE ? 'radio_button_checked' : 'radio_button_unchecked'}</span>${esc(x.name)}<span class="mk2">${x.start.wires.length} wires</span></button>`).join('')}`; m.hidden = false; m.style.left = (r.right - 260) + 'px'; m.style.top = (r.bottom + 4) + 'px';
+    m.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { m.hidden = true; openMachine(b.dataset.machine, b.dataset.sc); Object.assign(ST, { h: null, page: null, sel: null, view: {}, hi: null, open: {}, search: '', lenTable: false, marks: new Set(), markCols: {}, markOn: true, card: null, ghost: null, tool: 'select', hide: {}, sheetAt: {}, tabs: {}, nav: 'harnesses', hopen: {}, found: null, ovText: '' }); Object.assign(M, { ops: 0, switches: 0, views: 0, t0: null }); render(); }); },
 };
 document.addEventListener('click', e => {
   if (!e.target.closest) return;
@@ -638,5 +646,5 @@ document.addEventListener('keydown', e => {
 });
 $('#qUndo').onclick = () => ACT.undo(); $('#qRedo').onclick = () => ACT.redo();
 setInterval(() => { if (M.t0) status(); }, 1000);
-reset('scratch');
+openMachine(new URLSearchParams(location.search).get('machine') || 'demo');
 window.addEventListener('load', () => render()); // after the feature files (studio-*.js) have added to EXT

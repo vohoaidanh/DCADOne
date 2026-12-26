@@ -9,6 +9,7 @@
 | **Changes** | MC-06, MC-24 |
 | **Read** | AS-09 |
 | **Functions** | - |
+| **No screen of the Studio** | on the pages of the schematic |
 
 ## Built in this order
 

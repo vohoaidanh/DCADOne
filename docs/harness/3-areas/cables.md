@@ -1,6 +1,6 @@
 # Area: cables
 
-Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78). Model: [domain-model.md](../2-design/domain-model.md) §9; [HADR-0001](../adr/HADR-0001-inline-connector-splits-wires.md) §5.
+Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78); changed 2026-12-26 (D-H93). Model: [domain-model.md](../2-design/domain-model.md) §9; [HADR-0001](../adr/HADR-0001-inline-connector-splits-wires.md) §5.
 
 ## Purpose
 
@@ -16,7 +16,7 @@ HR-14, HR-25, HR-40…HR-45.
 | | Capital | EPLAN | dcad |
 |---|---|---|---|
 | Cable | A multicore object with its conductors; shields as conductors | Cable definition lines over connections; cable part with conductors | `Cable` with a cable part; each core is a `Wire` (existing model) |
-| Shield | A conductor of the multicore, terminated or not | Shield symbol and connection | `ShieldA` / `ShieldB`: a pin, or free |
+| Shield | A conductor of the multicore, terminated or not | Shield symbol and connection | The cable's core `SH`: on a pin or a stud, or free (D-H44) |
 | Twisted pair | Twisted-pair object over wires | Twisted pair as cable definition | Bought: a cable. Twisted by the shop: a twist group, a note (D-H36) |
 
 ## Behaviour
@@ -70,8 +70,8 @@ wire, both ends); cable cut list (tag, part, length, sheath strip each end). Spa
 
 ## Screens
 
-New cable dialog; *Put in cable* mapping table; cable Properties (part, harness, shield ends, length, sheath); Cables document
-(`harness.cables`: cable list ▸ cores).
+*Cable ▾* in the small bar of the wires that are selected: a new one from a part, or into W10. The window of a cable: its cut face with the cores in their colours, each with its wire; both ends as they are cut back, the
+shield at each end to click: on a stud, in a cavity, free; its part, only those that fit offered; its length. The cable list and the cores in the page *Tables*. To be drawn in the mockup before H4 (D-H93).
 
 ## Data and commands
 

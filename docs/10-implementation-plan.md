@@ -184,6 +184,8 @@ keep the tasks that are **not** in S: M6-T3 (import), T6, T8, T9 and M9-T4, T8.
 
 ## M7 — Harness
 
+> **Replaced by the steps of [docs/harness/plan.md](harness/plan.md) (2026-12-26, D-H101).** The rows below are not to be built.
+
 | Task | Deliverables | Done when |
 |---|---|---|
 | M7-T1 Harness assignment | Resolver per [06-harness-engine.md](06-harness-engine.md) §4; location rules UI in project settings | Unit tests for all 5 cases |

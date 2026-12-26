@@ -1,6 +1,6 @@
 # Area: outputs
 
-Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78). Rows: Engine `Reports` (MC-44), rendered by the existing renderers (CSV, Excel plugin, PDF; D-102).
+Layer 3 of the harness design ([README](../README.md)). Status: **approved at G3, 2026-12-25** (D-H78); changed 2026-12-26 (D-H91, D-H99, D-H100). Rows: Engine `Reports` (MC-44), rendered by the existing renderers (CSV, Excel plugin, PDF; D-102).
 
 ## Purpose
 
@@ -8,7 +8,7 @@ Every table and file the shop, purchasing and test need, for one harness or all;
 
 ## Requirements met
 
-HR-34, HR-101…HR-106, HR-109, HR-147; HR-105 and HR-107 (release, changes since) are after v1 (D-H52).
+HR-34, HR-101…HR-106, HR-109, HR-147, HR-181, HR-183, HR-186; HR-105 and HR-107 (release, changes since) are after v1 (D-H52).
 
 ## Reports
 
@@ -22,9 +22,9 @@ Each is a report id of `ReportBuilder.Build`, for one harness or the project, in
 | Test table (`harness-test`) | pair of points to test in one harness | from (end:cavity), to, expected (*continuity* / *insulated*), wire(s); ends at inline connectors (D-H41) |
 | System test table (`system-test`) | run | from, to across harnesses, the pieces and connectors passed |
 | Cable list, core table, cable cut list (`cables`, `cable-cores`, `cable-cut`) | cable / core | CA-12 |
-| Stud table (`studs`) | ring | stud, ring, harness, wires, terminal |
+| Ends without a housing (`direct-terminals`) | terminal | device, pin, what it lands on, terminal, harness, wires; on a stud its place in the stack |
 | Slot overview (`slots`) | slot | holder, slot, device, value, page, real pins (CB-10) |
-| Harness BOM (`harness-bom`) | part | part, description, quantity or length (housings, terminals, seals, plugs, rings, ferrules, sleeves; wire metres per type / size / colour; cable metres; protection metres; clips, grommets, glands) |
+| Harness BOM (`harness-bom`) | part | part, description, quantity or length (housings, terminals, seals, plugs, rings, push-ons, forks, ferrules, sleeves, components built in; wire metres per type / size / colour; cable metres; protection metres; clips, grommets, glands) |
 | Wire markers, harness labels (`markers`, `harness-labels`) | wire end / harness | marker text (number, or number + harness, D-H41), both ends; harness tag, part number, revision |
 | Harness wire table (`harness-wires`) | wire | RT-03 columns; the main table of a harness with no topology |
 
@@ -45,6 +45,16 @@ end and the other go; the cores of a cable take none. The wiring of a cabinet pr
 *Bill of materials, wires* (D-H79): one row per type, size and colour with the number of wires and metres, the same groups as the cut list's
 headings; no row that adds different wires up (the page shows the sum beside the group's name). A core of a cable is bought with its
 cable: it is in no wire row.
+
+**OU-05 The first papers** (HR-181). Before the prints window is there: the drawing prints from the project's pages (HD-06), the cut list and the bill of materials as pages of the same print and as CSV and Excel. A
+length that is not known has `?`, a terminal not chosen *to choose*, and the drawing says NOT FOR PRODUCTION (HR-139).
+
+**OU-06 One page *Tables*** (D-H100, HR-183). Every report of this list as a grid, for one harness or the machine: chosen at the top, filtered by column and chips as the tables of the Schematic, exported from there. A value that
+is typed somewhere is typed here too, for many rows at once: size, colour, terminal, length of a harness with no drawing. A row picked is picked on the drawing and on the schematic. An add-on's report is in the
+list by itself (`IReportContribution`, D-H98).
+
+**OU-07 Columns are data** (D-H99, HR-186). Which columns a table has, their order, names, grouping and after how many rows it breaks is `tables/<id>.json` of a library; dcad's own are such files. *A shop wants
+its article number first and no strip lengths: its own `cut-list.json`, no code.*
 
 **OU-01 Export.** *Export tables* (exists) lists the harness reports; for each, *one harness* or *all*; CSV, Excel (plugin) or
 PDF. The cut list CSV is UTF-8, `;` separated, `.` decimals, one header row; its columns are the cut list's.
@@ -78,6 +88,8 @@ harness locks the numbers of every run that has a piece in it.
 |---|---|---|---|
 | Cut list | W3 with 20 wires, one with an empty length in A30-W | export CSV | 20 rows, header, `;`, the empty one *measure on site* |
 | Harness BOM, wires | W2: 9 loose wires of 6 type / size / colour groups, 4 cores of cable W10 | build `harness-bom` | 6 wire rows whose metres add up to the 9 cut lengths, W10 once by its length; the cut list has the same 6 headings |
+| Harness BOM | the frame harness of the reference machine | build `harness-bom` | 3 housings, 51 contacts, 26 one-way connectors, 7 rings of 1/4 inch; what is not chosen is counted *to choose* |
+| OU-07 | `cut-list.json` with three columns | print, export | three columns in both |
 | Test table | 1023 from K3 in A30 through X10 and X20 to E1 | per-harness tables of A30-W, W2, W3; system table | A30-W ends at X10:IN.3; W2 runs X10:OUT.3 → X20:M.3; W3 starts at X20:F.3; the system row runs K3:87 → E1:1 through X10 and X20 |
 | Spare wire | `DE1` on Y1.X1:12 | test table | expected *insulated* |
 | OU-03 (after v1) | W3 released in rev B | change a wire of W3 | *changed since rev B* on W3; W1 not flagged |

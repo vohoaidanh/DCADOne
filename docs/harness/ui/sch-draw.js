@@ -44,6 +44,7 @@ function symPins(s) {
   return s.pins;
 }
 function symLabel(s) {
+  if (s.kind === 'row') return '';
   const d = dev(s.tag) || { desc: '' };
   const at = { fuse: [s.x - 4, s.y - 2, 'end'], coil: [s.x + 7, s.y - 1, 'start'], contact: [s.x - 6, s.y - 2, 'end'], lamp: [s.x, s.y - 9, 'middle'], motor: [s.x + 10, s.y - 4, 'start'],
     battery: [s.x, s.y - 9, 'middle'], mainswitch: [s.x, s.y - 9, 'middle'], stud: [s.x - 4, s.y - 4, 'end'], splice: [s.x + 2.5, s.y - 2.5, 'start'], ground: [s.x + 3, s.y1 + 3, 'start'],
@@ -52,7 +53,7 @@ function symLabel(s) {
   return `<text x="${at[0]}" y="${at[1]}" class="stag" text-anchor="${at[2]}">${esc(s.tag)}</text><text x="${at[0]}" y="${at[1] + 3.4}" class="sfn" text-anchor="${at[2]}">${esc(sub)}</text>`;
 }
 function pinNumber(s, key, p) {
-  if (['stud', 'ground', 'splice', 'battery', 'mainswitch', 'keyswitch'].includes(s.kind) || s.rows) return '';
+  if (['stud', 'ground', 'splice', 'battery', 'mainswitch', 'keyswitch', 'row'].includes(s.kind) || s.rows) return '';
   const n = key.split('.').pop(), vertical = ['fuse', 'coil', 'contact'].includes(s.kind);
   const top = vertical && p[1] < s.y;
   return vertical ? `<text x="${p[0] + 1.3}" y="${top ? p[1] + 3 : p[1] - 1}" class="sp">${esc(n)}</text>` : `<text x="${p[0] + (p[0] < s.x ? 1 : -1)}" y="${p[1] - 1.2}" class="sp" text-anchor="${p[0] < s.x ? 'start' : 'end'}">${esc(n)}</text>`;

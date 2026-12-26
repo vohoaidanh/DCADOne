@@ -62,14 +62,14 @@ it is back (D-H80). The button that switches the lines of marked wires went the 
 | F-23 | Move a connector to another harness; take a part off | Harness ▸ Its parts | small bar, right click, drag to its row | D-H56 | `cmd:moveTo` `act:moveEnd` `act:removeItem` | right |
 | F-24 | Two harnesses that meet: an inline connector between them | - offered in *To do* where it is needed | right panel | S3 | `act:inlineBetween` | - |
 | F-25 | Choose housing, terminals, seals, plugs: picture of the housing, one cavity or all alike; only what fits is offered | - the window of the connector | chart in the right panel | S2, D-H59 | `window:connector` `act:cardTab` `act:cardPin` `act:cardCav` `act:cardFlip` `act:cardHousing` `act:cardPart` `act:cardScope` `act:pickGroup` `act:ptab` | - |
-| F-26 | Ring terminals of a stud or a ground point | - the window of the stud | right panel | S2, D-H59 | `window:ring` `act:cardWire` | - |
+| F-26 | Terminals without a housing: rings, push-ons, forks, one-way connectors, at a stud, a tab, a screw; what the end lands on, when nobody said it | - the window of the end | right panel; its tails on the drawing | S2, D-H59, D-H88 | `window:ring` `act:cardWire` | - |
 | F-27 | Fill in where only one part fits; choose again what no longer fits | Harness ▸ Its parts | A, *To do*, window of the connector | S2 | `cmd:autoFill` `cmd:rechoose` `act:autoFill` `act:rechoose` | key |
 | F-28 | What is left to do, and the next step | Harness ▸ Its parts | *Next* in the bar | D-H66 | `cmd:todo` | - |
 | F-29 | Name, part number, title block fields of the harness | Output ▸ Sheet | *Info* in the right panel | S1, D-H71 | `cmd:titleBlock` `act:hField` | - |
 | F-30 | Overview of the machine; find a part, a connector, a wire end to end | Harness ▸ The whole machine | O, first row at the left | D-H54 | `cmd:overview` `act:overview` `act:ovPick` `act:ovOpen` `act:ovMark` `act:ovFindClear` | key |
 | F-31 | The schematic over the page; show a part, a harness or a wire on it | Harness ▸ The whole machine | title bar, preview at the right, right click | S1 | `cmd:schematic` `act:openSchematic` `act:closeOverlay` | right |
 | F-32 | Assign parts to a harness from the schematic | - on the schematic page | click the devices there | S8 | `act:ovAdd` `act:ovClear` | - |
-| F-33 | What a change on the schematic did to each harness | - offered on the harness it touched | - | S7 | `act:seen` | - |
+| F-33 | What a change on the schematic did to each harness (in the mockup; in dcad with versions, D-H100) | - offered on the harness it touched | - | S7 | `act:seen` | - |
 | F-34 | Release a harness (switched off until versions are designed) | - off, D-H52 | - | S7, D-H52 | `act:release` | - |
 | F-52 | **Settings of a harness**, one window: name and colour; what its drawing shows; which parts have a table, and its columns; paper, tables on the sheet, title block; the same for every harness | Harness ▸ This harness | *Settings* in the right panel, right click and *⋮* of its row | D-H82 | `cmd:settings` `window:harness` `act:settings` `act:lookColour` `act:lookParts` `act:lookAll` | right |
 
@@ -80,10 +80,14 @@ it is back (D-H80). The button that switches the lines of marked wires went the 
 | F-35 | Type the lengths, one after the other on the drawing | Wiring ▸ Lengths | L, *Next* in the bar, small bar, double click on a length | S1 | `cmd:lengthOf` `cmd:lengths` `act:lengths` `act:segLen` | small, right, key |
 | F-36 | Every length in one table; paste a column | Wiring ▸ Lengths | Shift+L, bar | S4 | `cmd:lenTable` `act:lenTable` | bar, key |
 | F-37 | A distance taken on the machine between two parts, shared over the bundles between them | Wiring ▸ Lengths | M, tray | S4 | `tool:measure` `window:measure` `act:cardMeasure` `act:measure` `act:forgetMeas` | tray, key |
-| F-38 | A wire: size, type, colour; the schematic follows | - the window of its connector or cable | - | D-H60, D-H79 | `window:point` `window:cable` | - |
+| F-38 | Wires: size, colour, type, for one or for many in one step; the schematic follows. The window of one: both its ends, strip and allowance, loop, how its cut length is made up | Wiring ▸ Wires | small bar, right panel, right click, double click in the list; window of its connector or cable | D-H60, D-H79, D-H89 | `cmd:wireSize` `cmd:wireColour` `cmd:wireType` `act:wireCol` `window:wire` `act:wireOpen` `window:point` `window:cable` | small, right |
 | F-39 | Where a shared signal branches; a splice put in or taken out | Wiring ▸ Branches | window of the part, right panel, schematic | D-H57 | `cmd:branch` `act:branchAt` `act:spliceHere` `act:dropSplice` | right |
-| F-40 | Marked wires: a line from pin to pin, green or a colour each | Wiring ▸ Lines of marked wires | ticks in *Wires* at the left, small bar, window, right click | D-H52, D-H55 | `cmd:markPart` `cmd:markHarness` `cmd:markEach` `cmd:markClear` `act:markWire` `act:markPart` `act:markOne` `act:markAll` `act:markEach` `act:markClear` `act:none` | small, right |
-| F-41 | The way of one wire along the bundles | - a click on it in *Wires* | left and right panel | S1 | `act:navWire` `act:hiWire` | - |
+| F-40 | Marked wires: a line from pin to pin, green or a colour each | Wiring ▸ Lines of marked wires | the eye in *Wires* at the left, small bar, window, right click | D-H52, D-H55 | `cmd:wireLine` `act:wireMark` `cmd:markPart` `cmd:markHarness` `cmd:markEach` `cmd:markClear` `act:markWire` `act:markPart` `act:markOne` `act:markAll` `act:markEach` `act:markClear` `act:none` | small, right |
+| F-41 | The way of the wires that are selected along the bundles | - a click on a wire | left and right panel | S1 | `act:navWire` `act:hiWire` | - |
+| F-53 | Select wires: a click on one wherever it is seen - its row in the list or in a table, its tail at an end -, more with Shift and Ctrl, all like it, all that were found | Wiring ▸ Wires | the list *Wires*, a table, a tail; Ctrl+A | D-H89 | `cmd:wireAll` `cmd:wireSame` `act:wireAll` `act:wireSame` | small, right |
+| F-54 | Find wires by what they are: number, colour, size (`1.5`, `16awg`, `>2.5`), signal, part, *no terminal*, *length open*, *no path*; typed, or by the chips under the box | Wiring ▸ Wires | W, the box over the list | D-H89 | `cmd:wireFind` `act:findChip` | key |
+| F-55 | Terminals of the wires that are selected, those alike in one step | Wiring ▸ Wires | small bar, right panel, right click | D-H89 | `cmd:wireTerm` | small, right |
+| F-56 | One length for many bundles; the lengths of the draft taken as they are | - the panel of the bundles that are selected | right panel | D-H90 | `act:lenRight` | - |
 
 ## View
 
@@ -99,10 +103,27 @@ it is back (D-H80). The button that switches the lines of marked wires went the 
 
 | Id | Function | Menu | Other ways, in words | Since | Commands and windows | Also stands in |
 |---|---|---|---|---|---|---|
-| F-47 | Paper of the harness, A4 to A0, with the height of its letters | Output ▸ Sheet | the prints window | D-H71 | `cmd:paper` `act:paperMenu` | - |
+| F-47 | Paper of the harness, A4 to A0, with the height of its letters | Output ▸ Sheet | the prints window; offered in *To do* when the letters are too small | D-H71 | `cmd:paper` `act:paperMenu` `act:paperUp` | - |
+| F-57 | A harness on several sheets of its paper, cut between the rows of its trunk, each with the title block; the connector tables on their own page | Output ▸ Sheet | offered in *To do* when the letters are too small | D-H91 | `cmd:sheets` `act:moreSheets` `act:tablesApart` | - |
 | F-48 | Prints: drawing, cut list (by type, size and colour), continuity test, markers; each as CSV | Output ▸ Print and export | P, bar, right click on the harness | D-H72, D-H79 | `print:drawing` `print:cut` `print:test` `print:markers` `act:openSheet` `act:printTab` `act:printCsv` `act:printSheet` | bar, right, key |
 | F-49 | Print all of a harness | Output ▸ Print and export | the prints window | D-H72 | `cmd:printAll` `act:printAll` | - |
 | F-50 | Print the overview, print the marked wires | Output ▸ Print and export | their pages | D-H54, D-H55 | `cmd:printOverview` `cmd:printMarked` `act:ovPrint` `act:markSheet` | - |
+
+## Still to be drawn
+
+Requirements that had no screen (D-H93). The place is where the function will stand; it is drawn in the mockup and shown to the owner before its step is coded, and its row moves up then.
+
+| Id | Function | Menu | Other ways, in words | Since | Commands and windows | Also stands in |
+|---|---|---|---|---|---|---|
+| F-58 | Cables: a new one from a part, wires put in and taken out; its window with the cores, their wires, its length | - to be drawn: Wiring ▸ Cables | - | D-H93 | - | - |
+| F-59 | The shield at each end of a cable: on a stud, in a cavity, free | - to be drawn: Wiring ▸ Cables | - | D-H93 | - | - |
+| F-60 | Wires twisted together, a note on them | - to be drawn: Wiring ▸ Cables | - | D-H93 | - | - |
+| F-61 | The slots of a fuse box on its face: plug in, move, swap, free | - to be drawn: Harness ▸ Its parts | - | D-H93 | - | - |
+| F-62 | A spare wire from an empty cavity to a dead end | - to be drawn: Wiring ▸ Wires | - | D-H93 | - | - |
+| F-63 | A bridge between cavities that are picked | - to be drawn: Wiring ▸ Branches | - | D-H93 | - | - |
+| F-64 | A housing chosen where none is known to mate, and remembered for that part | - to be drawn: Harness ▸ Its parts | - | D-H93 | - | - |
+| F-65 | A component built into the harness: put in a bundle, slid, taken out | - to be drawn: Insert ▸ On the bundles | - | D-H93 | - | - |
+| F-66 | The page *Tables*: any table of the harnesses, filtered, filled in for many rows | - to be drawn: Harness ▸ The whole machine | - | D-H93 | - | - |
 
 ## Only in the mockup
 

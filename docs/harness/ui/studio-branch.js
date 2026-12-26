@@ -26,7 +26,8 @@ function reachFrom(pin, except) {
 // where the signal of a wire branches: pins and splices with two wires or more
 function branchPoints(num) { const r = runFrom(num); if (!r) return []; return Object.keys(reachFrom(r.from)).filter(p => runsAt(p).length > 1); }
 const kindOfPin = p => { const q = parsePin(p); return portKind(q.dev, q.port); };
-const pinName = p => { const q = parsePin(p), k = kindOfPin(p); return k === 'splice' || k === 'stud' || k === 'ground' ? q.dev + (k === 'splice' ? '' : ':' + q.pin) : (Object.keys(dev(q.dev).ports).length > 1 || k === 'connector' ? q.dev + '.' + q.port : q.dev) + ':' + q.pin; };
+// a pin as every list, table and print of the Studio writes it: S3.X1:1, GP1:4, a splice by its tag alone
+const pinName = p => { const q = parsePin(p); return kindOfPin(p) === 'splice' ? q.dev : label(endOf(q)) + ':' + q.pin; }, pinAtName = pin => pinName(pinText(pin));
 const sealedPin = p => { const m = kindOfPin(p) === 'connector' && LIB.mating[endOf(parsePin(p))]; return !!(m && m.some(x => LIB.housings[x].seal !== 'none')); };
 function freeCavity(tag) { const d = dev(tag); for (let i = 1; i <= d.inline.cavities; i++) if (!S.wires.some(w => [w.a, w.b].some(e => e.dev === tag && e.pin === String(i)))) return String(i); return null; }
 

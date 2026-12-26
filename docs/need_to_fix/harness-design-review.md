@@ -1,8 +1,9 @@
 # Rà soát thiết kế harness và lõi Schematic, trước khi viết code harness
 
 Ngày 2026-12-26. Yêu cầu của chủ dự án: đánh giá toàn diện từ chức năng, kiến trúc đến thứ tự thực hiện, theo mục tiêu *hiệu quả cao, nhẹ, linh hoạt
-qua addon, đơn giản, nhìn thấy và tác động*. **Chưa điểm nào được duyệt.** Điểm nào được duyệt thì ghi thành quyết định `D-Hnn` và sửa vào đúng tệp thiết
-kế; xong hết thì tệp này chuyển sang `done/`.
+qua addon, đơn giản, nhìn thấy và tác động*. Trả lời của chủ dự án cùng ngày: *"Không có tài liệu thực nào chuẩn cả. Hãy tự tìm 1 sơ đồ điện máy móc off
+highway nào đó phổ biến và làm. Bạn hãy lập kế hoạch sửa và sửa lại kế hoạch, sửa design doc"*. Kế hoạch sửa và chỗ đã sửa: mục 7. Xong hết thì tệp này
+chuyển sang `done/`.
 
 Đã xem: toàn bộ `docs/harness/`, ADR 0007, 0013, 0014, 0016, 0023, 0024, CR-49, CR-54, tài liệu harness cũ, và code của Core, Engine, Sdk, App, hai module.
 Đã thử: mockup với máy demo, rồi với một **máy cỡ thật** nạp tạm vào trang (controller 66 dây trên một giắc, 14 van, 10 cảm biến, 8 công tắc, màn
@@ -83,6 +84,20 @@ thử. **Chưa nên viết code harness ngay**: thiết kế mới chạy đúng
 | R-26 | P0 | Hai thiết kế nằm chồng nhau: trang Studio, và cách làm cũ bằng bảng gán, trang bảng giắc, cọc, cáp, khe cắm (sáu trang riêng). Có chỗ ghi "nếu khác nhau thì theo đoạn này" | Chỉ giữ cách làm của Studio; xem mục 3 |
 | R-27 | P1 | Câu cũ còn sót: HR-71 nói kẹp nằm trên nút (D-H65 nói không); `cables.md` còn `ShieldA`; `topology.md` còn trang `harness.topology`; `workflow.md` §2, §3 và A-01 còn đề xuất theo vị trí; Q-H07 trỏ tới H10. Kế hoạch harness cũ (docs/06, 12, 13, `docs/ui/harness/`, U4 trong `PLAN.md`, M7) chưa ghi là đã thay | Sửa ngay; MC-57 làm luôn, không chờ H0c |
 
+### Máy tham chiếu: xe nâng SkyTrak 6000M
+
+Nguồn, số liệu và cách dùng: [reference-machine.md](../harness/reference-machine.md). Máy thật có 244 dây, 97 thiết bị, 31 mối nối, ba bó (khung xe, cabin,
+tay điều khiển). *Generate all* chia đúng ba bó như nhà sản xuất; những chỗ sau thì hỏng:
+
+| Mã | Mức | Phát hiện, và thấy ở đâu | Đề xuất |
+|---|---|---|---|
+| R-28 | P0 | 236 trên 356 đầu dây (hai phần ba) là **cos đấu trực tiếp**: cos vòng, cos ghim, cos chỉa, không có vỏ giắc. Thiết kế chỉ có cos vòng trên cọc; đầu trên lưỡi ghim hay vít thì không có chỗ trên bản vẽ (derived-data §7), không ai nhắc chọn cos, bảng vật tư thiếu 130 cos mà không báo | Một khái niệm cho mọi cos không vỏ, thay cho cos vòng (HADR-0009). Trên bản vẽ là từng đuôi dây có cos, số chân, số dây, như bản vẽ của nhà sản xuất; bấm vào là sửa |
+| R-29 | P1 | Linh kiện nằm trong bó: bản đời sau của máy (SkyTrak 6036) có 4 đi-ốt và một cầu chì nối thẳng vào dây trong bó. D-H29 nói thiết bị không thuộc bó nào, nên bảng vật tư của bó thiếu chúng | Thiết bị *lắp trong bó*: nằm trên thân bó như mối nối, có trong bảng vật tư của bó |
+| R-30 | P1 | Cọc không biết cỡ ren thì mockup ngầm coi là M8. Bó khung xe thật dùng cos vòng cho ba cỡ cọc | Cỡ ren ghi ở linh kiện, hoặc ở thiết bị khi chưa có linh kiện; chưa biết thì nói là chưa biết |
+| R-31 | P0 | *Generate all* bỏ sót 2 dây: dây mát bắt vào thân đèn hậu. Thuật toán đi theo dây, không đi qua cổng khác của cùng một thiết bị | Đi qua mọi cổng của thiết bị; sau *Generate all* không dây nào ở ngoài mà không nói vì sao |
+| R-32 | P0 | 151 chiều dài phải gõ cho cả máy, vì mỗi đầu đứng một nhánh riêng | Các đầu của một thiết bị chung một điểm rẽ; chọn nhiều đoạn, gõ một số cho tất cả |
+| R-33 | - | Bảng dây in của chính nhà sản xuất tự mâu thuẫn ở 5 dây (dây 50 đầu này 70 inch, đầu kia 60; dây ở J1-18 chỗ số 9, chỗ số 4) | Không phải sửa gì: đây là lý do của D-H04, một mô hình |
+
 ## 3. Nên bỏ khỏi bản đầu
 
 | Bỏ | Vì sao | Còn lại |
@@ -127,3 +142,39 @@ Hầu hết xưởng nhỏ không có người viết code, nên bốn dòng d�
 Một mô hình, hai cách nhìn (D-H04). Dây nối chân. Đánh số theo cả tuyến dây. Bó không có bản vẽ cho dây trong tủ. Kết quả tính nằm trong Engine để CLI
 và addon cùng dùng. Lệnh tách khỏi chỗ đứng trên menu (D-H84). Hiện hay ẩn theo từng bó (D-H82). Xoá đúng một thứ (D-H85). Cách làm từng bước với phiếu và
 bài thử (D-H86).
+
+## 7. Kế hoạch sửa
+
+Mốc 0 của mục 4, làm ngày 2026-12-26. Mỗi điểm thành một quyết định trong [decisions.md](../harness/decisions.md) và được sửa trong mọi tệp nó đụng tới. Chưa có dòng code harness nào.
+
+| Đợt | Việc | Xong |
+|---|---|---|
+| a | Máy tham chiếu: tìm, chép bảng dây, kiểm với danh sách vật tư của hãng, nạp vào mockup | [x] |
+| b | 15 quyết định D-H87…D-H101, HADR-0009 | [x] |
+| c, d | Ba lớp tài liệu | [x] |
+| e | Kế hoạch ba mốc, 34 phiếu, nghiệm thu A-11, danh sách chức năng, hai bài kiểm | [x] |
+| f | Mockup: dây là vật, cos trực tiếp, xếp bó cỡ thật, chia tờ, chiều dài thật thà, số mm trên bản in | [x] |
+| g | Thử lại cả hai máy, ghi số đo | [x] |
+| h | Tài liệu cũ ghi là đã thay | [x] |
+| i | Mockup cho 9 chức năng chưa có màn hình (cáp, đầu lưới, dây xoắn, khe cắm, dây dự phòng, cầu nối, chọn vỏ khi chưa biết, linh kiện trong bó, trang *Bảng*) | [ ] trước bước của từng cái |
+
+| Điểm | Thành | Còn lại |
+|---|---|---|
+| R-01, R-02, R-03, R-32 | D-H90; thử được trong mockup | - |
+| R-04, R-05, R-06, R-07, R-31 | D-H91; thử được trong mockup | - |
+| R-08, R-11 | D-H89; thử được trong mockup | - |
+| R-09 | D-H93, F-58…F-66 | mockup, đợt i |
+| R-10, R-12, R-22 | D-H94, bước P7 và P4 | - |
+| R-13 | D-H95, bước P8 và P6 | - |
+| R-14, R-15 | D-H96, bước H0c và H3c | - |
+| R-16, R-17, R-18, R-19 | D-H97 | - |
+| R-20, R-21 | D-H98, bước H2b, H2c, H3a, H8a, H9a | - |
+| R-23 | D-H99, bước H9c | - |
+| R-24 | architecture.md §2 | - |
+| R-25 | - | việc đóng gói bản phát hành, không thuộc harness |
+| R-26, R-27 | D-H100 | - |
+| R-28, R-30 | D-H88, HADR-0009; thử được trong mockup | - |
+| R-29 | D-H92, bước H3b | mockup, đợt i |
+| R-33 | không phải sửa: lý do của D-H04 | - |
+
+Chờ chủ dự án xem (G5 trong [acceptance.md](../harness/acceptance.md)). Được duyệt thì tệp này chuyển sang `done/`.
