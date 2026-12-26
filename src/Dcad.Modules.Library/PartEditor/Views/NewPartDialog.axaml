@@ -277,9 +277,9 @@
                       </Border>
                       <DockPanel Grid.Column="1">
                         <TextBlock DockPanel.Dock="Right" Classes="sub" VerticalAlignment="Center" Margin="4,0" Text="{Binding PointsText}" />
-                        <TextBox Classes="cell mono" Text="{Binding PinsText}" />
+                        <TextBox x:Name="PinCell" Classes="cell mono" Text="{Binding PinsText}" />
                       </DockPanel>
-                      <TextBox Grid.Column="2" Classes="cell mono" Text="{Binding Name}" />
+                      <TextBox x:Name="NameCell" Grid.Column="2" Classes="cell mono" Text="{Binding Name}" />
                       <ComboBox Grid.Column="3" Classes="cell" ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" DisplayMemberBinding="{Binding Name}" />
                       <Button Grid.Column="4" Classes="ghost also" Content="{Binding AlsoText}" IsEnabled="{Binding CanBeOther}" ToolTip.Tip="{Binding AlsoNames}" Click="OnAlsoClick" />
                       <TextBox Grid.Column="5" Classes="cell" Text="{Binding MaxCurrent}" IsVisible="{Binding HasMaxCurrent}" />

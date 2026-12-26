@@ -197,7 +197,7 @@ public sealed class EaseTests
             app.Look(dialog, "pins pasted");
             Assert.Null(d.ToDo);
             List<ListBoxItem> Lines() => [.. dialog.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "ChannelList").GetVisualDescendants().OfType<ListBoxItem>()];
-            TextBox Name(int line) => Lines()[line].GetVisualDescendants().OfType<TextBox>().Where(t => t.Classes.Contains("cell")).ElementAt(1);
+            TextBox Name(int line) => Lines()[line].GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "NameCell");
 
             Name(0).Focus();
             Name(0).SelectAll();

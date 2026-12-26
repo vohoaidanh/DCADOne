@@ -165,7 +165,7 @@ public sealed class PartWorkflowTests
             Assert.Equal([24, 8, 16, 2], d.Channels.GroupBy(c => c.Type).Select(g => g.Count()));
 
             // Delete takes the selected lines away, but a letter away while a cell is typed in.
-            var cell = list.ContainerFromIndex(1)!.GetVisualDescendants().OfType<TextBox>().ElementAt(1); // its name, after its pin
+            var cell = list.ContainerFromIndex(1)!.GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "NameCell");
             cell.Focus();
             cell.CaretIndex = 0;
             app.Dialog!.KeyPress(Key.Delete, RawInputModifiers.None, PhysicalKey.Delete, null);

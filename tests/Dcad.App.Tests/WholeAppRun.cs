@@ -35,6 +35,7 @@ internal sealed partial class WholeAppRun : IDialogService, IProjectDialogServic
     private readonly string _name;
     private readonly string? _shots;
     private readonly ForeignWords _foreign;
+    private readonly BindingWatch _bindings = new();
     private int _shot;
 
     public WholeAppRun(string language, string name)
@@ -203,6 +204,7 @@ internal sealed partial class WholeAppRun : IDialogService, IProjectDialogServic
 
     public void Dispose()
     {
+        _bindings.Dispose();
         Window.Close();
         Settle();
         Library.Dispose();
@@ -276,6 +278,7 @@ internal sealed partial class WholeAppRun : IDialogService, IProjectDialogServic
         }
 
         Settle();
+        Assert.True(_bindings.Broken.Count == 0, $"{_name}, {where}: a place on the screen is empty, its binding finds nothing:\n{string.Join('\n', _bindings.Broken)}");
         foreach (var visual in window.GetVisualDescendants().OfType<Control>().Where(v => v.IsEffectivelyVisible))
         {
             if (visual is TextBlock { Text.Length: > 0 } text)
