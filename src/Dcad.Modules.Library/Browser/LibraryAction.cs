@@ -16,11 +16,13 @@ public sealed class LibraryAction
     private readonly Func<LibraryEntry?> _selected;
     private readonly Func<LibraryEntry, bool> _canRun;
     private readonly Action<LibraryEntry> _run;
+    private readonly bool _needsEntry;
 
     public LibraryAction(string id, string label, string? gesture, Func<LibraryEntry?> selected, Func<LibraryEntry, bool> canRun, Action<LibraryEntry> run,
-        bool inToolbar = true, bool inMenu = true, EntryKind? kind = null)
+        bool inToolbar = true, bool inMenu = true, EntryKind? kind = null, bool needsEntry = true)
     {
         Kind = kind;
+        _needsEntry = needsEntry;
         Id = id;
         Label = label;
         Gesture = gesture;
@@ -50,11 +52,16 @@ public sealed class LibraryAction
 
     public IRelayCommand Command { get; }
 
-    public bool CanRun() => _selected() is { } entry && _canRun(entry);
+    /// <summary>It is about the selected entry, or (New) about none.</summary>
+    public bool CanRun() => !_needsEntry || (_selected() is { } entry && _canRun(entry));
 
     public void Run()
     {
-        if (_selected() is { } entry && _canRun(entry))
+        if (!_needsEntry)
+        {
+            _run(null!);
+        }
+        else if (_selected() is { } entry && _canRun(entry))
         {
             _run(entry);
         }

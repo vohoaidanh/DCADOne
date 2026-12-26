@@ -18,7 +18,7 @@ using Dcad.Sdk.Ui;
 namespace Dcad.Modules.Library.Browser;
 
 /// <summary>The Library Manager's view: layout only. The keys of the action table run here (not while typing in a box);
-/// a double-click on a row is Place. It gives the pane widths back to the view model when it leaves the screen and lets
+/// a double-click on a row is Edit (CR-56). It gives the pane widths back to the view model when it leaves the screen and lets
 /// the view model go when the tab closes.</summary>
 public sealed partial class LibraryManagerView : UserControl, IDisposable
 {
@@ -33,10 +33,12 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
     /// <summary>CR-42: the picture of a toolbar action, by its id.</summary>
     public static readonly IValueConverter ActionIcon = new FuncValueConverter<string?, Geometry?>(id => Geometry.Parse(id switch
     {
+        "newpart" or "newsymbol" => "M 7 1 V 13 M 1 7 H 13",
+        "edit" => "M 1.5 12.5 L 2.3 9.4 L 10 1.7 L 12.3 4 L 4.6 11.7 Z",
+        "place" => "M 7 1 V 9 M 3.8 5.8 L 7 9 L 10.2 5.8 M 1 13 H 13",
         "movetogroup" => "M 1 7 H 12.5 M 8 2.5 L 12.5 7 L 8 11.5",
         "resetplace" => "M 2 1.5 V 5 H 5.5 M 2 5 A 5.6 5.6 0 1 1 1.6 8.6",
         "duplicate" => "M 4.5 4.5 H 13 V 13 H 4.5 Z M 9.5 4.5 V 1 H 1 V 9.5 H 4.5",
-        "copy" => "M 1 8 V 13 H 13 V 8 M 7 1 V 9.5 M 3.8 6.3 L 7 9.5 L 10.2 6.3",
         "delete" => "M 1.5 3.2 H 12.5 M 5 3.2 V 1 H 9 V 3.2 M 2.8 3.2 L 3.6 13 H 10.4 L 11.2 3.2",
         _ => "M 2 7 H 12",
     }));
@@ -72,8 +74,8 @@ public sealed partial class LibraryManagerView : UserControl, IDisposable
         };
         DetachedFromVisualTree += (_, _) => SavePanes();
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Bubble);
-        Rows.DoubleTapped += (_, _) => (DataContext as LibraryManagerViewModel)?.PlaceAction.Run();
-        Cards.DoubleTapped += (_, _) => (DataContext as LibraryManagerViewModel)?.PlaceAction.Run();
+        Rows.DoubleTapped += (_, _) => (DataContext as LibraryManagerViewModel)?.EditAction.Run();
+        Cards.DoubleTapped += (_, _) => (DataContext as LibraryManagerViewModel)?.EditAction.Run();
 
         // D-100: a card or a row dragged onto a page is placed there.
         foreach (var list in new Control[] { Cards, Rows })

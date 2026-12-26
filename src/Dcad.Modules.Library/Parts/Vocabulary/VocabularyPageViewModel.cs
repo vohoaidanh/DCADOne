@@ -182,10 +182,11 @@ public sealed class VocabularyRowViewModel
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(item);
-        Cells = [.. page.Columns.Select((c, i) => new VocabularyCellViewModel(page, this, i, c.Read(item)))];
+        Cells = new([.. page.Columns.Select((c, i) => new VocabularyCellViewModel(page, this, i, c.Read(item)))]);
     }
 
-    public IReadOnlyList<VocabularyCellViewModel> Cells { get; }
+    /// <summary>As the parts table's: a list with an indexer of its own, which the grid binds.</summary>
+    public ReadOnlyCollection<VocabularyCellViewModel> Cells { get; }
 }
 
 /// <summary>One cell of a vocabulary row.</summary>

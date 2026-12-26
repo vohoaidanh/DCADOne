@@ -38,7 +38,7 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-HOME-15"] = "MATCHPROP",
         ["SR-HOME-16"] = "FIND",
 
-        // Insert
+        // Draw
         ["SR-INS-01"] = "PLACEDEVICE",
         ["SR-INS-02"] = "NEWDEVICE",
         ["SR-INS-03"] = "PLACEAGAIN",
@@ -53,7 +53,6 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-INS-12"] = "RECTANGLE",
         ["SR-INS-13"] = "ELLIPSE",
         ["SR-INS-14"] = "POLYLINE",
-        ["SR-INS-16"] = "NEWSHEET",
 
         // Wiring
         ["SR-WIRE-01"] = "WIRE",
@@ -132,19 +131,10 @@ public sealed class SchematicRibbon : IRibbonContribution
         ["SR-LIB-01"] = "LIBRARY",
         ["SR-LIB-02"] = "NEWPART",
         ["SR-LIB-03"] = "NEWSYMBOL",
-        ["SR-LIB-04"] = "NEWCONNECTOR",
-        ["SR-LIB-07"] = "EDITPART",
         ["SR-LIB-08"] = "PURGEPARTS",
         ["SR-LIB-09"] = "UPDATEPARTS",
         ["SR-LIB-10"] = "PROMOTE",
-        ["SR-LIB-11"] = "LIBEXPORT",
-        ["SR-LIB-12"] = "LIBIMPORT",
-        ["SR-LIB-05"] = "LIBSOURCES",
         ["SR-LIB-13"] = "PLOTFRAMES",
-        ["SR-LIB-14"] = "PARTS",
-        ["SR-LIB-15"] = "PRODUCTGROUPS",
-        ["SR-LIB-16"] = "FUNCTIONTYPES",
-        ["SR-LIB-06"] = "LIBRELOAD",
 
         // View
         ["SR-VIEW-01"] = "ZOOM P",

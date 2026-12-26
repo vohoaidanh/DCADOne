@@ -99,19 +99,14 @@ public sealed partial class PartValueViewModel(AttributeDef definition, string t
     partial void OnTextChanged(string value) => changed();
 }
 
-/// <summary>The steps of New part (CR-52 c).</summary>
-public enum NewPartStep
-{
-    Kind,
-    Pieces,
-    Number,
-}
+/// <summary>CR-55: a part changed where it is: its target (a library's id or the project), and the library that holds the same part too.</summary>
+public sealed record EditedPart(Part Part, string Target, FieldChoice? Also = null);
 
 /// <summary>
-/// The New part dialog (PE-01, CR-52 c), in three steps: what kind of part; its pieces, each with its drawing and its points on the
-/// real pins; its maker, number, library and technical values. Save, and save and place, finish here; the full editor is for what the
-/// steps do not ask. *Draw a new one* leaves the dialog for the symbol editor: the same view model is shown again afterwards, on the
-/// same step with everything typed (<see cref="PartEditorOpening"/>). The channels of a controller are lines of a table, added by the
+/// The New component dialog (PE-01, CR-52 c; one page since CR-55): what it is; its maker and number; its pieces, each with its drawing and
+/// its points on the real pins; its technical values. Save, and save and place, finish here; the full editor is for what the page does
+/// not ask. *Draw it yourself* leaves the dialog for the symbol editor: the same view model is shown again afterwards, with everything
+/// typed (<see cref="PartEditorOpening"/>). The channels of a controller are lines of a table, added by the
 /// run (CR-53, <see cref="NewChannelsViewModel"/>); they are no pieces with a picture.
 /// </summary>
 public sealed partial class NewPartViewModel : ObservableObject, IChannelTable
@@ -119,11 +114,15 @@ public sealed partial class NewPartViewModel : ObservableObject, IChannelTable
     /// <summary>The last target used (PE-01), in the module's settings.</summary>
     public const string LastTargetKey = "part.lastTarget";
 
+    /// <summary>The maker of the last part made here: offered for the next one.</summary>
+    public const string LastMakerKey = "part.lastMaker";
+
     /// <summary>The product groups offered as kinds before anything is searched, beside the types of <see cref="PartStarts.All"/>.</summary>
     private static readonly string[] CommonGroups = ["electrical/loads/solenoid", "electrical/sensing"];
 
     private readonly IUiHost _host;
     private readonly Part? _copyOf;
+    private readonly EditedPart? _edited;
     private readonly IReadOnlyList<PartKindCard> _common;
     private readonly IReadOnlyList<PartKindCard> _more;
     private readonly IReadOnlyList<SymbolTypeChoice> _types;
@@ -132,11 +131,6 @@ public sealed partial class NewPartViewModel : ObservableObject, IChannelTable
     private readonly Dictionary<string, string> _typedValues = new(StringComparer.Ordinal);
     private Part? _template; // the part as the kind or the copied part gives it, before anything is typed
     private bool _filling;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsKindStep), nameof(IsPiecesStep), nameof(IsNumberStep), nameof(Title))]
-    [NotifyCanExecuteChangedFor(nameof(BackCommand))]
-    private NewPartStep _step = NewPartStep.Kind;
 
     [ObservableProperty]
     private string _kindSearch = string.Empty;
@@ -186,11 +180,13 @@ public sealed partial class NewPartViewModel : ObservableObject, IChannelTable
 
     /// <param name="copyOf">Save as / Duplicate to edit: the part to copy, chosen already.</param>
     /// <param name="startId">The kind chosen when the dialog opens (NEWCONNECTOR: <c>connector</c>).</param>
-    public NewPartViewModel(IUiHost host, Part? copyOf = null, string? startId = null)
+    /// <param name="edited">CR-55: the part to change where it is kept, on the same page a new one is made on.</param>
+    public NewPartViewModel(IUiHost host, Part? copyOf = null, string? startId = null, EditedPart? edited = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         _host = host;
         _copyOf = copyOf;
+        _edited = edited;
         var catalog = host.Library.Catalog;
         var order = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
         var groups = catalog.ProductGroups.Where(g => ProductGroups.KindOf(catalog, g.Id) == PartKind.Device && ProductGroups.StartingFunctionsOf(catalog, g.Id).Count > 0).ToList();
@@ -210,23 +206,32 @@ public sealed partial class NewPartViewModel : ObservableObject, IChannelTable
         Categories = [.. PartCategories.Of(catalog).Select(c => new FieldChoice(c.Value, CategoryNames.Of(catalog, c))).OrderBy(c => c.Label, order)];
         var parts = (host.Store?.Current.LocalParts.Values ?? []).Concat(catalog.Parts).DistinctBy(p => p.Id).OrderBy(p => p.Id);
         Parts = [.. parts.Select(p => new FieldChoice(p.Id.Value, $"{p.Id}  ·  {p.Description}"))];
+        Makers = [.. catalog.Parts.Select(p => p.Manufacturer).Where(m => !string.IsNullOrWhiteSpace(m)).Distinct(StringComparer.OrdinalIgnoreCase).Order(order)];
         Targets = PartEditorOpening.Targets(host);
         var last = host.Settings.Read(LastTargetKey);
         _selectedTarget = Targets.FirstOrDefault(t => t.Value == last) ?? Targets.FirstOrDefault(t => t.Value == "user.local") ?? (Targets.Count > 0 ? Targets[0] : null);
+        _maker = host.Settings.Read(LastMakerKey) ?? string.Empty;
         FilterKinds();
         FilterTypes();
-        if (copyOf is not null)
+        if (edited is not null)
+        {
+            Targets = [Targets.FirstOrDefault(t => t.Value == edited.Target) ?? new FieldChoice(edited.Target, edited.Target)];
+            SelectedTarget = Targets[0];
+            Maker = edited.Part.Manufacturer;
+            PartNumber = edited.Part.Mpn;
+            Description = edited.Part.Description;
+            Start(PartFunctions.WrittenOut(edited.Part, catalog), edited.Part.Group);
+        }
+        else if (copyOf is not null)
         {
             Maker = copyOf.Manufacturer;
             PartNumber = copyOf.Mpn + "-copy";
             Description = copyOf.Description;
             Start(Copy(copyOf), copyOf.Group);
-            Step = NewPartStep.Number;
         }
         else if (_common.FirstOrDefault(c => c.Start.Id == startId) is { } chosen)
         {
             Kind = chosen;
-            Step = NewPartStep.Pieces;
         }
 
         Update();
@@ -235,14 +240,34 @@ public sealed partial class NewPartViewModel : ObservableObject, IChannelTable
     /// <summary>The dialog closes: the part is made, a drawing is wanted, or it was given up.</summary>
     public event EventHandler? Closed;
 
-    public bool IsKindStep => Step == NewPartStep.Kind;
+    /// <summary>What a copy copies is settled; anything else can still become another kind.</summary>
+    public bool CanChooseKind => _copyOf is null && _edited is null;
 
-    public bool IsPiecesStep => Step == NewPartStep.Pieces;
+    /// <summary>A part that exists is changed: its maker and number, which are its id, stay.</summary>
+    public bool IsEditing => _edited is not null;
 
-    public bool IsNumberStep => Step == NewPartStep.Number;
+    /// <summary>The id of the part that is changed; null for a new one.</summary>
+    public string? IdOfEdited => _edited?.Part.Id.Value;
+
+    /// <summary>The library that holds the part too, when it is the project's copy that is changed; null when none does.</summary>
+    public string? AlsoLibraryText => _edited?.Also is { } also ? LibraryStrings.Format(LibraryStrings.EditAlsoIn, also.Label) : null;
+
+    /// <summary>The library's copy is changed with the project's.</summary>
+    [ObservableProperty]
+    private bool _changesLibraryToo = true;
+
+    /// <summary>What is to be known before anything is typed: the part is dcad's own, so a copy of it is made. Null for nothing.</summary>
+    public string? Note { get; init; }
+
+    /// <summary>The makers the libraries know.</summary>
+    public IReadOnlyList<string> Makers { get; }
+
+    /// <summary>The known maker that begins with what is typed, written as the libraries write it; null when none or several do.</summary>
+    public string? MakerFor(string typed) =>
+        typed is { Length: > 1 } && Makers.Where(m => m.StartsWith(typed, StringComparison.OrdinalIgnoreCase)).Take(2).ToList() is [var only] ? only : null;
 
     /// <summary>"New part: Relay".</summary>
-    public string Title => Kind is { } kind && Step != NewPartStep.Kind ? $"{LibraryStrings.NewPartTitle}: {kind.Label}" : LibraryStrings.NewPartTitle;
+    public string Title => _edited is { } edited ? $"{LibraryStrings.EditPartTitle}: {edited.Part.Manufacturer} {edited.Part.Mpn}" : Kind is { } kind ? $"{LibraryStrings.NewPartTitle}: {kind.Label}" : LibraryStrings.NewPartTitle;
 
     /// <summary>The kinds to choose from: the common ones, or what the search finds among every group of the libraries.</summary>
     public ObservableCollection<PartKindCard> Kinds { get; } = [];
@@ -251,9 +276,9 @@ public sealed partial class NewPartViewModel : ObservableObject, IChannelTable
 
     public IReadOnlyList<FieldChoice> Categories { get; }
 
-    public IReadOnlyList<FieldChoice> Targets { get; }
+    public IReadOnlyList<FieldChoice> Targets { get; private set; }
 
-    /// <summary>The questions of the chosen kind (a connector's rows and columns), answered in step two.</summary>
+    /// <summary>The questions of the chosen kind (a connector's rows and columns), answered beside the pieces.</summary>
     public ObservableCollection<StartOptionViewModel> Options { get; } = [];
 
     public bool HasOptions => Options.Count > 0;
@@ -271,8 +296,8 @@ public sealed partial class NewPartViewModel : ObservableObject, IChannelTable
     /// <summary>There is a part to type the pieces and pins of.</summary>
     public bool IsEditable => _template is not null;
 
-    /// <summary>The field of the pins no piece has.</summary>
-    public bool ShowsPins => IsEditable && (ShowsChannels || Pieces.Count == 0 || PinsText.Trim().Length > 0);
+    /// <summary>The field of the pins no piece has; those of a controller are lines of its table.</summary>
+    public bool ShowsPins => IsEditable && ((Pieces.Count == 0 && !ShowsChannels) || PinsText.Trim().Length > 0);
 
     /// <summary>The technical values the kind and its pieces have.</summary>
     public ObservableCollection<PartValueViewModel> Values { get; } = [];
@@ -285,13 +310,13 @@ public sealed partial class NewPartViewModel : ObservableObject, IChannelTable
     /// <summary>A page can take the part: a project is open.</summary>
     public bool CanPlace => _host.Store is not null;
 
-    /// <summary>The first thing the step still needs, said in the footer; null when it can go on.</summary>
-    public string? ToDo => Step switch
-    {
-        NewPartStep.Kind => IsCopying ? (SelectedPart is null ? LibraryStrings.NewPartChoosePart : null) : Kind is null ? LibraryStrings.PartToDoKind : null,
-        NewPartStep.Pieces => PiecesProblem(),
-        _ => PiecesProblem() ?? NumberProblem(),
-    };
+    /// <summary>A new part goes onto the page it is made for; one that is changed is there already.</summary>
+    public bool PlacesByDefault => CanPlace && !IsEditing;
+
+    /// <summary>The first thing still missing, said in the footer; null when it can be saved.</summary>
+    public string? ToDo => _template is null && IsCopying ? LibraryStrings.NewPartChoosePart
+        : _template is null && Kind is null ? LibraryStrings.PartToDoKind
+        : PiecesProblem() ?? NumberProblem();
 
     /// <summary>The part made and its target.</summary>
     public (Part Part, string Target)? Result { get; private set; }

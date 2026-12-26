@@ -60,6 +60,9 @@ public sealed partial class PartChannelViewModel : ObservableObject
 
     public bool IsNew { get; }
 
+    /// <summary>It is a function of the part already: its id stays. A new line, or one that was only a pin, takes its id from its name.</summary>
+    public bool HasOwnId => !IsNew && _function.Type != PartChannels.PlainPin;
+
     /// <summary>What the channel is. A list that is made again says null for a moment; that changes nothing.</summary>
     public ChannelType Type
     {
@@ -170,7 +173,7 @@ public sealed partial class PartChannelViewModel : ObservableObject
 
         return _function with
         {
-            Id = IsNew && id is not null ? id : _function.Id,
+            Id = !HasOwnId && id is not null ? id : _function.Id,
             Type = type.Id,
             Name = Name.Trim(),
             Points = points,

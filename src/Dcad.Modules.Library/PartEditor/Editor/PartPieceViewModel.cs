@@ -23,6 +23,8 @@ public sealed partial class PointPinViewModel(string point, bool optional, strin
 
     public string Point { get; } = point;
 
+    public string Tip => LibraryStrings.Format(LibraryStrings.PiecePointTip, Point);
+
     /// <summary>The type lets it be left out: an empty pin leaves it out.</summary>
     public bool IsOptional { get; } = optional;
 

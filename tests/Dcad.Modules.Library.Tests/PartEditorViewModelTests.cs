@@ -147,14 +147,13 @@ public sealed class PartEditorViewModelTests
     }
 
     [Fact]
-    public void EditPart_OpensTheTargetThatHoldsIt_AndSaysAnUnknownId()
+    public void EditComponent_SaysAnUnknownId()
     {
         var host = new TestHost(Samples.Service());
 
-        Assert.True(PartEditorOpening.EditPart(host, "user/horn"));
-        Assert.False(PartEditorOpening.EditPart(host, "nobody/none"));
+        Assert.False(PartEditorOpening.EditComponent(host, "nobody/none"));
 
-        Assert.Equal(["library.part:user.local|user/horn"], host.Opened);
+        Assert.Empty(host.Opened);
         Assert.Contains(LibraryStrings.Format(LibraryStrings.EditPartUnknown, "nobody/none"), host.Reports);
     }
 }

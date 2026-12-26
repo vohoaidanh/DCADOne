@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.Core;
 using Dcad.Core.Library;
@@ -60,31 +60,42 @@ public sealed partial class PartEditorViewModel
         Session.Apply(edit!);
     }
 
-    [RelayCommand]
-    private void AddPins() => _host.Ask("ADDPINS", LibraryStrings.AskAddPins, answer =>
-    {
-        var words = answer.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var count = words.Length > 1 && int.TryParse(words[1], NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 1;
-        if (words.Length == 0 || PinEdits.Pattern(words[0], count) is not { Count: > 0 } ids)
-        {
-            return LibraryStrings.PatternInvalid;
-        }
+    /// <summary>The pins to add (<c>25..32, A1..A8, X2.1</c>), typed beside the button that adds them (CR-56).</summary>
+    [ObservableProperty]
+    private string _newPinsText = string.Empty;
 
-        Session.Apply(PinEdits.AddPins(TablePort(), ids));
-        return null;
-    });
+    [ObservableProperty]
+    private string _renameFrom = string.Empty;
+
+    [ObservableProperty]
+    private string _renameTo = string.Empty;
 
     [RelayCommand]
-    private void RenamePins() => _host.Ask("RENAMEPINS", LibraryStrings.AskRenamePins, answer =>
+    private void AddPins()
     {
-        var parts = answer.Split('=', 2);
-        if (parts.Length == 2 && parts[0].Length > 0)
+        if (ChannelSeries.Pins(NewPinsText) is not { Count: > 0 } pins)
         {
-            Session.Apply(PinEdits.RenameAll(parts[0], parts[1]));
+            Show(LibraryStrings.ChannelsPinsInvalid, error: true);
+            return;
         }
 
-        return null;
-    });
+        var names = new PinNames([.. Session.Draft.ConnectionPoints.Select(p => p.Id)]);
+        foreach (var port in pins.Select(p => names.Read(p, TablePort())).GroupBy(p => p.Port).ToList())
+        {
+            Session.Apply(PinEdits.AddPins(port.Key, [.. port.Select(p => p.Pin)]));
+        }
+
+        NewPinsText = string.Empty;
+    }
+
+    [RelayCommand]
+    private void RenamePins()
+    {
+        if (RenameFrom.Length > 0)
+        {
+            Session.Apply(PinEdits.RenameAll(RenameFrom, RenameTo));
+        }
+    }
 
     [RelayCommand]
     private void DeletePin()

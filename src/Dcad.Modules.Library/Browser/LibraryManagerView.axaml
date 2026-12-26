@@ -435,8 +435,6 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-            <TextBlock Grid.Row="2" Classes="label" Text="{x:Static loc:LibraryStrings.NewId}" IsVisible="{Binding IsDuplicate}" />
-            <TextBox Grid.Row="2" Grid.Column="1" Classes="field" Text="{Binding NewId}" IsVisible="{Binding IsDuplicate}" />
             <CheckBox Grid.Row="3" Grid.Column="1" IsChecked="{Binding CopySymbols}" IsVisible="{Binding ShowsSymbols}"
                       Content="{x:Static loc:LibraryStrings.CopySymbols}" />
           </Grid>
@@ -492,8 +490,27 @@
                 </Button.Flyout>
               </Button>
             </Panel>
+            <!-- What is done to whole libraries, seldom (CR-56). -->
+            <Button x:Name="More" DockPanel.Dock="Right" Classes="tool" ToolTip.Tip="{x:Static loc:LibraryStrings.MoreTip}">
+              <TextBlock Text="{x:Static loc:LibraryStrings.MoreButton}" />
+              <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                  <MenuItem Header="{x:Static loc:LibraryStrings.MoreSources}" Command="{Binding OpenSourcesCommand}" />
+                  <MenuItem Header="{x:Static loc:LibraryStrings.Reload}" Command="{Binding ReloadCommand}" />
+                  <Separator />
+                  <MenuItem Header="{x:Static loc:LibraryStrings.ActionImportPackage}" Command="{Binding RunCommand}" CommandParameter="LIBIMPORT" />
+                  <MenuItem Header="{x:Static loc:LibraryStrings.ActionExportPackage}" Command="{Binding RunCommand}" CommandParameter="LIBEXPORT" />
+                  <Separator />
+                  <MenuItem Header="{x:Static loc:LibraryStrings.MoreBulk}" Command="{Binding RunCommand}" CommandParameter="PARTS" />
+                  <MenuItem Header="{x:Static loc:LibraryStrings.MoreGroups}" Command="{Binding RunCommand}" CommandParameter="PRODUCTGROUPS" />
+                  <MenuItem Header="{x:Static loc:LibraryStrings.MoreTypes}" Command="{Binding RunCommand}" CommandParameter="FUNCTIONTYPES" />
+                  <Separator />
+                  <MenuItem Header="{x:Static loc:LibraryStrings.MoreCards}" ToggleType="CheckBox" IsChecked="{Binding IsGallery}" />
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
             <WrapPanel>
-              <ItemsControl ItemsSource="{Binding SecondaryActions}">
+              <ItemsControl ItemsSource="{Binding ToolbarActions}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
                     <StackPanel Orientation="Horizontal" />
@@ -510,21 +527,6 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <StackPanel Orientation="Horizontal">
-                <Border Classes="toolSep" IsVisible="{Binding IsParts}" />
-                <Button Classes="tool" Command="{Binding OpenSourcesCommand}">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Classes="ico" Data="{StaticResource IcoSources}" />
-                    <TextBlock Text="{x:Static loc:LibraryStrings.SourcesButton}" />
-                  </StackPanel>
-                </Button>
-                <Button Classes="tool" Command="{Binding ReloadCommand}">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Classes="ico" Data="{StaticResource IcoReload}" />
-                    <TextBlock Text="{x:Static loc:LibraryStrings.Reload}" />
-                  </StackPanel>
-                </Button>
-              </StackPanel>
             </WrapPanel>
           </DockPanel>
         </Border>
@@ -563,12 +565,6 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
               <Button Classes="outline bar" Content="{x:Static loc:LibraryStrings.CheckLibraries}" Command="{Binding ToggleProblemsCommand}" IsVisible="{Binding HasProblems}"
                       ToolTip.Tip="{x:Static loc:LibraryStrings.CheckLibrariesTip}" />
-              <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !Arranging.IsActive}">
-                <Button Classes="outline bar" Content="{Binding ExportAction.Label}" Command="{Binding ExportAction.Command}" />
-                <Button Classes="outline bar" Content="{Binding ImportAction.Label}" Command="{Binding ImportAction.Command}" />
-                <Button Classes="outline bar" Content="{Binding EditAction.Label}" Command="{Binding EditAction.Command}" ToolTip.Tip="{Binding EditAction.Tip}" />
-                <Button Classes="primary bar" Content="{Binding PlaceAction.Label}" Command="{Binding PlaceAction.Command}" ToolTip.Tip="{Binding PlaceAction.Tip}" />
-              </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding Arranging.IsActive}">
                 <Button Classes="outline bar" Content="{x:Static loc:LibraryStrings.ArrangeUndo}" Command="{Binding Arranging.UndoCommand}" ToolTip.Tip="Ctrl+Z" />
                 <Button Classes="outline bar" Content="{Binding Arranging.LeaveText}" Command="{Binding Arranging.LeaveCommand}" />
@@ -696,14 +692,6 @@
                           ToolTip.Tip="{x:Static loc:LibraryStrings.ShowLibraries}">
                     <Path Classes="ico" Data="M 2 1 L 7 6 L 2 11" />
                   </Button>
-                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
-                    <Button Classes="headTool" Classes.on="{Binding !IsGallery}" Command="{Binding ShowListCommand}" ToolTip.Tip="{x:Static loc:LibraryStrings.ViewList}">
-                      <Path Classes="ico" Data="M 1 2 L 12 2 M 1 6 L 12 6 M 1 10 L 12 10" />
-                    </Button>
-                    <Button Classes="headTool" Classes.on="{Binding IsGallery}" Command="{Binding ShowCardsCommand}" ToolTip.Tip="{x:Static loc:LibraryStrings.ViewCards}">
-                      <Path Classes="ico" Data="M 1 1 H 5 V 5 H 1 Z M 8 1 H 12 V 5 H 8 Z M 1 8 H 5 V 12 H 1 Z M 8 8 H 12 V 12 H 8 Z" />
-                    </Button>
-                  </StackPanel>
                   <TextBlock Classes="regionTitle" Text="{Binding List.HeaderText}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
               </Border>
@@ -923,11 +911,7 @@
                   <ScrollViewer>
                     <StackPanel Margin="10,8" Spacing="8">
                       <Border Classes="notice warn" IsVisible="{Binding Details.HasBanner}">
-                        <StackPanel Spacing="4">
-                          <TextBlock Text="{Binding Details.Banner}" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource ShInk2Brush}" />
-                          <Button Classes="link" Content="{x:Static loc:LibraryStrings.DuplicateToEdit}" IsVisible="{Binding Details.OffersDuplicate}"
-                                  Command="{Binding DuplicateAction.Command}" FontWeight="SemiBold" />
-                        </StackPanel>
+                        <TextBlock Text="{Binding Details.Banner}" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource ShInk2Brush}" />
                       </Border>
                       <Border Classes="notice" IsVisible="{Binding Details.HasNotice}">
                         <TextBlock Text="{Binding Details.Notice}" TextWrapping="Wrap" FontSize="11.5" />

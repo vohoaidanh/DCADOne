@@ -30,6 +30,7 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
     private readonly List<(Point2 Point, bool HorizontalFirst)> _via = [];
     private PinGraphicAnchor? _startAnchor;
     private PinRef? _startPin;
+    private bool _startPressed; // the button that chose the first pin is still down
     private Point2 _startPosition;
     private Direction _startLeaving;
     private Point2 _pointer;
@@ -82,6 +83,7 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
             _startPin = start.DevicePin;
             _startPosition = start.Position;
             _startLeaving = start.Leaving;
+            _startPressed = true;
             context.State.ToolPreview = [start.Position];
             return;
         }
@@ -113,8 +115,17 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
 
     private Point2 LastPoint => _via.Count > 0 ? _via[^1].Point : _startPosition;
 
+    /// <summary>CR-55: a wire pulled from pin to pin in one drag ends where the button is let go; let go anywhere else, the wire goes on as
+    /// after a click on its first pin.</summary>
     public void PointerUp(ToolContext context, Point2 worldPoint)
     {
+        ArgumentNullException.ThrowIfNull(context);
+        var pulled = _startPressed;
+        _startPressed = false;
+        if (pulled && _startAnchor is { } from && _via.Count == 0 && HitTestPin(context, worldPoint) is { } end && (end.Symbol != from.Symbol || end.Pin != from.Pin))
+        {
+            Finish(context, new PinGraphicAnchor(end.Symbol, end.Pin), end.DevicePin, end.Position);
+        }
     }
 
     /// <summary>Backspace: takes back the last via point; false when there is none.</summary>
@@ -177,6 +188,7 @@ public sealed class WireTool(Func<PinRef, PinRef, Wire> wireFactory, Func<WireGr
         ArgumentNullException.ThrowIfNull(context);
         _startAnchor = null;
         _startPin = null;
+        _startPressed = false;
         _via.Clear();
         context.State.ToolPreview = null;
     }

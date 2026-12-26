@@ -49,9 +49,32 @@ internal static class ShellTestExtensions
         public IReadOnlyList<PageMenuEntry> CanvasMenuEntries() => PageContextMenu.Entries(shell.Host, SchematicPages.For(shell.Host).Active);
     }
 
-    /// <summary>The view model of the Devices tab (open on start; a module document since U2.5).</summary>
+    /// <summary>Lets a window lay itself out until the tab in front shows its content: Dock makes it a moment after the tab.</summary>
+    public static void Settle(this Avalonia.Controls.Window window)
+    {
+        for (var i = 0; i < 40; i++)
+        {
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            Thread.Sleep(5);
+        }
+
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+    }
+
+    /// <summary>The view model of the Devices tab, opened when it is not (CR-55: a project opens on its page alone).</summary>
     public static DeviceGridViewModel DeviceGrid(this MainWindowViewModel shell)
     {
+        if (!Dockables(shell.Layout).Any(d => d.Id == "View:" + DevicesDocumentKind.KindId))
+        {
+            var front = shell.Host.ActiveDocument;
+            shell.OpenView(DevicesDocumentKind.KindId);
+            if (front is { } was)
+            {
+                shell.OpenView(was.Kind, was.Key);
+            }
+        }
+
         var tab = Dockables(shell.Layout).Single(d => d.Id == "View:" + DevicesDocumentKind.KindId);
         var content = Assert.IsType<Func<IServiceProvider, object>>(((Dock.Model.Avalonia.Controls.Document)tab).Content)(null!);
         var grid = Assert.IsType<DeviceGridViewModel>(((StyledElement)content).DataContext);

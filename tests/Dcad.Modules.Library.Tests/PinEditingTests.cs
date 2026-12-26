@@ -122,16 +122,17 @@ public sealed class PinEditingTests
     }
 
     [Fact]
-    public void Patterns_GiveTheIds_AndABulkRenameIsOneStep()
+    public void PinsAreAddedFromAList_AndABulkRenameIsOneStep()
     {
-        Assert.Equal(["A1", "A2", "A3"], PinEdits.Pattern("A{n}", 3));
-        Assert.Equal(["1", "2", "3", "4"], PinEdits.Pattern("1..4", 0));
-        Assert.Equal(["X1.A", "X1.B"], PinEdits.Pattern("X1.{a}", 2));
-        Assert.Null(PinEdits.Pattern("X1", 3));
-
         var editor = Valve();
-        editor.Session.Apply(PinEdits.AddPins("P", PinEdits.Pattern("X{n}", 3)!));
-        editor.Session.Apply(PinEdits.RenameAll("X", "X1."));
+        editor.NewPinsText = "3..1";
+        editor.AddPinsCommand.Execute(null);
+        Assert.True(editor.IsError);
+        editor.NewPinsText = "X1..X3";
+        editor.AddPinsCommand.Execute(null);
+        Assert.Empty(editor.NewPinsText);
+        (editor.RenameFrom, editor.RenameTo) = ("X", "X1.");
+        editor.RenamePinsCommand.Execute(null);
 
         Assert.Equal(["X1.1", "X1.2", "X1.3"], editor.Session.Draft.ConnectionPoints[0].Pins.Select(p => p.Id));
     }

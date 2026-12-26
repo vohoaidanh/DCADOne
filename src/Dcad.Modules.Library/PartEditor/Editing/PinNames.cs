@@ -15,7 +15,8 @@ public sealed record PinNames(IReadOnlyList<string> Ports)
 {
     public string First { get; } = Ports.Count > 0 ? Ports[0] : "P";
 
-    public LocalPinRef Read(string text)
+    /// <param name="connector">The connector a pin that names none is on; null for the first.</param>
+    public LocalPinRef Read(string text, string? connector = null)
     {
         ArgumentNullException.ThrowIfNull(text);
         var pin = text.Trim();
@@ -26,7 +27,7 @@ public sealed record PinNames(IReadOnlyList<string> Ports)
 
         // A terminal called ".0" names no connector.
         var dot = pin.IndexOf('.', StringComparison.Ordinal);
-        return dot > 0 && dot < pin.Length - 1 ? new LocalPinRef(pin[..dot], pin[(dot + 1)..]) : new LocalPinRef(First, pin);
+        return dot > 0 && dot < pin.Length - 1 ? new LocalPinRef(pin[..dot], pin[(dot + 1)..]) : new LocalPinRef(connector ?? First, pin);
     }
 
     public string Write(LocalPinRef pin) => Ports.Count <= 1 && Read(pin.Pin) == pin ? pin.Pin : pin.ToString();

@@ -218,7 +218,7 @@ public sealed class ChannelBoxWorkflowTests
         var column = app.Window.GetVisualDescendants().OfType<PropertiesPaneView>().Single();
         int Rows() => column.GetVisualDescendants().OfType<PropertyFieldList>().Sum(l => l.GetVisualDescendants().OfType<ContentControl>().Count(c => c.Content is PropertyFieldViewModel && c.IsVisible));
         var technical = app.Shell.Properties.Sections.Single(s => s.Fields.Count > 100);
-        var others = app.Shell.Properties.Sections.Where(s => s != technical).Sum(s => s.Fields.Count);
+        var others = app.Shell.Properties.Sections.Where(s => s != technical && s.IsExpanded).Sum(s => s.Fields.Count);
         technical.IsExpanded = false;
         WholeAppRun.Settle();
         Assert.Equal(others, Rows()); // one editor a row, none for what is folded

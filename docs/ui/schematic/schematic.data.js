@@ -4,16 +4,26 @@
 window.SCHEMATIC = {
 ribbon: [
  { id:'home', en:'Home', vi:'Trang chủ', groups:[
-  { id:'clip', en:'Clipboard', vi:'Bộ nhớ tạm', items:[
-   { id:'SR-HOME-01', en:'Paste', vi:'Dán', icon:'paste', size:'L', key:'Ctrl+V', step:'U3.5', spec:'SE-10', does:'Paste preview follows the cursor; click places. Pasted devices get new tags, pasted wires new numbers.' },
-   { id:'SR-HOME-02', en:'Cut', vi:'Cắt', icon:'cut', size:'S', key:'Ctrl+X', step:'U3.5', spec:'SE-10', does:'Copy, then delete the selection (one undo step).' },
-   { id:'SR-HOME-03', en:'Copy', vi:'Sao chép', icon:'copy', size:'S', key:'Ctrl+C', step:'U3.5', spec:'SE-10', does:'Copy symbols, wires between them, texts, labels, graphics; also as TSV text.' },
-   { id:'SR-HOME-04', en:'Duplicate', vi:'Nhân bản', icon:'duplicate', size:'S', key:'Ctrl+D', step:'U3.5', spec:'SE-12', does:'Copy + paste at +10 / +10 mm at once, selecting the copy.' } ]},
   { id:'select', en:'Select', vi:'Chọn', items:[
    { id:'SR-HOME-05', en:'Select', vi:'Chọn', icon:'select', size:'L', key:'Esc', step:'U2.5', spec:'SE-01', does:'Default tool: click, window / crossing selection, drag to move (U3.3).' },
    { id:'SR-HOME-06', en:'Select all', vi:'Chọn tất cả', icon:'select-all', size:'S', key:'Ctrl+A', step:'U3.3', does:'Every item of the page.' },
    { id:'SR-HOME-07', en:'Select same', vi:'Chọn cùng loại', icon:'select-same', size:'S', step:'U3.5', spec:'SE-14', does:'Menu: all symbols of this device · wires of this net · all of this part · same CSA / colour.' },
    { id:'SR-HOME-08', en:'Selection filter', vi:'Bộ lọc chọn', icon:'filter', size:'S', step:'U3.3', does:'Toggles which kinds can be selected: symbols, wires, labels, texts, graphics.' } ]},
+  { id:'draw', en:'Draw', vi:'Vẽ', items:[
+   { id:'SR-INS-05', en:'Wire', vi:'Dây', icon:'wire', size:'L', key:'W', step:'U2.5', spec:'WR-06', does:'Pin → pin; automatic orthogonal routing from U3.4.' },
+   { id:'SR-INS-04', en:'Insert', vi:'Chèn', icon:'part', size:'L', key:'P', step:'S3', spec:'DL-10', does:'CR-37: one selection dialog with a Part tab (P: each click a new device of the part) and a Symbol tab (Y: draw the function first, assign the part later), switched inside; the ribbon item opens it on the Part tab, as P does (Quick insert removed, owner 2026-12-05).' },
+   { id:'SR-INS-07', en:'Ground point', vi:'Điểm mass', icon:'ground', size:'S', key:'GND', step:'U2.5', does:'CR-29/30: a ground symbol in hand at once; after the first click, which ground point it is on (listed, or a new one); GROUND <tag> picks one with no question.' },
+   { id:'SR-INS-06', en:'Splice', vi:'Mối nối', icon:'splice', size:'S', key:'S', step:'U2.5', spec:'WR-14', does:'Insert a splice into an existing wire.' },
+   { id:'SR-INS-08', en:'Off-sheet end', vi:'Đầu sang trang', icon:'off-sheet', size:'S', key:'O', step:'U2.5', spec:'XR-02', does:'End the wire being drawn at the page edge; continue on another page.' },
+   { id:'SR-INS-09', en:'Signal name', vi:'Tên tín hiệu', icon:'signal-label', size:'S', key:'L', step:'U2.5', spec:'TX-04', does:'CR-32: name the signal of the selected wires, or of the wire clicked next; the name is drawn as labels on the wire (no connection).' },
+   { id:'SR-INS-03', en:'Place again', vi:'Đặt lại', icon:'place-again', size:'S', step:'U3.2', spec:'SY-20', does:'Place another symbol of the last placed device / the next device of the same part.' } ]},
+  { id:'annot', en:'Annotation', vi:'Ghi chú', items:[
+   { id:'SR-INS-10', en:'Text', vi:'Chữ', icon:'text', size:'L', key:'T', step:'U2.5', spec:'TX-01', does:'Free text note.' },
+   { id:'SR-INS-11', en:'Line', vi:'Đường thẳng', icon:'line', size:'S', key:'LI', step:'U3.6', spec:'TX-05', does:'Line with snapping, width and dash style.' },
+   { id:'SR-INS-12', en:'Rectangle', vi:'Hình chữ nhật', icon:'rectangle', size:'S', key:'REC', step:'U3.6', spec:'TX-06', does:'Click-drag; fill none / solid / hatched.' },
+   { id:'SR-INS-13', en:'Ellipse', vi:'Hình elip', icon:'ellipse', size:'S', key:'EL', step:'U3.6', spec:'TX-06', does:'Click-drag ellipse.' },
+   { id:'SR-INS-14', en:'Polyline', vi:'Đường gấp khúc', icon:'polyline', size:'S', key:'PL', step:'U3.6', spec:'TX-05', does:'Click points, Enter / double-click ends.' },
+   { id:'SR-INS-15', en:'Image', vi:'Hình ảnh', icon:'image', size:'S', step:'U3.6', spec:'TX-07', does:'Insert PNG / JPG / SVG as a project asset; resize with handles.' } ]},
   { id:'modify', en:'Modify', vi:'Sửa', items:[
    { id:'SR-HOME-09', en:'Move', vi:'Di chuyển', icon:'move', size:'L', step:'U2.5', spec:'SE-03', does:'Base point → destination; accepts typed coordinates (@20,0).' },
    { id:'SR-HOME-10', en:'Rotate', vi:'Xoay', icon:'rotate', size:'S', key:'R / Space', step:'U2.5', spec:'SE-07', does:'90° counter-clockwise around the selection centre; Shift = clockwise.' },
@@ -24,30 +34,11 @@ ribbon: [
    { id:'SR-HOME-14', en:'Properties', vi:'Thuộc tính', icon:'properties', size:'L', key:'Ctrl+E', step:'U2.5', spec:'SH-09', does:'Focus the Properties panel; with one item, Ctrl+E twice opens its dialog (U3.10).' },
    { id:'SR-HOME-15', en:'Match properties', vi:'Chép thuộc tính', icon:'match-properties', size:'S', step:'U3.5', does:'Copy CSA / colour / text style from this item to the next items clicked.' },
    { id:'SR-HOME-16', en:'Find / Replace', vi:'Tìm / Thay', icon:'find', size:'S', key:'Ctrl+F', step:'U3.5', spec:'SE-18', does:'Search tags, wire numbers, signals, texts in the page or project; results in Output ▸ Find results.' } ]},
-  { id:'snap', en:'Snap', vi:'Bắt điểm', items:[
-   { id:'SR-HOME-17', en:'Grid snap', vi:'Bắt lưới', icon:'grid-snap', size:'T', key:'F7', step:'U2.5', spec:'CV-05', does:'Toggle grid snap.' },
-   { id:'SR-HOME-18', en:'Object snap', vi:'Bắt đối tượng', icon:'object-snap', size:'T', key:'F3', step:'U2.5', spec:'CV-05', does:'Toggle pin / endpoint / segment snap.' },
-   { id:'SR-HOME-19', en:'Ortho', vi:'Vuông góc', icon:'ortho', size:'T', key:'F8', step:'U2.5', spec:'SE-05', does:'Constrain moves to horizontal / vertical.' },
-   { id:'SR-HOME-20', en:'Grid', vi:'Lưới', icon:'grid', size:'C', value:'2.5 mm ▾', step:'U3.1', spec:'CV-04', does:'Grid step of the page: 1 / 2.5 / 5 / 10 mm.' } ]} ]},
- { id:'insert', en:'Insert', vi:'Chèn', groups:[
-  { id:'dev', en:'Devices', vi:'Thiết bị', items:[
-   { id:'SR-INS-03', en:'Place again', vi:'Đặt lại', icon:'place-again', size:'S', step:'U3.2', spec:'SY-20', does:'Place another symbol of the last placed device / the next device of the same part.' },
-   { id:'SR-INS-04', en:'Insert', vi:'Chèn', icon:'part', size:'L', key:'P', step:'S3', spec:'DL-10', does:'CR-37: one selection dialog with a Part tab (P: each click a new device of the part) and a Symbol tab (Y: draw the function first, assign the part later), switched inside; the ribbon item opens it on the Part tab, as P does (Quick insert removed, owner 2026-12-05).' } ]},
-  { id:'conn', en:'Connectivity', vi:'Kết nối', items:[
-   { id:'SR-INS-05', en:'Wire', vi:'Dây', icon:'wire', size:'L', key:'W', step:'U2.5', spec:'WR-06', does:'Pin → pin; automatic orthogonal routing from U3.4.' },
-   { id:'SR-INS-06', en:'Splice', vi:'Mối nối', icon:'splice', size:'S', key:'S', step:'U2.5', spec:'WR-14', does:'Insert a splice into an existing wire.' },
-   { id:'SR-INS-07', en:'Ground point', vi:'Điểm mass', icon:'ground', size:'S', key:'GND', step:'U2.5', does:'CR-29/30: a ground symbol in hand at once; after the first click, which ground point it is on (listed, or a new one); GROUND <tag> picks one with no question.' },
-   { id:'SR-INS-08', en:'Off-sheet end', vi:'Đầu sang trang', icon:'off-sheet', size:'S', key:'O', step:'U2.5', spec:'XR-02', does:'End the wire being drawn at the page edge; continue on another page.' },
-   { id:'SR-INS-09', en:'Signal name', vi:'Tên tín hiệu', icon:'signal-label', size:'S', key:'L', step:'U2.5', spec:'TX-04', does:'CR-32: name the signal of the selected wires, or of the wire clicked next; the name is drawn as labels on the wire (no connection).' } ]},
-  { id:'annot', en:'Annotation', vi:'Ghi chú', items:[
-   { id:'SR-INS-10', en:'Text', vi:'Chữ', icon:'text', size:'L', key:'T', step:'U2.5', spec:'TX-01', does:'Free text note.' },
-   { id:'SR-INS-11', en:'Line', vi:'Đường thẳng', icon:'line', size:'S', key:'LI', step:'U3.6', spec:'TX-05', does:'Line with snapping, width and dash style.' },
-   { id:'SR-INS-12', en:'Rectangle', vi:'Hình chữ nhật', icon:'rectangle', size:'S', key:'REC', step:'U3.6', spec:'TX-06', does:'Click-drag; fill none / solid / hatched.' },
-   { id:'SR-INS-13', en:'Ellipse', vi:'Hình elip', icon:'ellipse', size:'S', key:'EL', step:'U3.6', spec:'TX-06', does:'Click-drag ellipse.' },
-   { id:'SR-INS-14', en:'Polyline', vi:'Đường gấp khúc', icon:'polyline', size:'S', key:'PL', step:'U3.6', spec:'TX-05', does:'Click points, Enter / double-click ends.' },
-   { id:'SR-INS-15', en:'Image', vi:'Hình ảnh', icon:'image', size:'S', step:'U3.6', spec:'TX-07', does:'Insert PNG / JPG / SVG as a project asset; resize with handles.' } ]},
-  { id:'page', en:'Page', vi:'Trang', items:[
-   { id:'SR-INS-16', en:'New page', vi:'Trang mới', icon:'new-page', size:'L', key:'Ctrl+T', step:'U2.5', spec:'PG-01', does:'New page (dialog from U3.7).' } ]} ]},
+  { id:'clip', en:'Clipboard', vi:'Bộ nhớ tạm', items:[
+   { id:'SR-HOME-01', en:'Paste', vi:'Dán', icon:'paste', size:'L', key:'Ctrl+V', step:'U3.5', spec:'SE-10', does:'Paste preview follows the cursor; click places. Pasted devices get new tags, pasted wires new numbers.' },
+   { id:'SR-HOME-02', en:'Cut', vi:'Cắt', icon:'cut', size:'S', key:'Ctrl+X', step:'U3.5', spec:'SE-10', does:'Copy, then delete the selection (one undo step).' },
+   { id:'SR-HOME-03', en:'Copy', vi:'Sao chép', icon:'copy', size:'S', key:'Ctrl+C', step:'U3.5', spec:'SE-10', does:'Copy symbols, wires between them, texts, labels, graphics; also as TSV text.' },
+   { id:'SR-HOME-04', en:'Duplicate', vi:'Nhân bản', icon:'duplicate', size:'S', key:'Ctrl+D', step:'U3.5', spec:'SE-12', does:'Copy + paste at +10 / +10 mm at once, selecting the copy.' } ]} ]},
  { id:'wiring', en:'Wiring', vi:'Đi dây', groups:[
   { id:'draw', en:'Draw', vi:'Vẽ', items:[
    { id:'SR-WIRE-01', en:'Wire', vi:'Dây', icon:'wire', size:'L', key:'W', step:'U2.5', spec:'WR-06', does:'Same command as Insert ▸ Wire.' },
@@ -133,25 +124,15 @@ ribbon: [
    { id:'SR-CHECK-11', en:'Generic parts', vi:'Chưa gán linh kiện', icon:'generic-parts', size:'S', step:'S2b', spec:'SF-07', does:'Select every device that has no real part assigned yet.' } ]} ]},
  { id:'library', en:'Library', vi:'Thư viện', groups:[
   { id:'libmain', en:'Library', vi:'Thư viện', items:[
-   { id:'SR-LIB-01', en:'Library Manager', vi:'Quản lý thư viện', icon:'library', size:'L', key:'Ctrl+Shift+L', step:'S3', spec:'LB-04', does:'Open the Library Manager: every part and symbol of the project and of all sources, with search, filters and details.' },
-   { id:'SR-LIB-14', en:'Parts', vi:'Linh kiện', icon:'bom', size:'S', step:'P9', spec:'ADR 0023', does:'Open the Parts page: product groups, the group\'s parts as a table edited in place, each part\'s tabs, New part, Copy from, Import and Export.' },
-   { id:'SR-LIB-15', en:'Product groups', vi:'Nhóm sản phẩm', icon:'filter', size:'S', step:'P9', spec:'ADR 0023', does:'Open the product groups of a library of your own as a table: id, names, kind, tag prefix, the fields and functions the group\'s parts start with.' },
-   { id:'SR-LIB-16', en:'Function types', vi:'Loại chức năng', icon:'symbol', size:'S', step:'P9', spec:'ADR 0023', does:'Open the function types of a library of your own as a table: id, names, points, links, fields, main or not, I/O.' },
-   { id:'SR-LIB-13', en:'Plot frames', vi:'Khung bản vẽ (Plot frame)', icon:'page', size:'S', step:'S9', spec:'TB-11', does:'Open the page of plot frames: every plot frame of the project, the libraries and dcad, with New, Edit, Duplicate, Delete, Set as default, Import and Export.' },
-   { id:'SR-LIB-05', en:'Sources', vi:'Nguồn thư viện', icon:'sources', size:'S', step:'S3', spec:'LB-03', does:'Settings ▸ Libraries: add a folder, create a library, order, enable, lock.' },
-   { id:'SR-LIB-06', en:'Reload', vi:'Nạp lại', icon:'reload', size:'S', step:'S3', spec:'LB-02', does:'Read all library sources again.' } ]},
+   { id:'SR-LIB-01', en:'Library', vi:'Thư viện', icon:'library', size:'L', key:'Ctrl+Shift+L', step:'S3', spec:'LB-04', does:'Open the Library page: every part and symbol of the project and of all libraries, with search, New, Edit, Place; its ⋯ menu has the library folders, packages, the parts table, product groups and function types (CR-56).' },
+   { id:'SR-LIB-13', en:'Plot frames', vi:'Khung bản vẽ (Plot frame)', icon:'page', size:'S', step:'S9', spec:'TB-11', does:'Open the page of plot frames: every plot frame of the project, the libraries and dcad, with New, Edit, Duplicate, Delete, Set as default, Import and Export.' } ]},
   { id:'libnew', en:'Create', vi:'Tạo mới', items:[
-   { id:'SR-LIB-02', en:'New part', vi:'Linh kiện mới', icon:'new-part', size:'L', key:'NEWPART', step:'S4', spec:'PE-01', does:'New part from blank, a symbol or a copy; opens the part editor.' },
-   { id:'SR-LIB-03', en:'New symbol', vi:'Ký hiệu mới', icon:'new-symbol', size:'L', key:'NEWSYMBOL', step:'S5', spec:'SD-01', does:'New symbol; opens the symbol editor.' },
-   { id:'SR-LIB-04', en:'Connector wizard', vi:'Tạo giắc nhanh', icon:'connector-wizard', size:'S', step:'S4', spec:'PE-10', does:'Rows × columns, numbering order and pattern make an n-way connector part.' },
-   { id:'SR-LIB-07', en:'Edit part', vi:'Sửa linh kiện', icon:'edit-part', size:'S', step:'S4', spec:'PE-01', does:'Open the part of the selected device in the part editor.' } ]},
+   { id:'SR-LIB-02', en:'New component', vi:'Linh kiện mới', icon:'new-part', size:'L', key:'NEWPART', step:'S4', spec:'PE-01', does:'CR-55: a new component on one page: what it is, its number, its pins on the picture, its values.' },
+   { id:'SR-LIB-03', en:'New symbol', vi:'Ký hiệu mới', icon:'new-symbol', size:'L', key:'NEWSYMBOL', step:'S5', spec:'SD-01', does:'New symbol; opens the symbol editor.' } ]},
   { id:'libproj', en:'Project library', vi:'Thư viện dự án', items:[
    { id:'SR-LIB-09', en:'Update from library', vi:'Cập nhật từ thư viện', icon:'update-part', size:'L', step:'S6', spec:'LB-30', does:'List the project parts and symbols whose library has a newer revision; show the differences; update the chosen ones in one step.' },
    { id:'SR-LIB-10', en:'Promote to library', vi:'Đưa lên thư viện', icon:'promote-part', size:'S', step:'S6', spec:'LB-31', does:'Copy parts and symbols made in the project to a library.' },
-   { id:'SR-LIB-08', en:'Purge unused', vi:'Dọn mục không dùng', icon:'purge-unused', size:'S', step:'S6', spec:'LB-35', does:'Remove project parts and symbols nothing uses.' } ]},
-  { id:'libx', en:'Exchange', vi:'Trao đổi', items:[
-   { id:'SR-LIB-11', en:'Export package', vi:'Xuất gói', icon:'export-package', size:'S', step:'S6', spec:'LB-32', does:'Write a library or the project library as a .dcadlib file.' },
-   { id:'SR-LIB-12', en:'Import package', vi:'Nhập gói', icon:'import-package', size:'S', step:'S6', spec:'LB-33', does:'Check and install a .dcadlib file as a library source.' } ]} ]},
+   { id:'SR-LIB-08', en:'Purge unused', vi:'Dọn mục không dùng', icon:'purge-unused', size:'S', step:'S6', spec:'LB-35', does:'Remove project parts and symbols nothing uses.' } ]} ]},
  { id:'output', en:'Output', vi:'Xuất bản', groups:[
   { id:'outdoc', en:'Document', vi:'Tài liệu', items:[
    { id:'SR-OUT-01', en:'Export PDF', vi:'Xuất PDF', icon:'export-pdf', size:'L', step:'S8', spec:'RP-01', does:'Multi-page vector PDF: all pages, the current page or a range; colour or black and white.' },
@@ -176,7 +157,12 @@ ribbon: [
    { id:'SR-VIEW-09', en:'Cross-references', vi:'Tham chiếu chéo', icon:'cross-references', size:'T', step:'U3.8', spec:'XR-03', does:'Show / hide cross-reference texts.' },
    { id:'SR-VIEW-12', en:'Signal names', vi:'Tên tín hiệu', icon:'signal-name', size:'T', step:'S9', does:'CR-32: show / hide the signal names (project setting, print too).' },
    { id:'SR-VIEW-10', en:'Grid', vi:'Lưới', icon:'grid', size:'T', step:'U3.1', spec:'CV-04', does:'Show / hide the grid (snap independent).' },
-   { id:'SR-VIEW-11', en:'DRC markers', vi:'Dấu lỗi DRC', icon:'drc-markers', size:'T', step:'U3.10', does:'Same setting as Check ▸ Show markers.' } ]} ]}
+   { id:'SR-VIEW-11', en:'DRC markers', vi:'Dấu lỗi DRC', icon:'drc-markers', size:'T', step:'U3.10', does:'Same setting as Check ▸ Show markers.' } ]},
+  { id:'snap', en:'Snap', vi:'Bắt điểm', items:[
+   { id:'SR-HOME-17', en:'Grid snap', vi:'Bắt lưới', icon:'grid-snap', size:'T', key:'F7', step:'U2.5', spec:'CV-05', does:'Toggle grid snap.' },
+   { id:'SR-HOME-18', en:'Object snap', vi:'Bắt đối tượng', icon:'object-snap', size:'T', key:'F3', step:'U2.5', spec:'CV-05', does:'Toggle pin / endpoint / segment snap.' },
+   { id:'SR-HOME-19', en:'Ortho', vi:'Vuông góc', icon:'ortho', size:'T', key:'F8', step:'U2.5', spec:'SE-05', does:'Constrain moves to horizontal / vertical.' },
+   { id:'SR-HOME-20', en:'Grid', vi:'Lưới', icon:'grid', size:'C', value:'2.5 mm ▾', step:'U3.1', spec:'CV-04', does:'Grid step of the page: 1 / 2.5 / 5 / 10 mm.' } ]} ]}
 ],
 ctxTabs: [
  { id:'wiretools', en:'Wire Tools', vi:'Công cụ dây', caption:'Wire', kinds:['wire','wire-graphic'], groups:[
@@ -279,7 +265,7 @@ docs: [
  { id:'SC-DOC-02', en:'Devices table', vi:'Bảng thiết bị', icon:'devices-table', step:'U2.5', does:'Grid (M5-T5); no tool strip.' },
  { id:'SC-DOC-03', en:'Wires table', vi:'Bảng dây', icon:'wires-table', step:'U2.5', does:'Grid; editable with fill and paste from S8 (RP-06).' },
  { id:'SC-DOC-04', en:'BOM table', vi:'Bảng vật tư', icon:'bom', step:'S8', does:'Read-only grid of the bill of materials (RP-04).' },
- { id:'SC-DOC-05', en:'Library Manager', vi:'Quản lý thư viện', icon:'library', step:'S3', does:'Library module document, every workspace (LB-04).' },
+ { id:'SC-DOC-05', en:'Library', vi:'Thư viện', icon:'library', step:'S3', does:'Library module document, every workspace (LB-04).' },
  { id:'SC-DOC-06', en:'Part editor', vi:'Trình sửa linh kiện', icon:'edit-part', step:'S4', does:'Library module document, one tab per part (PE-01).' },
  { id:'SC-DOC-07', en:'Symbol editor', vi:'Trình sửa ký hiệu', icon:'symbol', step:'S5', does:'Library module document, one tab per symbol (SD-01).' }
 ]

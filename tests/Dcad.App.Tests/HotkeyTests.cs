@@ -321,7 +321,7 @@ public sealed class HotkeyTests
             Window.Show();
             Dispatcher.UIThread.RunJobs();
             EditorPage = SchematicPages.For(shell.Host).Open(Page)!;
-            Dispatcher.UIThread.RunJobs();
+            Window.Settle();
             Assert.True(Window.GetVisualDescendants().OfType<CadCanvasControl>().First().Focus());
         }
 

@@ -412,6 +412,12 @@ public static class SceneBuilder
             below[field] = drop;
         }
 
+        // A tag that stands over the drawing moves up for the lines under it: a fuse's value is never written across the fuse (CR-55).
+        if (top.Y >= worldBounds.MaxY - lineGap && top.Y - drop < worldBounds.MaxY + lineGap && drop > 0)
+        {
+            top = new Point2(top.X, worldBounds.MaxY + lineGap + drop);
+        }
+
         double Below(string field) => below[field];
 
         foreach (var (field, full, style) in shown)

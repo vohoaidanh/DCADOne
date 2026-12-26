@@ -274,7 +274,57 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         UseTool(tool, "PLACEDEVICE", singleShot: !RepeatPlacement, "PLACEPART");
         PlacementOptions = new PlaceToolOptionsViewModel(this, tool, () => SchematicStrings.Format(SchematicStrings.ToolOptionNewDevice, NextTag()), repeats: RepeatPlacement);
         ClaimPlacementKeys();
+        _pieces = roles.Count > 1 ? new PartPieces(partId, default, [.. roles]) : null;
         TakenInHand(Dcad.Sdk.Library.CatalogItemKey.Of(partId));
+        return true;
+    }
+
+    /// <summary>CR-55: the part in hand is drawn in pieces, and the device just made still has these to place.</summary>
+    private sealed record PartPieces(PartId Part, DeviceId Device, List<string> Left);
+
+    private PartPieces? _pieces;
+
+    /// <summary>
+    /// CR-55: a click placed a piece of a part (a relay's coil): the next click places its next piece (the contact), and the click after
+    /// the last one a new device. Esc leaves the rest in the Devices navigator. Off with the setting that also rules kits of symbols (SF-06).
+    /// </summary>
+    private void AfterPieceClick(string? placed)
+    {
+        if (_pieces is not { } pieces || !SymbolDefaults.PlaceRemaining || !RepeatPlacement)
+        {
+            return;
+        }
+
+        var left = pieces.Left.Where(r => r != placed).ToList();
+        if (left.Count == 0)
+        {
+            UsePlacePart(pieces.Part);
+            return;
+        }
+
+        var device = pieces.Device == default ? _deviceFromPart : pieces.Device;
+        var tool = new PlaceSymbolTool(device, SymbolInstanceId.New, left[0])
+        {
+            Variants = left,
+            Drawing = role => DrawingOf(device, role),
+            Card = (role, by, mirror) => CardOf(device, role, by, mirror),
+        };
+        UseTool(tool, "PLACEDEVICE", singleShot: false, "PLACEPART");
+        PlacementOptions = new PlaceToolOptionsViewModel(
+            this, tool, () => _store.Current.Devices.TryGetValue(device, out var shown) ? SchematicStrings.Format(SchematicStrings.ToolOptionPiecesLeft, shown.Tag, left.Count) : string.Empty, repeats: true);
+        ClaimPlacementKeys();
+        _pieces = pieces with { Device = device, Left = left };
+    }
+
+    /// <summary>Esc with pieces of a device left: a new device of the part is in hand again, the pieces wait in the navigator.</summary>
+    private bool LeavePieces()
+    {
+        if (_pieces is not { } pieces || pieces.Device == default || _activeTool is not PlaceSymbolTool)
+        {
+            return false;
+        }
+
+        UseSelect();
         return true;
     }
 
@@ -298,15 +348,19 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     /// point not in the project yet (<paramref name="tag"/>) is made by the first click, in the same undo step - nothing is
     /// written when the placing is cancelled. Each further symbol of it is a place of its own (<see cref="GroundPlacement"/>).
     /// </summary>
-    public void UsePlaceGround(DeviceId deviceId, string tag)
+    /// <param name="style">The style of the symbol (<see cref="GroundStyle"/>) when it is not the project's.</param>
+    public void UsePlaceGround(DeviceId deviceId, string tag, string? style = null)
     {
+        SymbolInstance Styled(SymbolInstance symbol) => style is null || style == _store.Current.Settings.Drawing.GroundSymbol
+            ? symbol
+            : symbol with { Ext = symbol.Ext.SetItem(GroundStyle.Key, $"\"{style}\"") };
         var tool = new PlaceSymbolTool(deviceId, SymbolInstanceId.New, null)
         {
             Drawing = _ => GroundDrawing(deviceId, tag),
             Placing = (sheet, symbol) =>
             {
                 _deviceFromPart = deviceId; // DevicePlaced names the ground point
-                return GroundPlacement.Placing(_store.Current, sheet, symbol, tag);
+                return GroundPlacement.Placing(_store.Current, sheet, Styled(symbol), tag);
             },
         };
         UseTool(tool, "PLACEDEVICE", singleShot: !RepeatPlacement, "GROUND");
@@ -723,7 +777,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
     public void Cancel()
     {
         DropPointQuestions();
-        if (LeaveSymbolDevice())
+        if (LeaveSymbolDevice() || LeavePieces())
         {
             return;
         }
@@ -1934,6 +1988,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         PlacementOptions = null;
         WireOptions = null;
         _symbolSession = null; // the symbol-first placing that follows sets its own after this
+        _pieces = null; // so do the pieces of a part
         _activeTool = tool;
         State.EmphasizeFreePins = tool is WireTool or ContinueOffSheetWireTool or OffSheetWireTool;
         _singleShot = singleShot;
@@ -2100,6 +2155,7 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
 
             DevicePlaced?.Invoke(this, placed.Placing is null ? placed.DeviceId : _deviceFromPart);
             AfterSymbolClick();
+            AfterPieceClick(placed.Variant);
         }
 
         if (allSucceeded && _singleShot)
@@ -2151,6 +2207,11 @@ public sealed partial class SheetEditorViewModel : ObservableObject, IDisposable
         }
         else if (choice.StartsWith('S') ? SpliceIntoExistingWire(pending) : Execute(pending.Command))
         {
+            // CR-55: asked once; the same answer holds until the wire tool's option says otherwise.
+            _wireDefaults.SecondWire = choice.StartsWith('S') ? SecondWireMode.Splice : SecondWireMode.Allow;
+            Message?.Invoke(this, new EditorMessage(
+                SchematicStrings.Format(SchematicStrings.SecondWireRemembered, choice.StartsWith('S') ? SchematicStrings.ToolOptionSplice : SchematicStrings.ToolOptionAllow), MessageSeverity.Info));
+
             // The wire went in only now: not Continuous, the tool ends with it, as it does with no question asked.
             if (_activeTool is WireTool { IsRouting: false } && !_wireDefaults.Continuous)
             {

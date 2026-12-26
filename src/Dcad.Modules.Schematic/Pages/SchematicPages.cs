@@ -165,7 +165,11 @@ public sealed class SchematicPages
             editor.AnswerSecondWire(answer);
             return null;
         });
-        editor.ItemInHand += (_, item) => Dcad.Sdk.Library.RecentlyUsed.For(_host.Settings).Record(item); // CR-40 d
+        editor.ItemInHand += (_, item) =>
+        {
+            Dcad.Sdk.Library.RecentlyUsed.For(_host.Settings).Record(item); // CR-40 d
+            InHand = item;
+        };
         editor.SheetRemoved += (_, _) => _host.CloseView(PageDocumentKind.KindId, KeyOf(sheetId));
         editor.PendingWireEnded += (_, completed) => EndPendingWire(completed);
         editor.OffSheetWireEnded += (_, completed) => EndOffSheetWire(completed);
@@ -197,6 +201,11 @@ public sealed class SchematicPages
             }
             else if (e.PropertyName == nameof(SheetEditorViewModel.ToolCommand) && ReferenceEquals(Active, editor))
             {
+                if (editor.ToolCommand is not ("PLACEPART" or "PLACESYM" or "GROUND"))
+                {
+                    InHand = null;
+                }
+
                 ShowActiveTool();
             }
         };
@@ -208,6 +217,22 @@ public sealed class SchematicPages
         _editors[sheetId] = editor;
         return editor;
     }
+
+    /// <summary>CR-55: the part or symbol being placed (its <see cref="Dcad.Sdk.Library.CatalogItemKey"/>), which the palette marks; null = none.</summary>
+    public string? InHand
+    {
+        get;
+        private set
+        {
+            if (field != value)
+            {
+                field = value;
+                InHandChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+
+    public event EventHandler? InHandChanged;
 
     /// <summary>The settings key of <see cref="ShowCrossReferences"/>.</summary>
     public const string ShowCrossReferencesKey = Dcad.Modules.Schematic.Settings.SchematicSettings.ShowCrossReferencesKey;
@@ -793,6 +818,15 @@ public sealed class SchematicPages
         return true;
     }
 
+    /// <summary>I (CR-55): the search box of the palette takes the focus; Enter there puts what it found in hand.</summary>
+    public void FindInPalette()
+    {
+        _host.ShowNavigationTab(PaletteTab.TabId);
+        PaletteFocusRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    public event EventHandler? PaletteFocusRequested;
+
     /// <summary>XR-05, SR-DEV-07: From a coil to its contacts and back, or cycling through a device's symbols.</summary>
     public bool GoToRelated()
     {
@@ -1352,6 +1386,16 @@ public sealed class SchematicPages
             }
 
             mapping.SelectedPart = newPart;
+            if (mapping.IsPlain)
+            {
+                mapping.ApplyCommand.Execute(null);
+                if (mapping.Error is null)
+                {
+                    _host.Report(SchematicStrings.Format(SchematicStrings.PartAssigned, device.Tag, $"{newPart.Manufacturer} {newPart.Mpn}".Trim()), MessageSeverity.Success);
+                    return;
+                }
+            }
+
             await _host.ShowDialogAsync(new ChangePartDialog { DataContext = mapping }).ConfigureAwait(true);
             if (!mapping.WantsAnotherPart)
             {
@@ -1720,7 +1764,8 @@ public sealed class SchematicPages
     /// click then asks which one it belongs to, with them listed and a new one offered (<see cref="AskGroundPoint"/>).
     /// <c>GROUND G2</c> picks or makes another with no question. Enter repeats it.
     /// </summary>
-    public void PlaceGround(string tag)
+    /// <param name="style">The ground symbol's style when one was picked (the palette); null = the project's.</param>
+    public void PlaceGround(string tag, string? style = null)
     {
         if (Active is not { } page || _host.Store is not { } store)
         {
@@ -1737,7 +1782,8 @@ public sealed class SchematicPages
         var id = device?.Id ?? DeviceId.New();
         _lastGround = id;
         _groundToAsk = tag.Length == 0 && device is not null ? (page, id) : null;
-        page.UsePlaceGround(id, name);
+        page.UsePlaceGround(id, name, style);
+        InHand = Dcad.Sdk.Library.CatalogItemKey.Of(GroundStyle.SymbolOf(style ?? document.Settings.Drawing.GroundSymbol));
         _host.Report(SchematicStrings.Said("GROUND", SchematicStrings.GroundClickToPlace, name));
         _host.RepeatWith($"GROUND {name}");
     }
@@ -1857,6 +1903,13 @@ public sealed class SchematicPages
         if (Active is not { } page)
         {
             _host.Report(SchematicStrings.PlaceSymbolOpenPage, MessageSeverity.Warning);
+            return;
+        }
+
+        // CR-55: a ground symbol belongs to a ground point of the project, wherever it was picked (GROUND).
+        if (GroundStyle.All.FirstOrDefault(s => GroundStyle.SymbolOf(s) == symbolRef) is { } ground)
+        {
+            PlaceGround(string.Empty, ground);
             return;
         }
 

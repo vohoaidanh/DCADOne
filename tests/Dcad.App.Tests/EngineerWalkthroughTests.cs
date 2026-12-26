@@ -151,18 +151,16 @@ public sealed class EngineerWalkthroughTests
             // A part the library lacks: a Bosch main relay, from the relay type.
             var start = new Dcad.Modules.Library.PartEditor.Editor.NewPartViewModel(shell.Host);
             start.ChooseKindCommand.Execute(start.Kinds.Single(c => c.Start.Id == "relay"));
-            start.NextCommand.Execute(null);
-            start.NextCommand.Execute(null);
             start.Maker = "Bosch";
             start.PartNumber = "0 332 019 150";
-            var gallery = new Dcad.Modules.Library.PartEditor.Views.NewPartDialog { DataContext = start, Width = 900, Height = 660 };
+            var gallery = new Dcad.Modules.Library.PartEditor.Views.NewPartDialog { DataContext = start, Width = 1080, Height = 720 };
             gallery.Show();
             Dispatcher.UIThread.RunJobs();
             Save(gallery, Path.Combine(output, $"{++step:00}-new-component.png"));
             log.Add($"{step:00} new component: can save {start.SaveCommand.CanExecute(null)}; id {start.IdText}; to do {start.ToDo}");
             gallery.Close();
 
-            shell.CommandLine.Invoke("EDITPART generic/micro-relay-5pin");
+            shell.CommandLine.Invoke("EDITCOMPONENT generic/micro-relay-5pin");
             Dispatcher.UIThread.RunJobs();
             Shot("component-editor");
         }

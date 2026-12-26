@@ -52,14 +52,11 @@ public sealed class NewPartStepsTests
     {
         var dialog = new NewPartViewModel(host);
         dialog.ChooseKindCommand.Execute(dialog.Kinds.Single(k => k.Start.Id == "relay"));
-        dialog.NextCommand.Execute(null);
         return dialog;
     }
 
     private static void Number(NewPartViewModel dialog, string maker = "Bosch", string number = "0 332 209 150")
     {
-        dialog.NextCommand.Execute(null);
-        Assert.Equal(NewPartStep.Number, dialog.Step);
         dialog.Maker = maker;
         dialog.PartNumber = number;
     }
@@ -67,25 +64,24 @@ public sealed class NewPartStepsTests
     private static PointPinViewModel Point(NewPartViewModel dialog, string point) => dialog.Pieces.SelectMany(p => p.Points).Single(p => p.Point == point);
 
     [Fact]
-    public void StepOne_AsksTheKind_AndFindsAnyProductGroup()
+    public void TheKind_IsAskedFirst_AndFindsAnyProductGroup()
     {
         var (host, _) = Host();
         var dialog = new NewPartViewModel(host);
 
         Assert.Equal(LibraryStrings.PartToDoKind, dialog.ToDo);
-        Assert.False(dialog.NextCommand.CanExecute(null));
+        Assert.False(dialog.SaveCommand.CanExecute(null));
         Assert.DoesNotContain(dialog.Kinds, k => k.Start.Id == "electrical/supply/battery");
 
         dialog.KindSearch = "batt";
         dialog.ChooseKindCommand.Execute(Assert.Single(dialog.Kinds));
-        dialog.NextCommand.Execute(null);
 
         Assert.Equal([("+", "1"), ("-", "2")], Assert.Single(dialog.Pieces).Points.Select(p => (p.Point, p.Pin)));
         Assert.Equal("electrical/supply/battery", dialog.SelectedCategory!.Value);
     }
 
     [Fact]
-    public void StepTwo_ARelaysPieces_WithThePinsOfItsKind_AndTheSymbolsOfEachType()
+    public void ARelaysPieces_Come_WithThePinsOfItsKind_AndTheSymbolsOfEachType()
     {
         var (host, _) = Host();
         var dialog = Relay(host);
@@ -123,7 +119,7 @@ public sealed class NewPartStepsTests
     }
 
     [Fact]
-    public void StepTwo_SaysAnEmptyPin_AndOneUsedTwice()
+    public void ItSaysAnEmptyPin_AndOneUsedTwice()
     {
         var (host, _) = Host();
         var dialog = Relay(host);
@@ -132,9 +128,9 @@ public sealed class NewPartStepsTests
         Assert.Equal(LibraryStrings.Format(LibraryStrings.PiecePinEmpty, dialog.Pieces[0].Name, "A1"), dialog.ToDo);
         Point(dialog, "A1").Pin = "30";
         Assert.Equal(LibraryStrings.Format(LibraryStrings.PiecePinTwice, "30"), dialog.ToDo);
-        Assert.False(dialog.NextCommand.CanExecute(null));
+        Assert.False(dialog.SaveCommand.CanExecute(null));
         Point(dialog, "A1").Pin = "86";
-        Assert.Null(dialog.ToDo);
+        Assert.Equal(LibraryStrings.PartToDoMaker, dialog.ToDo);
     }
 
     [Fact]
@@ -150,29 +146,26 @@ public sealed class NewPartStepsTests
         Assert.False(dialog.IsAdding);
         Assert.Equal(3, dialog.Pieces.Count);
         Assert.Equal(["88", "89", "90"], dialog.Pieces[2].Points.Select(p => p.Pin));
-        Assert.Null(dialog.ToDo);
+        Assert.Equal(LibraryStrings.PartToDoMaker, dialog.ToDo);
         dialog.Pieces[2].RemoveCommand.Execute(null);
         Assert.Equal(2, dialog.Pieces.Count);
     }
 
     [Fact]
-    public void GoingBack_KeepsWhatWasTyped_AnotherKindStartsAgain()
+    public void AnotherKind_StartsAgain_TheNumberStays()
     {
         var (host, _) = Host();
         var dialog = Relay(host);
+        dialog.Maker = "Bosch";
         Point(dialog, "A1").Pin = "1";
-        dialog.BackCommand.Execute(null);
-        dialog.NextCommand.Execute(null);
-        Assert.Equal("1", Point(dialog, "A1").Pin);
 
-        dialog.BackCommand.Execute(null);
         dialog.ChooseKindCommand.Execute(dialog.Kinds.Single(k => k.Start.Id == "fuse"));
-        dialog.NextCommand.Execute(null);
         Assert.Single(dialog.Pieces);
+        Assert.Equal("Bosch", dialog.Maker);
     }
 
     [Fact]
-    public void DrawingANewSymbol_LeavesTheDialog_AndComesBackToTheSameStep_WithIt()
+    public void DrawingANewSymbol_LeavesTheDialog_AndComesBackWithIt()
     {
         var (host, _) = Host();
         var dialog = Relay(host);
@@ -185,10 +178,9 @@ public sealed class NewPartStepsTests
 
         dialog.Resume(Symbol("user.sym/my-coil", CoilType, "A1", "A2"));
 
-        Assert.Equal(NewPartStep.Pieces, dialog.Step);
         Assert.Equal("user.sym/my-coil", dialog.Pieces[0].SelectedDrawing!.Symbol.Id.Value);
         Assert.Equal("2", Point(dialog, "A2").Pin);
-        Assert.Null(dialog.ToDo);
+        Assert.Equal(LibraryStrings.PartToDoMaker, dialog.ToDo);
 
         // Given up, or drawn as something else: the piece stays as it was, and the second is said.
         dialog.Pieces[0].DrawNewCommand.Execute(null);
@@ -203,18 +195,17 @@ public sealed class NewPartStepsTests
     }
 
     [Fact]
-    public void AConnector_OpensOnItsSecondStep_ItsGridGivesThePins_ABadPatternStopsIt()
+    public void AConnector_OpensOnItsKind_ItsGridGivesThePins_ABadPatternStopsIt()
     {
         var (host, _) = Host();
         var dialog = new NewPartViewModel(host, startId: "connector");
 
-        Assert.Equal(NewPartStep.Pieces, dialog.Step);
         Assert.Equal(12, dialog.PinsText.Split(',').Length);
         dialog.Options.Single(o => o.Option.Key == "pattern").Value = "X";
         Assert.Equal(LibraryStrings.ConnectorPatternRepeats, dialog.ToDo);
         dialog.Options.Single(o => o.Option.Key == "pattern").Value = "A{n}";
         Assert.StartsWith("A1, A2", dialog.PinsText, StringComparison.Ordinal);
-        Assert.Null(dialog.ToDo);
+        Assert.Equal(LibraryStrings.PartToDoMaker, dialog.ToDo);
     }
 
     [Fact]
@@ -233,12 +224,11 @@ public sealed class NewPartStepsTests
     }
 
     [Fact]
-    public void StepThree_SaysWhatIsMissing_ATakenId_AndAValueThatIsNone()
+    public void ItSaysWhatIsMissing_ATakenId_AndAValueThatIsNone()
     {
         var (host, library) = Host();
         library.Holders[PartId.Parse("bosch/k1")] = ["user.local"];
         var dialog = Relay(host);
-        dialog.NextCommand.Execute(null);
 
         Assert.Equal(["user.local"], dialog.Targets.Select(t => t.Value)); // only what can be written
         Assert.Equal(LibraryStrings.PartToDoMaker, dialog.ToDo);
@@ -255,7 +245,7 @@ public sealed class NewPartStepsTests
     }
 
     [Fact]
-    public void ACopy_OpensOnTheLastStep_AndItsPinsCanBeChanged()
+    public void ACopy_ItsPinsCanBeChanged()
     {
         var (host, _) = Host();
         var source = Samples.Part("acme/k1", "K1", "ACME", ProductGroupId.Relay, 2, "Coil only") with
@@ -271,12 +261,10 @@ public sealed class NewPartStepsTests
         };
         var dialog = new NewPartViewModel(host, source);
 
-        Assert.Equal((NewPartStep.Number, "ACME", "K1-copy"), (dialog.Step, dialog.Maker, dialog.PartNumber));
+        Assert.Equal(("ACME", "K1-copy"), (dialog.Maker, dialog.PartNumber));
         Assert.Equal("24 V", dialog.Values.Single().Text);
-        dialog.BackCommand.Execute(null);
-        Assert.False(dialog.BackCommand.CanExecute(null)); // what it copies is settled
+        Assert.False(dialog.CanChooseKind); // what it copies is settled
         Point(dialog, "A1").Pin = "85";
-        dialog.NextCommand.Execute(null);
         dialog.OpenEditorCommand.Execute(null);
 
         var part = dialog.Result!.Value.Part;

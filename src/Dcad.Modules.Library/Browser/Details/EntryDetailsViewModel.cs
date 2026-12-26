@@ -91,13 +91,10 @@ public sealed partial class EntryDetailsViewModel : ObservableObject
 
     public SymbolDef? Preview { get; private set; }
 
-    /// <summary>Why the fields cannot be changed here, or which library hides this copy; null when nothing to say.</summary>
+    /// <summary>Which library hides this copy; null when none does.</summary>
     public string? Banner { get; private set; }
 
     public bool HasBanner => Banner is not null;
-
-    /// <summary>A part copy that cannot be written: the banner offers Duplicate to edit.</summary>
-    public bool OffersDuplicate => Entry?.Part is not null && !CanEdit;
 
     public bool HasNotice => Notice is not null;
 
@@ -213,19 +210,7 @@ public sealed partial class EntryDetailsViewModel : ObservableObject
         OnPropertyChanged(nameof(ChangeText));
     }
 
-    private string? BannerFor(LibraryEntry entry)
-    {
-        if (entry.HiddenBy is { } by)
-        {
-            return LibraryStrings.Format(LibraryStrings.HiddenBy, _state.Index.SourceName(by));
-        }
-
-        return _state.Index.Source(entry.SourceId) switch
-        {
-            { Role: SourceRole.Bundled } => LibraryStrings.ReadOnlyBundled,
-            { Role: SourceRole.BuiltIn } => LibraryStrings.ReadOnlyBuiltIn,
-            { IsReadOnly: true } source => LibraryStrings.Format(LibraryStrings.ReadOnlySource, source.Name),
-            _ => null,
-        };
-    }
+    // That a library is read-only is said beside its name, and Edit works on its parts too (CR-56).
+    private string? BannerFor(LibraryEntry entry) =>
+        entry.HiddenBy is { } by ? LibraryStrings.Format(LibraryStrings.HiddenBy, _state.Index.SourceName(by)) : null;
 }

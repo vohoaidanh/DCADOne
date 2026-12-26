@@ -52,8 +52,8 @@ public sealed class SymbolFirstTests
     {
         var tab = Tab(NewViewModel());
 
-        Assert.True(tab.Rows.Count >= 38, "45 bundled symbols minus the 7 that are not in the palette");
-        Assert.DoesNotContain(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/ground-chassis"));
+        Assert.True(tab.Rows.Count >= 38, "45 bundled symbols minus those that are not in the palette");
+        Assert.Contains(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/ground-chassis")); // CR-55: picked like any other, placed as GROUND does
         Assert.DoesNotContain(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/terminal"));
         Assert.Contains(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/fuse"));
         Assert.Contains(tab.Rows, s => Id(s) == SymbolRef.Parse("dcad.iec/alternator"));
@@ -615,7 +615,8 @@ public sealed class SymbolFirstTests
 
         editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/contact-no"));
         var options = editor.PlacementOptions!.Symbol!;
-        Assert.True(options.SelectedDevice.IsNew);
+        Assert.True(options.SelectedDevice.Adds); // CR-55: a relay without a contact is expected to take it - the coil drawn last; another is chosen here
+        Assert.NotEqual(k1, options.SelectedDevice.Device);
         options.SelectedDevice = options.DeviceChoices.Single(c => c.Adds && c.Device == k1);
         Click(editor, 150, 100);
 
@@ -640,7 +641,9 @@ public sealed class SymbolFirstTests
         editor.Cancel();
         var k1 = Assert.Single(store.Current.Devices.Values).Id;
         editor.UsePlaceSymbol(SymbolRef.Parse("dcad.iec/contact-no"));
+        editor.PlacementOptions!.Symbol!.SelectedDevice = editor.PlacementOptions.Symbol.DeviceChoices.Single(c => c.IsNew); // not K1's yet
         Click(editor, 150, 100);
+        editor.PlacementOptions!.Symbol!.SelectedDevice = editor.PlacementOptions.Symbol.DeviceChoices.Single(c => c.IsNew);
         Click(editor, 250, 100);
         editor.Cancel();
         var contacts = store.Current.Sheets[editor.SheetId].Symbols.Values.Where(s => s.DeviceId != k1).ToList();
@@ -881,7 +884,7 @@ public sealed class SymbolFirstTests
         vm.Selection.Select(Dcad.App.Selection.SelectionSet.Of(devices: [f1.Id]), origin: null);
 
         var section = vm.Properties.Sections.Single(s => s.Title == Dcad.Modules.Schematic.SchematicStrings.PropertiesTechnical);
-        var rating = section.Fields.Single(f => f.Label.Contains("fuse", StringComparison.Ordinal) && (f.Value ?? string.Empty).Contains("15", StringComparison.Ordinal));
+        var rating = section.Fields.Single(f => (f.Value ?? string.Empty).Contains("15", StringComparison.Ordinal));
 
         rating.Value = "25";
 

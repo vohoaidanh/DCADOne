@@ -6,15 +6,6 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="RibbonTab_home" xml:space="preserve"><value>Trang chủ</value></data>
-  <data name="RibbonGroup_home_clip" xml:space="preserve"><value>Bộ nhớ tạm</value></data>
-  <data name="SR_HOME_01" xml:space="preserve"><value>Dán</value></data>
-  <data name="SR_HOME_01_Help" xml:space="preserve"><value>Dán phần đã sao chép: nó đi theo con trỏ, nhấp để đặt. Thiết bị dán ra có tên mới, dây có số mới.</value></data>
-  <data name="SR_HOME_02" xml:space="preserve"><value>Cắt</value></data>
-  <data name="SR_HOME_02_Help" xml:space="preserve"><value>Sao chép phần đang chọn rồi xoá nó.</value></data>
-  <data name="SR_HOME_03" xml:space="preserve"><value>Sao chép</value></data>
-  <data name="SR_HOME_03_Help" xml:space="preserve"><value>Sao chép ký hiệu đang chọn, dây giữa chúng, chữ và hình vẽ.</value></data>
-  <data name="SR_HOME_04" xml:space="preserve"><value>Nhân bản</value></data>
-  <data name="SR_HOME_04_Help" xml:space="preserve"><value>Sao chép và dán ngay phần đang chọn, lệch sang phải và xuống dưới một chút; bản sao được chọn.</value></data>
   <data name="RibbonGroup_home_select" xml:space="preserve"><value>Chọn</value></data>
   <data name="SR_HOME_05" xml:space="preserve"><value>Chọn</value></data>
   <data name="SR_HOME_05_Help" xml:space="preserve"><value>Công cụ mặc định: nhấp để chọn, Shift để thêm, Ctrl để bật/tắt, kéo khung để chọn nhiều, kéo một mục để di chuyển. Esc quay về đây.</value></data>
@@ -24,6 +15,33 @@
   <data name="SR_HOME_07_Help" xml:space="preserve"><value>Chọn một ký hiệu trước: mọi ký hiệu cùng linh kiện trên trang cũng được chọn.</value></data>
   <data name="SR_HOME_08" xml:space="preserve"><value>Bộ lọc chọn</value></data>
   <data name="SR_HOME_08_Help" xml:space="preserve"><value>Chọn loại đối tượng mà cú nhấp hoặc khung chọn được phép chọn (ký hiệu, dây, nhãn, chữ, hình vẽ).</value></data>
+  <data name="RibbonGroup_home_draw" xml:space="preserve"><value>Vẽ</value></data>
+  <data name="SR_INS_05" xml:space="preserve"><value>Dây</value></data>
+  <data name="SR_INS_05_Help" xml:space="preserve"><value>Vẽ dây từ chân đến chân. Nhấp một chân, rồi nhấp chân kia; đường đi tự vẽ. Nhấp vào chỗ trống để đặt điểm gấp theo ý, Esc để kết thúc. Phím tắt trên trang: W.</value></data>
+  <data name="SR_INS_04" xml:space="preserve"><value>Chèn</value></data>
+  <data name="SR_INS_04_Help" xml:space="preserve"><value>Đặt linh kiện hoặc ký hiệu lên trang. Tab Linh kiện (P) khi đã biết sẽ mua gì: mỗi lần nhấp là một thiết bị mới. Tab Ký hiệu (Y) để vẽ chức năng trước, gán linh kiện sau (tab Thiết bị, Gán linh kiện).</value></data>
+  <data name="SR_INS_07" xml:space="preserve"><value>Điểm mass</value></data>
+  <data name="SR_INS_07_Help" xml:space="preserve"><value>Đặt ký hiệu mát: nhấp chỗ đặt. Sau đó chọn ký hiệu thuộc điểm mát nào trong danh sách (Enter giữ điểm đang hiện, hoặc chọn điểm mới). Mỗi ký hiệu là thêm một điểm nối vào điểm mát đó. Lần đầu tự tạo GND1, không hỏi.</value></data>
+  <data name="SR_INS_06" xml:space="preserve"><value>Mối nối</value></data>
+  <data name="SR_INS_06_Help" xml:space="preserve"><value>Chèn mối nối (splice) vào dây: nhấp vào điểm trên dây. Dây được cắt đôi tại mối nối; có thể vẽ dây thứ ba từ đó.</value></data>
+  <data name="SR_INS_08" xml:space="preserve"><value>Đầu sang trang</value></data>
+  <data name="SR_INS_08_Help" xml:space="preserve"><value>Kết thúc dây đang vẽ tại đây và nối tiếp ở trang khác: khi đang vẽ dây nhấn O (hoặc nút này), nhấp chỗ đặt mũi tên, rồi mở trang kia và nhấp chân đích.</value></data>
+  <data name="SR_INS_09" xml:space="preserve"><value>Tên tín hiệu</value></data>
+  <data name="SR_INS_09_Help" xml:space="preserve"><value>Đặt tên tín hiệu (ví dụ +12V_BAT, CAN_H) để người đọc bản vẽ và các bảng biết dây mang gì. Đang chọn dây thì đặt tên ngay cho các dây đó; nếu không thì nhấp vào dây. Tên được vẽ trên dây ở mọi trang có dây đó (View ▸ Tên tín hiệu để hiện hoặc ẩn) và có trong bảng dây, I/O list, sơ đồ chân ECU, file xuất. Tên không nối dây nào cả: muốn nối sang trang khác dùng Đầu sang trang. Chọn (không có) trong Properties hoặc xoá các nhãn của nó để bỏ tên. Phím L.</value></data>
+  <data name="SR_INS_03" xml:space="preserve"><value>Đặt lại</value></data>
+  <data name="SR_INS_03_Help" xml:space="preserve"><value>Đặt thêm một ký hiệu của thiết bị vừa đặt gần nhất.</value></data>
+  <data name="RibbonGroup_home_annot" xml:space="preserve"><value>Ghi chú</value></data>
+  <data name="SR_INS_10" xml:space="preserve"><value>Chữ</value></data>
+  <data name="SR_INS_10_Help" xml:space="preserve"><value>Viết ghi chú tự do trên trang: nhấp chỗ đặt, gõ chữ, Enter.</value></data>
+  <data name="SR_INS_11" xml:space="preserve"><value>Đường thẳng</value></data>
+  <data name="SR_INS_11_Help" xml:space="preserve"><value>Vẽ đường thẳng: nhấp điểm đầu, rồi điểm cuối.</value></data>
+  <data name="SR_INS_12" xml:space="preserve"><value>Hình chữ nhật</value></data>
+  <data name="SR_INS_12_Help" xml:space="preserve"><value>Vẽ hình chữ nhật: nhấp một góc, rồi góc đối diện.</value></data>
+  <data name="SR_INS_13" xml:space="preserve"><value>Hình elip</value></data>
+  <data name="SR_INS_13_Help" xml:space="preserve"><value>Vẽ hình elip: nhấp một góc khung bao, rồi góc đối diện.</value></data>
+  <data name="SR_INS_14" xml:space="preserve"><value>Đường gấp khúc</value></data>
+  <data name="SR_INS_14_Help" xml:space="preserve"><value>Vẽ đường gấp khúc: nhấp từng điểm, Enter hoặc nhấp đúp để kết thúc.</value></data>
+  <data name="SR_INS_15" xml:space="preserve"><value>Hình ảnh</value></data>
   <data name="RibbonGroup_home_modify" xml:space="preserve"><value>Sửa</value></data>
   <data name="SR_HOME_09" xml:space="preserve"><value>Di chuyển</value></data>
   <data name="SR_HOME_09_Help" xml:space="preserve"><value>Di chuyển phần đang chọn: nhấp điểm gốc, rồi nhấp điểm đến. Có thể gõ khoảng dời, ví dụ @20,0.</value></data>
@@ -42,47 +60,15 @@
   <data name="SR_HOME_15_Help" xml:space="preserve"><value>Như "chổi định dạng": chọn mục có kiểu mong muốn, bấm nút này, rồi nhấp lần lượt các mục cùng loại - dây nhận tiết diện, màu, loại dây; chữ nhận kiểu chữ; ký hiệu nhận góc xoay. Esc để dừng.</value></data>
   <data name="SR_HOME_16" xml:space="preserve"><value>Tìm / Thay</value></data>
   <data name="SR_HOME_16_Help" xml:space="preserve"><value>Tìm tên thiết bị, số dây, tên tín hiệu và chữ trong trang hoặc cả dự án, và thay thế.</value></data>
-  <data name="RibbonGroup_home_snap" xml:space="preserve"><value>Bắt điểm</value></data>
-  <data name="SR_HOME_17" xml:space="preserve"><value>Bắt lưới</value></data>
-  <data name="SR_HOME_17_Help" xml:space="preserve"><value>Bật: điểm nhấp và kéo bám vào lưới (F7).</value></data>
-  <data name="SR_HOME_18" xml:space="preserve"><value>Bắt đối tượng</value></data>
-  <data name="SR_HOME_18_Help" xml:space="preserve"><value>Bật: con trỏ tự bắt vào chân, đầu dây và đoạn dây gần đó (F3).</value></data>
-  <data name="SR_HOME_19" xml:space="preserve"><value>Vuông góc</value></data>
-  <data name="SR_HOME_19_Help" xml:space="preserve"><value>Bật: chỉ di chuyển theo phương ngang hoặc dọc (F8).</value></data>
-  <data name="SR_HOME_20" xml:space="preserve"><value>Lưới</value></data>
-  <data name="SR_HOME_20_Help" xml:space="preserve"><value>Bước lưới của trang. Chân ký hiệu thư viện nằm trên lưới 2,5 mm: giữ 2,5 mm hoặc bội số để dây khớp chân.</value></data>
-  <data name="RibbonTab_insert" xml:space="preserve"><value>Chèn</value></data>
-  <data name="RibbonGroup_insert_dev" xml:space="preserve"><value>Thiết bị</value></data>
-  <data name="SR_INS_03" xml:space="preserve"><value>Đặt lại</value></data>
-  <data name="SR_INS_03_Help" xml:space="preserve"><value>Đặt thêm một ký hiệu của thiết bị vừa đặt gần nhất.</value></data>
-  <data name="SR_INS_04" xml:space="preserve"><value>Chèn</value></data>
-  <data name="SR_INS_04_Help" xml:space="preserve"><value>Đặt linh kiện hoặc ký hiệu lên trang. Tab Linh kiện (P) khi đã biết sẽ mua gì: mỗi lần nhấp là một thiết bị mới. Tab Ký hiệu (Y) để vẽ chức năng trước, gán linh kiện sau (tab Thiết bị, Gán linh kiện).</value></data>
-  <data name="RibbonGroup_insert_conn" xml:space="preserve"><value>Kết nối</value></data>
-  <data name="SR_INS_05" xml:space="preserve"><value>Dây</value></data>
-  <data name="SR_INS_05_Help" xml:space="preserve"><value>Vẽ dây từ chân đến chân. Nhấp một chân, rồi nhấp chân kia; đường đi tự vẽ. Nhấp vào chỗ trống để đặt điểm gấp theo ý, Esc để kết thúc. Phím tắt trên trang: W.</value></data>
-  <data name="SR_INS_06" xml:space="preserve"><value>Mối nối</value></data>
-  <data name="SR_INS_06_Help" xml:space="preserve"><value>Chèn mối nối (splice) vào dây: nhấp vào điểm trên dây. Dây được cắt đôi tại mối nối; có thể vẽ dây thứ ba từ đó.</value></data>
-  <data name="SR_INS_07" xml:space="preserve"><value>Điểm mass</value></data>
-  <data name="SR_INS_07_Help" xml:space="preserve"><value>Đặt ký hiệu mát: nhấp chỗ đặt. Sau đó chọn ký hiệu thuộc điểm mát nào trong danh sách (Enter giữ điểm đang hiện, hoặc chọn điểm mới). Mỗi ký hiệu là thêm một điểm nối vào điểm mát đó. Lần đầu tự tạo GND1, không hỏi.</value></data>
-  <data name="SR_INS_08" xml:space="preserve"><value>Đầu sang trang</value></data>
-  <data name="SR_INS_08_Help" xml:space="preserve"><value>Kết thúc dây đang vẽ tại đây và nối tiếp ở trang khác: khi đang vẽ dây nhấn O (hoặc nút này), nhấp chỗ đặt mũi tên, rồi mở trang kia và nhấp chân đích.</value></data>
-  <data name="SR_INS_09" xml:space="preserve"><value>Tên tín hiệu</value></data>
-  <data name="SR_INS_09_Help" xml:space="preserve"><value>Đặt tên tín hiệu (ví dụ +12V_BAT, CAN_H) để người đọc bản vẽ và các bảng biết dây mang gì. Đang chọn dây thì đặt tên ngay cho các dây đó; nếu không thì nhấp vào dây. Tên được vẽ trên dây ở mọi trang có dây đó (View ▸ Tên tín hiệu để hiện hoặc ẩn) và có trong bảng dây, I/O list, sơ đồ chân ECU, file xuất. Tên không nối dây nào cả: muốn nối sang trang khác dùng Đầu sang trang. Chọn (không có) trong Properties hoặc xoá các nhãn của nó để bỏ tên. Phím L.</value></data>
-  <data name="RibbonGroup_insert_annot" xml:space="preserve"><value>Ghi chú</value></data>
-  <data name="SR_INS_10" xml:space="preserve"><value>Chữ</value></data>
-  <data name="SR_INS_10_Help" xml:space="preserve"><value>Viết ghi chú tự do trên trang: nhấp chỗ đặt, gõ chữ, Enter.</value></data>
-  <data name="SR_INS_11" xml:space="preserve"><value>Đường thẳng</value></data>
-  <data name="SR_INS_11_Help" xml:space="preserve"><value>Vẽ đường thẳng: nhấp điểm đầu, rồi điểm cuối.</value></data>
-  <data name="SR_INS_12" xml:space="preserve"><value>Hình chữ nhật</value></data>
-  <data name="SR_INS_12_Help" xml:space="preserve"><value>Vẽ hình chữ nhật: nhấp một góc, rồi góc đối diện.</value></data>
-  <data name="SR_INS_13" xml:space="preserve"><value>Hình elip</value></data>
-  <data name="SR_INS_13_Help" xml:space="preserve"><value>Vẽ hình elip: nhấp một góc khung bao, rồi góc đối diện.</value></data>
-  <data name="SR_INS_14" xml:space="preserve"><value>Đường gấp khúc</value></data>
-  <data name="SR_INS_14_Help" xml:space="preserve"><value>Vẽ đường gấp khúc: nhấp từng điểm, Enter hoặc nhấp đúp để kết thúc.</value></data>
-  <data name="SR_INS_15" xml:space="preserve"><value>Hình ảnh</value></data>
-  <data name="RibbonGroup_insert_page" xml:space="preserve"><value>Trang</value></data>
-  <data name="SR_INS_16" xml:space="preserve"><value>Trang mới</value></data>
-  <data name="SR_INS_16_Help" xml:space="preserve"><value>Thêm một trang mới vào dự án sau trang hiện tại và mở nó.</value></data>
+  <data name="RibbonGroup_home_clip" xml:space="preserve"><value>Bộ nhớ tạm</value></data>
+  <data name="SR_HOME_01" xml:space="preserve"><value>Dán</value></data>
+  <data name="SR_HOME_01_Help" xml:space="preserve"><value>Dán phần đã sao chép: nó đi theo con trỏ, nhấp để đặt. Thiết bị dán ra có tên mới, dây có số mới.</value></data>
+  <data name="SR_HOME_02" xml:space="preserve"><value>Cắt</value></data>
+  <data name="SR_HOME_02_Help" xml:space="preserve"><value>Sao chép phần đang chọn rồi xoá nó.</value></data>
+  <data name="SR_HOME_03" xml:space="preserve"><value>Sao chép</value></data>
+  <data name="SR_HOME_03_Help" xml:space="preserve"><value>Sao chép ký hiệu đang chọn, dây giữa chúng, chữ và hình vẽ.</value></data>
+  <data name="SR_HOME_04" xml:space="preserve"><value>Nhân bản</value></data>
+  <data name="SR_HOME_04_Help" xml:space="preserve"><value>Sao chép và dán ngay phần đang chọn, lệch sang phải và xuống dưới một chút; bản sao được chọn.</value></data>
   <data name="RibbonTab_wiring" xml:space="preserve"><value>Đi dây</value></data>
   <data name="RibbonGroup_wiring_draw" xml:space="preserve"><value>Vẽ</value></data>
   <data name="SR_WIRE_01" xml:space="preserve"><value>Dây</value></data>
@@ -227,29 +213,15 @@
   <data name="SR_CHECK_11_Help" xml:space="preserve"><value>Chọn mọi thiết bị còn dùng linh kiện tạm (generic) thay vì linh kiện thật.</value></data>
   <data name="RibbonTab_library" xml:space="preserve"><value>Thư viện</value></data>
   <data name="RibbonGroup_library_libmain" xml:space="preserve"><value>Thư viện</value></data>
-  <data name="SR_LIB_01" xml:space="preserve"><value>Quản lý thư viện</value></data>
-  <data name="SR_LIB_01_Help" xml:space="preserve"><value>Mở Quản lý thư viện: mọi linh kiện và ký hiệu của dự án và các thư viện, có tìm kiếm, bộ lọc và chi tiết.</value></data>
-  <data name="SR_LIB_14" xml:space="preserve"><value>Linh kiện</value></data>
-  <data name="SR_LIB_14_Help" xml:space="preserve"><value>Mở trang Linh kiện (như quản lý linh kiện của EPLAN): chọn nhóm sản phẩm bên trái, sửa linh kiện ngay trong bảng - từng ô, dán một khối (Ctrl+V), điền xuống (Ctrl+D) hoặc thay trong cột - và chức năng, chân, thông số của từng linh kiện ở các thẻ bên phải. Linh kiện mới có sẵn các chức năng của nhóm.</value></data>
-  <data name="SR_LIB_15" xml:space="preserve"><value>Nhóm sản phẩm</value></data>
-  <data name="SR_LIB_15_Help" xml:space="preserve"><value>Mở các nhóm sản phẩm của một thư viện của bạn dưới dạng bảng (như nhóm sản phẩm của EPLAN): thêm nhóm, đặt tên, khai báo các trường và chức năng mà linh kiện mới của nhóm có sẵn, rồi Lưu. Đường dẫn như electrical/relays/latching đặt nhóm vào cây.</value></data>
-  <data name="SR_LIB_16" xml:space="preserve"><value>Loại chức năng</value></data>
-  <data name="SR_LIB_16_Help" xml:space="preserve"><value>Mở các loại chức năng của một thư viện của bạn dưới dạng bảng: điểm nối (A1, A2), liên kết viết dạng A1-A2 Coil; 11-14 ContactNO, các trường thông số, có là chức năng chính không, loại I/O. Mỗi loại được kiểm tra trước khi lưu.</value></data>
+  <data name="SR_LIB_01" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="SR_LIB_01_Help" xml:space="preserve"><value>Mở trang Thư viện: mọi linh kiện và ký hiệu của dự án và các thư viện. Tạo mới, Sửa và Đặt nằm trên danh sách; ⋯ có thư mục thư viện, gói và các bảng.</value></data>
   <data name="SR_LIB_13" xml:space="preserve"><value>Khung bản vẽ (Plot frame)</value></data>
   <data name="SR_LIB_13_Help" xml:space="preserve"><value>Mở trang khung bản vẽ (Plot frame): khổ giấy, lề, lưới tham chiếu và khung tên của mọi plot frame, kể cả của thư viện. Tạo plot frame riêng của công ty, có các dòng lịch sử sửa đổi.</value></data>
-  <data name="SR_LIB_05" xml:space="preserve"><value>Nguồn thư viện</value></data>
-  <data name="SR_LIB_05_Help" xml:space="preserve"><value>Chọn các thư mục thư viện dcad đọc, thứ tự và thư mục nào bị khoá.</value></data>
-  <data name="SR_LIB_06" xml:space="preserve"><value>Nạp lại</value></data>
-  <data name="SR_LIB_06_Help" xml:space="preserve"><value>Đọc lại mọi thư mục thư viện (khi tệp bị đổi bên ngoài dcad).</value></data>
   <data name="RibbonGroup_library_libnew" xml:space="preserve"><value>Tạo mới</value></data>
   <data name="SR_LIB_02" xml:space="preserve"><value>Linh kiện mới</value></data>
-  <data name="SR_LIB_02_Help" xml:space="preserve"><value>Tạo linh kiện mới theo ba bước: loại, hình và chân, mã hàng. Cũng có thể chép từ linh kiện có sẵn.</value></data>
+  <data name="SR_LIB_02_Help" xml:space="preserve"><value>Tạo linh kiện mới trên một trang: chọn loại, nhập mã, gõ số chân ngay trên hình. Lưu và đặt là có ngay trong tay để đặt.</value></data>
   <data name="SR_LIB_03" xml:space="preserve"><value>Ký hiệu mới</value></data>
   <data name="SR_LIB_03_Help" xml:space="preserve"><value>Tạo ký hiệu mới: chọn nó vẽ cái gì và bắt đầu từ đâu, rồi vẽ trong trình soạn ký hiệu.</value></data>
-  <data name="SR_LIB_04" xml:space="preserve"><value>Tạo giắc nhanh</value></data>
-  <data name="SR_LIB_04_Help" xml:space="preserve"><value>Tạo linh kiện giắc từ số hàng, số cột và kiểu đánh số.</value></data>
-  <data name="SR_LIB_07" xml:space="preserve"><value>Sửa linh kiện</value></data>
-  <data name="SR_LIB_07_Help" xml:space="preserve"><value>Mở linh kiện của thiết bị đang chọn trong trình soạn linh kiện.</value></data>
   <data name="RibbonGroup_library_libproj" xml:space="preserve"><value>Thư viện dự án</value></data>
   <data name="SR_LIB_09" xml:space="preserve"><value>Cập nhật từ thư viện</value></data>
   <data name="SR_LIB_09_Help" xml:space="preserve"><value>Liệt kê linh kiện và ký hiệu trong dự án có bản mới hơn trong thư viện, cho xem thay đổi và cập nhật những cái bạn chọn.</value></data>
@@ -257,11 +229,6 @@
   <data name="SR_LIB_10_Help" xml:space="preserve"><value>Chép các linh kiện và ký hiệu tạo trong dự án này sang thư viện của bạn, để dự án khác dùng được.</value></data>
   <data name="SR_LIB_08" xml:space="preserve"><value>Dọn mục không dùng</value></data>
   <data name="SR_LIB_08_Help" xml:space="preserve"><value>Xoá các linh kiện và ký hiệu có trong dự án nhưng không còn dùng.</value></data>
-  <data name="RibbonGroup_library_libx" xml:space="preserve"><value>Trao đổi</value></data>
-  <data name="SR_LIB_11" xml:space="preserve"><value>Xuất gói</value></data>
-  <data name="SR_LIB_11_Help" xml:space="preserve"><value>Lưu một thư viện thành một tệp .dcadlib để gửi cho người khác.</value></data>
-  <data name="SR_LIB_12" xml:space="preserve"><value>Nhập gói</value></data>
-  <data name="SR_LIB_12_Help" xml:space="preserve"><value>Kiểm tra và cài một tệp .dcadlib thành thư viện.</value></data>
   <data name="RibbonTab_output" xml:space="preserve"><value>Xuất bản</value></data>
   <data name="RibbonGroup_output_outdoc" xml:space="preserve"><value>Tài liệu</value></data>
   <data name="SR_OUT_01" xml:space="preserve"><value>Xuất PDF</value></data>
@@ -306,6 +273,15 @@ Mọi số dây được khoá, nên đánh lại số không làm đổi số �
   <data name="SR_VIEW_10_Help" xml:space="preserve"><value>Hiện hoặc ẩn lưới; bám lưới bật riêng (F7).</value></data>
   <data name="SR_VIEW_11" xml:space="preserve"><value>Dấu lỗi DRC</value></data>
   <data name="SR_VIEW_11_Help" xml:space="preserve"><value>Hiện dấu lỗi kiểm tra trên các mục có lỗi.</value></data>
+  <data name="RibbonGroup_view_snap" xml:space="preserve"><value>Bắt điểm</value></data>
+  <data name="SR_HOME_17" xml:space="preserve"><value>Bắt lưới</value></data>
+  <data name="SR_HOME_17_Help" xml:space="preserve"><value>Bật: điểm nhấp và kéo bám vào lưới (F7).</value></data>
+  <data name="SR_HOME_18" xml:space="preserve"><value>Bắt đối tượng</value></data>
+  <data name="SR_HOME_18_Help" xml:space="preserve"><value>Bật: con trỏ tự bắt vào chân, đầu dây và đoạn dây gần đó (F3).</value></data>
+  <data name="SR_HOME_19" xml:space="preserve"><value>Vuông góc</value></data>
+  <data name="SR_HOME_19_Help" xml:space="preserve"><value>Bật: chỉ di chuyển theo phương ngang hoặc dọc (F8).</value></data>
+  <data name="SR_HOME_20" xml:space="preserve"><value>Lưới</value></data>
+  <data name="SR_HOME_20_Help" xml:space="preserve"><value>Bước lưới của trang. Chân ký hiệu thư viện nằm trên lưới 2,5 mm: giữ 2,5 mm hoặc bội số để dây khớp chân.</value></data>
   <data name="RibbonTab_wiretools" xml:space="preserve"><value>Công cụ dây</value></data>
   <data name="RibbonCaption_wiretools" xml:space="preserve"><value>Công cụ dây</value></data>
   <data name="RibbonGroup_wiretools_wire" xml:space="preserve"><value>Dây</value></data>

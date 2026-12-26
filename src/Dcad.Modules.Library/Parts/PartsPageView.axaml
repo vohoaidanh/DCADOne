@@ -32,38 +32,28 @@
     <Border Grid.ColumnSpan="3" Padding="8,6" BorderBrush="{DynamicResource ShCardLineBrush}" BorderThickness="0,0,0,1">
       <WrapPanel Orientation="Horizontal">
         <TextBox Width="260" Text="{Binding Search}" PlaceholderText="{x:Static loc:LibraryStrings.PartsSearch}" Margin="0,0,8,0" />
-        <Button Classes="primary" Content="{x:Static loc:LibraryStrings.PartsNew}" ToolTip.Tip="{x:Static loc:LibraryStrings.PartsNewTip}" Command="{Binding StartNewCommand}" Margin="0,0,4,0" />
-        <Button Content="{x:Static loc:LibraryStrings.PartsCopy}" ToolTip.Tip="{x:Static loc:LibraryStrings.PartsCopyTip}" Command="{Binding StartCopyCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,4,0" />
-        <Button Content="{x:Static loc:LibraryStrings.PartsDelete}" Command="{Binding DeleteCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,12,0" />
+        <Button Content="{x:Static loc:LibraryStrings.ActionEditPart}" Command="{Binding EditCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,12,0" />
         <Button Content="{x:Static loc:LibraryStrings.PartsImport}" ToolTip.Tip="{x:Static loc:LibraryStrings.PartsImportTip}" Click="OnImport" Margin="0,0,4,0" />
         <Button Content="{x:Static loc:LibraryStrings.PartsExport}" ToolTip.Tip="{x:Static loc:LibraryStrings.PartsExportTip}" Click="OnExport" Margin="0,0,12,0" />
         <Button Content="{x:Static loc:LibraryStrings.PartsFillDown}" ToolTip.Tip="{x:Static loc:LibraryStrings.PartsFillDownTip}" Click="OnFillDown" Margin="0,0,12,0" />
-        <TextBox Width="110" Text="{Binding FindText}" PlaceholderText="{x:Static loc:LibraryStrings.PartsFind}" Margin="0,0,4,0" />
-        <TextBox Width="110" Text="{Binding ReplaceText}" PlaceholderText="{x:Static loc:LibraryStrings.PartsReplaceWith}" Margin="0,0,4,0" />
-        <ComboBox x:Name="ReplaceColumns" Width="150" SelectedIndex="{Binding ReplaceColumn}" Margin="0,0,4,0" />
-        <Button Content="{x:Static loc:LibraryStrings.PartsReplace}" Command="{Binding ReplaceAllCommand}" />
+        <Button Content="{x:Static loc:LibraryStrings.PartsFindReplace}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBox Width="130" Text="{Binding FindText}" PlaceholderText="{x:Static loc:LibraryStrings.PartsFind}" />
+                <TextBox Width="130" Text="{Binding ReplaceText}" PlaceholderText="{x:Static loc:LibraryStrings.PartsReplaceWith}" />
+                <ComboBox x:Name="ReplaceColumns" Width="170" SelectedIndex="{Binding ReplaceColumn}" />
+                <Button Classes="primary" Content="{x:Static loc:LibraryStrings.PartsReplace}" Command="{Binding ReplaceAllCommand}" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
       </WrapPanel>
     </Border>
 
-    <!-- messages, new part, delete question, import preview -->
+    <!-- messages, import preview -->
     <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="8,4" Spacing="4">
       <TextBlock Text="{Binding Message}" IsVisible="{Binding HasMessage}" Classes.error="{Binding MessageIsError}" TextWrapping="Wrap" />
-      <Border Classes="card" Padding="10,8" IsVisible="{Binding IsCreating}">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <TextBlock Text="{Binding NewTitle}" VerticalAlignment="Center" FontWeight="SemiBold" />
-          <TextBox Width="160" Text="{Binding NewMaker}" PlaceholderText="{x:Static loc:LibraryStrings.FieldMaker}" />
-          <TextBox Width="160" Text="{Binding NewNumber}" PlaceholderText="{x:Static loc:LibraryStrings.FieldPartNumber}" />
-          <Button Classes="primary" Content="{x:Static loc:LibraryStrings.PartsCreate}" Command="{Binding CreateCommand}" IsDefault="True" />
-          <Button Content="{x:Static loc:LibraryStrings.PartsCancel}" Command="{Binding CancelNewCommand}" />
-        </StackPanel>
-      </Border>
-      <Border Classes="card" Padding="10,8" IsVisible="{Binding HasPendingDelete}">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <TextBlock Text="{Binding DeleteQuestion}" VerticalAlignment="Center" />
-          <Button Classes="primary" Content="{x:Static loc:LibraryStrings.PartsDelete}" Command="{Binding ConfirmDeleteCommand}" />
-          <Button Content="{x:Static loc:LibraryStrings.PartsCancel}" Command="{Binding CancelDeleteCommand}" />
-        </StackPanel>
-      </Border>
       <Border Classes="card" Padding="10,8" IsVisible="{Binding HasImport}">
         <StackPanel Spacing="6">
           <StackPanel Orientation="Horizontal" Spacing="8">

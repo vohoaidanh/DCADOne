@@ -80,7 +80,12 @@ public static class RibbonContexts
 {
     /// <summary>Shown while a document of this kind is the active tab (the part editor's Draw tab):
     /// <c>document:&lt;kind id&gt;</c>.</summary>
-    public static string Document(string documentKind) => "document:" + documentKind;
+    public static string Document(string documentKind) => Prefix + documentKind;
+
+    /// <summary>Whether the context is a document of a kind, not a selection.</summary>
+    public static bool IsDocument(string context) => context is not null && context.StartsWith(Prefix, StringComparison.Ordinal);
+
+    private const string Prefix = "document:";
 }
 
 /// <summary>A group added to a tab another contribution owns (e.g. a plugin's group on the Home tab); it comes after

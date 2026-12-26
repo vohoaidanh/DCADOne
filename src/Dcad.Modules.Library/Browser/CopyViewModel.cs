@@ -4,7 +4,6 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Dcad.Core;
 using Dcad.Modules.Library.Catalog;
 
 namespace Dcad.Modules.Library.Browser;
@@ -13,8 +12,8 @@ namespace Dcad.Modules.Library.Browser;
 public sealed record CopyTarget(string Id, string Name, bool IsProject);
 
 /// <summary>
-/// LB-09, the Copy to library / Duplicate dialog, shown inside the manager: the target, the new id (Duplicate), whether
-/// the symbols go too. An id the target already has is said at once and Copy stays off.
+/// LB-09, the Copy to library dialog, shown inside the manager: the target and whether the symbols go too. An id the target already has is
+/// said at once and Copy stays off. (A part under another number is made on the page of a new one, CR-56.)
 /// </summary>
 public sealed partial class CopyViewModel : ObservableObject
 {
@@ -29,11 +28,6 @@ public sealed partial class CopyViewModel : ObservableObject
     private CopyTarget? _target;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Error), nameof(CanCopy))]
-    [NotifyCanExecuteChangedFor(nameof(CopyCommand))]
-    private string _newId;
-
-    [ObservableProperty]
     private bool _copySymbols = true;
 
     [ObservableProperty]
@@ -42,7 +36,6 @@ public sealed partial class CopyViewModel : ObservableObject
 
     public CopyViewModel(
         LibraryEntry entry,
-        bool duplicate,
         string sourceName,
         IReadOnlyList<CopyTarget> targets,
         Func<CopyTarget, string, bool> exists,
@@ -57,19 +50,15 @@ public sealed partial class CopyViewModel : ObservableObject
         _exists = exists;
         _copy = copy;
         _close = close;
-        IsDuplicate = duplicate;
         What = $"{entry.Id} ({sourceName})";
         Targets = targets;
         _target = targets.Count > 0 ? targets[0] : null;
-        _newId = duplicate ? entry.Id + "-copy" : entry.Id;
     }
-
-    public bool IsDuplicate { get; }
 
     private readonly string? _title;
 
-    /// <summary>Copy, Duplicate, or the title a caller gives (Promote to library, LB-31).</summary>
-    public string Title => _title ?? (IsDuplicate ? LibraryStrings.DuplicateTitle : LibraryStrings.CopyTitle);
+    /// <summary>Copy, or the title a caller gives (Promote to library, LB-31).</summary>
+    public string Title => _title ?? LibraryStrings.CopyTitle;
 
     public string What { get; }
 
@@ -83,13 +72,10 @@ public sealed partial class CopyViewModel : ObservableObject
 
     private string? Validation =>
         Target is not { } target ? LibraryStrings.NoTarget
-        : !PartId.TryParse(NewId.Trim(), out _) ? LibraryStrings.Format(LibraryStrings.BadId, NewId)
-        : _exists(target, NewId.Trim()) ? LibraryStrings.Format(LibraryStrings.AlreadyIn, NewId.Trim(), target.Name)
+        : _exists(target, _entry.Id) ? LibraryStrings.Format(LibraryStrings.AlreadyIn, _entry.Id, target.Name)
         : null;
 
     partial void OnTargetChanged(CopyTarget? value) => Failure = null;
-
-    partial void OnNewIdChanged(string value) => Failure = null;
 
     [RelayCommand(CanExecute = nameof(CanCopy))]
     private void Copy()
@@ -101,8 +87,6 @@ public sealed partial class CopyViewModel : ObservableObject
 
         var copy = part with
         {
-            Id = PartId.Parse(NewId.Trim()),
-            Revision = IsDuplicate ? 1 : part.Revision,
             SourceLibrary = target.IsProject ? part.SourceLibrary : target.Id,
         };
         Failure = _copy(target, copy, CopySymbols);

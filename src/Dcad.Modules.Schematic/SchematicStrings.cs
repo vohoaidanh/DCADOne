@@ -14,6 +14,52 @@ public static class SchematicStrings
     private static readonly ResourceManager Resources = new("Dcad.Modules.Schematic.Resources.SchematicStrings", typeof(SchematicStrings).Assembly);
 
     /// <summary>Workspace selector (SH-04).</summary>
+    public static string DeviceEditPart => Get(nameof(DeviceEditPart));
+
+    public static string ProjectAddPage => Get(nameof(ProjectAddPage));
+
+    public static string ToolOptionUsedStyles => Get(nameof(ToolOptionUsedStyles));
+
+    public static string ToolOptionMore => Get(nameof(ToolOptionMore));
+
+    public static string ToolOptionStyleTip => Get(nameof(ToolOptionStyleTip));
+
+    public static string SecondWireRemembered => Get(nameof(SecondWireRemembered));
+
+    public static string PartAssigned => Get(nameof(PartAssigned));
+
+    public static string PropertiesDeviceMore => Get(nameof(PropertiesDeviceMore));
+
+    public static string PaletteCommon => Get(nameof(PaletteCommon));
+
+    public static string PaletteCommonAdd => Get(nameof(PaletteCommonAdd));
+
+    public static string PaletteCommonRemove => Get(nameof(PaletteCommonRemove));
+
+    public static string ToolOptionPiecesLeft => Get(nameof(ToolOptionPiecesLeft));
+
+    public static string PaletteTabTitle => Get(nameof(PaletteTabTitle));
+
+    public static string PaletteSearch => Get(nameof(PaletteSearch));
+
+    public static string PaletteSearchTip => Get(nameof(PaletteSearchTip));
+
+    public static string PaletteItemTip => Get(nameof(PaletteItemTip));
+
+    public static string PaletteParts => Get(nameof(PaletteParts));
+
+    public static string PaletteNothing => Get(nameof(PaletteNothing));
+
+    public static string PaletteNoProject => Get(nameof(PaletteNoProject));
+
+    public static string PaletteNew => Get(nameof(PaletteNew));
+
+    public static string PaletteNewTip => Get(nameof(PaletteNewTip));
+
+    public static string PaletteAll => Get(nameof(PaletteAll));
+
+    public static string PaletteAllTip => Get(nameof(PaletteAllTip));
+
     public static string RevisionHint => Get(nameof(RevisionHint));
 
     public static string RevisionAdd => Get(nameof(RevisionAdd));

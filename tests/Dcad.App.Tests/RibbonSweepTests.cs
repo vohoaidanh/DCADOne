@@ -38,7 +38,9 @@ public sealed class RibbonSweepTests
         var failed = new List<string>();
         var commands = shell.Ribbon.Tabs.Concat(shell.Ribbon.ContextTabs).SelectMany(t => t.Groups).SelectMany(g => g.Items)
             .Where(i => i.CommandName is { Length: > 0 } name && !name.StartsWith("FRAMEEDIT", StringComparison.Ordinal) && !name.StartsWith("PARTEDIT", StringComparison.Ordinal))
-            .Select(i => i.CommandName!).Distinct(StringComparer.Ordinal).ToList();
+            .Select(i => i.CommandName!)
+            .Concat(["EDITCOMPONENT", "NEWCONNECTOR", "LIBSOURCES", "LIBRELOAD", "LIBIMPORT", "LIBEXPORT", "PARTS", "PRODUCTGROUPS", "FUNCTIONTYPES"]) // the Library page's, off the ribbon (CR-56)
+            .Distinct(StringComparer.Ordinal).ToList();
         Assert.True(commands.Count > 100, $"Only {commands.Count} commands were found on the ribbon.");
         foreach (var command in commands)
         {

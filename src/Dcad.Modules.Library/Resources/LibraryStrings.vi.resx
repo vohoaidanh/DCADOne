@@ -62,9 +62,6 @@
   <data name="ProblemsCount" xml:space="preserve"><value>{0} lỗi</value></data>
   <data name="ShadowNote" xml:space="preserve"><value>Dòng xám bị một thư viện đứng trên che</value></data>
   <data name="HiddenBy" xml:space="preserve"><value>Bị "{0}" che: thư viện đó có cùng mã và đứng trước.</value></data>
-  <data name="ReadOnlyBundled" xml:space="preserve"><value>Thư viện kèm theo chỉ đọc.</value></data>
-  <data name="ReadOnlySource" xml:space="preserve"><value>"{0}" chỉ đọc.</value></data>
-  <data name="ReadOnlyBuiltIn" xml:space="preserve"><value>Linh kiện có sẵn chỉ đọc.</value></data>
   <data name="TabGeneral" xml:space="preserve"><value>Chung</value></data>
   <data name="TabPins" xml:space="preserve"><value>Chân</value></data>
   <data name="TabFunctions" xml:space="preserve"><value>Chức năng</value></data>
@@ -85,7 +82,7 @@
   <data name="FieldPins" xml:space="preserve"><value>Chân</value></data>
   <data name="FieldLibrary" xml:space="preserve"><value>Thư viện</value></data>
   <data name="StatusComplete" xml:space="preserve"><value>Đầy đủ</value></data>
-  <data name="StatusPartial" xml:space="preserve"><value>Thiếu một phần dữ liệu</value></data>
+  <data name="StatusPartial" xml:space="preserve"><value>Thiếu dữ liệu</value></data>
   <data name="StatusDraft" xml:space="preserve"><value>Nháp</value></data>
   <data name="PinColumn" xml:space="preserve"><value>Chân</value></data>
   <data name="PinNameColumn" xml:space="preserve"><value>Tên</value></data>
@@ -101,7 +98,6 @@
   <data name="NoPart" xml:space="preserve"><value>Chưa linh kiện nào trong thư viện dùng nó.</value></data>
   <data name="NothingSelected" xml:space="preserve"><value>Chọn một linh kiện để xem.</value></data>
   <data name="NoMatch" xml:space="preserve"><value>Không có kết quả. Xoá ô tìm hoặc chọn “Tất cả thư viện”.</value></data>
-  <data name="SourcesButton" xml:space="preserve"><value>Nguồn…</value></data>
   <data name="ProblemsTitle" xml:space="preserve"><value>Lỗi thư viện</value></data>
   <data name="Close" xml:space="preserve"><value>Đóng</value></data>
   <data name="ActionPlace" xml:space="preserve"><value>Đặt</value></data>
@@ -109,18 +105,14 @@
   <data name="ActionDuplicate" xml:space="preserve"><value>Nhân bản…</value></data>
   <data name="ActionCopy" xml:space="preserve"><value>Chép vào thư viện…</value></data>
   <data name="ActionDelete" xml:space="preserve"><value>Xoá</value></data>
-  <data name="ActionUsedIn" xml:space="preserve"><value>Dùng ở đâu</value></data>
   <data name="DeleteConfirm" xml:space="preserve"><value>Xoá {0} khỏi "{1}"? File được đưa vào thùng rác.</value></data>
   <data name="DeleteConfirmProject" xml:space="preserve"><value>Bỏ {0} khỏi dự án?</value></data>
   <data name="Deleted" xml:space="preserve"><value>Đã xoá {0}.</value></data>
   <data name="CopyTitle" xml:space="preserve"><value>Chép vào thư viện</value></data>
-  <data name="DuplicateTitle" xml:space="preserve"><value>Nhân bản linh kiện</value></data>
   <data name="CopyTo" xml:space="preserve"><value>Tới</value></data>
-  <data name="NewId" xml:space="preserve"><value>Mã mới</value></data>
   <data name="CopySymbols" xml:space="preserve"><value>Chép cả các ký hiệu nó dùng</value></data>
   <data name="CopyButton" xml:space="preserve"><value>Chép</value></data>
   <data name="AlreadyIn" xml:space="preserve"><value>{0} đã có trong "{1}".</value></data>
-  <data name="BadId" xml:space="preserve"><value>"{0}" không phải mã linh kiện (hãng/tên).</value></data>
   <data name="Copied" xml:space="preserve"><value>Đã chép {0} vào "{1}".</value></data>
   <data name="NoTarget" xml:space="preserve"><value>Không có thư viện nào ghi được: thêm hoặc mở khoá một thư viện trong Nguồn…</value></data>
   <data name="Save" xml:space="preserve"><value>Lưu</value></data>
@@ -130,7 +122,6 @@
   <data name="SavesTo" xml:space="preserve"><value>lưu vào "{0}"</value></data>
   <data name="Saved" xml:space="preserve"><value>Đã lưu {0}.</value></data>
   <data name="Discarded" xml:space="preserve"><value>Đã bỏ các thay đổi chưa lưu của {0}.</value></data>
-  <data name="DuplicateToEdit" xml:space="preserve"><value>Nhân bản để sửa…</value></data>
   <data name="ReloadFailed" xml:space="preserve"><value>Không đọc được thư viện: {0}</value></data>
   <data name="CheckCategoryEmpty" xml:space="preserve"><value>Linh kiện chưa có nhóm.</value></data>
   <data name="CheckIdEmpty" xml:space="preserve"><value>Linh kiện chưa có mã định danh.</value></data>
@@ -159,9 +150,9 @@
   <data name="NewPartIdInvalid" xml:space="preserve"><value>Hãng và mã linh kiện không tạo được mã định danh hợp lệ.</value></data>
   <data name="NewPartNoTarget" xml:space="preserve"><value>Không có thư viện nào ghi được: thêm một thư viện trong Cài đặt ▸ Thư viện, hoặc mở một dự án.</value></data>
   <data name="NewPartSaveIn" xml:space="preserve"><value>Lưu vào</value></data>
-  <data name="NewPartTitle" xml:space="preserve"><value>Tạo linh kiện</value></data>
+  <data name="NewPartTitle" xml:space="preserve"><value>Linh kiện mới</value></data>
   <data name="SectionGeneral" xml:space="preserve"><value>Linh kiện</value></data>
-  <data name="ActionEditPart" xml:space="preserve"><value>Mở trong trình sửa</value></data>
+  <data name="ActionEditPart" xml:space="preserve"><value>Sửa…</value></data>
   <data name="ActionNewPart" xml:space="preserve"><value>Linh kiện mới…</value></data>
   <data name="SavePartStep" xml:space="preserve"><value>Lưu linh kiện {0}</value></data>
   <data name="StepUseSymbol" xml:space="preserve"><value>Vẽ {0} bằng {1}</value></data>
@@ -301,12 +292,10 @@
   <data name="PasteBadCell" xml:space="preserve"><value>Dòng {0}: ô {1} không hợp lệ; chưa dán gì.</value></data>
   <data name="StepPastePins" xml:space="preserve"><value>Dán {0} chân</value></data>
   <data name="StepRenamePins" xml:space="preserve"><value>Đổi tên chân: {0} thành {1}</value></data>
-  <data name="AskAddPins" xml:space="preserve"><value>Chân cần thêm (1..24, hoặc mẫu và số lượng: A{n} 8, X1.{n} 12): </value></data>
-  <data name="AskRenamePins" xml:space="preserve"><value>Đổi tên chân - tìm=thay (X=X1.): </value></data>
   <data name="PatternInvalid" xml:space="preserve"><value>Mẫu không tạo ra chân nào; hãy dùng 1..24, hoặc {n} / {a} kèm số lượng.</value></data>
-  <data name="ActionAddPins" xml:space="preserve"><value>Thêm chân…</value></data>
+  <data name="ActionAddPins" xml:space="preserve"><value>Thêm chân</value></data>
   <data name="ActionPaste" xml:space="preserve"><value>Dán</value></data>
-  <data name="ActionRenamePins" xml:space="preserve"><value>Đổi tên…</value></data>
+  <data name="ActionRenamePins" xml:space="preserve"><value>Đổi tên hàng loạt…</value></data>
   <data name="ActionDeletePin" xml:space="preserve"><value>Xoá</value></data>
   <data name="RibGroupConnection" xml:space="preserve"><value>Kết nối</value></data>
   <data name="RibPin" xml:space="preserve"><value>Chân</value></data>
@@ -414,7 +403,6 @@
   <data name="UpdateStep" xml:space="preserve"><value>Cập nhật {0} mục từ thư viện</value></data>
   <data name="UpdateDone" xml:space="preserve"><value>Đã cập nhật {0} mục từ thư viện.</value></data>
   <data name="UpdateNothing" xml:space="preserve"><value>Mọi thứ đều mới nhất.</value></data>
-  <data name="ActionUpdateFromLibrary" xml:space="preserve"><value>Cập nhật từ thư viện…</value></data>
   <data name="PurgeTitle" xml:space="preserve"><value>Dọn mục không dùng</value></data>
   <data name="PurgePart" xml:space="preserve"><value>linh kiện</value></data>
   <data name="PurgeSymbol" xml:space="preserve"><value>ký hiệu</value></data>
@@ -473,8 +461,6 @@
   <data name="ChipPartial" xml:space="preserve"><value>Thiếu</value></data>
   <data name="ChipDraft" xml:space="preserve"><value>Nháp</value></data>
   <data name="ChipAttention" xml:space="preserve"><value>Cần xử lý</value></data>
-  <data name="ViewCards" xml:space="preserve"><value>Thẻ</value></data>
-  <data name="ViewList" xml:space="preserve"><value>Danh sách</value></data>
   <data name="ChipAll" xml:space="preserve"><value>Tất cả</value></data>
   <data name="StatusLabel" xml:space="preserve"><value>Trạng thái</value></data>
   <data name="SourceProjectShort" xml:space="preserve"><value>Dự án</value></data>
@@ -493,7 +479,6 @@
   <data name="ChangesPinsRemoved" xml:space="preserve"><value>Chân bỏ: {0}</value></data>
   <data name="ChangesPinsRenamed" xml:space="preserve"><value>Chân đổi tên: {0}</value></data>
   <data name="ChangeUndone" xml:space="preserve"><value>Đã hoàn tác: {0}</value></data>
-  <data name="AskPartId" xml:space="preserve"><value>Mã linh kiện (namespace/id):</value></data>
   <data name="PartsColumnGroup" xml:space="preserve"><value>Nhóm sản phẩm</value></data>
   <data name="PartsColumnReadOnly" xml:space="preserve"><value>Không sửa được {0} trong bảng.</value></data>
   <data name="PartsValueInvalid" xml:space="preserve"><value>'{0}' không phải là giá trị của {1}.</value></data>
@@ -539,27 +524,17 @@
   <data name="PartsDepth" xml:space="preserve"><value>Sâu (mm)</value></data>
   <data name="PartsMounting" xml:space="preserve"><value>Kiểu lắp</value></data>
   <data name="PartsAddFieldHint" xml:space="preserve"><value>tên = giá trị; đơn vị (nếu có) cho biết đại lượng (Điện trở cuộn dây = 7.2 Ω).</value></data>
-  <data name="PartsTitle" xml:space="preserve"><value>Linh kiện</value></data>
+  <data name="PartsTitle" xml:space="preserve"><value>Bảng linh kiện</value></data>
   <data name="PartsAllGroups" xml:space="preserve"><value>Tất cả linh kiện</value></data>
   <data name="PartsCount" xml:space="preserve"><value>{0} linh kiện</value></data>
-  <data name="PartsNewInGroup" xml:space="preserve"><value>Linh kiện mới trong {0}</value></data>
-  <data name="PartsCopyInGroup" xml:space="preserve"><value>Bản sao của {0}</value></data>
-  <data name="PartsDeleteQuestion" xml:space="preserve"><value>Xoá {0} khỏi thư viện {1}? Các dự án vẫn giữ bản sao riêng.</value></data>
   <data name="PartsImportSummary" xml:space="preserve"><value>{0} mới, {1} thay đổi, {2} giữ nguyên, {3} lỗi</value></data>
   <data name="PartsImportAccept" xml:space="preserve"><value>Lưu {0} linh kiện</value></data>
   <data name="PartsExported" xml:space="preserve"><value>Đã xuất {0} linh kiện ra {1}.</value></data>
-  <data name="PartsNoId" xml:space="preserve"><value>Hãy nhập hãng và mã linh kiện: chúng tạo nên id của linh kiện.</value></data>
-  <data name="PartsExists" xml:space="preserve"><value>{0} đã có trong thư viện.</value></data>
   <data name="PartsSavedOne" xml:space="preserve"><value>Đã lưu {0}.</value></data>
   <data name="PartsSaved" xml:space="preserve"><value>Đã lưu {0} linh kiện.</value></data>
-  <data name="PartsDeleted" xml:space="preserve"><value>Đã xoá {0}.</value></data>
   <data name="PartsReadOnlySource" xml:space="preserve"><value>{0} nằm trong {1}, thư viện chỉ đọc; hãy sao chép sang thư viện của bạn trước.</value></data>
   <data name="PartsNoWritable" xml:space="preserve"><value>Hãy thêm một thư viện của bạn trước (Cài đặt ▸ Thư viện): linh kiện mới được lưu ở đó.</value></data>
   <data name="PartsSearch" xml:space="preserve"><value>Tìm id, hãng, mã, mô tả</value></data>
-  <data name="PartsNew" xml:space="preserve"><value>Linh kiện mới</value></data>
-  <data name="PartsNewTip" xml:space="preserve"><value>Linh kiện mới trong nhóm đang chọn bên trái, có sẵn các chức năng khởi đầu của nhóm và chân của chúng.</value></data>
-  <data name="PartsCopy" xml:space="preserve"><value>Sao chép từ…</value></data>
-  <data name="PartsCopyTip" xml:space="preserve"><value>Linh kiện mới mang mọi trường của linh kiện đang chọn; nhập hãng và mã của nó.</value></data>
   <data name="PartsDelete" xml:space="preserve"><value>Xoá</value></data>
   <data name="PartsImport" xml:space="preserve"><value>Nhập…</value></data>
   <data name="PartsImportTip" xml:space="preserve"><value>Đọc linh kiện từ tệp CSV có dòng tiêu đề là khoá cột (id, group, maker, partNumber, …). Xem trước những gì thay đổi trước khi lưu.</value></data>
@@ -570,7 +545,6 @@
   <data name="PartsFind" xml:space="preserve"><value>Tìm</value></data>
   <data name="PartsReplaceWith" xml:space="preserve"><value>Thay bằng</value></data>
   <data name="PartsReplace" xml:space="preserve"><value>Thay trong cột</value></data>
-  <data name="PartsCreate" xml:space="preserve"><value>Tạo</value></data>
   <data name="PartsCancel" xml:space="preserve"><value>Huỷ</value></data>
   <data name="PartsEmpty" xml:space="preserve"><value>Chưa có linh kiện nào. Linh kiện mới tạo một cái có sẵn chức năng của nhóm; Nhập đọc nhiều cái từ tệp.</value></data>
   <data name="PartsNoSelection" xml:space="preserve"><value>Chọn một linh kiện để xem chi tiết.</value></data>
@@ -763,25 +737,20 @@
   <data name="RibSymbolCaption" xml:space="preserve"><value>TRÌNH SỬA KÝ HIỆU</value></data>
   <data name="ReadOnlySymbol" xml:space="preserve"><value>Ký hiệu này thuộc thư viện chỉ đọc.</value></data>
   <data name="PromptSelectSymbol" xml:space="preserve"><value>Chọn · bấm vào chân hoặc hình · kéo để dời · Del để xoá</value></data>
-  <data name="PartStepKind" xml:space="preserve"><value>1  Loại</value></data>
-  <data name="PartStepPieces" xml:space="preserve"><value>2  Hình và chân</value></data>
-  <data name="PartStepNumber" xml:space="preserve"><value>3  Mã hàng</value></data>
-  <data name="StepNext" xml:space="preserve"><value>Tiếp →</value></data>
-  <data name="StepBack" xml:space="preserve"><value>← Lùi</value></data>
-  <data name="NewPartOpenEditor" xml:space="preserve"><value>Mở trình sửa đầy đủ…</value></data>
+  <data name="NewPartOpenEditor" xml:space="preserve"><value>Mọi thông tin…</value></data>
   <data name="PartKindSearch" xml:space="preserve"><value>Tìm loại: rơ-le, van, ắc quy…</value></data>
   <data name="PartCopyExisting" xml:space="preserve"><value>Chép từ linh kiện có sẵn…</value></data>
-  <data name="PartToDoKind" xml:space="preserve"><value>Hãy chọn loại linh kiện.</value></data>
+  <data name="PartToDoKind" xml:space="preserve"><value>Hãy chọn loại</value></data>
   <data name="PartToDoPins" xml:space="preserve"><value>Hãy nhập các chân, hoặc thêm một phần.</value></data>
-  <data name="PartToDoMaker" xml:space="preserve"><value>Hãy nhập hãng.</value></data>
-  <data name="PartToDoNumber" xml:space="preserve"><value>Hãy nhập mã linh kiện.</value></data>
+  <data name="PartToDoMaker" xml:space="preserve"><value>Còn thiếu hãng</value></data>
+  <data name="PartToDoNumber" xml:space="preserve"><value>Còn thiếu mã linh kiện</value></data>
   <data name="PartPins" xml:space="preserve"><value>Chân</value></data>
   <data name="PartPinsHint" xml:space="preserve"><value>Cách nhau bằng dấu phẩy; 1..48 là 48 chân, X2.1..X2.24 là các chân của giắc thứ hai X2.</value></data>
-  <data name="PartValues" xml:space="preserve"><value>THÔNG SỐ KỸ THUẬT</value></data>
+  <data name="PartValues" xml:space="preserve"><value>Thông số kỹ thuật (không bắt buộc)</value></data>
   <data name="PartNotNeeded" xml:space="preserve"><value>không bắt buộc</value></data>
   <data name="PiecesHint" xml:space="preserve"><value>Mỗi phần được vẽ bằng một ký hiệu. Nhập số chân in trên linh kiện cho từng điểm nối.</value></data>
   <data name="PieceChangeDrawing" xml:space="preserve"><value>Đổi hình…</value></data>
-  <data name="PieceDrawNew" xml:space="preserve"><value>Vẽ hình mới…</value></data>
+  <data name="PieceDrawNew" xml:space="preserve"><value>Tự vẽ hình…</value></data>
   <data name="PieceAdd" xml:space="preserve"><value>+ Thêm một phần…</value></data>
   <data name="PieceRemove" xml:space="preserve"><value>Bỏ phần này</value></data>
   <data name="PieceNoDrawing" xml:space="preserve"><value>hộp trơn</value></data>
@@ -797,10 +766,8 @@
   <data name="ChannelsPinTaken" xml:space="preserve"><value>Chân {0} đã được dùng.</value></data>
   <data name="ChannelsPreviewOne" xml:space="preserve"><value>Sẽ thêm {0}, chân {1}</value></data>
   <data name="ChannelsPreview" xml:space="preserve"><value>Sẽ thêm {0} … {1}, chân {2} … {3}</value></data>
-  <data name="ChannelsOtherPins" xml:space="preserve"><value>Chân khác</value></data>
-  <data name="ChannelsOtherPinsHint" xml:space="preserve"><value>không dùng, dự phòng: 49, 50..52</value></data>
-  <data name="ChannelsNone" xml:space="preserve"><value>Chưa có kênh nào. Hãy chọn loại, số lượng, chân đầu rồi bấm Thêm.</value></data>
-  <data name="ChannelsCount" xml:space="preserve"><value>{0} kênh{1}: {2}</value></data>
+  <data name="ChannelsNone" xml:space="preserve"><value>Chưa có chân nào: thêm một dãy ở trên, hoặc chép bảng chân của datasheet trong Excel rồi dán vào đây.</value></data>
+  <data name="ChannelsCount" xml:space="preserve"><value>{0} chân{1}: {2}</value></data>
   <data name="ChannelsPicked" xml:space="preserve"><value>Đang chọn {0}</value></data>
   <data name="ChannelsAdd" xml:space="preserve"><value>Thêm</value></data>
   <data name="ChannelType" xml:space="preserve"><value>Loại</value></data>
@@ -811,13 +778,38 @@
   <data name="ChannelPins" xml:space="preserve"><value>Chân</value></data>
   <data name="ChannelsRemovePicked" xml:space="preserve"><value>Xoá</value></data>
   <data name="ChannelsRemovePickedTip" xml:space="preserve"><value>Xoá các kênh đang chọn (Delete)</value></data>
-  <data name="ChannelsPickTip" xml:space="preserve"><value>Bấm để chọn dòng; giữ Shift hoặc Ctrl để chọn nhiều</value></data>
-  <data name="PartToDoChannels" xml:space="preserve"><value>Hãy thêm các kênh, hoặc nhập các chân.</value></data>
-  <data name="ChannelsConnectors" xml:space="preserve"><value>(số chân: {0})</value></data>
-  <data name="ChannelsConnectorHint" xml:space="preserve"><value>X2.1 = chân 1 của giắc X2</value></data>
+  <data name="ChannelsPickTip" xml:space="preserve"><value>Chọn dòng. Giữ Shift để chọn cả đoạn từ dòng trước.</value></data>
+  <data name="PartToDoChannels" xml:space="preserve"><value>Hãy thêm các chân.</value></data>
+  <data name="ChannelsConnectors" xml:space="preserve"><value>({0})</value></data>
   <data name="ChannelAlso" xml:space="preserve"><value>Cũng dùng làm</value></data>
   <data name="ChannelsAlso" xml:space="preserve"><value>Cũng dùng làm…</value></data>
   <data name="ChannelAlsoTitle" xml:space="preserve"><value>Kênh này còn chuyển được sang:</value></data>
   <data name="ChannelAlsoTip" xml:space="preserve"><value>Các loại khác mà kênh này chuyển sang được trong dự án</value></data>
   <data name="VocabularyConnection" xml:space="preserve"><value>Dây bắt vào</value></data>
+  <data name="NewPartStart" xml:space="preserve"><value>Chọn loại ở bên trái. Hình, chân và các ô cần điền tự hiện ra: chỉ cần nhập mã là đặt được.</value></data>
+  <data name="PartPinsTitle" xml:space="preserve"><value>Chân: số in trên linh kiện</value></data>
+  <data name="PiecePointTip" xml:space="preserve"><value>Số in tại chân này (điểm nối {0} của ký hiệu)</value></data>
+  <data name="EditPartTitle" xml:space="preserve"><value>Sửa linh kiện</value></data>
+  <data name="EditAlsoIn" xml:space="preserve"><value>Sửa cả trong {0}</value></data>
+  <data name="EditPartSelect" xml:space="preserve"><value>Hãy chọn một thiết bị đã có linh kiện, hoặc gõ mã linh kiện</value></data>
+  <data name="EditPartCopied" xml:space="preserve"><value>{0} chỉ đọc, nên phần sửa được lưu vào {1} và dùng thay cho bản gốc. Bản gốc vẫn giữ nguyên.</value></data>
+  <data name="ChannelPlainPin" xml:space="preserve"><value>Chỉ là chân (dự phòng)</value></data>
+  <data name="ChannelsPreviewPlain" xml:space="preserve"><value>Thêm các chân {0}, không vẽ gì trên đó</value></data>
+  <data name="ChannelConnector" xml:space="preserve"><value>Giắc</value></data>
+  <data name="ChannelsPaste" xml:space="preserve"><value>Dán từ Excel</value></data>
+  <data name="ChannelsPasteTip" xml:space="preserve"><value>Chép bảng chân (chân, tên, và loại nếu có) trong Excel hay datasheet rồi bấm vào đây hoặc Ctrl+V. Chân đã có trong bảng thì được sửa lại.</value></data>
+  <data name="ChannelsPasted" xml:space="preserve"><value>Đã dán {0} chân.</value></data>
+  <data name="ChannelsPastedUnknown" xml:space="preserve"><value>Đã dán {0} chân. Các dòng đang chọn ({1}) chưa rõ loại: hãy chọn loại ở trên.</value></data>
+  <data name="ChannelsPastedKept" xml:space="preserve"><value>Đã dán {0} chân; {1} chân giữ nguyên vì thuộc một mục có nhiều chân.</value></data>
+  <data name="ChannelsPasteNothing" xml:space="preserve"><value>Không có bảng chân để dán: hãy chép các dòng trong Excel trước.</value></data>
+  <data name="PieceAddOther" xml:space="preserve"><value>+ Thứ khác bên trong (rơ-le, cầu chì)…</value></data>
+  <data name="ChannelsPickAll" xml:space="preserve"><value>Chọn tất cả các dòng, hoặc bỏ chọn</value></data>
+  <data name="MoreButton" xml:space="preserve"><value>⋯ Khác</value></data>
+  <data name="MoreTip" xml:space="preserve"><value>Việc làm với cả thư viện: thư mục, gói, bảng</value></data>
+  <data name="MoreSources" xml:space="preserve"><value>Thư mục thư viện…</value></data>
+  <data name="MoreBulk" xml:space="preserve"><value>Sửa nhiều linh kiện trong bảng</value></data>
+  <data name="MoreGroups" xml:space="preserve"><value>Nhóm sản phẩm</value></data>
+  <data name="MoreTypes" xml:space="preserve"><value>Loại chức năng</value></data>
+  <data name="MoreCards" xml:space="preserve"><value>Hiện dạng thẻ</value></data>
+  <data name="PartsFindReplace" xml:space="preserve"><value>Tìm và thay…</value></data>
 </root>

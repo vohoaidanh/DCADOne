@@ -25,6 +25,8 @@
   <!-- CR-45: the opposite of ShPanelPadding - a navigator whose lines run from edge to edge takes the padding back. -->
   <Thickness x:Key="ShPanelBleed">-10,-8,-14,-8</Thickness>
   <Thickness x:Key="ShNavBarPadding">10,8</Thickness>
+  <Thickness x:Key="ShPaletteMargin">8,0,8,4</Thickness>
+  <x:Double x:Key="ShPaletteCellHeight">73</x:Double>
   <x:Double x:Key="ShNavGroupHeight">28</x:Double>
   <x:Double x:Key="ShNavPieceHeight">23</x:Double>
   <x:Double x:Key="ShNavFieldHeight">30</x:Double>

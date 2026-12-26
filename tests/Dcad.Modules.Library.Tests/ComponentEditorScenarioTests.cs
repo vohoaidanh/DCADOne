@@ -57,7 +57,6 @@ public sealed class ComponentEditorScenarioTests
         }
 
         dialog.SelectedTarget = dialog.Targets.Single(t => t.Value == "user.local");
-        dialog.NextCommand.Execute(null);
         Assert.True(dialog.OpenEditorCommand.CanExecute(null), dialog.ToDo);
         dialog.OpenEditorCommand.Execute(null);
         var session = new PartEditSession(dialog.Result!.Value.Part, PartEditorOpening.TargetOf(host, dialog.Result!.Value.Target), isNew: true, PartEditorOpening.CheckSources(host));
@@ -177,7 +176,6 @@ public sealed class ComponentEditorScenarioTests
         var dialog = new NewPartViewModel(host, startId: "connector") { Maker = "TE", PartNumber = "1-1418390" };
         dialog.Options.Single(o => o.Option.Key == "order").Value = nameof(ConnectorOrder.Snake);
         dialog.SelectedTarget = dialog.Targets.Single(t => t.Value == LibraryIndex.ProjectId);
-        dialog.NextCommand.Execute(null);
         dialog.OpenEditorCommand.Execute(null);
         var editor = new PartEditorViewModel(host, new PartEditSession(dialog.Result!.Value.Part, PartEditorOpening.TargetOf(host, LibraryIndex.ProjectId), isNew: true));
 

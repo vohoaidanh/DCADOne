@@ -109,7 +109,20 @@ internal sealed partial class SchematicPropertyBuilder
             return manual.Count == 0 ? [] : new IDocumentCommand[] { new SetWireRouting(sheet.Id, ValueList.From(manual), WireRouting.Auto) };
         }));
 
-    private PropertySection WireSection(List<WireId> ids)
+    /// <summary>CR-55: what a wire is asked for - number, size, colour, signal; the rest folded under More.</summary>
+    private IEnumerable<PropertySection> WireSections(List<WireId> ids)
+    {
+        string[] few =
+        [
+            SchematicStrings.PropertiesWireNumberLocked, SchematicStrings.PropertiesWireFrom, SchematicStrings.PropertiesWireTo, SchematicStrings.PropertiesWireType,
+            SchematicStrings.PropertiesWireTwist, SchematicStrings.PropertiesWireRouting, SchematicStrings.PropertiesWireSegments,
+        ];
+        var all = WireFields(ids);
+        yield return new PropertySection(Title(SchematicStrings.PropertiesWire, ids.Count), [.. all.Where(x => !few.Contains(x.Label))]);
+        yield return new PropertySection(SchematicStrings.PropertiesDeviceMore, [.. all.Where(x => few.Contains(x.Label))]) { StartsFolded = true };
+    }
+
+    private IReadOnlyList<PropertyField> WireFields(List<WireId> ids)
     {
         IReadOnlyList<string> Read(ProjectDocument d, Func<Wire, string> value) =>
             ids.Where(d.Wires.ContainsKey).Select(id => value(d.Wires[id])).ToList();
@@ -121,7 +134,7 @@ internal sealed partial class SchematicPropertyBuilder
         static string Pin(ProjectDocument d, PinRef pin) =>
             d.Devices.TryGetValue(pin.Device, out var device) ? $"{device.Tag}.{pin.Port}.{pin.Pin}" : $"?.{pin.Port}.{pin.Pin}";
 
-        return new PropertySection(Title(SchematicStrings.PropertiesWire, ids.Count),
+        return
         [
             // RP-07: a padlock after the label while every wire shown is locked.
             Field(SchematicStrings.PropertiesWireNumber + (ids.All(id => _store.Current.Wires.TryGetValue(id, out var w) && w.NumberLocked) ? " 🔒" : string.Empty),
@@ -176,7 +189,7 @@ internal sealed partial class SchematicPropertyBuilder
                 (d, v) => v == SchematicStrings.PropertiesRoutingAuto ? ResetRouting(d, ids) : PropertyEdit.None,
                 [SchematicStrings.PropertiesRoutingAuto, SchematicStrings.PropertiesRoutingManual], hint: SchematicStrings.HintWireRouting),
             Field(SchematicStrings.PropertiesWireSegments, d => Read(d, w => SegmentsOf(d, w.Id))),
-        ]);
+        ];
     }
 
     /// <summary>CR-28: a wire colour's base ("YE" of "YE/GN").</summary>

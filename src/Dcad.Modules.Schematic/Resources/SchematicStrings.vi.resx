@@ -19,7 +19,7 @@
   <data name="DeviceColumnLocation" xml:space="preserve"><value>Vị trí</value></data>
   <data name="DeviceColumnParent" xml:space="preserve"><value>Thiết bị cha</value></data>
   <data name="DeviceColumnError" xml:space="preserve"><value>Lỗi</value></data>
-  <data name="ProjectTabTitle" xml:space="preserve"><value>Dự án</value></data>
+  <data name="ProjectTabTitle" xml:space="preserve"><value>Trang</value></data>
   <data name="ProjectSheetsHeader" xml:space="preserve"><value>Bản vẽ</value></data>
   <data name="PageTitle" xml:space="preserve"><value>Trang</value></data>
   <data name="StatusPage" xml:space="preserve"><value>Trang {0}/{1}</value></data>
@@ -313,7 +313,7 @@
   <data name="UiWiresColon" xml:space="preserve"><value>Dây:</value></data>
   <data name="UiCablesColon" xml:space="preserve"><value>Cáp:</value></data>
   <data name="UiHarnessesColon" xml:space="preserve"><value>Bó dây:</value></data>
-  <data name="UiDropHint" xml:space="preserve"><value>Nhấn P để đặt linh kiện từ thư viện, I để chèn theo tên, hoặc kéo một thiết bị từ cây Thiết bị vào đây</value></data>
+  <data name="UiDropHint" xml:space="preserve"><value>Bấm một ký hiệu ở bên trái, rồi bấm vào đây. Đi dây: phím W, rồi kéo từ chân tới chân</value></data>
   <data name="UiWireColoursTitle" xml:space="preserve"><value>Bảng màu dây</value></data>
   <data name="UiPresetColon" xml:space="preserve"><value>Mẫu có sẵn:</value></data>
   <data name="UiApplyPreset" xml:space="preserve"><value>Áp dụng mẫu</value></data>
@@ -1003,4 +1003,27 @@
   <data name="ConnectionBlade" xml:space="preserve"><value>Chân cắm dẹt</value></data>
   <data name="ConnectionSolder" xml:space="preserve"><value>Mối hàn</value></data>
   <data name="ConnectionFlyingLead" xml:space="preserve"><value>Dây chờ sẵn</value></data>
+  <data name="PaletteTabTitle" xml:space="preserve"><value>Chèn</value></data>
+  <data name="PaletteSearch" xml:space="preserve"><value>Tìm: rơ-le, cầu chì, 4RD 933…</value></data>
+  <data name="PaletteSearchTip" xml:space="preserve"><value>Ký hiệu và linh kiện của mọi thư viện. Enter lấy mục đầu tiên (I)</value></data>
+  <data name="PaletteItemTip" xml:space="preserve"><value>{0}: bấm, rồi bấm lên trang; hoặc kéo sang trang</value></data>
+  <data name="PaletteParts" xml:space="preserve"><value>Linh kiện có mã</value></data>
+  <data name="PaletteNothing" xml:space="preserve"><value>Không có mục nào tên này. Tạo mới: Linh kiện mới</value></data>
+  <data name="PaletteNoProject" xml:space="preserve"><value>Mở một dự án để vẽ</value></data>
+  <data name="PaletteNew" xml:space="preserve"><value>Linh kiện mới…</value></data>
+  <data name="PaletteNewTip" xml:space="preserve"><value>Linh kiện chưa có trong thư viện: loại, chân, mã số - trên một trang</value></data>
+  <data name="PaletteAll" xml:space="preserve"><value>Tất cả…</value></data>
+  <data name="PaletteAllTip" xml:space="preserve"><value>Toàn bộ danh mục, có bảng, bộ lọc và chi tiết (P)</value></data>
+  <data name="ToolOptionPiecesLeft" xml:space="preserve"><value>{0} · còn {1} phần</value></data>
+  <data name="ToolOptionUsedStyles" xml:space="preserve"><value>Đã dùng trên bản vẽ</value></data>
+  <data name="ToolOptionMore" xml:space="preserve"><value>Thêm</value></data>
+  <data name="ToolOptionStyleTip" xml:space="preserve"><value>{0}, {1}: cho các dây tiếp theo</value></data>
+  <data name="SecondWireRemembered" xml:space="preserve"><value>Từ giờ không hỏi nữa: {0}. Đổi lại ở mục Thêm của công cụ dây.</value></data>
+  <data name="PartAssigned" xml:space="preserve"><value>{0} đã là {1}</value></data>
+  <data name="PropertiesDeviceMore" xml:space="preserve"><value>Thêm</value></data>
+  <data name="PaletteCommon" xml:space="preserve"><value>Thường dùng</value></data>
+  <data name="PaletteCommonAdd" xml:space="preserve"><value>Thêm vào Thường dùng</value></data>
+  <data name="PaletteCommonRemove" xml:space="preserve"><value>Bỏ khỏi Thường dùng</value></data>
+  <data name="DeviceEditPart" xml:space="preserve"><value>Sửa linh kiện…</value></data>
+  <data name="ProjectAddPage" xml:space="preserve"><value>+ Trang mới</value></data>
 </root>

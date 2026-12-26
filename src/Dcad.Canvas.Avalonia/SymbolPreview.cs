@@ -243,6 +243,9 @@ public sealed class SymbolPreview : Control
         return width > 0 && height > 0 ? Math.Min(width / Math.Max(spanX, 1), height / Math.Max(spanY, 1)) : null;
     }
 
+    /// <summary>What a symbol draws, as straight pieces in its own millimetres.</summary>
+    internal static IEnumerable<(Point From, Point To)> LinesOf(SymbolDef symbol) => symbol.Graphics.SelectMany(Segments);
+
     private static IEnumerable<(Point From, Point To)> Segments(Primitive primitive) => primitive switch
     {
         LinePrimitive l => [(new Point(l.From.X, l.From.Y), new Point(l.To.X, l.To.Y))],

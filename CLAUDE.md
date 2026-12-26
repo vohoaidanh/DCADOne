@@ -129,6 +129,13 @@ for automotive electrical schematics and wiring harness design.
    CR-53 (2026-12-20, built): in *New part* a function whose type has `io` is a line of the channel table (`NewPartViewModel.Channels`, `PartChannelViewModel`), added by the
    run (`NewChannelsViewModel`), never a piece with a picture; names, pins and ranges that count up come from `Editing/ChannelSeries`;
    a pin's text is read and written only through `Editing/PinNames` (`X2.5` = connector X2, made by naming it).
+   CR-55 (2026-12-26, built): what the eye sees the hand can work - the left column opens on the palette (`Navigation/PaletteViewModel`), Home holds every drawing tool (no Insert
+   tab), a component is made and edited on one page (`NewPartViewModel`, `EDITCOMPONENT`; pins typed on the picture by Canvas.Avalonia `SymbolPinBoard`), pieces of a part follow
+   each other. The number of operations is measured by `tests/Dcad.App.Tests/Effort` (a `Hand` that presses only what is on the screen): run it after any change of a screen; a job
+   never gets longer without the owner. What a search finds first = `CatalogSearch`; what is in hand = `SchematicPages.InHand`.
+   CR-56 (2026-12-26, built): a component is edited only on the page it is made on - open it through `PartEditorOpening.EditComponent`, never the large editor (*All fields…*). Every pin of
+   a controller is a line of its table (`PartChannels.PlainPin` = nothing is drawn for it); a pasted pin table is read by `Editing/PinTable`, what a pin is by `Editing/PinKinds`. An action of the
+   Library page stands once, in its toolbar; what concerns whole libraries is in ⋯, not on the ribbon. A grid's `Cells[i]` needs a type with an indexer of its own.
    **Step P (2026-12-05, branch `feat/parts-model`, ADR 0023, CR-38, plan `docs/ui/parts-work-plan.md`): parts, functions and
    devices the EPLAN way** - function types and product groups as library data, parts with function templates and no
    drawing, devices that store their functions and may have no part, no stand-in parts; funnel first (one class per

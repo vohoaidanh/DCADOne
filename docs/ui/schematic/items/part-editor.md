@@ -23,28 +23,29 @@ place it at once. No JSON is edited by hand.
 
 ### PE-01 Opening, new part
 Document kind `library.part` (workspace `*`, one tab per part and target). Tab title = the MPN, `●` before it while
-there are unsaved changes; tooltip = id and target. Opened by `EDITPART <id>` (the first source holding it, project
-first), `NEWPART`, the Library Manager (LB-07), the Parts tab's menu, and Device properties ▸ *Edit part*.
+there are unsaved changes; tooltip = id and target. Since CR-56 it opens only by *All fields…* of the one page a component is made and edited on.
 A read-only target opens the editor **read-only**: every field disabled, a bar on top
 `This part is in a read-only library.  [Duplicate to edit…]` / `Linh kiện này thuộc thư viện chỉ đọc.  [Nhân bản để
 sửa…]` (the button = LB-09 Duplicate).
 
-`NEWPART` (`Ctrl+N` on the Library page, SR-LIB-02) is a dialog of **three steps** (CR-52 c, 2026-12-20; 900 × 660), which saves the part
-itself; the editor is for what the steps do not ask. Classes: Library `NewPartViewModel` (three files: state, steps, the part it makes),
+`NEWPART` (*New component…* at the foot of the palette, `Ctrl+N` on the Library page, SR-LIB-02) is **one page** (CR-55, 2026-12-26; three steps
+until then, CR-52 c; 1080 × 740), which saves the part itself; the editor (*All fields…*) is for what the page does not ask. `EDITCOMPONENT` (= `EDITPART`;
+Properties, right click in the palette, *Edit…* on the Library page and in the parts table) opens the same page on a part that exists (CR-56): maker and number stay; the
+project's copy, and with *Also in …* the library's, or the other way round; a part of a read-only library is kept in the user's own under its id, and the page says so. Classes: Library `NewPartViewModel` (three files: state, steps, the part it makes),
 `PartPieceViewModel`, `PartEditorOpening.ShowNewPartAsync`.
 
-| Step | What it asks |
+| Where | What it asks |
 |---|---|
-| 1 Kind | a card with its picture: relay, fuse, lamp, motor, switch, solenoid, sensor, connector, ECU, other; the search finds every device group of the libraries that starts with a function. *Copy an existing part…* |
-| 2 Drawings and pins | the kind's own questions (relay contacts, connector rows and columns); one card per **piece**: its name, its picture, *Change…* = the symbols of its type and *Draw a new one…*, and each connection point → the pin printed on the part. *+ Add a piece…*; the pins no piece has (`1..48`) |
-| 3 Part number | maker, part number (the id under it), library, product group, description, the technical values of the group and the pieces. *Open the full editor…* · *Back* · *Save and place* (a project is open) · *Save* |
+| Left: what it is | a card with its picture: relay, fuse, lamp, motor, switch, solenoid, sensor, connector, ECU, other; the search finds every device group of the libraries that starts with a function. *Copy an existing part…* |
+| Middle: its pins | the kind's own questions (relay contacts, connector rows and columns); one card per **piece**: its name, its picture with a field at each pin for the number printed there (Canvas.Avalonia `SymbolPinBoard`), *Change…* = the symbols of its type and *Draw it yourself…* (the symbol editor on a copy of the picture shown, named after the part; nothing is asked on the way). *+ Add a piece…*; the pins no piece has (`1..48`) |
+| Top, and under the pins | maker (completed from the libraries' makers; the last one is there already), part number, description; the technical values of the group and the pieces; product group, *All fields…*. Foot: library, what is still missing, *Save*, *Save and place* (a project is open) |
 
 - **I/O channels** (CR-53, 2026-12-20). In a controller (a group under `electrical/control`), and in any part that has one, the functions whose
   type has `io` are the lines of a table: name, type, pins in the order of the type's points (`49, 48` for H, L), largest current. No pictures.
-  One line above adds a run: type, count (1…400), the name of the first (`IN0100` → `IN0101`…), the first pin or a list (`1..16, A1..A8`), the
+  One line above adds a run: type, count (1…400), the name of the first (`IN0100` → `IN0101`…), the connector, the first pin or a list (`1..16, A1..A8`), the
   current; `X2.5` is pin 5 of the connector X2, made by naming it, a plain `5` is on the first connector (`Editing/PinNames`); under it what will be added, or why not. Selected lines change type or current together; Delete removes them. *Can also be…* (the strip, or the
-  line's cell) ticks the other kinds a project may set the channels to: those with the same points. *Other pins* are those no
-  channel has. The id of a channel is made from its name; a copied one keeps its id, values, other kinds and pin data. Classes:
+  line's cell) ticks the other kinds a project may set the channels to: those with the same points. A pin no channel has is a line of the
+  type *Just a pin* (CR-56). *Paste from Excel* (Ctrl+V) reads the pin table of a datasheet (`Editing/PinTable`, `Editing/PinKinds`); what it does not say is left ticked. The id of a channel is made from its name; a copied one keeps its id, values, other kinds and pin data. Classes:
   `NewChannelsViewModel`, `PartChannelViewModel`, `Editing/ChannelSeries`, `Editing/PartChannels`.
 - The footer says the first thing left to answer: a point without a pin, a pin on two points, a symbol not finished, a taken id.
 - *Draw a new one…* opens the New symbol dialog for that type, then the symbol editor with *Save and back to the part*; closing its tab
@@ -200,7 +201,7 @@ SF-04's syntax.
 
 ## C. Connector wizard
 
-### PE-10 Connector wizard (`NEWCONNECTOR`, SR-LIB-04)
+### PE-10 Connector wizard (`NEWCONNECTOR`)
 Makes a device part whose port is an n-way connector, or adds such a port to the part open in the editor (Pins tab ▸
 *Add connector port…*). Housing parts with cavity geometry are U4.5 / M9-T4, not here.
 ```
@@ -216,7 +217,7 @@ Connector wizard                                         520 × auto
 Rows and columns 1–40 each, at most 400 pins. *Row by row*: left to right, top row first; *Column by column*: top to
 bottom, left column first; *Snake*: row by row, every second row right to left. `{r}{c}` gives A1…B6. Duplicate ids
 from a pattern without a varying token disable Create with `The pattern gives the same id twice.` /
-`Mẫu tạo ra hai chân trùng mã.` `NEWCONNECTOR` is step 2 of New part (PE-01) with these questions.
+`Mẫu tạo ra hai chân trùng mã.` `NEWCONNECTOR` is New component (PE-01) with the connector picked.
 **Tests.** `ConnectorNumberingTests`: the three orders at 2 × 6 and 3 × 4, patterns `{n}`, `A{n}`, `{r}{c}`, limits.
 
 ## D. Tests and acceptance

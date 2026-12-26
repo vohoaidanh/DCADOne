@@ -326,29 +326,6 @@ public static class PinEdits
             return d;
         });
 
-    /// <summary>The ids of a pattern (§5): <c>{n}</c> a number from <paramref name="first"/>, <c>{a}</c> a letter A, B…;
-    /// <c>A{n}</c> gives A1, A2…; <c>1..24</c> alone gives 1 to 24. Null when the pattern varies nothing.</summary>
-    public static IReadOnlyList<string>? Pattern(string pattern, int count, int first = 1)
-    {
-        ArgumentNullException.ThrowIfNull(pattern);
-        var text = pattern.Trim();
-        var range = text.Split("..", StringSplitOptions.TrimEntries);
-        if (range.Length == 2 && int.TryParse(range[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var from)
-            && int.TryParse(range[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var to) && to >= from && to - from < 1000)
-        {
-            return [.. Enumerable.Range(from, to - from + 1).Select(i => i.ToString(CultureInfo.InvariantCulture))];
-        }
-
-        if (!text.Contains("{n}", StringComparison.Ordinal) && !text.Contains("{a}", StringComparison.Ordinal))
-        {
-            return null;
-        }
-
-        return [.. Enumerable.Range(0, Math.Clamp(count, 1, 1000)).Select(i => text
-            .Replace("{n}", (first + i).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
-            .Replace("{a}", Letters(i), StringComparison.Ordinal))];
-    }
-
     /// <summary>The Link tool and the Links tab (CE-15, §6): a link between two pins of the part.</summary>
     public static IPartEdit Link(LocalPinRef a, LocalPinRef b, InternalLinkKind kind) =>
         new PartEdit(LibraryStrings.Format(LibraryStrings.StepLink, a.Pin, b.Pin), p =>
@@ -383,15 +360,4 @@ public static class PinEdits
         Direction.Up => new Point2(0, -1),
         _ => new Point2(0, 1),
     };
-
-    private static string Letters(int index)
-    {
-        var text = string.Empty;
-        for (var i = index; i >= 0; i = (i / 26) - 1)
-        {
-            text = (char)('A' + (i % 26)) + text;
-        }
-
-        return text;
-    }
 }

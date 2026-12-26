@@ -33,6 +33,7 @@ public sealed class ShellLayoutTests
         var store = new DocumentStore(ProjectDocument.Create("Test", DateTimeOffset.UtcNow), new CommandContext(TestParts.Catalog));
         Assert.True(store.Execute(new AddSheet(new Sheet { Id = SheetId.New(), Number = 1, PlotFrameId = PlotFrameDefaults.A3LandscapeId })).Succeeded);
         shell.Session.Store = store;
+        shell.DeviceGrid(); // a second tab, behind the page
         return shell;
     }
 
@@ -474,7 +475,7 @@ public sealed class ShellLayoutTests
             window.Show();
             shell.ToggleLeftColumnCommand.Execute(null);
             shell.ShowNavTabCommand.Execute(shell.NavTabs[0]);
-            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.Settle();
 
             window.MouseDown(new Avalonia.Point(100, 400), Avalonia.Input.MouseButton.Left); // on the slid-out column
             window.MouseUp(new Avalonia.Point(100, 400), Avalonia.Input.MouseButton.Left);
@@ -502,7 +503,7 @@ public sealed class ShellLayoutTests
             window.Show();
             shell.ToggleRightColumnCommand.Execute(null);
             shell.SlideOutPropertiesCommand.Execute(null);
-            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.Settle();
             var title = window.GetVisualDescendants().OfType<PropertiesPaneView>().Single()
                 .GetVisualDescendants().OfType<TextBox>().First(t => t.IsEffectivelyVisible && t.DataContext is PropertyFieldViewModel { Label: var label } && label == Dcad.Modules.Schematic.SchematicStrings.PropertiesSheetTitle);
             Assert.True(title.Focus());
@@ -559,7 +560,7 @@ public sealed class ShellLayoutTests
         try
         {
             window.Show();
-            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.Settle();
             var canvas = window.GetVisualDescendants().OfType<Dcad.Canvas.Avalonia.CadCanvasControl>().First();
             Assert.True(canvas.Focus());
             shell.ToggleLeftColumnCommand.Execute(null);
@@ -612,7 +613,7 @@ public sealed class ShellLayoutTests
         try
         {
             window.Show();
-            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.Settle();
             var pressed = 0;
             var canvas = window.GetVisualDescendants().OfType<Dcad.Canvas.Avalonia.CadCanvasControl>().First();
             canvas.CadPointerPressed += (_, _) => pressed++;
@@ -620,7 +621,7 @@ public sealed class ShellLayoutTests
             var point = canvas.TranslatePoint(new Avalonia.Point(canvas.Bounds.Width - 40, canvas.Bounds.Height / 2), window)!.Value;
             shell.ToggleLeftColumnCommand.Execute(null);
             shell.ShowNavTabCommand.Execute(shell.NavTabs[0]);
-            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.Settle();
 
             window.MouseDown(point, Avalonia.Input.MouseButton.Left);
             window.MouseUp(point, Avalonia.Input.MouseButton.Left);
@@ -714,7 +715,7 @@ public sealed class ShellLayoutTests
         try
         {
             window.Show();
-            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.Settle();
             var pressed = 0;
             var released = 0;
             var canvas = window.GetVisualDescendants().OfType<Dcad.Canvas.Avalonia.CadCanvasControl>().First();
@@ -723,7 +724,7 @@ public sealed class ShellLayoutTests
             var point = canvas.TranslatePoint(new Avalonia.Point(canvas.Bounds.Width - 40, canvas.Bounds.Height / 2), window)!.Value;
             shell.ToggleLeftColumnCommand.Execute(null);
             shell.ShowNavTabCommand.Execute(shell.NavTabs[0]);
-            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.Settle();
 
             window.MouseDown(point, MouseButton.Left); // its release never arrives
 
@@ -756,7 +757,7 @@ public sealed class ShellLayoutTests
         try
         {
             window.Show();
-            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.Settle();
             shell.ToggleLeftColumnCommand.Execute(null);
             shell.ShowNavTabCommand.Execute(shell.NavTabs[0]);
             shell.Output.Show(OutputViewModel.DrcTabId);
@@ -800,11 +801,11 @@ public sealed class ShellLayoutTests
         try
         {
             window.Show();
-            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.Settle();
             var canvas = window.GetVisualDescendants().OfType<Dcad.Canvas.Avalonia.CadCanvasControl>().First();
             var point = canvas.TranslatePoint(new Avalonia.Point(canvas.Bounds.Width / 2, 10), window)!.Value;
             shell.Output.Show(OutputViewModel.DrcTabId);
-            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.Settle();
 
             window.MouseDown(point, MouseButton.Left);
             window.MouseUp(point, MouseButton.Left);
@@ -882,7 +883,7 @@ public sealed class ShellLayoutTests
         try
         {
             window.Show();
-            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.Settle();
             var field = window.GetVisualDescendants().OfType<Button>().Single(b => b.Classes.Contains("drc"));
             Assert.True(window.TryFindResource("ShWarnBrush", window.ActualThemeVariant, out var warn));
             Assert.NotEqual(warn, field.Foreground);

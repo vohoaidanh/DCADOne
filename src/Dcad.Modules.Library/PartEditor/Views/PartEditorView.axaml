@@ -391,11 +391,24 @@
             <!-- §5: the table's actions; Ctrl+V pastes rows from a datasheet, Del deletes the row. -->
             <DockPanel DockPanel.Dock="Top" Margin="12,6,12,0">
               <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="6">
-                <Button Classes="primary small" Command="{Binding AddPinsCommand}">
-                  <TextBlock><Run Text="＋ " /><Run Text="{x:Static loc:LibraryStrings.ActionAddPins}" /></TextBlock>
-                </Button>
+                <TextBox Classes="field mono" Width="150" MinHeight="26" Padding="8,2" FontSize="11.5" Text="{Binding NewPinsText}" PlaceholderText="25..32, A1..A8">
+                  <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding AddPinsCommand}" />
+                  </TextBox.KeyBindings>
+                </TextBox>
+                <Button Classes="primary small" Content="{x:Static loc:LibraryStrings.ActionAddPins}" Command="{Binding AddPinsCommand}" />
                 <Button Classes="outline small" Content="{x:Static loc:LibraryStrings.ActionPaste}" Click="OnPastePins" />
-                <Button Classes="outline small" Content="{x:Static loc:LibraryStrings.ActionRenamePins}" Command="{Binding RenamePinsCommand}" />
+                <Button Classes="outline small" Content="{x:Static loc:LibraryStrings.ActionRenamePins}">
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedLeft">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBox Classes="field mono" Width="110" Text="{Binding RenameFrom}" PlaceholderText="{x:Static loc:LibraryStrings.PartsFind}" />
+                        <TextBox Classes="field mono" Width="110" Text="{Binding RenameTo}" PlaceholderText="{x:Static loc:LibraryStrings.PartsReplaceWith}" />
+                        <Button Classes="primary" Content="{x:Static loc:LibraryStrings.PartsReplace}" Command="{Binding RenamePinsCommand}" />
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
                 <Button Classes="outline small" Content="{x:Static loc:LibraryStrings.ActionDeletePin}" Command="{Binding DeletePinCommand}" />
               </StackPanel>
               <CheckBox DockPanel.Dock="Right" Content="{x:Static loc:LibraryStrings.GroupByDrawing}" IsChecked="{Binding GroupPinsByDrawing}"

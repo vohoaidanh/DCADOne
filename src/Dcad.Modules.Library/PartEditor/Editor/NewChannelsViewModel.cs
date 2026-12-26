@@ -21,11 +21,17 @@ public interface IChannelTable
     /// <summary>The names of the channels of a type, in the table's order.</summary>
     IReadOnlyList<string> NamesOf(FunctionTypeId type);
 
-    /// <summary>A pin no point is on yet.</summary>
-    string NextPin();
+    /// <summary>The connector a new run is put on first.</summary>
+    string FirstConnector { get; }
 
-    /// <summary>The pin a text names (<c>X2.5</c>).</summary>
-    LocalPinRef PinOf(string text);
+    /// <summary>The first pin of the connector from which <paramref name="count"/> pins in a row have no point yet.</summary>
+    string NextPin(string connector, int count);
+
+    /// <summary>The pin a text names: one of <paramref name="connector"/>, unless it says another (<c>X2.5</c>).</summary>
+    LocalPinRef PinOf(string text, string connector);
+
+    /// <summary>The pin as the table writes it.</summary>
+    string Write(LocalPinRef pin);
 
     /// <summary>A channel or a piece is on the pin.</summary>
     bool IsTaken(LocalPinRef pin);
@@ -49,6 +55,10 @@ public sealed partial class NewChannelsViewModel : ObservableObject
 
     [ObservableProperty]
     private string _count = "8";
+
+    /// <summary>The connector the pins are on; one the part has not got yet is made.</summary>
+    [ObservableProperty]
+    private string _connector = string.Empty;
 
     [ObservableProperty]
     private string _firstName = string.Empty;
@@ -75,6 +85,7 @@ public sealed partial class NewChannelsViewModel : ObservableObject
         _current = current;
         Types = types;
         _type = types.Count > 0 ? types[0] : null;
+        _connector = table.FirstConnector;
     }
 
     public IReadOnlyList<ChannelType> Types { get; }
@@ -104,10 +115,13 @@ public sealed partial class NewChannelsViewModel : ObservableObject
     {
         ProposeName();
         _proposing = true;
-        PinsText = _table.NextPin();
+        PinsText = _table.NextPin(Port, Needed);
         _proposing = false;
         Refresh();
     }
+
+    /// <summary>The pins of the run as it is set.</summary>
+    private int Needed => (_type?.Needed.Count ?? 1) * (int.TryParse(Count, NumberStyles.None, CultureInfo.InvariantCulture, out var count) ? Math.Clamp(count, 1, Most) : 1);
 
     /// <summary>The table or a field changed: what would be added, or what is wrong.</summary>
     public void Refresh()
@@ -120,6 +134,7 @@ public sealed partial class NewChannelsViewModel : ObservableObject
         var run = Made();
         CanAdd = run.Channels is not null;
         Preview = run.Channels is not { } channels ? run.Problem ?? string.Empty
+            : _type!.IsPlain ? LibraryStrings.Format(LibraryStrings.ChannelsPreviewPlain, string.Join(", ", new[] { run.PinsOf(0), run.PinsOf(channels.Count - 1) }.Distinct()))
             : channels.Count == 1 ? LibraryStrings.Format(LibraryStrings.ChannelsPreviewOne, channels[0].Name, run.PinsOf(0))
             : LibraryStrings.Format(LibraryStrings.ChannelsPreview, channels[0].Name, channels[^1].Name, run.PinsOf(0), run.PinsOf(channels.Count - 1));
     }
@@ -131,8 +146,11 @@ public sealed partial class NewChannelsViewModel : ObservableObject
         if (run.Channels is { } channels)
         {
             _table.Add(channels);
+            _proposing = true;
+            Connector = run.Pins[^1].Port;
+            _proposing = false;
             Propose();
-            if (ChannelSeries.At(run.Pins[^1], 1, 2) is var next && !_table.IsTaken(_table.PinOf(next)))
+            if (ChannelSeries.At(run.Pins[^1].Pin, 1, 2) is var next && !_table.IsTaken(_table.PinOf(next, Port)))
             {
                 PinsText = next; // goes on after A16, not at 1
             }
@@ -147,7 +165,11 @@ public sealed partial class NewChannelsViewModel : ObservableObject
         }
 
         _proposing = true;
-        if (_table.NamesOf(type.Type.Id) is [.., var last] && last.Length > 0 && ChannelSeries.At(last, 1, 2) is var next && !_table.ChannelNames.Contains(next))
+        if (type.IsPlain)
+        {
+            FirstName = string.Empty; // a pin nothing is on is mostly called nothing
+        }
+        else if (_table.NamesOf(type.Type.Id) is [.., var last] && last.Length > 0 && ChannelSeries.At(last, 1, 2) is var next && !_table.ChannelNames.Contains(next))
         {
             FirstName = next;
         }
@@ -166,16 +188,18 @@ public sealed partial class NewChannelsViewModel : ObservableObject
     }
 
     /// <summary>The channels to add with their pins one after the other, or why there are none.</summary>
-    private sealed record Run(IReadOnlyList<PartFunction>? Channels, IReadOnlyList<string> Pins, string? Problem)
+    private sealed record Run(IReadOnlyList<PartFunction>? Channels, IReadOnlyList<LocalPinRef> Pins, Func<LocalPinRef, string> Write, string? Problem)
     {
         public string PinsOf(int channel)
         {
             var each = Pins.Count / Channels!.Count;
-            return string.Join(", ", Pins.Skip(channel * each).Take(each));
+            return string.Join(", ", Pins.Skip(channel * each).Take(each).Select(Write));
         }
     }
 
-    private static Run Not(string? problem) => new(null, [], problem);
+    private Run Not(string? problem) => new(null, [], _table.Write, problem);
+
+    private string Port => Connector?.Trim() is { Length: > 0 } named ? named : _table.FirstConnector;
 
     private Run Made()
     {
@@ -190,29 +214,31 @@ public sealed partial class NewChannelsViewModel : ObservableObject
         }
 
         var needed = count * type.Needed.Count;
-        if (ChannelSeries.Pins(PinsText ?? string.Empty) is not { } pins)
+        if (ChannelSeries.Pins(PinsText ?? string.Empty) is not { } typed)
         {
             return Not(LibraryStrings.ChannelsPinsInvalid);
         }
 
-        if (pins.Count == 1 && needed > 1)
+        if (typed.Count == 1 && needed > 1)
         {
-            pins = [.. Enumerable.Range(0, needed).Select(i => ChannelSeries.At(pins[0], i, needed))];
+            typed = [.. Enumerable.Range(0, needed).Select(i => ChannelSeries.At(typed[0], i, needed))];
         }
+
+        List<LocalPinRef> pins = [.. typed.Select(p => _table.PinOf(p, Port))];
 
         if (pins.Count == 0 || pins.Count % count != 0 || type.PointsFor(pins.Count / count) is not { } points)
         {
             return Not(LibraryStrings.Format(LibraryStrings.ChannelsPinCount, needed, pins.Count));
         }
 
-        if (pins.GroupBy(_table.PinOf).FirstOrDefault(g => g.Count() > 1) is { } twice)
+        if (pins.GroupBy(p => p).FirstOrDefault(g => g.Count() > 1) is { } twice)
         {
-            return Not(LibraryStrings.Format(LibraryStrings.PiecePinTwice, twice.First()));
+            return Not(LibraryStrings.Format(LibraryStrings.PiecePinTwice, _table.Write(twice.Key)));
         }
 
-        if (pins.FirstOrDefault(p => _table.IsTaken(_table.PinOf(p))) is { } taken)
+        if (pins.Where(_table.IsTaken).Take(1).ToList() is [var taken])
         {
-            return Not(LibraryStrings.Format(LibraryStrings.ChannelsPinTaken, taken));
+            return Not(LibraryStrings.Format(LibraryStrings.ChannelsPinTaken, _table.Write(taken)));
         }
 
         var current = HasMaxCurrent ? _current!.ParseValue(MaxCurrent ?? string.Empty) : string.Empty;
@@ -226,13 +252,25 @@ public sealed partial class NewChannelsViewModel : ObservableObject
         {
             Id = type.Type.Id.Id,
             Type = type.Type.Id,
-            Name = ChannelSeries.At(FirstName ?? string.Empty, i, count),
-            Points = ValueDictionary.Create(points.Select((p, n) => new KeyValuePair<string, LocalPinRef>(p, _table.PinOf(pins[(i * points.Count) + n])))),
+            Name = type.IsPlain && string.IsNullOrWhiteSpace(FirstName) ? string.Empty : ChannelSeries.At(FirstName ?? string.Empty, i, count),
+            Points = ValueDictionary.Create(points.Select((p, n) => new KeyValuePair<string, LocalPinRef>(p, pins[(i * points.Count) + n]))),
             Values = values,
-        })], pins, null);
+        })], pins, _table.Write, null);
     }
 
     partial void OnCountChanged(string value) => Refresh();
+
+    /// <summary>Another connector is counted from its own first free pin.</summary>
+    partial void OnConnectorChanged(string value)
+    {
+        if (!_proposing)
+        {
+            _proposing = true;
+            PinsText = _table.NextPin(Port, Needed);
+            _proposing = false;
+            Refresh();
+        }
+    }
 
     partial void OnFirstNameChanged(string value) => Refresh();
 

@@ -55,7 +55,7 @@ public sealed class LibraryModule : IDcadPlugin
 
         // S4 (PE-01): the part editor, opened by name from any module (D-70).
         registry.DocumentKinds.Add(new PartEditorDocumentKind());
-        registry.Commands.Add(new LibraryCommand("EDITPART", [], (host, id) => PartEditorOpening.EditPart(host, id)));
+        registry.Commands.Add(new LibraryCommand("EDITCOMPONENT", ["EDITPART"], (host, id) => PartEditorOpening.EditComponent(host, id))); // CR-55, CR-56: one page
         registry.Commands.Add(new LibraryCommand("NEWPART", [], host => _ = PartEditorOpening.NewPartAsync(host)));
         registry.Commands.Add(new LibraryCommand("NEWCONNECTOR", [], host => _ = PartEditorOpening.NewPartAsync(host, startId: "connector"))); // PE-10, SR-LIB-04
 

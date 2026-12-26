@@ -22,7 +22,8 @@ public sealed class DevicesDocumentKind : IDocumentKind
 
     public bool IsPerItem => false;
 
-    public bool OpenOnStart => true;
+    /// <summary>CR-55: the page opens alone; the table is one click away on the Devices tab.</summary>
+    public bool OpenOnStart => false;
 
     public IReadOnlyList<string> StatusFields => [];
 

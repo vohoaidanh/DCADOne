@@ -172,13 +172,13 @@ public sealed class SelectionAndPropertiesTests
         })).Succeeded);
 
         s.Tree.SelectDevice(bare);
-        var field = s.Field(SchematicStrings.PropertiesDevice, SchematicStrings.DeviceConnection);
+        var field = s.Field(SchematicStrings.PropertiesDeviceMore, SchematicStrings.DeviceConnection);
         Assert.Equal(SchematicStrings.ConnectionConnector, field.Value);
 
         field.Value = SchematicStrings.ConnectionStud;
         Assert.Equal(PortKind.Stud, s.Store.Current.Devices[bare].Connection);
 
-        s.Field(SchematicStrings.PropertiesDevice, SchematicStrings.DeviceConnection).Value = SchematicStrings.ConnectionConnector;
+        s.Field(SchematicStrings.PropertiesDeviceMore, SchematicStrings.DeviceConnection).Value = SchematicStrings.ConnectionConnector;
         Assert.Null(s.Store.Current.Devices[bare].Connection);
 
         s.Tree.SelectDevice(s.E1);
@@ -339,7 +339,7 @@ public sealed class SelectionAndPropertiesTests
     {
         var s = NewSetup();
         s.Editor1.State.ReplaceSelection([EntityRef.Of(s.Wire)]);
-        Assert.Equal("E1.X1.1", s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireFrom).Value);
+        Assert.Equal("E1.X1.1", s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesDeviceMore, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireFrom).Value);
         var csa = s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireCsa);
 
         csa.Value = "abc";
@@ -637,7 +637,7 @@ public sealed class SelectionAndPropertiesTests
         Assert.Equal("mm", s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbol, "X").UnitText);
         var symbol = s.Properties.Sections.Single(x => x.Title.StartsWith(Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbol, StringComparison.Ordinal));
         Assert.DoesNotContain(symbol.Fields, f => f.Label == Dcad.Modules.Schematic.SchematicStrings.PropertiesSymbolDevice);
-        Assert.Equal(Dcad.Modules.Schematic.SchematicStrings.DeviceChangePart, Assert.Single(s.Properties.Actions).Label); // E1 has a real part
+        Assert.Equal([Dcad.Modules.Schematic.SchematicStrings.DeviceChangePart, Dcad.Modules.Schematic.SchematicStrings.DeviceEditPart], s.Properties.Actions.Select(a => a.Label)); // E1 has a real part
     }
 
     [Fact]
@@ -764,7 +764,7 @@ public sealed class SelectionAndPropertiesTests
         foreach (var label in new[] { Dcad.Modules.Schematic.SchematicStrings.PropertiesWireSignal, Dcad.Modules.Schematic.SchematicStrings.PropertiesWireTwist,
             Dcad.Modules.Schematic.SchematicStrings.PropertiesWireType })
         {
-            Assert.True(s.Field(Dcad.Modules.Schematic.SchematicStrings.PropertiesWire, label).HasHint, label);
+            Assert.True(s.Properties.Sections.SelectMany(x => x.Fields).Single(f => f.Label == label).HasHint, label);
         }
     }
 

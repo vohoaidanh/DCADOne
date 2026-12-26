@@ -16,8 +16,8 @@ namespace Dcad.Modules.Library.PartEditor.Editor;
 /// <summary>
 /// How a part editor tab is found and opened (PE-01): its key is <c>&lt;target&gt;|&lt;part id&gt;</c> - a library source
 /// id, <see cref="LibraryIndex.ProjectId"/> or <see cref="LibraryIndex.BuiltInId"/> - so the same part in two targets
-/// is two tabs. <c>EDITPART &lt;id&gt;</c> picks the target that holds it (the project first); <c>NEWPART</c> asks the New
-/// part dialog and opens the editor on the unsaved part.
+/// is two tabs. A part is made and edited on one page (<see cref="NewPartViewModel"/>, NEWPART, EDITCOMPONENT); the editor tab with every
+/// field opens from there.
 /// </summary>
 public static class PartEditorOpening
 {
@@ -222,90 +222,127 @@ public static class PartEditorOpening
         return bar > 0 && PartId.TryParse(key![(bar + 1)..], out var id) ? (key[..bar], id) : null;
     }
 
-    /// <summary>EDITPART: the project's own copy first, then the first library holding the part, then a built-in part
-    /// (read only). False when no source has it (said on the command line).</summary>
-    public static bool EditPart(IUiHost host, string text)
+    /// <summary>EDITCOMPONENT (CR-55), EDITPART: the part - named, or the selected device's - on the one page a new one is made on. The
+    /// project's copy first, with the library's copy beside it.</summary>
+    public static bool EditComponent(IUiHost host, string text)
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(text);
-        if (string.IsNullOrWhiteSpace(text))
+        var document = host.Store?.Current;
+        var id = PartId.TryParse(text.Trim(), out var typed) ? typed
+            : text.Trim().Length == 0 && document is not null
+                && host.Selection.Devices.Where(document.Devices.ContainsKey).SelectMany(d => DeviceParts.All(document.Devices[d])).Distinct().ToList() is [var only] ? only
+            : (PartId?)null;
+        if (id is { } named && HeldBy(host, LibraryIndex.ProjectId, named) is { } own)
         {
-            // SR-LIB-07: no id typed - the part of the one selected device, else ask for one.
-            if (host.Store?.Current is { } document && host.Selection.Devices.Where(document.Devices.ContainsKey).SelectMany(d => DeviceParts.All(document.Devices[d])).Distinct().ToList() is [var selected])
-            {
-                return EditPart(host, selected.Value);
-            }
+            return EditComponent(host, own, LibraryIndex.ProjectId);
+        }
 
-            host.Ask("EDITPART", LibraryStrings.AskPartId, answer =>
-            {
-                if (!string.IsNullOrWhiteSpace(answer))
-                {
-                    EditPart(host, answer);
-                }
+        if (id is { } part && host.Library.SourceOf(part) is { } source && host.Library.Catalog.TryGetPart(part, out var held))
+        {
+            return EditComponent(host, held, source);
+        }
 
-                return null;
-            });
+        host.Report(text.Trim().Length == 0 ? LibraryStrings.EditPartSelect : LibraryStrings.Format(LibraryStrings.EditPartUnknown, text.Trim()), MessageSeverity.Warning);
+        return false;
+    }
+
+    /// <summary>CR-56: the same page wherever a part is edited from. What the other place - the project, or the part's library - holds of it
+    /// can be changed with it. A part of a library that cannot be written is kept in one that can, under its own id: that one is used then.</summary>
+    /// <param name="source">Where <paramref name="part"/> is kept.</param>
+    public static bool EditComponent(IUiHost host, Part part, string source)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(part);
+        if (source == LibraryIndex.ProjectId)
+        {
+            var library = host.Library.SourceOf(part.Id) is { } from && !TargetOf(host, from).IsReadOnly && HeldBy(host, from, part.Id) is not null
+                ? new FieldChoice(from, TargetOf(host, from).Name) : null;
+            _ = ShowNewPartAsync(host, new NewPartViewModel(host, edited: new EditedPart(part, source, library)));
+            return true;
+        }
+
+        var project = HeldBy(host, LibraryIndex.ProjectId, part.Id) is null ? null : new FieldChoice(LibraryIndex.ProjectId, LibraryStrings.ThisProject);
+        if (!TargetOf(host, source).IsReadOnly)
+        {
+            _ = ShowNewPartAsync(host, new NewPartViewModel(host, edited: new EditedPart(part, source, project)));
+            return true;
+        }
+
+        if (Targets(host) is not [var own, ..])
+        {
+            host.Report(LibraryStrings.NoWritableTarget, MessageSeverity.Warning);
             return false;
         }
 
-        if (!PartId.TryParse(text.Trim(), out var id))
+        _ = ShowNewPartAsync(host, new NewPartViewModel(host, edited: new EditedPart(part, own.Value, own.Value == LibraryIndex.ProjectId ? null : project))
         {
-            host.Report(LibraryStrings.Format(LibraryStrings.EditPartUnknown, text.Trim()), MessageSeverity.Warning);
-            return false;
-        }
-
-        var target = host.Store?.Current.LocalParts.ContainsKey(id) == true ? LibraryIndex.ProjectId
-            : host.Library.SourceOf(id) is { } source ? source
-            : null;
-        if (target is null)
-        {
-            host.Report(LibraryStrings.Format(LibraryStrings.EditPartUnknown, id.Value), MessageSeverity.Warning);
-            return false;
-        }
-
-        host.OpenView(PartEditorDocumentKind.KindId, KeyOf(target, id));
+            Note = LibraryStrings.Format(LibraryStrings.EditPartCopied, TargetOf(host, source).Name, own.Label),
+        });
         return true;
     }
+
+    /// <summary>The part as the project or that library holds it now; null when it does not.</summary>
+    internal static Part? HeldBy(IUiHost host, string target, PartId id) => target == LibraryIndex.ProjectId
+        ? host.Store?.Current.LocalParts.GetValueOrDefault(id)
+        : host.Library.SourcesHaving(id).Contains(target) && host.Library.Catalog.TryGetPart(id, out var held) ? held : null;
 
     /// <summary>NEWPART (PE-01, SR-LIB-02, CR-52 c): the New part dialog, whose steps save the part, or open the full editor on it
     /// unsaved. With <paramref name="copyOf"/> it starts as a copy of that part (Save as, Duplicate to edit), drawn by the same
     /// symbols.</summary>
-    public static Task NewPartAsync(IUiHost host, Part? copyOf = null, string? startId = null)
+    /// <returns>The part when it was saved, and where; null when it was not.</returns>
+    public static Task<(Part Part, string Target)?> NewPartAsync(IUiHost host, Part? copyOf = null, string? startId = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         return ShowNewPartAsync(host, new NewPartViewModel(host, copyOf, startId));
     }
 
-    private static async Task ShowNewPartAsync(IUiHost host, NewPartViewModel dialog)
+    private static async Task<(Part Part, string Target)?> ShowNewPartAsync(IUiHost host, NewPartViewModel dialog)
     {
         await host.ShowDialogAsync(new NewPartDialog { DataContext = dialog }).ConfigureAwait(true);
         if (dialog.DrawFor is { } piece)
         {
-            // *Draw a new one*: the symbol editor, then the same dialog on the same step.
-            await NewSymbolAsync(host, copyOf: null, piece.TypeId, drawn =>
+            // *Draw it yourself*: the symbol editor on a copy of the picture shown, then the same dialog again. Nothing is asked on the way
+            // (CR-55): what it draws is known, and it is named after the part.
+            Task Back(LibrarySymbol? drawn)
             {
                 dialog.Resume(drawn);
                 return ShowNewPartAsync(host, dialog);
-            }).ConfigureAwait(true);
-            return;
+            }
+
+            var symbol = new NewSymbolViewModel(host, copyOf: null, piece.TypeId) { Name = $"{dialog.PartNumber} {piece.Name}".Trim() };
+            symbol.SelectedDrawing = symbol.Drawings.FirstOrDefault(d => d.Symbol.Id == piece.SelectedDrawing?.Symbol.Id) ?? symbol.SelectedDrawing;
+            symbol.SelectedTarget = symbol.Targets.FirstOrDefault(t => t.Value == dialog.SelectedTarget?.Value) ?? symbol.SelectedTarget;
+            symbol.DrawCommand.Execute(null);
+            if (symbol.Result is { } made)
+            {
+                OpenNew(host, made.Symbol, made.Target, Back);
+            }
+            else
+            {
+                await NewSymbolAsync(host, copyOf: null, piece.TypeId, Back).ConfigureAwait(true);
+            }
+
+            return null;
         }
 
         if (dialog.Result is not { } created)
         {
-            return;
+            return null;
         }
 
         if (!dialog.IsSaved)
         {
-            var session = new PartEditSession(created.Part, TargetOf(host, created.Target), isNew: true, CheckSources(host));
             var key = KeyOf(created.Target, created.Part.Id);
-            Pending.GetOrCreateValue(host)[key] = session;
+            Pending.GetOrCreateValue(host)[key] = dialog.EditSession(created.Part, created.Target);
             host.OpenView(PartEditorDocumentKind.KindId, key);
         }
         else if (dialog.PlaceAfter)
         {
             host.RunCommand($"PLACEPART {created.Part.Id}");
         }
+
+        return dialog.IsSaved ? created : null;
     }
 
     /// <summary>The open editor of a document, when its tab exists.</summary>

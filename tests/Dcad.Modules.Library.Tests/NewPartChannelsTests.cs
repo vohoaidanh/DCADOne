@@ -55,9 +55,8 @@ public sealed class NewPartChannelsTests
 
     private static async Task<Part> Saved(NewPartViewModel dialog, FakeLibraryService library)
     {
-        Assert.Null(dialog.ToDo);
-        dialog.NextCommand.Execute(null);
         (dialog.Maker, dialog.PartNumber) = ("Acme", "C50");
+        Assert.Null(dialog.ToDo);
         await dialog.SaveCommand.ExecuteAsync(null);
         Assert.True(dialog.IsSaved, dialog.Error ?? dialog.ToDo);
         var part = library.SavedParts.Single().Part;
@@ -161,7 +160,7 @@ public sealed class NewPartChannelsTests
         dialog.RemovePickedCommand.Execute(null);
         Assert.Equal(["DI2", "DI3", "DI4"], dialog.Channels.Select(c => c.Name));
         Assert.Empty(dialog.PickedChannels);
-        Assert.Null(dialog.ToDo);
+        Assert.Equal(LibraryStrings.PartToDoMaker, dialog.ToDo);
         dialog.RemoveChannelCommand.Execute(dialog.Channels[0]);
         Assert.Equal(2, dialog.Channels.Count);
     }
@@ -192,7 +191,7 @@ public sealed class NewPartChannelsTests
         dialog.Channels[0].PinsText = "1, 3";
         Assert.Equal(LibraryStrings.Format(LibraryStrings.PiecePinTwice, "3"), dialog.ToDo);
         dialog.Channels[0].PinsText = "2 1";
-        Assert.Null(dialog.ToDo);
+        Assert.Equal(LibraryStrings.PartToDoMaker, dialog.ToDo);
         Assert.Equal("2", dialog.Channels[0].Map[0].Pin.Pin);
     }
 
@@ -214,7 +213,6 @@ public sealed class NewPartChannelsTests
             ],
         };
         var dialog = new NewPartViewModel(host, source);
-        dialog.BackCommand.Execute(null);
         Assert.Equal([("OUT01", "1", "2 A"), ("IN01", "2", "")], dialog.Channels.Select(c => (c.Name, c.PinsText, c.MaxCurrent)));
 
         dialog.Channels[0].Name = "Q1";
@@ -309,7 +307,7 @@ public sealed class NewPartChannelsTests
         var dialog = Ecu(host);
         Add(dialog, DigitalIn, 4);
         Add(dialog, AnalogIn, 4, pins: "X2.1");
-        Assert.Equal("X2.5", dialog.NewChannels.PinsText);
+        Assert.Equal(("X2", "5"), (dialog.NewChannels.Connector, dialog.NewChannels.PinsText)); // it stays on the connector it was given
         Assert.Contains("X1 4, X2 4", dialog.ChannelsText, StringComparison.Ordinal);
         dialog.NewChannels.PinsText = "X1.3"; // the same pin as 3
         Assert.False(dialog.NewChannels.CanAdd);
@@ -340,12 +338,11 @@ public sealed class NewPartChannelsTests
             InternalLinks = [new InternalLink(new("A", "1"), new("B", "2"), InternalLinkKind.Short)],
         };
         var dialog = new NewPartViewModel(host, source);
-        dialog.BackCommand.Execute(null);
-        Assert.Equal(["A.1", "B.1"], dialog.Channels.Select(c => c.PinsText));
-        Assert.Equal("A.2, B.2", dialog.PinsText);
-        Assert.Equal("A.2", dialog.NewChannels.PinsText); // a pin of the copied part nothing is on
+        Assert.Equal([("A.1", "S1"), ("B.1", "S2"), ("A.2", ""), ("B.2", "spare")], dialog.Channels.Select(c => (c.PinsText, c.Name))); // every pin is a line (CR-56)
+        Assert.Equal(string.Empty, dialog.PinsText);
+        Assert.Equal(("A", "2"), (dialog.NewChannels.Connector, dialog.NewChannels.PinsText)); // a pin of the copied part nothing is on
 
-        dialog.PinsText = "B.2";
+        dialog.RemoveChannelCommand.Execute(dialog.Channels[2]);
         dialog.Channels[0].PinsText = "B.7";
         Add(dialog, DigitalIn, 1, pins: "C.1");
         var part = await Saved(dialog, library);
@@ -361,7 +358,6 @@ public sealed class NewPartChannelsTests
         var (host, _) = Host();
         var dialog = new NewPartViewModel(host) { KindSearch = "controller" };
         dialog.ChooseKindCommand.Execute(Assert.Single(dialog.Kinds));
-        dialog.NextCommand.Execute(null);
         Assert.True(dialog.ShowsChannels);
         Assert.Empty(dialog.Pieces);
         Assert.Equal(ProductGroupId.Controller.Value, dialog.SelectedCategory!.Value);
@@ -369,10 +365,65 @@ public sealed class NewPartChannelsTests
 
         var relay = new NewPartViewModel(host) { KindSearch = string.Empty };
         relay.ChooseKindCommand.Execute(relay.Kinds.Single(k => k.Start.Id == "relay"));
-        relay.NextCommand.Execute(null);
         Assert.False(relay.ShowsChannels);
         relay.AddedType = relay.PieceTypes.Single(t => t.Type.Id == Can.Id); // a part with a channel has the table too
         Assert.True(relay.ShowsChannels);
         Assert.Equal((2, 1), (relay.Pieces.Count, relay.Channels.Count));
+    }
+
+    /// <summary>CR-56: the pin table of a datasheet pasted.</summary>
+    [Fact]
+    public async Task ThePinTable_IsPasted_EveryPinALine_AndWhatIsNotSaidIsAskedOnce()
+    {
+        var (host, library) = Host();
+        var dialog = Ecu(host);
+        dialog.PastePins("Pin\tName\tMax current\n1\tVBAT\t\n2\tCAN0_L\t\n3\tCAN0_H\t\n4\tDIN/AIN\t\n5\tPWM1\t2,5 A\n6\tn.c.\t\n7\tLamp left\t\n8\tHorn\t");
+
+        Assert.Equal([("1", "VBAT"), ("3, 2", "CAN0"), ("4", "DIN/AIN"), ("5", "PWM1"), ("6", "n.c."), ("7", "Lamp left"), ("8", "Horn")], dialog.Channels.Select(c => (c.PinsText, c.Name)));
+        Assert.Equal([Power.Id, Can.Id, DigitalIn.Id, Pwm.Id, PartChannels.PlainPin, PartChannels.PlainPin, PartChannels.PlainPin], dialog.Channels.Select(c => c.Type.Type.Id));
+        Assert.Equal("2,5 A", dialog.Channels[3].MaxCurrent);
+        Assert.Equal(["Lamp left", "Horn"], dialog.PickedChannels.Select(c => c.Name)); // the two that did not say, ready for one choice
+        Assert.Equal(LibraryStrings.Format(LibraryStrings.ChannelsPastedUnknown, 8, 2), dialog.PasteText);
+
+        Assert.Equal("6", dialog.NewChannels.PinsText); // eight in a row fit from there on: only spare pins, then new ones
+
+        dialog.PickedType = dialog.ChannelTypes.Single(t => t.Type.Id == HighSide.Id);
+        Assert.Equal("6", dialog.NewChannels.PinsText);
+        dialog.PastePins("7\tLamp right\n2\tother"); // a line is changed; a pin of the bus is not taken out of it
+        Assert.Equal("Lamp right", dialog.Channels[5].Name);
+        Assert.Equal(LibraryStrings.Format(LibraryStrings.ChannelsPastedKept, 1, 1), dialog.PasteText);
+
+        var part = await Saved(dialog, library);
+        Assert.Equal((6, 8), (part.Functions.Count, part.ConnectionPoints.Single().Pins.Count));
+        Assert.Equal([AnalogIn.Id], part.Functions.Single(f => f.Type == DigitalIn.Id).Alternatives);
+        Assert.Equal("n.c.", part.ConnectionPoints.Single().Pins.Single(p => p.Id == "6").Name);
+        Assert.Equal(HighSide.Id, part.Functions.Single(f => f.Name == "Lamp right").Type);
+        dialog.PastePins(null);
+        Assert.Equal(LibraryStrings.ChannelsPasteNothing, dialog.PasteText);
+    }
+
+    [Fact]
+    public async Task ASparePin_IsALine_GivenToAChannelWhenOneIsPutOnIt()
+    {
+        var (host, library) = Host();
+        var dialog = Ecu(host);
+        var line = dialog.NewChannels;
+        line.Type = line.Types.Single(t => t.IsPlain);
+        (line.Connector, line.Count, line.PinsText) = ("X2", "4", "1");
+        Assert.Equal((string.Empty, true), (line.FirstName, line.CanAdd));
+        line.AddCommand.Execute(null);
+        Assert.Equal(["X2.1", "X2.2", "X2.3", "X2.4"], dialog.Channels.Select(c => c.PinsText));
+
+        line.PinsText = "2";
+        line.Type = line.Types.Single(t => t.Type.Id == DigitalIn.Id);
+        line.Count = "2";
+        line.AddCommand.Execute(null);
+        Assert.Equal([("X2.1", ""), ("X2.4", ""), ("X2.2", "DI1"), ("X2.3", "DI2")], dialog.Channels.Select(c => (c.PinsText, c.Name)));
+
+        dialog.Channels[0].Type = dialog.ChannelTypes.Single(t => t.Type.Id == HighSide.Id); // or it is made one in its line
+        dialog.Channels[0].Name = "Q1";
+        var part = await Saved(dialog, library);
+        Assert.Equal(["q1", "di1", "di2"], part.Functions.Select(f => f.Id));
+        Assert.Equal(("X2", 4), (part.ConnectionPoints.Single().Id, part.ConnectionPoints.Single().Pins.Count));
     }
 }

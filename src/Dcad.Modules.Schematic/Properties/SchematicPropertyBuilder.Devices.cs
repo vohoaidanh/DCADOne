@@ -57,10 +57,22 @@ internal sealed partial class SchematicPropertyBuilder
             Field(SchematicStrings.DeviceColumnDescription, d => Read(d, x => x.Description), (d, v) => Update(d, x => x with { Description = v })),
             Field(SchematicStrings.DeviceColumnLocation, d => Read(d, x => x.Location ?? string.Empty),
                 (d, v) => Update(d, x => x with { Location = v.Length == 0 ? null : v }), locations, hint: SchematicStrings.HintDeviceLocation),
+        ]);
+    }
+
+    /// <summary>CR-55: what few devices need - the device it belongs to, what its wires land on - folded under the rest.</summary>
+    private PropertySection DeviceMoreSection(List<DeviceId> ids)
+    {
+        IReadOnlyList<string> Read(ProjectDocument d, Func<Device, string> value) =>
+            ids.Where(d.Devices.ContainsKey).Select(id => value(d.Devices[id])).ToList();
+
+        return new PropertySection(SchematicStrings.PropertiesDeviceMore,
+        [
             Field(SchematicStrings.DeviceColumnParent, d => Read(d, x => x.ParentId is { } p && d.Devices.TryGetValue(p, out var parent) ? parent.Tag : string.Empty),
                 (d, v) => SetParent(d, ids, v), hint: SchematicStrings.HintDeviceParent, suggestions: d => [.. d.Devices.Values.Select(x => x.Tag).Order(StringComparer.OrdinalIgnoreCase)]),
             .. ConnectionFields(ids),
-        ]);
+        ])
+        { StartsFolded = true };
     }
 
     /// <summary>
@@ -79,6 +91,9 @@ internal sealed partial class SchematicPropertyBuilder
 
         var language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         var fields = new List<PropertyField>();
+        var isSaid = false; // some field beside the device's own value (the Value line) holds something
+        var blocks = device.Functions.Values.Select(f => FunctionTypes.TryFind(current, catalog, f.Type, out var b) ? b : null).OfType<FunctionDefinition>().ToList();
+        var repeated = blocks.SelectMany(b => b.Properties).CountBy(k => k, StringComparer.Ordinal).Where(k => k.Value > 1).Select(k => k.Key).ToHashSet(StringComparer.Ordinal);
         foreach (var (function, own) in device.Functions.OrderBy(f => f.Key, StringComparer.Ordinal))
         {
             if (!FunctionTypes.TryFind(current, catalog, own.Type, out var block))
@@ -89,8 +104,9 @@ internal sealed partial class SchematicPropertyBuilder
             foreach (var definition in block.Properties.Select(key => DeviceProperties.Definition(catalog, key)).OfType<AttributeDef>())
             {
                 var key = definition.Key;
+                isSaid |= DeviceProperties.Stored(current, catalog, device, function, key) is not null;
                 fields.Add(new PropertyField(
-                    $"{function} · {definition.NameIn(language)}",
+                    repeated.Contains(key) ? $"{definition.NameIn(language)} · {function}" : definition.NameIn(language), // CR-55: the piece is named only when two have the field
                     d => d.Devices.TryGetValue(id, out var now) && DeviceProperties.Stored(d, catalog, now, function, key) is { } stored
                         ? [definition.FormatValue(stored)]
                         : [string.Empty],
@@ -104,9 +120,10 @@ internal sealed partial class SchematicPropertyBuilder
             }
         }
 
-        // A controller has fields for every channel: they stay folded, so picking it does not lay them all out.
+        // A controller has fields for every channel: they stay folded, so picking it does not lay them all out. So do fields with
+        // nothing in them (CR-55).
         return fields.Count == 0 ? null
-            : fields.Count <= MostOpenFields ? new PropertySection(SchematicStrings.PropertiesTechnical, fields)
+            : fields.Count <= MostOpenFields && isSaid ? new PropertySection(SchematicStrings.PropertiesTechnical, fields)
             : new PropertySection($"{SchematicStrings.PropertiesTechnical} ({fields.Count})", fields) { StartsFolded = true };
     }
 

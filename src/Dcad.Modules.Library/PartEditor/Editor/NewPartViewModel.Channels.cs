@@ -6,7 +6,9 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Dcad.Core;
+using Dcad.Core.Collections;
 using Dcad.Core.Library;
+using Dcad.Core.Model;
 using Dcad.Modules.Library.PartEditor.Editing;
 
 namespace Dcad.Modules.Library.PartEditor.Editor;
@@ -49,23 +51,31 @@ public sealed partial class NewPartViewModel
     /// <summary>Step two shows the table: a controller, or a part that has a channel.</summary>
     public bool ShowsChannels => Channels.Count > 0 || (_channelTypes.Count > 0 && _template?.Group.IsWithin(PartStarts.Controllers) == true);
 
-    /// <summary>The field of the other pins: all of them, or those no channel has.</summary>
-    public string PinsLabel => ShowsChannels ? LibraryStrings.ChannelsOtherPins : LibraryStrings.PartPins;
-
-    /// <summary>What the empty field of the other pins shows.</summary>
-    public string PinsHint => ShowsChannels ? LibraryStrings.ChannelsOtherPinsHint : "1..48";
-
-    /// <summary>"48 channels: 32 Digital input, 16 PWM output"; with the connectors when there are several.</summary>
+    /// <summary>"52 pins: 32 Digital input, 16 PWM output, 2 CAN channel"; with the connectors when there are several.</summary>
     public string ChannelsText => Channels.Count == 0 ? LibraryStrings.ChannelsNone
-        : LibraryStrings.Format(LibraryStrings.ChannelsCount, Channels.Count, ConnectorsText(),
-            string.Join(", ", Channels.GroupBy(c => c.Type).OrderBy(g => g.Key.Kind).Select(g => $"{g.Count()} {g.Key.Name}")));
+        : LibraryStrings.Format(LibraryStrings.ChannelsCount, Channels.Sum(c => c.Pins.Count), ConnectorsText(),
+            string.Join(", ", Channels.GroupBy(c => c.Type).OrderBy(g => g.Key.IsPlain).ThenBy(g => g.Key.Kind).Select(g => $"{g.Count()} {g.Key.Name}")));
 
     /// <summary>" (X1 24, X2 12 pins)" for several connectors: how a connector that was mistyped is seen.</summary>
     private string ConnectorsText()
     {
-        var ports = UsedPins().Concat((ParsePins().Pins ?? []).Select(Names.Read)).Distinct().GroupBy(p => p.Port).ToList();
+        var ports = UsedPins().Concat(PlainPins()).Concat((ParsePins().Pins ?? []).Select(p => Names.Read(p))).Distinct().GroupBy(p => p.Port).ToList();
         return ports.Count < 2 ? string.Empty
             : " " + LibraryStrings.Format(LibraryStrings.ChannelsConnectors, string.Join(", ", ports.Select(p => $"{p.Key} {p.Count()}")));
+    }
+
+    /// <summary>All lines are ticked, none (false), or some.</summary>
+    public bool? AllPicked => PickedChannels.Count == 0 ? false : PickedChannels.Count == Channels.Count ? true : null;
+
+    /// <summary>The box over the table: every line, or none when some are ticked already.</summary>
+    public void PickAll()
+    {
+        var all = PickedChannels.Count == 0;
+        PickedChannels.Clear();
+        foreach (var channel in all ? Channels.ToList() : [])
+        {
+            PickedChannels.Add(channel);
+        }
     }
 
     public bool HasPicked => IsEditable && PickedChannels.Count > 0;
@@ -122,19 +132,39 @@ public sealed partial class NewPartViewModel
 
     IReadOnlyList<string> IChannelTable.NamesOf(FunctionTypeId type) => [.. Channels.Where(c => c.Type.Type.Id == type).Select(c => c.Name.Trim())];
 
-    string IChannelTable.NextPin() => NextPin();
+    string IChannelTable.FirstConnector => Names.First;
 
-    LocalPinRef IChannelTable.PinOf(string text) => Names.Read(text);
+    string IChannelTable.NextPin(string connector, int count)
+    {
+        var used = UsedPins().ToHashSet();
+        var free = FreePins(connector).First(p => !Enumerable.Range(0, count).Any(i => used.Contains(p with { Pin = ChannelSeries.At(p.Pin, i, count) })));
+        return Names.Read(free.Pin, connector) == free ? free.Pin : free.ToString();
+    }
+
+    LocalPinRef IChannelTable.PinOf(string text, string connector) => Names.Read(text, connector);
+
+    string IChannelTable.Write(LocalPinRef pin) => Names.Write(pin);
 
     bool IChannelTable.IsTaken(LocalPinRef pin) => UsedPins().Contains(pin);
 
     void IChannelTable.Add(IReadOnlyList<PartFunction> channels)
     {
         PickedChannels.Clear();
+        PasteText = null;
+        LeavePlain([.. channels.SelectMany(c => c.Points.Values)]);
         var added = channels.Select(c => AddChannel(c, _channelTypes.First(t => t.Type.Id == c.Type), isNew: true)).ToList();
         added.ForEach(PickedChannels.Add);
         Update();
         ChannelsAdded?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>A pin that was only a pin is given to a channel: its line goes.</summary>
+    private void LeavePlain(HashSet<LocalPinRef> given)
+    {
+        foreach (var line in Channels.Where(c => c.Type.IsPlain && c.Pins.Select(p => Names.Read(p)).Any(given.Contains)).ToList())
+        {
+            Channels.Remove(line);
+        }
     }
 
     // A channel that is of the kind already is no reason to leave the kind out for the others.
@@ -189,12 +219,22 @@ public sealed partial class NewPartViewModel
     private void TellPicked()
     {
         OnPropertyChanged(nameof(HasPicked));
+        OnPropertyChanged(nameof(AllPicked));
         OnPropertyChanged(nameof(PickedText));
         OnPropertyChanged(nameof(PickedType));
         OnPropertyChanged(nameof(PickedHaveMaxCurrent));
         OnPropertyChanged(nameof(PickedMaxCurrent));
         OnPropertyChanged(nameof(PickedCanBeOther));
     }
+
+    /// <summary>A pin nothing is drawn for, as a line of the table.</summary>
+    private static PartFunction PlainPin(ChannelType plain, LocalPinRef at, string name) => new()
+    {
+        Id = plain.Type.Id.Id,
+        Type = plain.Type.Id,
+        Name = name,
+        Points = ValueDictionary<string, LocalPinRef>.Empty.SetItem(PartChannels.PlainPoint, at),
+    };
 
     /// <summary>The I/O block of a function; null for any other piece.</summary>
     private ChannelType? ChannelTypeOf(PartFunction function) => _channelTypes.FirstOrDefault(t => t.Type.Id == function.Type);
@@ -210,11 +250,11 @@ public sealed partial class NewPartViewModel
     private List<PartFunction> ChannelFunctions()
     {
         var made = new List<PartFunction>();
-        var taken = Pieces.Select(p => p.Id).Concat(Channels.Where(c => !c.IsNew).Select(c => c.Function(null).Id)).ToHashSet(StringComparer.Ordinal);
-        foreach (var channel in Channels)
+        var taken = Pieces.Select(p => p.Id).Concat(Channels.Where(c => c.HasOwnId).Select(c => c.Function(null).Id)).ToHashSet(StringComparer.Ordinal);
+        foreach (var channel in Channels.Where(c => !c.Type.IsPlain))
         {
             string? id = null;
-            if (channel.IsNew)
+            if (!channel.HasOwnId)
             {
                 var name = PartStarts.Slug(channel.Name) is { Length: > 0 } slug ? slug : channel.Type.Type.Id.Id;
                 id = name;

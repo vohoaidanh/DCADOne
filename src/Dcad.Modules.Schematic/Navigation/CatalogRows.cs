@@ -29,7 +29,7 @@ public static class CatalogRows
         var items = new List<SymbolItem>();
         foreach (var symbol in document.LocalSymbols.Values.Concat(catalog.Symbols))
         {
-            if (seen.Add(symbol.Id) && symbol.Palette && !groups.IsHidden(symbol.Id))
+            if (seen.Add(symbol.Id) && (symbol.Palette || IsGround(symbol.Id)) && !groups.IsHidden(symbol.Id))
             {
                 items.Add(new SymbolItem(symbol, PathOf(groups, symbol)));
             }
@@ -47,6 +47,9 @@ public static class CatalogRows
             .OrderBy(x => x.Type, order).ThenBy(x => x.Item.Name, order).ThenBy(x => x.Item.Id.Value, StringComparer.Ordinal)
             .Select(x => SymbolRow(x.Item, x.Type, variants[x.Item.Id], TagsOf(x.Item.Symbol, shared), document, catalog, library))];
     }
+
+    /// <summary>CR-55: a ground symbol is picked like any other; placing it is GROUND's (a place of a ground point).</summary>
+    private static bool IsGround(SymbolRef symbol) => GroundStyle.All.Any(s => GroundStyle.SymbolOf(s) == symbol);
 
     private static CatalogRow SymbolRow(SymbolItem item, string type, string variant, string tags, ProjectDocument document, IPartCatalog catalog, ILibraryService? library)
     {

@@ -34,8 +34,6 @@ public sealed class PartEditorShellTests
             {
                 Asked++;
                 viewModel.ChooseKindCommand.Execute(viewModel.Kinds.Single(k => k.Start.Id == "fuse"));
-                viewModel.NextCommand.Execute(null);
-                viewModel.NextCommand.Execute(null);
                 viewModel.Maker = maker;
                 viewModel.PartNumber = number;
                 viewModel.SelectedCategory = viewModel.Categories.Single(c => c.Value == ProductGroupId.Fuse.Value);
@@ -108,7 +106,7 @@ public sealed class PartEditorShellTests
     {
         var shell = Shell(new NewPartAnswers("x", "y"));
         AddProjectPart(shell);
-        shell.CommandLine.Invoke("EDITPART acme/sp");
+        shell.OpenView(PartEditorKind, "@project|acme/sp");
         Assert.Contains(Tabs(shell.Layout), d => d.Id == $"View:{PartEditorKind}:@project|acme/sp");
 
         shell.Session.Store = null;
@@ -131,7 +129,7 @@ public sealed class PartEditorShellTests
         Assert.Equal("library", shell.Ribbon.SelectedTab?.Id);
 
         AddProjectPart(shell);
-        shell.CommandLine.Invoke("EDITPART acme/sp");
+        shell.OpenView(PartEditorKind, "@project|acme/sp");
         Assert.Equal(["view", "help"], shell.Ribbon.VisibleTabs.Select(t => t.Id));
         Assert.Single(shell.Ribbon.VisibleContextTabs); // Component (P9: Draw is the symbol editor's only)
         Assert.True(shell.Ribbon.SelectedTab?.IsContextual);

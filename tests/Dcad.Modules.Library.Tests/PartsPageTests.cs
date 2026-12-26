@@ -71,25 +71,6 @@ public sealed class PartsPageTests
     }
 
     [Fact]
-    public void NewPart_IsMadeInTheChosenGroupWithItsFunctions_AndSavedToTheUsersLibrary()
-    {
-        var (page, library) = Page();
-        page.SelectedGroup = Node(page, ProductGroupId.Relay);
-
-        page.StartNewCommand.Execute(null);
-        page.NewMaker = "Hella";
-        page.NewNumber = "4RA 007";
-        page.CreateCommand.Execute(null);
-
-        var (source, part) = Assert.Single(library.SavedParts);
-        Assert.Equal("user.local", source);
-        Assert.Equal("hella/4ra-007", part.Id.Value);
-        Assert.Equal(ProductGroupId.Relay, part.Group);
-        Assert.Equal(2, PartFunctions.Of(part, library.Catalog).Count);
-        Assert.False(page.IsCreating);
-    }
-
-    [Fact]
     public void TheDetail_HasATabPerSection_AndAFieldWritesThePart()
     {
         var (page, library) = Page();

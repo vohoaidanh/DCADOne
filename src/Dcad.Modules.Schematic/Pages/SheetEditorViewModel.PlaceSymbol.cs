@@ -57,16 +57,49 @@ public sealed partial class SheetEditorViewModel
         }
 
         var session = new SymbolSession { Symbol = symbolRef, Placement = placement, ValueText = text };
-        var initial = Choices(session).FirstOrDefault(c => !c.IsNew && !c.Adds && c.Device == _lastSymbolDevice);
-        if (initial is not null)
-        {
-            session.Target = initial.Device;
-            session.TargetRole = initial.Role;
-        }
+        AimAtItsDevice(session);
 
         ArmSymbolTool(session);
         TakenInHand(Dcad.Sdk.Library.CatalogItemKey.Of(symbolRef));
         return true;
+    }
+
+    /// <summary>
+    /// The device the next click is for, when there is one to expect: the kit begun last; and for a contact the relay whose coil has none
+    /// yet (CR-55) - a contact drawn after its coil is that relay's, its tag shows on the ghost and in the Tool tab, where another is chosen.
+    /// </summary>
+    private void AimAtItsDevice(SymbolSession session)
+    {
+        var choices = Choices(session);
+        if ((choices.FirstOrDefault(c => !c.IsNew && !c.Adds && c.Device == _lastSymbolDevice) ?? CoilWithoutContact(session, choices)) is { } expected)
+        {
+            session.Target = expected.Device;
+            session.TargetRole = expected.Role;
+            session.TargetAdds = expected.Adds;
+        }
+    }
+
+    private static readonly FunctionTypeId Coil = FunctionTypeId.Parse("dcad/coil");
+
+    private DeviceChoice? CoilWithoutContact(SymbolSession session, IReadOnlyList<DeviceChoice> choices)
+    {
+        var document = _store.Current;
+        var catalog = _store.Context.Parts;
+        FunctionKind Kind(FunctionTypeId type) => FunctionTypes.TryFind(document, catalog, type, out var block) ? FunctionKinds.Of(block) : FunctionKind.Other;
+        // A contact by its links and by its letter: a push-button closes a contact too, and is an S.
+        if (Kind(session.Placement.Block) is FunctionKind.Other or FunctionKind.Coil
+            || TagPrefixes.For(catalog, session.Placement.Block) != TagPrefixes.For(catalog, Coil))
+        {
+            return null;
+        }
+
+        var drawn = document.Sheets.Values.SelectMany(s => s.Symbols.Values).GroupBy(s => s.DeviceId).ToDictionary(g => g.Key, g => g.SelectMany(s => s.Functions).ToHashSet());
+        bool Draws(Device device, bool coil) =>
+            drawn.TryGetValue(device.Id, out var ids) && DeviceParts.TryBody(document, catalog, device, out var body)
+            && PartFunctions.Of(document, catalog, body).Any(f => ids.Contains(f.Id) && Kind(f.Type) is var kind && kind != FunctionKind.Other && kind == FunctionKind.Coil == coil);
+        return choices.Where(c => c.Device is { } id && Draws(document.Devices[id], coil: true) && !Draws(document.Devices[id], coil: false))
+            .OrderByDescending(c => c.Device!.Value.Value) // the coil drawn last
+            .FirstOrDefault();
     }
 
     /// <summary>V: the Tool tab's value box takes the focus; false when the symbol in hand takes no value.</summary>
@@ -316,6 +349,7 @@ public sealed partial class SheetEditorViewModel
         if (session.Target is not null)
         {
             session.EndDevice();
+            AimAtItsDevice(session); // the next coil still without a contact, else a new device
             ArmSymbolTool(session);
             return;
         }

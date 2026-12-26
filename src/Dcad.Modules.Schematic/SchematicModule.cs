@@ -38,6 +38,7 @@ public sealed class SchematicModule : IDcadPlugin
         registry.DocumentKinds.Add(new Electrical.PinoutDocumentKind());
         registry.DocumentKinds.Add(new Electrical.NetworksDocumentKind());
         registry.Ribbons.Add(new SchematicRibbon());
+        registry.NavigationTabs.Add(new PaletteTab());
         registry.NavigationTabs.Add(new ProjectTab());
         registry.NavigationTabs.Add(new DesignTab());
         registry.PropertySections.Add(new Properties.SchematicPropertySections());
@@ -67,7 +68,7 @@ public sealed class SchematicModule : IDcadPlugin
             [PageDocumentKind.KindId, DevicesDocumentKind.KindId, WiresDocumentKind.KindId, BomDocumentKind.KindId, Electrical.IoListDocumentKind.KindId,
                 Electrical.PinoutDocumentKind.KindId, Electrical.NetworksDocumentKind.KindId];
 
-        /// <summary>The navigators of the left column (CR-10, D-63): Project, then the device tree.</summary>
-        public IReadOnlyList<string> NavigationTabs => [ProjectTab.TabId, DesignTab.TabId];
+        /// <summary>The left column (CR-10, D-63, CR-55): what is placed, the pages, the device tree.</summary>
+        public IReadOnlyList<string> NavigationTabs => [PaletteTab.TabId, ProjectTab.TabId, DesignTab.TabId];
     }
 }

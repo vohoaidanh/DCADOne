@@ -157,7 +157,7 @@
     <Setter Property="Padding" Value="3,0,6,0" />
   </Style>
   <Style Selector="Button.rb.large">
-    <Setter Property="Width" Value="56" />
+    <Setter Property="MinWidth" Value="56" />
     <Setter Property="Height" Value="68" />
     <Setter Property="Padding" Value="2,4,2,2" />
     <Setter Property="VerticalContentAlignment" Value="Top" />
@@ -211,6 +211,55 @@
 
   <!-- CR-45: the navigators of the left column (Project, Devices): filter bar, joined segments, group headers that fold,
        rows and their pieces. -->
+  <!-- CR-55: the palette - a cell is a picture with its name under it, or a row (a real part). -->
+  <Style Selector="Button.symbolCell">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="2" />
+    <Setter Property="Height" Value="{DynamicResource ShPaletteCellHeight}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Setter Property="Focusable" Value="False" />
+  </Style>
+  <Style Selector="Button.symbolCell.row">
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.symbolCell:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryLineBrush}" />
+  </Style>
+  <Style Selector="Button.symbolCell.on /template/ ContentPresenter#PART_ContentPresenter, Button.symbolCell.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.paletteName">
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeCaption}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShInk2Brush}" />
+    <Setter Property="TextAlignment" Value="Center" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="MaxLines" Value="2" />
+    <Setter Property="LineHeight" Value="15" />
+  </Style>
+  <Style Selector="Button.paletteAll">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource ShSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="MinHeight" Value="{DynamicResource ShNavFieldHeight}" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+  </Style>
+  <Style Selector="Border.paletteFoot">
+    <Setter Property="Padding" Value="{DynamicResource ShNavBarPadding}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
   <Style Selector="Border.navBar">
     <Setter Property="Padding" Value="{DynamicResource ShNavBarPadding}" />
     <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
@@ -731,6 +780,32 @@
     <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryLineBrush}" />
   </Style>
+  <!-- CR-55: one of several things in sight, a click takes it (a wire's size, its colour). -->
+  <Style Selector="Button.pick">
+    <Setter Property="MinHeight" Value="26" />
+    <Setter Property="MinWidth" Value="34" />
+    <Setter Property="Margin" Value="0,0,4,4" />
+    <Setter Property="Padding" Value="7,2" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ShSurfaceBrush}" />
+    <Setter Property="FontSize" Value="{DynamicResource ShFontSizeSmall}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.pick.on /template/ ContentPresenter#PART_ContentPresenter, Button.pick.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ShPrimaryBrush}" />
+  </Style>
+  <Style Selector="Border.swatch">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="12" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ShLineBrush}" />
+  </Style>
+
   <!-- A table toolbar: search, chips, count, then its actions on the right. -->
   <Style Selector="DockPanel.tableBar">
     <Setter Property="Margin" Value="0,0,0,6" />

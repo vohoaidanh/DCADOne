@@ -58,7 +58,7 @@ public sealed class LibraryManagerViewModelTests
         Assert.False(vm.IsFiltered);
         Assert.Empty(vm.State.SearchText);
 
-        vm.ShowCardsCommand.Execute(null);
+        vm.IsGallery = true;
         vm.ToggleTreeCommand.Execute(null);
         using var again = new LibraryManagerViewModel(host);
         Assert.True(again.IsGallery);
@@ -113,7 +113,7 @@ public sealed class LibraryManagerViewModelTests
         Assert.Same(row, vm.List.SelectedRow);
         Assert.Equal("RX-12-5", vm.Details.Title);
         Assert.Equal(["general", "pins", "functions", "attributes", "used"], vm.Details.Sections.Select(s => s.Id));
-        Assert.Equal(LibraryStrings.Format(LibraryStrings.ReadOnlySource, "ACME vehicle"), vm.Details.Banner);
+        Assert.Null(vm.Details.Banner); // Edit works on its parts too (CR-56)
         Assert.Equal("ACME vehicle  ›  " + vm.State.Index.CategoryName(ProductGroupId.Relay.Value), vm.List.ScopeText);
     }
 

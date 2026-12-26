@@ -156,9 +156,23 @@ public sealed partial class RibbonViewModel : ObservableObject
 
         if (SelectedTab is { IsContextual: false } current && !VisibleTabs.Contains(current))
         {
+            _tabLeft = current;
             SelectedTab = FirstNormalTab();
         }
+        else if (_tabLeft is { } left && VisibleTabs.Contains(left))
+        {
+            // CR-55: back on a document with every tab, the ribbon is as it was left; not on the tab the editor in between had to show.
+            _tabLeft = null;
+            _lastNormalTab = left;
+            if (SelectedTab is not { IsContextual: true })
+            {
+                SelectedTab = left;
+            }
+        }
     }
+
+    /// <summary>The normal tab a document with its own ribbon hid.</summary>
+    private RibbonTabViewModel? _tabLeft;
 
     /// <summary>The last normal tab the user was on, while it shows, else the first shown.</summary>
     private RibbonTabViewModel? FirstNormalTab() =>
@@ -174,8 +188,8 @@ public sealed partial class RibbonViewModel : ObservableObject
     public RibbonItemViewModel? FindItem(string id) => _items.GetValueOrDefault(id);
 
     /// <summary>
-    /// Shows the contextual tabs of the selected entity kinds (SH-06). A newly shown tab becomes the selected tab
-    /// unless the user is already on a contextual tab; when the selected contextual tab disappears, the ribbon
+    /// Shows the contextual tabs of the selected entity kinds (SH-06). The tab of a document's own editor becomes the selected
+    /// tab; those of a selection only show (CR-55: picking a wire must not take the tools away); when the selected contextual tab disappears, the ribbon
     /// returns to the last normal tab.
     /// </summary>
     public void SetContext(IReadOnlySet<string> selectedKinds)
@@ -197,9 +211,9 @@ public sealed partial class RibbonViewModel : ObservableObject
         {
             SelectedTab = FirstNormalTab();
         }
-        else if (added.Count > 0 && SelectedTab is not { IsContextual: true })
+        else if (added.FirstOrDefault(t => t.ContextKinds.Any(RibbonContexts.IsDocument)) is { } own && SelectedTab is not { IsContextual: true })
         {
-            SelectedTab = added[0];
+            SelectedTab = own; // an editor's own tab; those of a selection wait to be asked (CR-55)
         }
     }
 

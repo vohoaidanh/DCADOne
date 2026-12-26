@@ -478,14 +478,14 @@ public sealed class ShellScreenshotTests
             Dispatcher.UIThread.RunJobs();
             Save(window, Path.Combine(output, "library-parts.png"));
             vm.ShowSymbolsCommand.Execute(null);
-            vm.ShowCardsCommand.Execute(null);
+            vm.IsGallery = true;
             Dispatcher.UIThread.RunJobs();
             Save(window, Path.Combine(output, "library-cards.png"));
 
             vm.ShowGroupsCommand.Execute(null);
             Assert.True(vm.Arranging.IsActive);
             vm.Arranging.ShowGroup("dcad/protection");
-            vm.ShowListCommand.Execute(null);
+            vm.IsGallery = false;
             Dispatcher.UIThread.RunJobs();
             Save(window, Path.Combine(output, "library-arrange-group.png"));
 
@@ -578,10 +578,10 @@ public sealed class ShellScreenshotTests
             shell.CommandLine.Invoke("LIBRARY");
             Dispatcher.UIThread.RunJobs();
             Save(window, Path.Combine(output, "library.png"));
-            shell.CommandLine.Invoke("EDITPART ref/relay-micro-24v-co-10a");
+            shell.OpenView("library.part", "dcad|ref/relay-micro-24v-co-10a");
             Dispatcher.UIThread.RunJobs();
             Save(window, Path.Combine(output, "component-editor-relay.png"));
-            shell.CommandLine.Invoke("EDITPART ref/controller-mobile-50");
+            shell.OpenView("library.part", "dcad|ref/controller-mobile-50");
             Dispatcher.UIThread.RunJobs();
             Save(window, Path.Combine(output, "component-editor-ecu.png"));
             shell.CommandLine.Invoke("PARTEDIT pinsgroup"); // D-97: the 50 pins drawn by I/O group
@@ -595,7 +595,7 @@ public sealed class ShellScreenshotTests
             Dispatcher.UIThread.RunJobs();
             Save(gallery, Path.Combine(output, "new-component.png"));
             gallery.Close();
-            shell.CommandLine.Invoke("EDITPART ref/solenoid-valve-24v-1.5a");
+            shell.OpenView("library.part", "dcad|ref/solenoid-valve-24v-1.5a");
             Dispatcher.UIThread.RunJobs();
             Save(window, Path.Combine(output, "component-editor-valve.png"));
         }

@@ -338,11 +338,12 @@ public sealed class ChangePartAndStatusTests
         Assert.True(store.Execute(new UpdateDevice(store.Current.Devices[K1] with { Parts = DeviceParts.Only(Contact.Id) })).Succeeded);
         Assert.NotSame(first, properties.Preview);
 
-        // A symbol drawn as another role: its preview (and Channel rows) are built again.
+        // CR-55: a symbol picked on the page is seen there; no picture of it beside the page. Drawn as another role, its sections are built again.
         selection.Select(SelectionSet.Of(devices: [K1], symbols: [symbol]), origin: null);
-        var second = properties.Preview;
+        Assert.Null(properties.Preview);
+        var second = properties.Sections[0];
         Assert.True(store.Execute(new Dcad.Core.Commands.Sheets.SetSymbolVariant(sheet, symbol, "changeover")).Succeeded);
-        Assert.NotSame(second, properties.Preview);
+        Assert.NotSame(second, properties.Sections[0]);
     }
 
     [Fact]

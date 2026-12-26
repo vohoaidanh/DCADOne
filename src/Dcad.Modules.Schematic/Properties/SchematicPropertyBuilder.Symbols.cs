@@ -69,7 +69,8 @@ internal sealed partial class SchematicPropertyBuilder
             Field(Place(SchematicStrings.PropertiesSymbolMirrored), d => Read(d, s => YesNo(s.Mirrored)),
                 Turnable((d, v) => PerSymbol(d, (sheet, s) => s.Mirrored != (v == PropertyField.True) ? new MirrorSymbols(sheet, [s.Id]) : null)),
                 Toggle),
-        ]);
+        ])
+        { StartsFolded = true }; // CR-55: the mouse and R do this on the page
     }
 
     /// <summary>CR-51: what is said of the one I/O channel a symbol draws - its signal, what it goes to, and which way its pin points; null for

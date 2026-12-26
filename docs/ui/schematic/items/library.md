@@ -171,6 +171,9 @@ in a strip at the bottom of the manager rather than an Output tab. Shadowed copi
 *Symbols*, *Parts*, *Groups* at its head, the libraries (one line each) and the groups; the table (cards are the other view); the inspector; a bottom bar with the state of the
 libraries, the package actions, *Open in editor* and *Place*. The pane widths are kept under `library.manager.layout`.
 
+**Since CR-56** (2026-12-26): New, Edit, Place, Duplicate and Delete are the toolbar's and stand nowhere else; ⋯ *More* at its right has the library folders, reload,
+packages, the parts table, product groups, function types and the cards; the bottom bar only says the state (and has Save while groups are arranged).
+
 ### LB-05 List: columns, filters, search
 - **Parts** columns (ProDataGrid, virtualized, sortable by a header click, widths kept): status icon (●
   complete or verified, ◐ partial, ○ draft, per `PartValidator`; ◇ for a template), MPN, Maker, Description,
@@ -208,14 +211,12 @@ Toolbar, context menu (SC-CTX-12) and keys. "Writable" = the row's source is not
 
 | Action (en · vi) | Key | Enabled when | Does |
 |---|---|---|---|
-| Place · Đặt | Enter, double-click | one part or palette symbol; a page is open | activates that page tab and takes it in hand (SY-19 / SF-03) |
+| Place · Đặt | Enter | one part or palette symbol; a page is open | activates that page tab and takes it in hand (SY-19 / SF-03) |
 | New device with this part… · Thiết bị mới với linh kiện này… | — | one device part; project open | New device dialog (DL-02) |
-| New ▸ Part… · Linh kiện… | Ctrl+N | — | part editor on a new part (PE-01) |
-| New ▸ Symbol… · Ký hiệu… | Ctrl+Shift+N | — | symbol editor (SD-01) |
-| New ▸ Connector (wizard)… · Giắc (trình hướng dẫn)… | — | — | PE-10 |
-| Edit · Sửa | F2 | one row; writable, or in the project | part / symbol editor |
-| View · Xem | F2 | one row; read-only | the editor read-only (PE-01) |
-| Duplicate… · Nhân bản… | Ctrl+Shift+D | one row | asks the new id and the target (LB-09), then opens the editor on the copy |
+| New component… · Linh kiện mới… | Ctrl+N | — | the page of a new component (PE-01); what was saved is then selected |
+| New symbol… · Ký hiệu mới… | Ctrl+Shift+N | — | symbol editor (SD-01) |
+| Edit… · Sửa… | F2, double-click | one row | a part: the page it was made on (CR-56), also for a read-only library; a symbol: the symbol editor |
+| Duplicate… · Nhân bản… | Ctrl+Shift+D | one part | the page of a new component, on a copy (CR-56) |
 | Copy to library… · Chép vào thư viện… | — | ≥ 1 row | LB-09 |
 | Delete · Xoá | Del | ≥ 1 row, all writable or all in the project | confirm, then `DeletePart` / `DeleteSymbol`, or `RemoveLocalPart` / `RemoveLocalSymbol` (rejected when used, CORE-F4) |
 | Add to / Remove from favourites · Thêm vào / Bỏ khỏi yêu thích | Ctrl+D | ≥ 1 row | toggles |
@@ -238,11 +239,10 @@ The status line's `⚠` opens Output ▸ *Library* (a panel tab contributed by t
 `LIB_TEMPLATE_CLASH`, `LIB_DUPLICATE_ID`, `LIB_WATCH_FAILED`. A reload that ends with problems shows a toast
 `Library loaded with {n} problem(s).` / `Đã nạp thư viện, có {n} vấn đề.` once per reload.
 
-### LB-09 Copy / duplicate target dialog
+### LB-09 Copy target dialog
 ```
-Copy to library                     (Duplicate: "Duplicate part")
+Copy to library
   To:      [ My library                          ▾]   writable sources + "This project"
-  New id:  [ acme/relay-xyz-copy                  ]   Duplicate only; pre-filled "<id>-copy"
   ☑ Also copy the symbols it uses                     parts only; default on
   [ Copy ] [ Cancel ]
 ```
@@ -284,10 +284,10 @@ typed so far; *Temporary 2-pin part* / *Temporary device* stay in the dialog (dy
 every part is chosen in DL-10, with the filter engine of LB-05.
 
 ### LB-12 Library tab of the ribbon
-See the generated catalogue in [schematic.md §4](../schematic.md#4-ribbon) (tab *Library*, SR-LIB-01…SR-LIB-12).
+See the generated catalogue in [schematic.md §4](../schematic.md#4-ribbon) (tab *Library*, SR-LIB-01…SR-LIB-13).
 Every view built from the catalog follows `ILibraryService.Changed`: an open selection dialog (DL-09, DL-10) reads its
 rows again and keeps its search, its category (else *All*) and its selected row (else the first); the Devices
-navigator rebuilds. *Reload* (SR-LIB-06) is the command `LIBRELOAD` (global) and reports
+navigator rebuilds. *Reload* (⋯ on the Library page) is the command `LIBRELOAD` (global) and reports
 `Libraries reloaded: {0} source(s), {1} part(s), {2} symbol(s), {3} problem(s).` (a warning when problems > 0).
 
 ## D. Upkeep and exchange (S6)
@@ -328,13 +328,13 @@ Built 2026-12-19 as one dialog for everything the project made (`Upkeep/PromoteD
 cannot be ticked and says so.
 
 ### LB-32 Export package
-`LIBEXPORT` (SR-LIB-11): a save dialog for a `.dcadlib` (zip of a library folder, 14 §2). Source = the source
+`LIBEXPORT` (⋯ on the Library page): a save dialog for a `.dcadlib` (zip of a library folder, 14 §2). Source = the source
 selected in the Library Manager, or *This project* (the project library written as a library with id
 `project.<project name slug>`). Parts whose `Provenance.License` starts with `Proprietary` are listed and left out
 when the box *Leave out restricted parts* (default on) is ticked.
 
 ### LB-33 Import package
-`LIBIMPORT` (SR-LIB-12): open dialog for `.dcadlib`; checks before anything is written (14 §4): no absolute path, no
+`LIBIMPORT` (⋯ on the Library page): open dialog for `.dcadlib`; checks before anything is written (14 §4): no absolute path, no
 `..`, at most 20 000 entries, 200 MB unpacked, every `.json` parses as a manifest, part or symbol. Then a dialog:
 library name, id, version, counts, target folder (default `<Documents>/dcad/<id>`), and when a source with that id is
 loaded: *Replace "{0}" version {1} with {2}?* (Replace / Cancel; the old folder is renamed `<folder>.bak-<date>`).

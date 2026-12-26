@@ -13,7 +13,7 @@ using Dcad.Sdk.Ui;
 
 namespace Dcad.Modules.Library.PartEditor.Editor;
 
-/// <summary>The steps of New part: what each change and each button does.</summary>
+/// <summary>New component: what each change and each button does.</summary>
 public sealed partial class NewPartViewModel
 {
     partial void OnKindSearchChanged(string value) => FilterKinds();
@@ -111,31 +111,18 @@ public sealed partial class NewPartViewModel
         {
             Kind = card;
             Update();
+            KindChosen?.Invoke(this, EventArgs.Empty);
         }
     }
+
+    /// <summary>The kind was picked: the first empty field takes the focus.</summary>
+    public event EventHandler? KindChosen;
 
     [RelayCommand]
     private void StartCopy() => IsCopying = true;
 
     [RelayCommand]
     private void ToggleAdding() => IsAdding = !IsAdding;
-
-    [RelayCommand(CanExecute = nameof(CanGoOn))]
-    private void Next()
-    {
-        Error = null;
-        Step = Step == NewPartStep.Kind ? NewPartStep.Pieces : NewPartStep.Number;
-        FillValues();
-        Update();
-    }
-
-    [RelayCommand(CanExecute = nameof(CanGoBack))]
-    private void Back()
-    {
-        Error = null;
-        Step = Step == NewPartStep.Number ? NewPartStep.Pieces : NewPartStep.Kind;
-        Update();
-    }
 
     [RelayCommand(CanExecute = nameof(CanFinish))]
     private Task SaveAsync() => FinishAsync(place: false);
@@ -156,11 +143,7 @@ public sealed partial class NewPartViewModel
     [RelayCommand]
     private void Cancel() => Closed?.Invoke(this, EventArgs.Empty);
 
-    private bool CanGoOn() => Step != NewPartStep.Number && ToDo is null;
-
-    private bool CanGoBack() => Step == NewPartStep.Number || (Step == NewPartStep.Pieces && _copyOf is null);
-
-    private bool CanFinish() => Step == NewPartStep.Number && ToDo is null;
+    private bool CanFinish() => ToDo is null;
 
     private async Task FinishAsync(bool place)
     {
@@ -169,8 +152,12 @@ public sealed partial class NewPartViewModel
             return;
         }
 
-        var session = new PartEditSession(new ComponentDraft(part), PartEditorOpening.TargetOf(_host, target.Value), isNew: true, PartEditorOpening.CheckSources(_host));
-        var saved = await session.SaveAsync([new ChecksStep(), new IdFreeStep((t, id) => PartEditorOpening.IsTaken(_host, t, id))]).ConfigureAwait(true);
+        var (session, saved) = await SaveToAsync(part, target.Value).ConfigureAwait(true);
+        if (saved.Succeeded && ChangesLibraryToo && _edited?.Also is { } library)
+        {
+            (_, saved) = await SaveToAsync(part, library.Value).ConfigureAwait(true);
+        }
+
         if (!saved.Succeeded)
         {
             Error = saved.Message;
@@ -183,10 +170,32 @@ public sealed partial class NewPartViewModel
         Finish(session.Draft);
     }
 
+    private async Task<(PartEditSession Session, PartSaveResult Saved)> SaveToAsync(Part part, string target)
+    {
+        var session = EditSession(part, target);
+        return (session, await session.SaveAsync([new ChecksStep(), new IdFreeStep((t, id) => PartEditorOpening.IsTaken(_host, t, id))]).ConfigureAwait(true));
+    }
+
+    /// <summary>The page's part as a session of its target: a new part, or what was changed on the part it holds - the devices of the project
+    /// follow a pin that is called something else, and a wire on a pin taken away stops the save (K-06).</summary>
+    internal PartEditSession EditSession(Part part, string target)
+    {
+        var where = PartEditorOpening.TargetOf(_host, target);
+        if (_edited is null || PartEditorOpening.HeldBy(_host, target, part.Id) is not { } held)
+        {
+            return new PartEditSession(new ComponentDraft(part), where, isNew: true, PartEditorOpening.CheckSources(_host));
+        }
+
+        var session = new PartEditSession(held, where, isNew: false, PartEditorOpening.CheckSources(_host));
+        session.Apply(new PartEdit(LibraryStrings.EditPartTitle, was => part with { Revision = was.Revision, SourceLibrary = was.SourceLibrary, Provenance = was.Provenance }));
+        return session;
+    }
+
     private void Finish(Part part)
     {
         Result = (part, SelectedTarget!.Value);
         _host.Settings.Write(LastTargetKey, SelectedTarget.Value);
+        _host.Settings.Write(LastMakerKey, part.Manufacturer);
         Closed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -232,8 +241,6 @@ public sealed partial class NewPartViewModel
             var used = (template?.Functions ?? []).SelectMany(f => f.Points.Values).ToHashSet();
             Channels.Clear();
             PickedChannels.Clear();
-            PinsText = string.Join(", ", (template?.ConnectionPoints ?? []).SelectMany(p => p.Pins.Select(pin => new LocalPinRef(p.Id, pin.Id)))
-                .Where(p => !used.Contains(p)).Select(Names.Write));
             foreach (var function in template?.Functions ?? [])
             {
                 if (ChannelTypeOf(function) is { } channel)
@@ -245,12 +252,21 @@ public sealed partial class NewPartViewModel
                     AddPiece(function);
                 }
             }
+
+            var others = (template?.ConnectionPoints ?? []).SelectMany(p => p.Pins.Select(pin => (At: new LocalPinRef(p.Id, pin.Id), pin.Name))).Where(p => !used.Contains(p.At)).ToList();
+            var plain = ShowsChannels ? _channelTypes.FirstOrDefault(t => t.IsPlain) : null;
+            PinsText = plain is null ? string.Join(", ", others.Select(p => Names.Write(p.At))) : string.Empty;
+            foreach (var (at, name) in plain is null ? [] : others)
+            {
+                AddChannel(PlainPin(plain!, at, name), plain!, isNew: false);
+            }
         }
         finally
         {
             _filling = false;
         }
 
+        NewChannels.Connector = Names.First;
         NewChannels.Propose();
 
         SelectedCategory = Categories.FirstOrDefault(c => c.Value == group.Value);
@@ -291,12 +307,8 @@ public sealed partial class NewPartViewModel
         OnPropertyChanged(nameof(IsEditable));
         OnPropertyChanged(nameof(ShowsPins));
         OnPropertyChanged(nameof(ShowsChannels));
-        OnPropertyChanged(nameof(PinsLabel));
-        OnPropertyChanged(nameof(PinsHint));
         OnPropertyChanged(nameof(ChannelsText));
         NewChannels.Refresh();
-        NextCommand.NotifyCanExecuteChanged();
-        BackCommand.NotifyCanExecuteChanged();
         SaveCommand.NotifyCanExecuteChanged();
         SaveAndPlaceCommand.NotifyCanExecuteChanged();
         OpenEditorCommand.NotifyCanExecuteChanged();

@@ -16,6 +16,20 @@ public static class LibraryStrings
     /// <summary>The module's resources (the ribbon's labels are looked up in them per language).</summary>
     internal static ResourceManager ResourceManager => Resources;
 
+    public static string EditPartTitle => Get(nameof(EditPartTitle));
+
+    public static string EditAlsoIn => Get(nameof(EditAlsoIn));
+
+    public static string EditPartSelect => Get(nameof(EditPartSelect));
+
+    public static string EditPartCopied => Get(nameof(EditPartCopied));
+
+    public static string PiecePointTip => Get(nameof(PiecePointTip));
+
+    public static string NewPartStart => Get(nameof(NewPartStart));
+
+    public static string PartPinsTitle => Get(nameof(PartPinsTitle));
+
     public static string ChannelAlso => Get(nameof(ChannelAlso));
 
     public static string ChannelsAlso => Get(nameof(ChannelsAlso));
@@ -26,7 +40,43 @@ public static class LibraryStrings
 
     public static string ChannelsConnectors => Get(nameof(ChannelsConnectors));
 
-    public static string ChannelsConnectorHint => Get(nameof(ChannelsConnectorHint));
+    public static string PartsFindReplace => Get(nameof(PartsFindReplace));
+
+    public static string MoreCards => Get(nameof(MoreCards));
+
+    public static string MoreTypes => Get(nameof(MoreTypes));
+
+    public static string MoreGroups => Get(nameof(MoreGroups));
+
+    public static string MoreBulk => Get(nameof(MoreBulk));
+
+    public static string MoreSources => Get(nameof(MoreSources));
+
+    public static string MoreTip => Get(nameof(MoreTip));
+
+    public static string MoreButton => Get(nameof(MoreButton));
+
+    public static string ChannelsPickAll => Get(nameof(ChannelsPickAll));
+
+    public static string PieceAddOther => Get(nameof(PieceAddOther));
+
+    public static string ChannelsPasteNothing => Get(nameof(ChannelsPasteNothing));
+
+    public static string ChannelsPastedKept => Get(nameof(ChannelsPastedKept));
+
+    public static string ChannelsPastedUnknown => Get(nameof(ChannelsPastedUnknown));
+
+    public static string ChannelsPasted => Get(nameof(ChannelsPasted));
+
+    public static string ChannelsPasteTip => Get(nameof(ChannelsPasteTip));
+
+    public static string ChannelsPaste => Get(nameof(ChannelsPaste));
+
+    public static string ChannelConnector => Get(nameof(ChannelConnector));
+
+    public static string ChannelsPreviewPlain => Get(nameof(ChannelsPreviewPlain));
+
+    public static string ChannelPlainPin => Get(nameof(ChannelPlainPin));
 
     public static string ChannelPinsMissing => Get(nameof(ChannelPinsMissing));
 
@@ -41,10 +91,6 @@ public static class LibraryStrings
     public static string ChannelsPreviewOne => Get(nameof(ChannelsPreviewOne));
 
     public static string ChannelsPreview => Get(nameof(ChannelsPreview));
-
-    public static string ChannelsOtherPins => Get(nameof(ChannelsOtherPins));
-
-    public static string ChannelsOtherPinsHint => Get(nameof(ChannelsOtherPinsHint));
 
     public static string ChannelsNone => Get(nameof(ChannelsNone));
 
@@ -73,16 +119,6 @@ public static class LibraryStrings
     public static string ChannelsPickTip => Get(nameof(ChannelsPickTip));
 
     public static string PartToDoChannels => Get(nameof(PartToDoChannels));
-
-    public static string PartStepKind => Get(nameof(PartStepKind));
-
-    public static string PartStepPieces => Get(nameof(PartStepPieces));
-
-    public static string PartStepNumber => Get(nameof(PartStepNumber));
-
-    public static string StepNext => Get(nameof(StepNext));
-
-    public static string StepBack => Get(nameof(StepBack));
 
     public static string NewPartOpenEditor => Get(nameof(NewPartOpenEditor));
 
@@ -372,12 +408,6 @@ public static class LibraryStrings
 
     public static string HiddenBy => Get(nameof(HiddenBy));
 
-    public static string ReadOnlyBundled => Get(nameof(ReadOnlyBundled));
-
-    public static string ReadOnlySource => Get(nameof(ReadOnlySource));
-
-    public static string ReadOnlyBuiltIn => Get(nameof(ReadOnlyBuiltIn));
-
     public static string TabGeneral => Get(nameof(TabGeneral));
 
     public static string TabPins => Get(nameof(TabPins));
@@ -450,8 +480,6 @@ public static class LibraryStrings
 
     public static string NoMatch => Get(nameof(NoMatch));
 
-    public static string SourcesButton => Get(nameof(SourcesButton));
-
     public static string ProblemsTitle => Get(nameof(ProblemsTitle));
 
     public static string Close => Get(nameof(Close));
@@ -466,8 +494,6 @@ public static class LibraryStrings
 
     public static string ActionDelete => Get(nameof(ActionDelete));
 
-    public static string ActionUsedIn => Get(nameof(ActionUsedIn));
-
     public static string DeleteConfirm => Get(nameof(DeleteConfirm));
 
     public static string DeleteConfirmProject => Get(nameof(DeleteConfirmProject));
@@ -476,19 +502,13 @@ public static class LibraryStrings
 
     public static string CopyTitle => Get(nameof(CopyTitle));
 
-    public static string DuplicateTitle => Get(nameof(DuplicateTitle));
-
     public static string CopyTo => Get(nameof(CopyTo));
-
-    public static string NewId => Get(nameof(NewId));
 
     public static string CopySymbols => Get(nameof(CopySymbols));
 
     public static string CopyButton => Get(nameof(CopyButton));
 
     public static string AlreadyIn => Get(nameof(AlreadyIn));
-
-    public static string BadId => Get(nameof(BadId));
 
     public static string Copied => Get(nameof(Copied));
 
@@ -507,8 +527,6 @@ public static class LibraryStrings
     public static string Saved => Get(nameof(Saved));
 
     public static string Discarded => Get(nameof(Discarded));
-
-    public static string DuplicateToEdit => Get(nameof(DuplicateToEdit));
 
     public static string ReloadFailed => Get(nameof(ReloadFailed));
 
@@ -850,10 +868,6 @@ public static class LibraryStrings
 
     public static string StepRenamePins => Get(nameof(StepRenamePins));
 
-    public static string AskAddPins => Get(nameof(AskAddPins));
-
-    public static string AskRenamePins => Get(nameof(AskRenamePins));
-
     public static string PatternInvalid => Get(nameof(PatternInvalid));
 
     public static string ActionAddPins => Get(nameof(ActionAddPins));
@@ -1065,8 +1079,6 @@ public static class LibraryStrings
 
     public static string UpdateNothing => Get(nameof(UpdateNothing));
 
-    public static string ActionUpdateFromLibrary => Get(nameof(ActionUpdateFromLibrary));
-
     public static string PurgeTitle => Get(nameof(PurgeTitle));
 
     public static string PurgePart => Get(nameof(PurgePart));
@@ -1180,10 +1192,6 @@ public static class LibraryStrings
     public static string ChipDraft => Get(nameof(ChipDraft));
 
     public static string ChipAttention => Get(nameof(ChipAttention));
-
-    public static string ViewCards => Get(nameof(ViewCards));
-
-    public static string ViewList => Get(nameof(ViewList));
 
     public static string ChipAll => Get(nameof(ChipAll));
 
@@ -1317,41 +1325,21 @@ public static class LibraryStrings
 
     public static string PartsCount => Get(nameof(PartsCount));
 
-    public static string PartsNewInGroup => Get(nameof(PartsNewInGroup));
-
-    public static string PartsCopyInGroup => Get(nameof(PartsCopyInGroup));
-
-    public static string PartsDeleteQuestion => Get(nameof(PartsDeleteQuestion));
-
     public static string PartsImportSummary => Get(nameof(PartsImportSummary));
 
     public static string PartsImportAccept => Get(nameof(PartsImportAccept));
 
     public static string PartsExported => Get(nameof(PartsExported));
 
-    public static string PartsNoId => Get(nameof(PartsNoId));
-
-    public static string PartsExists => Get(nameof(PartsExists));
-
     public static string PartsSavedOne => Get(nameof(PartsSavedOne));
 
     public static string PartsSaved => Get(nameof(PartsSaved));
-
-    public static string PartsDeleted => Get(nameof(PartsDeleted));
 
     public static string PartsReadOnlySource => Get(nameof(PartsReadOnlySource));
 
     public static string PartsNoWritable => Get(nameof(PartsNoWritable));
 
     public static string PartsSearch => Get(nameof(PartsSearch));
-
-    public static string PartsNew => Get(nameof(PartsNew));
-
-    public static string PartsNewTip => Get(nameof(PartsNewTip));
-
-    public static string PartsCopy => Get(nameof(PartsCopy));
-
-    public static string PartsCopyTip => Get(nameof(PartsCopyTip));
 
     public static string PartsDelete => Get(nameof(PartsDelete));
 
@@ -1372,8 +1360,6 @@ public static class LibraryStrings
     public static string PartsReplaceWith => Get(nameof(PartsReplaceWith));
 
     public static string PartsReplace => Get(nameof(PartsReplace));
-
-    public static string PartsCreate => Get(nameof(PartsCreate));
 
     public static string PartsCancel => Get(nameof(PartsCancel));
 
@@ -1640,8 +1626,6 @@ public static class LibraryStrings
         ArgumentNullException.ThrowIfNull(values);
         return string.Format(CultureInfo.CurrentCulture, template, values);
     }
-
-    public static string AskPartId => Get(nameof(AskPartId));
 
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 }

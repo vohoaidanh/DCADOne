@@ -44,21 +44,14 @@ public sealed class LibraryActionsTests
     {
         var (vm, _, _) = New();
 
-        Assert.Equal(["place", "edit", "duplicate", "copy", "delete"], vm.ToolbarActions.Select(a => a.Id));
-        Assert.Equal(vm.Actions.Where(a => a.Kind != Catalog.EntryKind.Symbol), vm.MenuActions); // a part has no place of its own to move (CR-41)
+        Assert.Equal(["newpart", "edit", "place", "duplicate", "delete"], vm.ToolbarActions.Select(a => a.Id)); // CR-56: each once
+        Assert.DoesNotContain(vm.MenuActions, a => a.Kind == Catalog.EntryKind.Symbol); // a part has no place of its own to move (CR-41)
+        vm.ShowSymbolsCommand.Execute(null);
+        Assert.Equal(["newsymbol", "edit", "place"], vm.ToolbarActions.Select(a => a.Id));
+        vm.State.Selected = null;
+        Assert.True(Action(vm, "newsymbol").CanRun()); // New is about no entry
         Assert.Equal("Ctrl+Shift+D", Action(vm, "duplicate").Gesture);
         Assert.Equal("F2", Action(vm, "edit").Gesture);
-    }
-
-    [Fact]
-    public void OpenInEditor_OpensThePartEditorOnThePartInItsSource()
-    {
-        var (vm, host, _) = New();
-        Select(vm, "user/horn", "user.local");
-
-        Action(vm, "edit").Run();
-
-        Assert.Contains("library.part:user.local|user/horn", host.Opened);
     }
 
     [Fact]
@@ -110,13 +103,12 @@ public sealed class LibraryActionsTests
     }
 
     [Fact]
-    public void AReadOnlyCopy_IsNotEditable_AndOffersDuplicate()
+    public void AReadOnlyCopy_IsNotEditableInPlace()
     {
         var (vm, _, _) = New();
         Select(vm, "acme/relay-xyz", "acme");
 
         Assert.False(vm.Details.CanEdit);
-        Assert.True(vm.Details.OffersDuplicate);
         Assert.All(((GeneralSection)vm.Details.Sections[0]).Fields, f => Assert.True(f.IsReadOnly));
     }
 
@@ -180,30 +172,6 @@ public sealed class LibraryActionsTests
 
         Assert.True(vm.IsError);
         Assert.Equal(LibraryStrings.NoProject, vm.Message);
-    }
-
-    [Fact]
-    public void Duplicate_ToAWritableLibrary_WithANewId()
-    {
-        var (vm, _, service) = New();
-        Select(vm, "acme/relay-xyz", "acme");
-
-        Action(vm, "duplicate").Run();
-        var copy = Assert.IsType<CopyViewModel>(vm.Copy);
-        Assert.Equal(["My library"], copy.Targets.Select(t => t.Name)); // ACME is read-only; no project open
-        Assert.Equal("acme/relay-xyz-copy", copy.NewId);
-
-        copy.NewId = "user/horn";
-        Assert.Equal(LibraryStrings.Format(LibraryStrings.AlreadyIn, "user/horn", "My library"), copy.Error);
-        Assert.False(copy.CopyCommand.CanExecute(null));
-
-        copy.NewId = "user/relay-xyz";
-        copy.CopyCommand.Execute(null);
-
-        var (source, part) = Assert.Single(service.SavedParts);
-        Assert.Equal(("user.local", "user/relay-xyz", 1), (source, part.Id.Value, part.Revision));
-        Assert.Null(vm.Copy);
-        Assert.Equal(LibraryStrings.Format(LibraryStrings.Copied, "user/relay-xyz", "My library"), vm.Message);
     }
 
     [Fact]

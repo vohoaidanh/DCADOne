@@ -62,6 +62,11 @@ internal sealed partial class SchematicPropertyBuilder
             }
         }
 
+        if (devices.Count > 0)
+        {
+            sections.Add(DeviceMoreSection(devices));
+        }
+
         if (symbols.Count > 0)
         {
             if (symbols.Count == 1 && ChannelSection(symbols[0]) is { } channel)
@@ -78,7 +83,7 @@ internal sealed partial class SchematicPropertyBuilder
 
         if (wires.Count > 0)
         {
-            sections.Add(WireSection(wires));
+            sections.AddRange(WireSections(wires));
         }
 
         if (texts.Count > 0)
@@ -107,13 +112,13 @@ internal sealed partial class SchematicPropertyBuilder
         }
 
         if (devices.Count == 0 && wires.Count == 0 && symbols.Count == 0 && arrows.Count == 0 && texts.Count == 0 && labels.Count == 0 && graphics.Count == 0
-            && selection.Sheet is { } sheet && document.Sheets.ContainsKey(sheet)
+            && (selection.Sheet ?? SchematicPages.For(_host).Active?.SheetId) is { } sheet && document.Sheets.ContainsKey(sheet) // CR-55: nothing selected is the page
             && (_host.ActiveDocument?.Kind ?? PageDocumentKind.KindId) == PageDocumentKind.KindId) // CR-25: not over a table
         {
             sections.AddRange(PageSections(document, sheet));
         }
 
-        var preview = PreviewOf(document, devices, symbols);
+        var preview = symbols.Count > 0 ? null : PreviewOf(document, devices, symbols); // CR-55: what is picked on the page is seen there
         if (sections.Count == 0 && preview is null)
         {
             return null;
@@ -152,7 +157,7 @@ internal sealed partial class SchematicPropertyBuilder
 
     /// <summary>CR-25: one device shown - *Assign part…* while it has a temporary part, *Change part…* once it has a real one; before it,
     /// for a channel box, *Choose channels…* (CR-50).</summary>
-    private static IReadOnlyList<PropertyAction> PartActionFor(ProjectDocument document, List<DeviceId> devices, List<SymbolInstanceId> symbols)
+    private static List<PropertyAction> PartActionFor(ProjectDocument document, List<DeviceId> devices, List<SymbolInstanceId> symbols)
     {
         var symbol = symbols.Count == 1 ? document.Sheets.Values.Select(s => s.Symbols.GetValueOrDefault(symbols[0])).FirstOrDefault(s => s is not null) : null;
         var device = devices.Count == 1 ? document.Devices[devices[0]]
@@ -164,7 +169,8 @@ internal sealed partial class SchematicPropertyBuilder
 
         var temporary = DeviceParts.MainId(device) is null;
         var part = new PropertyAction(temporary ? SchematicStrings.DeviceAssignCommercialPart : SchematicStrings.DeviceChangePart, "CHANGEPART");
-        return symbol is { IsBox: true } ? [new PropertyAction(SchematicStrings.ContextChooseChannels + "…", "CHANNELBOX"), part] : [part]; // CR-50
+        List<PropertyAction> actions = temporary ? [part] : [part, new PropertyAction(SchematicStrings.DeviceEditPart, "EDITCOMPONENT")]; // CR-55
+        return symbol is { IsBox: true } ? [new PropertyAction(SchematicStrings.ContextChooseChannels + "…", "CHANNELBOX"), .. actions] : actions; // CR-50
     }
 
     // The sections themselves depend on more than the values: a device's part gives the Value field, the preview and a

@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Dcad.Canvas.Tools;
 using Dcad.Core;
 using Dcad.Core.Library;
@@ -36,6 +37,40 @@ public sealed partial class WireToolOptionsViewModel : ObservableObject, IDispos
     private WireSizeDisplay Display => _document().Settings.WireSizeDisplay;
 
     public IReadOnlyList<string> Csas => WireDefaultEdits.Csas(Display);
+
+    /// <summary>"CSA (mm²)".</summary>
+    public string SizeLabel => $"{SchematicStrings.ToolOptionCsa} ({(Display == WireSizeDisplay.Awg ? "AWG" : "mm²")})";
+
+    /// <summary>The most styles offered: the ones the drawing uses most.</summary>
+    private const int MostStyles = 8;
+
+    /// <summary>CR-55: each size and colour the drawing already has together, the most used first; one click takes both.</summary>
+    public IReadOnlyList<WireChoice> Styles =>
+        [.. _document().Wires.Values.GroupBy(w => (w.CsaMm2, w.Color)).OrderByDescending(g => g.Count()).ThenBy(g => g.Key.CsaMm2).ThenBy(g => g.Key.Color, StringComparer.Ordinal)
+            .Take(MostStyles).Select(g => new WireChoice(
+                $"{WireSizes.Number(g.Key.CsaMm2, Display)} {g.Key.Color}",
+                SwatchOf(g.Key.Color),
+                g.Key.CsaMm2 == _defaults.LastCsaMm2 && g.Key.Color == _defaults.LastColor,
+                new RelayCommand(() =>
+                {
+                    _defaults.LastCsaMm2 = g.Key.CsaMm2;
+                    _defaults.LastColor = g.Key.Color;
+                }))
+            { Tip = SchematicStrings.Format(SchematicStrings.ToolOptionStyleTip, WireSizes.Label(g.Key.CsaMm2, Display), g.Key.Color) })];
+
+    public bool HasStyles => _document().Wires.Count > 0;
+
+    /// <summary>Every standard size, a button each.</summary>
+    public IReadOnlyList<WireChoice> SizeChoices => [.. WireSizes.Standard(Display).Select(mm2 => new WireChoice(WireSizes.Number(mm2, Display), null, WireSizes.Number(mm2, Display) == WireSizes.Number(_defaults.LastCsaMm2, Display), new RelayCommand(() => _defaults.LastCsaMm2 = mm2)))];
+
+    /// <summary>Every colour of the project, a button each.</summary>
+    public IReadOnlyList<WireChoice> ColourChoices => [.. Colours.Select(c => new WireChoice(c, SwatchOf(c), c == Colour, new RelayCommand(() => Colour = c)))];
+
+    private Avalonia.Media.IBrush? SwatchOf(string code)
+    {
+        var table = _document().ColorTable;
+        return table.TryGetValue(code, out var colour) || table.TryGetValue(code.Split('/')[0], out colour) ? WireChoice.BrushOf(colour.Rgb) : null;
+    }
 
     public string Csa
     {
@@ -152,6 +187,11 @@ public sealed partial class WireToolOptionsViewModel : ObservableObject, IDispos
     {
         _tool.HorizontalFirst = _defaults.HorizontalFirst; // the tool of another page's tab flipped it
         OnPropertyChanged(nameof(Csa));
+        OnPropertyChanged(nameof(Styles));
+        OnPropertyChanged(nameof(HasStyles));
+        OnPropertyChanged(nameof(SizeLabel));
+        OnPropertyChanged(nameof(SizeChoices));
+        OnPropertyChanged(nameof(ColourChoices));
         OnPropertyChanged(nameof(Colour));
         OnPropertyChanged(nameof(Number));
         OnPropertyChanged(nameof(WireType));

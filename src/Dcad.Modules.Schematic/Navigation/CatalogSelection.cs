@@ -51,6 +51,9 @@ public sealed partial class CatalogRow(
         _ => throw new ArgumentException("A row is a part or a symbol.", nameof(key)),
     };
 
+    /// <summary>The row is a part to buy, not a symbol.</summary>
+    public bool IsRealPart => Key is PartId;
+
     /// <summary>The open project has it.</summary>
     public bool InProject { get; init; }
 
@@ -589,17 +592,16 @@ public sealed partial class CatalogSelectionViewModel : ObservableObject
     /// before stays selected when it still shows, else the first row is.</summary>
     private void ApplyFilter(object? keep)
     {
-        var terms = SearchText.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var terms = CatalogSearch.Terms(SearchText);
         var node = terms.Length == 0 ? SelectedCategory : null;
         var list = node?.List ?? CatalogList.None;
         var category = list == CatalogList.None ? node?.Value : null;
         var (source, standard, pins) = (SourceFilter, StandardFilter, PinFilter);
         Rows.Clear();
-        foreach (var row in list == CatalogList.Recent ? _all.OrderBy(r => _recent.RankOf(r.ItemKey)) : _all.AsEnumerable())
+        foreach (var row in list == CatalogList.Recent ? _all.OrderBy(r => _recent.RankOf(r.ItemKey)) : CatalogSearch.Find(_all, SearchText))
         {
             if (InList(row, list)
                 && (category is null || row.Path.Any(l => l.Value == category))
-                && terms.All(row.Matches)
                 && (source is null || row.Source == source)
                 && (standard is null || row.Standard == standard)
                 && (pins is null || (row.PinCount >= pins.Least && row.PinCount <= pins.Most))

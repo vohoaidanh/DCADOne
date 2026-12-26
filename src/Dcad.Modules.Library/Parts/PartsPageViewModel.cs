@@ -49,23 +49,6 @@ public sealed partial class PartsPageViewModel : ObservableObject, IVisibilityAw
     private bool _messageIsError;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(NewTitle))]
-    private bool _isCreating;
-
-    [ObservableProperty]
-    private bool _isCopying;
-
-    [ObservableProperty]
-    private string _newMaker = string.Empty;
-
-    [ObservableProperty]
-    private string _newNumber = string.Empty;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasPendingDelete), nameof(DeleteQuestion))]
-    private PartRowViewModel? _pendingDelete;
-
-    [ObservableProperty]
     private string _findText = string.Empty;
 
     [ObservableProperty]
@@ -106,8 +89,6 @@ public sealed partial class PartsPageViewModel : ObservableObject, IVisibilityAw
 
     public bool HasMessage => Message is not null;
 
-    public bool HasPendingDelete => PendingDelete is not null;
-
     public bool HasImport => Import is not null;
 
     public bool HasSelection => SelectedRow is not null;
@@ -115,13 +96,6 @@ public sealed partial class PartsPageViewModel : ObservableObject, IVisibilityAw
     public bool IsEmpty => Rows.Count == 0;
 
     public string CountText => LibraryStrings.Format(LibraryStrings.PartsCount, Rows.Count);
-
-    public string NewTitle => LibraryStrings.Format(IsCopying ? LibraryStrings.PartsCopyInGroup : LibraryStrings.PartsNewInGroup,
-        IsCopying && SelectedRow is { } row ? row.Part.Id.Value : SelectedGroup?.Name ?? string.Empty);
-
-    public string DeleteQuestion => PendingDelete is { } row
-        ? LibraryStrings.Format(LibraryStrings.PartsDeleteQuestion, row.Part.Id.Value, _host.Library.SourceOf(row.Part.Id) ?? string.Empty)
-        : string.Empty;
 
     public string ImportSummary => Import is not { } import ? string.Empty : import.Error ?? LibraryStrings.Format(
         LibraryStrings.PartsImportSummary,
@@ -150,11 +124,7 @@ public sealed partial class PartsPageViewModel : ObservableObject, IVisibilityAw
 
     private PartSectionContext Context => new(_host.Library.Catalog, _host.Library.AttributeDefs, _language);
 
-    partial void OnSelectedGroupChanged(PartGroupNode? value)
-    {
-        IsCreating = false;
-        Fill();
-    }
+    partial void OnSelectedGroupChanged(PartGroupNode? value) => Fill();
 
     partial void OnSearchChanged(string value) => Fill();
 
@@ -205,104 +175,14 @@ public sealed partial class PartsPageViewModel : ObservableObject, IVisibilityAw
         Apply(PartTable.Replace([.. Rows.Select(r => r.Part)], selected, Columns[ReplaceColumn], FindText, ReplaceText));
     }
 
+    /// <summary>The part on the page it was made on (CR-56); this table is for many at once.</summary>
     [RelayCommand]
-    private void StartNew()
+    private void Edit()
     {
-        IsCopying = false;
-        (NewMaker, NewNumber) = (string.Empty, string.Empty);
-        IsCreating = true;
-    }
-
-    [RelayCommand]
-    private void StartCopy()
-    {
-        if (SelectedRow is not { } row)
+        if (SelectedRow is { } row && _host.Library.SourceOf(row.Part.Id) is { } source)
         {
-            return;
+            PartEditor.Editor.PartEditorOpening.EditComponent(_host, row.Part, source);
         }
-
-        IsCopying = true;
-        (NewMaker, NewNumber) = (row.Part.Manufacturer, row.Part.Mpn + "-copy");
-        IsCreating = true;
-        OnPropertyChanged(nameof(NewTitle));
-    }
-
-    [RelayCommand]
-    private void CancelNew() => IsCreating = false;
-
-    /// <summary>A new part in the chosen group with its starting functions, or a copy of the selected part (every field but
-    /// id, maker and part number); saved to the first library of the user's own.</summary>
-    [RelayCommand]
-    private void Create()
-    {
-        if (PartStarts.IdFor(NewMaker, NewNumber) is not { } id)
-        {
-            Show(LibraryStrings.PartsNoId, error: true);
-            return;
-        }
-
-        if (_parts.Any(p => p.Id == id))
-        {
-            Show(LibraryStrings.Format(LibraryStrings.PartsExists, id.Value), error: true);
-            return;
-        }
-
-        var catalog = _host.Library.Catalog;
-        var group = SelectedGroup?.Id ?? ProductGroupId.Generic;
-        Part part;
-        if (IsCopying && SelectedRow is { } source)
-        {
-            part = source.Part with
-            {
-                Id = id,
-                Manufacturer = NewMaker.Trim(),
-                Mpn = NewNumber.Trim(),
-                Revision = 1,
-                SourceLibrary = null,
-                Provenance = new Provenance("copy") { File = source.Part.Id.Value, License = source.Part.Provenance?.License },
-            };
-        }
-        else
-        {
-            part = ProductGroups.NewPart(catalog, group, id, NewMaker, NewNumber);
-        }
-
-        if (Save([part], LibraryStrings.Format(LibraryStrings.PartsSavedOne, id.Value)))
-        {
-            IsCreating = false;
-            Select(id);
-        }
-    }
-
-    [RelayCommand]
-    private void Delete()
-    {
-        if (SelectedRow is { } row)
-        {
-            PendingDelete = row;
-        }
-    }
-
-    [RelayCommand]
-    private void CancelDelete() => PendingDelete = null;
-
-    [RelayCommand]
-    private void ConfirmDelete()
-    {
-        if (PendingDelete is not { } row)
-        {
-            return;
-        }
-
-        PendingDelete = null;
-        var id = row.Part.Id;
-        if (Target(row.Part, isNew: false) is not { } source)
-        {
-            return;
-        }
-
-        var result = _host.Library.DeletePart(source, id);
-        Show(result.Succeeded ? LibraryStrings.Format(LibraryStrings.PartsDeleted, id.Value) : result.Error ?? string.Empty, error: !result.Succeeded);
     }
 
     /// <summary>What importing <paramref name="text"/> would do; nothing is saved until <see cref="AcceptImportCommand"/>.</summary>
@@ -539,7 +419,6 @@ public sealed partial class PartsPageViewModel : ObservableObject, IVisibilityAw
         SelectedRow = keep is { } id ? Rows.FirstOrDefault(r => r.Part.Id == id) : null;
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(CountText));
-        OnPropertyChanged(nameof(NewTitle));
     }
 
     private void Select(PartId id)
@@ -599,12 +478,13 @@ public sealed class PartRowViewModel
     {
         ArgumentNullException.ThrowIfNull(page);
         Part = part ?? throw new ArgumentNullException(nameof(part));
-        Cells = [.. page.Columns.Select((c, i) => new PartCellViewModel(page, this, i, c.Read(part)))];
+        Cells = new([.. page.Columns.Select((c, i) => new PartCellViewModel(page, this, i, c.Read(part)))]);
     }
 
     public Part Part { get; }
 
-    public IReadOnlyList<PartCellViewModel> Cells { get; }
+    /// <summary>A type with an indexer of its own: the grid binds <c>Cells[i]</c>, and finds none on the list a collection expression makes.</summary>
+    public ReadOnlyCollection<PartCellViewModel> Cells { get; }
 
     /// <summary>Shows the part again (after a value the column did not take).</summary>
     public void Refresh()

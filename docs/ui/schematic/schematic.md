@@ -20,7 +20,7 @@ status-bar fields.
 | SC-DOC-02 | Devices table | Bảng thiết bị | U2.5 | Grid (M5-T5); no tool strip. |
 | SC-DOC-03 | Wires table | Bảng dây | U2.5 | Grid; editable with fill and paste from S8 (RP-06). |
 | SC-DOC-04 | BOM table | Bảng vật tư | S8 | Read-only grid of the bill of materials (RP-04). |
-| SC-DOC-05 | Library Manager | Quản lý thư viện | S3 | Library module document, every workspace (LB-04). |
+| SC-DOC-05 | Library | Thư viện | S3 | Library module document, every workspace (LB-04). |
 | SC-DOC-06 | Part editor | Trình sửa linh kiện | S4 | Library module document, one tab per part (PE-01). |
 | SC-DOC-07 | Symbol editor | Trình sửa ký hiệu | S5 | Library module document, one tab per symbol (SD-01). |
 <!-- END GENERATED: docs -->
@@ -54,14 +54,23 @@ before its step; items for later milestones are shown disabled with a tooltip na
 
 | ID | Group | Item (en) | vi | Key / alias | Size | Step | Behaviour | Spec |
 |---|---|---|---|---|---|---|---|---|
-| SR-HOME-01 | Clipboard | Paste | Dán | `Ctrl+V` | large | U3.5 | Paste preview follows the cursor; click places. Pasted devices get new tags, pasted wires new numbers. | SE-10 |
-| SR-HOME-02 | Clipboard | Cut | Cắt | `Ctrl+X` | small | U3.5 | Copy, then delete the selection (one undo step). | SE-10 |
-| SR-HOME-03 | Clipboard | Copy | Sao chép | `Ctrl+C` | small | U3.5 | Copy symbols, wires between them, texts, labels, graphics; also as TSV text. | SE-10 |
-| SR-HOME-04 | Clipboard | Duplicate | Nhân bản | `Ctrl+D` | small | U3.5 | Copy + paste at +10 / +10 mm at once, selecting the copy. | SE-12 |
 | SR-HOME-05 | Select | Select | Chọn | `Esc` | large | U2.5 | Default tool: click, window / crossing selection, drag to move (U3.3). | SE-01 |
 | SR-HOME-06 | Select | Select all | Chọn tất cả | `Ctrl+A` | small | U3.3 | Every item of the page. |  |
 | SR-HOME-07 | Select | Select same | Chọn cùng loại |  | small | U3.5 | Menu: all symbols of this device · wires of this net · all of this part · same CSA / colour. | SE-14 |
 | SR-HOME-08 | Select | Selection filter | Bộ lọc chọn |  | small | U3.3 | Toggles which kinds can be selected: symbols, wires, labels, texts, graphics. |  |
+| SR-INS-05 | Draw | Wire | Dây | `W` | large | U2.5 | Pin → pin; automatic orthogonal routing from U3.4. | WR-06 |
+| SR-INS-04 | Draw | Insert | Chèn | `P` | large | S3 | CR-37: one selection dialog with a Part tab (P: each click a new device of the part) and a Symbol tab (Y: draw the function first, assign the part later), switched inside; the ribbon item opens it on the Part tab, as P does (Quick insert removed, owner 2026-12-05). | DL-10 |
+| SR-INS-07 | Draw | Ground point | Điểm mass | `GND` | small | U2.5 | CR-29/30: a ground symbol in hand at once; after the first click, which ground point it is on (listed, or a new one); GROUND <tag> picks one with no question. |  |
+| SR-INS-06 | Draw | Splice | Mối nối | `S` | small | U2.5 | Insert a splice into an existing wire. | WR-14 |
+| SR-INS-08 | Draw | Off-sheet end | Đầu sang trang | `O` | small | U2.5 | End the wire being drawn at the page edge; continue on another page. | XR-02 |
+| SR-INS-09 | Draw | Signal name | Tên tín hiệu | `L` | small | U2.5 | CR-32: name the signal of the selected wires, or of the wire clicked next; the name is drawn as labels on the wire (no connection). | TX-04 |
+| SR-INS-03 | Draw | Place again | Đặt lại |  | small | U3.2 | Place another symbol of the last placed device / the next device of the same part. | SY-20 |
+| SR-INS-10 | Annotation | Text | Chữ | `T` | large | U2.5 | Free text note. | TX-01 |
+| SR-INS-11 | Annotation | Line | Đường thẳng | `LI` | small | U3.6 | Line with snapping, width and dash style. | TX-05 |
+| SR-INS-12 | Annotation | Rectangle | Hình chữ nhật | `REC` | small | U3.6 | Click-drag; fill none / solid / hatched. | TX-06 |
+| SR-INS-13 | Annotation | Ellipse | Hình elip | `EL` | small | U3.6 | Click-drag ellipse. | TX-06 |
+| SR-INS-14 | Annotation | Polyline | Đường gấp khúc | `PL` | small | U3.6 | Click points, Enter / double-click ends. | TX-05 |
+| SR-INS-15 | Annotation | Image | Hình ảnh |  | small | U3.6 | Insert PNG / JPG / SVG as a project asset; resize with handles. | TX-07 |
 | SR-HOME-09 | Modify | Move | Di chuyển |  | large | U2.5 | Base point → destination; accepts typed coordinates (@20,0). | SE-03 |
 | SR-HOME-10 | Modify | Rotate | Xoay | `R / Space` | small | U2.5 | 90° counter-clockwise around the selection centre; Shift = clockwise. | SE-07 |
 | SR-HOME-11 | Modify | Mirror | Lật | `M` | small | U2.5 | Mirror horizontally around the selection centre. | SE-08 |
@@ -70,29 +79,10 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-HOME-14 | Properties | Properties | Thuộc tính | `Ctrl+E` | large | U2.5 | Focus the Properties panel; with one item, Ctrl+E twice opens its dialog (U3.10). | SH-09 |
 | SR-HOME-15 | Properties | Match properties | Chép thuộc tính |  | small | U3.5 | Copy CSA / colour / text style from this item to the next items clicked. |  |
 | SR-HOME-16 | Properties | Find / Replace | Tìm / Thay | `Ctrl+F` | small | U3.5 | Search tags, wire numbers, signals, texts in the page or project; results in Output ▸ Find results. | SE-18 |
-| SR-HOME-17 | Snap | Grid snap | Bắt lưới | `F7` | toggle | U2.5 | Toggle grid snap. | CV-05 |
-| SR-HOME-18 | Snap | Object snap | Bắt đối tượng | `F3` | toggle | U2.5 | Toggle pin / endpoint / segment snap. | CV-05 |
-| SR-HOME-19 | Snap | Ortho | Vuông góc | `F8` | toggle | U2.5 | Constrain moves to horizontal / vertical. | SE-05 |
-| SR-HOME-20 | Snap | Grid `2.5 mm ▾` | Lưới |  | combo | U3.1 | Grid step of the page: 1 / 2.5 / 5 / 10 mm. | CV-04 |
-
-#### Insert · Chèn
-
-| ID | Group | Item (en) | vi | Key / alias | Size | Step | Behaviour | Spec |
-|---|---|---|---|---|---|---|---|---|
-| SR-INS-03 | Devices | Place again | Đặt lại |  | small | U3.2 | Place another symbol of the last placed device / the next device of the same part. | SY-20 |
-| SR-INS-04 | Devices | Insert | Chèn | `P` | large | S3 | CR-37: one selection dialog with a Part tab (P: each click a new device of the part) and a Symbol tab (Y: draw the function first, assign the part later), switched inside; the ribbon item opens it on the Part tab, as P does (Quick insert removed, owner 2026-12-05). | DL-10 |
-| SR-INS-05 | Connectivity | Wire | Dây | `W` | large | U2.5 | Pin → pin; automatic orthogonal routing from U3.4. | WR-06 |
-| SR-INS-06 | Connectivity | Splice | Mối nối | `S` | small | U2.5 | Insert a splice into an existing wire. | WR-14 |
-| SR-INS-07 | Connectivity | Ground point | Điểm mass | `GND` | small | U2.5 | CR-29/30: a ground symbol in hand at once; after the first click, which ground point it is on (listed, or a new one); GROUND <tag> picks one with no question. |  |
-| SR-INS-08 | Connectivity | Off-sheet end | Đầu sang trang | `O` | small | U2.5 | End the wire being drawn at the page edge; continue on another page. | XR-02 |
-| SR-INS-09 | Connectivity | Signal name | Tên tín hiệu | `L` | small | U2.5 | CR-32: name the signal of the selected wires, or of the wire clicked next; the name is drawn as labels on the wire (no connection). | TX-04 |
-| SR-INS-10 | Annotation | Text | Chữ | `T` | large | U2.5 | Free text note. | TX-01 |
-| SR-INS-11 | Annotation | Line | Đường thẳng | `LI` | small | U3.6 | Line with snapping, width and dash style. | TX-05 |
-| SR-INS-12 | Annotation | Rectangle | Hình chữ nhật | `REC` | small | U3.6 | Click-drag; fill none / solid / hatched. | TX-06 |
-| SR-INS-13 | Annotation | Ellipse | Hình elip | `EL` | small | U3.6 | Click-drag ellipse. | TX-06 |
-| SR-INS-14 | Annotation | Polyline | Đường gấp khúc | `PL` | small | U3.6 | Click points, Enter / double-click ends. | TX-05 |
-| SR-INS-15 | Annotation | Image | Hình ảnh |  | small | U3.6 | Insert PNG / JPG / SVG as a project asset; resize with handles. | TX-07 |
-| SR-INS-16 | Page | New page | Trang mới | `Ctrl+T` | large | U2.5 | New page (dialog from U3.7). | PG-01 |
+| SR-HOME-01 | Clipboard | Paste | Dán | `Ctrl+V` | large | U3.5 | Paste preview follows the cursor; click places. Pasted devices get new tags, pasted wires new numbers. | SE-10 |
+| SR-HOME-02 | Clipboard | Cut | Cắt | `Ctrl+X` | small | U3.5 | Copy, then delete the selection (one undo step). | SE-10 |
+| SR-HOME-03 | Clipboard | Copy | Sao chép | `Ctrl+C` | small | U3.5 | Copy symbols, wires between them, texts, labels, graphics; also as TSV text. | SE-10 |
+| SR-HOME-04 | Clipboard | Duplicate | Nhân bản | `Ctrl+D` | small | U3.5 | Copy + paste at +10 / +10 mm at once, selecting the copy. | SE-12 |
 
 #### Wiring · Đi dây
 
@@ -178,22 +168,13 @@ before its step; items for later milestones are shown disabled with a tooltip na
 
 | ID | Group | Item (en) | vi | Key / alias | Size | Step | Behaviour | Spec |
 |---|---|---|---|---|---|---|---|---|
-| SR-LIB-01 | Library | Library Manager | Quản lý thư viện | `Ctrl+Shift+L` | large | S3 | Open the Library Manager: every part and symbol of the project and of all sources, with search, filters and details. | LB-04 |
-| SR-LIB-14 | Library | Parts | Linh kiện |  | small | P9 | Open the Parts page: product groups, the group's parts as a table edited in place, each part's tabs, New part, Copy from, Import and Export. | ADR 0023 |
-| SR-LIB-15 | Library | Product groups | Nhóm sản phẩm |  | small | P9 | Open the product groups of a library of your own as a table: id, names, kind, tag prefix, the fields and functions the group's parts start with. | ADR 0023 |
-| SR-LIB-16 | Library | Function types | Loại chức năng |  | small | P9 | Open the function types of a library of your own as a table: id, names, points, links, fields, main or not, I/O. | ADR 0023 |
+| SR-LIB-01 | Library | Library | Thư viện | `Ctrl+Shift+L` | large | S3 | Open the Library page: every part and symbol of the project and of all libraries, with search, New, Edit, Place; its ⋯ menu has the library folders, packages, the parts table, product groups and function types (CR-56). | LB-04 |
 | SR-LIB-13 | Library | Plot frames | Khung bản vẽ (Plot frame) |  | small | S9 | Open the page of plot frames: every plot frame of the project, the libraries and dcad, with New, Edit, Duplicate, Delete, Set as default, Import and Export. | TB-11 |
-| SR-LIB-05 | Library | Sources | Nguồn thư viện |  | small | S3 | Settings ▸ Libraries: add a folder, create a library, order, enable, lock. | LB-03 |
-| SR-LIB-06 | Library | Reload | Nạp lại |  | small | S3 | Read all library sources again. | LB-02 |
-| SR-LIB-02 | Create | New part | Linh kiện mới | `NEWPART` | large | S4 | New part from blank, a symbol or a copy; opens the part editor. | PE-01 |
+| SR-LIB-02 | Create | New component | Linh kiện mới | `NEWPART` | large | S4 | CR-55: a new component on one page: what it is, its number, its pins on the picture, its values. | PE-01 |
 | SR-LIB-03 | Create | New symbol | Ký hiệu mới | `NEWSYMBOL` | large | S5 | New symbol; opens the symbol editor. | SD-01 |
-| SR-LIB-04 | Create | Connector wizard | Tạo giắc nhanh |  | small | S4 | Rows × columns, numbering order and pattern make an n-way connector part. | PE-10 |
-| SR-LIB-07 | Create | Edit part | Sửa linh kiện |  | small | S4 | Open the part of the selected device in the part editor. | PE-01 |
 | SR-LIB-09 | Project library | Update from library | Cập nhật từ thư viện |  | large | S6 | List the project parts and symbols whose library has a newer revision; show the differences; update the chosen ones in one step. | LB-30 |
 | SR-LIB-10 | Project library | Promote to library | Đưa lên thư viện |  | small | S6 | Copy parts and symbols made in the project to a library. | LB-31 |
 | SR-LIB-08 | Project library | Purge unused | Dọn mục không dùng |  | small | S6 | Remove project parts and symbols nothing uses. | LB-35 |
-| SR-LIB-11 | Exchange | Export package | Xuất gói |  | small | S6 | Write a library or the project library as a .dcadlib file. | LB-32 |
-| SR-LIB-12 | Exchange | Import package | Nhập gói |  | small | S6 | Check and install a .dcadlib file as a library source. | LB-33 |
 
 #### Output · Xuất bản
 
@@ -222,6 +203,10 @@ before its step; items for later milestones are shown disabled with a tooltip na
 | SR-VIEW-12 | Show | Signal names | Tên tín hiệu |  | toggle | S9 | CR-32: show / hide the signal names (project setting, print too). |  |
 | SR-VIEW-10 | Show | Grid | Lưới |  | toggle | U3.1 | Show / hide the grid (snap independent). | CV-04 |
 | SR-VIEW-11 | Show | DRC markers | Dấu lỗi DRC |  | toggle | U3.10 | Same setting as Check ▸ Show markers. |  |
+| SR-HOME-17 | Snap | Grid snap | Bắt lưới | `F7` | toggle | U2.5 | Toggle grid snap. | CV-05 |
+| SR-HOME-18 | Snap | Object snap | Bắt đối tượng | `F3` | toggle | U2.5 | Toggle pin / endpoint / segment snap. | CV-05 |
+| SR-HOME-19 | Snap | Ortho | Vuông góc | `F8` | toggle | U2.5 | Constrain moves to horizontal / vertical. | SE-05 |
+| SR-HOME-20 | Snap | Grid `2.5 mm ▾` | Lưới |  | combo | U3.1 | Grid step of the page: 1 / 2.5 / 5 / 10 mm. | CV-04 |
 
 <!-- END GENERATED: ribbon -->
 

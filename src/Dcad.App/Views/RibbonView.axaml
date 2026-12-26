@@ -76,8 +76,14 @@
 
     <Border Height="86" IsVisible="{Binding !IsCollapsed}" Background="{DynamicResource ShSurfaceBrush}"
             BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="0,0,0,1" Padding="4,4,4,0">
-      <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-        <ItemsControl ItemsSource="{Binding SelectedTab.Groups}">
+      <ScrollViewer x:Name="Body" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+        <!-- CR-55: a window too narrow for the tab shows the small items of its last groups as pictures; their names are in the tooltips. -->
+        <ItemsControl x:Name="GroupsHost" ItemsSource="{Binding SelectedTab.Groups}">
+          <ItemsControl.Styles>
+            <Style Selector="ContentPresenter.compact TextBlock.itemLabel">
+              <Setter Property="IsVisible" Value="False" />
+            </Style>
+          </ItemsControl.Styles>
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
               <StackPanel Orientation="Horizontal" />
@@ -106,14 +112,14 @@
                                   <StackPanel Spacing="3">
                                     <ctl:SymbolIcon Kind="{Binding Icon}" Size="26" HorizontalAlignment="Center" />
                                     <TextBlock Text="{Binding Label}" TextWrapping="Wrap" TextAlignment="Center"
-                                               FontSize="11" MaxWidth="54" />
+                                               FontSize="11" MaxWidth="66" />
                                   </StackPanel>
                                 </Button>
                                 <Button Classes="flat rb small" Classes.on="{Binding IsActive}" IsVisible="{Binding IsSmall}"
                                         Command="{Binding Command}" ToolTip.Tip="{Binding Tip}">
                                   <StackPanel Orientation="Horizontal" Spacing="5">
                                     <ctl:SymbolIcon Kind="{Binding Icon}" Size="16" />
-                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                    <TextBlock Classes="itemLabel" Text="{Binding Label}" VerticalAlignment="Center" />
                                   </StackPanel>
                                 </Button>
                                 <ToggleButton Classes="flat rb small" IsVisible="{Binding IsToggle}"
@@ -121,7 +127,7 @@
                                               ToolTip.Tip="{Binding Tip}">
                                   <StackPanel Orientation="Horizontal" Spacing="5">
                                     <ctl:SymbolIcon Kind="{Binding Icon}" Size="16" />
-                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                    <TextBlock Classes="itemLabel" Text="{Binding Label}" VerticalAlignment="Center" />
                                   </StackPanel>
                                 </ToggleButton>
                                 <Button Classes="flat rb small" IsVisible="{Binding IsCombo}"
@@ -146,7 +152,7 @@
                                   </Button.Flyout>
                                   <StackPanel Orientation="Horizontal" Spacing="6">
                                     <ctl:SymbolIcon Kind="{Binding Icon}" Size="16" />
-                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                    <TextBlock Classes="itemLabel" Text="{Binding Label}" VerticalAlignment="Center" />
                                     <Border BorderBrush="{DynamicResource ShLineBrush}" BorderThickness="1" CornerRadius="3"
                                             Padding="6,0" MinWidth="62" Background="{DynamicResource ShSurfaceBrush}">
                                       <TextBlock Text="{Binding Value, FallbackValue='', TargetNullValue='▾'}"

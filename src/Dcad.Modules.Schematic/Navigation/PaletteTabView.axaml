@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:nav="using:Dcad.Modules.Schematic.Navigation"
+             xmlns:cav="using:Dcad.Canvas.Avalonia"
+             xmlns:loc="using:Dcad.Modules.Schematic"
+             x:Class="Dcad.Modules.Schematic.Navigation.PaletteTabView"
+             x:DataType="nav:PaletteViewModel"
+             Margin="{DynamicResource ShPanelBleed}">
+  <!-- The Insert tab (CR-55): search, then the symbols by group - a click takes one in hand, a drag drops it on the page. -->
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="nav:PaletteItem">
+      <Button Classes="symbolCell" Classes.on="{Binding IsInHand}" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Title}"
+              Command="{Binding $parent[nav:PaletteTabView].((nav:PaletteViewModel)DataContext).TakeCommand}" CommandParameter="{Binding}">
+        <Button.ContextMenu>
+          <ContextMenu IsEnabled="{Binding !IsAlwaysCommon}">
+            <MenuItem Header="{Binding CommonText}" Command="{Binding $parent[nav:PaletteTabView].((nav:PaletteViewModel)DataContext).ToggleCommonCommand}" CommandParameter="{Binding}" />
+          </ContextMenu>
+        </Button.ContextMenu>
+        <StackPanel>
+          <cav:SymbolPreview Symbol="{Binding Picture}" Inset="3" Height="36" TextElement.Foreground="{DynamicResource ShInkBrush}" />
+          <TextBlock Classes="paletteName" Text="{Binding Title}" />
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="navBar">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+        <TextBox x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="{x:Static loc:SchematicStrings.PaletteSearch}"
+                 ToolTip.Tip="{x:Static loc:SchematicStrings.PaletteSearchTip}">
+          <TextBox.InnerLeftContent>
+            <Path Classes="navGlyph faint" Data="{DynamicResource ShSearchShape}" Margin="7,0,0,0" />
+          </TextBox.InnerLeftContent>
+          <TextBox.KeyBindings>
+            <KeyBinding Gesture="Enter" Command="{Binding TakeFirstCommand}" />
+          </TextBox.KeyBindings>
+        </TextBox>
+        <Button Grid.Column="1" Classes="paletteAll" Content="{x:Static loc:SchematicStrings.PaletteAll}" Command="{Binding ShowAllCommand}" IsEnabled="{Binding HasProject}"
+                ToolTip.Tip="{x:Static loc:SchematicStrings.PaletteAllTip}" />
+      </Grid>
+    </Border>
+    <Border DockPanel.Dock="Bottom" Classes="paletteFoot">
+      <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{x:Static loc:SchematicStrings.PaletteNew}"
+              Command="{Binding NewCommand}" ToolTip.Tip="{x:Static loc:SchematicStrings.PaletteNewTip}" />
+    </Border>
+    <Panel>
+      <TextBlock Classes="hint" Margin="16" TextWrapping="Wrap" Text="{x:Static loc:SchematicStrings.PaletteNoProject}" IsVisible="{Binding !HasProject}" />
+      <ScrollViewer IsVisible="{Binding ShowsGroups}" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl x:Name="GroupList" ItemsSource="{Binding Groups}" Margin="0,0,0,8">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="nav:PaletteGroup">
+              <Border Classes="navGroup">
+                <StackPanel>
+                  <ToggleButton Classes="navHead" IsChecked="{Binding IsExpanded}">
+                    <TextBlock Classes="navTitle" Text="{Binding Title}" />
+                  </ToggleButton>
+                  <ItemsControl ItemsSource="{Binding Items}" IsVisible="{Binding IsExpanded}" Margin="{DynamicResource ShPaletteMargin}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <UniformGrid Columns="4" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <ScrollViewer IsVisible="{Binding IsSearching}" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel x:Name="FoundList" Margin="0,4,0,8">
+          <TextBlock Classes="hint" Margin="16,8" TextWrapping="Wrap" Text="{x:Static loc:SchematicStrings.PaletteNothing}" IsVisible="{Binding FoundNothing}" />
+          <ItemsControl ItemsSource="{Binding Found}" Margin="{DynamicResource ShPaletteMargin}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="4" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+          <TextBlock Classes="navTitle" Margin="16,8,0,4" Text="{x:Static loc:SchematicStrings.PaletteParts}" IsVisible="{Binding HasFoundParts}" />
+          <ItemsControl ItemsSource="{Binding FoundParts}" Margin="{DynamicResource ShPaletteMargin}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="nav:PaletteItem">
+                <Button Classes="symbolCell row" Classes.on="{Binding IsInHand}" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Title}"
+                        Command="{Binding $parent[nav:PaletteTabView].((nav:PaletteViewModel)DataContext).TakeCommand}" CommandParameter="{Binding}">
+                  <Button.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="{x:Static loc:SchematicStrings.DeviceEditPart}" Command="{Binding $parent[nav:PaletteTabView].((nav:PaletteViewModel)DataContext).EditCommand}" CommandParameter="{Binding}" />
+                      <MenuItem Header="{Binding CommonText}" Command="{Binding $parent[nav:PaletteTabView].((nav:PaletteViewModel)DataContext).ToggleCommonCommand}" CommandParameter="{Binding}" />
+                    </ContextMenu>
+                  </Button.ContextMenu>
+                  <Grid ColumnDefinitions="48,*" ColumnSpacing="8">
+                    <cav:SymbolPreview Symbol="{Binding Picture}" Inset="3" Height="32" TextElement.Foreground="{DynamicResource ShInkBrush}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                      <TextBlock Classes="navTag" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="faint caption" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

@@ -123,6 +123,11 @@ public sealed partial class ChangePartViewModel : ObservableObject
 
     public int MapSpan => ShowsList ? 1 : 2;
 
+    /// <summary>CR-55: the device had no part, and every drawn piece and wired pin has its place on the new one - nothing to ask.</summary>
+    public bool IsPlain => DeviceParts.LacksPart(_device) && SelectedPart is not null && !HasDroppedWires
+        && RoleRows.All(r => r.SelectedNew is { } role && role != SplitChoice && role != DeleteChoice)
+        && RoleRows.Select(r => r.SelectedNew).Distinct(StringComparer.Ordinal).Count() == RoleRows.Count;
+
     /// <summary>The user asked to go back to the Part selection dialog.</summary>
     public bool WantsAnotherPart { get; private set; }
 

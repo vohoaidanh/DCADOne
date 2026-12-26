@@ -104,7 +104,7 @@ public sealed class RibbonTests
     {
         var ribbon = NewViewModel().Ribbon;
 
-        Assert.Equal(["home", "insert", "wiring", "page", "devices", "check", "library", "output", "view", "help"], ribbon.Tabs.Select(t => t.Id));
+        Assert.Equal(["home", "wiring", "page", "devices", "check", "library", "output", "view", "help"], ribbon.Tabs.Select(t => t.Id));
         var view = ribbon.Tabs.Single(t => t.Id == "view");
         Assert.Contains(view.Groups[^1].Items, i => i.Id.StartsWith("SH-VIEW-", StringComparison.Ordinal));
         Assert.DoesNotContain(view.Groups[0].Items, i => i.Id.StartsWith("SH-VIEW-", StringComparison.Ordinal));
@@ -253,20 +253,21 @@ public sealed class RibbonTests
     public void ContextualTab_AppearsWithItsSelection_AndTheRibbonReturnsToTheLastNormalTab()
     {
         var ribbon = NewViewModel().Ribbon;
-        var insert = ribbon.Tabs.Single(t => t.Id == "insert");
-        ribbon.SelectTabCommand.Execute(insert);
+        var wiring = ribbon.Tabs.Single(t => t.Id == "wiring");
+        ribbon.SelectTabCommand.Execute(wiring);
 
         ribbon.SetContext(new HashSet<string> { "wire" });
 
         var wireTools = Assert.Single(ribbon.VisibleContextTabs);
         Assert.Equal("wiretools", wireTools.Id);
-        Assert.Same(wireTools, ribbon.SelectedTab);
+        Assert.Same(wiring, ribbon.SelectedTab); // CR-55: picking a wire does not take the tools away
         Assert.NotNull(ribbon.ContextCaption);
+        ribbon.SelectTabCommand.Execute(wireTools);
 
         ribbon.SetContext(new HashSet<string>());
 
         Assert.Empty(ribbon.VisibleContextTabs);
-        Assert.Same(insert, ribbon.SelectedTab);
+        Assert.Same(wiring, ribbon.SelectedTab);
         Assert.Null(ribbon.ContextCaption);
     }
 
@@ -284,7 +285,7 @@ public sealed class RibbonTests
         ribbon.KeepTabs(null);
 
         Assert.Equal(ribbon.Tabs, ribbon.VisibleTabs);
-        Assert.Equal("view", ribbon.SelectedTab?.Id);
+        Assert.Equal("home", ribbon.SelectedTab?.Id); // CR-55: as it was left
     }
 
     [AvaloniaFact]
@@ -292,7 +293,8 @@ public sealed class RibbonTests
     {
         var ribbon = NewViewModel().Ribbon;
         ribbon.SetContext(new HashSet<string> { "wire" });
-        var wireTools = ribbon.SelectedTab;
+        var wireTools = Assert.Single(ribbon.VisibleContextTabs);
+        ribbon.SelectTabCommand.Execute(wireTools);
 
         ribbon.SetContext(new HashSet<string> { "wire", "symbol" });
 
@@ -316,21 +318,21 @@ public sealed class RibbonTests
     }
 
     [AvaloniaFact]
-    public void AltIW_RunsInsertWire_AndEscStepsBack()
+    public void AltHW_RunsWire_AndEscStepsBack()
     {
         var vm = NewViewModel();
         var ribbon = vm.Ribbon;
-        Assert.Equal("I", ribbon.Tabs.Single(t => t.Id == "insert").KeyTip);
+        Assert.Equal("H", ribbon.Tabs.Single(t => t.Id == "home").KeyTip);
 
         ribbon.ToggleKeyTips();
         Assert.True(ribbon.ShowTabKeyTips);
-        Assert.True(ribbon.TypeKeyTip("i"));
-        Assert.Equal("insert", ribbon.SelectedTab!.Id);
+        Assert.True(ribbon.TypeKeyTip("h"));
+        Assert.Equal("home", ribbon.SelectedTab!.Id);
         Assert.True(ribbon.ShowItemKeyTips);
 
         ribbon.BackKeyTips();
         Assert.True(ribbon.ShowTabKeyTips);
-        ribbon.TypeKeyTip("I");
+        ribbon.TypeKeyTip("H");
 
         Assert.Equal("W", ribbon.FindItem("SR-INS-05")!.KeyTip);
         Assert.True(ribbon.TypeKeyTip("W"));

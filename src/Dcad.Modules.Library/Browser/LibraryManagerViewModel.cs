@@ -79,7 +79,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             Action("place", LibraryStrings.ActionPlace, "Enter", CanPlace, Place),
             Action("newdevice", LibraryStrings.ActionNewDevice, null, e => _store is not null && e is { IsShadowed: false, Part: { } part } && PartKinds.IsDevice(part),
                 e => _host.NewDevice(PartId.Parse(e.Id)), inToolbar: false),
-            // PE-01: the part editor on this part in its source (read only for a read-only one: Duplicate to edit).
+            // CR-56: the page a part is made on, wherever the part is kept.
             Action("edit", LibraryStrings.ActionEditPart, "F2", e => e is { IsShadowed: false } && (e.Part is not null || e.Symbol is not null),
                 e =>
                 {
@@ -89,27 +89,19 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
                     }
                     else
                     {
-                        _host.OpenView(PartEditor.Editor.PartEditorDocumentKind.KindId, PartEditor.Editor.PartEditorOpening.KeyOf(e.SourceId, PartId.Parse(e.Id)));
+                        PartEditor.Editor.PartEditorOpening.EditComponent(_host, e.Part!, e.SourceId);
                     }
                 }),
-            Action("newpart", LibraryStrings.ActionNewPart, "Ctrl+N", _ => true, entry => _ = PartEditor.Editor.PartEditorOpening.NewPartAsync(_host), inToolbar: false),
-            Action("newsymbol", LibraryStrings.ActionNewSymbol, "Ctrl+Shift+N", _ => true, entry => _ = PartEditor.Editor.PartEditorOpening.NewSymbolAsync(_host), inToolbar: false),
-            Action("duplicate", LibraryStrings.ActionDuplicate, "Ctrl+Shift+D", e => e.Part is not null && CopyTargets(e, duplicate: true).Count > 0,
-                e => OpenCopy(e, duplicate: true), kind: EntryKind.Part),
-            // LB-30: the project's outdated parts and symbols (a project is open).
+            New("newpart", LibraryStrings.ActionNewPart, "Ctrl+N", () => _ = NewPartAsync(null), EntryKind.Part),
+            New("newsymbol", LibraryStrings.ActionNewSymbol, "Ctrl+Shift+N", () => _ = PartEditor.Editor.PartEditorOpening.NewSymbolAsync(_host), EntryKind.Symbol),
+            Action("duplicate", LibraryStrings.ActionDuplicate, "Ctrl+Shift+D", e => e.Part is not null && PartEditor.Editor.PartEditorOpening.Targets(_host).Count > 0,
+                e => _ = NewPartAsync(e.Part), kind: EntryKind.Part),
             // LB-31: a part made in the project goes to a library, and the project copy names it as its source.
-            Action("promote", LibraryStrings.ActionPromote, null, e => _store is not null && e is { SourceId: LibraryIndex.ProjectId, Part.SourceLibrary: null } && CopyTargets(e, duplicate: false).Any(t => !t.IsProject),
+            Action("promote", LibraryStrings.ActionPromote, null, e => _store is not null && e is { SourceId: LibraryIndex.ProjectId, Part.SourceLibrary: null } && CopyTargets(e).Any(t => !t.IsProject),
                 OpenPromote, inToolbar: false),
-            // LB-32, LB-33: packages of a library (the selected entry's source) and back.
-            Action("export", LibraryStrings.ActionExportPackage, null, _ => true, e => _host.RunCommand("LIBEXPORT " + e.SourceId), inToolbar: false),
-            Action("import", LibraryStrings.ActionImportPackage, null, _ => true, _ => _host.RunCommand("LIBIMPORT"), inToolbar: false),
-            Action("update", LibraryStrings.ActionUpdateFromLibrary, null, _ => _store is not null, _ => _host.RunCommand("UPDATEPARTS"), inToolbar: false),
-            Action("copy", LibraryStrings.ActionCopy, null, e => e is { Part: not null, IsShadowed: false } && CopyTargets(e, duplicate: false).Count > 0,
-                e => OpenCopy(e, duplicate: false), kind: EntryKind.Part),
+            Action("copy", LibraryStrings.ActionCopy, null, e => e is { Part: not null, IsShadowed: false } && CopyTargets(e).Count > 0, OpenCopy, inToolbar: false, kind: EntryKind.Part),
             Action("delete", LibraryStrings.ActionDelete, "Delete", CanDelete, e => PendingDelete = e, kind: EntryKind.Part),
             Action("favourite", LibraryStrings.ToggleFavourite, "Ctrl+D", _ => true, e => State.Favourites.Toggle(e.ItemKey), inToolbar: false),
-            Action("usedin", LibraryStrings.ActionUsedIn, null, e => e.Part is not null,
-                _ => Details.SelectedSection = Details.Sections.FirstOrDefault(s => s.Id == "used"), inToolbar: false),
             // CR-41: where a symbol is listed.
             SymbolAction("movetogroup", LibraryStrings.ActionMoveToGroup, _ => Arranging.Targets.Count > 0, Arranging.OpenMove),
             SymbolAction("hide", LibraryStrings.ActionHide, Arranging.CanHide, s => Arranging.Hide(s, hidden: true)),
@@ -221,12 +213,6 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     partial void OnIsGalleryChanged(bool value) => _host.Settings.Write(ViewKey, value ? "cards" : "list");
 
     [RelayCommand]
-    private void ShowCards() => IsGallery = true;
-
-    [RelayCommand]
-    private void ShowList() => IsGallery = false;
-
-    [RelayCommand]
     private void ToggleChip(FilterChip? chip)
     {
         if (chip is not null)
@@ -332,26 +318,34 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     /// <summary>D-70: the one action table (LB-07).</summary>
     public IReadOnlyList<LibraryAction> Actions { get; }
 
-    public IReadOnlyList<LibraryAction> ToolbarActions => [.. Actions.Where(a => a.InToolbar)];
+    /// <summary>CR-56: the toolbar for the kind shown, each action once and nowhere else on the page: New, then what is done to the
+    /// selected entry.</summary>
+    public IReadOnlyList<LibraryAction> ToolbarActions => [.. Actions.Where(a => a.InToolbar && (a.Kind is null || a.Kind == State.Kind)).OrderBy(a => Array.IndexOf(ToolbarOrder, a.Id))];
 
-    /// <summary>The toolbar's actions for the kind shown - Place and Edit are the bottom bar's (CR-42).</summary>
-    public IReadOnlyList<LibraryAction> SecondaryActions => [.. ToolbarActions.Where(a => a != PlaceAction && a != EditAction && (a.Kind is null || a.Kind == State.Kind))];
+    private static readonly string[] ToolbarOrder = ["newpart", "newsymbol", "edit", "place", "duplicate", "delete"];
+
+    /// <summary>CR-56, the ⋯ menu: what is done to whole libraries, seldom.</summary>
+    [RelayCommand]
+    private void Run(string command) => _host.RunCommand(command == "LIBEXPORT" && State.Selected is { } entry ? $"LIBEXPORT {entry.SourceId}" : command);
+
+    /// <summary>The page of a new part; what was saved is then the entry selected.</summary>
+    private async Task NewPartAsync(Part? copyOf)
+    {
+        if (await PartEditor.Editor.PartEditorOpening.NewPartAsync(_host, copyOf).ConfigureAwait(true) is { } saved
+            && State.Index.Parts.FirstOrDefault(p => p.Id == saved.Part.Id.Value && p.SourceId == saved.Target) is { } made)
+        {
+            Select(made);
+        }
+    }
 
     public IReadOnlyList<LibraryAction> MenuActions => [.. Actions.Where(a => a.InMenu && (a.Kind is null || a.Kind == State.Kind))];
 
     public LibraryAction PlaceAction => Actions[0];
 
-    public LibraryAction ExportAction => Actions.Single(a => a.Id == "export");
-
-    public LibraryAction ImportAction => Actions.Single(a => a.Id == "import");
-
     public LibraryAction MoveToGroupAction => Actions.Single(a => a.Id == "movetogroup");
 
     public LibraryAction ResetPlaceAction => Actions.Single(a => a.Id == "resetplace");
 
-    public LibraryAction DuplicateAction => Actions.Single(a => a.Id == "duplicate");
-
-    /// <summary>D-100: the detail pane's second primary action.</summary>
     public LibraryAction EditAction => Actions.Single(a => a.Id == "edit");
 
     /// <summary>The widths of the tree and the details (LB-04), kept in the module's settings.</summary>
@@ -484,6 +478,9 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         bool inToolbar = true, bool inMenu = true, EntryKind? kind = null) =>
         new(id, label, gesture, () => State.Selected, canRun, run, inToolbar, inMenu, kind);
 
+    private static LibraryAction New(string id, string label, string gesture, Action run, EntryKind kind) =>
+        new(id, label, gesture, () => null, _ => true, _ => run(), inMenu: false, kind: kind, needsEntry: false);
+
     private LibraryAction SymbolAction(string id, string label, Func<LibrarySymbol, bool> canRun, Action<LibrarySymbol> run, bool inToolbar = false) =>
         new(id, label, null, () => State.Selected, e => e.Symbol is { } s && canRun(s), e => run(e.Symbol!), inToolbar, kind: EntryKind.Symbol);
 
@@ -519,7 +516,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
 
     private bool CanDelete(LibraryEntry entry) => entry.Part is not null && DetailSections.CanEdit(entry, State.Index);
 
-    private List<CopyTarget> CopyTargets(LibraryEntry entry, bool duplicate)
+    private List<CopyTarget> CopyTargets(LibraryEntry entry)
     {
         var targets = State.Index.Sources
             .Where(s => s is { Role: SourceRole.User, IsReadOnly: false, IsMissing: false })
@@ -530,15 +527,14 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
             targets.Add(new CopyTarget(LibraryIndex.ProjectId, LibraryStrings.ThisProject, IsProject: true));
         }
 
-        return duplicate ? targets : [.. targets.Where(t => t.Id != entry.SourceId)];
+        return [.. targets.Where(t => t.Id != entry.SourceId)];
     }
 
     private void OpenPromote(LibraryEntry entry) =>
         Copy = new CopyViewModel(
             entry,
-            duplicate: false,
             State.Index.SourceName(entry.SourceId),
-            [.. CopyTargets(entry, duplicate: false).Where(t => !t.IsProject)],
+            [.. CopyTargets(entry).Where(t => !t.IsProject)],
             (target, id) => State.Index.Parts.Any(p => p.Id == id && p.SourceId == target.Id),
             Promote,
             done =>
@@ -555,12 +551,11 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
     private string? Promote(CopyTarget target, Part part, bool symbols) =>
         Upkeep.Promotion.Save(_host, target.Id, [part with { SourceLibrary = null }], [], LibraryStrings.Format(LibraryStrings.PromoteStep, part.Id.Value)).Error;
 
-    private void OpenCopy(LibraryEntry entry, bool duplicate) =>
+    private void OpenCopy(LibraryEntry entry) =>
         Copy = new CopyViewModel(
             entry,
-            duplicate,
             State.Index.SourceName(entry.SourceId),
-            CopyTargets(entry, duplicate),
+            CopyTargets(entry),
             (target, id) => State.Index.Parts.Any(p => p.Id == id && p.SourceId == target.Id),
             CopyTo,
             done =>
@@ -652,7 +647,7 @@ public sealed partial class LibraryManagerViewModel : ObservableObject, IVisibil
         State.Kind = kind;
         RefreshPages();
         OnPropertyChanged(nameof(MenuActions));
-        OnPropertyChanged(nameof(SecondaryActions));
+        OnPropertyChanged(nameof(ToolbarActions));
     }
 
     private void RefreshPages()

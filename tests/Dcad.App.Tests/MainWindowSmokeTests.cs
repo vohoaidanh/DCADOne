@@ -32,7 +32,7 @@ public sealed class MainWindowSmokeTests
             Assert.Empty(window.GetVisualDescendants().OfType<Menu>()); // File opens the backstage (SH-07)
             var ribbon = Assert.Single(window.GetVisualDescendants().OfType<RibbonView>());
             var tabs = Assert.IsType<RibbonViewModel>(ribbon.DataContext).Tabs.Select(t => t.Id);
-            Assert.Equal(["home", "insert", "wiring", "page", "devices", "check", "library", "output", "view", "help"], tabs);
+            Assert.Equal(["home", "wiring", "page", "devices", "check", "library", "output", "view", "help"], tabs);
         }
         finally
         {
@@ -93,7 +93,7 @@ public sealed class MainWindowSmokeTests
 
             // docs/ui shell regions around the documents: left column (navigation + Properties) and Output.
             var visuals = window.GetVisualDescendants().ToList();
-            Assert.Single(visuals.OfType<Dcad.Modules.Schematic.Navigation.ProjectTabView>()); // the Schematic workspace's first navigation tab
+            Assert.Single(visuals.OfType<Dcad.Modules.Schematic.Navigation.PaletteTabView>()); // the Schematic workspace's first navigation tab
             Assert.Single(visuals.OfType<PropertiesPaneView>());
             Assert.Single(visuals.OfType<OutputView>());
         }

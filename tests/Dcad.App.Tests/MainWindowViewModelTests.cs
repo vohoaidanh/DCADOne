@@ -160,12 +160,12 @@ public sealed class MainWindowViewModelTests
         viewModel.IsProjectPaneVisible = false;
         var design = viewModel.NavTabs.Single(t => t.Id == "schematic.design");
 
-        viewModel.SelectNavTabAtCommand.Execute("2"); // Ctrl+2
+        viewModel.SelectNavTabAtCommand.Execute("3"); // Ctrl+3
 
         Assert.Same(design, viewModel.SelectedNavTab);
         Assert.Single(viewModel.NavTabs, t => t.IsSelected);
         Assert.True(viewModel.IsProjectPaneVisible);
-        Assert.Equal(["schematic.project", "schematic.design"], viewModel.NavTabs.Take(2).Select(t => t.Id)); // the navigators first (CR-10)
+        Assert.Equal(["schematic.palette", "schematic.project", "schematic.design"], viewModel.NavTabs.Take(3).Select(t => t.Id)); // the module's own first (CR-10, CR-55)
     }
 
     [Fact]

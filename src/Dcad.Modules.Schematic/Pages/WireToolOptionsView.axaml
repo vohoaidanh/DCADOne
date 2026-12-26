@@ -4,23 +4,49 @@
              xmlns:loc="using:Dcad.Modules.Schematic"
              x:Class="Dcad.Modules.Schematic.Pages.WireToolOptionsView"
              x:DataType="vm:WireToolOptionsViewModel">
+  <!-- SC-TOOL-01, CR-55: what the next wires are is in sight - the styles this drawing has, every size, every colour, one click each.
+       The rest is folded under More. -->
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="vm:WireChoice">
+      <Button Classes="pick" Classes.on="{Binding IsChosen}" Command="{Binding Take}" ToolTip.Tip="{Binding Tip}" Focusable="False" Click="OnClicked">
+        <StackPanel Orientation="Horizontal" Spacing="5">
+          <Border Classes="swatch" Background="{Binding Swatch}" IsVisible="{Binding HasSwatch}" />
+          <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
   <StackPanel Margin="8" Spacing="6">
-    <Grid ColumnDefinitions="86,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
-      <TextBlock Grid.Row="0" Text="{x:Static loc:SchematicStrings.ToolOptionCsa}" VerticalAlignment="Center" />
-      <ComboBox Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Csas}" SelectedItem="{Binding Csa}" DropDownClosed="OnDropDownClosed" />
-      <TextBlock Grid.Row="1" Text="{x:Static loc:SchematicStrings.ToolOptionColour}" VerticalAlignment="Center" />
-      <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Colours}" SelectedItem="{Binding Colour}" DropDownClosed="OnDropDownClosed" />
-      <TextBlock Grid.Row="2" Text="{x:Static loc:SchematicStrings.ToolOptionNumber}" VerticalAlignment="Center" />
-      <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Number}" VerticalAlignment="Center" />
-      <TextBlock Grid.Row="3" Text="{x:Static loc:SchematicStrings.ToolOptionWireType}" VerticalAlignment="Center" />
-      <ComboBox Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding WireTypes}" SelectedItem="{Binding WireType}" DropDownClosed="OnDropDownClosed" />
-      <TextBlock Grid.Row="4" Text="{x:Static loc:SchematicStrings.ToolOptionFirstBend}" VerticalAlignment="Center" />
-      <ComboBox Grid.Row="4" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding FirstBends}" SelectedItem="{Binding FirstBend}" DropDownClosed="OnDropDownClosed" />
-      <TextBlock Grid.Row="5" Text="{x:Static loc:SchematicStrings.ToolOptionSecondWire}" VerticalAlignment="Center" TextWrapping="Wrap" />
-      <ComboBox Grid.Row="5" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding SecondWires}" SelectedItem="{Binding SecondWire}" DropDownClosed="OnDropDownClosed" />
-      <TextBlock Grid.Row="6" Text="{x:Static loc:SchematicStrings.ToolOptionContinuous}" VerticalAlignment="Center" />
-      <CheckBox Grid.Row="6" Grid.Column="1" IsChecked="{Binding Continuous}" Click="OnClicked" />
-    </Grid>
+    <StackPanel Spacing="4" IsVisible="{Binding HasStyles}">
+      <TextBlock Classes="muted small" Text="{x:Static loc:SchematicStrings.ToolOptionUsedStyles}" />
+      <ItemsControl x:Name="StyleList" ItemsSource="{Binding Styles}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      </ItemsControl>
+    </StackPanel>
+    <TextBlock Classes="muted small" Text="{Binding SizeLabel}" />
+    <ItemsControl x:Name="SizeList" ItemsSource="{Binding SizeChoices}">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+    </ItemsControl>
+    <TextBlock Classes="muted small" Text="{x:Static loc:SchematicStrings.ToolOptionColour}" />
+    <ItemsControl x:Name="ColourList" ItemsSource="{Binding ColourChoices}">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+    </ItemsControl>
+    <Expander Header="{x:Static loc:SchematicStrings.ToolOptionMore}" HorizontalAlignment="Stretch" Margin="0,6,0,0">
+      <Grid ColumnDefinitions="86,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+        <TextBlock Grid.Row="0" Text="{x:Static loc:SchematicStrings.ToolOptionNumber}" VerticalAlignment="Center" />
+        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Number}" VerticalAlignment="Center" />
+        <TextBlock Grid.Row="1" Text="{x:Static loc:SchematicStrings.ToolOptionWireType}" VerticalAlignment="Center" />
+        <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding WireTypes}" SelectedItem="{Binding WireType}" DropDownClosed="OnDropDownClosed" />
+        <TextBlock Grid.Row="2" Text="{x:Static loc:SchematicStrings.ToolOptionFirstBend}" VerticalAlignment="Center" />
+        <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding FirstBends}" SelectedItem="{Binding FirstBend}" DropDownClosed="OnDropDownClosed" />
+        <TextBlock Grid.Row="3" Text="{x:Static loc:SchematicStrings.ToolOptionSecondWire}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <ComboBox Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding SecondWires}" SelectedItem="{Binding SecondWire}" DropDownClosed="OnDropDownClosed" />
+        <TextBlock Grid.Row="4" Text="{x:Static loc:SchematicStrings.ToolOptionContinuous}" VerticalAlignment="Center" />
+        <CheckBox Grid.Row="4" Grid.Column="1" IsChecked="{Binding Continuous}" Click="OnClicked" />
+      </Grid>
+    </Expander>
     <TextBlock Classes="hint" Text="{x:Static loc:SchematicStrings.ToolOptionWireKeys}" TextWrapping="Wrap" />
   </StackPanel>
+  </ScrollViewer>
 </UserControl>

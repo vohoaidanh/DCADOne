@@ -130,7 +130,6 @@
     'SR-INS-12': H('Draw a rectangle: click one corner, then the opposite one.', 'Vẽ hình chữ nhật: nhấp một góc, rồi góc đối diện.'),
     'SR-INS-13': H('Draw an ellipse: click one corner of its box, then the opposite one.', 'Vẽ hình elip: nhấp một góc khung bao, rồi góc đối diện.'),
     'SR-INS-14': H('Draw a polyline: click each point, Enter or a double click ends.', 'Vẽ đường gấp khúc: nhấp từng điểm, Enter hoặc nhấp đúp để kết thúc.'),
-    'SR-INS-16': newPage,
 
     // Wiring
     'SR-WIRE-01': wire,
@@ -230,23 +229,14 @@
     'SR-OUT-06': H('Give the project its next revision: index, date, author and what changed. It is checked first, and the title blocks show the new revision.\nEvery wire number is locked, so a renumber never changes a released number. The status bar says when the drawing has changed since.', 'Đặt phiên bản tiếp theo cho dự án: ký hiệu, ngày, người làm và nội dung thay đổi. Dự án được kiểm tra trước, và khung tên hiện phiên bản mới.\nMọi số dây được khoá, nên đánh lại số không làm đổi số đã phát hành. Thanh trạng thái báo khi bản vẽ đã đổi so với bản phát hành.'),
 
     // Library
-    'SR-LIB-01': H('Open the Library Manager: every part and symbol of the project and the libraries, with search, filters and details.',
-      'Mở Quản lý thư viện: mọi linh kiện và ký hiệu của dự án và các thư viện, có tìm kiếm, bộ lọc và chi tiết.'),
-    'SR-LIB-14': H('Open the Parts page (as in EPLAN parts management): pick a product group on the left, edit its parts in the table - one cell, a pasted block (Ctrl+V), fill down (Ctrl+D) or replace in a column - and each part\'s functions, pins and data in the tabs on the right. New part starts with the group\'s functions.', 'Mở trang Linh kiện (như quản lý linh kiện của EPLAN): chọn nhóm sản phẩm bên trái, sửa linh kiện ngay trong bảng - từng ô, dán một khối (Ctrl+V), điền xuống (Ctrl+D) hoặc thay trong cột - và chức năng, chân, thông số của từng linh kiện ở các thẻ bên phải. Linh kiện mới có sẵn các chức năng của nhóm.'),
-    'SR-LIB-15': H('Open the product groups of one of your libraries as a table (as EPLAN\'s product groups): add a group, name it, give the fields and the functions its new parts start with, then Save. A path like electrical/relays/latching places it in the tree.', 'Mở các nhóm sản phẩm của một thư viện của bạn dưới dạng bảng (như nhóm sản phẩm của EPLAN): thêm nhóm, đặt tên, khai báo các trường và chức năng mà linh kiện mới của nhóm có sẵn, rồi Lưu. Đường dẫn như electrical/relays/latching đặt nhóm vào cây.'),
-    'SR-LIB-16': H('Open the function types of one of your libraries as a table: points (A1, A2), links written as A1-A2 Coil; 11-14 ContactNO, technical-data fields, main function or not, I/O kind. A type is checked before it is saved.', 'Mở các loại chức năng của một thư viện của bạn dưới dạng bảng: điểm nối (A1, A2), liên kết viết dạng A1-A2 Coil; 11-14 ContactNO, các trường thông số, có là chức năng chính không, loại I/O. Mỗi loại được kiểm tra trước khi lưu.'),
+    'SR-LIB-01': H('Open the Library page: every component and symbol of the project and the libraries. New, Edit and Place are over the list; ⋯ has the library folders, packages and tables.',
+      'Mở trang Thư viện: mọi linh kiện và ký hiệu của dự án và các thư viện. Tạo mới, Sửa và Đặt nằm trên danh sách; ⋯ có thư mục thư viện, gói và các bảng.'),
     'SR-LIB-13': H('Open the page of plot frames: the paper, margins, reference grid and title block of every plot frame, with the ones in your libraries. Make a company plot frame with its own revision history rows.', 'Mở trang khung bản vẽ (Plot frame): khổ giấy, lề, lưới tham chiếu và khung tên của mọi plot frame, kể cả của thư viện. Tạo plot frame riêng của công ty, có các dòng lịch sử sửa đổi.'),
-    'SR-LIB-02': H('Make a new part in three steps: its kind, its drawings and pins, its part number. An existing part can be copied too.', 'Tạo linh kiện mới theo ba bước: loại, hình và chân, mã hàng. Cũng có thể chép từ linh kiện có sẵn.'),
+    'SR-LIB-02': H('Make a new component on one page: pick what it is, give its number, type the pin numbers on its picture. Save and place puts it in hand.', 'Tạo linh kiện mới trên một trang: chọn loại, nhập mã, gõ số chân ngay trên hình. Lưu và đặt là có ngay trong tay để đặt.'),
     'SR-LIB-03': H('Make a new symbol: say what it draws and what it starts from, then draw it in the symbol editor.', 'Tạo ký hiệu mới: chọn nó vẽ cái gì và bắt đầu từ đâu, rồi vẽ trong trình soạn ký hiệu.'),
-    'SR-LIB-04': H('Make a connector part from rows, columns and a numbering pattern.', 'Tạo linh kiện giắc từ số hàng, số cột và kiểu đánh số.'),
-    'SR-LIB-05': H('Choose the library folders dcad reads, their order, and which are locked.', 'Chọn các thư mục thư viện dcad đọc, thứ tự và thư mục nào bị khoá.'),
-    'SR-LIB-06': H('Read every library folder again (after files changed outside dcad).', 'Đọc lại mọi thư mục thư viện (khi tệp bị đổi bên ngoài dcad).'),
-    'SR-LIB-07': H('Open the part of the selected device in the component editor.', 'Mở linh kiện của thiết bị đang chọn trong trình soạn linh kiện.'),
     'SR-LIB-08': H('Remove the parts and symbols the project carries but nothing uses.', 'Xoá các linh kiện và ký hiệu có trong dự án nhưng không còn dùng.'),
     'SR-LIB-09': updateParts,
     'SR-LIB-10': promote,
-    'SR-LIB-11': H('Save a library as one .dcadlib file to give to someone.', 'Lưu một thư viện thành một tệp .dcadlib để gửi cho người khác.'),
-    'SR-LIB-12': H('Check and install a .dcadlib file as a library.', 'Kiểm tra và cài một tệp .dcadlib thành thư viện.'),
 
     // View
     'SR-VIEW-01': H('Show the whole page.', 'Xem toàn bộ trang.'),

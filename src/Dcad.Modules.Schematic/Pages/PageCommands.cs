@@ -281,6 +281,7 @@ public static class PageCommands
                     pages.PlaceById("PLACESYM", id, symbol: true);
                 }
             }) with { Hotkey = "Y" },
+            WithProject("INSERT", pages => pages.FindInPalette()) with { Hotkey = "I" }, // CR-55: the palette, ready to type in
             WithProject("CHANGEPART", pages => _ = pages.ChangePartAsync()),
             // D-74: New device is the module's (NEWDEVICE <part id> opens it with that part; IUiHost.NewDevice lands here).
             WithProjectArguments("NEWDEVICE", (pages, id) => _ = pages.NewDeviceAsync(id)) with { Aliases = ["ND"] },

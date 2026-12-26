@@ -288,10 +288,10 @@ public sealed class SamplePluginTests
         var shell = new MainWindowViewModel(settings, plugins: [new NavigationPlugin()]);
 
         // A plugin cannot add to the Schematic workspace's own list; its Schematic-only tab still shows, by Order.
-        Assert.Equal(["schematic.project", "schematic.design", "test.nav", "test.nav.schematic"], shell.NavTabs.Take(4).Select(t => t.Id));
-        var placeholder = Assert.IsType<PlaceholderViewModel>(shell.NavTabs[2].Content);
+        Assert.Equal(["schematic.palette", "schematic.project", "schematic.design", "test.nav", "test.nav.schematic"], shell.NavTabs.Take(5).Select(t => t.Id));
+        var placeholder = Assert.IsType<PlaceholderViewModel>(shell.NavTabs[3].Content);
         Assert.Contains("tab exploded", placeholder.Text, StringComparison.Ordinal);
-        Assert.Equal("Schematic only", Assert.IsType<TextBlock>(shell.NavTabs[3].Content).Text);
+        Assert.Equal("Schematic only", Assert.IsType<TextBlock>(shell.NavTabs[4].Content).Text);
     }
 
     [AvaloniaFact]
@@ -708,7 +708,8 @@ public sealed class SamplePluginTests
         // One contract for every document tab (SH-26): the plugin's own view is a document kind of every workspace.
         Assert.Equal(["library.manager", "library.plotframes", "library.plotframe", "library.titleblock", "library.parts", "library.productgroups", "library.functiontypes", "library.part", "library.symbol", "test.hello-view"], shell.Plugins.DocumentKinds.Where(k => k.Workspace == UiScopes.AllWorkspaces).Select(k => k.Id));
         Assert.Equal(BasicDrcRules.All.Count, shell.Plugins.DrcRules.Count);
-        Assert.IsType<DeviceGridView>(Content(Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + DevicesDocumentKind.KindId))); // open on start
+        shell.OpenView(DevicesDocumentKind.KindId);
+        Assert.IsType<DeviceGridView>(Content(Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + DevicesDocumentKind.KindId)));
         Assert.Equal(
             [
                 Dcad.Modules.Schematic.Pages.PageDocumentKind.KindId, DevicesDocumentKind.KindId, WiresDocumentKind.KindId, Dcad.Modules.Schematic.Bom.BomDocumentKind.KindId,
@@ -752,7 +753,7 @@ public sealed class SamplePluginTests
         {
             window.Show();
             shell.OpenView("test.hello-view");
-            Dispatcher.UIThread.RunJobs();
+            window.Settle();
 
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Hello view content");
         }
@@ -778,7 +779,7 @@ public sealed class SamplePluginTests
             shell.OpenView("test.broken-view");
             Dispatcher.UIThread.RunJobs(); // Dock lays the tab out: content that is not a control must not throw here
             shell.OpenView("test.model-view");
-            Dispatcher.UIThread.RunJobs();
+            window.Settle();
 
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text?.Contains("view exploded", StringComparison.Ordinal) == true);
             Assert.True(model.IsShown); // a view model given as content is told it is shown, as a view's data context is
@@ -842,11 +843,11 @@ public sealed class SamplePluginTests
         {
             window.Show();
             shell.OpenView(view.Id);
-            Dispatcher.UIThread.RunJobs();
+            window.Settle();
             shell.OpenView(DevicesDocumentKind.KindId); // another tab, then back
-            Dispatcher.UIThread.RunJobs();
+            window.Settle();
             shell.OpenView(view.Id);
-            Dispatcher.UIThread.RunJobs();
+            window.Settle();
 
             Assert.Equal(1, view.Created);
 
@@ -856,7 +857,7 @@ public sealed class SamplePluginTests
             Assert.True(shell.ControlRecycling.TryGetValue(tab, out _)); // Dock keeps the tab's control while it is open
 
             ((IDock)tab.Owner!).Factory!.CloseDockable(tab);
-            Dispatcher.UIThread.RunJobs();
+            window.Settle();
 
             Assert.True(view.LastContent!.IsDisposed);
             Assert.False(shell.ControlRecycling.TryGetValue(tab, out _)); // and drops it on close
@@ -880,12 +881,12 @@ public sealed class SamplePluginTests
         {
             window.Show();
             shell.OpenView(view.Id);
-            Dispatcher.UIThread.RunJobs();
+            window.Settle();
             Assert.True(view.Probe.IsShown);
 
             var tab = Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + view.Id);
             ((IDock)tab.Owner!).Factory!.CloseDockable(tab);
-            Dispatcher.UIThread.RunJobs();
+            window.Settle();
             Assert.False(view.Probe.IsShown);
 
             // The shell let go of the closed tab: showing its old control again tells its view model nothing.
@@ -931,19 +932,19 @@ public sealed class SamplePluginTests
         {
             window.Show();
             shell.OpenView(DevicesDocumentKind.KindId);
-            Dispatcher.UIThread.RunJobs();
+            window.Settle();
             var devices = shell.DeviceGrid();
             Assert.True(devices.IsShown);
 
             shell.OpenView(WiresDocumentKind.KindId);
-            Dispatcher.UIThread.RunJobs();
+            window.Settle();
             var wires = (WireListViewModel)((StyledElement)Content(Assert.Single(AllDockables(shell.Layout), d => d.Id == "View:" + WiresDocumentKind.KindId))).DataContext!;
 
             Assert.True(wires.IsShown);
             Assert.False(devices.IsShown); // behind the Wires tab
 
             shell.OpenView(DevicesDocumentKind.KindId);
-            Dispatcher.UIThread.RunJobs();
+            window.Settle();
 
             Assert.True(devices.IsShown);
             Assert.False(wires.IsShown);

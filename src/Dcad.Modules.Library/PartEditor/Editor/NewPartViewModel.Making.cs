@@ -47,7 +47,7 @@ public sealed partial class NewPartViewModel
     private string FreeId(string name)
     {
         var id = name;
-        var taken = Pieces.Select(p => p.Id).Concat(Channels.Where(c => !c.IsNew).Select(c => c.Function(null).Id)).ToHashSet(StringComparer.Ordinal);
+        var taken = Pieces.Select(p => p.Id).Concat(Channels.Where(c => c.HasOwnId).Select(c => c.Function(null).Id)).ToHashSet(StringComparer.Ordinal);
         for (var n = 2; taken.Contains(id); n++)
         {
             id = name + "-" + n.ToString(CultureInfo.InvariantCulture);
@@ -65,20 +65,24 @@ public sealed partial class NewPartViewModel
 
     private string NextPin() => Names.Write(FreePins().First());
 
-    /// <summary>The numbers of the first connector no point is on: those typed among the other pins, then on from the highest.</summary>
-    private IEnumerable<LocalPinRef> FreePins()
+    /// <summary>The numbers of a connector (the first one's) no point is on: those of its other pins, then on from the highest.</summary>
+    private IEnumerable<LocalPinRef> FreePins(string? connector = null)
     {
+        var port = connector ?? Names.First;
         static int Number(LocalPinRef pin) => int.TryParse(pin.Pin, NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n < int.MaxValue / 2 ? n : 0;
-        var used = UsedPins().Where(p => p.Port == Names.First).ToHashSet();
-        var others = (ParsePins().Pins ?? []).Select(Names.Read).Where(p => p.Port == Names.First).ToList();
+        var used = UsedPins().Where(p => p.Port == port).ToHashSet();
+        var others = PlainPins().Concat((ParsePins().Pins ?? []).Select(p => Names.Read(p))).Where(p => p.Port == port).ToList();
         var highest = used.Concat(others).Select(Number).DefaultIfEmpty(0).Max();
         return others.Where(p => Number(p) > 0 && !used.Contains(p))
-            .Concat(Enumerable.Range(highest + 1, int.MaxValue / 4).Select(n => new LocalPinRef(Names.First, n.ToString(CultureInfo.InvariantCulture))));
+            .Concat(Enumerable.Range(highest + 1, int.MaxValue / 4).Select(n => new LocalPinRef(port, n.ToString(CultureInfo.InvariantCulture))));
     }
 
     /// <summary>The pins the points of the pieces and the channels are on.</summary>
     private IEnumerable<LocalPinRef> UsedPins() =>
-        Pieces.SelectMany(p => p.Points).Where(p => p.Pin.Trim().Length > 0).Select(p => p.Pin).Concat(Channels.SelectMany(c => c.Pins)).Select(Names.Read);
+        Pieces.SelectMany(p => p.Points).Where(p => p.Pin.Trim().Length > 0).Select(p => p.Pin).Concat(Channels.Where(c => !c.Type.IsPlain).SelectMany(c => c.Pins)).Select(p => Names.Read(p));
+
+    /// <summary>The pins of the table nothing is drawn for.</summary>
+    private IEnumerable<LocalPinRef> PlainPins() => Channels.Where(c => c.Type.IsPlain).SelectMany(c => c.Pins).Select(p => Names.Read(p));
 
     private void FilterTypes()
     {
@@ -101,7 +105,7 @@ public sealed partial class NewPartViewModel
             return (null, LibraryStrings.PatternInvalid);
         }
 
-        return pins.GroupBy(Names.Read).FirstOrDefault(g => g.Count() > 1) is { } twice
+        return pins.GroupBy(p => Names.Read(p)).FirstOrDefault(g => g.Count() > 1) is { } twice
             ? (null, LibraryStrings.Format(LibraryStrings.PartsPinDuplicate, Names.Write(twice.Key)))
             : (pins, null);
     }
@@ -124,8 +128,8 @@ public sealed partial class NewPartViewModel
             return error;
         }
 
-        // A pin belongs to one point of one piece (ADR 0023 §3).
-        return UsedPins().GroupBy(p => p).FirstOrDefault(g => g.Count() > 1) is { } twice
+        // A pin belongs to one point of one piece (ADR 0023 §3); one that is only a pin gives way to it.
+        return (UsedPins().GroupBy(p => p).FirstOrDefault(g => g.Count() > 1) ?? PlainPins().GroupBy(p => p).FirstOrDefault(g => g.Count() > 1)) is { } twice
             ? LibraryStrings.Format(LibraryStrings.PiecePinTwice, Names.Write(twice.Key))
             : Pieces.Count == 0 && Channels.Count == 0 && pins is { Count: 0 } ? (ShowsChannels ? LibraryStrings.PartToDoChannels : LibraryStrings.PartToDoPins)
             : null;
@@ -153,7 +157,7 @@ public sealed partial class NewPartViewModel
             return LibraryStrings.NewPartIdInvalid;
         }
 
-        if (PartEditorOpening.IsTaken(_host, PartEditorOpening.TargetOf(_host, target.Value), id))
+        if (_edited is null && PartEditorOpening.IsTaken(_host, PartEditorOpening.TargetOf(_host, target.Value), id))
         {
             return LibraryStrings.Format(LibraryStrings.IdTaken, id.Value, target.Label);
         }
@@ -202,7 +206,7 @@ public sealed partial class NewPartViewModel
         }
 
         var pins = Pieces.SelectMany(p => p.Points).Where(p => p.Pin.Trim().Length > 0).Select(p => Kept(p.Pin, p.Original))
-            .Concat(Channels.SelectMany(c => c.PinDefs(pinAt.GetValueOrDefault)))
+            .Concat(Channels.OrderBy(c => c.Type.IsPlain).SelectMany(c => c.PinDefs(pinAt.GetValueOrDefault)))
             .Concat((ParsePins().Pins ?? []).Select(p => Kept(p, Names.Read(p))))
             .DistinctBy(p => p.At)
             .OrderBy(p => p.Was is { } was ? order[was] : int.MaxValue) // stable: the new ones after, as typed
@@ -225,7 +229,7 @@ public sealed partial class NewPartViewModel
     /// <summary>The part to save; null (and said) when a library could not read it.</summary>
     private Part? Made()
     {
-        if (_template is not { } template || PartStarts.IdFor(Maker, PartNumber) is not { } id)
+        if (_template is not { } template || (_edited?.Part.Id ?? PartStarts.IdFor(Maker, PartNumber)) is not { } id)
         {
             return null;
         }

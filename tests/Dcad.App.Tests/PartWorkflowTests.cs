@@ -25,7 +25,7 @@ public sealed class PartWorkflowTests
     [AvaloniaTheory]
     [InlineData("en")]
     [InlineData("vi")]
-    public void APartIsMadeInThreeSteps_WithASymbolDrawnOnTheWay_AndPlaced(string language)
+    public void APartIsMadeOnOnePage_WithASymbolDrawnOnTheWay_AndPlaced(string language)
     {
         using var app = new WholeAppRun(language, "part");
         WholeAppRun.Wait(app.Library.ReloadAsync());
@@ -34,22 +34,15 @@ public sealed class PartWorkflowTests
         app.Shell.Session.Store = store;
         WholeAppRun.Settle();
 
-        // Step one and two; the coil gets a symbol of its own, drawn in the symbol editor.
+        // A relay; the coil gets a symbol of its own, drawn in the symbol editor: named after it, with nothing asked on the way.
         app.Answer<NewPartViewModel>(d =>
         {
             d.ChooseKindCommand.Execute(d.Kinds.Single(k => k.Start.Id == "relay"));
-            d.NextCommand.Execute(null);
             d.Pieces[0].Points.Single(p => p.Point == "A1").Pin = "1";
             d.Pieces[0].ChooseCommand.Execute(null);
             WholeAppRun.Settle();
             app.Look(app.Dialog!, "new part pieces");
             d.Pieces[0].DrawNewCommand.Execute(null);
-        });
-        app.Answer<NewSymbolViewModel>(d =>
-        {
-            Assert.Equal("dcad/coil", Assert.Single(d.Types).Type.Id.Value); // what it draws is settled
-            d.Name = language == "vi" ? "Cuộn của tôi" : "My coil";
-            d.DrawCommand.Execute(null);
         });
         app.Run("NEWPART");
         WholeAppRun.Wait(app.Shown);
@@ -58,13 +51,11 @@ public sealed class PartWorkflowTests
         Assert.True(editor.CanGoBack);
         app.Look("symbol for a part");
 
-        // Saved, the dialog is back on the same step with the symbol and the pin typed before; then its number, and onto the page.
+        // Saved, the dialog is back with the symbol and the pin typed before; then its number, and onto the page.
         app.Answer<NewPartViewModel>(d =>
         {
-            Assert.Equal(NewPartStep.Pieces, d.Step);
-            Assert.Equal(language == "vi" ? "user.sym/cuon-cua-toi" : "user.sym/my-coil", d.Pieces[0].SelectedDrawing!.Symbol.Id.Value);
+            Assert.Equal(language == "vi" ? "user.sym/cuon-hut" : "user.sym/coil", d.Pieces[0].SelectedDrawing!.Symbol.Id.Value);
             Assert.Equal("1", d.Pieces[0].Points.Single(p => p.Point == "A1").Pin);
-            d.NextCommand.Execute(null);
             d.Maker = "Bosch";
             d.PartNumber = "0 332 209 150";
             d.SelectedTarget = d.Targets.Single(t => t.Value == "user.local");
@@ -110,7 +101,6 @@ public sealed class PartWorkflowTests
         app.Answer<NewPartViewModel>(d =>
         {
             d.ChooseKindCommand.Execute(d.Kinds.Single(k => k.Start.Id == "module"));
-            d.NextCommand.Execute(null);
             WholeAppRun.Settle();
             app.Look(app.Dialog!, "controller empty");
             foreach (var (type, count, current) in new[] { ("dcad/io-di", 24, ""), ("dcad/io-ai", 8, ""), ("dcad/io-do-hs", 16, "2.5"), ("dcad/io-can", 2, "") })
@@ -175,7 +165,7 @@ public sealed class PartWorkflowTests
             Assert.Equal([24, 8, 16, 2], d.Channels.GroupBy(c => c.Type).Select(g => g.Count()));
 
             // Delete takes the selected lines away, but a letter away while a cell is typed in.
-            var cell = list.ContainerFromIndex(1)!.GetVisualDescendants().OfType<TextBox>().First();
+            var cell = list.ContainerFromIndex(1)!.GetVisualDescendants().OfType<TextBox>().ElementAt(1); // its name, after its pin
             cell.Focus();
             cell.CaretIndex = 0;
             app.Dialog!.KeyPress(Key.Delete, RawInputModifiers.None, PhysicalKey.Delete, null);
@@ -184,7 +174,6 @@ public sealed class PartWorkflowTests
             app.Dialog!.KeyPress(Key.Delete, RawInputModifiers.None, PhysicalKey.Delete, null);
             Assert.Equal(48, d.Channels.Count);
 
-            d.NextCommand.Execute(null);
             (d.Maker, d.PartNumber) = ("Acme", "C50");
             d.SelectedTarget = d.Targets.Single(t => t.Value == "user.local");
             d.SaveCommand.Execute(null);
@@ -213,12 +202,10 @@ public sealed class PartWorkflowTests
         {
             d.StartCopyCommand.Execute(null);
             d.SelectedPart = d.Parts.Single(p => p.Value == "ifm/cr711s");
-            d.NextCommand.Execute(null);
             WholeAppRun.Settle();
-            Assert.Equal((source.Functions.Count, 0), (d.Channels.Count, d.Pieces.Count));
-            Assert.Null(d.ToDo);
+            Assert.Equal((source.Functions.Count, 0), (d.Channels.Count(c => !c.Type.IsPlain), d.Pieces.Count));
+            Assert.Equal(source.ConnectionPoints.Sum(p => p.Pins.Count), d.Channels.Sum(c => c.Pins.Count)); // and the pins nothing is on are lines too (CR-56)
             app.Look(app.Dialog!, "controller copied");
-            d.NextCommand.Execute(null);
             d.PartNumber = "CR711S-mine";
             d.Maker = "ifm";
             d.SelectedTarget = d.Targets.Single(t => t.Value == "user.local");

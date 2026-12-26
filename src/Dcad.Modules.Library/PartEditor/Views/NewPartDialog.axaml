@@ -6,10 +6,10 @@
         x:Class="Dcad.Modules.Library.PartEditor.Views.NewPartDialog"
         x:DataType="e:NewPartViewModel"
         Title="{x:Static loc:LibraryStrings.NewPartTitle}"
-        Width="900" Height="660" MinWidth="760" MinHeight="520"
+        Width="1080" Height="740" MinWidth="860" MinHeight="560"
         WindowStartupLocation="CenterOwner">
-  <!-- PE-01, CR-52 c: three steps - what kind, its pieces with their drawings and pins, its number and library. Every decision is in
-       NewPartViewModel. -->
+  <!-- PE-01, CR-55: one page, everything in sight - what it is (left), its number, its pins on its picture, its values; Save or Save and
+       place. Every decision is in NewPartViewModel. -->
   <Window.Resources>
     <!-- *Can also be*: one list for the strip and every line, opened on the selected channels (OnAlsoClick). -->
     <Flyout x:Key="AlsoFlyout" Placement="BottomEdgeAlignedLeft">
@@ -29,11 +29,11 @@
   <Window.Styles>
     <StyleInclude Source="avares://Dcad.Modules.Library/Styles/StudioStyles.axaml" />
     <Style Selector="Button.kind">
-      <Setter Property="Width" Value="132" />
-      <Setter Property="Height" Value="104" />
-      <Setter Property="Margin" Value="0,0,10,10" />
-      <Setter Property="Padding" Value="8" />
-      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Width" Value="104" />
+      <Setter Property="Height" Value="78" />
+      <Setter Property="Margin" Value="0,0,8,8" />
+      <Setter Property="Padding" Value="5" />
+      <Setter Property="CornerRadius" Value="6" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Background" Value="{DynamicResource ShCardBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ShCardLineBrush}" />
@@ -48,19 +48,13 @@
       <Setter Property="Background" Value="{DynamicResource ShPrimarySoftBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ShPrimaryBrush}" />
     </Style>
-    <Style Selector="Border.step">
-      <Setter Property="CornerRadius" Value="14" />
-      <Setter Property="Padding" Value="14,5" />
-      <Setter Property="Background" Value="{DynamicResource ShNeutralSoftBrush}" />
-    </Style>
-    <Style Selector="Border.step TextBlock">
-      <Setter Property="Foreground" Value="{DynamicResource ShInk3Brush}" />
-    </Style>
-    <Style Selector="Border.step.on">
-      <Setter Property="Background" Value="{DynamicResource ShPrimaryBrush}" />
-    </Style>
-    <Style Selector="Border.step.on TextBlock">
-      <Setter Property="Foreground" Value="{DynamicResource ShPrimaryInkBrush}" />
+    <Style Selector="TextBox.pin">
+      <Setter Property="Width" Value="58" />
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Padding" Value="5,1" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.link">
       <Setter Property="Background" Value="Transparent" />
@@ -72,7 +66,7 @@
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Margin" Value="0,0,0,5" />
     </Style>
-    <!-- Step two: the pieces fill it, or stand under the table of channels. -->
+    <!-- The pieces fill the middle, or stand under the table of channels. -->
     <Style Selector="ScrollViewer.pieces">
       <Setter Property="Grid.RowSpan" Value="2" />
     </Style>
@@ -95,6 +89,13 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
+    <Style Selector="CheckBox.pick">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="10,0,0,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Focusable" Value="False" />
+    </Style>
     <Style Selector="Button.also">
       <Setter Property="MinHeight" Value="24" />
       <Setter Property="Height" Value="24" />
@@ -114,68 +115,106 @@
   </Window.Styles>
   <cav:DialogFrame Title="{Binding Title}" Error="{Binding Error}" Scrolls="False">
     <cav:DialogFrame.FooterStart>
-      <TextBlock Classes="sub" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="380" Text="{Binding ToDo}" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Classes="sub" VerticalAlignment="Center" Text="{x:Static loc:LibraryStrings.NewPartSaveIn}" />
+        <ComboBox Width="170" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" />
+        <CheckBox Content="{Binding AlsoLibraryText}" IsChecked="{Binding ChangesLibraryToo}" IsVisible="{Binding AlsoLibraryText, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Center" />
+        <TextBlock x:Name="ToDoText" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="430" Margin="8,0,0,0" FontWeight="SemiBold"
+                   Foreground="{DynamicResource ShWarnBrush}" Text="{Binding ToDo}" />
+      </StackPanel>
     </cav:DialogFrame.FooterStart>
     <cav:DialogFrame.Footer>
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button Content="{x:Static loc:LibraryStrings.Cancel}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="{Binding !IsNumberStep}" />
-        <Button Content="{x:Static loc:LibraryStrings.NewPartOpenEditor}" Command="{Binding OpenEditorCommand}" IsVisible="{Binding IsNumberStep}" />
-        <Button Content="{x:Static loc:LibraryStrings.StepBack}" Command="{Binding BackCommand}" IsVisible="{Binding !IsKindStep}" />
-        <Button Classes="primary" Content="{x:Static loc:LibraryStrings.StepNext}" Command="{Binding NextCommand}" IsDefault="{Binding !IsNumberStep}" IsVisible="{Binding !IsNumberStep}" />
-        <Button Content="{x:Static loc:LibraryStrings.ActionSaveAndPlace}" Command="{Binding SaveAndPlaceCommand}">
-          <Button.IsVisible>
-            <MultiBinding Converter="{x:Static BoolConverters.And}">
-              <Binding Path="IsNumberStep" />
-              <Binding Path="CanPlace" />
-            </MultiBinding>
-          </Button.IsVisible>
-        </Button>
-        <Button Classes="primary" Content="{x:Static loc:LibraryStrings.EditorSave}" Command="{Binding SaveCommand}" IsDefault="{Binding IsNumberStep}" IsVisible="{Binding IsNumberStep}" />
+        <Button Content="{x:Static loc:LibraryStrings.Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+        <Button Classes.primary="{Binding !PlacesByDefault}" Content="{x:Static loc:LibraryStrings.EditorSave}" Command="{Binding SaveCommand}" IsDefault="{Binding !PlacesByDefault}" />
+        <Button Classes="primary" Content="{x:Static loc:LibraryStrings.ActionSaveAndPlace}" Command="{Binding SaveAndPlaceCommand}" IsDefault="{Binding PlacesByDefault}" IsVisible="{Binding PlacesByDefault}" />
       </StackPanel>
     </cav:DialogFrame.Footer>
-    <DockPanel>
-      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,14">
-        <Border Classes="step" Classes.on="{Binding IsKindStep}"><TextBlock Text="{x:Static loc:LibraryStrings.PartStepKind}" /></Border>
-        <Border Classes="step" Classes.on="{Binding IsPiecesStep}"><TextBlock Text="{x:Static loc:LibraryStrings.PartStepPieces}" /></Border>
-        <Border Classes="step" Classes.on="{Binding IsNumberStep}"><TextBlock Text="{x:Static loc:LibraryStrings.PartStepNumber}" /></Border>
-      </StackPanel>
+    <Grid ColumnDefinitions="Auto,*">
+      <!-- What it is. A copy starts from a part instead. -->
+      <DockPanel Width="238" Margin="0,0,18,0" IsVisible="{Binding CanChooseKind}">
+        <TextBox DockPanel.Dock="Top" Text="{Binding KindSearch}" PlaceholderText="{x:Static loc:LibraryStrings.PartKindSearch}" Margin="0,0,8,10" />
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,8,8,0" Spacing="6">
+          <Button Classes="link" Content="{x:Static loc:LibraryStrings.PartCopyExisting}" Command="{Binding StartCopyCommand}" HorizontalAlignment="Left" />
+          <AutoCompleteBox IsVisible="{Binding IsCopying}" FilterMode="Contains" ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart}"
+                           ValueMemberBinding="{Binding Label}" PlaceholderText="{x:Static loc:LibraryStrings.NewPartChoosePart}" />
+        </StackPanel>
+        <ScrollViewer>
+          <ItemsControl ItemsSource="{Binding Kinds}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="e:PartKindCard">
+                <Button Classes="kind" Classes.on="{Binding IsSelected}" ToolTip.Tip="{Binding Label}"
+                        Command="{Binding $parent[Window].((e:NewPartViewModel)DataContext).ChooseKindCommand}" CommandParameter="{Binding}">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Bottom" Classes="sub" Text="{Binding Label}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                    <Panel>
+                      <cav:SymbolPreview Symbol="{Binding Picture}" IsVisible="{Binding HasPicture}" Inset="4" TextElement.Foreground="{DynamicResource ShInkBrush}" />
+                      <TextBlock Classes="title" Text="{Binding Glyph}" IsVisible="{Binding !HasPicture}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Panel>
+                  </DockPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
 
-      <Panel>
-        <!-- Step 1: the kind. -->
-        <DockPanel IsVisible="{Binding IsKindStep}">
-          <TextBox DockPanel.Dock="Top" Text="{Binding KindSearch}" PlaceholderText="{x:Static loc:LibraryStrings.PartKindSearch}" Margin="0,0,0,12" />
-          <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" Spacing="6">
-            <Button Classes="link" Content="{x:Static loc:LibraryStrings.PartCopyExisting}" Command="{Binding StartCopyCommand}" HorizontalAlignment="Left" />
-            <AutoCompleteBox IsVisible="{Binding IsCopying}" FilterMode="Contains" ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart}"
-                             ValueMemberBinding="{Binding Label}" PlaceholderText="{x:Static loc:LibraryStrings.NewPartChoosePart}" />
+      <TextBlock Grid.Column="1" Classes="sub" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center"
+                 Text="{x:Static loc:LibraryStrings.NewPartStart}" IsVisible="{Binding !IsEditable}" />
+      <DockPanel Grid.Column="1" IsVisible="{Binding IsEditable}">
+        <TextBlock DockPanel.Dock="Top" x:Name="NoteText" Margin="0,0,0,12" TextWrapping="Wrap" Foreground="{DynamicResource ShWarnBrush}" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <!-- Its number. -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="170,12,220,12,*" Margin="0,0,0,14">
+          <StackPanel>
+            <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.FieldMaker}" />
+            <TextBox x:Name="MakerBox" Text="{Binding Maker}" IsReadOnly="{Binding IsEditing}" />
           </StackPanel>
-          <ScrollViewer>
-            <ItemsControl ItemsSource="{Binding Kinds}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <WrapPanel />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="e:PartKindCard">
-                  <Button Classes="kind" Classes.on="{Binding IsSelected}" ToolTip.Tip="{Binding Label}"
-                          Command="{Binding $parent[Window].((e:NewPartViewModel)DataContext).ChooseKindCommand}" CommandParameter="{Binding}">
-                    <DockPanel>
-                      <TextBlock DockPanel.Dock="Bottom" Text="{Binding Label}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,5,0,0" />
-                      <Panel>
-                        <cav:SymbolPreview Symbol="{Binding Picture}" IsVisible="{Binding HasPicture}" Inset="5" TextElement.Foreground="{DynamicResource ShInkBrush}" />
-                        <TextBlock Classes="title" Text="{Binding Glyph}" IsVisible="{Binding !HasPicture}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                      </Panel>
-                    </DockPanel>
-                  </Button>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+          <StackPanel Grid.Column="2">
+            <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.FieldPartNumber}" />
+            <TextBox x:Name="NumberBox" Text="{Binding PartNumber}" IsReadOnly="{Binding IsEditing}" ToolTip.Tip="{Binding IdText}" />
+          </StackPanel>
+          <StackPanel Grid.Column="4">
+            <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.FieldDescription}" />
+            <TextBox Text="{Binding Description}" PlaceholderText="{x:Static loc:LibraryStrings.PartNotNeeded}" />
+          </StackPanel>
+        </Grid>
+        <!-- What few parts need. -->
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
+          <TextBlock Classes="sub" VerticalAlignment="Center" Text="{x:Static loc:LibraryStrings.FieldCategory}" />
+          <ComboBox Width="230" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
+          <Button Classes="link" VerticalAlignment="Center" Content="{x:Static loc:LibraryStrings.NewPartOpenEditor}" Command="{Binding OpenEditorCommand}" />
+        </StackPanel>
+        <!-- Its values. -->
+        <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,10,0,0" IsVisible="{Binding HasValues}">
+          <TextBlock Classes="label" Margin="0" Text="{x:Static loc:LibraryStrings.PartValues}" />
+          <ScrollViewer MaxHeight="170">
+                <ItemsControl ItemsSource="{Binding Values}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="e:PartValueViewModel">
+                      <StackPanel Width="150" Margin="0,0,12,8">
+                        <TextBlock Classes="sub" Text="{Binding Label}" Margin="0,0,0,4" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}" />
+                        <TextBox IsVisible="{Binding !IsChoice}" Text="{Binding Text}" />
+                        <ComboBox IsVisible="{Binding IsChoice}" HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding Text}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
           </ScrollViewer>
-        </DockPanel>
-
-        <!-- Step 2: the table of a controller's channels (CR-53), the pieces, each with its drawing and its points on the real pins. -->
-        <Grid IsVisible="{Binding IsPiecesStep}" RowDefinitions="*,Auto">
+        </StackPanel>
+        <!-- Its pins, on the picture of each piece; the channels of a controller are a table (CR-53). -->
+        <Grid RowDefinitions="Auto,*,Auto">
+          <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.PartPinsTitle}" ToolTip.Tip="{x:Static loc:LibraryStrings.PiecesHint}" />
+          <Grid Grid.Row="1" Grid.RowSpan="2" RowDefinitions="*,Auto">
         <DockPanel IsVisible="{Binding ShowsChannels}">
           <Panel DockPanel.Dock="Top" IsVisible="{Binding IsEditable}">
           <Border Classes="card" Padding="12,8" Margin="0,0,0,8" DataContext="{Binding NewChannels}">
@@ -183,23 +222,22 @@
               <KeyBinding Gesture="Enter" Command="{Binding AddCommand}" />
             </Border.KeyBindings>
             <StackPanel Spacing="6">
-              <Grid ColumnDefinitions="*,8,70,8,120,8,170,8,110,8,Auto" RowDefinitions="Auto,Auto">
+              <Grid ColumnDefinitions="*,8,56,8,72,8,140,8,110,8,100,8,Auto" RowDefinitions="Auto,Auto">
                 <TextBlock Classes="sub" Text="{x:Static loc:LibraryStrings.ChannelType}" />
                 <TextBlock Grid.Column="2" Classes="sub" Text="{x:Static loc:LibraryStrings.ChannelCount}" />
-                <TextBlock Grid.Column="4" Classes="sub" Text="{x:Static loc:LibraryStrings.ChannelFirstName}" />
+                <TextBlock Grid.Column="4" Classes="sub" Text="{x:Static loc:LibraryStrings.ChannelConnector}" />
                 <TextBlock Grid.Column="6" Classes="sub" Text="{x:Static loc:LibraryStrings.ChannelFirstPin}" />
-                <TextBlock Grid.Column="8" Classes="sub" Text="{x:Static loc:LibraryStrings.FieldMaxCurrent}" IsVisible="{Binding HasMaxCurrent}" />
+                <TextBlock Grid.Column="8" Classes="sub" Text="{x:Static loc:LibraryStrings.ChannelFirstName}" />
+                <TextBlock Grid.Column="10" Classes="sub" Text="{x:Static loc:LibraryStrings.FieldMaxCurrent}" IsVisible="{Binding HasMaxCurrent}" />
                 <ComboBox Grid.Row="1" Classes="field" HorizontalAlignment="Stretch" ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" DisplayMemberBinding="{Binding Name}" />
                 <TextBox Grid.Row="1" Grid.Column="2" Classes="field" Text="{Binding Count}" />
-                <TextBox Grid.Row="1" Grid.Column="4" Classes="field mono" Text="{Binding FirstName}" />
+                <TextBox Grid.Row="1" Grid.Column="4" Classes="field mono" Text="{Binding Connector}" />
                 <TextBox Grid.Row="1" Grid.Column="6" Classes="field mono" Text="{Binding PinsText}" PlaceholderText="1..16" />
-                <TextBox Grid.Row="1" Grid.Column="8" Classes="field" Text="{Binding MaxCurrent}" IsVisible="{Binding HasMaxCurrent}" PlaceholderText="{x:Static loc:LibraryStrings.PartNotNeeded}" />
-                <Button Grid.Row="1" Grid.Column="10" Classes="strong" Content="{x:Static loc:LibraryStrings.ChannelsAdd}" Command="{Binding AddCommand}" />
+                <TextBox Grid.Row="1" Grid.Column="8" Classes="field mono" Text="{Binding FirstName}" />
+                <TextBox Grid.Row="1" Grid.Column="10" Classes="field" Text="{Binding MaxCurrent}" IsVisible="{Binding HasMaxCurrent}" PlaceholderText="{x:Static loc:LibraryStrings.PartNotNeeded}" />
+                <Button Grid.Row="1" Grid.Column="12" Classes="strong" Content="{x:Static loc:LibraryStrings.ChannelsAdd}" Command="{Binding AddCommand}" />
               </Grid>
-              <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Classes="sub" Margin="12,0,0,0" Text="{x:Static loc:LibraryStrings.ChannelsConnectorHint}" />
-                <TextBlock Classes="sub" Text="{Binding Preview}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Preview}" />
-              </DockPanel>
+              <TextBlock Classes="sub" Text="{Binding Preview}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Preview}" />
             </StackPanel>
           </Border>
           </Panel>
@@ -213,14 +251,19 @@
               <Button Classes="outline" VerticalAlignment="Center" Content="{x:Static loc:LibraryStrings.ChannelsAlso}" IsVisible="{Binding PickedCanBeOther}" Click="OnAlsoClick" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelAlsoTip}" />
               <Button Classes="outline" VerticalAlignment="Center" Content="{x:Static loc:LibraryStrings.ChannelsRemovePicked}" Command="{Binding RemovePickedCommand}" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelsRemovePickedTip}" />
             </StackPanel>
+            <Button Grid.Column="1" Classes="outline" VerticalAlignment="Center" Content="{x:Static loc:LibraryStrings.ChannelsPaste}" Click="OnPastePins" IsVisible="{Binding !HasPicked}" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelsPasteTip}" />
           </Grid>
+          <TextBlock DockPanel.Dock="Top" x:Name="PasteSaid" Margin="0,0,0,6" TextWrapping="Wrap" FontWeight="SemiBold" Text="{Binding PasteText}" IsVisible="{Binding PasteText, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <Border Classes="card" Padding="0" ClipToBounds="True">
             <DockPanel>
-              <Grid DockPanel.Dock="Top" ColumnDefinitions="52,*,200,120,150,110,30" Margin="0,5,14,5">
-                <TextBlock Grid.Column="1" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.ChannelName}" />
-                <TextBlock Grid.Column="2" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.ChannelType}" />
-                <TextBlock Grid.Column="3" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.ChannelAlso}" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelAlsoTip}" />
-                <TextBlock Grid.Column="4" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.ChannelPins}" />
+              <Grid DockPanel.Dock="Top" ColumnDefinitions="36,130,*,210,120,110,30" Margin="0,5,14,5">
+                <Border Background="Transparent" PointerPressed="OnPickAll" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelsPickAll}">
+                  <CheckBox Classes="pick" IsChecked="{Binding AllPicked, Mode=OneWay}" IsHitTestVisible="False" />
+                </Border>
+                <TextBlock Grid.Column="1" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.ChannelPins}" />
+                <TextBlock Grid.Column="2" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.ChannelName}" />
+                <TextBlock Grid.Column="3" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.ChannelType}" />
+                <TextBlock Grid.Column="4" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.ChannelAlso}" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelAlsoTip}" />
                 <TextBlock Grid.Column="5" Classes="caption" Margin="7,0" Text="{x:Static loc:LibraryStrings.FieldMaxCurrent}" />
               </Grid>
               <Border DockPanel.Dock="Top" Classes="rule" />
@@ -228,15 +271,17 @@
                        KeyDown="OnChannelsKeyDown" Background="Transparent" BorderThickness="0" ScrollViewer.AllowAutoHide="False">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="e:PartChannelViewModel">
-                    <Grid ColumnDefinitions="52,*,200,120,150,110,30" Height="26" Background="Transparent">
-                      <TextBlock Classes="sub mono" Margin="10,0,0,0" VerticalAlignment="Center" Text="{Binding Type.Prefix}" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelsPickTip}" />
-                      <TextBox Grid.Column="1" Classes="cell mono" Text="{Binding Name}" />
-                      <ComboBox Grid.Column="2" Classes="cell" ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" DisplayMemberBinding="{Binding Name}" />
-                      <Button Grid.Column="3" Classes="ghost also" Content="{Binding AlsoText}" IsEnabled="{Binding CanBeOther}" ToolTip.Tip="{Binding AlsoNames}" Click="OnAlsoClick" />
-                      <DockPanel Grid.Column="4">
+                    <Grid ColumnDefinitions="36,130,*,210,120,110,30" Height="26" Background="Transparent">
+                      <Border Background="Transparent" PointerPressed="OnPickLine" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelsPickTip}">
+                        <CheckBox Classes="pick" IsChecked="{Binding $parent[ListBoxItem].IsSelected, Mode=OneWay}" IsHitTestVisible="False" />
+                      </Border>
+                      <DockPanel Grid.Column="1">
                         <TextBlock DockPanel.Dock="Right" Classes="sub" VerticalAlignment="Center" Margin="4,0" Text="{Binding PointsText}" />
                         <TextBox Classes="cell mono" Text="{Binding PinsText}" />
                       </DockPanel>
+                      <TextBox Grid.Column="2" Classes="cell mono" Text="{Binding Name}" />
+                      <ComboBox Grid.Column="3" Classes="cell" ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" DisplayMemberBinding="{Binding Name}" />
+                      <Button Grid.Column="4" Classes="ghost also" Content="{Binding AlsoText}" IsEnabled="{Binding CanBeOther}" ToolTip.Tip="{Binding AlsoNames}" Click="OnAlsoClick" />
                       <TextBox Grid.Column="5" Classes="cell" Text="{Binding MaxCurrent}" IsVisible="{Binding HasMaxCurrent}" />
                       <Button Grid.Column="6" Classes="ghost" Content="✕" Padding="4,0" MinHeight="0" VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:LibraryStrings.ChannelsRemovePicked}"
                               Command="{Binding $parent[Window].((e:NewPartViewModel)DataContext).RemoveChannelCommand}" CommandParameter="{Binding}" />
@@ -265,41 +310,41 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock Classes="sub" TextWrapping="Wrap" Text="{x:Static loc:LibraryStrings.PiecesHint}" IsVisible="{Binding HasPieces}" />
             <ItemsControl ItemsSource="{Binding Pieces}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="e:PartPieceViewModel">
-                  <Border Classes="card" Padding="12,10" Margin="0,0,0,8">
-                    <StackPanel Spacing="10">
-                      <Grid ColumnDefinitions="160,230,*,Auto">
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
-                          <Border Classes="board" Width="104" Height="62">
-                            <cav:SymbolPreview Symbol="{Binding Picture}" Inset="6" TextElement.Foreground="{DynamicResource ShInkBrush}" />
-                          </Border>
-                          <StackPanel VerticalAlignment="Center" Spacing="3" Width="106">
-                            <TextBlock Classes="sub" Text="{Binding DrawingName}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DrawingName}" />
-                            <Button Classes="link" Content="{x:Static loc:LibraryStrings.PieceChangeDrawing}" Command="{Binding ChooseCommand}" HorizontalAlignment="Left" />
-                          </StackPanel>
-                        </StackPanel>
-                        <ItemsControl Grid.Column="2" ItemsSource="{Binding Points}" VerticalAlignment="Center">
+                  <Border Classes="card" Padding="12,8" Margin="0,0,8,8" Width="370">
+                    <StackPanel Spacing="8">
+                      <!-- The picture with a field at each pin (CR-55): what is printed on the component is typed where it is. -->
+                      <StackPanel Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                          <Button Grid.Column="1" Classes="link" Content="{x:Static loc:LibraryStrings.PieceChangeDrawing}" Command="{Binding ChooseCommand}" ToolTip.Tip="{Binding DrawingName}" />
+                          <Button Grid.Column="2" Classes="ghost" Padding="4,0" Content="✕" Command="{Binding RemoveCommand}" VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:LibraryStrings.PieceRemove}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Points}" HorizontalAlignment="Center" Width="340">
+                          <ItemsControl.Styles>
+                            <Style Selector="ItemsControl > ContentPresenter" x:DataType="e:PointPinViewModel">
+                              <Setter Property="(cav:SymbolPinBoard.Pin)" Value="{Binding Point}" />
+                            </Style>
+                          </ItemsControl.Styles>
                           <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                              <WrapPanel />
+                              <cav:SymbolPinBoard Symbol="{Binding $parent[ItemsControl].((e:PartPieceViewModel)DataContext).Picture}" TextElement.Foreground="{DynamicResource ShInkBrush}" />
                             </ItemsPanelTemplate>
                           </ItemsControl.ItemsPanel>
                           <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="e:PointPinViewModel">
-                              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,3,16,3">
-                                <TextBlock Classes="mono" Text="{Binding Point}" VerticalAlignment="Center" MinWidth="26" TextAlignment="Right" />
-                                <TextBlock Classes="sub" Text="→" VerticalAlignment="Center" />
-                                <TextBox Classes="mono" Width="64" Text="{Binding Pin}" />
-                              </StackPanel>
+                              <TextBox Classes="mono pin" Text="{Binding Pin}" PlaceholderText="{Binding Point}" ToolTip.Tip="{Binding Tip}" />
                             </DataTemplate>
                           </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <Button Grid.Column="3" Classes="ghost" Content="✕" Command="{Binding RemoveCommand}" VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:LibraryStrings.PieceRemove}" />
-                      </Grid>
+                      </StackPanel>
                       <!-- *Change drawing*: the symbols of this type, the last card draws a new one. -->
                       <DockPanel IsVisible="{Binding IsChoosing}">
                         <Button DockPanel.Dock="Right" Classes="outline" Content="{x:Static loc:LibraryStrings.PieceDrawNew}" Command="{Binding DrawNewCommand}" VerticalAlignment="Center" Margin="10,0,0,0" />
@@ -327,16 +372,14 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <DockPanel IsVisible="{Binding IsEditable}">
-              <Button DockPanel.Dock="Right" Classes="outline" Margin="10,0,0,0" Content="{x:Static loc:LibraryStrings.PieceAdd}" Command="{Binding ToggleAddingCommand}" IsVisible="{Binding ShowsChannels}" />
-              <StackPanel IsVisible="{Binding ShowsPins}">
-                <DockPanel>
-                  <TextBlock Classes="label" Margin="0,0,10,0" VerticalAlignment="Center" Text="{Binding PinsLabel}" />
-                  <TextBox Classes="mono" Text="{Binding PinsText}" TextWrapping="Wrap" PlaceholderText="{Binding PinsHint}" />
-                </DockPanel>
-                <TextBlock Classes="sub" Margin="0,4,0,0" TextWrapping="Wrap" Text="{x:Static loc:LibraryStrings.PartPinsHint}" IsVisible="{Binding !ShowsChannels}" />
-              </StackPanel>
-            </DockPanel>
+            <StackPanel IsVisible="{Binding ShowsPins}">
+              <DockPanel>
+                <TextBlock Classes="label" Margin="0,0,10,0" VerticalAlignment="Center" Text="{x:Static loc:LibraryStrings.PartPins}" />
+                <TextBox Classes="mono" Text="{Binding PinsText}" TextWrapping="Wrap" PlaceholderText="1..48" />
+              </DockPanel>
+              <TextBlock Classes="sub" Margin="0,4,0,0" TextWrapping="Wrap" Text="{x:Static loc:LibraryStrings.PartPinsHint}" />
+            </StackPanel>
+            <Button Classes="link" Content="{x:Static loc:LibraryStrings.PieceAddOther}" Command="{Binding ToggleAddingCommand}" HorizontalAlignment="Left" IsVisible="{Binding ShowsChannels}" />
             <StackPanel IsVisible="{Binding IsEditable}" Spacing="8">
               <Button Classes="outline" Content="{x:Static loc:LibraryStrings.PieceAdd}" Command="{Binding ToggleAddingCommand}" HorizontalAlignment="Left" IsVisible="{Binding !ShowsChannels}" />
               <Border Classes="card" Padding="10" IsVisible="{Binding IsAdding}" MaxWidth="460" HorizontalAlignment="Left">
@@ -357,56 +400,9 @@
             </StackPanel>
           </StackPanel>
         </ScrollViewer>
+          </Grid>
         </Grid>
-
-        <!-- Step 3: the number, the library, the values. -->
-        <ScrollViewer IsVisible="{Binding IsNumberStep}">
-          <StackPanel Spacing="14" Margin="0,0,12,0">
-            <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,12,Auto,12,Auto">
-              <StackPanel>
-                <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.FieldMaker}" />
-                <TextBox Text="{Binding Maker}" />
-              </StackPanel>
-              <StackPanel Grid.Column="2">
-                <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.FieldPartNumber}" />
-                <TextBox Text="{Binding PartNumber}" />
-                <TextBlock Classes="sub mono" Margin="0,4,0,0" Text="{Binding IdText}" />
-              </StackPanel>
-              <StackPanel Grid.Row="2">
-                <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.NewPartSaveIn}" />
-                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" />
-              </StackPanel>
-              <StackPanel Grid.Row="2" Grid.Column="2">
-                <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.FieldCategory}" />
-                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
-              </StackPanel>
-              <StackPanel Grid.Row="4" Grid.ColumnSpan="3">
-                <TextBlock Classes="label" Text="{x:Static loc:LibraryStrings.FieldDescription}" />
-                <TextBox Text="{Binding Description}" PlaceholderText="{x:Static loc:LibraryStrings.PartNotNeeded}" />
-              </StackPanel>
-            </Grid>
-            <StackPanel IsVisible="{Binding HasValues}" Spacing="8">
-              <TextBlock Classes="caption" Text="{x:Static loc:LibraryStrings.PartValues}" />
-              <ItemsControl ItemsSource="{Binding Values}">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <WrapPanel />
-                  </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="e:PartValueViewModel">
-                    <StackPanel Width="250" Margin="0,0,14,10">
-                      <TextBlock Classes="sub" Text="{Binding Label}" Margin="0,0,0,4" />
-                      <TextBox IsVisible="{Binding !IsChoice}" Text="{Binding Text}" PlaceholderText="{x:Static loc:LibraryStrings.PartNotNeeded}" />
-                      <ComboBox IsVisible="{Binding IsChoice}" HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding Text}" />
-                    </StackPanel>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-          </StackPanel>
-        </ScrollViewer>
-      </Panel>
-    </DockPanel>
+      </DockPanel>
+    </Grid>
   </cav:DialogFrame>
 </Window>

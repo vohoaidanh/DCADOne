@@ -22,58 +22,24 @@ internal static class SchematicRibbonLayout
     [
         new("home", "RibbonTab_home", 10, SchematicModule.WorkspaceId,
             [
-            new("home.clip", "RibbonGroup_home_clip", 10,
-            [
-                new("SR-HOME-01", null, "paste", RibbonItemKind.Large, "SR_HOME_01") { Shortcut = "Ctrl+V", AvailableIn = "U3.5" },
-                new("SR-HOME-02", null, "cut", RibbonItemKind.Small, "SR_HOME_02") { Shortcut = "Ctrl+X", AvailableIn = "U3.5" },
-                new("SR-HOME-03", null, "copy", RibbonItemKind.Small, "SR_HOME_03") { Shortcut = "Ctrl+C", AvailableIn = "U3.5" },
-                new("SR-HOME-04", null, "duplicate", RibbonItemKind.Small, "SR_HOME_04") { Shortcut = "Ctrl+D", AvailableIn = "U3.5" },
-            ]),
-            new("home.select", "RibbonGroup_home_select", 20,
+            new("home.select", "RibbonGroup_home_select", 10,
             [
                 new("SR-HOME-05", null, "select", RibbonItemKind.Large, "SR_HOME_05") { Shortcut = "Esc", AvailableIn = "U2.5" },
                 new("SR-HOME-06", null, "select-all", RibbonItemKind.Small, "SR_HOME_06") { Shortcut = "Ctrl+A", AvailableIn = "U3.3" },
                 new("SR-HOME-07", null, "select-same", RibbonItemKind.Small, "SR_HOME_07") { AvailableIn = "U3.5" },
                 new("SR-HOME-08", null, "filter", RibbonItemKind.Small, "SR_HOME_08") { AvailableIn = "U3.3" },
             ]),
-            new("home.modify", "RibbonGroup_home_modify", 30,
-            [
-                new("SR-HOME-09", null, "move", RibbonItemKind.Large, "SR_HOME_09") { AvailableIn = "U2.5" },
-                new("SR-HOME-10", null, "rotate", RibbonItemKind.Small, "SR_HOME_10") { Shortcut = "R / Space", AvailableIn = "U2.5" },
-                new("SR-HOME-11", null, "mirror", RibbonItemKind.Small, "SR_HOME_11") { Shortcut = "M", AvailableIn = "U2.5" },
-                new("SR-HOME-12", null, "align", RibbonItemKind.Small, "SR_HOME_12") { Shortcut = "AL", AvailableIn = "U3.5" },
-                new("SR-HOME-13", null, "delete", RibbonItemKind.Small, "SR_HOME_13") { Shortcut = "Del", AvailableIn = "U2.5" },
-            ]),
-            new("home.props", "RibbonGroup_home_props", 40,
-            [
-                new("SR-HOME-14", null, "properties", RibbonItemKind.Large, "SR_HOME_14") { Shortcut = "Ctrl+E", AvailableIn = "U2.5" },
-                new("SR-HOME-15", null, "match-properties", RibbonItemKind.Small, "SR_HOME_15") { AvailableIn = "U3.5" },
-                new("SR-HOME-16", null, "find", RibbonItemKind.Small, "SR_HOME_16") { Shortcut = "Ctrl+F", AvailableIn = "U3.5" },
-            ]),
-            new("home.snap", "RibbonGroup_home_snap", 50,
-            [
-                new("SR-HOME-17", null, "grid-snap", RibbonItemKind.Toggle, "SR_HOME_17") { Shortcut = "F7", AvailableIn = "U2.5" },
-                new("SR-HOME-18", null, "object-snap", RibbonItemKind.Toggle, "SR_HOME_18") { Shortcut = "F3", AvailableIn = "U2.5" },
-                new("SR-HOME-19", null, "ortho", RibbonItemKind.Toggle, "SR_HOME_19") { Shortcut = "F8", AvailableIn = "U2.5" },
-                new("SR-HOME-20", null, "grid", RibbonItemKind.Combo, "SR_HOME_20") { Value = "2.5 mm", AvailableIn = "U3.1" },
-            ]),
-            ]),
-        new("insert", "RibbonTab_insert", 20, SchematicModule.WorkspaceId,
-            [
-            new("insert.dev", "RibbonGroup_insert_dev", 10,
-            [
-                new("SR-INS-03", null, "place-again", RibbonItemKind.Small, "SR_INS_03") { AvailableIn = "U3.2" },
-                new("SR-INS-04", null, "part", RibbonItemKind.Large, "SR_INS_04") { Shortcut = "P", AvailableIn = "S3" },
-            ]),
-            new("insert.conn", "RibbonGroup_insert_conn", 20,
+            new("home.draw", "RibbonGroup_home_draw", 20,
             [
                 new("SR-INS-05", null, "wire", RibbonItemKind.Large, "SR_INS_05") { Shortcut = "W", AvailableIn = "U2.5" },
-                new("SR-INS-06", null, "splice", RibbonItemKind.Small, "SR_INS_06") { Shortcut = "S", AvailableIn = "U2.5" },
+                new("SR-INS-04", null, "part", RibbonItemKind.Large, "SR_INS_04") { Shortcut = "P", AvailableIn = "S3" },
                 new("SR-INS-07", null, "ground", RibbonItemKind.Small, "SR_INS_07") { Shortcut = "GND", AvailableIn = "U2.5" },
+                new("SR-INS-06", null, "splice", RibbonItemKind.Small, "SR_INS_06") { Shortcut = "S", AvailableIn = "U2.5" },
                 new("SR-INS-08", null, "off-sheet", RibbonItemKind.Small, "SR_INS_08") { Shortcut = "O", AvailableIn = "U2.5" },
                 new("SR-INS-09", null, "signal-label", RibbonItemKind.Small, "SR_INS_09") { Shortcut = "L", AvailableIn = "U2.5" },
+                new("SR-INS-03", null, "place-again", RibbonItemKind.Small, "SR_INS_03") { AvailableIn = "U3.2" },
             ]),
-            new("insert.annot", "RibbonGroup_insert_annot", 30,
+            new("home.annot", "RibbonGroup_home_annot", 30,
             [
                 new("SR-INS-10", null, "text", RibbonItemKind.Large, "SR_INS_10") { Shortcut = "T", AvailableIn = "U2.5" },
                 new("SR-INS-11", null, "line", RibbonItemKind.Small, "SR_INS_11") { Shortcut = "LI", AvailableIn = "U3.6" },
@@ -82,12 +48,29 @@ internal static class SchematicRibbonLayout
                 new("SR-INS-14", null, "polyline", RibbonItemKind.Small, "SR_INS_14") { Shortcut = "PL", AvailableIn = "U3.6" },
                 new("SR-INS-15", null, "image", RibbonItemKind.Small, "SR_INS_15") { AvailableIn = "U3.6" },
             ]),
-            new("insert.page", "RibbonGroup_insert_page", 40,
+            new("home.modify", "RibbonGroup_home_modify", 40,
             [
-                new("SR-INS-16", null, "new-page", RibbonItemKind.Large, "SR_INS_16") { Shortcut = "Ctrl+T", AvailableIn = "U2.5" },
+                new("SR-HOME-09", null, "move", RibbonItemKind.Large, "SR_HOME_09") { AvailableIn = "U2.5" },
+                new("SR-HOME-10", null, "rotate", RibbonItemKind.Small, "SR_HOME_10") { Shortcut = "R / Space", AvailableIn = "U2.5" },
+                new("SR-HOME-11", null, "mirror", RibbonItemKind.Small, "SR_HOME_11") { Shortcut = "M", AvailableIn = "U2.5" },
+                new("SR-HOME-12", null, "align", RibbonItemKind.Small, "SR_HOME_12") { Shortcut = "AL", AvailableIn = "U3.5" },
+                new("SR-HOME-13", null, "delete", RibbonItemKind.Small, "SR_HOME_13") { Shortcut = "Del", AvailableIn = "U2.5" },
+            ]),
+            new("home.props", "RibbonGroup_home_props", 50,
+            [
+                new("SR-HOME-14", null, "properties", RibbonItemKind.Large, "SR_HOME_14") { Shortcut = "Ctrl+E", AvailableIn = "U2.5" },
+                new("SR-HOME-15", null, "match-properties", RibbonItemKind.Small, "SR_HOME_15") { AvailableIn = "U3.5" },
+                new("SR-HOME-16", null, "find", RibbonItemKind.Small, "SR_HOME_16") { Shortcut = "Ctrl+F", AvailableIn = "U3.5" },
+            ]),
+            new("home.clip", "RibbonGroup_home_clip", 60,
+            [
+                new("SR-HOME-01", null, "paste", RibbonItemKind.Large, "SR_HOME_01") { Shortcut = "Ctrl+V", AvailableIn = "U3.5" },
+                new("SR-HOME-02", null, "cut", RibbonItemKind.Small, "SR_HOME_02") { Shortcut = "Ctrl+X", AvailableIn = "U3.5" },
+                new("SR-HOME-03", null, "copy", RibbonItemKind.Small, "SR_HOME_03") { Shortcut = "Ctrl+C", AvailableIn = "U3.5" },
+                new("SR-HOME-04", null, "duplicate", RibbonItemKind.Small, "SR_HOME_04") { Shortcut = "Ctrl+D", AvailableIn = "U3.5" },
             ]),
             ]),
-        new("wiring", "RibbonTab_wiring", 30, SchematicModule.WorkspaceId,
+        new("wiring", "RibbonTab_wiring", 20, SchematicModule.WorkspaceId,
             [
             new("wiring.draw", "RibbonGroup_wiring_draw", 10,
             [
@@ -124,7 +107,7 @@ internal static class SchematicRibbonLayout
                 new("SR-WIRE-18", null, "lock-numbers", RibbonItemKind.Small, "SR_WIRE_18") { AvailableIn = "S8" },
             ]),
             ]),
-        new("page", "RibbonTab_page", 40, SchematicModule.WorkspaceId,
+        new("page", "RibbonTab_page", 30, SchematicModule.WorkspaceId,
             [
             new("page.pages", "RibbonGroup_page_pages", 10,
             [
@@ -152,7 +135,7 @@ internal static class SchematicRibbonLayout
                 new("SR-PAGE-13", null, "device-list-page", RibbonItemKind.Small, "SR_PAGE_13") { AvailableIn = "S9" },
             ]),
             ]),
-        new("devices", "RibbonTab_devices", 50, SchematicModule.WorkspaceId,
+        new("devices", "RibbonTab_devices", 40, SchematicModule.WorkspaceId,
             [
             new("devices.device", "RibbonGroup_devices_device", 10,
             [
@@ -190,7 +173,7 @@ internal static class SchematicRibbonLayout
                 new("SR-DEV-18", null, "renumber", RibbonItemKind.Small, "SR_DEV_18") { Shortcut = "RETAG", AvailableIn = "S7" },
             ]),
             ]),
-        new("check", "RibbonTab_check", 60, SchematicModule.WorkspaceId,
+        new("check", "RibbonTab_check", 50, SchematicModule.WorkspaceId,
             [
             new("check.drc", "RibbonGroup_check_drc", 10,
             [
@@ -213,24 +196,17 @@ internal static class SchematicRibbonLayout
                 new("SR-CHECK-11", null, "generic-parts", RibbonItemKind.Small, "SR_CHECK_11") { AvailableIn = "S2b" },
             ]),
             ]),
-        new("library", "RibbonTab_library", 70, SchematicModule.WorkspaceId,
+        new("library", "RibbonTab_library", 60, SchematicModule.WorkspaceId,
             [
             new("library.libmain", "RibbonGroup_library_libmain", 10,
             [
                 new("SR-LIB-01", null, "library", RibbonItemKind.Large, "SR_LIB_01") { Shortcut = "Ctrl+Shift+L", AvailableIn = "S3" },
-                new("SR-LIB-14", null, "bom", RibbonItemKind.Small, "SR_LIB_14") { AvailableIn = "P9" },
-                new("SR-LIB-15", null, "filter", RibbonItemKind.Small, "SR_LIB_15") { AvailableIn = "P9" },
-                new("SR-LIB-16", null, "symbol", RibbonItemKind.Small, "SR_LIB_16") { AvailableIn = "P9" },
                 new("SR-LIB-13", null, "page", RibbonItemKind.Small, "SR_LIB_13") { AvailableIn = "S9" },
-                new("SR-LIB-05", null, "sources", RibbonItemKind.Small, "SR_LIB_05") { AvailableIn = "S3" },
-                new("SR-LIB-06", null, "reload", RibbonItemKind.Small, "SR_LIB_06") { AvailableIn = "S3" },
             ]),
             new("library.libnew", "RibbonGroup_library_libnew", 20,
             [
                 new("SR-LIB-02", null, "new-part", RibbonItemKind.Large, "SR_LIB_02") { Shortcut = "NEWPART", AvailableIn = "S4" },
                 new("SR-LIB-03", null, "new-symbol", RibbonItemKind.Large, "SR_LIB_03") { Shortcut = "NEWSYMBOL", AvailableIn = "S5" },
-                new("SR-LIB-04", null, "connector-wizard", RibbonItemKind.Small, "SR_LIB_04") { AvailableIn = "S4" },
-                new("SR-LIB-07", null, "edit-part", RibbonItemKind.Small, "SR_LIB_07") { AvailableIn = "S4" },
             ]),
             new("library.libproj", "RibbonGroup_library_libproj", 30,
             [
@@ -238,13 +214,8 @@ internal static class SchematicRibbonLayout
                 new("SR-LIB-10", null, "promote-part", RibbonItemKind.Small, "SR_LIB_10") { AvailableIn = "S6" },
                 new("SR-LIB-08", null, "purge-unused", RibbonItemKind.Small, "SR_LIB_08") { AvailableIn = "S6" },
             ]),
-            new("library.libx", "RibbonGroup_library_libx", 40,
-            [
-                new("SR-LIB-11", null, "export-package", RibbonItemKind.Small, "SR_LIB_11") { AvailableIn = "S6" },
-                new("SR-LIB-12", null, "import-package", RibbonItemKind.Small, "SR_LIB_12") { AvailableIn = "S6" },
             ]),
-            ]),
-        new("output", "RibbonTab_output", 80, SchematicModule.WorkspaceId,
+        new("output", "RibbonTab_output", 70, SchematicModule.WorkspaceId,
             [
             new("output.outdoc", "RibbonGroup_output_outdoc", 10,
             [
@@ -262,7 +233,7 @@ internal static class SchematicRibbonLayout
                 new("SR-OUT-06", null, "release-revision", RibbonItemKind.Large, "SR_OUT_06") { AvailableIn = "S9" },
             ]),
             ]),
-        new("view", "RibbonTab_view", 90, SchematicModule.WorkspaceId,
+        new("view", "RibbonTab_view", 80, SchematicModule.WorkspaceId,
             [
             new("view.zoom", "RibbonGroup_view_zoom", 10,
             [
@@ -281,6 +252,13 @@ internal static class SchematicRibbonLayout
                 new("SR-VIEW-12", null, "signal-name", RibbonItemKind.Toggle, "SR_VIEW_12") { AvailableIn = "S9" },
                 new("SR-VIEW-10", null, "grid", RibbonItemKind.Toggle, "SR_VIEW_10") { AvailableIn = "U3.1" },
                 new("SR-VIEW-11", null, "drc-markers", RibbonItemKind.Toggle, "SR_VIEW_11") { AvailableIn = "U3.10" },
+            ]),
+            new("view.snap", "RibbonGroup_view_snap", 30,
+            [
+                new("SR-HOME-17", null, "grid-snap", RibbonItemKind.Toggle, "SR_HOME_17") { Shortcut = "F7", AvailableIn = "U2.5" },
+                new("SR-HOME-18", null, "object-snap", RibbonItemKind.Toggle, "SR_HOME_18") { Shortcut = "F3", AvailableIn = "U2.5" },
+                new("SR-HOME-19", null, "ortho", RibbonItemKind.Toggle, "SR_HOME_19") { Shortcut = "F8", AvailableIn = "U2.5" },
+                new("SR-HOME-20", null, "grid", RibbonItemKind.Combo, "SR_HOME_20") { Value = "2.5 mm", AvailableIn = "U3.1" },
             ]),
             ]),
     ];

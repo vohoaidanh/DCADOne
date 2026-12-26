@@ -113,11 +113,10 @@ public sealed class S9ScenarioTests
         Assert.True(WholeAppRun.Wait(drawing.SaveAsync()), Said(drawing));
         WholeAppRun.Wait(library.ReloadAsync());
 
-        // Three steps: a solenoid valve, drawn by the symbol just made, its number; saved from the dialog.
+        // One page (CR-55): a solenoid valve, drawn by the symbol just made, its number; saved from the dialog.
         app.Answer<NewPartViewModel>(d =>
         {
             d.ChooseKindCommand.Execute(d.Kinds.Single(k => k.Start.Id == "electrical/loads/solenoid"));
-            d.NextCommand.Execute(null);
             var piece = Assert.Single(d.Pieces);
             piece.SelectedDrawing = piece.Drawings.Single(c => c.Symbol.Id.Value == "user.sym/valve");
             Assert.Equal([("1", "1"), ("2", "2")], piece.Points.Select(p => (p.Point, p.Pin)));
@@ -125,10 +124,15 @@ public sealed class S9ScenarioTests
         });
         app.Run("NEWPART");
         WholeAppRun.Wait(app.Shown);
-        app.Run("EDITPART acme/sv-12");
-        var valve = EditorOf(shell, "acme/sv-12");
-        Assert.Equal(["1", "2"], valve.Pins.Select(p => p.Pin));
-        app.Look("part editor");
+        app.Answer<NewPartViewModel>(d =>
+        {
+            Assert.Equal((true, "SV-12"), (d.IsEditing, d.PartNumber)); // edited on the page it was made on (CR-56)
+            Assert.Equal(["1", "2"], Assert.Single(d.Pieces).Points.Select(p => p.Pin));
+            app.Look(app.Dialog!, "component again");
+            d.CancelCommand.Execute(null);
+        });
+        app.Run("EDITCOMPONENT acme/sv-12");
+        WholeAppRun.Wait(app.Shown);
 
         // 4. A connector of 2 x 6, saved to ACME.
         app.Answer<NewPartViewModel>(d =>
@@ -214,8 +218,7 @@ public sealed class S9ScenarioTests
             d.SelectedRow = d.Rows.First(r => r.Key is PartId { Value: "generic/ato-fuse-15a" });
             d.AcceptCommand.Execute(null);
         });
-        app.Answer<ChangePartViewModel>(d => d.ApplyCommand.Execute(null));
-        app.Run("CHANGEPART");
+        app.Run("CHANGEPART"); // CR-55: the first part, and it fits - no pairing is asked
         WholeAppRun.Wait(app.Shown);
         Assert.Equal(PartId.Parse("generic/ato-fuse-15a"), DeviceParts.MainId(store.Current.Devices[fuse.Id]));
         app.Run("GENERICPARTS");
@@ -261,8 +264,9 @@ public sealed class S9ScenarioTests
         Assert.Equal(5, store.Current.Sheets.Count);
 
         // 9. The valve gets a third pin in the library; the project takes it when asked, in one step.
-        shell.Host.OpenView("library.part", PartEditorOpening.KeyOf("acme", PartId.Parse("acme/sv-12"))); // the library's tab, still open
+        shell.Host.OpenView("library.part", PartEditorOpening.KeyOf("acme", PartId.Parse("acme/sv-12"))); // every field of it
         WholeAppRun.Settle();
+        var valve = EditorOf(shell, "acme/sv-12");
         Assert.True(valve.Session.Apply(PinEdits.AddPins(valve.Pins[0].Port, ["3"])));
         valve.ConfirmSave = _ => Task.FromResult(true);
         Assert.True(WholeAppRun.Wait(valve.SaveAsync()), Said(valve));
@@ -358,11 +362,9 @@ public sealed class S9ScenarioTests
         Assert.True(!app.Wrong.Any(), string.Join(Environment.NewLine, app.Wrong));
     }
 
-    /// <summary>The last step of New part: ACME, a number, kept in ACME; saved.</summary>
+    /// <summary>New component: ACME, a number, kept in ACME; saved.</summary>
     private static void Number(NewPartViewModel dialog, string number)
     {
-        Assert.True(dialog.NextCommand.CanExecute(null), dialog.ToDo);
-        dialog.NextCommand.Execute(null);
         dialog.Maker = "ACME";
         dialog.PartNumber = number;
         dialog.SelectedTarget = dialog.Targets.Single(t => t.Value == "acme");

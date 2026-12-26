@@ -8,9 +8,10 @@
   <!-- The Project navigator (SC-NAV-01, CR-10): the project's pages; devices are in the Devices navigator. -->
   <Grid RowDefinitions="Auto,*">
     <Border Classes="navBar">
-      <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Classes="navTitle" Text="{x:Static loc:SchematicStrings.ProjectSheetsHeader}" />
-        <TextBlock Classes="navNote" Grid.Column="1" Text="{Binding Sheets.Count}" Margin="0,0,4,0" />
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+        <TextBlock Classes="navTitle" Text="{x:Static loc:SchematicStrings.ProjectSheetsHeader}" VerticalAlignment="Center" />
+        <TextBlock Classes="navNote" Grid.Column="1" Text="{Binding Sheets.Count}" />
+        <Button Grid.Column="2" Classes="paletteAll" Content="{x:Static loc:SchematicStrings.ProjectAddPage}" Command="{Binding NewPageCommand}" />
       </Grid>
     </Border>
     <ListBox Grid.Row="1" Classes="nav" Margin="0,3,0,0" x:Name="SheetList" ItemsSource="{Binding Sheets}" SelectedItem="{Binding SelectedSheet, Mode=TwoWay}">

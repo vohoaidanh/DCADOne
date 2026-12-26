@@ -519,8 +519,12 @@ public sealed class PartSelectionTests
         editor.PointerDown(new Point2(50, 50));
         editor.PointerUp(new Point2(50, 50));
 
-        Assert.Same(options, editor.PlacementOptions);
-        Assert.Contains("K2", options.Device, StringComparison.Ordinal);
+        // CR-55: the contact of the relay just made is in hand; after it, the next relay.
+        Assert.Contains("K1", editor.PlacementOptions!.Device, StringComparison.Ordinal);
+        Assert.Equal("contact", editor.PlacementOptions.SelectedVariant);
+        editor.PointerDown(new Point2(50, 80));
+        editor.PointerUp(new Point2(50, 80));
+        Assert.Contains("K2", editor.PlacementOptions!.Device, StringComparison.Ordinal);
     }
 
     [AvaloniaFact]

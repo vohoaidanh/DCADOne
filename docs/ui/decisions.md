@@ -1864,6 +1864,82 @@ Decision:          1. A function type says what a wire lands on at a device of i
 Read it through:   Core `DeviceParts.ConnectionOf`, or the ports of `DeviceParts.TryBody`; never the fields.
 Affected:          docs/05-file-format.md §7, `functions` and `devices` schemas, library/functions/dcad.json.
 
+### CR-55  What the eye sees the hand can work    Status: Built 2026-12-26 (owner: "Hãy tự đề xuất và sửa cho đến khi đạt được mục tiêu này")
+Raised:            2026-12-26, owner: "mắt nhìn thấy thì tay thao tác được, đo mức hiệu quả bằng số thao tác vẽ để xong 1 bản vẽ. Tránh việc chuyển
+                   qua lại giữa các tab, trang … Đến bây giờ tôi cũng ko biết tạo trọn vẹn 1 linh kiện nó như thế nào".
+Measured by:       a hand that presses only what is on the screen, with the mouse and the keyboard, in the app's own window
+                   (`tests/Dcad.App.Tests/Effort`). One operation = one click, one drag, one key, or one text typed. A switch = a dialog,
+                   another ribbon tab, another document.
+
+                   | Job | Before | After |
+                   |---|---|---|
+                   | A work light circuit: 12 symbols, 11 wires in three styles, a real relay, a tag, a colour, a title, saved | 95 operations, 11 switches | 57, 1 |
+                   | A relay nobody has: maker, number, two values, its two pieces on the page | 21, 3 | 13, 1 |
+                   | A sensor with a symbol of its own, on the page | not measured | 11, 6 |
+                   | A controller of 32 channels in the library | not measured | 14, 1 |
+
+                   11 of the 38 saved on the circuit come from pulling a wire from pin to pin in one drag. The numbers are the limits of
+                   `EffortTests`: a change that makes a job longer fails there. Raise one only with the owner.
+Found:             1. Nothing to place was in sight: every kind of symbol went through a dialog over the page.
+                   2. The tools of one drawing stood on three ribbon tabs, and picking a wire or a symbol took the ribbon to a fourth.
+                   3. The second click with a relay part made another relay; its contact waited in the Devices tree. That was a defect.
+                   4. A component was made in three steps, its pins as a list (`A1 → 86`) beside a picture, and changed in another, larger editor.
+Decision:          1. **Palette** (changes CR-10, which had put every symbol in a dialog): the left column opens on *Insert* - *Most used*, then every
+                      symbol by group (CR-40); a click takes one in hand, a drag drops it. One search finds symbols and real parts, the name itself
+                      first. *All…* (P) stays the whole catalogue. I goes to the search. Right click: in or out of *Most used* (the stars of CR-40 d).
+                   2. **Home is enough to draw**: the Insert tab is gone, its tools are on Home (Draw, Annotation); Snap moved to View; *New page* stands on
+                      Page and in the Pages list only. The tab of a selection shows and does not come to the front. On a narrow window the last groups
+                      show pictures without names; nothing leaves the screen. Back from an editor the ribbon is as it was left.
+                   3. **Wires**: sizes and colours are buttons beside the page, and each style the drawing already has is one button. A wire is pulled from pin
+                      to pin in one drag. Two wires on a pin are asked about once; the answer holds until the tool's option says otherwise.
+                   4. **Pieces follow each other**: a part in pieces is placed coil, contact, then the next device; Esc leaves the rest for later. A contact
+                      drawn after a coil is that relay's (the Tool tab chooses another device). A ground symbol is a place of the project's ground point
+                      wherever it was picked, in its own style.
+                   5. **A component on one page** (changes CR-52 c): what it is at the left, then maker and number, its pins **typed at the pin on the picture**, its
+                      values. Save and place. *Draw it yourself* starts from the picture shown and asks nothing on the way. *Edit component…* (Properties,
+                      right click in the palette, Library ▸ Create) is the same page: the project's copy, and the library's with it unless unticked; its
+                      devices' wires follow a pin that is renamed. The large editor is *All fields…*.
+                   6. **Less to read**: Properties asks for what most need first and folds the rest under *More*; technical data with nothing in it start
+                      folded, and a field names its piece only when two have it; nothing selected shows the page; no preview of what is picked on the page.
+                      A project opens on its page alone, without the Devices table. A first part that fits is assigned without the pairing dialog.
+                   7. A value is no longer written across its symbol (a fuse's rating lay on the fuse).
+Not in it:         the symbol editor and the large part editor themselves; the Library pages. They are for rare work now.
+Read it through:   `CatalogSearch.Find` for what a search finds first; `SchematicPages.InHand` for what is in hand; `SymbolPinBoard` for a symbol with a
+                   control at each pin; `NewPartViewModel.EditSession` for what the page saves.
+File format:       none.
+
+### CR-56  One window for a component, one table for its pins, each button once    Status: Built 2026-12-26 (owner's request, to be tried by the owner)
+Raised:            2026-12-26, owner, with a picture of the ADDPINS question: "quá trình add chân ECU, còn quá phức tạp, nhất là sau khi ta save và vào edit
+                   lại … vào edit ta cũng phải vào được cửa sổ như lúc đầu khai báo … Đánh giá lại mức độ của các thành phần trong trang library, loại bỏ tất
+                   cả các button dư thừa".
+Compared with:     EPLAN keeps a part's connection points as rows of one tab (*Function templates*) of the one parts dialog, and has a connection point
+                   of several functions; SOLIDWORKS Electrical edits a part in the dialog it was made in, with *Add multiple* and a count.
+Found:             1. A part was edited in three places: the page it was made on (from a drawing), the large editor (from the Library page, F2) and the
+                      Parts page. The one reached first was the hardest, and it asked for pins by a typed pattern in a question box.
+                   2. The pins of a controller stood in three places: the table of channels, a field *Other pins*, cards. A spare pin had no name.
+                   3. Two pages listed parts; New, Import, Export, Sources and Reload stood on the ribbon and on the page; the ribbon tab had 15 items.
+                   4. The cells of the Parts page and of the vocabulary pages were empty (the grid found no indexer on the rows' list). A defect.
+Decision:          1. **One window.** *Edit…* anywhere (Library page: button, F2, double click; parts table; palette; Properties; `EDITCOMPONENT`, of which
+                      `EDITPART` is now another name) is the page of *New component*. A part of a read-only library is kept in the user's own, under its own id, and the page says so.
+                      What the project and the library both hold can be changed together. *Duplicate…* is the same page on a copy. The large editor opens only
+                      by *All fields…*; its pins are added in a field beside the button, not in a question.
+                   2. **One table, every pin.** Pin, name, type, can also be, largest current. A pin nothing is drawn for is a line too (type *Just a pin*),
+                      with a name; it gives way to a channel put on it. The line that adds a run has a field for the **connector**. Lines are ticked (Shift: a
+                      range; the box above: all). Enter and the arrows go down the column; Enter no longer saves the part from a cell.
+                   3. **Paste from Excel** (button, Ctrl+V): the pin table of a datasheet, with headings or without. What a pin is comes from its type column or its
+                      name (`DIN/AIN` = a digital input that can also be analog; `CAN0_H` + `CAN0_L` = one line). What says nothing stays ticked, so its
+                      type is chosen once. A pin the table has is changed; one that is part of a line of several pins is left.
+                   4. **The Library page**: New, Edit, Place, Duplicate, Delete over the list, once. ⋯ *More* has what is done to whole libraries: folders,
+                      reload, packages, the parts table (many parts at once), product groups, function types, cards. Double click edits; it had placed.
+                      The ribbon tab has 7 items: Library, Plot frames, New component, New symbol, Update from library, Promote, Purge.
+Measured by:       `EffortTests` (CR-55). A controller of 38 pins, all named, with supply, ground and CAN, from its pin table: 9 operations, 1 switch. That controller
+                   opened again from the drawing by way of the Library page and given a second plug of 8 inputs: 10, 3. Neither was measured before.
+Gone:              ribbon SR-LIB-04 (*Connector wizard* = New component ▸ Connector; `NEWCONNECTOR` stays), 05, 06, 07, 11, 12, 14, 15, 16 (in ⋯, or on the page; every
+                   command stays); *New*, *Copy from* and *Delete* of the parts table; patterns `{n}` / `{a}` for pins (a list `A1..A8` does it).
+Read it through:   `PinTable.Read` for a copied table, `PinKinds.Of` for what a name says, `PartChannels.PlainPin` for a line that is only a pin (never written to a part).
+Not in it:         the symbol editor; the fields of the inspector stay editable in place. Not tried by a person yet.
+File format:       none.
+
 ### CR-49  Ready for a second workspace and for plugins    Status: Proposed 2026-12-19
 Raised:            2026-12-19, as CR-47. Comes after the Schematic sign-off (S9), before U4 (harness).
 Found:             1. The registry takes `Tools` and `Representations` and nothing reads them; of an `EntityKinds` entry only its existence

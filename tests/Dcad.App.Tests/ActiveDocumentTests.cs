@@ -99,7 +99,7 @@ public sealed class ActiveDocumentTests
         Assert.Equal(page, s.Shell.Host.ActiveDocument);
         Assert.Equal(s.Sheet1, s.Shell.ActiveSheet?.SheetId);
 
-        Activate(Tab(s.Shell, "View:" + DevicesDocumentKind.KindId));
+        s.Shell.OpenView(DevicesDocumentKind.KindId);
         Assert.Equal(new DocumentRef(DevicesDocumentKind.KindId, null), s.Shell.Host.ActiveDocument);
         Assert.Null(s.Shell.ActiveSheet);
         Assert.Equal(3, changes);

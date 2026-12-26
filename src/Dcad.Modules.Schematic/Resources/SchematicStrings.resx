@@ -19,7 +19,7 @@
   <data name="DeviceColumnLocation" xml:space="preserve"><value>Location</value></data>
   <data name="DeviceColumnParent" xml:space="preserve"><value>Parent</value></data>
   <data name="DeviceColumnError" xml:space="preserve"><value>Error</value></data>
-  <data name="ProjectTabTitle" xml:space="preserve"><value>Project</value></data>
+  <data name="ProjectTabTitle" xml:space="preserve"><value>Pages</value></data>
   <data name="ProjectSheetsHeader" xml:space="preserve"><value>Sheets</value></data>
   <data name="PageTitle" xml:space="preserve"><value>Sheet</value></data>
   <data name="StatusPage" xml:space="preserve"><value>Page {0}/{1}</value></data>
@@ -313,7 +313,7 @@
   <data name="UiWiresColon" xml:space="preserve"><value>Wires:</value></data>
   <data name="UiCablesColon" xml:space="preserve"><value>Cables:</value></data>
   <data name="UiHarnessesColon" xml:space="preserve"><value>Harnesses:</value></data>
-  <data name="UiDropHint" xml:space="preserve"><value>Press P to place a part from the library, I to insert by name, or drag a device here from the Devices navigator</value></data>
+  <data name="UiDropHint" xml:space="preserve"><value>Click a symbol at the left, then click here. Wires: W, then pull from pin to pin</value></data>
   <data name="UiWireColoursTitle" xml:space="preserve"><value>Wire Colours Editor</value></data>
   <data name="UiPresetColon" xml:space="preserve"><value>Preset:</value></data>
   <data name="UiApplyPreset" xml:space="preserve"><value>Apply Preset</value></data>
@@ -1003,4 +1003,27 @@
   <data name="ConnectionBlade" xml:space="preserve"><value>Blade</value></data>
   <data name="ConnectionSolder" xml:space="preserve"><value>Solder joint</value></data>
   <data name="ConnectionFlyingLead" xml:space="preserve"><value>Flying leads</value></data>
+  <data name="PaletteTabTitle" xml:space="preserve"><value>Insert</value></data>
+  <data name="PaletteSearch" xml:space="preserve"><value>Find: relay, fuse, 4RD 933…</value></data>
+  <data name="PaletteSearchTip" xml:space="preserve"><value>Symbols and real parts of every library. Enter takes the first one in hand (I)</value></data>
+  <data name="PaletteItemTip" xml:space="preserve"><value>{0}: click, then click on the page; or drag it there</value></data>
+  <data name="PaletteParts" xml:space="preserve"><value>Real parts</value></data>
+  <data name="PaletteNothing" xml:space="preserve"><value>Nothing has this name. Make it: New component</value></data>
+  <data name="PaletteNoProject" xml:space="preserve"><value>Open a project to draw</value></data>
+  <data name="PaletteNew" xml:space="preserve"><value>New component…</value></data>
+  <data name="PaletteNewTip" xml:space="preserve"><value>A part nobody has yet: kind, pins, number - on one page</value></data>
+  <data name="PaletteAll" xml:space="preserve"><value>All…</value></data>
+  <data name="PaletteAllTip" xml:space="preserve"><value>The whole catalogue with its table, filters and details (P)</value></data>
+  <data name="ToolOptionPiecesLeft" xml:space="preserve"><value>{0} · {1} piece(s) left</value></data>
+  <data name="ToolOptionUsedStyles" xml:space="preserve"><value>Used on this drawing</value></data>
+  <data name="ToolOptionMore" xml:space="preserve"><value>More</value></data>
+  <data name="ToolOptionStyleTip" xml:space="preserve"><value>{0}, {1}: the next wires</value></data>
+  <data name="SecondWireRemembered" xml:space="preserve"><value>From now on without asking: {0}. The wire tool's More changes it.</value></data>
+  <data name="PartAssigned" xml:space="preserve"><value>{0} is now {1}</value></data>
+  <data name="PropertiesDeviceMore" xml:space="preserve"><value>More</value></data>
+  <data name="PaletteCommon" xml:space="preserve"><value>Most used</value></data>
+  <data name="PaletteCommonAdd" xml:space="preserve"><value>Add to Most used</value></data>
+  <data name="PaletteCommonRemove" xml:space="preserve"><value>Take out of Most used</value></data>
+  <data name="DeviceEditPart" xml:space="preserve"><value>Edit component…</value></data>
+  <data name="ProjectAddPage" xml:space="preserve"><value>+ New page</value></data>
 </root>
